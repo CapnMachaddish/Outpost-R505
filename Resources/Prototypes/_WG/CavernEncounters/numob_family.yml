@@ -1,0 +1,33 @@
+# CavernEncounters' tunnel raiders keep their own tree, whose NpcIntents branches hold people up and rob the downed;
+# numob fights and runs them.
+- type: mobFamily
+  id: CavernRaiders
+  desc: Cavern scavenger gangs. Fight in a loose gang with shivs and pipe shotguns, and run once badly hurt.
+  priority: 140
+  whitelist:
+    components:
+    - WGCavernRaider
+  roots:
+  - WGCavernRaiderCompound
+  root: WGCavernRaiderCompound
+  convert: true
+  # Their tree fights only through numob, so they keep it with the cvar off.
+  always: true
+  expectedJobs: [ Intent ]
+  traits:
+  - Humanoid
+  - Intelligent
+  - Raider
+  - RealWeapons
+  - WGCavernRaiderMorale
+
+# A lone tunnel raider runs once a little under half his health is gone, about the 45 damage he ran at before numob;
+# allies steady him longer. He never gives up.
+- type: mobTrait
+  id: WGCavernRaiderMorale
+  layer: Tuning
+  components:
+  - type: MobMorale
+    damagePenalty: 1
+    fleeBelow: 0.1
+    canSurrender: false

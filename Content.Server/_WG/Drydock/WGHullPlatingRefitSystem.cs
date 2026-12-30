@@ -72,7 +72,7 @@ public sealed partial class WGHullPlatingRefitSystem : EntitySystem
 
         var coordinates = xform.Coordinates;
         var rotation = xform.LocalRotation;
-        var spawned = Spawn(plated, coordinates);
+        var spawned = SpawnAttachedTo(plated, coordinates);
         _transform.SetLocalRotation(spawned, rotation);
         if (!Transform(spawned).Anchored)
             _transform.AnchorEntity(spawned);

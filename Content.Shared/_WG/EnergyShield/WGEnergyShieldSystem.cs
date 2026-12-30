@@ -157,7 +157,9 @@ public sealed partial class WGEnergyShieldSystem : EntitySystem
     {
         // Every field spins up empty and fills from its regen, so a fresh or swapped emitter is no quicker than waiting.
         args.SpinupChargeCap = 0f;
-        if (_timing.CurTime < ent.Comp.RechargeAt)
+        // A time further off than the delay came from an earlier round, saved with the emitter, and says nothing in this one.
+        var wait = ent.Comp.RechargeAt - _timing.CurTime;
+        if (wait > TimeSpan.Zero && wait <= ent.Comp.RechargeDelay)
             args.RegenRate = 0f;
     }
 

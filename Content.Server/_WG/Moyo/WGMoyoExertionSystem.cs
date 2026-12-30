@@ -65,20 +65,26 @@ public sealed partial class WGMoyoExertionSystem : EntitySystem
     /// <summary>Applies this many seconds of running to the body.</summary>
     public void Exert(Entity<WGMoyoExertionComponent> ent, float seconds)
     {
+        var (water, watts) = GetCost(ent);
+        if (water > 0f && TryComp(ent, out ThirstComponent? thirst))
+            _thirst.ModifyThirst(ent, thirst, -water * seconds);
+
+        if (watts > 0f)
+            _temperature.ChangeHeat(ent, watts * seconds, ignoreHeatResistance: true);
+    }
+
+    /// <summary>What a second of running costs the body here: thirst where its heat can leave, or that heat in joules.</summary>
+    public (float Water, float Watts) GetCost(Entity<WGMoyoExertionComponent> ent)
+    {
         if (!TryComp(ent, out TemperatureComponent? temperature))
-            return;
+            return (0f, 0f);
 
         if (TryComp(ent, out ThirstComponent? thirst) &&
             thirst.CurrentThirst > thirst.ThirstThresholds[ThirstThreshold.Parched] &&
             CanShed(ent, temperature, out var free))
-        {
-            if (!free)
-                _thirst.ModifyThirst(ent, thirst, -ent.Comp.ThirstPerSecond * seconds);
+            return (free ? 0f : ent.Comp.ThirstPerSecond, 0f);
 
-            return;
-        }
-
-        _temperature.ChangeHeat(ent, ent.Comp.SprintWatts * seconds, ignoreHeatResistance: true, temperature);
+        return (0f, ent.Comp.SprintWatts);
     }
 
     /// <summary>

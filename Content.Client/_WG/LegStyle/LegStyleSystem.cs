@@ -3,6 +3,7 @@ using Content.Client.DisplacementMap;
 using Content.Shared._WG.LegStyle;
 using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Robust.Client.GameObjects;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Prototypes;
@@ -101,7 +102,7 @@ public sealed partial class LegStyleSystem : EntitySystem
     /// Reshapes a newly added leg or foot marking layer on digitigrade legs with the map its clothing uses, as most
     /// markings are drawn for plantigrade legs. Art the style lists as drawn for its legs is left alone.
     /// </summary>
-    public void FitMarking(Entity<HumanoidAppearanceComponent, SpriteComponent> ent, HumanoidVisualLayers part, string layerId, ResPath rsi)
+    public void FitMarking(Entity<HumanoidAppearanceComponent, SpriteComponent> ent, HumanoidVisualLayers part, string layerId, ResPath rsi, ProtoId<MarkingPrototype> marking)
     {
         var slot = part switch
         {
@@ -124,12 +125,13 @@ public sealed partial class LegStyleSystem : EntitySystem
         }
 
         // A clothing map pulls both legs of a side view from where the one plantigrade leg stood, so the marking is
-        // cut to its own leg and foot. Without both outlines it is only reshaped.
+        // cut to its own leg and foot. Without both outlines it is only reshaped, as is art drawn for both legs at once.
+        var paired = style.PairedMarkings.Contains(marking);
         var (leg, foot) = part is HumanoidVisualLayers.LLeg or HumanoidVisualLayers.LFoot
             ? (HumanoidVisualLayers.LLeg, HumanoidVisualLayers.LFoot)
             : (HumanoidVisualLayers.RLeg, HumanoidVisualLayers.RFoot);
-        var legMask = Outline((ent.Owner, ent.Comp2), leg, layerId, "legMask");
-        var footMask = Outline((ent.Owner, ent.Comp2), foot, layerId, "footMask");
+        var legMask = paired ? null : Outline((ent.Owner, ent.Comp2), leg, layerId, "legMask");
+        var footMask = paired ? null : Outline((ent.Owner, ent.Comp2), foot, layerId, "footMask");
         if (legMask != null && footMask != null)
             data = new DisplacementData { SizeMaps = data.SizeMaps, ShaderOverride = MarkingShader };
 

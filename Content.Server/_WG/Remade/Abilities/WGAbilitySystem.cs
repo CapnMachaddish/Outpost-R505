@@ -1,5 +1,10 @@
 using System.Numerics;
+using Content.Server._WG.Numob;
 using Content.Server._WG.Remade.Conversion;
+using Content.Server._WG.Vehicles.Npc;
+using Content.Shared._WG.Vehicles.Core;
+using Content.Shared._WG.Xenonids.Acid;
+using Content.Shared.Mech.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.Remade.Limbs;
 using Content.Shared.Camera;
@@ -44,6 +49,8 @@ public sealed partial class WGAbilitySystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedWGRemadeLimbsSystem _limbs = default!;
+    [Dependency] private WGChassisStrikeSystem _strikes = default!;
+    [Dependency] private SharedXenoAcidSystem _acid = default!;
 
     /// <summary>Damage from this far off or more counts as being shot at.</summary>
     private const float ShotDistance = 2.5f;
@@ -77,6 +84,7 @@ public sealed partial class WGAbilitySystem : EntitySystem
         if (!args.DamageIncreased
             || args.Origin is not { } origin
             || origin == ent.Owner
+            || TerminatingOrDeleted(origin) // Its shot can land after the shooter is gone.
             || ent.Comp.Active != null
             || _mobState.IsDead(ent))
         {
@@ -167,12 +175,28 @@ public sealed partial class WGAbilitySystem : EntitySystem
             if (TerminatingOrDeleted(uid) || comp.Deleted || !TryComp<HTNComponent>(uid, out var htn))
                 continue;
 
-            EntityUid? target = htn.Blackboard.TryGetValue<EntityUid>("Target", out var found, EntityManager) ? found : null;
-            if (target != null && !IsLive(target.Value))
+            EntityUid? target = htn.Blackboard.TryGetValue<EntityUid>("Target", out var found, EntityManager) ? found
+                // A Remade run by numob keeps its hostile in its senses, and only names it Target inside a fight plan.
+                : CompOrNull<MobSensesComponent>(uid) is { Hostile: { } hostile, HostileVisible: true } ? hostile
+                : null;
+            var chassis = target is { } body && IsChassis(body);
+            if (target != null && !chassis && !IsLive(target.Value))
                 target = null;
 
-            var sighted = target != null && target != comp.LastTarget;
-            comp.LastTarget = target;
+            // Numob gets its say on a new target before anything else: it may hide from it or circle it first. One
+            // that does hasn't seen its prey as far as its cry goes, so it cries out when it goes in, not before.
+            if (target != comp.Weighed)
+            {
+                comp.Weighed = target;
+                if (target != null)
+                    _stalk.Sighted(uid);
+            }
+
+            var holdsBack = target != null && _stalk.HoldsBack(uid);
+            var sighted = target != null && !holdsBack && target != comp.LastTarget;
+            if (!holdsBack)
+                comp.LastTarget = target;
+
             var ctx = new WGAbilityContext(this, uid, target, sighted, now);
             var ent = new Entity<WGRemadeAbilitiesComponent>(uid, comp);
 
@@ -185,6 +209,10 @@ public sealed partial class WGAbilitySystem : EntitySystem
 
             if (comp.Active is { } active)
             {
+                // Numob can decide to hide it after a charge or leap has begun; the run would then steer to the hiding spot.
+                if (holdsBack)
+                    _stalk.GoneIn(uid);
+
                 if (!active.Update(ctx, frameTime))
                     End(ent, ctx);
                 continue;
@@ -193,8 +221,14 @@ public sealed partial class WGAbilitySystem : EntitySystem
             if (target == null)
                 continue;
 
+            if (holdsBack)
+                continue;
+
             foreach (var ability in comp.Abilities)
             {
+                if (chassis && !ability.TargetsChassis)
+                    continue;
+
                 if (now < ability.NextUse || !Allowed(ent, ability))
                     continue;
 
@@ -256,6 +290,27 @@ public sealed partial class WGAbilitySystem : EntitySystem
         return null;
     }
 
+    /// <summary>Only occupied chassis are targets for the Brute's charge and the Puker's spray.</summary>
+    public bool IsChassis(EntityUid uid)
+    {
+        return HasComp<WGOccupiedVehicleComponent>(uid) ||
+               TryComp<MechComponent>(uid, out var mech) && !mech.Broken && mech.PilotSlot.ContainedEntity != null;
+    }
+
+    /// <summary>A head-on impact stops the charge and stalls the engine until the driver restarts it.</summary>
+    public void RamChassis(EntityUid owner, EntityUid target)
+    {
+        _strikes.Strike(owner, target, 240, 150, 65);
+        if (TryComp<WGVehicleEngineComponent>(target, out var engine) && engine.Running)
+        {
+            engine.Running = false;
+            Dirty(target, engine);
+        }
+    }
+
+    /// <summary>Leave the same cleanable coating as corrosive spit.</summary>
+    public void CorrodeChassis(EntityUid owner, EntityUid target) => _acid.CoatSurface(target, owner);
+
     /// <summary>Whether the mob is up and fightable: not dead, not downed.</summary>
     public bool IsLive(EntityUid uid)
     {
@@ -314,7 +369,8 @@ public sealed partial class WGAbilitySystem : EntitySystem
         _lookup.GetEntitiesInRange(Transform(around).Coordinates, range, _mobs);
         foreach (var mob in _mobs)
         {
-            if (mob.Owner != around && !HasComp<WGRemadeComponent>(mob) && !HasComp<WGRemadeAbilitiesComponent>(mob) && !IsDead(mob))
+            if (mob.Owner != around && !HasComp<WGRemadeComponent>(mob) && !HasComp<WGRemadeAbilitiesComponent>(mob) &&
+                !HasComp<MechComponent>(mob) && !HasComp<MechPilotComponent>(mob) && !IsDead(mob))
                 result.Add(mob);
         }
 

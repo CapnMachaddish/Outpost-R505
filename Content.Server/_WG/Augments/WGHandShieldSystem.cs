@@ -22,7 +22,7 @@ namespace Content.Server._WG.Augments;
 /// Marks a body as shielded while a hand shield is raised, soaks the shots, beams and blows (stamina included) it
 /// covers, and recharges lowered shields. Only one shield goes up at a time.
 /// </summary>
-public sealed class WGHandShieldSystem : SharedWGHandShieldSystem
+public sealed partial class WGHandShieldSystem : SharedWGHandShieldSystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAudioSystem _audio = default!;

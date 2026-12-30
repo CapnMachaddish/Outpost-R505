@@ -24,6 +24,7 @@
         - ItemMask
         layer:
         - BulletImpassable
+        - LaserImpassable
         restitution: 0.3
         friction: 0.2
       trap_trigger:
@@ -53,6 +54,7 @@
       - !type:BurnBodyBehavior { }
   - type: StepTrigger
     requiredTriggeredSpeed: 0
+    ignoreWeightless: true
     intersectRatio: 0.1
     stepOn: true
   - type: XenoDeployedTraps

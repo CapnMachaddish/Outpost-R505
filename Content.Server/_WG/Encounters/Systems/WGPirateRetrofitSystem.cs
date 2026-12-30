@@ -146,7 +146,7 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
 
             var pick = Pick(fits);
             var xform = Transform(hardpoint.Uid);
-            var spawned = Spawn(pick, xform.Coordinates);
+            var spawned = SpawnAttachedTo(pick, xform.Coordinates);
             _transform.SetLocalRotation(spawned, xform.LocalRotation);
             mounted++;
             used += Cost(pick);
@@ -196,7 +196,7 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
                 Del(old);
 
             var xform = Transform(pick.Uid);
-            var spawned = Spawn(gun, xform.Coordinates);
+            var spawned = SpawnAttachedTo(gun, xform.Coordinates);
             _transform.SetLocalRotation(spawned, xform.LocalRotation);
             used.Add(pick.Uid);
             spawnedGuns.Add(spawned);
@@ -294,7 +294,7 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
             var coordinates = xform.Coordinates;
             var rotation = xform.LocalRotation;
             Del(wall);
-            var spawned = Spawn(rusted, coordinates);
+            var spawned = SpawnAttachedTo(rusted, coordinates);
             _transform.SetLocalRotation(spawned, rotation);
         }
     }
@@ -385,7 +385,7 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
         var litter = (int) (floors.Count * retrofit.LitterDensity);
         for (var i = 0; i < litter; i++)
         {
-            Spawn(Pick(retrofit.Litter), _map.GridTileToLocal(grid.Owner, grid.Comp, Pick(floors).GridIndices));
+            SpawnAttachedTo(Pick(retrofit.Litter), _map.GridTileToLocal(grid.Owner, grid.Comp, Pick(floors).GridIndices));
         }
     }
 
@@ -427,7 +427,7 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
             if (corner is not { } web || !Prob(retrofit.CobwebChance))
                 continue;
 
-            var spawned = Spawn(web.Web, _map.GridTileToLocal(grid.Owner, grid.Comp, at));
+            var spawned = SpawnAttachedTo(web.Web, _map.GridTileToLocal(grid.Owner, grid.Comp, at));
             _transform.SetLocalRotation(spawned, web.Turn);
         }
     }

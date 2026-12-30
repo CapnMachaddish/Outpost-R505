@@ -1,3 +1,4 @@
+using Content.Client._WG.ChatPortraits;
 using Robust.Shared.Utility;
 
 namespace Content.Client._WG.ChatFade;
@@ -120,6 +121,12 @@ public static class WGChatFade
         var scaled = new FormattedMessage(message.Count);
         foreach (var node in message.Nodes)
         {
+            if (node.Name == WGChatPortraitTag.TagName && !node.Closing)
+            {
+                scaled.PushTag(WGChatPortraitTag.Fade(node, alpha));
+                continue;
+            }
+
             if (node.Name != "color" || node.Closing || !node.Value.TryGetColor(out var shown))
             {
                 scaled.PushTag(node);

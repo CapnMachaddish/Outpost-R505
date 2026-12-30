@@ -25,7 +25,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Warcry;
 
 /// <summary>Gives a faction's members its warcry, and rallies their side in earshot when one is raised.</summary>
-public sealed class WGWarcrySystem : EntitySystem
+public sealed partial class WGWarcrySystem : EntitySystem
 {
     /// <summary>The key the cry's pain suppression is held under.</summary>
     private const string PainKey = "WGWarcry";

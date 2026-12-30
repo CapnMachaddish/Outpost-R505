@@ -1,0 +1,101 @@
+- type: construction
+  name: nest
+  id: WGRodentiaNest
+  graph: WGRodentiaNest
+  startNode: start
+  targetNode: nest
+  category: construction-category-furniture
+  description: A heap of rags and paper to curl up in, with room for friends. It hides six small things. You can only have one, and a new one empties the old one onto the floor.
+  icon:
+    sprite: Structures/Web/nest.rsi
+    state: icon
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  entityWhitelist:
+    components:
+    - WGNestBuilder
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: WGRodentiaNest
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: nest
+      completed:
+      - !type:WGClaimNest { }
+      steps:
+      - material: Cloth
+        amount: 10
+        doAfter: 10
+      - material: Paper
+        amount: 10
+        doAfter: 10
+
+  - node: nest
+    entity: WGRodentiaNest
+
+# The web nest in brown. It can't be moved, only pulled apart.
+- type: entity
+  parent: BaseStructure
+  id: WGRodentiaNest
+  components:
+  - type: Sprite
+    sprite: Structures/Web/nest.rsi
+    state: icon
+    color: "#b08a60"
+    noRot: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 60
+        mask:
+        - TableMask
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: ContainerContainer
+    containers:
+      wg_rodentia_nest: !type:Container
+  - type: Strap
+    position: Down
+    rotation: -90
+    size: 300
+  - type: Construction
+    graph: WGRodentiaNest
+    node: nest
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Web
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 40
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 3
+  - type: Appearance
+  - type: FireVisuals
+    sprite: Effects/fire.rsi
+    normalState: 1
+  - type: WGRodentiaNest
+    blacklist:
+      components:
+      - MindContainer
+      - MobState
+      - NukeDisk
+      - Storage
+      - SecretStash

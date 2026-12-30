@@ -32,7 +32,7 @@ public sealed class BorgPdaTest
 {
     private const string Borg = "BorgChassisEngineer";
     private const string Cell = "PowerCellHigh";
-    private const string Tool = "BorgModuleTool";
+    private const string Gripper = "WGBorgModuleGripper";
     private const string Card = "WGBorgIdCard";
     private const string Pda = "ContractorPDA";
     private const string Server = "TelecomServerFilledCommon";
@@ -53,10 +53,10 @@ public sealed class BorgPdaTest
         EntityUid pda = default;
         await server.WaitPost(() =>
         {
-            var telecom = entMan.SpawnEntity(Server, map.GridCoords);
+            var telecom = entMan.SpawnAttachedTo(Server, map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(telecom, false);
-            borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            pda = entMan.SpawnEntity(Pda, map.GridCoords);
+            borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            pda = entMan.SpawnAttachedTo(Pda, map.GridCoords);
         });
 
         // The power net updates twice a second.
@@ -79,12 +79,12 @@ public sealed class BorgPdaTest
                 "The cyborg has no action to open its PDA.");
             Assert.That(entMan.GetComponent<PdaComponent>(borg).OwnerName, Is.EqualTo(entMan.GetComponent<MetaDataComponent>(borg).EntityName));
 
-            // The tool module puts the cyborg's ID card in hand.
+            // The gripper module puts the cyborg's ID card in hand.
             var borgs = entMan.System<BorgSystem>();
             borgs.InstallAllModules(borg);
             var modules = entMan.GetComponent<BorgChassisComponent>(borg).ModuleContainer.ContainedEntities;
             borgs.UnselectModule(borg);
-            borgs.SelectModule(borg, modules.Single(m => Proto(m) == Tool));
+            borgs.SelectModule(borg, modules.Single(m => Proto(m) == Gripper));
 
             Assert.That(nanoChat.TryGetCard(borg, out var borgCard), "The cyborg's PDA reads no card.");
             Assert.That(Proto(borgCard!.Value), Is.EqualTo(Card));
@@ -130,8 +130,8 @@ public sealed class BorgPdaTest
         EntityUid borg = default;
         await server.WaitPost(() =>
         {
-            borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            var cell = entMan.SpawnEntity(Cell, map.GridCoords);
+            borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            var cell = entMan.SpawnAttachedTo(Cell, map.GridCoords);
             containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true);
 
             minds.WipeMind(session.ContentData()?.Mind);
@@ -175,10 +175,10 @@ public sealed class BorgPdaTest
         await server.WaitAssertion(() =>
         {
             var itemSlots = entMan.System<ItemSlotsSystem>();
-            var borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            var user = entMan.SpawnEntity(User, map.GridCoords);
-            var item = entMan.SpawnEntity(Stray, map.GridCoords);
-            var card = entMan.SpawnEntity(PlainCard, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(User, map.GridCoords);
+            var item = entMan.SpawnAttachedTo(Stray, map.GridCoords);
+            var card = entMan.SpawnAttachedTo(PlainCard, map.GridCoords);
             entMan.System<SharedAccessSystem>().TrySetTags(card, new ProtoId<AccessLevelPrototype>[] { Access });
 
             // The panel is shut, so the cell slot is closed too.

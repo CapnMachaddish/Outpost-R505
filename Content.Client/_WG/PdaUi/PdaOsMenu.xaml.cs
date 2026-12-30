@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Client.GameTicking.Managers;
 using Content.Shared._NF.Bank;
 using Content.Shared.CartridgeLoader;
@@ -50,6 +51,15 @@ public sealed partial class PdaOsMenu : PdaOsWindow
     private EntityUid? _activeProgramUid;
 
     private int _currentView;
+
+    /// <summary>The window's size before a hosted program grew it, given back when the program's view is left.</summary>
+    private Vector2? _sizeBeforeProgram;
+
+    /// <summary>
+    /// Whether the PDA has shown no program yet and hasn't heard that none runs. One that opens on a running program
+    /// opens at the corner it was closed at, already grown.
+    /// </summary>
+    private bool _justOpened = true;
 
     public event Action<EntityUid>? OnProgramItemPressed;
     public event Action<EntityUid>? OnUninstallButtonPressed;
@@ -109,7 +119,8 @@ public sealed partial class PdaOsMenu : PdaOsWindow
         WireInfoRow(WarLevelLabel, () => _warLevel);
         WireInfoRow(StationTimeLabel, () => _shiftTime);
         WireInfoRow(CurrentDateLabel, () => _currentDate);
-        WireInfoRow(BalanceLabel, () => _balance);
+        // The balance opens the bank ledger rather than copying itself (#1347).
+        BalanceLabel.OnPressed += _ => IoCManager.Resolve<IEntityManager>().System<Content.Client._WG.BankLedger.WGBankLedgerSystem>().Open();
         WireInfoRow(ShuttleDeedLabel, () => _shuttleDeed);
     }
 
@@ -257,6 +268,8 @@ public sealed partial class PdaOsMenu : PdaOsWindow
     public void SetActiveProgram(EntityUid? program)
     {
         _activeProgramUid = program;
+        if (program == null)
+            _justOpened = false;
         HighlightActiveProgram();
     }
 
@@ -344,6 +357,48 @@ public sealed partial class PdaOsMenu : PdaOsWindow
 
         ViewContainer.GetChild(view).Visible = true;
         _currentView = view;
+        FitToView(view);
+    }
+
+    /// <summary>Grows the window to what a hosted program asks while its view shows, and gives the old size back on any other.</summary>
+    private void FitToView(int view)
+    {
+        IPdaProgramSize? program = null;
+        if (view == ProgramViewIndex)
+        {
+            foreach (var child in ProgramView.Children)
+            {
+                if (child is IPdaProgramSize sized)
+                    program = sized;
+            }
+        }
+
+        if (program == null && _sizeBeforeProgram == null)
+            return;
+
+        // Before the window's first layout only its set size is known, as when it opens on a running program.
+        var current = float.IsNaN(SetSize.X) || float.IsNaN(SetSize.Y) ? Size : SetSize;
+        var screen = Parent?.Size ?? UserInterfaceManager.RootControl.Size;
+        Vector2 wanted;
+        if (program != null)
+        {
+            wanted = Vector2.Max(current, Vector2.Min(program.WindowSize, screen - new Vector2(24f)));
+            if (wanted == current)
+                return;
+
+            _sizeBeforeProgram ??= current;
+        }
+        else
+        {
+            wanted = _sizeBeforeProgram!.Value;
+            _sizeBeforeProgram = null;
+        }
+
+        SetSize = wanted;
+        // Grown or shrunk about its middle, and kept on the screen. Reopened, it keeps its corner, or it would creep up and left.
+        var corner = _justOpened ? Position : Position - (wanted - current) / 2f;
+        _justOpened = false;
+        LayoutContainer.SetPosition(this, Vector2.Max(Vector2.Zero, Vector2.Min(corner, screen - wanted)));
     }
 
     private void HideAllViews()

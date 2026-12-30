@@ -138,7 +138,7 @@ public abstract partial class SharedXenoDoomSystem : EntitySystem
             if (!_examine.InRangeUnOccluded(xeno, mob, xeno.Comp.Range))
                 continue;
 
-            if (!_xeno.CanAbilityAttackTarget(xeno, mob))
+            if (!_xeno.CanAreaAttackTarget(xeno, mob))
                 continue;
 
             _status.TryAddStatusEffect<RMCBlindedComponent>(mob, "Blinded", xeno.Comp.DazeTime, true);

@@ -1,0 +1,4 @@
+- files: ["check.svg", "check.svg.192dpi.png", "eye.svg", "eye.svg.192dpi.png", "hand.svg", "hand.svg.192dpi.png", "handshake.svg", "handshake.svg.192dpi.png", "life-ring.svg", "life-ring.svg.192dpi.png", "thumbs-up.svg", "thumbs-up.svg.192dpi.png", "triangle-exclamation.svg", "triangle-exclamation.svg.192dpi.png", "xmark.svg", "xmark.svg.192dpi.png"]
+  license: "CC-BY-4.0"
+  copyright: "Font Awesome Free 6.7.2 icons by Fonticons, Inc. (https://fontawesome.com), recoloured white and rendered to PNG with Tools/_WG/ChatInput/gen_chat_icons.py. Full licence in LICENSE-FontAwesome.txt."
+  source: "https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/solid"

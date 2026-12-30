@@ -38,6 +38,7 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance)
 
     public override void Initialize()
     {
@@ -170,7 +171,14 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
                 _audioSystem.PlayPredicted(component.Sound, uid, user);
             else if (_netMan.IsServer)
                 // don't predict sounds that client couldn't have played already
-                _audioSystem.PlayPvs(component.Sound, uid);
+                // WOLFGATE(Performance) START: throws and repeated noises make no sound entity
+                // Not spawns and triggers, whose source may not be there for the client yet or any more, nor landings, capped already.
+                // _audioSystem.PlayPvs(component.Sound, uid);
+                if (component is EmitSoundOnThrowComponent or SpamEmitSoundComponent)
+                    _wgLightSound.PlayPvs(component.Sound, uid);
+                else
+                    _audioSystem.PlayPvs(component.Sound, uid);
+                // WOLFGATE END
         }
     }
 
@@ -197,7 +205,8 @@ public abstract partial class SharedEmitSoundSystem : EntitySystem
 
         if (_netMan.IsServer && sound != null)
         {
-            _audioSystem.PlayPvs(_audioSystem.ResolveSound(sound), uid, AudioParams.Default.WithVolume(volume));
+            // _audioSystem.PlayPvs(_audioSystem.ResolveSound(sound), uid, AudioParams.Default.WithVolume(volume));
+            _wgLightSound.PlayPvs(sound, uid, AudioParams.Default.WithVolume(volume)); // WOLFGATE(Performance): bumps make no sound entity
         }
     }
 

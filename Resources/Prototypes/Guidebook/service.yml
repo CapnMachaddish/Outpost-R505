@@ -1,7 +1,8 @@
 - type: guideEntry
   id: Service
   name: guide-entry-service
-  text: "/ServerInfo/Guidebook/Service/Service.xml"
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
+  text: "/ServerInfo/Guidebook/Service/Service.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
   children:
   - Bartender
@@ -12,20 +13,20 @@
 - type: guideEntry
   id: Bartender
   name: guide-entry-bartender
-  text: "/ServerInfo/Guidebook/Service/Bartender.xml"
+  text: "/ServerInfo/Guidebook/Service/Bartender.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Botany
   name: guide-entry-botany
-  text: "/ServerInfo/Guidebook/Service/Botany.xml"
+  text: "/ServerInfo/Guidebook/Service/Botany.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Chef
   name: guide-entry-chef
-  text: "/ServerInfo/Guidebook/Service/Chef.xml"
+  text: "/ServerInfo/Guidebook/Service/Chef.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Janitorial
   name: guide-entry-janitorial
-  text: "/ServerInfo/Guidebook/Service/Janitorial.xml"
+  text: "/ServerInfo/Guidebook/Service/Janitorial.md" # WOLFGATE(Guidebook): Markdown page

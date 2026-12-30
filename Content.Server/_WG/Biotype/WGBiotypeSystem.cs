@@ -109,6 +109,9 @@ public sealed partial class WGBiotypeSystem : SharedWGBiotypeSystem
             humanoid.Biotype = effective;
             Dirty(mob, humanoid);
         }
+
+        var settled = new WGBiotypeSettledEvent(mob, effective, species);
+        RaiseLocalEvent(ref settled);
     }
 
     /// <summary>The body prototype the species' own mob is built with.</summary>
@@ -175,7 +178,7 @@ public sealed partial class WGBiotypeSystem : SharedWGBiotypeSystem
                 slot.ContainerSlot is not { } container)
                 continue;
 
-            var item = Spawn(starting, Transform(mob).Coordinates);
+            var item = SpawnAttachedTo(starting, Transform(mob).Coordinates);
             if (!_containers.Insert(item, container))
                 Del(item);
         }

@@ -83,7 +83,9 @@ public sealed partial class CrewMonitoringServerSystem : EntitySystem
         foreach (var (address, sensor) in component.SensorStatus)
         {
             var dif = _gameTiming.CurTime - sensor.Timestamp;
-            if (dif.Seconds > component.SensorTimeout)
+            // WOLFGATE(NpcCrew): the whole age, not its seconds part, which wrapped every minute and kept stale sensors (#626)
+            // if (dif.Seconds > component.SensorTimeout)
+            if (dif.TotalSeconds > component.SensorTimeout)
                 component.SensorStatus.Remove(address);
         }
     }

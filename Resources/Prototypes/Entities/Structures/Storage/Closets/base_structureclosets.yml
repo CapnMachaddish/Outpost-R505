@@ -8,6 +8,7 @@
   components:
   # WOLFGATE(SprayPainting): closets and lockers accept furniture paint.
   - type: SprayPaintable
+  - type: WGPerchSpot # WOLFGATE(Perch): a cat or a bird can sit on top
   - type: Animateable
   - type: ResistLocker
   - type: Transform
@@ -146,7 +147,7 @@
   - type: Transform
     noRot: false
   - type: Sprite
-    offset: 0, -0.15625
+    offset: 0, 0 # WOLFGATE(Resprites): Fix a random offset given to this locker.
     drawdepth: WallMountedItems
     noRot: false
     sprite: _WG/Resprites/Wizden/Storage/ClosetsWallmounted/generic.rsi
@@ -248,6 +249,7 @@
   name: suit storage unit
   description: A fancy hi-tech storage unit made for storing space suits.
   components:
+  - type: WGPerchSpot # WOLFGATE(Perch): a cat or a bird can sit on top
   - type: AccessReader
   - type: Lock
   - type: Anchorable

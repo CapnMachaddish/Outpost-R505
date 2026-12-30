@@ -1,3 +1,4 @@
+using Content.Server._Mono.GridClaimer;
 using Content.Server._WG.Performance;
 using Content.Server.Worldgen.Systems.Debris;
 using Content.Shared._WG.Cleanup;
@@ -26,6 +27,12 @@ public sealed partial class GridCleanupSystem
     private bool WGFieldDebris(EntityUid uid)
     {
         return _wgKeepFieldDebris && _wgDebris.GetDebrisOwner(uid) != null;
+    }
+
+    /// <summary>Whether someone has claimed this grid with a banner.</summary>
+    private bool WGClaimed(EntityUid uid)
+    {
+        return TryComp<ClaimableGridComponent>(uid, out var claimable) && claimable.Claimed;
     }
 
     /// <summary>A hull leaves its map at once and its contents go under the grid deletion budget.</summary>

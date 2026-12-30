@@ -62,6 +62,10 @@ public sealed partial class PersistentProfileSystem : EntitySystem
         slot = default;
         profile = default!;
 
+        // WOLFGATE(RaceDiona): what is on a body lent to someone isn't saved to the character of who has it
+        if (HasComp<Content.Shared._WG.RaceDiona.WGBorrowedBodyComponent>(uid))
+            return false;
+
         if (!_players.TryGetSessionByEntity(uid, out var foundSession) ||
             !_preferences.TryGetCachedPreferences(foundSession.UserId, out var preferences) ||
             preferences.SelectedCharacter is not HumanoidCharacterProfile humanoid)

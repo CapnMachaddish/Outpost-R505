@@ -87,7 +87,7 @@ public sealed class GearMountsTest : InteractionTest
 
     private EntityUid Spawn(string prototype)
     {
-        return SEntMan.SpawnEntity(prototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+        return SEntMan.SpawnAttachedTo(prototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
     }
 
     private async Task<EntityUid> Equip()
@@ -272,6 +272,66 @@ public sealed class GearMountsTest : InteractionTest
                 });
             }
         }
+    }
+
+    /// <summary>A pocket on a part takes what a pocket does, is hidden from a search like one, and drops it with the part.</summary>
+    [Test]
+    public async Task PocketHoldsASmallItem()
+    {
+        var slot = WGGearMount.SlotName(_rig.Parts.Count - 1, BodyRigRules.PocketMount);
+        await Server.WaitAssertion(() =>
+        {
+            var rig = _rig.Clone();
+            rig.Parts[^1].Mount = BodyRigRules.PocketMount;
+            rig.Anchors.RemoveAll(a => a.Slot == BodyRigAnchorSlot.Mount);
+            Assert.That(BodyRigRules.Validate(rig.Clone(), BodyRigRules.Limits.Default), Is.Null);
+            var hash = ServerBodyRigSystem.Hash(rig);
+            Wear(hash);
+            SEntMan.System<ServerBodyRigSystem>().FitLimbs(SPlayer, hash, rig);
+
+            var pocket = Slots(true).Single(s => s.Name == slot);
+            var pen = Spawn("Pen");
+            Assert.Multiple(() =>
+            {
+                Assert.That(pocket.SlotFlags, Is.EqualTo(SlotFlags.POCKET));
+                Assert.That(pocket.StripHidden, Is.True);
+                Assert.That(_inventory.CanEquip(SPlayer, Spawn("ClothingBackpack"), slot, out _), Is.False);
+                Assert.That(_inventory.CanEquip(SPlayer, Spawn(Saddlebags), slot, out _), Is.False);
+                Assert.That(_inventory.TryEquip(SPlayer, pen, slot), Is.True, "It needs no clothes.");
+            });
+
+            var bodies = SEntMan.System<SharedBodySystem>();
+            var tail = bodies.GetBodyChildrenOfType(SPlayer, BodyPartType.Tail).Single().Id;
+            var on = bodies.GetParentPartAndSlotOrNull(tail)!.Value;
+            Assert.That(bodies.DetachPart(on.Parent, on.Slot, tail), Is.True);
+            Assert.That(_inventory.HasSlot(SPlayer, slot), Is.False);
+            Assert.That(SEntMan.GetComponent<TransformComponent>(pen).ParentUid, Is.Not.EqualTo(SPlayer));
+        });
+    }
+
+    /// <summary>Gear made for a mount isn't seen while it is in a pocket.</summary>
+    [Test]
+    public async Task PocketShowsNothing()
+    {
+        var slot = WGGearMount.SlotName(_rig.Parts.Count - 1, BodyRigRules.PocketMount);
+        var rig = _rig.Clone();
+        rig.Parts[^1].Mount = BodyRigRules.PocketMount;
+        rig.Anchors.RemoveAll(a => a.Slot == BodyRigAnchorSlot.Mount);
+        var hash = ServerBodyRigSystem.Hash(rig);
+        await Client.WaitPost(() => CEntMan.System<ClientBodyRigSystem>().Remember(hash, rig));
+        await Server.WaitAssertion(() =>
+        {
+            Wear(hash);
+            SEntMan.System<ServerBodyRigSystem>().FitLimbs(SPlayer, hash, rig);
+            Assert.That(_inventory.TryEquip(SPlayer, Spawn("WGClothingMountBand"), slot), Is.True);
+        });
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(CPlayer);
+            Assert.That(CEntMan.System<InventorySystem>().TryGetSlotEntity(CPlayer, slot, out _), Is.True);
+            Assert.That(CEntMan.System<SpriteSystem>().LayerMapTryGet((CPlayer, sprite), $"{slot}-gear", out _, false), Is.False);
+        });
     }
 
     [Test]

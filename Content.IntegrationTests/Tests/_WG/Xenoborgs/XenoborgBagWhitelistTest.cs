@@ -21,13 +21,13 @@ public sealed class XenoborgBagWhitelistTest
         await server.WaitAssertion(() =>
         {
             var storage = entMan.System<SharedStorageSystem>();
-            var bag = entMan.SpawnEntity("XenoborgMaterialBag", map.GridCoords);
+            var bag = entMan.SpawnAttachedTo("XenoborgMaterialBag", map.GridCoords);
 
             foreach (var id in new[] { "AutolatheMachineCircuitboard", "CommsComputerCircuitboard", "DoorElectronics", "SheetSteel1" })
-                Assert.That(storage.CanInsert(bag, entMan.SpawnEntity(id, map.GridCoords), out _), Is.True, $"The bag refuses {id}.");
+                Assert.That(storage.CanInsert(bag, entMan.SpawnAttachedTo(id, map.GridCoords), out _), Is.True, $"The bag refuses {id}.");
 
             foreach (var id in new[] { "Crowbar", "FoodBreadPlain" })
-                Assert.That(storage.CanInsert(bag, entMan.SpawnEntity(id, map.GridCoords), out _), Is.False, $"The bag takes {id}.");
+                Assert.That(storage.CanInsert(bag, entMan.SpawnAttachedTo(id, map.GridCoords), out _), Is.False, $"The bag takes {id}.");
         });
 
         await pair.CleanReturnAsync();

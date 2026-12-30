@@ -95,6 +95,7 @@ public sealed partial class XenoNestSystem : EntitySystem
 
         SubscribeLocalEvent<XenoNestedComponent, ComponentStartup>(OnNestedAdd);
         SubscribeLocalEvent<XenoNestedComponent, ComponentRemove>(OnNestedRemove);
+        SubscribeLocalEvent<XenoNestedComponent, EntParentChangedMessage>(OnNestedParentChanged);
         SubscribeLocalEvent<XenoNestedComponent, PreventCollideEvent>(OnNestedPreventCollide);
         SubscribeLocalEvent<XenoNestedComponent, PullAttemptEvent>(OnNestedPullAttempt);
         SubscribeLocalEvent<XenoNestedComponent, InteractionAttemptEvent>(OnNestedInteractionAttempt);
@@ -158,7 +159,7 @@ public sealed partial class XenoNestSystem : EntitySystem
 
     private void OnNestedRemove(Entity<XenoNestedComponent> ent, ref ComponentRemove args)
     {
-        DetachNested(null, ent);
+        DetachNested(null, ent, ent.Comp);
         _actionBlocker.UpdateCanMove(ent);
 
         _parasite.RefreshIncubationMultipliers(ent.Owner);
@@ -180,6 +181,34 @@ public sealed partial class XenoNestSystem : EntitySystem
 
             _ghost.SetCanReturnToBody(ghost, true);
         }
+    }
+
+    /// <summary>A host taken out of its nest by other means, such as a body bag, is free where it is now.</summary>
+    private void OnNestedParentChanged(Entity<XenoNestedComponent> ent, ref EntParentChangedMessage args)
+    {
+        var nest = ent.Comp.Nest;
+        if (_net.IsClient || _timing.ApplyingState || ent.Comp.Detached || !nest.IsValid() || args.Transform.ParentUid == nest)
+            return;
+
+        ent.Comp.Detached = true;
+        FreeSurface(nest);
+        if (!TerminatingOrDeleted(nest))
+        {
+            // Cleared first, or the nest would pull the host back out when it is deleted.
+            if (_xenoNestQuery.TryComp(nest, out var nestComp))
+            {
+                nestComp.Nested = null;
+                Dirty(nest, nestComp);
+            }
+
+            QueueDel(nest);
+        }
+
+        if (TerminatingOrDeleted(ent))
+            return;
+
+        Dirty(ent);
+        RemCompDeferred<XenoNestedComponent>(ent);
     }
 
     private void OnSurfaceDoAfterAttempt(Entity<XenoNestSurfaceComponent> ent, ref DoAfterAttemptEvent<XenoNestDoAfterEvent> args)
@@ -540,7 +569,11 @@ public sealed partial class XenoNestSystem : EntitySystem
 
     }
 
-    private void DetachNested(EntityUid? nest, EntityUid? nestedNullable)
+    /// <summary>
+    /// Takes a host out of its nest, once, and sets it down in front of the wall. A component being removed can't be
+    /// looked up any more, so its own removal passes it as <paramref name="nestedComp"/>.
+    /// </summary>
+    private void DetachNested(EntityUid? nest, EntityUid? nestedNullable, XenoNestedComponent? nestedComp = null)
     {
         if (_timing.ApplyingState)
             return;
@@ -552,31 +585,16 @@ public sealed partial class XenoNestSystem : EntitySystem
             return;
         }
 
-        if (TryComp(nested, out XenoNestedComponent? nestedComp))
-        {
-            nest ??= nestedComp.Nest;
+        // Already out of the nest: moving it again would push it on, or pull it out of a body bag.
+        if (nestedComp == null && !TryComp(nested, out nestedComp) || nestedComp.Detached)
+            return;
 
-            if (nestedComp.Detached)
-                return;
-
-            nestedComp.Detached = true;
+        nest ??= nestedComp.Nest;
+        nestedComp.Detached = true;
+        if (!nestedComp.Deleted)
             Dirty(nested, nestedComp);
 
-            if (TryComp(nest, out XenoNestComponent? nestComp) &&
-                TryComp(nestComp.Surface, out XenoNestSurfaceComponent? surfaceComp))
-            {
-                foreach (var (dir, nestUid) in surfaceComp.Nests)
-                {
-                    if (nestUid != nest)
-                        continue;
-
-                    surfaceComp.Nests.Remove(dir);
-                    break;
-                }
-
-                Dirty(nestComp.Surface.Value, surfaceComp);
-            }
-        }
+        FreeSurface(nest);
 
         var position = xform.LocalPosition;
         _transform.SetLocalPosition(nested, position + xform.LocalRotation.ToWorldVec() / 2);
@@ -584,6 +602,27 @@ public sealed partial class XenoNestSystem : EntitySystem
 
         RemCompDeferred<XenoNestedComponent>(nested);
         QueueDel(nest);
+    }
+
+    /// <summary>Takes a nest off the wall it is on, so another can be made in its place.</summary>
+    private void FreeSurface(EntityUid? nest)
+    {
+        if (!TryComp(nest, out XenoNestComponent? nestComp) ||
+            !TryComp(nestComp.Surface, out XenoNestSurfaceComponent? surfaceComp))
+        {
+            return;
+        }
+
+        foreach (var (dir, nestUid) in surfaceComp.Nests)
+        {
+            if (nestUid != nest)
+                continue;
+
+            surfaceComp.Nests.Remove(dir);
+            break;
+        }
+
+        Dirty(nestComp.Surface.Value, surfaceComp);
     }
 
     private bool TryGetNestedWallOccluder(Entity<XenoNestedComponent> nested, out Entity<OccluderComponent> occluder)

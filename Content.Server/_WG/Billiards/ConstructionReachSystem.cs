@@ -4,7 +4,7 @@ using Content.Shared._WG.Billiards;
 namespace Content.Server._WG.Billiards;
 
 /// <summary>Measures construction reach to the nearest tile of a <see cref="TilesNotBlocked"/> footprint.</summary>
-public sealed class ConstructionReachSystem : EntitySystem
+public sealed partial class ConstructionReachSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
 

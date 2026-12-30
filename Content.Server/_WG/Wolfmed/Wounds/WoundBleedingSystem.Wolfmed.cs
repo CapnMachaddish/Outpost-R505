@@ -20,9 +20,10 @@ public sealed partial class WoundBleedingSystem
     /// </summary>
     private float GetTreatmentMultiplier(EntityUid wound, BleedingTreatment treatment)
     {
-        // Avali stasis holds every bleed on the body for as long as it lasts (WolfmedStasisSystem).
+        // Avali stasis holds every bleed on the body for as long as it lasts (WolfmedStasisSystem), and so does a
+        // medical pod (WolfmedBleedHoldContainerSystem).
         if (TryComp(wound, out WoundComponent? core) && TryGetBody(core.HoldingPart, out var body) &&
-            HasComp<WolfmedStasisHoldComponent>(body))
+            (HasComp<WolfmedStasisHoldComponent>(body) || HasComp<WolfmedBleedHeldComponent>(body)))
             return 0f;
 
         if (_traits.TryGetBehavior(wound, out WolfmedArterialBleedBehavior behavior) &&
@@ -38,9 +39,10 @@ public sealed partial class WoundBleedingSystem
     /// worst bleed first, and never touches a dressing, clamp or tourniquet. It is not scaled by
     /// <see cref="WolfmedCVars.BleedRate"/>: that knob slows bleeds, not the drugs that stop them.
     /// An arterial bleed only clots down to its <see cref="WolfmedArterialBleedBehavior.CoagulantFloor"/>, so it slows
-    /// and keeps pumping. Positive opens or deepens a systemic bleed, as Onyx's <c>ModifyBleed</c> did.
+    /// and keeps pumping, unless <paramref name="closeArteries"/> is set. Positive opens or deepens a systemic bleed, as
+    /// Onyx's <c>ModifyBleed</c> did.
     /// </summary>
-    public bool ApplyReagentBleeding(EntityUid body, float amount)
+    public bool ApplyReagentBleeding(EntityUid body, float amount, bool closeArteries = false)
     {
         if (!_net.IsServer || amount == 0f || !HasComp<WoundHostComponent>(body))
             return false;
@@ -61,7 +63,8 @@ public sealed partial class WoundBleedingSystem
             var wanted = remaining >= bleeding.CurrentRate
                 ? bleeding.BleedingSeverity
                 : FixedPoint2.New(bleeding.BleedingSeverity.Float() * remaining / flow);
-            if (_traits.TryGetBehavior(uid, out WolfmedArterialBleedBehavior artery))
+            if (_traits.TryGetBehavior(uid, out WolfmedArterialBleedBehavior artery) &&
+                !(closeArteries && ClosesWithoutSurgery(core)))
             {
                 var floor = FixedPoint2.New(core.Severity.Float() * Math.Clamp(artery.CoagulantFloor, 0f, 1f));
                 wanted = FixedPoint2.Min(wanted, FixedPoint2.Max(FixedPoint2.Zero, bleeding.BleedingSeverity - floor));
@@ -99,6 +102,19 @@ public sealed partial class WoundBleedingSystem
     }
 
     /// <summary>
+    /// Cryoxadone's bleed treatment: takes <paramref name="rate"/> off the body's bleed rate, worst first and arteries
+    /// included. An opened abdomen still only slows, and an internal bleed is left to surgery.
+    /// </summary>
+    public void SealBleeds(EntityUid body, float rate)
+    {
+        ApplyReagentBleeding(body, -MathF.Max(0f, rate), closeArteries: true);
+    }
+
+    /// <summary>Whether anything short of surgery closes this wound, as sutures do a cut artery under a tourniquet.</summary>
+    private bool ClosesWithoutSurgery(WoundComponent wound) =>
+        _prototypes.TryIndex(wound.Prototype, out var prototype) && prototype.HealingMultiplier > 0f;
+
+    /// <summary>
     /// A systemic bleed is nothing but its bleeding: it has no damage to heal and no rate for the surgery to find,
     /// so once the blood stops the wound goes with it.
     /// </summary>
@@ -112,7 +128,7 @@ public sealed partial class WoundBleedingSystem
         bleeding.NaturalClotting >= bleeding.BaseRate && _wounds.RemoveWound((uid, wound));
 
     /// <summary>Whether a topical's bloodloss modifier is allowed to eat this wound's bleeding severity.</summary>
-    private bool AllowsTopicalBleedReduction(Entity<WoundComponent> wound) =>
+    public bool AllowsTopicalBleedReduction(Entity<WoundComponent> wound) =>
         !_traits.TryGetBehavior(wound.AsNullable(), out WolfmedArterialBleedBehavior behavior) ||
         behavior.TopicalsReduceBleeding;
 

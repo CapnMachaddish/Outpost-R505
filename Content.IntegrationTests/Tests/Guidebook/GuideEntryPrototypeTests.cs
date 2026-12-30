@@ -1,5 +1,6 @@
 using Content.Client.Guidebook;
 using Content.Client.Guidebook.Richtext;
+using Content.Shared._WG.Guidebook.Markdown; // WOLFGATE(Guidebook)
 using Robust.Shared.ContentPack;
 using Robust.Shared.Prototypes;
 using System.Linq;
@@ -29,7 +30,7 @@ public sealed class GuideEntryPrototypeTests
             await client.WaitAssertion(() =>
             {
                 using var reader = resMan.ContentFileReadText(proto.Text);
-                var text = reader.ReadToEnd();
+                var text = WGGuidePageSource.ToMarkup(reader.ReadToEnd(), proto.Text); // WOLFGATE(Guidebook): Markdown pages
                 Assert.That(parser.TryAddMarkup(new Document(), text), $"Failed to parse guidebook: {proto.Id}");
             });
 

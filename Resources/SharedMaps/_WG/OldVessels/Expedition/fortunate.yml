@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/10/2025 13:38:28
-  entityCount: 985
+  entityCount: 986
 maps: []
 grids:
 - 1
@@ -3248,7 +3248,7 @@ entities:
     - type: Transform
       pos: 5.695085,-6.4440017
       parent: 1
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 448
     components:
@@ -3290,7 +3290,7 @@ entities:
           - 456
           - 457
           - 458
-- proto: ClosetWallO2Filled
+- proto: CabinetWallO2Filled
   entities:
   - uid: 459
     components:
@@ -3314,7 +3314,7 @@ entities:
     - type: Transform
       pos: -1.5,5.5
       parent: 1
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 463
     components:
@@ -3614,6 +3614,13 @@ entities:
       parent: 507
     - type: Physics
       canCollide: False
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 986
+    components:
+    - type: Transform
+      pos: -1.5,-5.5
+      parent: 1
 - proto: FaxMachineBase
   entities:
   - uid: 510

@@ -28,7 +28,7 @@ public sealed class WGFeedbackBatch1118Test
 
         await server.WaitAssertion(() =>
         {
-            var uid = server.EntMan.SpawnEntity(headset, map.GridCoords);
+            var uid = server.EntMan.SpawnAttachedTo(headset, map.GridCoords);
             var holder = server.EntMan.GetComponent<EncryptionKeyHolderComponent>(uid);
             if (defaultChannel != null)
                 Assert.That(holder.DefaultChannel, Is.EqualTo(defaultChannel));
@@ -50,9 +50,9 @@ public sealed class WGFeedbackBatch1118Test
 
         await server.WaitAssertion(() =>
         {
-            var remade = server.EntMan.SpawnEntity("WGRemadeExploderEnhanced", map.GridCoords);
-            var pda = server.EntMan.SpawnEntity("PassengerPDA", map.GridCoords);
-            var paper = server.EntMan.SpawnEntity("Paper", map.GridCoords);
+            var remade = server.EntMan.SpawnAttachedTo("WGRemadeExploderEnhanced", map.GridCoords);
+            var pda = server.EntMan.SpawnAttachedTo("PassengerPDA", map.GridCoords);
+            var paper = server.EntMan.SpawnAttachedTo("Paper", map.GridCoords);
 
             var onPda = new UserOpenActivatableUIAttemptEvent(remade, pda);
             server.EntMan.EventBus.RaiseLocalEvent(remade, onPda);
@@ -118,8 +118,8 @@ public sealed class WGFeedbackBatch1118Test
 
         await server.WaitAssertion(() =>
         {
-            var kept = server.EntMan.SpawnEntity("MachineThermobath", map.GridCoords);
-            var replaced = server.EntMan.SpawnEntity("KitchenReagentGrinder", map.GridCoords);
+            var kept = server.EntMan.SpawnAttachedTo("MachineThermobath", map.GridCoords);
+            var replaced = server.EntMan.SpawnAttachedTo("KitchenReagentGrinder", map.GridCoords);
             Assert.That(server.EntMan.GetComponent<TransformComponent>(kept).Anchored, Is.True);
             Assert.That(server.EntMan.GetComponent<TransformComponent>(replaced).Anchored, Is.True);
 

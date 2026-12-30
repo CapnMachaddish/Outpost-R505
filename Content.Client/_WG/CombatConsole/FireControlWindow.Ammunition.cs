@@ -9,6 +9,19 @@ namespace Content.Client._Mono.FireControl.UI;
 
 public sealed partial class FireControlWindow
 {
+    /// <summary>A weapon's supply, with the seconds left in front of it while it is in a long wait between shots.</summary>
+    private WGGaugeReading WgWeaponReading(NetEntity uid)
+    {
+        var reading = WgSupplyReading(uid);
+        if (_currentState is not { Connected: true } state || !state.Combat.NextShots.TryGetValue(uid, out var next))
+            return reading;
+        var seconds = (int) Math.Ceiling((next - _wgTiming.CurTime).TotalSeconds);
+        return seconds <= 0 ? reading : reading with
+        {
+            Text = Loc.GetString("wg-weapon-supply-wait", ("seconds", seconds), ("supply", reading.Text)),
+        };
+    }
+
     private WGGaugeReading WgSupplyReading(NetEntity uid)
     {
         if (_currentState is not { Connected: true } state)
@@ -58,12 +71,12 @@ public sealed partial class FireControlWindow
         button.MuteSounds = true;
         button.OnPressed -= WGConsoleAudio.Press;
         button.OnPressed += WGConsoleAudio.Press;
-        button.AddChild(new WGWeaponRow(button, () => WgSupplyReading(uid)));
+        button.AddChild(new WGWeaponRow(button, () => WgWeaponReading(uid)));
     }
 
     private bool WgUpdateWeaponSupplyText(Button button, FireControllableEntry controllable)
     {
-        var reading = WgSupplyReading(controllable.NetEntity);
+        var reading = WgWeaponReading(controllable.NetEntity);
         if (button.Text != controllable.Name)
             button.Text = controllable.Name;
         var tip = Loc.GetString("wg-console-weapon-supply", ("name", controllable.Name), ("supply", reading.Text));

@@ -63,7 +63,7 @@ public sealed partial class WGRoundSetupLobbyTest
                     HumanoidCharacterProfile.DefaultWithSpecies("Diona").WithoutAllTraitPreferences().WithName("Crew Responder").WithBankBalance(1000000)).Wait();
                 ticker.StartRound(force: true);
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace));
+                    server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.Spawn(null, MapCoordinates.Nullspace));
             });
             var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Ship });
             var id = state.OwnLobby!.Value;

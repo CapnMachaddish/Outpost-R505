@@ -60,6 +60,8 @@
 - type: loadout
   id: WGWeaponCaseLongLeeEnfieldRegisteredLoadout
   name: lee enfield gun case
+  description: wg-loadout-holds-lee-enfield
+  previewEntity: WeaponRifleLeeEnfield
   price: 12500
   inhand:
   - WGWeaponCaseLongLeeEnfieldRegistered
@@ -67,6 +69,8 @@
 - type: loadout
   id: WGWeaponCaseLongVulcanFCMCRegisteredLoadout
   name: vulcan fcmc gun case
+  description: wg-loadout-holds-vulcan-fcmc
+  previewEntity: WeaponRifleVulcanFCMC
   price: 30000
   inhand:
   - WGWeaponCaseLongVulcanFCMCRegistered
@@ -74,6 +78,8 @@
 - type: loadout
   id: WGWeaponCaseLongPrometheusRegisteredLoadout
   name: prometheus gun case
+  description: wg-loadout-holds-prometheus
+  previewEntity: WeaponRiflePrometheus
   price: 15000
   inhand:
   - WGWeaponCaseLongPrometheusRegistered
@@ -81,6 +87,8 @@
 - type: loadout
   id: WGWeaponCaseLongNovaliteRegisteredLoadout
   name: novalite gun case
+  description: wg-loadout-holds-novalite
+  previewEntity: WeaponRifleNovaliteC1
   price: 5000
   inhand:
   - WGWeaponCaseLongNovaliteRegistered
@@ -88,6 +96,8 @@
 - type: loadout
   id: WGWeaponCaseLongGestioRegisteredLoadout
   name: gestio gun case
+  description: wg-loadout-holds-gestio
+  previewEntity: WeaponRifleGestio
   price: 5000
   inhand:
   - WGWeaponCaseLongGestioRegistered
@@ -95,6 +105,8 @@
 - type: loadout
   id: WGWeaponCaseLongKnallstockRegisteredLoadout
   name: knallstock gun case
+  description: wg-loadout-holds-knallstock
+  previewEntity: WeaponSubMachineGunKnallstock
   price: 5000
   inhand:
   - WGWeaponCaseLongKnallstockRegistered
@@ -102,6 +114,8 @@
 - type: loadout
   id: WGWeaponCaseLongKeyboardRegisteredLoadout
   name: keyboard gun case
+  description: wg-loadout-holds-keyboard
+  previewEntity: WeaponSubMachineGunTypewriterPMC
   price: 5000
   inhand:
   - WGWeaponCaseLongKeyboardRegistered
@@ -109,6 +123,8 @@
 - type: loadout
   id: WGWeaponCaseLongAK220RegisteredLoadout
   name: ak-220 gun case
+  description: wg-loadout-holds-ak220
+  previewEntity: WeaponSubMachineGunAK220
   price: 5000
   inhand:
   - WGWeaponCaseLongAK220Registered
@@ -116,6 +132,8 @@
 - type: loadout
   id: WGWeaponCaseLongKammererRegisteredLoadout
   name: kammerer gun case
+  description: wg-loadout-holds-kammerer
+  previewEntity: WeaponShotgunKammererPMC
   price: 5000
   inhand:
   - WGWeaponCaseLongKammererRegistered
@@ -459,6 +477,8 @@
 
 - type: loadout # Throwing Knifes Box
   id: MercenaryThrowingKnifeLoadout
+  description: wg-loadout-holds-throwing-knives
+  previewEntity: ThrowingKnife
   price: 0
   storage:
     back:
@@ -485,6 +505,8 @@
 - type: loadout #Iroh
   id: SecurityGuardIrohLoadout
   name: iroh gun case
+  description: wg-loadout-holds-iroh
+  previewEntity: WeaponRifleIroh
   price: 0
   inhand:
   - WeaponCaseLongIrohSecurity

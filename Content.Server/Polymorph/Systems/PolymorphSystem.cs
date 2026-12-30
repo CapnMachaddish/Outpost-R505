@@ -207,8 +207,9 @@ public sealed partial class PolymorphSystem : EntitySystem
             return null;
         // Mono End
 
-        // mostly just for vehicles
-        _buckle.TryUnbuckle(uid, uid, true);
+        // WOLFGATE(LiveFixes): a polybolt can hit a mob without a buckle component
+        if (_buckle.IsBuckled(uid))
+            _buckle.TryUnbuckle(uid, uid, true);
 
         var targetTransformComp = Transform(uid);
 

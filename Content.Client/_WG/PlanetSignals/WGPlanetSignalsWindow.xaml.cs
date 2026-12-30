@@ -58,7 +58,8 @@ public sealed partial class WGPlanetSignalsWindow : FancyWindow
     {
         if (!_entMan.TryGetComponent<WGPlanetSignalsComponent>(_body, out var comp))
         {
-            Close();
+            // Not Close() here: this runs inside the frame update that is walking the window layer's children.
+            UserInterfaceManager.DeferAction(Close);
             return;
         }
 

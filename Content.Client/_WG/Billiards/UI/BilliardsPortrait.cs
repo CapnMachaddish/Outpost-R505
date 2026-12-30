@@ -6,7 +6,7 @@ using Robust.Client.UserInterface;
 namespace Content.Client._WG.Billiards.UI;
 
 /// <summary>A player's head, drawn from their sprite, on their plate.</summary>
-public sealed class BilliardsPortrait : Control
+public sealed partial class BilliardsPortrait : Control
 {
     private const float FrameSize = 44f;
     private const float CompactFrameSize = 22f;

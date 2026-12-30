@@ -183,7 +183,7 @@ public sealed partial class LatheMenu : FancyWindow
             var unit = Loc.GetString(proto.Unit);
             var sheets = adjustedAmount / (float) sheetVolume;
 
-            var availableAmount = _materialStorage.GetMaterialAmount(Entity, id);
+            var availableAmount = _materialStorage.GetMaterialAmount(Entity, id) + GetFactionStock(prototype, id); // WOLFGATE(TradeGoods): a faction's stock counts toward its ship vouchers
             var missingAmount = Math.Max(0, adjustedAmount - availableAmount);
             var missingSheets = missingAmount / (float) sheetVolume;
 

@@ -106,7 +106,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
             if (_timing.IsFirstTimePredicted)
                 continue;
 
-            if (predicted.Coordinates is { } coordinates)
+            if (predicted.Coordinates is { } coordinates && coordinates.EntityId != uid) // WOLFGATE(Weapons): off every map its coordinates name itself, and setting those throws
                 _transform.SetCoordinates(uid, coordinates);
 
             predicted.Coordinates = null;

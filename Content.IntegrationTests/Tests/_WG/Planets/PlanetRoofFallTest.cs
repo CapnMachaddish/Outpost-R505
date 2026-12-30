@@ -35,8 +35,8 @@ public sealed class PlanetRoofFallTest
         await server.WaitPost(() =>
         {
             entMan.GetComponent<WGPlanetLayerComponent>(air).Gravity = 1f;
-            overHull = entMan.SpawnEntity("MobHuman", new EntityCoordinates(air, hullAt + new Vector2(7.5f, 4.5f)));
-            overGround = entMan.SpawnEntity("MobHuman", new EntityCoordinates(air, new Vector2(-30.5f, -30.5f)));
+            overHull = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(air, hullAt + new Vector2(7.5f, 4.5f)));
+            overGround = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(air, new Vector2(-30.5f, -30.5f)));
         });
 
         // Spawned bodies sleep until something moves them.

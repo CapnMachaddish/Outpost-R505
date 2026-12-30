@@ -240,14 +240,14 @@ public sealed class GeneticCloningTest
         await server.WaitAssertion(() =>
         {
             var database = entMan.System<GeneticDatabaseSystem>();
-            var console = entMan.SpawnEntity("computerBodyScanner", map.GridCoords);
+            var console = entMan.SpawnAttachedTo("computerBodyScanner", map.GridCoords);
             var client = entMan.GetComponent<GeneticDatabaseClientComponent>(console);
 
-            var first = entMan.SpawnEntity("GeneticDatabaseServer", map.GridCoords);
+            var first = entMan.SpawnAttachedTo("GeneticDatabaseServer", map.GridCoords);
             database.TryGetDatabase(console, out _);
             Assert.That(client.Database, Is.EqualTo(first));
 
-            var second = entMan.SpawnEntity("GeneticDatabaseServer", map.GridCoords);
+            var second = entMan.SpawnAttachedTo("GeneticDatabaseServer", map.GridCoords);
             entMan.System<SharedTransformSystem>().Unanchor(first);
             database.TryGetDatabase(console, out _);
             Assert.That(client.Database, Is.EqualTo(second), "An unanchored selection should fall back to the installed database.");
@@ -255,7 +255,7 @@ public sealed class GeneticCloningTest
             var otherGrid = entMan.System<SharedMapSystem>().CreateGridEntity(map.MapId);
             entMan.System<SharedMapSystem>().SetTile(otherGrid, otherGrid.Comp, Robust.Shared.Maths.Vector2i.Zero, map.Tile.Tile);
             entMan.System<SharedTransformSystem>().SetWorldPosition(otherGrid, new System.Numerics.Vector2(100, 100));
-            var offGrid = entMan.SpawnEntity("GeneticDatabaseServer", new EntityCoordinates(otherGrid, 0.5f, 0.5f));
+            var offGrid = entMan.SpawnAttachedTo("GeneticDatabaseServer", new EntityCoordinates(otherGrid, 0.5f, 0.5f));
             var offGridId = entMan.GetComponent<GeneticDatabaseComponent>(offGrid).Id;
             entMan.EventBus.RaiseLocalEvent(console, new GeneticDatabaseSelectMessage(offGridId));
             Assert.That(entMan.GetComponent<TransformComponent>(offGrid).GridUid, Is.EqualTo(otherGrid.Owner));

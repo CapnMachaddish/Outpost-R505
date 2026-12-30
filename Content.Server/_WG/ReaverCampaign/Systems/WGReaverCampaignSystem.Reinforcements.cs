@@ -194,6 +194,10 @@ public sealed partial class WGReaverCampaignSystem
             if (!hubEncounter.Ships.TryGetValue(home.Lead, out var hub) || TerminatingOrDeleted(hub.Grid))
                 continue;
 
+            // Hits on a reinforcement count toward its hub's attackers.
+            if (!lead.Virtual && !hub.Virtual)
+                _tactics.SetGuard(lead.Grid, hub.Grid);
+
             var docked = _encounters.AreDocked(lead, hub);
             switch (comp.Phase)
             {
@@ -334,9 +338,11 @@ public sealed partial class WGReaverCampaignSystem
     }
 
     /// <summary>
-    /// The ship a hub's reinforcements go for, a player's or another campaign's: of the <paramref name="fresh"/> ships that just hit it, the one
-    /// with most hits. With none fresh, the last one chosen if it is still near the hub, else the top attacker near
-    /// it, else the top attacker anywhere.
+    /// The ship a hub's reinforcements go for, a player's or another campaign's: of those near the hub, the greatest
+    /// threat to it (ShipTactics: the damage it has lately done the hub and its defenders, a big hull counting for
+    /// more), the last one chosen kept unless another is clearly greater. With no damage on record, of the
+    /// <paramref name="fresh"/> ships that just hit it, the one with most hits; with none fresh, the last one chosen
+    /// if it is still near the hub, else the top attacker near it, else the top attacker anywhere.
     /// </summary>
     private EntityUid? PickAttacker(WGReaverStrongholdComponent home, WGEncounterComponent encounter, EntityUid hubGrid, IReadOnlyCollection<EntityUid>? fresh)
     {
@@ -353,11 +359,15 @@ public sealed partial class WGReaverCampaignSystem
                 hits[attacker] = hits.GetValueOrDefault(attacker) + count;
         }
 
+        if (TopThreatNear(home, encounter, hubGrid) is { } threat)
+            return threat;
+
+        var hubAt = _transform.GetWorldPosition(hubGrid);
+        bool Near(EntityUid ship) => Vector2.Distance(_transform.GetWorldPosition(ship), hubAt) <= AttackerLeash;
+
         var pool = fresh == null ? new List<KeyValuePair<EntityUid, int>>() : hits.Where(pair => fresh.Contains(pair.Key)).ToList();
         if (pool.Count == 0)
         {
-            var hubAt = _transform.GetWorldPosition(hubGrid);
-            bool Near(EntityUid ship) => Vector2.Distance(_transform.GetWorldPosition(ship), hubAt) <= AttackerLeash;
             if (home.Attacker is { } last && hits.ContainsKey(last) && Near(last))
                 return last;
 
@@ -367,6 +377,55 @@ public sealed partial class WGReaverCampaignSystem
         }
 
         return pool.Count == 0 ? null : pool.OrderByDescending(pair => pair.Value).First().Key;
+    }
+
+    /// <summary>
+    /// Of the ships near a hub that hit it or are on its threat tally, which counts hits on its reinforcements and
+    /// batteries too, the greatest threat, the last one chosen kept unless another is clearly greater. Null with no
+    /// damage on record.
+    /// </summary>
+    private EntityUid? TopThreatNear(WGReaverStrongholdComponent home, WGEncounterComponent encounter, EntityUid hubGrid)
+    {
+        var map = Transform(hubGrid).MapID;
+        var candidates = encounter.ShipHits.Keys.Select(key => key.Attacker)
+            .Concat(home.NpcHits.Keys)
+            .Concat(_tactics.ThreatsTo(hubGrid).Select(threat => threat.Ship))
+            .Distinct()
+            .Where(ship => !TerminatingOrDeleted(ship) && Transform(ship).MapID == map && InAttackerReach(ship, hubGrid))
+            .ToList();
+        return _tactics.TopThreat(hubGrid, candidates, home.Attacker);
+    }
+
+    /// <summary>
+    /// Turns the reinforcements already out on a sortie onto a clearly greater threat to their hub, by the damage on
+    /// record; with none on record they stay on theirs.
+    /// </summary>
+    public void RetargetReinforcements(EntityUid stronghold)
+    {
+        if (!TryComp<WGReaverStrongholdComponent>(stronghold, out var home)
+            || !TryComp<WGEncounterComponent>(stronghold, out var hubEncounter)
+            || !hubEncounter.Ships.TryGetValue(home.Lead, out var hub) || TerminatingOrDeleted(hub.Grid)
+            || TopThreatNear(home, hubEncounter, hub.Grid) is not { } threat || threat == home.Attacker)
+            return;
+
+        home.Attacker = threat;
+        foreach (var uid in home.Reinforcements.ToList())
+        {
+            if (TryComp<WGReaverReinforcementComponent>(uid, out var comp) && TryComp<WGEncounterComponent>(uid, out var encounter)
+                && encounter.Resolution == null && comp.Phase == WGReaverReinforcementPhase.Sortie && comp.Target != threat)
+                Retarget((uid, comp, encounter), threat);
+        }
+    }
+
+    /// <summary>Sets a reinforcement already out on a sortie on another ship.</summary>
+    private void Retarget(Entity<WGReaverReinforcementComponent, WGEncounterComponent> reinforcement, EntityUid attacker)
+    {
+        var (uid, comp, _) = reinforcement;
+        comp.Target = attacker;
+        _encounters.SetOrders(uid, comp.Lead, new List<WGCrewObjective>
+        {
+            new() { Kind = WGCrewObjectiveKind.Attack, Target = GetNetEntity(attacker) },
+        });
     }
 
     /// <summary>Whether a ship is near enough its target hub to be sent after, so a reinforcement is not sent out only to be called back by its leash.</summary>
@@ -397,13 +456,7 @@ public sealed partial class WGReaverCampaignSystem
                 home.Scattered = true;
             }
             else if (comp.Target != attacker)
-            {
-                comp.Target = attacker;
-                _encounters.SetOrders(uid, comp.Lead, new List<WGCrewObjective>
-                {
-                    new() { Kind = WGCrewObjectiveKind.Attack, Target = GetNetEntity(attacker) },
-                });
-            }
+                Retarget((uid, comp, encounter), attacker);
         }
     }
 

@@ -12,13 +12,16 @@
     - !type:HTNCompoundTask
       task: IdleCompound
 
-# The infecting hugger only leaps at hosts it can still infect.
+# The infecting hugger only goes for hosts it can still infect.
 - type: htnCompound
   id: WGParasiteInfectorCompound
   branches:
   - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: WGParasiteInfectTargets
     - !type:HTNCompoundTask
-      task: WGParasiteInfectLeapCompound
+      task: WGParasiteHuntCompound
   - tasks:
     - !type:HTNCompoundTask
       task: MeleeCombatCompound
@@ -56,17 +59,51 @@
       operator: !type:WaitOperator
         key: IdleTime
 
+# A hatched parasite: hunts the host that woke it, otherwise sits still. It has no bite and never wanders.
 - type: htnCompound
-  id: WGParasiteInfectLeapCompound
+  id: WGParasiteHatchedCompound
   branches:
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:UtilityOperator
         proto: WGParasiteInfectTargets
+    - !type:HTNCompoundTask
+      task: WGParasiteHuntCompound
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:SetFloatOperator
+        targetKey: IdleTime
+        amount: 2
     - !type:HTNPrimitiveTask
       preconditions:
       - !type:KeyExistsPrecondition
-        key: Target
+        key: IdleTime
+      operator: !type:WaitOperator
+        key: IdleTime
+
+# Climbs onto a host that is down or nested, which a leap would pass over; leaps at one on its feet, or closes in on it.
+- type: htnCompound
+  id: WGParasiteHuntCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      preconditions:
+      - !type:WGHostDownPrecondition
+        targetKey: Target
+      operator: !type:MoveToOperator
+        pathfindInPlanning: true
+        removeKeyOnFinish: false
+        targetKey: TargetCoordinates
+        rangeKey: MeleeRange
+    - !type:HTNPrimitiveTask
+      operator: !type:WGAttachOperator
+        targetKey: Target
+  - tasks:
+    - !type:HTNPrimitiveTask
+      preconditions:
+      - !type:WGHostDownPrecondition
+        targetKey: Target
+        isDown: false
       - !type:TargetInRangePrecondition
         targetKey: Target
         rangeKey: WGLeapRange
@@ -85,6 +122,17 @@
         key: IdleTime
       operator: !type:WaitOperator
         key: IdleTime
+  - tasks:
+    - !type:HTNPrimitiveTask
+      preconditions:
+      - !type:WGHostDownPrecondition
+        targetKey: Target
+        isDown: false
+      operator: !type:MoveToOperator
+        pathfindInPlanning: true
+        removeKeyOnFinish: false
+        targetKey: TargetCoordinates
+        rangeKey: MeleeRange
 
 - type: utilityQuery
   id: WGParasiteLeapTargets
@@ -108,8 +156,9 @@
   considerations:
   - !type:WGTargetInfectableCon
     curve: !type:BoolCurve
-  - !type:TargetIsAliveCon
-    curve: !type:BoolCurve
+  # A host in crit will do: it is the usual captive.
+  - !type:TargetIsDeadCon
+    curve: !type:InverseBoolCurve
   - !type:TargetDistanceCon
     curve: !type:PresetCurve
       preset: TargetDistance

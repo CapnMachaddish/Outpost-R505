@@ -12,7 +12,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// added up by street value, and while a ship holds <c>wg.narcotics.stock_signature</c> or more, its largest lot shows
 /// on every radar in reach (<c>WGNarcoticSignature</c>'s blip), the ship's own included.
 /// </summary>
-public sealed class WGNarcoticStockSystem : EntitySystem
+public sealed partial class WGNarcoticStockSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

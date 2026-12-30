@@ -116,8 +116,8 @@ public sealed class FlightSafetyTest
         var missed = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            hit = entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
-            missed = entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(5.5f, 5.5f)));
+            hit = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
+            missed = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(5.5f, 5.5f)));
             Assert.That(entMan.GetComponent<TransformComponent>(hit).Anchored, Is.True);
             Assert.That(entMan.GetComponent<TransformComponent>(missed).Anchored, Is.True);
         });

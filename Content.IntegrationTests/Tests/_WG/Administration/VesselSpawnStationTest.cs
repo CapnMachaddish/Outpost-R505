@@ -65,7 +65,7 @@ public sealed class VesselSpawnStationTest
                 Assert.That(entMan.GetComponent<MetaDataComponent>(station).EntityName, Is.EqualTo(NewName));
             });
 
-            var card = entMan.SpawnEntity(IdProto, map.GridCoords);
+            var card = entMan.SpawnAttachedTo(IdProto, map.GridCoords);
             Assert.That(shipyard.TryAssignDeed(grid, card, session, vessel), Is.True);
             Assert.Multiple(() =>
             {

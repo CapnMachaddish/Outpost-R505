@@ -3,8 +3,11 @@ using System.Linq;
 using Content.Server._HL.Silicons.Synths.Battery;
 using Content.Server.PowerCell;
 using Content.Shared._EinsteinEngines.Silicon.Components;
+using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.RaceSynth;
+using Content.Shared._WG.RaceSynth.Software;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Hud;
@@ -103,6 +106,9 @@ public sealed partial class WGChassisPanelSystem
 
         state.BayOpen = chassis?.BayOpen ?? false;
         state.Overclocked = chassis?.Overclocked ?? false;
+        state.MuteSoftware = chassis?.MuteSoftware ?? false;
+        state.MuteBattery = chassis?.MuteBattery ?? false;
+        state.HasBatteryWarning = HasComp<SynthBatteryComponent>(body);
         state.Shutdown = _shutdown.IsShutDown(body);
         state.Power = hud?.Power ?? (TryGetCell(body, out var cell) ? ChargeFraction(cell.Value.Comp) : -1f);
         state.Fluid = hud?.Fluid ?? 1f;
@@ -118,6 +124,14 @@ public sealed partial class WGChassisPanelSystem
             : state.BayOpen ? "wg-chassis-status-bay-open"
             : state.Overclocked ? "wg-chassis-status-overclocked"
             : "wg-chassis-status-nominal";
+
+        // A Protogen with a synthetic biotype has no fittings in its chest, but does have programs.
+        if (HasComp<WGSynthMemoryComponent>(body) || _body.GetBodyChildren(body).Any(part => HasComp<WGSynthFrameComponent>(part.Id)))
+        {
+            state.Synth = new WGSynthPanelState();
+            var build = new WGChassisPanelBuildEvent(state.Synth);
+            RaiseLocalEvent(body, ref build);
+        }
 
         return state;
     }

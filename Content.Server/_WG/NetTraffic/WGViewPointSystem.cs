@@ -9,7 +9,7 @@ namespace Content.Server._WG.NetTraffic;
 /// Where each player can see from, as PVS judges it: their body, the entity their eye follows (a vehicle, a ship
 /// camera) and any view they are subscribed to.
 /// </summary>
-public sealed class WGViewPointSystem : EntitySystem
+public sealed partial class WGViewPointSystem : EntitySystem
 {
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -29,6 +29,25 @@ public sealed class WGViewPointSystem : EntitySystem
             foreach (var view in session.ViewSubscriptions)
             {
                 Add(session, view, points);
+            }
+        }
+    }
+
+    /// <summary>Fills <paramref name="maps"/> with the map each of every player's view points is on, invalid for none.</summary>
+    public void CollectMaps(List<(ICommonSession Session, EntityUid Map)> maps)
+    {
+        maps.Clear();
+        foreach (var session in _players.Sessions)
+        {
+            if (session.Status != SessionStatus.InGame || session.AttachedEntity is not { } attached)
+                continue;
+
+            AddMap(session, attached, maps);
+            if (TryComp<EyeComponent>(attached, out var eye) && eye.Target is { } target && target != attached)
+                AddMap(session, target, maps);
+            foreach (var view in session.ViewSubscriptions)
+            {
+                AddMap(session, view, maps);
             }
         }
     }
@@ -67,5 +86,11 @@ public sealed class WGViewPointSystem : EntitySystem
     {
         if (!TerminatingOrDeleted(uid))
             points.Add((session, _transform.GetMapCoordinates(uid)));
+    }
+
+    private void AddMap(ICommonSession session, EntityUid uid, List<(ICommonSession, EntityUid)> maps)
+    {
+        if (!TerminatingOrDeleted(uid))
+            maps.Add((session, Transform(uid).MapUid ?? EntityUid.Invalid));
     }
 }

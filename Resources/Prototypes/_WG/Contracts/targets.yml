@@ -13,8 +13,9 @@
   ships:
   - key: target
     navigation: WGCrewNavigationFreight
-    vessels: [ Piva ]
+    vessels: [ Piva, Plutomkii, Tiger, Notch, WGSolarsail, McChilly ]
     side: target
+    playerTargetsOnly: true
     profile: WGCrewProfileFugitive
     roles: [ WGCrewCaptain, WGCrewPilot ]
     deckhands: 0
@@ -43,8 +44,9 @@
   ships:
   - key: target
     navigation: WGCrewNavigationFugitive
-    vessels: [ Piva ]
+    vessels: [ Piva, Plutomkii, Tiger, WGExecutive, WGLurker, WGSolarsail ]
     side: target
+    playerTargetsOnly: true
     profile: WGCrewProfileFugitive
     deckhands: 0
     guards: 1
@@ -73,11 +75,14 @@
   ships:
   - key: target
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
     retrofit: WGPirateRetrofitLight
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     profile: WGCrewProfilePirate
+    traits: [ WGShipDoctrineSkirmisher ]
     deckhands: 1
     skill: Green
     distress: false
@@ -104,9 +109,11 @@
   ships:
   - key: target
     navigation: WGCrewNavigationFugitive
-    vessels: [ Noble, Caracara, Sakuratsu ]
+    vessels: [ Noble, Caracara, Sakuratsu, WGCarabela, WGBrute, WGCommuter, WGAurelius, Valkyrie, Bluefin ]
     retrofit: WGPirateRetrofitLight
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     profile: WGCrewProfileFugitive
     deckhands: 1
@@ -119,6 +126,40 @@
     wander: 8
     wanderRadius: 2500
     wanderPause: 15
+    objectives:
+    - kind: Hold
+
+# T2: one light raider, for complications on cheap runs.
+- type: wgEncounter
+  id: WGContractTargetLoneRaider
+  name: wg-contract-target-lone-raider
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4200
+  leash: 2500
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationRaider
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    retrofit: WGPirateRetrofitLight
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Green
+    distress: false
+    warnRange: 900
+    attackRange: 500
+    disengage: Deter
+    disengageRange: 1000
+    wander: 6
+    wanderRadius: 1200
+    wanderPause: 30
     objectives:
     - kind: Hold
 
@@ -136,22 +177,24 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationRaider
-    vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
+    vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm, WGJackal, WGDespot, WGKetch, WGSrashakri, WGTetsukuzu, Tanuki, Praetorian, Femur ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm, WGJackal, WGDespot, WGKetch, WGSrashakri, WGTetsukuzu, Tanuki, Praetorian, Femur ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -169,23 +212,25 @@
     - kind: Hold
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     offset: 120, 60
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -214,25 +259,28 @@
   ships:
   - key: target
     navigation: WGCrewNavigationRaider
-    vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
+    vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm, WGJackal, WGDespot, WGKetch, WGSrashakri, WGTetsukuzu, Tanuki, Praetorian, Femur ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm, WGJackal, WGDespot, WGKetch, WGSrashakri, WGTetsukuzu, Tanuki, Praetorian, Femur ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
+    traits: [ WGShipTemperAggressive ]
     deckhands: 2
     guards: 2
     skill: Regular
@@ -261,22 +309,25 @@
   ships:
   - key: target
     navigation: WGCrewNavigationWarship
-    vessels: [ Fenrir, Garm, Ganymede ]
+    vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [ Fenrir, Garm, Ganymede ]
+      vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
       skills: [ Regular ]
     - minTier: 4
-      vessels: [ Fenrir, Garm, Ganymede ]
+      vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
       skills: [ Regular, Veteran ]
     - minTier: 5
-      vessels: [ Fenrir, Garm, Ganymede ]
+      vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
       skills: [ Veteran ]
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfileFugitiveArmed
+    traits: [ WGShipDoctrineWolfpack, WGShipTemperAggressive ]
     deckhands: 3
     guards: 3
     skill: Veteran
@@ -309,8 +360,9 @@
   ships:
   - key: freighter
     navigation: WGCrewNavigationFreight
-    vessels: [ Piva, Hermes ]
+    vessels: [ Piva, Hermes, Plutomkii, Tiger, WGCommuter ]
     side: freight
+    playerTargetsOnly: true
     profile: WGCrewProfileHauler
     deckhands: 1
     captain: true
@@ -335,8 +387,9 @@
   ships:
   - key: freighter
     navigation: WGCrewNavigationFreight
-    vessels: [ Piva, Hermes ]
+    vessels: [ Piva, Hermes, Plutomkii, Tiger, WGCommuter ]
     side: freight
+    playerTargetsOnly: true
     profile: WGCrewProfileHauler
     deckhands: 1
     captain: true
@@ -346,10 +399,12 @@
     disengage: Deter
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Noble ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita, Noble ]
     retrofit: WGPirateRetrofitLight
     offset: 2200, 900
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -379,8 +434,9 @@
   ships:
   - key: freighter
     navigation: WGCrewNavigationFreight
-    vessels: [ WGBrute, Zhuangzi, Argent ]
+    vessels: [ WGBrute, Argent, Autumn, WGHercules, WGMayweather ]
     side: freight
+    playerTargetsOnly: true
     profile: WGCrewProfileHauler
     deckhands: 2
     captain: true
@@ -390,23 +446,25 @@
     disengage: Deter
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     offset: 2400, 800
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -421,23 +479,25 @@
       target: freighter
   - key: gunship
     navigation: WGCrewNavigationRaider
-    vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
+    vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm, WGJackal, WGDespot, WGKetch, WGSrashakri, WGTetsukuzu, Tanuki, Praetorian, Femur ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm, WGJackal, WGDespot, WGKetch, WGSrashakri, WGTetsukuzu, Tanuki, Praetorian, Femur ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     offset: -2600, 1200
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -468,22 +528,24 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationFugitive
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     profile: WGCrewProfileFugitive
     deckhands: 1
@@ -500,25 +562,28 @@
     - kind: Hold
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     offset: 100, -80
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     profile: WGCrewProfilePirate
+    traits: [ WGShipDoctrineEscort ]
     deckhands: 1
     skill: Regular
     distress: false
@@ -544,24 +609,27 @@
   ships:
   - key: target
     navigation: WGCrewNavigationFugitive
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     profile: WGCrewProfileFugitiveArmed
+    traits: [ WGShipDoctrineAce ]
     deckhands: 0
     skill: Veteran
     distress: false
@@ -588,8 +656,9 @@
   ships:
   - key: target
     navigation: WGCrewNavigationFreight
-    vessels: [ Piva, Hermes ]
+    vessels: [ Piva, Hermes, Plutomkii, Tiger, Notch, WGExecutive, McChilly, WGCommuter, Sandbox ]
     side: target
+    playerTargetsOnly: true
     profile: WGCrewProfileFugitive
     roles: [ WGCrewCaptain, WGCrewPilot ]
     deckhands: 1
@@ -619,22 +688,24 @@
   ships:
   - key: one
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -652,23 +723,25 @@
     - kind: Hold
   - key: two
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     offset: 900, 300
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -686,23 +759,25 @@
     - kind: Hold
   - key: three
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     offset: -700, 800
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -720,23 +795,25 @@
     - kind: Hold
   - key: four
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
     # Reaver ships, by the contract's tier.
     tiers:
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     offset: 300, -1000
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
     faction: PirateNF
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
@@ -754,7 +831,7 @@
     - kind: Hold
 
 # Faction contract targets: navy ships of one side, hunted by the other's board.
-# T3: a Federation patrol pair, for the PDV.
+# T3: a UN patrol pair, for the PDV.
 - type: wgEncounter
   id: WGContractTargetTsfPatrol
   name: wg-contract-target-tsf-patrol
@@ -768,10 +845,11 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationWarship
-    vessels: [ QJ271, Paladin, Ocelot, Seax, Xiphos ]
+    vessels: [ QJ271, Paladin, Ocelot, Seax, Xiphos, Hoplite, Spica, Syringe ]
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
@@ -789,11 +867,12 @@
     - kind: Hold
   - key: wing
     navigation: WGCrewNavigationWarship
-    vessels: [ QJ271, Paladin, Ocelot ]
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
     offset: 120, 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
@@ -808,7 +887,42 @@
     - kind: Escort
       target: lead
 
-# T3: a Federation transport and its escort, for the PDV to raid.
+# T3: one UN gunboat, sent to back up a patrol.
+- type: wgEncounter
+  id: WGContractTargetTsfGunboat
+  name: wg-contract-target-tsf-gunboat
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4500
+  leash: 2500
+  ships:
+  - key: target
+    navigation: WGCrewNavigationWarship
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    side: target
+    playerTargetsOnly: true
+    faction: TSFMC
+    company: TSF
+    profile: WGCrewProfileTsf
+    deckhands: 0
+    skill: Regular
+    distress: false
+    warnRange: 1000
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1400
+    wander: 6
+    wanderRadius: 1500
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+
+# T3: a UN transport and its escort, for the PDV to raid.
 - type: wgEncounter
   id: WGContractTargetTsfConvoy
   name: wg-contract-target-tsf-convoy
@@ -822,8 +936,9 @@
   ships:
   - key: transport
     navigation: WGCrewNavigationWarship
-    vessels: [ Argent ]
+    vessels: [ Argent, Welder ]
     side: target
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
@@ -844,14 +959,16 @@
     - kind: Hold
   - key: escort
     navigation: WGCrewNavigationWarship
-    vessels: [ QJ271, Paladin ]
+    vessels: [ QJ271, Paladin, Hoplite ]
     offset: 150, 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
+    traits: [ WGShipDoctrineEscort ]
     deckhands: 0
     skill: Regular
     distress: false
@@ -863,7 +980,7 @@
     - kind: Escort
       target: transport
 
-# T4: a Federation warship with two gunboats, for the PDV.
+# T4: a UN warship with two gunboats, for the PDV.
 - type: wgEncounter
   id: WGContractTargetTsfHeavy
   name: wg-contract-target-tsf-heavy
@@ -877,8 +994,9 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationWarship
-    vessels: [ Banshee, Dagger, Fracture, Calypso ]
+    vessels: [ Banshee, Dagger, Fracture, Calypso, Cinquedea, Aldebaran, Tarantula ]
     side: target
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
@@ -897,11 +1015,12 @@
     - kind: Hold
   - key: wing
     navigation: WGCrewNavigationWarship
-    vessels: [ QJ271, Paladin, Ocelot ]
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
     offset: 150, 80
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
@@ -917,11 +1036,12 @@
       target: lead
   - key: wingtwo
     navigation: WGCrewNavigationWarship
-    vessels: [ QJ271, Paladin, Ocelot ]
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
     offset: -150, 80
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
@@ -950,10 +1070,12 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationWarship
-    vessels: [ Kynda, Gadfly, Kresta, Ontos ]
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
     faction: WGPdvNavy
     company: PDV
     profile: WGCrewProfilePdv
@@ -971,11 +1093,13 @@
     - kind: Hold
   - key: wing
     navigation: WGCrewNavigationWarship
-    vessels: [ Kynda, Gadfly, Kresta ]
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
     offset: 120, 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
     faction: WGPdvNavy
     company: PDV
     profile: WGCrewProfilePdv
@@ -989,6 +1113,42 @@
     objectives:
     - kind: Escort
       target: lead
+
+# T3: one Dynasty gunboat, sent to back up a patrol.
+- type: wgEncounter
+  id: WGContractTargetPdvGunboat
+  name: wg-contract-target-pdv-gunboat
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4500
+  leash: 2500
+  ships:
+  - key: target
+    navigation: WGCrewNavigationWarship
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
+    faction: WGPdvNavy
+    company: PDV
+    profile: WGCrewProfilePdv
+    deckhands: 0
+    skill: Regular
+    distress: false
+    warnRange: 1000
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1400
+    wander: 6
+    wanderRadius: 1500
+    wanderPause: 30
+    objectives:
+    - kind: Hold
 
 # T4: a Dynasty warship with two gunboats, for the TSF.
 - type: wgEncounter
@@ -1004,8 +1164,10 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationWarship
-    vessels: [ Tethys, Neptune ]
+    vessels: [ Tethys, Neptune, Osa, Scorpion, Layak ]
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
     faction: WGPdvNavy
     company: PDV
     profile: WGCrewProfilePdv
@@ -1024,11 +1186,13 @@
     - kind: Hold
   - key: wing
     navigation: WGCrewNavigationWarship
-    vessels: [ Gadfly, Kresta, Kynda ]
+    vessels: [ Gadfly, Kresta, Kynda, Ontos, Bazalt ]
     offset: 150, 80
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
     faction: WGPdvNavy
     company: PDV
     profile: WGCrewProfilePdv
@@ -1044,11 +1208,13 @@
       target: lead
   - key: wingtwo
     navigation: WGCrewNavigationWarship
-    vessels: [ Gadfly, Kresta, Kynda ]
+    vessels: [ Gadfly, Kresta, Kynda, Ontos, Bazalt ]
     offset: -150, 80
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
     faction: WGPdvNavy
     company: PDV
     profile: WGCrewProfilePdv
@@ -1077,24 +1243,20 @@
   ships:
   - key: target
     navigation: WGCrewNavigationRaider
-    vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
-    # Reaver ships, by the contract's tier.
+    vessels: [ Femur, Kunai, Sellsword, WGExcelsior, Kite, Yukikaze, Venom ]
+    # Hired guns fly what they own; the bigger contracts bring the bigger hulls.
     tiers:
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
-      skills: [ Regular ]
-      retrofit: WGPirateRetrofitHeavy
-    - minTier: 4
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+      vessels: [ Femur, Kunai, Sellsword, WGExcelsior, Kite, Yukikaze, Venom ]
       skills: [ Regular, Veteran ]
-      retrofit: WGPirateRetrofitGrime
-    - minTier: 5
-      vessels: [ Kalisto, Metis, Mudskipper, Scallywag ]
+    - minTier: 4
+      vessels: [ Xinhua, WGHammerhead, Senkusha, Keelback, Femur, Kunai ]
       skills: [ Veteran ]
-      retrofit: WGPirateRetrofitGrime
     side: target
+    playerTargetsOnly: true
     company: blackhawkpmc
-    profile: WGCrewProfilePirate
+    profile: WGCrewProfileMercenary
+    traits: [ WGShipDoctrineAce ]
     deckhands: 1
     guards: 1
     skill: Veteran
@@ -1109,7 +1271,7 @@
     objectives:
     - kind: Hold
 
-# T3 escort: a Federation transport on its way home; Dynasty gunboats lie in wait, then strike.
+# T3 escort: a UN transport on its way home; Dynasty gunboats lie in wait, then strike.
 - type: wgEncounter
   id: WGContractEscortFederation
   name: wg-contract-escort-federation
@@ -1125,8 +1287,9 @@
   ships:
   - key: freighter
     navigation: WGCrewNavigationFreight
-    vessels: [ Argent ]
+    vessels: [ Argent, Welder ]
     side: freight
+    playerTargetsOnly: true
     faction: TSFMC
     company: TSF
     profile: WGCrewProfileTsf
@@ -1138,11 +1301,13 @@
     disengage: Deter
   - key: raider
     navigation: WGCrewNavigationWarship
-    vessels: [ Kynda, Gadfly, Kresta ]
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
     offset: 2400, 800
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
     faction: WGPdvNavy
     company: PDV
     profile: WGCrewProfilePdv
@@ -1161,11 +1326,13 @@
       target: freighter
   - key: raidertwo
     navigation: WGCrewNavigationWarship
-    vessels: [ Kynda, Gadfly, Kresta ]
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
     offset: -2600, 1200
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
     side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
     faction: WGPdvNavy
     company: PDV
     profile: WGCrewProfilePdv
@@ -1180,5 +1347,1044 @@
     objectives:
     - kind: Hold
       duration: 300
+    - kind: Attack
+      target: freighter
+
+# Third batch: targets that fight as a group. ShipTactics has small hulls circle in rings and take turns at runs in,
+# and large hulls stand off with their broadside to the target.
+
+# T3: three light raiders hunting together.
+- type: wgEncounter
+  id: WGContractTargetWolfpack
+  name: wg-contract-target-wolfpack
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  # As long as the nest raid's whole clock, since it is that contract's second stage.
+  duration: 6000
+  leash: 3000
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 900
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1200
+    wander: 6
+    wanderRadius: 1200
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+  - key: left
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: 140, 80
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 900
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1200
+    objectives:
+    - kind: Escort
+      target: lead
+  - key: right
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: -140, 80
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Green
+    distress: false
+    warnRange: 900
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1200
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T4: a heavy raider that stands off and shoots, screened by two light ones.
+- type: wgEncounter
+  id: WGContractTargetBroadside
+  name: wg-contract-target-broadside
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4800
+  leash: 3000
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 4
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    traits: [ WGShipTemperCautious ]
+    deckhands: 2
+    guards: 2
+    skill: Regular
+    distress: false
+    warnRange: 1300
+    attackRange: 900
+    disengage: Deter
+    disengageRange: 1700
+    wander: 6
+    wanderRadius: 1500
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+  - key: left
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: 220, 120
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    traits: [ WGShipTemperAggressive ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1300
+    attackRange: 900
+    disengage: Deter
+    disengageRange: 1700
+    objectives:
+    - kind: Escort
+      target: lead
+  - key: right
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: -220, 120
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    traits: [ WGShipTemperAggressive ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1300
+    attackRange: 900
+    disengage: Deter
+    disengageRange: 1700
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T4: two heavy raiders that hold a lane and turn their broadsides on whoever comes; they do not chase.
+- type: wgEncounter
+  id: WGContractTargetBlockade
+  name: wg-contract-target-blockade
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  # As long as the blockade break's whole clock, since it is that contract's first stage.
+  duration: 6600
+  ships:
+  - key: north
+    navigation: WGCrewNavigationWarship
+    vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 4
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 2
+    guards: 1
+    skill: Regular
+    distress: false
+    warnRange: 1400
+    attackRange: 1000
+    disengage: Deter
+    disengageRange: 1800
+    platform: true
+    evades: false
+    objectives:
+    - kind: Hold
+  - key: south
+    navigation: WGCrewNavigationWarship
+    vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 4
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Serkesh, Vrikaash, WGHuolian, Kortik ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: 0, -420
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 2
+    guards: 1
+    skill: Regular
+    distress: false
+    warnRange: 1400
+    attackRange: 1000
+    disengage: Deter
+    disengageRange: 1800
+    platform: true
+    evades: false
+    objectives:
+    - kind: Hold
+
+# T2: two armed salvage boats that strip wrecks other crews have claimed.
+- type: wgEncounter
+  id: WGContractTargetWreckers
+  name: wg-contract-target-wreckers
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4200
+  leash: 2000
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationRaider
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    retrofit: WGPirateRetrofitLight
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    profile: WGCrewProfilePirate
+    traits: [ WGShipDoctrineSkirmisher ]
+    deckhands: 1
+    skill: Green
+    distress: false
+    warnRange: 700
+    attackRange: 450
+    disengage: Deter
+    disengageRange: 1000
+    wander: 6
+    wanderRadius: 900
+    wanderPause: 40
+    objectives:
+    - kind: Hold
+  - key: wing
+    navigation: WGCrewNavigationRaider
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    retrofit: WGPirateRetrofitLight
+    offset: 110, 60
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    profile: WGCrewProfilePirate
+    traits: [ WGShipDoctrineSkirmisher ]
+    deckhands: 1
+    skill: Green
+    distress: false
+    warnRange: 700
+    attackRange: 450
+    disengage: Deter
+    disengageRange: 1000
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T3: a freighter hull fitted with heavy guns and carrying marines.
+- type: wgEncounter
+  id: WGContractTargetArmedFreighter
+  name: wg-contract-target-armed-freighter
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4500
+  leash: 2500
+  ships:
+  - key: target
+    navigation: WGCrewNavigationWarship
+    vessels: [ WGBrute, Zhuangzi, Autumn, WGHercules, Argent, Zeros ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ WGBrute, Zhuangzi, Autumn, WGHercules, Argent, Zeros ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ WGBrute, Zhuangzi, Autumn, WGHercules, Argent, Zeros ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ WGBrute, Zhuangzi, Autumn, WGHercules, Argent, Zeros ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 2
+    guards: 3
+    skill: Regular
+    distress: false
+    warnRange: 1100
+    attackRange: 800
+    disengage: Deter
+    disengageRange: 1500
+    wander: 6
+    wanderRadius: 1500
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+
+# T3: a Union gunboat and its tender, flown off by their crews.
+- type: wgEncounter
+  id: WGContractTargetDeserters
+  name: wg-contract-target-deserters
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4500
+  leash: 2500
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ Natisk, Tayfun, Drakon, WGAkula ]
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-contract-deserter-zone
+    faction: PirateNF
+    profile: WGCrewProfileUssp
+    deckhands: 1
+    guards: 2
+    skill: Veteran
+    distress: false
+    warnRange: 1000
+    attackRange: 700
+    disengage: Deter
+    disengageRange: 1400
+    wander: 6
+    wanderRadius: 1500
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+  - key: wing
+    navigation: WGCrewNavigationWarship
+    vessels: [ Svinya, Strayk, Gruznyk ]
+    offset: 130, -70
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-contract-deserter-zone
+    faction: PirateNF
+    profile: WGCrewProfileUssp
+    deckhands: 1
+    guards: 0
+    skill: Regular
+    distress: false
+    warnRange: 1000
+    attackRange: 700
+    disengage: Deter
+    disengageRange: 1400
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T4: a mercenary company's gunship with two fighters.
+- type: wgEncounter
+  id: WGContractTargetMercBand
+  name: wg-contract-target-merc-band
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4800
+  leash: 3000
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ Xinhua, WGHammerhead, Senkusha, Keelback ]
+    side: target
+    playerTargetsOnly: true
+    company: blackhawkpmc
+    profile: WGCrewProfileMercenary
+    deckhands: 1
+    guards: 2
+    skill: Veteran
+    distress: false
+    warnRange: 1300
+    attackRange: 900
+    disengage: Deter
+    disengageRange: 1700
+    wander: 8
+    wanderRadius: 2000
+    wanderPause: 20
+    objectives:
+    - kind: Hold
+  - key: left
+    navigation: WGCrewNavigationRaider
+    vessels: [ QJ490, WGBaron, WGViscount, Sellsword, WGExcelsior ]
+    offset: 160, 90
+    side: target
+    playerTargetsOnly: true
+    company: blackhawkpmc
+    profile: WGCrewProfileMercenary
+    deckhands: 0
+    guards: 0
+    skill: Veteran
+    distress: false
+    warnRange: 1300
+    attackRange: 900
+    disengage: Deter
+    disengageRange: 1700
+    objectives:
+    - kind: Escort
+      target: lead
+  - key: right
+    navigation: WGCrewNavigationRaider
+    vessels: [ QJ490, WGBaron, WGViscount, Sellsword, WGExcelsior ]
+    offset: -160, 90
+    side: target
+    playerTargetsOnly: true
+    company: blackhawkpmc
+    profile: WGCrewProfileMercenary
+    deckhands: 0
+    guards: 0
+    skill: Veteran
+    distress: false
+    warnRange: 1300
+    attackRange: 900
+    disengage: Deter
+    disengageRange: 1700
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T5: a warlord's flagship, a gunship and two light raiders.
+- type: wgEncounter
+  id: WGContractTargetWarband
+  name: wg-contract-target-warband
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 5400
+  leash: 3500
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 4
+      vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Fenrir, Ganymede, Saintie, Kortik, WGHuolian, WGMolly, skelraak ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfileFugitiveArmed
+    traits: [ WGShipDoctrineWolfpack, WGShipTemperCautious ]
+    deckhands: 3
+    guards: 3
+    skill: Veteran
+    distress: false
+    warnRange: 1600
+    attackRange: 1100
+    disengage: Deter
+    disengageRange: 2000
+    wander: 6
+    wanderRadius: 2000
+    wanderPause: 20
+    objectives:
+    - kind: Hold
+  - key: gunship
+    navigation: WGCrewNavigationRaider
+    vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 4
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Kalisto, Metis, Mudskipper, Scallywag, WGRenegade, WGKetch, Serkesh, Vrikaash, Hydra, Natisk, Drakon, Kunai ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: 260, -140
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    guards: 1
+    skill: Regular
+    distress: false
+    warnRange: 1600
+    attackRange: 1100
+    disengage: Deter
+    disengageRange: 2000
+    objectives:
+    - kind: Escort
+      target: lead
+  - key: left
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: 200, 180
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1600
+    attackRange: 1100
+    disengage: Deter
+    disengageRange: 2000
+    objectives:
+    - kind: Escort
+      target: lead
+  - key: right
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: -200, 180
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1600
+    attackRange: 1100
+    disengage: Deter
+    disengageRange: 2000
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T4: three UN gunboats flying as a squadron, for the PDV.
+- type: wgEncounter
+  id: WGContractTargetTsfSquadron
+  name: wg-contract-target-tsf-squadron
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4800
+  leash: 3000
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
+    side: target
+    playerTargetsOnly: true
+    faction: TSFMC
+    company: TSF
+    profile: WGCrewProfileTsf
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner, WGCrewDeckhand ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1200
+    attackRange: 800
+    disengage: Deter
+    disengageRange: 1600
+    wander: 6
+    wanderRadius: 1500
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+  - key: left
+    navigation: WGCrewNavigationWarship
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
+    offset: 150, 90
+    side: target
+    playerTargetsOnly: true
+    faction: TSFMC
+    company: TSF
+    profile: WGCrewProfileTsf
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner, WGCrewDeckhand ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1200
+    attackRange: 800
+    disengage: Deter
+    disengageRange: 1600
+    objectives:
+    - kind: Escort
+      target: lead
+  - key: right
+    navigation: WGCrewNavigationWarship
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
+    offset: -150, 90
+    side: target
+    playerTargetsOnly: true
+    faction: TSFMC
+    company: TSF
+    profile: WGCrewProfileTsf
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner, WGCrewDeckhand ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1200
+    attackRange: 800
+    disengage: Deter
+    disengageRange: 1600
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T4: three Dynasty gunboats flying as a squadron, for the TSF.
+- type: wgEncounter
+  id: WGContractTargetPdvSquadron
+  name: wg-contract-target-pdv-squadron
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4800
+  leash: 3000
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
+    faction: WGPdvNavy
+    company: PDV
+    profile: WGCrewProfilePdv
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner, WGCrewDeckhand ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1200
+    attackRange: 800
+    disengage: Deter
+    disengageRange: 1600
+    wander: 6
+    wanderRadius: 1500
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+  - key: left
+    navigation: WGCrewNavigationWarship
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
+    offset: 150, 90
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
+    faction: WGPdvNavy
+    company: PDV
+    profile: WGCrewProfilePdv
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner, WGCrewDeckhand ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1200
+    attackRange: 800
+    disengage: Deter
+    disengageRange: 1600
+    objectives:
+    - kind: Escort
+      target: lead
+  - key: right
+    navigation: WGCrewNavigationWarship
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
+    offset: -150, 90
+    side: target
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pdv-zone
+    faction: WGPdvNavy
+    company: PDV
+    profile: WGCrewProfilePdv
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner, WGCrewDeckhand ]
+    deckhands: 1
+    skill: Regular
+    distress: false
+    warnRange: 1200
+    attackRange: 800
+    disengage: Deter
+    disengageRange: 1600
+    objectives:
+    - kind: Escort
+      target: lead
+
+# T3 escort: three light raiders come at the freighter from three sides, a minute apart.
+# The freighter waits for its escort; the pack lies off its route.
+- type: wgEncounter
+  id: WGContractEscortWolfpack
+  name: wg-contract-escort-wolfpack
+  start: Manual
+  category: Traffic
+  cost: 0
+  weight: 0
+  duration: 5400
+  startRadius: 700
+  route:
+    minStops: 1
+    maxStops: 1
+  ships:
+  - key: freighter
+    navigation: WGCrewNavigationFreight
+    vessels: [ WGBrute, Argent, Autumn, WGHercules, WGMayweather ]
+    side: freight
+    playerTargetsOnly: true
+    profile: WGCrewProfileHauler
+    deckhands: 2
+    captain: true
+    flyRoute: true
+    boarding: Warn
+    docking: Warn
+    disengage: Deter
+  - key: first
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: 2300, 900
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Regular
+    distress: false
+    lurks: true
+    objectives:
+    - kind: Hold
+      duration: 150
+    - kind: Attack
+      target: freighter
+  - key: second
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: -2500, 700
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Regular
+    distress: false
+    lurks: true
+    objectives:
+    - kind: Hold
+      duration: 210
+    - kind: Attack
+      target: freighter
+  - key: third
+    navigation: WGCrewNavigationRaider
+    vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+    # Reaver ships, by the contract's tier.
+    tiers:
+    - minTier: 3
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular ]
+      retrofit: WGPirateRetrofitHeavy
+    - minTier: 4
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Regular, Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    - minTier: 5
+      vessels: [ Horsefly, Tick, Svinya, Strayk, WGPibb, Talon, QJ490, WGBaron, WGViscount, Sellsword, Hunter, WGExcelsior ]
+      skills: [ Veteran ]
+      retrofit: WGPirateRetrofitGrime
+    offset: 400, -2600
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Green
+    distress: false
+    lurks: true
+    objectives:
+    - kind: Hold
+      duration: 270
+    - kind: Attack
+      target: freighter
+
+# T2 escort: a passenger liner and one raider.
+# The liner waits for its escort; one raider lies off its route.
+- type: wgEncounter
+  id: WGContractEscortLiner
+  name: wg-contract-escort-liner
+  start: Manual
+  category: Traffic
+  cost: 0
+  weight: 0
+  duration: 4800
+  startRadius: 600
+  route:
+    minStops: 1
+    maxStops: 1
+  ships:
+  - key: freighter
+    navigation: WGCrewNavigationFreight
+    vessels: [ WGMayweather, WGExecutive, Shuilian ]
+    side: freight
+    playerTargetsOnly: true
+    profile: WGCrewProfileHauler
+    deckhands: 1
+    captain: true
+    flyRoute: true
+    boarding: Warn
+    docking: Warn
+    disengage: Deter
+  - key: raider
+    navigation: WGCrewNavigationRaider
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita, Noble ]
+    retrofit: WGPirateRetrofitLight
+    offset: 2200, 900
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    company: WGAshfallReavers
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Green
+    distress: false
+    lurks: true
+    objectives:
+    - kind: Hold
+      duration: 150
     - kind: Attack
       target: freighter

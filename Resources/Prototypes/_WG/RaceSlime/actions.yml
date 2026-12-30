@@ -1,0 +1,30 @@
+- type: entity
+  id: WGActionFirmUp
+  name: Firm Up
+  description: Draw your body tight. Others need 4 seconds to reach inside you, and you feel it. You walk 10% slower and can't reach inside yourself. You go soft when you are out, asleep or cuffed.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    useDelay: 2
+    icon: /Textures/_WG/FontAwesome/Solid/lock-open.svg.192dpi.png
+    iconOn: /Textures/_WG/FontAwesome/Solid/lock.svg.192dpi.png
+    iconColor: "#2cf274"
+    event: !type:WGFirmUpActionEvent
+
+- type: entity
+  id: WGActionReshape
+  name: Reshape Yourself
+  description: Pull your hair into another style, or stretch or settle by up to 10%. Each change takes 15 seconds of standing still and some hunger, in plain sight. You are yourself again next round.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    useDelay: 1
+    icon: /Textures/_WG/FontAwesome/Solid/wand-magic-sparkles.svg.192dpi.png
+    iconColor: "#2cf274"
+    event: !type:WGReshapeActionEvent

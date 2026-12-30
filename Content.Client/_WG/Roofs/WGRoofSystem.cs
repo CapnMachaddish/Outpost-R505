@@ -1,13 +1,11 @@
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
-using Content.Shared.Doors.Components;
+using Content.Shared._WG.Roofs;
 using Content.Shared.Ghost;
 using Content.Shared.Light.Components;
-using Content.Shared.Physics;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Physics.Components;
 
 namespace Content.Client._WG.Roofs;
 
@@ -20,22 +18,15 @@ public sealed partial class WGRoofSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private WGEnclosureSystem _rooms = default!;
     [Dependency] private CESharedZLevelsSystem _zLevels = default!;
-
-    /// <summary>Collision layers that together make a structure full height, such as a diagonal wall.</summary>
-    private const int FullHeight = (int) (CollisionGroup.HighImpassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable);
 
     /// <summary>Whether the local player sees roofs and roof shade at all: not as a ghost.</summary>
     public bool Enabled => SeesRoofs(_player.LocalEntity);
 
-    /// <summary>Per grid, whether each tile asked about holds a wall, window or door.</summary>
-    private readonly Dictionary<EntityUid, Dictionary<Vector2i, bool>> _structures = new();
-
     public override void Initialize()
     {
         base.Initialize();
-        InitializeVessels();
         _overlays.AddOverlay(new WGRoofOverlay());
     }
 
@@ -100,9 +91,9 @@ public sealed partial class WGRoofSystem : EntitySystem
     {
         var implicitRoof = HasComp<ImplicitRoofComponent>(grid);
         TryComp(grid, out RoofComponent? roof);
-        if (!implicitRoof && (roof == null || Underground(grid)) || Transform(grid).MapUid is not { } map || !BelowViewer(map))
+        if (!implicitRoof && (roof == null || _rooms.Underground(grid)) || Transform(grid).MapUid is not { } map || !BelowViewer(map))
             return false;
-        return Covers(grid, roof, implicitRoof ? Enclosed(grid) : null, index);
+        return Covers(grid, roof, implicitRoof ? _rooms.Enclosed(grid) : null, index);
     }
 
     /// <summary>
@@ -112,13 +103,7 @@ public sealed partial class WGRoofSystem : EntitySystem
     public bool Covers(Entity<MapGridComponent> grid, RoofComponent? roof, HashSet<Vector2i>? enclosed, Vector2i index)
     {
         var roofed = enclosed?.Contains(index) ?? roof != null && IsRoofed(roof, index);
-        return WGRoofTiles.Covers(roofed, roofed && IsStructure(grid, grid.Comp, index));
-    }
-
-    public override void FrameUpdate(float frameTime)
-    {
-        base.FrameUpdate(frameTime);
-        UpdateVessels(frameTime);
+        return WGRoofTiles.Covers(roofed, roofed && _rooms.IsStructure(grid, grid.Comp, index));
     }
 
     /// <summary>Whether a tile's roof bit is set, without the per-tile entity lookup the roof system falls back on.</summary>
@@ -132,49 +117,9 @@ public sealed partial class WGRoofSystem : EntitySystem
         return (mask & bit) != 0;
     }
 
-    /// <summary>
-    /// A wall, window, door (open or shut) or other full-height structure anchored on the tile. Remembered until
-    /// something is anchored or unanchored there or the tile changes.
-    /// </summary>
-    public bool IsStructure(EntityUid grid, MapGridComponent gridComp, Vector2i index)
-    {
-        if (!_structures.TryGetValue(grid, out var tiles))
-            _structures[grid] = tiles = new Dictionary<Vector2i, bool>();
-        if (tiles.TryGetValue(index, out var known))
-            return known;
+    /// <summary>Room coverage shared with the server and the roof overlay.</summary>
+    public HashSet<Vector2i> Enclosed(Entity<MapGridComponent> grid) => _rooms.Enclosed(grid);
 
-        var structure = false;
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, gridComp, index);
-        while (anchored.MoveNext(out var uid))
-        {
-            if (HasComp<DoorComponent>(uid) || TryComp(uid, out PhysicsComponent? body) && WallLike(body))
-            {
-                structure = true;
-                break;
-            }
-        }
-        tiles[index] = structure;
-        return structure;
-    }
-
-    /// <summary>A hard body on the wall or window layer, or one that blocks at every height.</summary>
-    private static bool WallLike(PhysicsComponent body)
-    {
-        var layer = body.CollisionLayer;
-        return body.Hard && ((layer & (int) CollisionGroup.Impassable) != 0 || (layer & FullHeight) == FullHeight);
-    }
-
-    /// <summary>A layer under another world layer, such as a cavern: roofed all over by the ground above, not by buildings.</summary>
-    public bool Underground(EntityUid grid)
-    {
-        return HasComp<MapComponent>(grid) && _zLevels.TryMapUp(grid, out var above)
-               && HasComp<MapGridComponent>(above.Owner);
-    }
-
-    /// <summary>Forgets whether a tile holds a structure, so it's looked at again.</summary>
-    private void ForgetStructure(EntityUid grid, Vector2i index)
-    {
-        if (_structures.TryGetValue(grid, out var tiles))
-            tiles.Remove(index);
-    }
+    /// <summary>Whether a higher world layer covers this grid.</summary>
+    public bool Underground(EntityUid grid) => _rooms.Underground(grid);
 }

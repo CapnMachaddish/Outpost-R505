@@ -1,0 +1,18 @@
+- type: entity
+  id: WGActionShellKnock
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/ear-listen.svg.192dpi.png
+    iconColor: "#c8b48c"
+    event: !type:WGShellKnockActionEvent
+
+- type: soundCollection
+  id: WGShellKnock
+  files:
+  - /Audio/_WG/Remade/betrayal/knock_1.ogg
+  - /Audio/_WG/Remade/betrayal/knock_2.ogg
+  - /Audio/_WG/Remade/betrayal/knock_3.ogg

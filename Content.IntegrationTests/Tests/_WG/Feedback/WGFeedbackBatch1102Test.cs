@@ -6,7 +6,7 @@ using Content.Server.Kitchen.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Systems;
 using Content.Server.Power.Components;
-using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.Numob;
 using Content.Shared.DoAfter;
 using Content.Shared.Emag.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -50,8 +50,8 @@ public sealed partial class WGFeedbackBatch1102Test
         await server.WaitPost(() =>
         {
             var space = new MapCoordinates(new Vector2(500f, 500f), map.MapId);
-            user = entMan.SpawnEntity("MobHuman", space);
-            crate = entMan.SpawnEntity("MobHuman", space);
+            user = entMan.Spawn("MobHuman", space);
+            crate = entMan.Spawn("MobHuman", space);
         });
 
         bool Working()
@@ -110,11 +110,11 @@ public sealed partial class WGFeedbackBatch1102Test
         await server.WaitAssertion(() =>
         {
             var hands = entMan.System<SharedHandsSystem>();
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var microwave = entMan.SpawnEntity("KitchenMicrowave", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var microwave = entMan.SpawnAttachedTo("KitchenMicrowave", map.GridCoords);
             entMan.GetComponent<ApcPowerReceiverComponent>(microwave).Powered = true;
-            var emag = entMan.SpawnEntity("Emag", map.GridCoords);
-            var food = entMan.SpawnEntity("FoodApple", map.GridCoords);
+            var emag = entMan.SpawnAttachedTo("Emag", map.GridCoords);
+            var food = entMan.SpawnAttachedTo("FoodApple", map.GridCoords);
             // The microwave cooks by hand now (Cooking): what it takes goes into its oven.
             var storage = entMan.System<SharedContainerSystem>().GetContainer(microwave, Content.Server._WG.Cooking.WGHearthComponent.Oven);
             Assert.That(entMan.HasComponent<EmagComponent>(emag));
@@ -140,7 +140,7 @@ public sealed partial class WGFeedbackBatch1102Test
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Report 379: crew fire semi-automatics at a person's pace, and leave automatic fire and other NPCs alone.</summary>
+    /// <summary>Report 379: mobs fire semi-automatics at their MobAim pace, and leave automatic fire and other NPCs alone.</summary>
     [Test]
     public async Task CrewPaceSemiAutomaticFire()
     {
@@ -152,21 +152,21 @@ public sealed partial class WGFeedbackBatch1102Test
         await server.WaitAssertion(() =>
         {
             var system = entMan.System<NPCCombatSystem>();
-            var crew = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            entMan.AddComponent<WGCrewComponent>(crew);
-            var other = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = entMan.GetComponent<GunComponent>(entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords));
+            var crew = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.AddComponent<MobAimComponent>(crew).SemiAutoInterval = 0.5f;
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entMan.GetComponent<GunComponent>(entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords));
             var combat = new NPCRangedCombatComponent();
 
-            system.PaceCrewFire(other, gun, combat);
+            system.PaceMobFire(other, gun, combat);
             Assert.That(combat.ShootAccumulator, Is.Zero, "other NPCs aren't paced");
 
-            system.PaceCrewFire(crew, gun, combat);
-            Assert.That(combat.ShootDelay - combat.ShootAccumulator, Is.EqualTo(NPCCombatSystem.CrewSemiAutoInterval));
+            system.PaceMobFire(crew, gun, combat);
+            Assert.That(combat.ShootDelay - combat.ShootAccumulator, Is.EqualTo(0.5f));
 
             combat.ShootAccumulator = 0f;
             gun.SelectedMode = SelectiveFire.FullAuto;
-            system.PaceCrewFire(crew, gun, combat);
+            system.PaceMobFire(crew, gun, combat);
             Assert.That(combat.ShootAccumulator, Is.Zero, "automatic fire keeps its rate");
         });
 

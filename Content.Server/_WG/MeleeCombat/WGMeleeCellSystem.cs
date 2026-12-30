@@ -7,7 +7,7 @@ namespace Content.Server._WG.MeleeCombat;
 /// <summary>
 /// Pays a cell-powered body's melee swings from the cell in its power cell slot, and refuses a swing the cell can't pay.
 /// </summary>
-public sealed class WGMeleeCellSystem : EntitySystem
+public sealed partial class WGMeleeCellSystem : EntitySystem
 {
     [Dependency] private PowerCellSystem _cell = default!;
     [Dependency] private SharedPopupSystem _popup = default!;

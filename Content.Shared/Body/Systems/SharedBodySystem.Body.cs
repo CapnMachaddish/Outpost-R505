@@ -464,7 +464,9 @@ public partial class SharedBodySystem
 
     private void OnStandAttempt(Entity<BodyComponent> ent, ref StandAttemptEvent args)
     {
-        if (ent.Comp.LegEntities.Count == 0 && ent.Comp.RequiredLegs > 0) // Mono - fix
+        // WOLFGATE(RaceArachnid): an Arachnid can stand on its back limbs
+        // if (ent.Comp.LegEntities.Count == 0 && ent.Comp.RequiredLegs > 0) // Mono - fix
+        if (ent.Comp.LegEntities.Count == 0 && ent.Comp.RequiredLegs > 0 && !WgOnSpareLegs(ent)) // Mono - fix
             args.Cancel();
     }
 

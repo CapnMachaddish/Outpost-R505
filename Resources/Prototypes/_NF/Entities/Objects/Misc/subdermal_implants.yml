@@ -25,6 +25,7 @@
       - Dead
     - type: Rattle
       radioChannel: "Medical"
+    - type: WGRattleRepeat # WOLFGATE(MedicalAlerts): calls again if nobody comes
 
 - type: entity
   parent: BaseSubdermalImplant

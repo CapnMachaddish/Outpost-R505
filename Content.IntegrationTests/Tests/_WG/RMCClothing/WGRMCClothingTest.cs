@@ -44,8 +44,8 @@ public sealed class WGRMCClothingTest
         {
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            human = entities.SpawnEntity("MobHuman", coords);
-            suit = entities.SpawnEntity(Ghillie, coords);
+            human = entities.Spawn("MobHuman", coords);
+            suit = entities.Spawn(Ghillie, coords);
             suitComp = entities.GetComponent<WGGhillieSuitComponent>(suit);
             Assert.That(inventory.TryEquip(human, suit, "outerClothing", silent: true, force: true), Is.True);
             entities.EventBus.RaiseLocalEvent(suit, new WGGhilliePreparePositionEvent { Performer = human });
@@ -76,7 +76,7 @@ public sealed class WGRMCClothingTest
                 Is.EqualTo(suitComp.Opacity).Within(0.001f), "The wearer has faded out.");
 
             // Each shot adds one step of visibility.
-            var gun = entities.SpawnEntity("WeaponPistolMk58", entities.GetComponent<TransformComponent>(human).Coordinates);
+            var gun = entities.SpawnAttachedTo("WeaponPistolMk58", entities.GetComponent<TransformComponent>(human).Coordinates);
             var gunComp = entities.GetComponent<GunComponent>(gun);
             for (var i = 0; i < 2; i++)
                 entities.EventBus.RaiseLocalEvent(human, new SelfBeforeGunShotEvent(human, (gun, gunComp), new()));
@@ -100,7 +100,7 @@ public sealed class WGRMCClothingTest
 
             // A thermal cloak on the back takes over the cover from a worn suit.
             Assert.That(inventory.TryEquip(human, suit, "outerClothing", silent: true, force: true), Is.True);
-            var cloak = entities.SpawnEntity(Cloak, entities.GetComponent<TransformComponent>(human).Coordinates);
+            var cloak = entities.SpawnAttachedTo(Cloak, entities.GetComponent<TransformComponent>(human).Coordinates);
             Assert.That(inventory.TryEquip(human, cloak, "back", silent: true, force: true), Is.True);
             var cloakComp = entities.GetComponent<WGGhillieSuitComponent>(cloak);
             ghillies.SetHidden((suit, suitComp), human, true);
@@ -221,7 +221,7 @@ public sealed class WGRMCClothingTest
         await server.WaitAssertion(() =>
         {
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
-            var armor = entities.SpawnEntity("WGRMCArmorM3", new MapCoordinates(0, 0, mapId));
+            var armor = entities.Spawn("WGRMCArmorM3", new MapCoordinates(0, 0, mapId));
             var comp = entities.GetComponent<WGCamoPatternComponent>(armor);
             Assert.That(comp.Patterns.Select(p => p.Name), Does.Contain("snow"));
             Assert.That(entities.GetComponent<ClothingComponent>(armor).RsiPath, Does.EndWith("jungle.rsi"));

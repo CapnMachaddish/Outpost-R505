@@ -538,7 +538,7 @@ public sealed partial class WGHemophageSystem : SharedWGHemophageSystem
             || !_body.TryCreateOrganSlot(head.Id, WGTumorCorruptionSystem.TongueSlot, out _, head.Component))
             return;
 
-        var tongue = Spawn(trait.Tongue, Transform(uid).Coordinates);
+        var tongue = SpawnAttachedTo(trait.Tongue, Transform(uid).Coordinates);
         if (!_body.InsertOrgan(head.Id, tongue, WGTumorCorruptionSystem.TongueSlot, head.Component))
             Del(tongue);
     }
@@ -566,7 +566,7 @@ public sealed partial class WGHemophageSystem : SharedWGHemophageSystem
         var metabolizers = CompOrNull<MetabolizerComponent>(old)?.MetabolizerTypes is { } oldTypes ? new HashSet<ProtoId<MetabolizerTypePrototype>>(oldTypes) : null;
         _body.WgDeleteOrgan(uid, old);
 
-        var tumor = Spawn(trait.Tumor, Transform(uid).Coordinates);
+        var tumor = SpawnAttachedTo(trait.Tumor, Transform(uid).Coordinates);
         if (metabolizers != null && CompOrNull<MetabolizerComponent>(tumor)?.MetabolizerTypes is { } tumorTypes)
         {
             tumorTypes.Clear();

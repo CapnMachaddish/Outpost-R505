@@ -1,8 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.NpcCrew.Components;
-using Content.Server.Atmos.EntitySystems;
-using Content.Shared.Atmos;
+using Content.Server._WG.Numob;
 using Content.Shared.Doors.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.NpcCrew;
@@ -35,7 +34,7 @@ public enum WGCrewPostKind : byte
 }
 
 /// <summary>
-/// Decides where crew go on a grid. Spawn markers win when the map has any; otherwise a pilot beside the helm, a
+/// Decides where crew go on a grid. Spawn markers win when the map has any; otherwise a pilot beside the shuttle console, a
 /// radio officer beside that, a deckhand inside each airlock and the rest on the most open deck tiles, spread out.
 /// Posts keep to breathable deck; a console with none beside it, or a hull with none at all, is manned from open
 /// deck, and whoever is posted there is spawned in a void kit.
@@ -44,9 +43,9 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
 {
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private TurfSystem _turf = default!;
-    [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private TagSystem _tags = default!;
+    [Dependency] private MobEvaSystem _eva = default!;
 
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
@@ -82,12 +81,151 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
         return posts;
     }
 
+    private static readonly TimeSpan ReachCacheTime = TimeSpan.FromMinutes(1);
+    private readonly Dictionary<EntityUid, (TimeSpan Until, HashSet<Vector2i> Tiles)> _reach = new();
+
+    private static readonly Vector2i[] Diagonals =
+    {
+        new(1, 1), new(1, -1), new(-1, 1), new(-1, -1),
+    };
+
+    /// <summary>
+    /// Whether a crewman can walk to the place or a tile beside it, diagonals counted: deck joined to a shuttle console on foot,
+    /// through doors. True on a grid with no shuttle console or no such deck, where nothing is known.
+    /// </summary>
+    public bool Reachable(EntityUid grid, EntityCoordinates at)
+    {
+        return Reachable(grid, at, true);
+    }
+
+    /// <summary>Whether a tile straight beside the place, not on a diagonal, is deck a crewman can walk to.</summary>
+    public bool ReachableSide(EntityUid grid, EntityCoordinates at)
+    {
+        return Reachable(grid, at, false);
+    }
+
+    private bool Reachable(EntityUid grid, EntityCoordinates at, bool diagonals)
+    {
+        if (!TryComp(grid, out MapGridComponent? gridComp) || HasComp<MapComponent>(grid) || TooBigToScan(gridComp))
+            return true;
+
+        var now = _timing.CurTime;
+        if (!_reach.TryGetValue(grid, out var cached) || now >= cached.Until)
+        {
+            var helmTiles = new List<Vector2i>();
+            var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
+            while (consoles.MoveNext(out _, out _, out var xform))
+            {
+                if (xform.GridUid == grid && xform.Anchored)
+                    helmTiles.Add(_map.TileIndicesFor(grid, gridComp, xform.Coordinates));
+            }
+
+            var tiles = Joined(FreeTiles(grid, gridComp), DoorTiles(grid, gridComp), helmTiles);
+            cached = (now + ReachCacheTime, tiles);
+            _reach[grid] = cached;
+        }
+
+        if (cached.Tiles.Count == 0)
+            return true;
+
+        var tile = _map.TileIndicesFor(grid, gridComp, at);
+        if (cached.Tiles.Contains(tile))
+            return true;
+        foreach (var offset in Neighbours)
+        {
+            if (cached.Tiles.Contains(tile + offset))
+                return true;
+        }
+
+        if (!diagonals)
+            return false;
+
+        foreach (var offset in Diagonals)
+        {
+            if (cached.Tiles.Contains(tile + offset))
+                return true;
+        }
+
+        return false;
+    }
+
+    private readonly Dictionary<EntityUid, (TimeSpan Until, Dictionary<Vector2i, int> Depths)> _depths = new();
+
+    /// <summary>The largest grid area, in tiles, scanned whole for reach and depth: a station is left unscanned.</summary>
+    private const float MaxScanArea = 200 * 200;
+
+    private static bool TooBigToScan(MapGridComponent gridComp)
+    {
+        return gridComp.LocalAABB.Width * gridComp.LocalAABB.Height > MaxScanArea;
+    }
+
+    /// <summary>
+    /// How many tiles in from space the place lies: 0 on the hull's outer edge, more further in. Repairs go outside
+    /// in by it. 0 off a grid or where nothing is known.
+    /// </summary>
+    public int SpaceDepth(EntityUid grid, EntityCoordinates at)
+    {
+        if (!TryComp(grid, out MapGridComponent? gridComp) || HasComp<MapComponent>(grid) || TooBigToScan(gridComp))
+            return 0;
+
+        var now = _timing.CurTime;
+        if (!_depths.TryGetValue(grid, out var cached) || now >= cached.Until)
+        {
+            var depths = new Dictionary<Vector2i, int>();
+            var queue = new Queue<Vector2i>();
+            var tiles = new HashSet<Vector2i>();
+            var all = _map.GetAllTiles(grid, gridComp);
+            while (all.MoveNext(out var tileRef))
+                tiles.Add(tileRef.Value.GridIndices);
+
+            foreach (var tile in tiles)
+            {
+                foreach (var offset in Neighbours)
+                {
+                    if (tiles.Contains(tile + offset))
+                        continue;
+                    depths[tile] = 0;
+                    queue.Enqueue(tile);
+                    break;
+                }
+            }
+
+            while (queue.TryDequeue(out var tile))
+            {
+                var next = depths[tile] + 1;
+                foreach (var offset in Neighbours)
+                {
+                    var neighbour = tile + offset;
+                    if (!tiles.Contains(neighbour) || depths.ContainsKey(neighbour))
+                        continue;
+                    depths[neighbour] = next;
+                    queue.Enqueue(neighbour);
+                }
+            }
+
+            cached = (now + ReachCacheTime, depths);
+            _depths[grid] = cached;
+        }
+
+        return cached.Depths.GetValueOrDefault(_map.TileIndicesFor(grid, gridComp, at));
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        if (_deckPosts.Count == 0 || _timing.CurTime < _nextPrune)
+        if (_deckPosts.Count == 0 && _reach.Count == 0 && _depths.Count == 0 || _timing.CurTime < _nextPrune)
             return;
         _nextPrune = _timing.CurTime + TimeSpan.FromSeconds(30);
+        foreach (var (grid, entry) in _reach.ToArray())
+        {
+            if (TerminatingOrDeleted(grid) || _timing.CurTime >= entry.Until)
+                _reach.Remove(grid);
+        }
+        foreach (var (grid, entry) in _depths.ToArray())
+        {
+            if (TerminatingOrDeleted(grid) || _timing.CurTime >= entry.Until)
+                _depths.Remove(grid);
+        }
         foreach (var (grid, entry) in _deckPosts.ToArray())
         {
             if (TerminatingOrDeleted(grid) || _timing.CurTime >= entry.Until)
@@ -120,14 +258,6 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
             return posts;
 
         var open = FreeTiles(grid, gridComp);
-        var free = open.Where(tile => HasSafeAir(grid, tile)).ToHashSet();
-        // A hull with no air anywhere is crewed on its open deck.
-        if (free.Count == 0)
-            free = open;
-        var taken = new HashSet<Vector2i>();
-
-        // The helm, and a radio post beside it. Consoles square to the hull come first, as the pilot picks one of them
-        // over a turned console however near, so he is posted where he will fly from.
         var helms = new List<(EntityUid Uid, TransformComponent Xform)>();
         var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
         while (consoles.MoveNext(out var console, out _, out var xform))
@@ -136,6 +266,26 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
                 helms.Add((console, xform));
         }
 
+        // Only deck joined to a shuttle console on foot, doors counted as deck: a crewman posted in a compartment sealed off from
+        // the rest of the ship could never walk out of it.
+        var doors = DoorTiles(grid, gridComp);
+        var helmTiles = helms.Select(entry => _map.TileIndicesFor(grid, gridComp, entry.Xform.Coordinates)).ToList();
+        var joined = Joined(open, doors, helmTiles);
+        if (joined.Count > 0)
+            open.IntersectWith(joined);
+
+        var free = open.Where(tile => HasSafeAir(grid, tile)).ToHashSet();
+        // Air joined to the shuttle console through air, so no post is reached only across vacuum.
+        var aired = Joined(free, doors, helmTiles);
+        if (aired.Count > 0)
+            free.IntersectWith(aired);
+        // A hull with no air anywhere is crewed on its open deck.
+        if (free.Count == 0)
+            free = open;
+        var taken = new HashSet<Vector2i>();
+
+        // The shuttle console, and a radio post beside it. Consoles square to the hull come first, as the pilot picks one of them
+        // over a turned console however near, so it is posted where it will fly from.
         foreach (var (_, xform) in helms.OrderByDescending(entry => WGPilotDutySystem.IsSquareHelm(entry.Xform.LocalRotation))
                      .ThenBy(entry => entry.Uid.Id))
         {
@@ -161,8 +311,8 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
             if (gunneryTransform.GridUid != grid || !gunneryTransform.Anchored)
                 continue;
             var tile = _map.TileIndicesFor(grid, gridComp, gunneryTransform.Coordinates);
-            // The gunner walks to his console from wherever he is posted, so a ship never goes without one: a console
-            // boxed in by the helm's tile takes the nearest free tile, and failing that shares the helm's.
+            // The gunner walks to its console from wherever it is posted, so a ship never goes without one: a console
+            // boxed in by the shuttle console's tile takes the nearest free tile, and failing that shares the shuttle console's.
             // A console with no air beside it is not worked from the next room over.
             if (TryNeighbour(tile, free, taken, out var post) || TryNeighbour(tile, open, taken, out post)
                 || TryNear(tile, free, taken, out post) || TryNear(tile, free, NoTiles, out post))
@@ -262,9 +412,11 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
         var walkable = new HashSet<Vector2i>(free);
         var doors = new HashSet<Vector2i>();
         var query = EntityQueryEnumerator<DoorComponent, TransformComponent>();
-        while (query.MoveNext(out _, out _, out var xform))
+        while (query.MoveNext(out _, out var door, out var xform))
         {
-            if (xform.GridUid == grid && xform.Anchored)
+            // A door nobody can bump, click or pry open, such as a shut blast door, is no way through.
+            if (xform.GridUid == grid && xform.Anchored && (door.BumpOpen || door.ClickOpen || door.CanPry
+                    || door.State == DoorState.Open))
                 doors.Add(_map.TileIndicesFor(grid, gridComp, xform.Coordinates));
         }
 
@@ -288,6 +440,54 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
         }
 
         return tiles;
+    }
+
+    /// <summary>The anchored doors' tiles on the grid.</summary>
+    private HashSet<Vector2i> DoorTiles(EntityUid grid, MapGridComponent gridComp)
+    {
+        var doors = new HashSet<Vector2i>();
+        var query = EntityQueryEnumerator<DoorComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var door, out var xform))
+        {
+            // A door nobody can bump, click or pry open, such as a shut blast door, is no way through.
+            if (xform.GridUid == grid && xform.Anchored && (door.BumpOpen || door.ClickOpen || door.CanPry
+                    || door.State == DoorState.Open))
+                doors.Add(_map.TileIndicesFor(grid, gridComp, xform.Coordinates));
+        }
+
+        return doors;
+    }
+
+    /// <summary>
+    /// The deck tiles a walker reaches from beside any of the start tiles, stepping between deck tiles and through
+    /// doors. Doors themselves are left out of the result.
+    /// </summary>
+    private static HashSet<Vector2i> Joined(HashSet<Vector2i> deck, HashSet<Vector2i> doors, List<Vector2i> starts)
+    {
+        var seen = new HashSet<Vector2i>();
+        var queue = new Queue<Vector2i>();
+        foreach (var start in starts)
+        {
+            foreach (var offset in Neighbours)
+            {
+                var next = start + offset;
+                if ((deck.Contains(next) || doors.Contains(next)) && seen.Add(next))
+                    queue.Enqueue(next);
+            }
+        }
+
+        while (queue.TryDequeue(out var tile))
+        {
+            foreach (var offset in Neighbours)
+            {
+                var next = tile + offset;
+                if ((deck.Contains(next) || doors.Contains(next)) && seen.Add(next))
+                    queue.Enqueue(next);
+            }
+        }
+
+        seen.ExceptWith(doors);
+        return seen;
     }
 
     /// <summary>Whether a tile is a door or one of the eight round it.</summary>
@@ -403,28 +603,8 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
         return IsStandable(grid, tile, gridComp) && HasSafeAir(grid, tile);
     }
 
-    /// <summary>Whether the air over a tile can be stood in without a suit.</summary>
-    private bool HasSafeAir(EntityUid grid, Vector2i tile) => HasBreathableAir(grid, tile, 0.1f);
-
-    /// <summary>Whether the air over a tile is breathable with at most <paramref name="contaminants"/> kPa of other gases.</summary>
-    public bool HasBreathableAir(EntityUid grid, Vector2i tile, float contaminants)
-    {
-        var air = _atmos.GetTileMixture(grid, Transform(grid).MapUid, tile);
-        if (air == null || !_atmos.IsMixtureProbablySafe(air) || !float.IsFinite(air.Pressure))
-            return false;
-        return IsBreathable(air, air.Pressure, contaminants);
-    }
-
-    /// <summary>Whether the mix, regulated to the given pressure, has enough oxygen and almost nothing besides nitrogen.</summary>
-    public static bool IsBreathable(GasMixture air, float pressure, float contaminantLimit = 0.1f)
-    {
-        if (air.TotalMoles <= 0 || !float.IsFinite(air.TotalMoles) || !float.IsFinite(pressure))
-            return false;
-        var pressurePerMole = pressure / air.TotalMoles;
-        var oxygen = air.GetMoles(Gas.Oxygen);
-        var contaminants = MathF.Max(0, air.TotalMoles - oxygen - air.GetMoles(Gas.Nitrogen));
-        return oxygen * pressurePerMole >= 16 && contaminants * pressurePerMole <= contaminantLimit;
-    }
+    /// <summary>Whether the air over a tile can be stood in without a suit, by numob's EVA.</summary>
+    private bool HasSafeAir(EntityUid grid, Vector2i tile) => _eva.BreathableAt(grid, tile, 0.1f);
 
     /// <summary>The free untaken tile nearest to a console within <see cref="StandRadius"/>, the orthogonal ones first.</summary>
     private static bool TryNear(Vector2i tile, HashSet<Vector2i> free, HashSet<Vector2i> taken, out Vector2i found)

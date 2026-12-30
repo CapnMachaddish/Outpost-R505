@@ -125,7 +125,7 @@ public sealed class CMUCargoVehicleTest
             var hands = server.System<SharedHandsSystem>();
             var minds = server.System<SharedMindSystem>();
 
-            remote.Controller = entities.SpawnEntity(ControllerId, new EntityCoordinates(rig.Grid, 0.5f, 0.5f));
+            remote.Controller = entities.SpawnAttachedTo(ControllerId, new EntityCoordinates(rig.Grid, 0.5f, 0.5f));
             Assert.That(hands.TryPickupAnyHand(rig.Driver, remote.Controller, checkActionBlocker: false), Is.True);
 
             remote.Mind = player == null ? minds.CreateMind(null).Owner : minds.GetOrCreateMind(player.UserId).Owner;
@@ -337,7 +337,7 @@ public sealed class CMUCargoVehicleTest
                     break;
                 case Cause.ControllerTaken:
                     // Someone else takes it, or it is stowed: either way it leaves the pilot's hand.
-                    var crate = entities.SpawnEntity(CrateId, new EntityCoordinates(rig.Grid, 4.5f, 0.5f));
+                    var crate = entities.SpawnAttachedTo(CrateId, new EntityCoordinates(rig.Grid, 4.5f, 0.5f));
                     var storage = entities.GetComponent<EntityStorageComponent>(crate);
                     Assert.That(server.System<SharedContainerSystem>().Insert(remote.Controller, storage.Contents, force: true), Is.True);
                     break;
@@ -481,7 +481,7 @@ public sealed class CMUCargoVehicleTest
         {
             for (var y = 0; y < 6; y++)
             {
-                var door = entities.SpawnEntity(prototype, new EntityCoordinates(rig.Grid, doorX, y + 0.5f));
+                var door = entities.SpawnAttachedTo(prototype, new EntityCoordinates(rig.Grid, doorX, y + 0.5f));
                 server.System<SharedPowerReceiverSystem>().SetNeedsPower(door, false);
                 column.Add(door);
             }
@@ -547,7 +547,7 @@ public sealed class CMUCargoVehicleTest
 
         await server.WaitPost(() =>
         {
-            door = entities.SpawnEntity(prototype, new EntityCoordinates(rig.Grid, 12.5f, 2.5f));
+            door = entities.SpawnAttachedTo(prototype, new EntityCoordinates(rig.Grid, 12.5f, 2.5f));
             server.System<SharedPowerReceiverSystem>().SetNeedsPower(door, false);
         });
         await server.WaitRunTicks(40);
@@ -631,9 +631,9 @@ public sealed class CMUCargoVehicleTest
         await server.WaitPost(() =>
         {
             var carrierPosition = entities.GetComponent<TransformComponent>(rig.Vehicle).LocalPosition;
-            user = entities.SpawnEntity("MobHuman", new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(1.2f, 0f)));
-            crate = entities.SpawnEntity(CrateId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(1.2f, 1.2f)));
-            locker = entities.SpawnEntity(LockerId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(-1.2f, 1.2f)));
+            user = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(1.2f, 0f)));
+            crate = entities.SpawnAttachedTo(CrateId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(1.2f, 1.2f)));
+            locker = entities.SpawnAttachedTo(LockerId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(-1.2f, 1.2f)));
         });
         await server.WaitRunTicks(5);
 
@@ -707,8 +707,8 @@ public sealed class CMUCargoVehicleTest
             entities.GetComponent<CMUCargoVehicleComponent>(rig.Vehicle).BayOpen = true;
             HoldCarrier(rig, MoveButtons.Up);
             var carrierPosition = entities.GetComponent<TransformComponent>(rig.Vehicle).LocalPosition;
-            user = entities.SpawnEntity("MobHuman", new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(0f, 1.5f)));
-            crate = entities.SpawnEntity(CrateId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(0f, 2.2f)));
+            user = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(0f, 1.5f)));
+            crate = entities.SpawnAttachedTo(CrateId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(0f, 2.2f)));
         });
         await server.WaitRunTicks(10);
 
@@ -741,9 +741,9 @@ public sealed class CMUCargoVehicleTest
         {
             var carrierPosition = entities.GetComponent<TransformComponent>(rig.Vehicle).LocalPosition;
             var seat = new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(1.2f, 0f));
-            user = entities.SpawnEntity("MobHuman", seat);
-            chair = entities.SpawnEntity("Chair", seat);
-            crate = entities.SpawnEntity(CrateId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(0f, 1.2f)));
+            user = entities.SpawnAttachedTo("MobHuman", seat);
+            chair = entities.SpawnAttachedTo("Chair", seat);
+            crate = entities.SpawnAttachedTo(CrateId, new EntityCoordinates(rig.Grid, carrierPosition + new Vector2(0f, 1.2f)));
 
             var cargo = entities.GetComponent<CMUCargoVehicleComponent>(rig.Vehicle);
             cargo.BayOpen = true;
@@ -806,8 +806,8 @@ public sealed class CMUCargoVehicleTest
         {
             var containers = server.System<SharedContainerSystem>();
             var cargo = entities.GetComponent<CMUCargoVehicleComponent>(rig.Vehicle);
-            crate = entities.SpawnEntity(CrateId, new EntityCoordinates(rig.Grid, 4.5f, 4.5f));
-            item = entities.SpawnEntity("Crowbar", new EntityCoordinates(rig.Grid, 4.5f, 4.5f));
+            crate = entities.SpawnAttachedTo(CrateId, new EntityCoordinates(rig.Grid, 4.5f, 4.5f));
+            item = entities.SpawnAttachedTo("Crowbar", new EntityCoordinates(rig.Grid, 4.5f, 4.5f));
             var storage = entities.GetComponent<EntityStorageComponent>(crate);
             Assert.That(containers.Insert(item, storage.Contents, force: true), Is.True);
             Assert.That(containers.Insert(crate, cargo.CargoContainer!, force: true), Is.True);
@@ -857,7 +857,7 @@ public sealed class CMUCargoVehicleTest
         await server.WaitPost(() =>
         {
             var position = VehicleRigs.LocalPosition(rig);
-            wall = entities.SpawnEntity("WallSolid", new EntityCoordinates(rig.Grid, MathF.Floor(position.X) + 0.5f, MathF.Floor(position.Y) + 1.5f));
+            wall = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(rig.Grid, MathF.Floor(position.X) + 0.5f, MathF.Floor(position.Y) + 1.5f));
         });
 
         // The moment the carrier goes, the wreck, debris and fire are there.

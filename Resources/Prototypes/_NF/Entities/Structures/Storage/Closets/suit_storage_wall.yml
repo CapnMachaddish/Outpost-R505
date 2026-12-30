@@ -1,32 +1,37 @@
+# WOLFGATE START: Update wall-mounted suit storage sprites, name, description and sounds.
 - type: entity
   id: SuitStorageWallmount
-  parent: 
+  parent:
   - BaseStructureWallmount
   - BaseWallCloset
   - SuitStorageBase
-  name: suit wallstorage unit
+  name: suit storage wallmount
+  description: A compact wall-mounted storage unit for space-capable suits and other equipment.
   components:
   - type: Sprite
     sprite: _NF/Structures/Storage/suit_storage_wall.rsi
     layers:
-    - state: generic
+    - state: suitstoragebody
       map: ["enum.StorageVisualLayers.Base"]
-    - state: generic_door
+    - state: suitstoragedoorclosed
       map: ["enum.StorageVisualLayers.Door"]
+    - state: welded
+      visible: false
+      map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded
   - type: EntityStorageVisuals
-    stateBase: generic
-    stateBaseClosed: generic
-    stateDoorOpen: generic_open
-    stateDoorClosed: generic_door
+    stateBase: suitstoragebody
+    stateDoorOpen: suitstoragedooropen
+    stateDoorClosed: suitstoragedoorclosed
     stateLocked: locked
     stateUnlocked: unlocked
   - type: EntityStorage
     closeSound:
-      path: /Audio/Machines/windoor_open.ogg
+      path: /Audio/Machines/boltsdown.ogg
     openSound:
-      path: /Audio/Machines/windoor_open.ogg
+      path: /Audio/Machines/boltsup.ogg
     denySound:
       path: /Audio/Machines/airlock_deny.ogg
+# WOLFGATE END

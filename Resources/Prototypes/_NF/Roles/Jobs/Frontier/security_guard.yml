@@ -6,6 +6,12 @@
   requirements:
     - !type:OverallPlaytimeRequirement
       time: 14400 # 4 hours. I don't expect new players to play almost 2 full rounds before they get bored, and it's mostly a raider check.
+    # WOLFGATE(Judges) START: judges protect the anchors, so a heretic can't be one
+    - !type:TraitsRequirement
+      inverted: true
+      traits:
+      - Heretic
+    # WOLFGATE END
   startingGear: SecurityGuardGear
   alwaysUseSpawner: true
   icon: "JobIconSecurityGuard"

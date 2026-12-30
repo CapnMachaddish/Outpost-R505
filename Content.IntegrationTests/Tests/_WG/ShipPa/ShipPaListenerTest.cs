@@ -48,7 +48,7 @@ public sealed class ShipPaListenerTest
             for (var i = 0; i < 25; i++)
             {
                 maps.SetTile(gridEntity, new Vector2i(i * 4, 0), new Tile(1));
-                var uid = em.SpawnEntity(null, new EntityCoordinates(grid, i * 4 + 0.5f, 0.5f));
+                var uid = em.SpawnAttachedTo(null, new EntityCoordinates(grid, i * 4 + 0.5f, 0.5f));
                 var speaker = em.AddComponent<ShipPaSpeakerComponent>(uid);
                 speaker.Enabled = true;
                 xform.AnchorEntity(uid);
@@ -157,7 +157,7 @@ public sealed class ShipPaListenerTest
             input.CopyTo(output);
             bytes = output.ToArray();
             InternetSoundResources.For(resources).Store(id, bytes);
-            var speaker = server.EntMan.SpawnEntity("WGWallmountShipPaSpeaker", map.GridCoords);
+            var speaker = server.EntMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", map.GridCoords);
             server.EntMan.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(speaker).NeedsPower = false;
         });
 
@@ -241,7 +241,7 @@ public sealed class ShipPaListenerTest
             maps.CreateMap(out var mapId);
             var grid = client.System<SharedMapSystem>().CreateGridEntity(mapId);
             maps.SetTile(grid, Vector2i.Zero, new Tile(1));
-            var speaker = em.SpawnEntity(null, new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+            var speaker = em.SpawnAttachedTo(null, new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
             em.AddComponent<ShipPaSpeakerComponent>(speaker).Enabled = true;
             em.System<SharedTransformSystem>().AnchorEntity(speaker);
             client.ResolveDependency<IEyeManager>().CurrentEye = new FixedEye

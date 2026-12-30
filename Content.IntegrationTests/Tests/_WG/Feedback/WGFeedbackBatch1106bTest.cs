@@ -49,7 +49,7 @@ public sealed class WGFeedbackBatch1106bTest
 
         await server.WaitPost(() =>
         {
-            forge = em.SpawnEntity("Forge", map.GridCoords);
+            forge = em.SpawnAttachedTo("Forge", map.GridCoords);
             Assert.That(materials.TryChangeMaterialAmount(forge, "RawSilver", 100), Is.True, "The forge took no ore.");
             var recipe = server.ProtoMan.Index<LatheRecipePrototype>("IngotSilver1");
             Assert.That(lathe.TryAddToQueue(forge, recipe, 1), Is.True, "The forge refused a silver ingot.");
@@ -113,7 +113,7 @@ public sealed class WGFeedbackBatch1106bTest
         await server.WaitAssertion(() =>
         {
             em.RemoveComponent<GravityComponent>(map.Grid);
-            var mob = em.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(gravity.EntityOnGravitySupportingGridOrMap(mob), Is.False, "The test deck should be weightless.");
             Assert.That(laying.TryLieDown(mob), Is.True, "Could not lie down on a weightless deck.");
             Assert.That(standing.IsDown(mob), Is.True);
@@ -141,7 +141,7 @@ public sealed class WGFeedbackBatch1106bTest
 
         await server.WaitPost(() =>
         {
-            transceiver = em.SpawnEntity("WGMassTransceiver", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
+            transceiver = em.SpawnAttachedTo("WGMassTransceiver", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
             power.SetNeedsPower(transceiver, false);
         });
         await server.WaitRunTicks(60);
@@ -180,7 +180,7 @@ public sealed class WGFeedbackBatch1106bTest
                 foreach (var body in new[] { "Human", "Shadekin" })
                 {
                     var organ = protos.Index<BodyPrototype>(body).Slots["torso"].Organs["kidneys"];
-                    Assert.That(protos.Index<EntityPrototype>(organ).TryGetComponent<WGKidneysComponent>(out _, factory), Is.True,
+                    Assert.That(protos.Index<EntityPrototype>(organ).TryComp<WGKidneysComponent>(out _, factory), Is.True,
                         $"{organ} is not marked as kidneys, so no surgery finds it.");
                 }
             });
@@ -203,7 +203,7 @@ public sealed class WGFeedbackBatch1106bTest
             var wrong = new List<string>();
             foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
-                if (proto.Abstract || !proto.TryGetComponent<MachineBoardComponent>(out var board, factory))
+                if (proto.Abstract || !proto.TryComp<MachineBoardComponent>(out var board, factory))
                     continue;
 
                 wrong.AddRange(board.StackRequirements.Keys.Where(stack => parts.Contains(stack.Id)).Select(stack => $"{proto.ID}: {stack.Id}"));
@@ -228,7 +228,7 @@ public sealed class WGFeedbackBatch1106bTest
 
             containers.Remove(part, machine.PartContainer);
             em.DeleteEntity(part);
-            containers.Insert(em.SpawnEntity(replacement, coords), machine.PartContainer);
+            containers.Insert(em.SpawnAttachedTo(replacement, coords), machine.PartContainer);
         }
 
         em.System<ConstructionSystem>().RefreshParts(uid, machine);

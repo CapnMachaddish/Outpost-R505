@@ -32,6 +32,13 @@ public sealed class WGCleanupCVars
         CVarDef.Create("wg.cleanup.space_interval", 600f, CVar.SERVERONLY);
 
     /// <summary>
+    /// Whether space cleanup logs a line for each entity it deletes, on top of the count at the end of a pass. Needs
+    /// mono.cleanup.log as well. Off, since a pass deletes hundreds and a slow console holds the game up for each line.
+    /// </summary>
+    public static readonly CVarDef<bool> SpaceLog =
+        CVarDef.Create("wg.cleanup.space_log", false, CVar.SERVERONLY);
+
+    /// <summary>
     /// Whether grid cleanup leaves alone the asteroids and wrecks a world chunk owns. Their chunk deletes them when it
     /// unloads; cleanup deleting them first only makes the chunk lay out a whole new field the next time it loads.
     /// </summary>

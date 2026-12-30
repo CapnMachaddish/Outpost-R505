@@ -30,11 +30,11 @@ wg-ahelp-assist-chat = { $staff } asks for help with { $number ->
 } from { $player }.
 wg-ahelp-assist-chat-wrapped = [color=#ffb347]{ $text }[/color] [ahelpticket={ $key }/]
 wg-ahelp-loadout-none = [color=#ffb347]No loadout to give: the player needs a body, a job and a loadout picked for it.[/color]
-wg-ahelp-loadout-repriced = [color=#ffb347]The loadout costs { $price } credits now, not the { $quoted } shown, so nothing was given or charged. Open Provide loadout again.[/color]
-wg-ahelp-loadout-broke = [color=#ffb347]The player can't afford their loadout ({ $price } credits), so nothing was given.[/color]
+wg-ahelp-loadout-repriced = [color=#ffb347]The loadout costs { $price } thalers now, not the { $quoted } shown, so nothing was given or charged. Open Provide loadout again.[/color]
+wg-ahelp-loadout-broke = [color=#ffb347]The player can't afford their loadout ({ $price } thalers), so nothing was given.[/color]
 wg-ahelp-loadout-given = [color=#7fd48a]{ $staff } gave the player their loadout ({ $count } items){ $charged ->
     [0] {" "}for free
-   *[other] , charging them { $charged } credits
+   *[other] , charging them { $charged } thalers
 }.[/color]
 wg-ahelp-assist-cooldown = You asked for help with this ticket a moment ago; ask again in { $seconds } s.
 wg-ahelp-assist-nobody = No other staff who see this ticket are online to ask.
@@ -42,7 +42,7 @@ wg-ahelp-guide-shared = [color=#8fb8ff]{ $staff } shared the guidebook page "{ $
 wg-ahelp-setting-shared = [color=#8fb8ff]{ $staff } shared a setting:[/color] [wgsetting="{ $key }"/]
 wg-ahelp-loadout-player = Staff gave you your job loadout again ({ $count } items){ $charged ->
     [0] .
-   *[other] ; { $charged } credits were taken from your bank.
+   *[other] ; { $charged } thalers were taken from your bank.
 }
 
 ## Ticket panel
@@ -116,6 +116,7 @@ wg-ahelp-chat-viewing = Viewing: { $names }
 wg-ahelp-chat-viewing-nobody = No other staff viewing
 wg-ahelp-tickets-filtered = No tickets match these filters.
 wg-ahelp-tickets-link-gone = That ticket isn't in this round any more. Find it with Ticket history or the search box.
+wg-ahelp-ticket-link-missing = There is no ticket #{ $number }.
 wg-ahelp-tickets-row-assignee = Claimed by { $name }
 wg-ahelp-tickets-row-notes = Has staff notes
 wg-ahelp-tickets-reopen-blocked = The player has another ticket open; close that one before reopening this.
@@ -174,7 +175,7 @@ wg-ahelp-loadout-checking = Checking { $player }'s loadout and what it costs…
 wg-ahelp-loadout-none-client = { $player } has no loadout to give right now: they need a body, a job and a loadout picked for it.
 wg-ahelp-loadout-prompt = Give { $player } the loadout they picked for their job? { $price ->
     [0] It costs nothing.
-   *[other] It costs { $price } credits.
+   *[other] It costs { $price } thalers.
 }
 wg-ahelp-loadout-free = Give for free
 wg-ahelp-loadout-charge = { $price ->
@@ -208,6 +209,7 @@ wg-ahelp-setting-link-gone = (a setting that is no longer in Options)
 
 wg-ahelp-history-title = Ticket history
 wg-ahelp-history-search-title = Tickets matching "{ $text }"
+wg-ahelp-history-ticket-title = Ticket #{ $number }
 wg-ahelp-history-entry = #{ $number } · R{ $round } · { $username } · { $state } · { $date }
 wg-ahelp-history-empty = Nothing found.
 wg-ahelp-history-line = [color=gray]{ $time }[/color] { $source ->

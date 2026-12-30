@@ -74,8 +74,8 @@ public sealed class MoyoVentTest : WolfmedGameTest
         var hungerBefore = 0f;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
@@ -128,8 +128,8 @@ public sealed class MoyoVentTest : WolfmedGameTest
         var hungerBefore = 0f;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
@@ -181,11 +181,11 @@ public sealed class MoyoVentTest : WolfmedGameTest
         EntityUid moyo = default, human = default, sheets = default, bread = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            sheets = SEntMan.SpawnEntity(plasma, map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            sheets = SEntMan.SpawnAttachedTo(plasma, map.GridCoords);
             server.System<SharedStackSystem>().SetCount(sheets, 10);
-            bread = SEntMan.SpawnEntity("FoodBreadPlainSlice", map.GridCoords);
+            bread = SEntMan.SpawnAttachedTo("FoodBreadPlainSlice", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
@@ -229,7 +229,7 @@ public sealed class MoyoVentTest : WolfmedGameTest
         var radiation = server.System<WolfmedRadiationSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
         {
@@ -263,7 +263,7 @@ public sealed class MoyoVentTest : WolfmedGameTest
         var rate = server.ResolveDependency<IConfigurationManager>().GetCVar(WolfmedCVars.ToxinClearance);
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
         {
@@ -319,8 +319,8 @@ public sealed class MoyoVentTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
         });
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() => damageable.ChangeDamage(moyo, Radiation(100f), ignoreResistances: true));
@@ -374,7 +374,7 @@ public sealed class MoyoVentTest : WolfmedGameTest
         var toxin = server.System<WolfmedToxinSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         // Downed but awake: the action is theirs to use, and nothing fires on its own.
@@ -433,7 +433,7 @@ public sealed class MoyoVentTest : WolfmedGameTest
 
                     var indices = centre + new Vector2i(x, y);
                     mapSystem.SetTile(map.Grid, indices, map.Tile.Tile);
-                    SEntMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, indices.X + 0.5f, indices.Y + 0.5f));
+                    SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, indices.X + 0.5f, indices.Y + 0.5f));
                 }
             }
         });
@@ -453,8 +453,8 @@ public sealed class MoyoVentTest : WolfmedGameTest
         EntityUid moyo = default, control = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            control = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            control = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
@@ -509,8 +509,8 @@ public sealed class MoyoVentTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() =>

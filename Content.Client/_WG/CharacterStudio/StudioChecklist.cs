@@ -59,7 +59,10 @@ public static class StudioChecklist
         Over("wg-character-studio-task-torsos", Parts(body, p => p.Kind == BodyRigKind.Torso), 1);
         Over("wg-character-studio-task-heads", Parts(body, p => p.Kind == BodyRigKind.Head), 1);
         Over("wg-character-studio-task-segments", Parts(body, p => p.Kind == BodyRigKind.Segment), BodyRigRules.MaxSegments);
-        Over("wg-character-studio-task-holders", Parts(body, p => BodyRigRules.Can(p, BodyRigAbility.Holds)), limits.MaxHolders);
+        // A hand that is a pocket too counts twice, as the rules have it.
+        var holders = Parts(body, p => BodyRigRules.Can(p, BodyRigAbility.Holds));
+        holders.AddRange(Parts(body, p => p.Mount == BodyRigRules.PocketMount));
+        Over("wg-character-studio-task-holders", holders, limits.MaxHolders);
         Over("wg-character-studio-task-movers", Parts(body, p => BodyRigRules.Can(p, BodyRigAbility.Moves)), limits.MaxMovers);
         Over("wg-character-studio-task-mounts", Parts(body, p => p.Mount.Length > 0), Math.Min(limits.MaxMounts, BodyRigRules.MaxMountsCap));
         if (limits.Budget > 0 && BodyRigRules.Cost(body, limits.Costs) > limits.Budget)

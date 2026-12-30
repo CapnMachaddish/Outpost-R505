@@ -70,6 +70,10 @@ public sealed partial class CrateMachineSystem : SharedCrateMachineSystem
             comp.ClosingTimeRemaining = comp.ClosingTime;
         }
 
+        // WOLFGATE(Performance): a closed, empty machine was redrawn every tick for good
+        if (comp.ClosingTimeRemaining <= 0 && comp.DidTakeCrate)
+            return;
+
         comp.ClosingTimeRemaining -= frameTime;
         UpdateVisualState(uid, comp);
     }

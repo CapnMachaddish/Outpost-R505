@@ -6,16 +6,20 @@ using System.Text.Json;
 using Content.Client._WG.BodyRig;
 using Content.Client._WG.Genitals;
 using Content.Client.Humanoid;
+using Content.Client.Inventory;
 using Content.Client.Lobby;
 using Content.IntegrationTests.Pair;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
+using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.Genitals.Systems;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
+using Content.Shared.Preferences;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -79,6 +83,21 @@ public sealed class GenitalAnchorLayerTest
     {
         "wg-gen-over-vagina", "wg-gen-over-testicles", "wg-gen-over-breasts",
         "wg-gen-over-sheath-outer", "wg-gen-over-sheath-inner", "wg-gen-over-penis",
+    };
+
+    private static readonly string[] BelowKeys =
+    {
+        "wg-gen-below-vagina", "wg-gen-below-testicles", "wg-gen-below-breasts",
+        "wg-gen-below-sheath-outer", "wg-gen-below-sheath-inner", "wg-gen-below-penis",
+    };
+
+    private const string Jumpsuit = "ClothingUniformJumpsuitColorGrey";
+
+    /// <summary>What a body draws of clothing and underwear, all of it over anatomy shown under clothing.</summary>
+    private static readonly string[] Garments =
+    {
+        HumanoidLayer + "UndergarmentTop", HumanoidLayer + "UndergarmentBottom", HumanoidLayer + "UndergarmentSocks",
+        "undershirt", "underpants", "jumpsuit", "gloves", "shoes", "outerClothing",
     };
 
     /// <summary>Under-set layers of the groin organs, which an undergarment bottom covers.</summary>
@@ -206,7 +225,7 @@ public sealed class GenitalAnchorLayerTest
             // Resting, nothing worn: a sheathed penis shows the sheath instead of the shaft.
             await client.WaitPost(() =>
             {
-                doll = entMan.SpawnEntity(HumanDoll, MapCoordinates.Nullspace);
+                doll = entMan.Spawn(HumanDoll, MapCoordinates.Nullspace);
                 humanoid.LoadProfile(doll, profile);
             });
             await pair.RunTicksSync(1);
@@ -304,7 +323,7 @@ public sealed class GenitalAnchorLayerTest
             // Species offsets move every layer of the region.
             await client.WaitPost(() =>
             {
-                resomi = entMan.SpawnEntity(ResomiDoll, MapCoordinates.Nullspace);
+                resomi = entMan.Spawn(ResomiDoll, MapCoordinates.Nullspace);
                 humanoid.LoadProfile(resomi, MakeProfile(ResomiSpecies).WithGenitals(FullProfile()));
             });
 
@@ -353,6 +372,174 @@ public sealed class GenitalAnchorLayerTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// Anatomy shown under clothing is drawn on the body and below all underwear and clothing, on every roundstart species
+    /// and on a custom body, and not at all for a viewer with adult content off.
+    /// </summary>
+    [Test]
+    public async Task BelowClothingIsUnderEveryGarmentTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var client = pair.Client;
+        var entMan = client.EntMan;
+        var proto = client.ResolveDependency<IPrototypeManager>();
+        var sprites = client.System<SpriteSystem>();
+        var humanoid = client.System<HumanoidAppearanceSystem>();
+        var bodies = client.System<BodyRigSystem>();
+        var inventory = client.System<InventorySystem>();
+        const GenitalVisibility below = GenitalVisibility.ShowUnderClothing;
+        var anatomy = FullProfile();
+        anatomy = anatomy
+            .WithPenis(anatomy.Penis!.With(visibility: below))
+            .WithTesticles(anatomy.Testicles!.With(visibility: below))
+            .WithVagina(anatomy.Vagina!.With(visibility: below))
+            .WithBreasts(anatomy.Breasts!.With(visibility: below));
+
+        await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle);
+        var dolls = new List<EntityUid>();
+
+        try
+        {
+            foreach (var species in proto.EnumeratePrototypes<SpeciesPrototype>().Where(CanHaveAnatomy).ToList())
+            {
+                EntityUid doll = default;
+                await client.WaitPost(() => doll = Dress(species.DollPrototype, MakeProfile(species.ID).WithGenitals(anatomy)));
+                await pair.RunTicksSync(2);
+                await client.WaitAssertion(() => CheckDrawn(doll, species.ID));
+            }
+
+            // A custom body, with boxers over it. Its torso is drawn over clothing, and what is on it isn't while covered.
+            EntityUid custom = default;
+            await client.WaitPost(() =>
+            {
+                var profile = MakeProfile().WithGenitals(anatomy);
+                custom = Dress(HumanDoll, profile.WithCharacterAppearance(profile.Appearance.WithMarkings(new List<Marking> { new(Boxers, 1) })));
+                Wear(custom, BodyRigDepth.Body);
+            });
+            await pair.RunTicksSync(5);
+            await client.WaitAssertion(() =>
+            {
+                CheckDrawn(custom, "a custom body");
+                var sprite = DollSprite(entMan, custom);
+                Assert.That(bodies.TryGetTop((custom, sprite.Comp), BodyRigSystem.BodyKey, out var body), Is.True);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(Index(sprite, BelowKeys[0]), Is.GreaterThan(body), "It is over the body.");
+                    Assert.That(Index(sprite, BelowKeys[^1]), Is.LessThan(Index(sprite, BoxersLayer)), "It is under the boxers.");
+                });
+            });
+
+            await client.WaitPost(() => Wear(custom, BodyRigDepth.Front));
+            await pair.RunTicksSync(5);
+            await client.WaitAssertion(() =>
+            {
+                CheckDrawn(custom, "a custom body over its clothes");
+                var sprite = DollSprite(entMan, custom);
+                foreach (var key in BelowKeys)
+                {
+                    Assert.That(sprites.LayerMapTryGet((custom, sprite.Comp), BodyRigSystem.FrontOf(key), out _, false), Is.False, $"{key} is over the clothes.");
+                }
+            });
+
+            await GenitalConsentTestHelpers.SetPlayerConsent(pair);
+            await client.WaitAssertion(() =>
+            {
+                Assert.Multiple(() =>
+                {
+                    foreach (var doll in dolls)
+                    {
+                        foreach (var key in BehindKeys.Concat(UnderKeys).Concat(OverKeys).Concat(BelowKeys))
+                        {
+                            AssertHidden(sprites, DollSprite(entMan, doll), key);
+                        }
+                    }
+                });
+            });
+        }
+        finally
+        {
+            await client.WaitPost(() => dolls.ForEach(doll => entMan.DeleteEntity(doll)));
+        }
+
+        await pair.CleanReturnAsync();
+
+        bool CanHaveAnatomy(SpeciesPrototype species)
+        {
+            return species.RoundStart && !pair.IsTestPrototype(species) && GenitalProfileValidator.IsEligibleClamped(30, species.ID, proto);
+        }
+
+        EntityUid Dress(string prototype, HumanoidCharacterProfile profile)
+        {
+            var doll = entMan.Spawn(prototype, MapCoordinates.Nullspace);
+            dolls.Add(doll);
+            humanoid.LoadProfile(doll, profile);
+            var suit = entMan.Spawn(Jumpsuit, MapCoordinates.Nullspace);
+            Assert.That(inventory.TryEquip(doll, suit, "jumpsuit", true, true), Is.True, $"{prototype} can't be dressed.");
+            return doll;
+        }
+
+        void Wear(EntityUid doll, BodyRigDepth torso)
+        {
+            var rig = bodies.Template("Human", Sex.Male)!.Clone();
+            foreach (var part in rig.Parts.Where(part => part.Kind == BodyRigKind.Torso))
+            {
+                Array.Fill(part.Depth, torso);
+            }
+
+            var hash = Content.Server._WG.BodyRig.BodyRigSystem.Hash(rig);
+            bodies.Remember(hash, rig);
+            var worn = entMan.GetComponent<HumanoidAppearanceComponent>(doll);
+            worn.BodyRig = hash;
+            worn.BodyRigUnderwear = true;
+            bodies.Refresh(doll);
+        }
+
+        int Index(Entity<SpriteComponent> sprite, string key)
+        {
+            Assert.That(sprites.LayerMapTryGet((sprite.Owner, sprite.Comp), key, out var index, false), Is.True, $"No {key} layer.");
+            return index;
+        }
+
+        void CheckDrawn(EntityUid doll, string on)
+        {
+            var sprite = DollSprite(entMan, doll);
+            var top = BelowKeys.Max(key => Index(sprite, key));
+            var bottom = BelowKeys.Min(key => Index(sprite, key));
+            Assert.Multiple(() =>
+            {
+                foreach (var key in new[] { "wg-gen-below-vagina", "wg-gen-below-testicles", "wg-gen-below-breasts", "wg-gen-below-sheath-outer" })
+                {
+                    AssertVisible(sprites, sprite, key);
+                }
+
+                foreach (var key in UnderKeys.Concat(OverKeys))
+                {
+                    AssertHidden(sprites, sprite, key);
+                }
+
+                foreach (var suit in entMan.GetComponent<InventorySlotsComponent>(doll).VisualLayerKeys["jumpsuit"])
+                {
+                    Assert.That(top, Is.LessThan(Index(sprite, suit)), $"{on}: the jumpsuit is under it.");
+                }
+
+                Assert.That(top, Is.LessThan(Index(sprite, "jumpsuit")), $"{on}: jumpsuit");
+                Assert.That(top, Is.LessThan(Index(sprite, "outerClothing")), $"{on}: outer clothing");
+                if (bodies.IsWorn(doll))
+                    return;
+
+                foreach (var limb in new[] { HumanoidVisualLayers.Chest, HumanoidVisualLayers.LLeg, HumanoidVisualLayers.RLeg })
+                {
+                    Assert.That(sprites.LayerMapTryGet((doll, sprite.Comp), limb, out var index, false) && index < bottom, Is.True, $"{on}: {limb}");
+                }
+
+                foreach (var garment in new[] { HumanoidVisualLayers.UndergarmentTop, HumanoidVisualLayers.UndergarmentBottom })
+                {
+                    Assert.That(sprites.LayerMapTryGet((doll, sprite.Comp), garment, out var index, false) && index > top, Is.True, $"{on}: {garment}");
+                }
+            });
+        }
+    }
+
     /// <summary>A custom body draws a doll's anatomy its own way, and the shipped art is back once it is taken off.</summary>
     [Test]
     public async Task CustomBodyDrawsAnatomyTest()
@@ -371,7 +558,7 @@ public sealed class GenitalAnchorLayerTest
         {
             await client.WaitPost(() =>
             {
-                doll = entMan.SpawnEntity(HumanDoll, MapCoordinates.Nullspace);
+                doll = entMan.Spawn(HumanDoll, MapCoordinates.Nullspace);
                 humanoid.LoadProfile(doll, MakeProfile().WithGenitals(FullProfile()));
             });
             await pair.RunTicksSync(1);
@@ -909,6 +1096,16 @@ public sealed class GenitalAnchorLayerTest
         Assert.That(lastTail, Is.GreaterThanOrEqualTo(0), $"{id}: the sprite list has no Tail or TailOversuit layer.");
         Assert.That(lastTail, Is.GreaterThan(over),
             $"{id}: the tail layers must stay above both anatomy anchors, so tails still draw over cloaks facing north.");
+
+        // Anatomy shown under clothing goes right over the Genital layer.
+        var body = IndexOf(keys, HumanoidLayer + "Genital");
+        Assert.That(body, Is.GreaterThan(chest), $"{id}: the Genital layer must follow the body (Chest).");
+        foreach (var garment in Garments)
+        {
+            var index = IndexOf(keys, garment);
+            if (index >= 0)
+                Assert.That(index, Is.GreaterThan(body), $"{id}: {garment} must be drawn over the Genital layer.");
+        }
 
         foreach (var anchor in new[] { BehindAnchor, UnderAnchor, OverAnchor })
         {

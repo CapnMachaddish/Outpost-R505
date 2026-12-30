@@ -1,0 +1,190 @@
+# The ship takes root (WGHeartRootSystem). None of this is worth anything or leaves anything behind.
+- type: alert
+  id: WGHeartRootAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - sprite: Objects/Specific/Hydroponics/tea_plant.rsi
+    state: stage-3
+  name: wg-diona-heart-ask-alert-name
+  description: wg-diona-heart-ask-alert-desc
+
+# A floor of living wood. A blast that breaks it goes through to space.
+- type: tile
+  id: WGFloorRoot
+  name: wg-diona-heart-floor-tile
+  sprite: /Textures/_WG/DecorImport/Tiles/chomp/floor_diona.png
+  baseTurf: Space
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepGrass
+  itemDrop: Ash
+  heatCapacity: 10000
+
+- type: entity
+  id: WGHeartRoot
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Appearance
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    noRot: true
+    sprite: Objects/Decoration/Flora/flora_treessnow.rsi
+    state: treestump
+    offset: 0,0.7
+    color: "#C8E0A8"
+    drawdepth: SmallObjects
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        density: 50
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        layer:
+        - MidImpassable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/tree_fell.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 3
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Generic_mob_burning
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 60
+        reagents:
+        - ReagentId: Water
+          Quantity: 20
+  - type: RefillableSolution
+    solution: tank
+  - type: StaticPrice
+    price: 0
+  - type: WGHeartRoot
+    scraps:
+      components:
+      - Produce
+      tags:
+      - Wooden
+
+- type: entity
+  id: WGRootMat
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: Appearance
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Objects/Misc/kudzu.rsi
+    state: kudzu_11
+    color: "#8A6A48"
+    drawdepth: FloorObjects
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        density: 7
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        layer:
+        - MidImpassable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 3
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Generic_mob_burning
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+  - type: StaticPrice
+    price: 0
+  - type: WGRootMat
+
+# As strong as a basic wall and no stronger.
+- type: entity
+  parent: BaseWall
+  id: WGRootWall
+  components:
+  - type: Appearance
+  - type: Sprite
+    sprite: _WG/DecorImport/Structures/Walls/worlds.rsi
+    state: rootwall
+  - type: Icon
+    sprite: _WG/DecorImport/Structures/Walls/worlds.rsi
+    state: rootwall
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection: WGBulletImpactWood
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: WallDefense1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage: {}
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Generic_mob_burning
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+  - type: StaticPrice
+    price: 0
+  - type: ArmorThickness
+    thickness: 1
+  - type: WGRootWall

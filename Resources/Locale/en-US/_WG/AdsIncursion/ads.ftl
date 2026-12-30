@@ -29,21 +29,21 @@ wg-ads-name-dreadnought = ADS dreadnought
 wg-ads-cargo-tech = pre-Fracture ADS technology
 
 # What the system's ships say to a declared threat or an attacker in their zone; every other vessel is queried instead
-wg-ads-zone-warn-1 = DISARMAMENT DIRECTIVE. {$intruder}, you are {$distance} metres inside an exclusion zone. Vessels are queried; only declared threats and attackers are engaged. You are one. Withdraw.
-wg-ads-zone-warn-2 = DISARMAMENT DIRECTIVE. {$intruder}, you are logged as a threat. Only declared threats and attackers are engaged. Power down your weapons and withdraw.
-wg-ads-zone-warn-3 = FINAL NOTICE. {$intruder}, you are {$distance} metres inside an exclusion zone and logged as a threat. Withdraw now.
+wg-ads-zone-warn-1 = {$intruder}, RANGE {$distance} METRES. ADS HAS IDENTIFIED YOUR VESSEL AS A THREAT. LEAVE THE EXCLUSION ZONE.
+wg-ads-zone-warn-2 = {$intruder}, THREAT CONFIRMED. POWER DOWN YOUR WEAPONS AND WITHDRAW.
+wg-ads-zone-warn-3 = {$intruder}, RANGE {$distance} METRES. THREAT CONFIRMED. WITHDRAW NOW.
 
 # The query an ADS ship puts over a hail to every other vessel in its zone, the answers it offers, and its replies
-wg-ads-zone-hail-question = DIRECTIVE QUERY. ARE YOU A THREAT TO THE AUTOMATED DEFENSE SYSTEM?
+wg-ads-zone-hail-question = ARE YOU A THREAT TO THE AUTOMATED DEFENSE SYSTEM?
 wg-ads-zone-hail-scanning = SCANNING. STAND BY.
 wg-ads-zone-hail-tajaran = TAJARAN LIFE SIGNS DETECTED ABOARD. VESSEL DECLARED A THREAT. DISARMAMENT DIRECTIVE IN EFFECT.
 wg-ads-zone-hail-hostile-lifeform = HOSTILE LIFEFORM SIGNS DETECTED ABOARD. VESSEL DECLARED A THREAT. DISARMAMENT DIRECTIVE IN EFFECT.
 wg-ads-zone-hail-attacker = PRIOR HOSTILITY RECORD CONFIRMED. VESSEL DECLARED A THREAT. DISARMAMENT DIRECTIVE IN EFFECT.
 wg-ads-zone-hail-yes = YES
 wg-ads-zone-hail-no = NO
-wg-ads-zone-hail-declared = THREAT DECLARED. YOUR VESSEL WILL BE MADE COMBAT-INEFFECTIVE.
-wg-ads-zone-hail-cleared = ANSWER LOGGED. YOU ARE NOT A TARGET. DO NOT FIRE ON ADS UNITS.
-wg-ads-zone-attack = Compliance window closed. {$intruder} will be made combat-ineffective.
+wg-ads-zone-hail-declared = THREAT DECLARED. ADS WILL ENGAGE YOUR VESSEL.
+wg-ads-zone-hail-cleared = RESPONSE LOGGED. YOU ARE CLEARED UNLESS YOU FIRE ON ADS UNITS.
+wg-ads-zone-attack = WARNING EXPIRED. ENGAGING {$intruder}.
 
 # Guidebook
 guide-entry-wg-ads = Automated Defense System

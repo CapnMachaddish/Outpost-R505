@@ -66,9 +66,9 @@ public sealed class HemophageTest
         EntityUid hemophage = default, victim = default, control = default;
         await server.WaitPost(() =>
         {
-            hemophage = entMan.SpawnEntity("MobHuman", map.MapCoords);
-            victim = entMan.SpawnEntity("MobHuman", map.MapCoords);
-            control = entMan.SpawnEntity("MobHuman", map.MapCoords);
+            hemophage = entMan.Spawn("MobHuman", map.MapCoords);
+            victim = entMan.Spawn("MobHuman", map.MapCoords);
+            control = entMan.Spawn("MobHuman", map.MapCoords);
             entMan.AddComponents(hemophage, protoMan.Index(Trait).Components, false);
         });
 
@@ -142,8 +142,8 @@ public sealed class HemophageTest
         EntityUid noodles = default, curd = default;
         await server.WaitPost(() =>
         {
-            noodles = entMan.SpawnEntity("FoodNoodlesBoiled", map.MapCoords);
-            curd = entMan.SpawnEntity("WGFoodBloodCurd", map.MapCoords);
+            noodles = entMan.Spawn("FoodNoodlesBoiled", map.MapCoords);
+            curd = entMan.Spawn("WGFoodBloodCurd", map.MapCoords);
             FillStomach(entMan, body, solutions, hemophage);
             var ev = new AfterEatingEvent(noodles);
             entMan.EventBus.RaiseLocalEvent(hemophage, ref ev);
@@ -181,14 +181,14 @@ public sealed class HemophageTest
             FixedPoint2 normal = blood.BloodMaxVolume;
             hemophages.RemoveBlood(full, hemophages.TotalBlood(full) - normal * 0.8f);
             comp.Nausea = 0f;
-            var monkey = entMan.SpawnEntity("MobMonkey", map.MapCoords);
+            var monkey = entMan.Spawn("MobMonkey", map.MapCoords);
             Assert.That(hemophages.TryFeed(hemophage, monkey), Is.GreaterThan(FixedPoint2.Zero));
             Assert.That(comp.Nausea, Is.EqualTo(meals.GetAnimalMeal().Nausea).Within(0.01f), "Animal blood should sicken.");
 
             // Another species' blood fills by its own meal and starts that meal, without sickening.
             hemophages.RemoveBlood(full, hemophages.TotalBlood(full) - normal * 0.8f);
             comp.Nausea = 0f;
-            var arachnid = entMan.SpawnEntity("MobArachnid", map.MapCoords);
+            var arachnid = entMan.Spawn("MobArachnid", map.MapCoords);
             var copper = meals.GetMeal("CopperBlood");
             var beforeCopper = hemophages.TotalBlood(full);
             var drainedCopper = hemophages.TryFeed(hemophage, arachnid);
@@ -200,7 +200,7 @@ public sealed class HemophageTest
                 "Copper blood from a living donor should start its meal.");
 
             // Sap is a blood too, if a thin one.
-            var diona = entMan.SpawnEntity("MobDiona", map.MapCoords);
+            var diona = entMan.Spawn("MobDiona", map.MapCoords);
             Assert.That(hemophages.TryFeed(hemophage, diona), Is.GreaterThan(FixedPoint2.Zero), "Sap should feed.");
 
             // Out of blood, the tumor starves its host to death.
@@ -240,9 +240,9 @@ public sealed class HemophageTest
         EntityUid hemophage = default, victim = default, control = default;
         await server.WaitPost(() =>
         {
-            hemophage = entMan.SpawnEntity("MobHuman", map.MapCoords);
-            victim = entMan.SpawnEntity("MobHuman", map.MapCoords);
-            control = entMan.SpawnEntity("MobHuman", map.MapCoords);
+            hemophage = entMan.Spawn("MobHuman", map.MapCoords);
+            victim = entMan.Spawn("MobHuman", map.MapCoords);
+            control = entMan.Spawn("MobHuman", map.MapCoords);
             entMan.AddComponents(hemophage, protoMan.Index(Trait).Components, false);
         });
 
@@ -401,8 +401,8 @@ public sealed class HemophageTest
         EntityUid hemophage = default, medic = default;
         await server.WaitPost(() =>
         {
-            hemophage = entMan.SpawnEntity("MobHuman", map.MapCoords);
-            medic = entMan.SpawnEntity("MobHuman", map.MapCoords);
+            hemophage = entMan.Spawn("MobHuman", map.MapCoords);
+            medic = entMan.Spawn("MobHuman", map.MapCoords);
             entMan.AddComponents(hemophage, server.ProtoMan.Index(Trait).Components, false);
         });
 
@@ -422,7 +422,7 @@ public sealed class HemophageTest
             before = comp.Reserve;
             comp.Nausea = 0f;
 
-            var pack = entMan.SpawnEntity("Bloodpack", map.MapCoords);
+            var pack = entMan.Spawn("Bloodpack", map.MapCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(medic, pack));
             var click = new AfterInteractEvent(medic, pack, hemophage, map.GridCoords, canReach: true);
             entMan.EventBus.RaiseLocalEvent(pack, click);

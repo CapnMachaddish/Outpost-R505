@@ -3,4 +3,4 @@
 - type: guideEntry
   id: WGNarcotics
   name: guide-entry-wg-narcotics
-  text: "/ServerInfo/_WG/WolfChem/Narcotics/Narcotics.xml"
+  text: "/ServerInfo/_WG/WolfChem/Narcotics/Narcotics.md"

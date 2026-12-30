@@ -46,10 +46,10 @@ public sealed class WolfmedTreatmentRestrictionTest : WolfmedGameTest
             var bleeding = entities.System<WoundBleedingSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var cutArm = Part(entities, body, BodyPartSymmetry.Left);
             var bruisedArm = Part(entities, body, BodyPartSymmetry.Right);
-            var pack = entities.SpawnEntity("Brutepack", map.GridCoords);
+            var pack = entities.SpawnAttachedTo("Brutepack", map.GridCoords);
             var packHealing = entities.GetComponent<HealingComponent>(pack);
 
             // The whole restriction, as data.
@@ -99,10 +99,10 @@ public sealed class WolfmedTreatmentRestrictionTest : WolfmedGameTest
             var bleeding = entities.System<WoundBleedingSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var cutArm = Part(entities, body, BodyPartSymmetry.Left);
             var bruisedArm = Part(entities, body, BodyPartSymmetry.Right);
-            var suture = entities.SpawnEntity("MedicatedSuture", map.GridCoords);
+            var suture = entities.SpawnAttachedTo("MedicatedSuture", map.GridCoords);
             var sutureHealing = entities.GetComponent<HealingComponent>(suture);
 
             Assert.That(healing.GetTreatableDamage(sutureHealing).DamageDict.Keys,

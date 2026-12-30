@@ -23,4 +23,19 @@ public sealed class NpcCrewCVars
     /// </summary>
     public static readonly CVarDef<bool> SleepIdle =
         CVarDef.Create("wg.crew.sleep_idle", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether a crew's deckhands and engineers repair their own ship as soon as it is damaged, with no order queued.
+    /// Off leaves repair to orders.
+    /// </summary>
+    public static readonly CVarDef<bool> StandingRepair =
+        CVarDef.Create("wg.crew.standing_repair", true, CVar.SERVERONLY);
+
+    /// <summary>Seconds between two looks for fires on crewed ships. Zero or less turns crew fire fighting off.</summary>
+    public static readonly CVarDef<float> FireSweep =
+        CVarDef.Create("wg.crew.fire_sweep", 1f, CVar.SERVERONLY);
+
+    /// <summary>Burning ships looked at per fire sweep, so a fleet's fire scans are spread over several sweeps.</summary>
+    public static readonly CVarDef<int> FireShipsPerSweep =
+        CVarDef.Create("wg.crew.fire_ships_per_sweep", 2, CVar.SERVERONLY);
 }

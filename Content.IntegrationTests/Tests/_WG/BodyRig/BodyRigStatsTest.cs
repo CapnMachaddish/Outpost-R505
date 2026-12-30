@@ -31,7 +31,7 @@ public sealed class BodyRigStatsTest : InteractionTest
 
     private static List<BodyRigStat> Stats(IEntityManager entMan, BodyRigData rig)
     {
-        return entMan.System<BodyRigShapeSystem>().Stats(rig, BodyRigSize.Silhouette(rig), "Human");
+        return entMan.System<BodyRigShapeSystem>().Stats(rig, BodyRigSize.Dimensions(rig).Scale(1, 1), "Human");
     }
 
     private BodyRigData Large()
@@ -49,6 +49,18 @@ public sealed class BodyRigStatsTest : InteractionTest
         foreach (var side in new[] { BodyRigSide.Left, BodyRigSide.Right })
         {
             StudioBody.Duplicate(rig, rig.Parts.FindIndex(p => p.Kind == BodyRigKind.Leg && p.Side == side), n => $"Hind {n}");
+        }
+
+        return rig;
+    }
+
+    /// <summary>Four legs that thin out the arms, with a tail and a segment that they don't.</summary>
+    private BodyRigData FourLegsAndTail()
+    {
+        var rig = FourLegs();
+        foreach (var kind in new[] { BodyRigKind.Tail, BodyRigKind.Segment })
+        {
+            rig.Parts.Add(new BodyRigPart { Name = $"Spare {kind}", Kind = kind, Parent = 0, Pixels = (byte[]) rig.Parts[0].Pixels.Clone() });
         }
 
         return rig;
@@ -75,8 +87,8 @@ public sealed class BodyRigStatsTest : InteractionTest
     [Test]
     public async Task StatsAreTrue()
     {
-        var shown = new List<BodyRigStat>[3];
-        BodyRigData[] rigs = { Large(), FourLegs(), TorsoOnly() };
+        BodyRigData[] rigs = { Large(), FourLegs(), TorsoOnly(), FourLegsAndTail() };
+        var shown = new List<BodyRigStat>[rigs.Length];
         await Client.WaitPost(() =>
         {
             for (var i = 0; i < rigs.Length; i++)
@@ -103,13 +115,15 @@ public sealed class BodyRigStatsTest : InteractionTest
                 {
                     Assert.That(Number("target"), Is.EqualTo(hit.Shape.Radius / own * 100).Within(0.51f));
                     Assert.That(Number("weight"), Is.EqualTo(shape.Size(SPlayer) * 100).Within(0.51f));
-                    Assert.That(Number("food"), Is.EqualTo(shape.Needs(SPlayer) * 100).Within(0.51f));
+                    Assert.That(Number("food"), Is.EqualTo(shape.Appetite(SPlayer) * 100).Within(0.51f));
+                    Assert.That(Number("air"), Is.EqualTo(System.MathF.Max(1f, shape.Needs(SPlayer)) * 100).Within(0.51f));
                     Assert.That(Number("burden"), Is.EqualTo((1 - shape.Burden(SPlayer, 0.9f, 1f).Walk) * 1000).Within(0.51f));
                     Assert.That(shown[i], Is.EqualTo(Stats(SEntMan, rig)), "The two sides differ.");
                     foreach (var stat in shown[i].Where(s => s.Id is "limb" or "limb-bare"))
                     {
                         var index = rig.Parts.FindIndex(p => p.Name == stat.Name);
-                        Assert.That(stat.Number, Is.EqualTo(server.Toughness(rig, index) * 100).Within(0.51f), stat.Name);
+                        // CharacterSize multiplies every limb by the body's size toughness on top of the custom body's own.
+                        Assert.That(stat.Number, Is.EqualTo(server.Toughness(rig, index) * shape.Toughness(SPlayer) * 100).Within(0.51f), stat.Name);
                     }
                 });
             }
@@ -121,6 +135,11 @@ public sealed class BodyRigStatsTest : InteractionTest
             Assert.That(Four("speed"), Is.EqualTo(100));
             Assert.That(Four("leg-loss"), Is.EqualTo(75));
             Assert.That(Four("limb-share"), Is.LessThan(100));
+            Assert.That(shown[1].Single(s => s.Id == "limb-share").Tone, Is.EqualTo(BodyRigStatTone.Note), "The limbs below include it.");
+            Assert.That(shown[3].Single(s => s.Name == "Spare Tail").Number, Is.GreaterThanOrEqualTo(100));
+            Assert.That(shown[3].Single(s => s.Name == "Spare Segment").Number, Is.GreaterThanOrEqualTo(100));
+            Assert.That(shown[3].Where(s => s.Id is "limb" or "limb-bare" && !s.Name.StartsWith("Spare")).Select(s => s.Number),
+                Has.All.LessThan(100));
             Assert.That(shown[2].Select(s => s.Id), Is.SupersetOf(new[]
             {
                 "no-legs", "no-hats", "no-helmet", "hidden-head", "no-gloves", "no-shoes", "no-armband",
@@ -148,8 +167,8 @@ public sealed class BodyRigStatsTest : InteractionTest
 
                 var all = new BodyRigStatsPanel(false);
                 var some = new BodyRigStatsPanel(true);
-                all.Show(rig, BodyRigSize.Silhouette(rig), "Human");
-                some.Show(rig, BodyRigSize.Silhouette(rig), "Human");
+                all.Show(rig, BodyRigSize.Dimensions(rig).Scale(1, 1), "Human");
+                some.Show(rig, BodyRigSize.Dimensions(rig).Scale(1, 1), "Human");
                 Assert.That(some.Stats, Is.Not.Empty);
                 Assert.That(some.Stats, Has.None.Matches<BodyRigStat>(s => s.Tone == BodyRigStatTone.Same));
                 Assert.That(all.Stats, Is.SupersetOf(some.Stats));
@@ -167,7 +186,7 @@ public sealed class BodyRigStatsTest : InteractionTest
             }
 
             var human = new BodyRigStatsPanel(true);
-            human.Show(_human, BodyRigSize.Silhouette(_human), "Human");
+            human.Show(_human, BodyRigSize.Dimensions(_human).Scale(1, 1), "Human");
             Assert.That(human.Stats, Is.Empty);
             Assert.That(human.ChildCount, Is.EqualTo(1), "It says so.");
         });

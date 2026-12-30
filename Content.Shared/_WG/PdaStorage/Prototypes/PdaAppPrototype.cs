@@ -16,7 +16,7 @@ public enum PdaDeviceFlags : byte
 /// this prototype only describes how it is listed, gated and ordered in the store.
 /// Size comes from the program's <see cref="Content.Shared.CartridgeLoader.CartridgeComponent.Size"/>.
 /// </summary>
-[Prototype("pdaApp")]
+[Prototype]
 public sealed partial class PdaAppPrototype : IPrototype
 {
     [IdDataField]

@@ -352,7 +352,7 @@ entities:
     - type: Transform
       pos: -0.71816957,1.9718587
       parent: 1
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 81
     components:

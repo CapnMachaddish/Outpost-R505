@@ -30,7 +30,7 @@ public sealed class WGRadarRebuildTest
 
         await server.WaitPost(() =>
         {
-            sources.Add(entMan.SpawnEntity(null, new MapCoordinates(0, 0, map.MapId)));
+            sources.Add(entMan.Spawn(null, new MapCoordinates(0, 0, map.MapId)));
             spawned.AddRange(sources);
             deleted = Blip(new Vector2(10, 0), 2048);
             moved = Blip(new Vector2(20, 0), 2048);
@@ -125,7 +125,7 @@ public sealed class WGRadarRebuildTest
 
         EntityUid Blip(Vector2 position, float range)
         {
-            var uid = entMan.SpawnEntity(null, new MapCoordinates(position, map.MapId));
+            var uid = entMan.Spawn(null, new MapCoordinates(position, map.MapId));
             entMan.AddComponent<PhysicsComponent>(uid);
             var blip = entMan.AddComponent<RadarBlipComponent>(uid);
             blip.Enabled = true;

@@ -7,9 +7,13 @@ using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
+using Content.Server.NPC.HTN;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared.Mobs.Components;
+using Content.Shared.NPC;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -311,9 +315,9 @@ public sealed partial class WGEncounterTest
         {
             Assert.That(Server.System<WGCrewAlertSystem>().IsHostileShip(patrol, group, intruder), Is.False, "A neutral ship beyond the zones is nobody's enemy.");
             // A round from one of its guns lands short, inside the attack zone.
-            var gun = SEntMan.SpawnEntity("SheetSteel1", new EntityCoordinates(intruder, new Vector2(0.5f)));
+            var gun = SEntMan.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(intruder, new Vector2(0.5f)));
             var centre = Server.System<SharedTransformSystem>().GetWorldPosition(patrol);
-            var round = SEntMan.SpawnEntity("BulletKinetic", new MapCoordinates(centre + new Vector2(150f, 0f), MapData.MapId));
+            var round = SEntMan.Spawn("BulletKinetic", new MapCoordinates(centre + new Vector2(150f, 0f), MapData.MapId));
             var projectile = SEntMan.GetComponent<Content.Shared.Projectiles.ProjectileComponent>(round);
             projectile.Weapon = gun;
             projectile.Shooter = gun;
@@ -434,7 +438,7 @@ public sealed partial class WGEncounterTest
     [Test]
     public async Task EngineerRefuelsTheGeneratorFromStores()
     {
-        EntityUid encounter = default, ship = default, generator = default;
+        EntityUid encounter = default, ship = default, generator = default, engineer = default, crate = default;
         await Server.WaitAssertion(() =>
         {
             var prototype = Server.ResolveDependency<IPrototypeManager>().Index<WGEncounterPrototype>(WGTestStoryRivalProto);
@@ -443,10 +447,11 @@ public sealed partial class WGEncounterTest
 
             var engineers = 0;
             var crew = SEntMan.EntityQueryEnumerator<WGCrewEngineerComponent, WGCrewComponent, TransformComponent>();
-            while (crew.MoveNext(out _, out _, out var member, out var xform))
+            while (crew.MoveNext(out var uid, out _, out var member, out var xform))
             {
                 if (xform.GridUid == ship)
                 {
+                    engineer = uid;
                     engineers++;
                     Assert.That(member.Role, Is.EqualTo(WGCrewRoles.Engineer));
                 }
@@ -466,10 +471,12 @@ public sealed partial class WGEncounterTest
 
             var stores = 0;
             var crates = SEntMan.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
-            while (crates.MoveNext(out _, out var meta, out var xform))
+            while (crates.MoveNext(out var uid, out var meta, out var xform))
             {
-                if (xform.GridUid == ship && meta.EntityPrototype?.ID == "WGCrewFuelStores")
-                    stores++;
+                if (xform.GridUid != ship || meta.EntityPrototype?.ID != "WGCrewFuelStores")
+                    continue;
+                crate = uid;
+                stores++;
             }
             Assert.That(stores, Is.EqualTo(1), "Fuel for the trip is stowed in one crate.");
 
@@ -490,10 +497,28 @@ public sealed partial class WGEncounterTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(fuelled, Is.True, "The engineer refuels a generator that ran dry.");
+            Assert.That(fuelled, Is.True, $"The engineer refuels a generator that ran dry. {DescribeEngineer(engineer, generator, crate)}");
             Server.System<WGEncounterSystem>().End(encounter);
         });
         await RunTicks(10);
+    }
+
+    /// <summary>What an engineer is doing about a dry generator and what he is leaving alone, for failure messages.</summary>
+    private string DescribeEngineer(EntityUid engineer, EntityUid generator, EntityUid crate)
+    {
+        if (SEntMan.Deleted(engineer) || SEntMan.Deleted(generator))
+            return $"engineer gone {SEntMan.Deleted(engineer)}, generator gone {SEntMan.Deleted(generator)}";
+
+        var work = Server.System<WGCrewWorkSystem>();
+        var htn = SEntMan.GetComponent<HTNComponent>(engineer);
+        var goal = work.Goal(engineer, out var at) ? at.ToString() : "none";
+        // The fuel lies on the deck once he has opened the crate.
+        var stores = SEntMan.Deleted(crate) ? "gone"
+            : $"at {SEntMan.GetComponent<TransformComponent>(crate).LocalPosition}, left alone {Server.System<MobErrandSystem>().Rejected(engineer, crate)}";
+        return $"engineer {SEntMan.GetComponent<MobStateComponent>(engineer).CurrentState} at {SEntMan.GetComponent<TransformComponent>(engineer).LocalPosition}, "
+            + $"awake {SEntMan.HasComponent<ActiveNPCComponent>(engineer)}, job {work.HasJob(engineer)} stage {work.Stage(engineer)} goal {goal}, "
+            + $"plan {htn.Plan?.CurrentOperator.GetType().Name ?? "none"}, hostile {SEntMan.GetComponentOrNull<MobSensesComponent>(engineer)?.Hostile?.ToString() ?? "none"}; "
+            + $"generator at {SEntMan.GetComponent<TransformComponent>(generator).LocalPosition}, left alone {Server.System<MobJobSystem>().Avoids(engineer, generator)}; stores {stores}; {DescribeWalk(engineer)}";
     }
 
     /// <summary>A fighter with no engineer aboard tops its own generator up when it runs dry, while its crew live.</summary>
@@ -585,7 +610,7 @@ public sealed partial class WGEncounterTest
         await Server.WaitAssertion(() =>
         {
             // The war level lives on the sector service entity, which a station's host component brings up.
-            host = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            host = SEntMan.Spawn(null, MapCoordinates.Nullspace);
             SEntMan.AddComponent<Content.Server._NF.SectorServices.StationSectorServiceHostComponent>(host);
 
             var system = Server.System<WGEncounterSystem>();
@@ -709,6 +734,8 @@ public sealed partial class WGEncounterTest
                     var named = ship.Vessels.Select(vessel => vessel.Id).ToList();
                     if (ship.Vessel is { } single)
                         named.Add(single.Id);
+                    // A threat tier band picks from its own list, which may name hulls the ship's list doesn't.
+                    named.AddRange(ship.Tiers.SelectMany(tier => tier.Vessels).Select(vessel => vessel.Id));
                     hulls.UnionWith(named);
                     if (ship.Derelict != null)
                         derelicts.UnionWith(named);
@@ -806,7 +833,7 @@ public sealed partial class WGEncounterTest
             await Server.WaitPost(() =>
             {
                 for (var i = 0; i < 12; i++)
-                    crates.Add(SEntMan.SpawnEntity(lot, new EntityCoordinates(MapData.MapUid, new Vector2(70000 + i * 3, 70000))));
+                    crates.Add(SEntMan.SpawnAttachedTo(lot, new EntityCoordinates(MapData.MapUid, new Vector2(70000 + i * 3, 70000))));
             });
             await RunTicks(3);
             await Server.WaitAssertion(() =>

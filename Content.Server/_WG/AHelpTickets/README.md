@@ -4,7 +4,7 @@ Ahelps as numbered tickets. A player's first message opens a ticket; the first s
 claims it; Resolve, Reject or IC issue close it, and a message after that opens a new one. Round end closes whatever
 is still open. Every ticket and its lines are stored for good (`wolfgate_ahelp_ticket`, `wolfgate_ahelp_message`),
 apart from the panel notices listed below, and each ticket has its own Discord forum thread, renamed and archived when
-it closes.
+it closes. A line too long for one Discord message is cut to fit and ends in an ellipsis (`WGFitDiscord`).
 
 Staff get the ticket panel instead of the per-player list (`wg.ahelp.tickets_panel`, on by default):
 
@@ -31,6 +31,10 @@ Staff get the ticket panel instead of the per-player list (`wg.ahelp.tickets_pan
   bell), sent apart from chat so it plays even with admin chat hidden, and an admin chat line with an Open ticket link
   (`[ahelpticket=KEY/]`). It is noted in the ticket's chat for staff, once per ticket every 30 s; with nobody else
   online, the staffer is told so and nothing is noted.
+- A ticket number such as `#12` typed in admin chat (in game or from Discord) reaches staff as a link
+  (`[wgticketnum=12/]`, added by `AHelpTicketNumberLinks` after the line is escaped, so typed markup stays text). It
+  opens this round's ticket in the panel, turning on Show closed for a closed one, or an earlier round's ticket in
+  Ticket history; a number with no ticket shows a short popup and opens nothing.
 - Provide loadout (Admin flag; on the ticket panel and the Player Panel) hands the player the loadout they picked for
   their job again, into their bag or hands, for free or charged to their bank (all or nothing). The price is fetched
   when the popup opens, and a charge is refused if the price changed since. Staff get a line in the ticket's chat,
@@ -78,6 +82,7 @@ Entry points: `AHelpTicketSystem` (server; fed by `BwoinkSystem.WGTicketLine`), 
 
 ### Server
 
+- [`Content.Server/_WG/AHelpTickets/AHelpTicketNumberLinks.cs`](AHelpTicketNumberLinks.cs)
 - [`Content.Server/_WG/AHelpTickets/AHelpTicketSystem.cs`](AHelpTicketSystem.cs)
 - [`Content.Server/_WG/AHelpTickets/AHelpTicketSystem.Staff.cs`](AHelpTicketSystem.Staff.cs)
 - [`Content.Server/_WG/AHelpTickets/BwoinkSystem.AHelpTickets.cs`](BwoinkSystem.AHelpTickets.cs)
@@ -110,12 +115,18 @@ Entry points: `AHelpTicketSystem` (server; fed by `BwoinkSystem.WGTicketLine`), 
 - [`Content.Client/_WG/AHelpTickets/WGSettingLinkTag.cs`](../../../Content.Client/_WG/AHelpTickets/WGSettingLinkTag.cs)
 - [`Content.Client/_WG/AHelpTickets/WGSettingPickerWindow.cs`](../../../Content.Client/_WG/AHelpTickets/WGSettingPickerWindow.cs)
 - [`Content.Client/_WG/AHelpTickets/WGTicketAHelpUIHandler.cs`](../../../Content.Client/_WG/AHelpTickets/WGTicketAHelpUIHandler.cs)
+- [`Content.Client/_WG/AHelpTickets/WGTicketNumberLinkTag.cs`](../../../Content.Client/_WG/AHelpTickets/WGTicketNumberLinkTag.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketHistoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketHistoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketNumberLinkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketNumberLinkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketPanelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketPanelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/AHelpTickets/DiscordFitTest.cs`](../../../Content.Tests/_WG/AHelpTickets/DiscordFitTest.cs)
 
 ### Prototypes
 
@@ -158,6 +169,9 @@ Entry points: `AHelpTicketSystem` (server; fed by `BwoinkSystem.WGTicketLine`), 
   - awaited on the main thread; Task.Run read minds, the round id and the database off it
   - every line goes to its ticket
   - a notice, not activity
+- [`Content.Server/Chat/Managers/ChatManager.cs`](../../Chat/Managers/ChatManager.cs)
+  - a #12 from Discord admin chat links too
+  - a typed #12 opens ticket 12 for staff
 - [`Content.Server/Discord/DiscordLink/DiscordChatLink.cs`](../../Discord/DiscordLink/DiscordChatLink.cs)
   - a second message waits for the thread the first is creating, instead of making another
   - names go into markup, so a bracket in one can't break the line in game

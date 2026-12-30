@@ -9,7 +9,7 @@ namespace Content.Shared._WG.Xenonids.Movement;
 /// Ends a xeno's throw-driven ability (charge, lunge, tumble, headbutt) where it would have landed when it's weightless:
 /// without this it keeps its speed and slides off into space, and nothing raises the landing its ability waits on.
 /// </summary>
-public sealed class XenoWeightlessThrowSystem : EntitySystem
+public sealed partial class XenoWeightlessThrowSystem : EntitySystem
 {
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;

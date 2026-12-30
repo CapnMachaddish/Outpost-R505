@@ -135,7 +135,7 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
         // Chemistry makes it: oil and silicon off the dispenser.
         await Server.WaitAssertion(() =>
         {
-            var beaker = SEntMan.SpawnEntity("Beaker", MapCoordinates.Nullspace);
+            var beaker = SEntMan.Spawn("Beaker", MapCoordinates.Nullspace);
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetSolution(beaker, "beaker", out var soln, out _), Is.True);
             solutions.TryAddReagent(soln!.Value, "Oil", FixedPoint2.New(10), out _);
@@ -151,8 +151,8 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            ipc = SEntMan.SpawnEntity("MobIPC", center);
-            medic = SEntMan.SpawnEntity("MobHuman", center);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", center);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", center);
         });
         await RunSeconds(1);
 
@@ -189,7 +189,7 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
             });
 
             // A medic lights a welder standing in it and starts on the torso.
-            welder = SEntMan.SpawnEntity("Welder", center);
+            welder = SEntMan.SpawnAttachedTo("Welder", center);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(medic, welder), Is.True);
             Assert.That(SEntMan.System<ItemToggleSystem>().TryActivate(welder, medic), Is.True);
             Assert.That(SEntMan.GetComponent<IgnitionSourceComponent>(welder).Ignited, Is.True,
@@ -235,8 +235,8 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
         {
             var s = new WolfmedScenario(SEntMan);
             var packs = SEntMan.System<WolfmedFluidPackSystem>();
-            refiller = SEntMan.SpawnEntity("MobHuman", center);
-            pack = SEntMan.SpawnEntity("WGWolfmedHydraulicFluidPack", center);
+            refiller = SEntMan.SpawnAttachedTo("MobHuman", center);
+            pack = SEntMan.SpawnAttachedTo("WGWolfmedHydraulicFluidPack", center);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(refiller, pack), Is.True);
             before = s.Blood(ipc);
             Assert.That(before, Is.LessThan(0.9f), "the chassis is not short of fluid.");
@@ -260,7 +260,7 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
             });
 
             // An oil pack is refused by hand: the whole pack, nothing moves.
-            oilPack = SEntMan.SpawnEntity("WolfmedHydraulicTestOilPack", center);
+            oilPack = SEntMan.SpawnAttachedTo("WolfmedHydraulicTestOilPack", center);
             var packs = SEntMan.System<WolfmedFluidPackSystem>();
             var oil = (oilPack, SEntMan.GetComponent<WolfmedFluidPackComponent>(oilPack));
             var level = s.Blood(ipc);
@@ -293,18 +293,18 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
             SEntMan.System<WoundSystem>().CreateOrMergeWound(s.Part(ipc, BodyPartType.Arm, BodyPartSymmetry.Left),
                 "WGWolfmedDentWound", FixedPoint2.New(20));
 
-            var uid = SEntMan.SpawnEntity("WolfmedHydraulicTestAutodoc", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedHydraulicTestAutodoc", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
             Assert.That(slots.TryInsert(uid, AutodocComponent.ReservoirSlotIds[0], oilPack, null), Is.True,
                 "the pod's reservoir does not take a fluid pack.");
             Assert.That(autodoc.TryInsert(pod, ipc), Is.True);
 
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             s.SetBlood(human, 0.5f);
-            var humanUid = SEntMan.SpawnEntity("WolfmedHydraulicTestAutodoc", map.GridCoords);
+            var humanUid = SEntMan.SpawnAttachedTo("WolfmedHydraulicTestAutodoc", map.GridCoords);
             humanPod = (humanUid, SEntMan.GetComponent<AutodocComponent>(humanUid));
             Assert.That(slots.TryInsert(humanUid, AutodocComponent.ReservoirSlotIds[0],
-                SEntMan.SpawnEntity("WGWolfmedHydraulicFluidPack", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGWolfmedHydraulicFluidPack", map.GridCoords), null), Is.True);
             Assert.That(autodoc.TryInsert(humanPod, human), Is.True);
         });
         await Pair.RunTicksSync(10);
@@ -339,7 +339,7 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
             Assert.That(s.Blood(ipc), Is.EqualTo(level).Within(0.001f), "the pod's run pumped the oil.");
 
             // A hydraulic pack beside it is what the pod uses, and the oil stays where it is.
-            var fresh = SEntMan.SpawnEntity("WGWolfmedHydraulicFluidPack", map.GridCoords);
+            var fresh = SEntMan.SpawnAttachedTo("WGWolfmedHydraulicFluidPack", map.GridCoords);
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[1], fresh, null), Is.True);
             Assert.That(autodoc.TryTransfuse(pod, ipc), Is.True, "the pod would not use a hydraulic pack on a chassis.");
             _notes.Add($"pod: chassis {level:P0} -> {s.Blood(ipc):P0}, hydraulic pack 200 -> {PackVolume(fresh)}, oil {PackReagent(oilPack, "Oil")}");
@@ -410,7 +410,7 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(1);
 

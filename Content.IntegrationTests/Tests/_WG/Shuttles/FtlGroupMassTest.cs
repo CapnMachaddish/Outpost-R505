@@ -65,7 +65,7 @@ public sealed class FtlGroupMassTest
         for (var i = 0; i < width; i++)
             maps.SetTile(gridUid, grid.Comp, new Vector2i(i, 0), new Tile(1));
 
-        var port = entMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(gridUid, 0.5f, 0.5f));
+        var port = entMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(gridUid, 0.5f, 0.5f));
         return (port, entMan.GetComponent<DockingComponent>(port));
     }
 }

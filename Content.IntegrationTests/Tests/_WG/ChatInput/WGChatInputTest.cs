@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.ChatFormatting;
 using Content.Client._WG.ChatInput;
 using Content.Client._WG.Subtle;
 using Content.Shared.Radio;
@@ -10,6 +11,7 @@ using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
+using Content.Shared._WG.ChatFormatting;
 using Content.Shared._WG.ChatInput;
 using Content.Shared._WG.ChatLimits;
 using Content.Shared._WG.Subtle;
@@ -87,10 +89,10 @@ public sealed class WGChatInputTest
             Assert.That(box.Input.ShownLines, Is.LessThanOrEqualTo(1));
             Assert.That(box.Input.ScrollBarShown, Is.False);
 
-            // The ✎, ? and filter buttons are one strip with no gaps.
+            // The ✎, emoji, ? and filter buttons are one strip with no gaps.
             var strip = box.WgButtons;
             Assert.That(strip.SeparationOverride, Is.Zero);
-            Assert.That(strip.Children.Select(c => c.Name), Is.EqualTo(new[] { "WGChatCompose", "WGChatHelp", "FilterButton" }));
+            Assert.That(strip.Children.Select(c => c.Name), Is.EqualTo(new[] { "WGChatCompose", "WGChatEmoji", "WGChatHelp", "FilterButton" }));
             foreach (var button in strip.Children)
             {
                 Assert.That(button.ToolTip, Is.Not.Null.And.Not.Empty, $"{button.Name} doesn't say what it does.");
@@ -316,8 +318,52 @@ public sealed class WGChatInputTest
             Assert.That(chat.WgComposerDraft?.Text, Is.EqualTo("a |quiet| word"), "The formatting button didn't wrap the selection.");
             chat.WgComposerDraft = null;
 
+            // A style button wraps the selection in its tag, the preview shows the style and not the tag, and a second press takes it off.
+            box.Input.SetText("a quiet word");
+            composer = new WGChatComposeWindow(box);
+            composer.OpenCentered();
+            composer.Editor.CursorPosition = new TextEdit.CursorPos(7, TextEdit.LineBreakBias.Top);
+            composer.Editor.SelectionStart = new TextEdit.CursorPos(2, TextEdit.LineBreakBias.Top);
+            // The buttons are icons in one row with the channel list, so each needs a tooltip to name it.
+            Assert.That(composer.FormatButtons, Has.Count.EqualTo(6));
+            foreach (var button in composer.FormatButtons)
+            {
+                Assert.That(button.Parent, Is.SameAs(composer.ReachPicker.Parent), "A formatting button is on another row.");
+                Assert.That(button.ToolTip, Is.Not.Null.And.Not.Empty);
+                Assert.That(button.Disabled, Is.False, "Local takes formatting.");
+            }
+
+            composer.ToggleStyle("color", "#ff0000");
+            Assert.That(composer.PreviewMarkup, Does.Contain("[wgstyle="), "The preview didn't show the colour.");
+            Assert.That(composer.PreviewMarkup, Does.Not.Contain("[color=#ff0000]"), "The preview shows the tag.");
+            Assert.That(composer.Editor.SelectionLength, Is.EqualTo(5), "The coloured words weren't left selected.");
+            composer.ToggleStyle("wave");
+            composer.ToggleStyle("color", "#ff0000");
+            composer.Close();
+            Assert.That(chat.WgComposerDraft?.Text, Is.EqualTo("a [wave]quiet[/wave] word"), "The second press didn't take the colour off.");
+            chat.WgComposerDraft = null;
+
+            // The preview stops letters past the server's motion limit, as the sent message will.
+            var moving = client.CfgMan.GetCVar(WGChatStyleCVars.MotionLetters);
+            box.Input.SetText($"[shake]{new string('a', moving + 1)}[/shake]");
+            composer = new WGChatComposeWindow(box);
+            composer.OpenCentered();
+            var runs = FormattedMessage.FromMarkupOrThrow(composer.PreviewMarkup).Nodes
+                .First(node => node.Name == WGChatStyleWire.TagName && !node.Closing).Value.StringValue!;
+            Assert.That(WGChatStyleWire.Decode(runs).Count(style => style.Moves), Is.EqualTo(moving));
+            composer.Close();
+            chat.WgComposerDraft = null;
+
+            // The pickers take as many colours as their tag does, and open without a palette saved.
+            var picker = new WGStylePickerWindow("test", 2, WGChatStyle.MaxGradientColors);
+            picker.SetColors(new[] { 0xFF0000 });
+            Assert.That(picker.Stops.Colors, Is.EqualTo(new[] { 0xFF0000, 0xFF0000 }), "A gradient needs two colours.");
+            picker.Stops.Choose(0x0000FF);
+            Assert.That(picker.Stops.Colors, Is.EqualTo(new[] { 0x0000FF, 0xFF0000 }));
+            picker.Close();
+
             // The row's buttons all sit at the bottom, where they stay while the input grows.
-            foreach (var name in new[] { "ChannelSelector", "WGChatCompose", "WGChatHelp", "FilterButton" })
+            foreach (var name in new[] { "ChannelSelector", "WGChatCompose", "WGChatEmoji", "WGChatHelp", "FilterButton" })
             {
                 Assert.That(FindControl(box, name).VerticalAlignment, Is.EqualTo(Control.VAlignment.Bottom), $"{name} isn't aligned with the others.");
             }

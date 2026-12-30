@@ -66,7 +66,7 @@ public sealed class WGLatticeHexTest
             carrier = maps.CreateGridEntity(map.MapId);
             xforms.SetWorldPosition(carrier.Owner, midpoint * 1.3f);
             maps.SetTile(carrier.Owner, carrier.Comp, Vector2i.Zero, map.Tile.Tile);
-            scion = entities.SpawnEntity("WGMonolithScion", new EntityCoordinates(carrier.Owner, new Vector2(0.5f, 0.5f)));
+            scion = entities.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(carrier.Owner, new Vector2(0.5f, 0.5f)));
             Assert.That(lattice.ScionMayJumpTo(carrier.Owner, new MapCoordinates(Vector2.Zero, map.MapId)), Is.False,
                 "a ship carrying a Scion may jump inside the sealed hex.");
         });
@@ -121,7 +121,7 @@ public sealed class WGLatticeHexTest
             var ward = maps.CreateGridEntity(map.MapId);
             xforms.SetWorldPosition(ward.Owner, far);
             maps.SetTile(ward.Owner, ward.Comp, Vector2i.Zero, map.Tile.Tile);
-            entities.SpawnEntity("WGLatticeCentralAnchor", new EntityCoordinates(ward.Owner, new Vector2(0.5f, 0.5f)));
+            entities.SpawnAttachedTo("WGLatticeCentralAnchor", new EntityCoordinates(ward.Owner, new Vector2(0.5f, 0.5f)));
             warded = ward.Owner;
 
             // A station that hides from afar keeps its ward but shows no ring on radar.
@@ -129,7 +129,7 @@ public sealed class WGLatticeHexTest
             xforms.SetWorldPosition(hidden.Owner, far + new Vector2(0f, -4000f));
             maps.SetTile(hidden.Owner, hidden.Comp, Vector2i.Zero, map.Tile.Tile);
             entities.System<ShuttleSystem>().AddIFFFlag(hidden.Owner, IFFFlags.HideLabelAlways);
-            entities.SpawnEntity("WGLatticeCentralAnchor", new EntityCoordinates(hidden.Owner, new Vector2(0.5f, 0.5f)));
+            entities.SpawnAttachedTo("WGLatticeCentralAnchor", new EntityCoordinates(hidden.Owner, new Vector2(0.5f, 0.5f)));
             hiddenWard = hidden.Owner;
 
             var outside = maps.CreateGridEntity(map.MapId);
@@ -142,7 +142,7 @@ public sealed class WGLatticeHexTest
             xforms.SetWorldPosition(market.Owner, far - new Vector2(3000f, 0f));
             maps.SetTile(market.Owner, market.Comp, Vector2i.Zero, map.Tile.Tile);
             entities.AddComponent<WGRemadeSanctuaryComponent>(market.Owner);
-            sold = entities.SpawnEntity("WGMonolithScion", new EntityCoordinates(market.Owner, new Vector2(0.5f, 0.5f)));
+            sold = entities.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(market.Owner, new Vector2(0.5f, 0.5f)));
             entities.GetComponent<WGMonolithComponent>(scion).Resonance = 50f;
         });
 

@@ -1,5 +1,7 @@
 using Content.Shared._WG.RMCCore.Stun;
+using Content.Shared.Alert;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Xenonids.Crest;
 
@@ -7,6 +9,9 @@ namespace Content.Shared._WG.Xenonids.Crest;
 [Access(typeof(XenoCrestSystem))]
 public sealed partial class XenoCrestComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public ProtoId<AlertPrototype> Alert = "DefenderCrest";
+
     [DataField, AutoNetworkedField]
     public bool Lowered;
 

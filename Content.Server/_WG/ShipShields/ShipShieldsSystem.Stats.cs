@@ -30,7 +30,8 @@ public sealed partial class ShipShieldsSystem
             CollapseHeat = Math.Clamp(cost?.CollapseHeat ?? 0f, 0f, 1f),
             HullCooling = hullCooling,
             HullCapacity = cost != null && Transform(uid) is { Anchored: true, GridUid: { } grid } &&
-                TryComp<WGShipHeatComponent>(grid, out var hull) ? WolfgateHullCapacity(grid, hull) : 0f,
+                TryComp<WGShipHeatComponent>(grid, out var hull)
+                ? WolfgateHullCapacity(grid, hull) + (capacity + hull.Capacity) * (hull.CapacityFactor - 1f) : 0f,
         };
     }
 

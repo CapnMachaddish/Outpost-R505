@@ -43,14 +43,17 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// <summary>Raised when the repair button is pressed.</summary>
     public event Action? OnRepairPressed;
 
-    /// <summary>Raised with the upgrade id when a refit button is pressed.</summary>
-    public event Action<string>? OnUpgradePressed;
+    /// <summary>Raised with a refit id or side order and the tier picked for it, or a module fitting key and 0.</summary>
+    public event Action<string, int>? OnUpgradePressed;
 
     /// <summary>Raised when the break key is pressed and confirmed.</summary>
     public event Action? OnBreakPressed;
 
     /// <summary>Raised when the clean Drift button is pressed.</summary>
     public event Action? OnCleanDriftPressed;
+
+    /// <summary>Raised when the record fit button is pressed.</summary>
+    public event Action? OnRecordPressed;
 
     /// <summary>Raised when the cancel booking button is pressed.</summary>
     public event Action? OnCancelBookingPressed;
@@ -63,6 +66,13 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     private readonly WGDrydockReadout _parts = new("drydock-ui-count-parts", counter: true);
     private readonly WGDrydockReadout _damage = new("drydock-ui-count-damage", counter: true);
     private readonly WGDrydockReadout _quote = new("drydock-ui-quote");
+
+    /// <summary>On a console that charges materials, the credit estimate for the same repair (#1291).</summary>
+    private readonly WGDrydockReadout _anvilholdQuote = new("drydock-ui-repair-estimate");
+
+    /// <summary>Whose ship would be broken and when a player was last aboard, over the salvage readout.</summary>
+    private readonly WGDrydockReadout _owner = new("drydock-ui-owner");
+    private readonly WGDrydockReadout _lastAboard = new("drydock-ui-aboard");
     private readonly WGDrydockReadout _salvage = new("drydock-ui-salvage");
     private readonly WGDrydockReadout _cash = new("drydock-ui-chop-cash");
     private readonly WGDrydockReadout _warrant = new("drydock-ui-chop-warrant");
@@ -100,6 +110,12 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// <summary>Refit rows in display order, kept across state updates so their buttons aren't rebuilt.</summary>
     private readonly List<RefitRow> _refitRows = new();
 
+    /// <summary>The tier picked on each refit line, by refit id, with the tier the ship owned when it was picked.</summary>
+    private readonly Dictionary<string, (int Owned, int Tier)> _refitTiers = new();
+
+    /// <summary>The ship the refit tiers were picked for.</summary>
+    private NetEntity? _refitShip;
+
     public WGDrydockConsoleWindow()
     {
         RobustXamlLoader.Load(this);
@@ -110,6 +126,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         RepairButton.OnPressed += _ => OnRepairPressed?.Invoke();
         BreakButton.OnPressed += _ => OnBreakPressed?.Invoke();
         CleanDriftButton.OnPressed += _ => OnCleanDriftPressed?.Invoke();
+        RecordButton.OnPressed += _ => OnRecordPressed?.Invoke();
         BreakButton.Text = Loc.GetString("drydock-ui-break-key");
         BreakButton.ConfirmationText = Loc.GetString("drydock-ui-break-confirm");
         CancelBookingButton.OnPressed += _ => OnCancelBookingPressed?.Invoke();
@@ -155,7 +172,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Tint = Red;
         _warrant.Lit = true;
         _warrant.Value = Loc.GetString("drydock-ui-chop-warrant-text");
-        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
+        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _anvilholdQuote, _progress, _eta, RepairButton, CleanDriftButton, RecordButton, _owner, _lastAboard, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
         var supplies = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, SetHeight = SupplyListHeight };
         supplies.AddChild(_supplyList);
         _suppliesPanel = Panel("drydock-ui-supplies", supplies, padding: 10, gap: 4);
@@ -315,12 +332,16 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
             _quote.SetRows(BillRows(state.RepairMaterials, state.RepairParts, state.StoredMaterials));
             _quote.Lit = billed;
             _quote.Tint = null;
+            _anvilholdQuote.Visible = !state.Working && state.AnvilholdQuote > 0;
+            _anvilholdQuote.Value = Loc.GetString("drydock-ui-credits", ("price", state.AnvilholdQuote.ToString("N0", CultureInfo.InvariantCulture)));
+            _anvilholdQuote.Lit = billed;
             RepairButton.Disabled = state.ShipName is null || state.Working || !billed || blocked;
         }
         else
         {
             // The usual price says whether there is work; the viewer is shown what they would pay for it.
             var repairPrice = ViewerQuote(state)?.RepairPrice ?? state.RepairPrice;
+            _anvilholdQuote.Visible = false;
             _quote.SetRows(null);
             _quote.Value = Loc.GetString("drydock-ui-credits", ("price", repairPrice.ToString("N0", CultureInfo.InvariantCulture)));
             _quote.Lit = state.RepairPrice > 0;
@@ -338,6 +359,16 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Visible = _warrantHint.Visible = state.BreakWarrant && !state.Working;
         if (_warrantHint.Visible)
             _warrantHint.SetMessage(Loc.GetString("drydock-ui-chop-warrant-hint"), Muted);
+
+        _owner.Visible = _lastAboard.Visible = state.ShipOwner != null && !state.Working;
+        _owner.Value = state.ShipOwner ?? string.Empty;
+        _lastAboard.Value = state.MinutesEmpty switch
+        {
+            null => Loc.GetString("drydock-ui-aboard-never"),
+            0 => Loc.GetString("drydock-ui-aboard-now"),
+            { } minutes and < 60 => Loc.GetString("drydock-ui-aboard-minutes", ("minutes", minutes)),
+            { } minutes => Loc.GetString("drydock-ui-aboard-hours", ("hours", minutes / 60), ("minutes", minutes % 60)),
+        };
 
         // A chop shop pays in thalers, so it shows its payout in place of the salvage bill unless it refuses the hull.
         _salvage.Visible = state.CanBreak && !state.Working && (!state.BreakOnly || state.BreakRefusal != null);
@@ -361,6 +392,8 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         var driftPrice = ViewerQuote(state)?.CleanDriftPrice ?? state.CleanDriftPrice;
         CleanDriftButton.Text = Loc.GetString("drydock-ui-clean-drift", ("price", driftPrice.ToString("N0", CultureInfo.InvariantCulture)));
         CleanDriftButton.Disabled = blocked;
+        RecordButton.Visible = state.CanRecord && !state.Working && !state.Booking;
+        RecordButton.Disabled = blocked;
         BreakButton.Visible = state.CanBreak;
         BreakButton.Disabled = state.ShipName is null || state.Working || !state.Breakable || blocked;
 
@@ -515,10 +548,17 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// </summary>
     private void UpdateRefits(WGDrydockConsoleState state, bool blocked)
     {
+        if (state.Ship != _refitShip)
+        {
+            _refitShip = state.Ship;
+            _refitTiers.Clear();
+        }
+
         if (!SameRefits(state.Upgrades))
         {
             RefitContainer.RemoveAllChildren();
             _refitRows.Clear();
+            _sidePickers.Clear();
             foreach (var entry in state.Upgrades)
             {
                 var row = BuildRefitRow(entry);
@@ -530,7 +570,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
 
         for (var i = 0; i < state.Upgrades.Count; i++)
         {
-            UpdateRefitRow(_refitRows[i], state.Upgrades[i], state, blocked);
+            UpdateRefitRow(_refitRows[i], Sided(state.Upgrades[i], state.Working), state, blocked);
         }
     }
 
@@ -563,17 +603,49 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         var bill = new WGDrydockReadout("drydock-ui-refit-cost") { Visible = false, EmptyText = Loc.GetString("drydock-console-materials-none") };
 
         var id = entry.Id;
-        button.OnPressed += _ => OnUpgradePressed?.Invoke(id);
+        button.OnPressed += _ => OnUpgradePressed?.Invoke(SideOrder(id), _refitTiers.TryGetValue(id, out var picked) ? picked.Tier : 0);
+        pips.OnTierPressed += tier => PickRefitTier(id, tier);
 
-        var root = Column(Row(name, units), Row(pips, button), bill);
+        var root = Column(Row(name, units), BuildSidePicker(id), Row(pips, button), bill);
         root.SeparationOverride = 3;
         return new RefitRow(entry.Id, root, units, pips, button, bill);
+    }
+
+    /// <summary>Picks the tier to buy on a refit line, no lower than its next, and shows its cost.</summary>
+    private void PickRefitTier(string id, int tier)
+    {
+        var index = _refitRows.FindIndex(r => r.Id == id);
+        if (index < 0 || index >= _state.Upgrades.Count
+            || Sided(_state.Upgrades[index], _state.Working) is not { NextTier: > 0 } entry)
+            return;
+
+        _refitTiers[id] = (entry.Tier, Math.Clamp(tier, entry.NextTier, entry.MaxTier));
+        UpdateRefitRow(_refitRows[index], Sided(_state.Upgrades[index], _state.Working), _state, _blocked);
+    }
+
+    /// <summary>The step a refit line's picked tier buys; the next tier unless another was picked since the ship's tier last changed.</summary>
+    private WGDrydockRefitStep? PickedStep(WGDrydockUpgradeEntry entry)
+    {
+        if (_refitTiers.TryGetValue(entry.Id, out var picked) && picked.Owned == entry.Tier
+            && entry.Steps.Find(s => s.Tier == picked.Tier) is { } step)
+            return step;
+
+        // No steps are sent while a job runs, which leaves the pick for when it ends.
+        if (entry.Steps.Count == 0)
+            return null;
+
+        _refitTiers[entry.Id] = (entry.Tier, entry.NextTier);
+        return entry.Steps[0];
     }
 
     /// <summary>Sets a refit row's texts, lamps and disabled flags from the console state.</summary>
     private void UpdateRefitRow(RefitRow row, WGDrydockUpgradeEntry entry, WGDrydockConsoleState state, bool blocked)
     {
         var button = row.Button;
+        var step = PickedStep(entry);
+        var buyable = !state.Working && entry.Units > 0 && step != null;
+        row.Pips.MinSelect = buyable && entry.MaxTier > entry.NextTier ? entry.NextTier : 0;
+        row.Pips.Selected = buyable ? step!.Tier : 0;
         row.Units.Text = Loc.GetString("drydock-ui-refit-units", ("parts", entry.Units));
         row.Units.Visible = !state.Working && entry.Units > 0;
         row.Pips.MaxTier = entry.MaxTier;
@@ -592,7 +664,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
             button.Text = Loc.GetString("drydock-ui-refit-no-parts");
             button.Disabled = true;
         }
-        else if (entry.NextTier == 0)
+        else if (step == null)
         {
             button.Text = Loc.GetString("drydock-ui-refit-maxed");
             button.Disabled = true;
@@ -602,25 +674,32 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
             // The cost goes below the key, which is too narrow for it, one row per material.
             if (state.PaysWithMaterials)
             {
-                row.Bill.SetRows(BillRows(entry.NextMaterials, entry.NextParts, state.StoredMaterials));
+                var bill = BillRows(step.Materials, step.Parts, state.StoredMaterials).ToList();
+                if (step.AnvilholdPrice > 0)
+                {
+                    bill.Add(new WGDrydockReadoutRow(Loc.GetString("drydock-ui-refit-estimate"),
+                        Loc.GetString("drydock-ui-credits", ("price", step.AnvilholdPrice.ToString("N0", CultureInfo.InvariantCulture))), Muted));
+                }
+
+                row.Bill.SetRows(bill);
             }
             else
             {
-                var price = ViewerQuote(state)?.RefitPrices.GetValueOrDefault(entry.Id, entry.NextPrice) ?? entry.NextPrice;
+                var price = ViewerQuote(state)?.RefitTierPrices.GetValueOrDefault(WGDrydockQuote.RefitKey(SideOrder(entry.Id), step.Tier), step.Price) ?? step.Price;
                 row.Bill.SetRows(null);
                 row.Bill.Value = Loc.GetString("drydock-ui-credits", ("price", price.ToString("N0", CultureInfo.InvariantCulture)));
             }
 
-            button.Text = Loc.GetString(state.Booking ? "drydock-ui-book-refit-key" : "drydock-ui-refit-key", ("mark", RefitMark(entry)));
-            button.Disabled = blocked || (state.PaysWithMaterials && !Covers(entry.NextMaterials, state.StoredMaterials));
+            button.Text = Loc.GetString(state.Booking ? "drydock-ui-book-refit-key" : "drydock-ui-refit-key", ("mark", RefitMark(entry, step.Tier)));
+            button.Disabled = blocked || (state.PaysWithMaterials && !Covers(step.Materials, state.StoredMaterials));
             row.Bill.Visible = true;
         }
     }
 
-    /// <summary>What a refit key refits to: the line's own phrase, or its next mark.</summary>
-    private static string RefitMark(WGDrydockUpgradeEntry entry)
+    /// <summary>What a refit key refits to: the line's own phrase, or the mark of a tier.</summary>
+    private static string RefitMark(WGDrydockUpgradeEntry entry, int tier)
     {
-        return entry.Mark ?? Loc.GetString("drydock-ui-refit-mark", ("mark", WGDrydockTierPips.Mark(entry.NextTier)));
+        return entry.Mark ?? Loc.GetString("drydock-ui-refit-mark", ("mark", WGDrydockTierPips.Mark(tier)));
     }
 
     private WGCockpitStatusReading VesselLamp()

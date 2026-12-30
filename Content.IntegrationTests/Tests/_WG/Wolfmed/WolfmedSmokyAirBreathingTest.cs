@@ -52,7 +52,7 @@ public sealed class WolfmedSmokyAirBreathingTest : WolfmedGameTest
                 if (!species.RoundStart)
                     continue;
 
-                var body = SEntMan.SpawnEntity(species.Prototype, map.GridCoords);
+                var body = SEntMan.SpawnAttachedTo(species.Prototype, map.GridCoords);
                 if (!SEntMan.HasComponent<WoundHostComponent>(body) || !SEntMan.HasComponent<RespiratorComponent>(body))
                 {
                     SEntMan.DeleteEntity(body);

@@ -37,7 +37,7 @@ public sealed class WGShipGunAnchoringTest
             foreach (var id in FlatpackGuns)
             {
                 var proto = protoMan.Index(id);
-                Assert.That(proto.TryGetComponent<AnchorableComponent>(out var anchorable, factory), $"{id} has no Anchorable.");
+                Assert.That(proto.TryComp<AnchorableComponent>(out var anchorable, factory), $"{id} has no Anchorable.");
                 // Copied out first: calling a method on the Access-restricted field counts as more than a read.
                 var flags = anchorable!.Flags;
                 Assert.That(flags.HasFlag(AnchorableFlags.Anchorable), $"{id} can't be wrenched down.");
@@ -45,9 +45,9 @@ public sealed class WGShipGunAnchoringTest
             }
 
             // The reparent must keep each gun's own stats ahead of the shared artillery base.
-            Assert.That(protoMan.Index(Rubicon).TryGetComponent<ShipGunTypeComponent>(out var rubiconType, factory));
+            Assert.That(protoMan.Index(Rubicon).TryComp<ShipGunTypeComponent>(out var rubiconType, factory));
             Assert.That(rubiconType!.Type, Is.EqualTo(ShipGunType.Energy), "The Rubicon lost its energy gun type.");
-            Assert.That(protoMan.Index(Charon).TryGetComponent<AnchorableComponent>(out var charonAnchor, factory));
+            Assert.That(protoMan.Index(Charon).TryComp<AnchorableComponent>(out var charonAnchor, factory));
             Assert.That(charonAnchor!.Delay, Is.EqualTo(30f), "The Charon lost its 30 s wrench delay.");
         });
 
@@ -64,7 +64,7 @@ public sealed class WGShipGunAnchoringTest
         await server.WaitAssertion(() =>
         {
             var proto = server.ProtoMan.Index(Disruptor);
-            if (proto.TryGetComponent<AnchorableComponent>(out var anchorable, factory))
+            if (proto.TryComp<AnchorableComponent>(out var anchorable, factory))
             {
                 var flags = anchorable.Flags;
                 Assert.That(flags.HasFlag(AnchorableFlags.Unanchorable), Is.False,
@@ -77,9 +77,9 @@ public sealed class WGShipGunAnchoringTest
                 $"{Disruptor} counts for a pirate ship-weapon bounty.");
 
             // Its own stats still beat the Rubicon base and the artillery base.
-            Assert.That(proto.TryGetComponent<GunComponent>(out var gun, factory));
+            Assert.That(proto.TryComp<GunComponent>(out var gun, factory));
             Assert.That(gun!.FireRate, Is.EqualTo(0.125f), $"{Disruptor} lost its own fire rate.");
-            Assert.That(proto.TryGetComponent<ShipGunClassComponent>(out var gunClass, factory));
+            Assert.That(proto.TryComp<ShipGunClassComponent>(out var gunClass, factory));
             Assert.That(gunClass!.Class, Is.EqualTo(ShipGunClass.Light), $"{Disruptor} lost its light gun class.");
         });
 

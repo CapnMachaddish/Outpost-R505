@@ -91,7 +91,7 @@ public sealed partial class MoverController
         }
 
         _wgToWake.Clear();
-        _wgParkedBefore = EntityManager.Count<WGParkedMoverComponent>();
+        _wgParkedBefore = Count<WGParkedMoverComponent>();
     }
 
     /// <summary>Queues an idle mover to leave the update list after the walk. Relay sources stay, as their targets queue them.</summary>

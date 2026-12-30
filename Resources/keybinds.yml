@@ -181,6 +181,11 @@ binds:
   type: State
   key: Minus
 # WOLFGATE END
+# WOLFGATE(QuickSignals) START: opens the signal wheel
+- function: WGOpenQuickSignals
+  type: State
+  key: Equal
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma
@@ -331,6 +336,11 @@ binds:
 - function: OpenGuidebook
   type: State
   key: NumpadNum0
+# WOLFGATE(Guidebook): guide for the hovered or held thing, beside F1 for admin help
+- function: WGGuideHelp
+  type: State
+  key: F1
+  mod1: Shift
 # WOLFGATE(SectorControl): sector map key
 - function: OpenSectorMap
   type: State
@@ -339,6 +349,18 @@ binds:
 - function: OpenAHelp
   type: State
   key: F1
+# WOLFGATE(MentorHelp) START: Mentor Help on Shift+F1, beside the ahelp
+- function: WGOpenMentorHelp
+  type: State
+  key: F1
+  mod1: Shift
+# WOLFGATE END
+# WOLFGATE(MentorObserve) START: back to the body from watching or a critter, on Shift+F3 (D15)
+- function: WGMentorReturn
+  type: State
+  key: F3
+  mod1: Shift
+# WOLFGATE END
 - function: OpenInventoryMenu
   type: State
   key: I

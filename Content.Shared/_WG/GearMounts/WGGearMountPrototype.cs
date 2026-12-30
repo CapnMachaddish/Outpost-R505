@@ -1,3 +1,4 @@
+using Content.Shared._WG.BodyRig;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -27,11 +28,14 @@ public sealed partial class WGGearMountPrototype : IPrototype
     [DataField]
     public TimeSpan StripTime = TimeSpan.FromSeconds(3);
 
-    /// <summary>Gear that fits, worn by the character studio's dolls.</summary>
-    [DataField(required: true)]
-    public EntProtoId Sample;
+    /// <summary>Whether it is a pocket: it takes what a pocket does, hides it from a search as one does, and draws nothing.</summary>
+    public bool IsPocket => ID == BodyRigRules.PocketMount;
+
+    /// <summary>Gear that fits, worn by the character studio's dolls. Every mount but a pocket needs one.</summary>
+    [DataField]
+    public EntProtoId? Sample;
 
     /// <summary>How that gear looks worn, for placing it. Drawn in the middle of its frame.</summary>
-    [DataField(required: true)]
-    public SpriteSpecifier.Rsi SampleSprite = default!;
+    [DataField]
+    public SpriteSpecifier.Rsi? SampleSprite;
 }

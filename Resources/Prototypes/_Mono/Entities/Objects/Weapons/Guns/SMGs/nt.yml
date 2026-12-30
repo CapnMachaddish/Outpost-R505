@@ -62,6 +62,6 @@
       collection: MetalThud
   - type: AltFireMelee
     attackType: Light
-  # WOLFGATE(Weapons): a full-auto SMG is no sidearm, so the revolver base's shield exemption is switched off
+  # WOLFGATE(Weapons): a heavy-caliber light machine gun is no SMG or sidearm, so the revolver base's shield exemption is switched off
   - type: CanShootWithShield
     enabled: false

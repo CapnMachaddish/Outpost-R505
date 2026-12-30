@@ -24,7 +24,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Farming;
 
 /// <summary>Botany's growth, reworked after Stardew and RimWorld, for every plant holder.</summary>
-public sealed class WGFarmingSystem : EntitySystem
+public sealed partial class WGFarmingSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -33,6 +33,7 @@ public sealed class WGFarmingSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedRoofSystem _roofs = default!;
     [Dependency] private WGPlanetClimateSystem _climate = default!;
+    [Dependency] private WGPlanetWeatherSystem _weather = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
@@ -119,6 +120,17 @@ public sealed class WGFarmingSystem : EntitySystem
         }
     }
 
+    /// <summary>Makes a crop grow faster until a given time, for something near it. The stronger of two counts.</summary>
+    public void Hasten(EntityUid holder, float speed, TimeSpan until)
+    {
+        var plot = EnsureComp<WGFarmPlotComponent>(holder);
+        if (_timing.CurTime < plot.HastenedUntil && plot.Hastened > speed)
+            return;
+
+        plot.Hastened = speed;
+        plot.HastenedUntil = until;
+    }
+
     private void Tend(EntityUid uid, PlantHolderComponent holder, WGFarmPlotComponent plot, EntityUid grid, TransformComponent xform)
     {
         var crop = _seedIds.TryGetValue(holder.Seed!.Name, out var seedId) && _proto.TryIndex<WGCropPrototype>(seedId, out var c) ? c : null;
@@ -129,13 +141,13 @@ public sealed class WGFarmingSystem : EntitySystem
         if (crop != null && holder.Seed.Maturation > 0)
         {
             var seconds = crop.Minutes * 60f * AgeChance / holder.Seed.Maturation;
-            holder.CycleDelay = TimeSpan.FromSeconds(Math.Max(5f, seconds / (1f + plot.FertSpeed)));
+            holder.CycleDelay = TimeSpan.FromSeconds(Math.Max(5f, seconds / (1f + plot.FertSpeed + (_timing.CurTime < plot.HastenedUntil ? plot.Hastened : 0f))));
         }
 
         // Retaining soil waters a dry plant once a planet day.
         if (plot.Retain && holder.WaterLevel <= 10f && day != null)
         {
-            var today = (int) ((_timing.CurTime + day.Offset).TotalSeconds / Math.Max(1, day.Duration.TotalSeconds));
+            var today = (int) (_weather.CycleTime(map!.Value, day).TotalSeconds / Math.Max(1, day.Duration.TotalSeconds));
             if (today != plot.RetainDay)
             {
                 plot.RetainDay = today;
@@ -151,7 +163,7 @@ public sealed class WGFarmingSystem : EntitySystem
         // Without a day (stations, ships) the room's own lights grow plants; on a world, the sun or a lamp. A roof is a
         // greenhouse's: daylight still reaches the plants under it.
         var daylight = world == null
-            || SharedLightCycleSystem.CalculateLightLevel(world, (float) (_timing.CurTime + world.Offset).TotalSeconds) >= DayLight;
+            || SharedLightCycleSystem.CalculateLightLevel(world, (float) _weather.CycleTime(map!.Value, world).TotalSeconds) >= DayLight;
 
         string? reason = null;
         if (!daylight && !lamp)

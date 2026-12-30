@@ -21,6 +21,7 @@ internal sealed class CyberneticsSystem : EntitySystem
             ev.Affected = true;
             ev.Disabled = true;
             cyberEnt.Comp.Disabled = true;
+            Dirty(cyberEnt); // WOLFGATE(Wolfmed): clients predict cuffing hands that are off
 
             if (HasComp<OrganComponent>(cyberEnt))
             {
@@ -40,6 +41,7 @@ internal sealed class CyberneticsSystem : EntitySystem
         if (cyberEnt.Comp.Disabled)
         {
             cyberEnt.Comp.Disabled = false;
+            Dirty(cyberEnt); // WOLFGATE(Wolfmed)
             if (HasComp<OrganComponent>(cyberEnt))
             {
                 var enableEvent = new OrganEnableChangedEvent(true);

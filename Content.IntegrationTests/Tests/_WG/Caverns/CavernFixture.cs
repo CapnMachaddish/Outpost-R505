@@ -23,6 +23,16 @@ namespace Content.IntegrationTests.Tests._WG.Caverns;
 /// <summary>Shared cavern test scaffolding, pulled in with <c>using static</c>.</summary>
 public static class CavernFixture
 {
+    /// <summary>Pause scripted movement while a real walker would have movement blocked.</summary>
+    public static async Task WaitForStep(TestPair pair, EntityUid walker)
+    {
+        var server = pair.Server;
+        var stepping = false;
+        await server.WaitPost(() => stepping = server.EntMan.HasComponent<WGCavernCrossingComponent>(walker));
+        if (stepping)
+            await server.WaitRunTicks(pair.SecondsToTicks(1.6f));
+    }
+
     /// <summary>Every surface with a cavern below it.</summary>
     public static readonly string[] Surfaces =
     {

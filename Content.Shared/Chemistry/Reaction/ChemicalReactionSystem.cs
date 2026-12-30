@@ -1,5 +1,6 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems; // WOLFGATE(LiveFixes)
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Database;
 using Content.Shared.EntityEffects;
@@ -173,6 +174,10 @@ namespace Content.Shared.Chemistry.Reaction
                 if (!reactant.Value.Catalyst)
                 {
                     var amountToRemove = unitReactions * reactant.Value.Amount;
+                    // WOLFGATE(LiveFixes) START: a trace of a reactant that rounded to no use at all reacted again and again
+                    if (amountToRemove == FixedPoint2.Zero)
+                        amountToRemove = FixedPoint2.Epsilon;
+                    // WOLFGATE END
                     solution.RemoveReagent(reactant.Key, amountToRemove, ignoreReagentData: true);
                 }
             }
@@ -289,7 +294,7 @@ namespace Content.Shared.Chemistry.Reaction
 
             // WOLFGATE(LiveFixes) START: name the entity and reagents, since the old message can't identify the reaction loop
             // Log.Error($"{nameof(Solution)} {soln.Owner} could not finish reacting in under {MaxReactionIterations} loops.");
-            Log.Error($"{nameof(Solution)} {ToPrettyString(soln.Owner)} could not finish reacting in under {MaxReactionIterations} loops. Contents: {soln.Comp.Solution}");
+            Log.Error($"{nameof(Solution)} {ToPrettyString(soln.Owner)} could not finish reacting in under {MaxReactionIterations} loops. Contents: {SharedSolutionContainerSystem.ToPrettyString(soln.Comp.Solution)} at {soln.Comp.Solution.Temperature} K");
             // WOLFGATE END
         }
     }

@@ -4,33 +4,46 @@ using System.Linq;
 using System.Text;
 using Content.Server._WG.Contracts;
 using Content.Shared._WG.Contracts;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Contracts;
 
-/// <summary>
-/// Keeps contract pay inside the economy: every template's best possible pay (top base, most packages, the longest
-/// paid run, goods at their cap, the hardest world's hazard pay), shared by its minimum crew, stays under its tier's
-/// ceiling for one player.
-/// </summary>
+/// <summary>Checks fixed template shares for a tier-qualified holder before and after personal bonuses.</summary>
 [TestFixture]
 [TestOf(typeof(WGContractSystem))]
 public sealed class ContractRewardCeilingTest
 {
-    /// <summary>Most a contract of each tier may ever pay one player, deposit aside.</summary>
-    private static readonly Dictionary<int, int> Ceilings = new() { [1] = 52500, [2] = 105000, [3] = 175000, [4] = 245000, [5] = 350000 };
+    private static readonly ProtoId<WGContractStandingPrototype> StandingTable = "WGContractStanding";
+    private static readonly ProtoId<WGContractPrototype> Kingpin = "WGContractHollowKingpin";
+
+    // First jobs allow +50% at tiers 1-2. Higher tiers allow partner + regular (+28%),
+    // then a further 10% on eligible wanted signers. Keep these limits independent of live tuning.
+    private static readonly Dictionary<int, (int Base, int Gross, int Wanted)> Ceilings = new()
+    {
+        [1] = (52_500, 78_750, 78_750),
+        [2] = (105_000, 157_500, 157_500),
+        [3] = (175_000, 224_000, 246_400),
+        [4] = (245_000, 313_600, 344_960),
+        [5] = (350_000, 448_000, 492_800),
+    };
 
     [Test]
-    public async Task NoContractPaysPastItsTier()
+    public async Task TemplateSharesStayWithinTierLimits()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         await server.WaitAssertion(() =>
         {
             var sys = server.EntMan.System<WGContractSystem>();
+            var standing = server.ProtoMan.Index(StandingTable);
             var table = new StringBuilder();
             var over = new List<string>();
             foreach (var c in server.ProtoMan.EnumeratePrototypes<WGContractPrototype>().OrderBy(c => c.Contractor.Id).ThenBy(c => c.Tier))
             {
+                // BlackwireTest checks the live recovery fee, which replaces this template's placeholder.
+                if (c.ID == "WGContractBlackwire")
+                    continue;
+
                 var (min, max) = Range(sys, c);
                 // Planetside work pays more on the harder worlds; held to the ceiling on the hardest it may stand on.
                 var hazard = sys.MaxHazardPayFor(c.Objective);
@@ -51,13 +64,42 @@ public sealed class ContractRewardCeilingTest
                     each = holderPay;
                     crew = n;
                 }
-                table.AppendLine($"{c.Contractor.Id,-30} {c.ID,-36} {c.Category,-9} T{c.Tier} {min,7}-{max,7} x{hazard:0.##} crew {crew} each {each,7} +{c.CrewBonus:P0} dep {c.Deposit,6} {c.Minutes,3}m cr {c.Credits}");
-                if (each > Ceilings[c.Tier])
-                    over.Add($"{c.ID}: up to {each} each for a crew of {crew}, tier {c.Tier} ceiling {Ceilings[c.Tier]}");
+
+                var ranks = standing.Ranks.Where(r => r.Tier >= c.Tier).ToList();
+                int BestPay(bool wanted) => ranks.Max(rank => System.Math.Max(
+                    sys.CalculatePay(c, each, rank, regular: standing.RegularAt > 0, newcomer: false, wanted: wanted).Earned,
+                    sys.CalculatePay(c, each, rank, regular: false, newcomer: true, wanted: wanted).Earned));
+
+                var gross = BestPay(false);
+                var wanted = BestPay(true);
+                var limits = Ceilings[c.Tier];
+                table.AppendLine($"{c.Contractor.Id,-30} {c.ID,-36} {c.Category,-9} T{c.Tier} {min,7}-{max,7} x{hazard:0.##} "
+                    + $"crew {crew} base {each,7} gross {gross,7} wanted {wanted,7} +{c.CrewBonus:P0} dep {c.Deposit,6} {c.Minutes,3}m cr {c.Credits}");
+                if (each > limits.Base || gross > limits.Gross || wanted > limits.Wanted)
+                    over.Add($"{c.ID}: crew {crew}, base {each}/{limits.Base}, gross {gross}/{limits.Gross}, wanted {wanted}/{limits.Wanted}");
             }
 
             TestContext.Out.WriteLine(table.ToString());
             Assert.That(over, Is.Empty, string.Join("\n", over));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task KingpinWantedBonusIncludesRankAndRegularPay()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var sys = server.EntMan.System<WGContractSystem>();
+            var job = server.ProtoMan.Index(Kingpin);
+            var entry = sys.Rank(sys.RankForTier(job.Tier));
+            var partner = sys.Rank(sys.RankOf(6000));
+            Assert.That(sys.CalculatePay(job, job.Reward.Y, entry, regular: false, newcomer: false, wanted: true).Earned,
+                Is.EqualTo(381_920));
+            Assert.That(sys.CalculatePay(job, job.Reward.Y, partner, regular: true, newcomer: false, wanted: true).Earned,
+                Is.EqualTo(436_480));
         });
         await pair.CleanReturnAsync();
     }

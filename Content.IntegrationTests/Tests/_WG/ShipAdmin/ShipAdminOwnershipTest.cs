@@ -130,7 +130,7 @@ public sealed class ShipAdminOwnershipTest
             Assert.That(entMan.HasComponent<ShuttleDeedComponent>(ship.AdaCard), Is.True, "The owner's own card is free to take the deed back.");
 
             // A ghost has no card to hold a deed: the ship is registered to the account and unlocks.
-            ghost = entMan.SpawnEntity(GhostProto, map.GridCoords);
+            ghost = entMan.SpawnAttachedTo(GhostProto, map.GridCoords);
             server.PlayerMan.SetAttachedEntity(session, ghost);
             access.SetLocked((grid, comp), true);
             Assert.That(ships.Transfer(session, grid, new WGShipAdminTransferMessage(netGrid, session.UserId), out result), Is.True, result);

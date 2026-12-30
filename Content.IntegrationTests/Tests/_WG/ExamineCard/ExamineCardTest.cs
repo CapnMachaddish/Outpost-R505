@@ -32,8 +32,8 @@ public sealed class ExamineCardTest
             var cards = entMan.System<Server._WG.ExamineCard.ExamineCardSystem>();
             var inventory = entMan.System<InventorySystem>();
             var idCards = entMan.System<SharedIdCardSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var viewer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var viewer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var name = entMan.GetComponent<MetaDataComponent>(mob).EntityName;
 
             var card = cards.BuildCard(mob, viewer);
@@ -45,9 +45,9 @@ public sealed class ExamineCardTest
                 Assert.That(card.Worn, Is.Empty);
             });
 
-            var suit = entMan.SpawnEntity("ClothingUniformJumpsuitColorBlack", map.GridCoords);
-            var shoes = entMan.SpawnEntity("ClothingShoesColorBlack", map.GridCoords);
-            var id = entMan.SpawnEntity("PassengerIDCard", map.GridCoords);
+            var suit = entMan.SpawnAttachedTo("ClothingUniformJumpsuitColorBlack", map.GridCoords);
+            var shoes = entMan.SpawnAttachedTo("ClothingShoesColorBlack", map.GridCoords);
+            var id = entMan.SpawnAttachedTo("PassengerIDCard", map.GridCoords);
             Assert.That(inventory.TryEquip(mob, suit, "jumpsuit", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, shoes, "shoes", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, id, "id", silent: true, force: true));
@@ -65,7 +65,7 @@ public sealed class ExamineCardTest
             Assert.That(idCards.TryChangeFullName(id, "Someone Else"));
             Assert.That(cards.BuildCard(mob, viewer).Stamp, Is.EqualTo(ExamineCardStamp.Mismatch));
 
-            var mask = entMan.SpawnEntity("ClothingMaskGas", map.GridCoords);
+            var mask = entMan.SpawnAttachedTo("ClothingMaskGas", map.GridCoords);
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
             card = cards.BuildCard(mob, viewer);
             Assert.Multiple(() =>
@@ -101,7 +101,7 @@ public sealed class ExamineCardTest
                 Is.Empty, "validation drops an adult headshot that isn't https");
             Assert.That(card.Self, Is.True);
 
-            var wrench = entMan.SpawnEntity("Wrench", map.GridCoords);
+            var wrench = entMan.SpawnAttachedTo("Wrench", map.GridCoords);
             Assert.That(entMan.System<Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(mob, wrench));
             card = cards.BuildCard(mob, viewer, detailed: false);
             Assert.Multiple(() =>
@@ -112,6 +112,36 @@ public sealed class ExamineCardTest
                 Assert.That(card.Worn.Select(w => w.Slot), Is.All.StartsWith("hand-").And.Not.Empty,
                     "from afar only held items show");
             });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The "right now" line is plain text, capped, cleared by an empty one and gone from the dead.</summary>
+    [Test]
+    public async Task RightNowTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var rightNow = server.EntMan.System<Server._WG.ExamineCard.WGRightNowSystem>();
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(rightNow.LineFor(mob), Is.Null, "nobody starts with a line");
+
+            rightNow.SetLine(mob, " [color=red]Shivering[/color] and soaked. ");
+            Assert.That(rightNow.LineFor(mob), Is.EqualTo("Shivering and soaked."), "tags and stray spaces go");
+            rightNow.SetLine(mob, new string('x', 500));
+            Assert.That(rightNow.LineFor(mob), Has.Length.EqualTo(Server._WG.ExamineCard.WGRightNowSystem.MaxLength));
+
+            server.EntMan.System<Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(mob, Shared.Mobs.MobState.Dead);
+            Assert.That(rightNow.LineFor(mob), Is.Null, "the dead show none");
+            server.EntMan.System<Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(mob, Shared.Mobs.MobState.Alive);
+
+            rightNow.SetLine(mob, "  ");
+            Assert.That(rightNow.LineFor(mob), Is.Null, "an empty line clears it");
         });
 
         await pair.CleanReturnAsync();
@@ -130,8 +160,8 @@ public sealed class ExamineCardTest
 
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            viewer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            viewer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<Server._WG.Genitals.NsfwDescriptionComponent>(mob).Text = "Private.";
         });
         // Identity names are filled in on a later tick.
@@ -172,9 +202,9 @@ public sealed class ExamineCardTest
             var entMan = server.EntMan;
             var cards = entMan.System<Server._WG.ExamineCard.ExamineCardSystem>();
             var examine = entMan.System<Shared.Examine.ExamineSystemShared>();
-            var viewer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var wrench = entMan.SpawnEntity("Wrench", map.GridCoords);
+            var viewer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var wrench = entMan.SpawnAttachedTo("Wrench", map.GridCoords);
             Assert.That(entMan.System<Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(mob, wrench));
 
             var card = cards.BuildCard(mob, viewer);
@@ -216,7 +246,7 @@ public sealed class ExamineCardTest
         await server.WaitPost(() =>
         {
             player = pair.Player!.AttachedEntity!.Value;
-            target = server.EntMan.SpawnEntity("MobHuman", server.EntMan.GetComponent<TransformComponent>(player).Coordinates);
+            target = server.EntMan.SpawnAttachedTo("MobHuman", server.EntMan.GetComponent<TransformComponent>(player).Coordinates);
             server.EntMan.EnsureComponent<Server._WG.Genitals.NsfwDescriptionComponent>(target).Text = "Private.";
         });
         await pair.RunTicksSync(10);
@@ -239,6 +269,18 @@ public sealed class ExamineCardTest
         Assert.That(cards.Pending, Is.Null, $"card for {net} still pending: {cards.Pending?.Target}");
         Assert.That(cards.Shown, Is.EqualTo(1), "the tooltip took the card");
         Assert.That(cards.LastShown?.NsfwText, Is.Null, "no adult content consent, so no adult description");
+
+        // Clicked away before the server answers, it stays away.
+        await client.WaitAssertion(() =>
+        {
+            var examine = client.System<Client.Examine.ExamineSystem>();
+            examine.DoExamine(client.EntMan.GetEntity(net));
+            var popup = (Robust.Client.UserInterface.Controls.Popup) examine.TooltipBox!.Parent!.Parent!;
+            popup.Close();
+            Assert.That(popup.Visible, Is.False);
+        });
+        await pair.RunTicksSync(10);
+        Assert.That(cards.Shown, Is.EqualTo(1), "a late answer reopened a closed tooltip.");
 
         await pair.CleanReturnAsync();
     }

@@ -70,7 +70,7 @@ public sealed partial class WGBloodRouteDiet : WGBloodRoute
 /// <summary>The body stands in light: under a daylit open sky, or with point-light exposure at or above a minimum.</summary>
 public sealed partial class WGBloodRouteLight : WGBloodRoute
 {
-    /// <summary>Light exposure on the shadekin scale, where 0.8 is the bottom of its Low band.</summary>
+    /// <summary>Light exposure on the shadekin scale. One light tube right overhead gives 0.8.</summary>
     [DataField]
     public float Min = 0.8f;
 }
@@ -78,7 +78,7 @@ public sealed partial class WGBloodRouteLight : WGBloodRoute
 /// <summary>The body stands in the dark: not under a daylit open sky, and point-light exposure below a maximum.</summary>
 public sealed partial class WGBloodRouteDark : WGBloodRoute
 {
-    /// <summary>Light exposure on the shadekin scale, where below 0.8 is its Dark band.</summary>
+    /// <summary>Light exposure on the shadekin scale. A shadekin itself has to be in its Dark band, which ends at 0.4.</summary>
     [DataField]
     public float Max = 0.8f;
 }

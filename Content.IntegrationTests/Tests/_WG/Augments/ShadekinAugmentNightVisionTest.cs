@@ -42,7 +42,7 @@ public sealed class ShadekinAugmentNightVisionTest
         Color own = default;
         await server.WaitPost(() =>
         {
-            body = entities.SpawnEntity("MobShadekin", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobShadekin", map.GridCoords);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Shadekin").WithAugments(
                 new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new("WGAugmentThermalTintEyes", null) });
             var ev = new WGApplyAugmentsEvent(profile);
@@ -58,10 +58,15 @@ public sealed class ShadekinAugmentNightVisionTest
             own = entities.GetComponent<NightVisionComponent>(body).PhosphorColor;
         });
 
-        await server.WaitPost(() =>
-            entities.EventBus.RaiseLocalEvent(body, new WGCycleThermalTintEvent { Performer = body }));
+        var tints = server.System<WGThermalTintsSystem>();
+        await server.WaitAssertion(() =>
+        {
+            var action = entities.GetComponent<WGThermalTintsComponent>(body).ActionEntity;
+            Assert.That(action, Is.Not.Null);
+            Assert.That(tints.Pick(body, action!.Value, 0));
+        });
         var light = EntityUid.Invalid;
-        await server.WaitPost(() => light = entities.SpawnEntity("WGShadekinAugmentTestLight", map.GridCoords));
+        await server.WaitPost(() => light = entities.SpawnAttachedTo("WGShadekinAugmentTestLight", map.GridCoords));
         await server.WaitRunTicks(UpdateTicks);
         await server.WaitAssertion(() =>
         {
@@ -72,16 +77,8 @@ public sealed class ShadekinAugmentNightVisionTest
         });
 
         // Off in the light: no night vision.
-        var phosphors = 0;
-        await server.WaitPost(() =>
-        {
-            var tints = entities.GetComponent<WGThermalTintsComponent>(body);
-            phosphors = tints.Phosphors.Count;
-            for (var i = tints.Index; i < phosphors; i++)
-            {
-                entities.EventBus.RaiseLocalEvent(body, new WGCycleThermalTintEvent { Performer = body });
-            }
-        });
+        await server.WaitAssertion(() =>
+            Assert.That(tints.Pick(body, entities.GetComponent<WGThermalTintsComponent>(body).ActionEntity!.Value, -1)));
         await server.WaitRunTicks(UpdateTicks);
         await server.WaitAssertion(() =>
         {

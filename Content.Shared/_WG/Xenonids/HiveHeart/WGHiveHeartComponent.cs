@@ -15,5 +15,5 @@ public sealed partial class WGHiveHeartComponent : Component
 
     /// <summary>Weed healing and plasma multiplier right next to the structure.</summary>
     [DataField]
-    public float Multiplier = 2f;
+    public float Multiplier = 1.5f;
 }

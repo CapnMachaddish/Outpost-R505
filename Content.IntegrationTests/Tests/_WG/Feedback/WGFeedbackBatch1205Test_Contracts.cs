@@ -43,10 +43,10 @@ public sealed class WGFeedbackBatch1205ContractsTest
         {
             var em = server.EntMan;
             var storage = em.System<SharedEntityStorageSystem>();
-            var crate = em.SpawnEntity("CrateGenericSteel", map.GridCoords);
+            var crate = em.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
             foreach (var item in new[] { "Magazine9x19mmPistolFMJ", "Magazine9x19mmPistolPractice", "Magazine9x19mmPistolRubber", "AmmoBox12_gaugeBeanbag" })
             {
-                Assert.That(storage.Insert(em.SpawnEntity(item, map.GridCoords), crate), Is.True, $"{item} didn't fit the crate.");
+                Assert.That(storage.Insert(em.SpawnAttachedTo(item, map.GridCoords), crate), Is.True, $"{item} didn't fit the crate.");
             }
 
             var ammo = new WGContract { Prototype = "WGContractTSFFactionAmmo", Goods = { (0, 6) } };
@@ -74,12 +74,12 @@ public sealed class WGFeedbackBatch1205ContractsTest
             var market = em.System<WGTradeMarketSystem>();
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
-            buyer = em.SpawnEntity("MobHuman", map.GridCoords);
+            buyer = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, buyer);
-            stranger = em.SpawnEntity("MobHuman", map.GridCoords);
+            stranger = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(other, stranger);
             Assert.That(em.HasComponent<ActorComponent>(stranger), Is.True, "Precondition: the second buyer is a player.");
-            var vendor = em.SpawnEntity(null, map.GridCoords);
+            var vendor = em.SpawnAttachedTo(null, map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -134,18 +134,18 @@ public sealed class WGFeedbackBatch1205ContractsTest
             var far = new EntityCoordinates(grid, 30.5f, 0.5f);
             Assert.That(projectors.MayPlace(grid, far, 10f), Is.True, "A grid with no vendor turned a zone away.");
 
-            var vendor = em.SpawnEntity(null, map.GridCoords);
+            var vendor = em.SpawnAttachedTo(null, map.GridCoords);
             em.AddComponent<WGTradeVendorComponent>(vendor);
             Assert.That(projectors.MayPlace(grid, near, 10f), Is.True, "A zone beside the vendor was refused.");
             Assert.That(projectors.MayPlace(grid, far, 10f), Is.False, "A station zone far from any vendor was placed.");
 
-            placer = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            placer = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, placer);
-            stranger = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 1.5f, 0.5f));
+            stranger = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 1.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(other, stranger);
             Assert.That(em.HasComponent<ActorComponent>(stranger), Is.True, "Precondition: the stranger is a player.");
 
-            var corner = em.SpawnEntity("WGCargoZoneCorner", near);
+            var corner = em.SpawnAttachedTo("WGCargoZoneCorner", near);
             Assert.That(em.GetComponent<TransformComponent>(corner).GridUid, Is.EqualTo(grid), "Precondition: the corner stands on the station.");
             em.GetComponent<WGCargoZoneCornerComponent>(corner).Placer = pair.Player!.UserId;
             Assert.That(projectors.MayRemove(corner, stranger), Is.False, "A stranger took down someone else's station zone.");
@@ -186,16 +186,16 @@ public sealed class WGFeedbackBatch1205ContractsTest
                     em.System<SharedTransformSystem>().AnchorEntity((uid, xform));
             }
 
-            var pallet = em.SpawnEntity("CargoPalletSell", pad);
+            var pallet = em.SpawnAttachedTo("CargoPalletSell", pad);
             Anchor(pallet);
-            var console = em.SpawnEntity("ComputerPalletConsole", pad);
+            var console = em.SpawnAttachedTo("ComputerPalletConsole", pad);
             // Anchored, so the pallet leaves it be.
-            var uplink = em.SpawnEntity("VendingMachineTSFMCUplink", pad);
+            var uplink = em.SpawnAttachedTo("VendingMachineTSFMCUplink", pad);
             Anchor(uplink);
             FixedPoint2 Balance() => em.GetComponent<StoreComponent>(uplink).Balance.GetValueOrDefault(Currency);
 
-            var crate = em.SpawnEntity("CrateGenericSteel", pad);
-            var good = em.SpawnEntity("SheetSteel", pad);
+            var crate = em.SpawnAttachedTo("CrateGenericSteel", pad);
+            var good = em.SpawnAttachedTo("SheetSteel", pad);
             em.AddComponent<CurrencyInjectionOnSellComponent>(good).Injection = new CurrencyInjection
             {
                 Company = "TSF",
@@ -234,9 +234,9 @@ public sealed class WGFeedbackBatch1205ContractsTest
             for (var y = 0; y < 3; y++)
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            chute = em.SpawnEntity("CargoChuteZvezda", new EntityCoordinates(grid, 1.5f, 1.5f));
-            trader = em.SpawnEntity("WGTraderFuelTechnician", new EntityCoordinates(grid, 3.5f, 1.5f));
-            punpun = em.SpawnEntity("MobMonkeyPunpun", new EntityCoordinates(grid, 6.5f, 1.5f));
+            chute = em.SpawnAttachedTo("CargoChuteZvezda", new EntityCoordinates(grid, 1.5f, 1.5f));
+            trader = em.SpawnAttachedTo("WGTraderFuelTechnician", new EntityCoordinates(grid, 3.5f, 1.5f));
+            punpun = em.SpawnAttachedTo("MobMonkeyPunpun", new EntityCoordinates(grid, 6.5f, 1.5f));
             em.EnsureComponent<WGEchoStationComponent>(grid);
         });
         await pair.RunSeconds(2.5f);
@@ -268,7 +268,8 @@ public sealed class WGFeedbackBatch1205ContractsTest
             Assert.Multiple(() =>
             {
                 var claim = proto.Index<WGContractPrototype>("WGContractOutpostClaim");
-                Assert.That(WGContractSystem.RankForTier(claim.Tier), Is.LessThanOrEqualTo(WGContractSystem.RankOf(0)),
+                var contracts = server.System<WGContractSystem>();
+                Assert.That(contracts.RankForTier(claim.Tier), Is.LessThanOrEqualTo(contracts.RankOf(0)),
                     "#1650: a new character can't take the Colonial Development Office's first contract.");
             });
         });

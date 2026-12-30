@@ -1,0 +1,86 @@
+# The screen in the monitor of an IPC's head, which the doll of the character creator has too. Its player can make one of
+# their own; until then the screen marking is what they have. Change Screen has the moods on its wheel.
+- type: entity
+  id: WGIpcScreenBody
+  abstract: true
+  components:
+  - type: WGProtogenVisor
+    kind: Screen
+    optional: true
+    action: null
+    layer: HeadSide
+    above: [ HeadSide ]
+    # A mask and an open helmet leave the glass in sight.
+    coveredBy: HEAD
+    hiddenWithFace: false
+    # The heads that are a monitor. The others have nothing to show a face on.
+    heads:
+      MobIPCHeadDefault: WGVisorHeadIpc
+      CyberLimbsMarkingBishopHead: WGVisorHeadBishop
+      CyberLimbsMarkingHesphiastosHead: WGVisorHeadHesphiastos
+      CyberLimbsMarkingMorpheusHead: WGVisorHeadMorpheus
+      CyberLimbsMarkingShellguardHead: WGVisorHeadShellguard
+      CyberLimbsMarkingWardtakahashiHead: WGVisorHeadWardtakahashi
+      CyberLimbsMarkingXionHead: WGVisorHeadXion
+    # Every marking in _EE/Entities/Mobs/Customization/screens.yml.
+    replaces:
+    - ScreenStatic
+    - ScreenBlue
+    - ScreenBreakout
+    - ScreenEight
+    - ScreenGoggles
+    - ScreenExclaim
+    - ScreenHeart
+    - ScreenMonoeye
+    - ScreenNature
+    - ScreenOrange
+    - ScreenPink
+    - ScreenQuestion
+    - ScreenShower
+    - ScreenYellow
+    - ScreenScroll
+    - ScreenConsole
+    - ScreenRgb
+    - ScreenGlider
+    - ScreenRainbowhoriz
+    - ScreenBsod
+    - ScreenRedtext
+    - ScreenSinewave
+    - ScreenSquarewave
+    - ScreenEcgwave
+    - ScreenEyes
+    - ScreenEyestall
+    - ScreenEyesangry
+    - ScreenLoading
+    - ScreenWindowsxp
+    - ScreenTetris
+    - ScreenTv
+    - ScreenTextdrop
+    - ScreenStars
+    - ScreenRainbowdiag
+    - ScreenBlank
+    - ScreenSmile
+    - ScreenFrown
+    - ScreenRing
+    - ScreenL
+    # An amber tube with lines, in one color for every mood.
+    start: "1|Tube,100,100,0,0,0,0,100|24170a,ffb84d,6b5a3a,0,0,5,6,1,1,0,1,2,2,2"
+
+# What the IPC's chassis can do that a synthetic biotype alone can't.
+- type: entity
+  parent: [ WGIpcScreenBody, WGMachineBody ]
+  id: WGIpcBody
+  abstract: true
+  components:
+  - type: WGLiveScreen
+
+# What an IPC, a Synth and a Protogen can all do.
+- type: entity
+  id: WGMachineBody
+  parent: WGTrinaryBody
+  abstract: true
+  components:
+  - type: WGMachineReading
+  - type: WGPatchThrough
+  - type: WGServiceRecord
+  - type: WGIpcHabit

@@ -14,7 +14,7 @@ namespace Content.Server._WG.Remade.Critters;
 /// Hiding under tables. A hider climbs onto a table and is flagged as sneaking, so the client draws it beneath the table top
 /// the way Rodentia sneak (<see cref="CrawlUnderObjectsComponent"/>), and its sight shrinks until the prey is close.
 /// </summary>
-public sealed class WGCoverSystem : EntitySystem
+public sealed partial class WGCoverSystem : EntitySystem
 {
     [Dependency] private ClimbSystem _climb = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

@@ -1,6 +1,8 @@
 wg-bonfire-fed = You put fuel on { THE($fire) }.
 wg-bonfire-full = { CAPITALIZE(THE($fire)) } has all the fuel it can hold.
 wg-bonfire-lit = You light { THE($fire) }.
+wg-bonfire-cook-start = You hold { THE($item) } over { THE($fire) }.
+wg-bonfire-cook-out = { CAPITALIZE(THE($fire)) } isn't burning, so nothing will cook on it.
 wg-bonfire-nothing = There's nothing left in { THE($fire) } to burn.
 wg-bonfire-examine-burning = It's burning well.
 wg-bonfire-examine-low = It's burning low and will go out soon. It needs more wood.

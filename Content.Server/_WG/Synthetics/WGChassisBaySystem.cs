@@ -43,11 +43,13 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SiliconChargeSystem _siliconCharge = default!;
     [Dependency] private SynthBatteryPowerSystem _synthPower = default!;
     [Dependency] private WolfmedShutdownSystem _shutdown = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private WGChassisPanelSystem _panel = default!;
     [Dependency] private WGSyntheticLimbSystem _limbs = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -162,6 +164,9 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
         _movement.RefreshMovementSpeedModifiers(ent);
         _audio.PlayPvs(BaySound, ent);
         _popup.PopupEntity(Loc.GetString(open ? "wg-chassis-bay-opened" : "wg-chassis-bay-closed"), ent);
+
+        var ev = new WGChassisBayToggledEvent(open);
+        RaiseLocalEvent(ent, ref ev);
     }
 
     /// <summary>
@@ -195,8 +200,11 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
         data.OrganReach = zeroed;
     }
 
-    private void OnToggleBayMessage(Entity<WGChassisComponent> ent, ref WGChassisToggleBayMessage args) =>
-        TryStartToggle(ent, args.Actor, !ent.Comp.BayOpen);
+    private void OnToggleBayMessage(Entity<WGChassisComponent> ent, ref WGChassisToggleBayMessage args)
+    {
+        if (_panel.MayUse(ent, args.Actor))
+            TryStartToggle(ent, args.Actor, !ent.Comp.BayOpen);
+    }
 
     #endregion
 
@@ -309,7 +317,7 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
 
     private void OnDisconnectMessage(Entity<WGChassisComponent> ent, ref WGChassisDisconnectOrganMessage args)
     {
-        if (TryGetEntity(args.Organ, out var organ))
+        if (_panel.MayUse(ent, args.Actor) && TryGetEntity(args.Organ, out var organ))
             TryStartPull(ent, organ.Value, args.Actor);
     }
 
@@ -393,6 +401,8 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
         if (user != body.Owner)
             _popup.PopupEntity(Loc.GetString("wg-chassis-bay-installed-other", ("item", item)), body, body);
 
+        var repaired = new WGChassisRepairedEvent(user, WGChassisRepair.Installed, item);
+        RaiseLocalEvent(body, ref repaired);
         return true;
     }
 
@@ -444,6 +454,11 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
             if (_containers.TryGetContainer(partId, SharedBodySystem.GetOrganContainerId(organ.SlotId), out var container) &&
                 container.ContainedEntities.Count > 0)
                 continue;
+
+            var attempt = new WGChassisSeatAttemptEvent(partId);
+            RaiseLocalEvent(item, ref attempt);
+            if (attempt.Refusal is { } refusal)
+                return refusal;
 
             part = partId;
             slot = organ.SlotId;
@@ -536,7 +551,8 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
 
     private void OnGetVerbs(Entity<WGChassisComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !IsSynthetic(ent))
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !IsSynthetic(ent)
+            || !_interaction.WgMayUse(args.User, ent, operate: true))
             return;
 
         var user = args.User;

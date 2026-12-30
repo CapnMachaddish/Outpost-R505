@@ -1,17 +1,6 @@
 # WOLFGATE(Resprites) START: Port closet sprite mappings from upstream respritening batches.
 - type: entity
-  id: ClosetWall
-  parent: BaseWallCloset
-  name: maintenance wall closet
-  description: It's a storage unit.
-#  components:
-#  - type: Appearance
-#  - type: EntityStorageVisuals
-#    stateBaseClosed: generic
-#    stateDoorOpen: generic_open
-#    stateDoorClosed: generic_door
-
-- type: entity
+  abstract: true #WOLFGATE(Resprites): Removes an unused entity that overlaps with the new resprited one.
   id: ClosetWallEmergency
   name: emergency wall closet
   parent: BaseWallCloset
@@ -21,6 +10,7 @@
     sprite: _WG/Resprites/Wizden/Storage/ClosetsWallmounted/emergency-oxygen.rsi
 
 - type: entity
+  abstract: true #WOLFGATE(Resprites): Removes an unused entity.
   parent: BaseWallCloset
   id: ClosetWallEmergencyN2
   name: emergency nitrogen wall closet
@@ -28,15 +18,6 @@
   components:
   - type: Sprite
     sprite: _WG/Resprites/Wizden/Storage/ClosetsWallmounted/emergency-nitrogen.rsi
-
-- type: entity
-  parent: BaseWallCloset
-  id: ClosetWallFire
-  name: fire-safety wall closet
-  description: It's a storage unit for fire-fighting supplies.
-  components:
-  - type: Sprite
-    sprite: _WG/Resprites/Wizden/Storage/ClosetsWallmounted/emergency-fire.rsi
 
 - type: entity
   id: ClosetWallBlue

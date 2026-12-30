@@ -48,7 +48,7 @@ public sealed partial class WGWaterCollectorComponent : Component
 }
 
 /// <summary>Fills water collectors from their world's weather and tops up nearby sprinklers.</summary>
-public sealed class WGWaterCollectorSystem : EntitySystem
+public sealed partial class WGWaterCollectorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

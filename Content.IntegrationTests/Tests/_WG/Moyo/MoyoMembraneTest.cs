@@ -40,7 +40,7 @@ public sealed class MoyoMembraneTest : WolfmedGameTest
 
         EntityUid moyo = default;
         var thirstBefore = 0f;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() => thirstBefore = SEntMan.GetComponent<ThirstComponent>(moyo).CurrentThirst);
 
@@ -112,7 +112,7 @@ public sealed class MoyoMembraneTest : WolfmedGameTest
 
                     var indices = centre + new Vector2i(x, y);
                     mapSystem.SetTile(map.Grid, indices, map.Tile.Tile);
-                    SEntMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, indices.X + 0.5f, indices.Y + 0.5f));
+                    SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, indices.X + 0.5f, indices.Y + 0.5f));
                 }
             }
         });
@@ -130,8 +130,8 @@ public sealed class MoyoMembraneTest : WolfmedGameTest
         EntityUid moyo = default, hot = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            hot = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            hot = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -205,7 +205,7 @@ public sealed class MoyoMembraneTest : WolfmedGameTest
 
         EntityUid moyo = default;
         var thirstBefore = 0f;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
         await server.WaitAssertion(() => thirstBefore = SEntMan.GetComponent<ThirstComponent>(moyo).CurrentThirst);
 
@@ -235,9 +235,9 @@ public sealed class MoyoMembraneTest : WolfmedGameTest
         var thirstBefore = 0f;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            suit = SEntMan.SpawnEntity("ClothingOuterHardsuitBasic", map.GridCoords);
-            helmet = SEntMan.SpawnEntity("ClothingHeadHelmetHardsuitBasic", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            suit = SEntMan.SpawnAttachedTo("ClothingOuterHardsuitBasic", map.GridCoords);
+            helmet = SEntMan.SpawnAttachedTo("ClothingHeadHelmetHardsuitBasic", map.GridCoords);
         });
         await server.WaitAssertion(() =>
         {

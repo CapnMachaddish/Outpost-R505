@@ -1,0 +1,94 @@
+wg-bank-ledger-title = Bank ledger
+wg-bank-ledger-personal = Personal
+wg-bank-ledger-company = Company
+wg-bank-ledger-loading = Loading...
+wg-bank-ledger-empty = Nothing yet.
+wg-bank-ledger-kind-note = { $kind }: { $note }
+wg-bank-ledger-kind-deposit = Deposit
+wg-bank-ledger-kind-withdrawal = Withdrawal
+wg-bank-ledger-kind-shippurchase = Ship purchase
+wg-bank-ledger-kind-shipsale = Ship sale
+wg-bank-ledger-kind-crewpayment = Crew ship payment
+wg-bank-ledger-kind-loadout = Loadout
+wg-bank-ledger-kind-cyberware = Cyberware
+wg-bank-ledger-kind-savings = Savings
+wg-bank-ledger-kind-payroll = Company payroll
+wg-bank-ledger-kind-salary = Salary
+wg-bank-ledger-kind-company = Company
+wg-bank-ledger-kind-cash = Cash
+wg-bank-ledger-kind-purchase = Purchase
+wg-bank-ledger-kind-sale = Sale
+wg-bank-ledger-kind-refund = Refund
+wg-bank-ledger-kind-contract = Contract
+wg-bank-ledger-kind-reward = Reward
+wg-bank-ledger-kind-fine = Fine
+wg-bank-ledger-kind-payment = Payment
+wg-bank-ledger-kind-admin = Admin adjustment
+
+# Notes for rows with no name of their own.
+wg-bank-ledger-note-atm = ATM
+wg-bank-ledger-note-shift-end = Shift-end terminal
+wg-bank-ledger-note-cargo-order = Cargo order
+wg-bank-ledger-note-market-crate = Market crate
+wg-bank-ledger-note-bulk-order = Bulk cargo order
+wg-bank-ledger-note-refuel = Refuelling
+wg-bank-ledger-note-minigame = Minigame stake
+wg-bank-ledger-note-used-ship = Used ship
+wg-bank-ledger-note-vehicle-repair = Vehicle repair
+wg-bank-ledger-note-id-reissue = ID reissue
+wg-bank-ledger-note-drydock = Drydock work
+wg-bank-ledger-note-drift-cleaning = Drift cleaning
+wg-bank-ledger-note-deposit-box = Safety deposit box
+wg-bank-ledger-note-painting = Painting print
+wg-bank-ledger-note-staff-reissue = Reissued by staff
+wg-bank-ledger-note-company-registration = Company registration
+wg-bank-ledger-note-judge-line = Judge Line
+wg-bank-ledger-note-bench-fine = Bench fine
+wg-bank-ledger-note-wage-garnish = Wage garnishment
+wg-bank-ledger-note-ransom = Ransom
+wg-bank-ledger-note-pirate-toll = Pirate toll
+wg-bank-ledger-note-hold-up = Hold-up
+wg-bank-ledger-note-scratch-ticket = Scratch ticket
+wg-bank-ledger-note-bounty = Bounty
+wg-bank-ledger-note-contract-owed = Owed contract pay
+wg-bank-ledger-note-survey = Survey data
+wg-bank-ledger-note-pod-recall = Medical pod recall
+wg-bank-ledger-note-vnet = V.NET transfer
+wg-bank-ledger-note-bio-order = Mutations
+wg-bank-ledger-note-order-board = Order board: { $order }
+
+# Staff ledger (Player Panel)
+wg-bank-ledger-admin-button = Bank ledger
+wg-bank-ledger-admin-button-tooltip = Open this player's bank ledger and their company's full ledger.
+wg-bank-ledger-admin-title = Bank ledger: { $player }
+wg-bank-ledger-admin-failed = This player's ledger could not be read.
+wg-bank-ledger-admin-retry = Try again
+wg-bank-ledger-admin-character = { $name } (slot { $slot })
+wg-bank-ledger-admin-summary = { $player }: balance { $balance }, { $rows } rows
+wg-bank-ledger-admin-company = { $name } [{ $tag }]: balance { $balance }, { $members } members
+wg-bank-ledger-admin-owner = { $name } (owner)
+wg-bank-ledger-admin-member = { $name } ({ $rank })
+
+# Staff alert for fast income
+wg-economy-alert = { $character } ({ $player }) took in { $total } thalers within { $minutes } min: { $labels }
+wg-economy-alert-label = { $kind } { $amount }
+
+cmd-bankledger-desc = Shows a player's bank ledger and their company.
+cmd-bankledger-help = Usage: bankledger <player name or user id> [count] [slot]
+cmd-bankledger-unknown = No player found matching { $player }.
+cmd-bankledger-failed = The bank ledger of { $player } could not be read. The server log says why.
+cmd-bankledger-no-characters = { $player } has no saved characters.
+cmd-bankledger-header = { $player }, { $character } (slot { $slot }): balance { $balance }
+cmd-bankledger-row = { $time } { $kind } { $amount } -> { $balance } { $note }
+cmd-bankledger-company = Company: { $name } [{ $tag }], balance { $balance }. Use companyledger for its rows.
+
+cmd-economyreport-desc = Shows this round's economy: money in and out by label, top gainers and losers, companies and alerts.
+cmd-economyreport-help = Usage: economyreport
+cmd-economyreport-header = Round { $round }, { $minutes } min, { $characters } characters: { $in } in, { $out } out, net { $net }
+cmd-economyreport-kind = { $kind }: { $in } in, { $out } out, { $count } changes
+cmd-economyreport-gainers = Top gainers:
+cmd-economyreport-losers = Top losers:
+cmd-economyreport-character = { $character } ({ $player }): net { $net }, balance { $balance }
+cmd-economyreport-companies = Companies:
+cmd-economyreport-company = { $name }: net { $net }, balance { $balance }
+cmd-economyreport-alerts = Fast-income alerts this round: { $count }

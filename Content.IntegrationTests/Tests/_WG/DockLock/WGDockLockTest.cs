@@ -29,7 +29,7 @@ public sealed class WGDockLockTest
             // Two decks 0.1 m apart, their ports facing each other across the gap.
             ours = Deck(new Vector2(500f, 500f), 0, 2, new Vector2(-1f, 0f));
             theirs = Deck(new Vector2(500f - 3.1f, 500f), 2, 0, new Vector2(1f, 0f));
-            hand = em.SpawnEntity(null, new EntityCoordinates(ours.Grid, new Vector2(1.5f, 0.5f)));
+            hand = em.SpawnAttachedTo(null, new EntityCoordinates(ours.Grid, new Vector2(1.5f, 0.5f)));
         });
 
         await pair.RunTicksSync(5);
@@ -87,9 +87,9 @@ public sealed class WGDockLockTest
             for (var x = 0; x < 3; x++)
                 maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
             xforms.SetWorldPosition(grid.Owner, at);
-            var dock = em.SpawnEntity("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(dockTile + 0.5f, 0.5f)));
+            var dock = em.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(dockTile + 0.5f, 0.5f)));
             xforms.SetLocalRotation(dock, facing.ToWorldAngle());
-            var helm = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(helmTile + 0.5f, 0.5f)));
+            var helm = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(helmTile + 0.5f, 0.5f)));
             return (grid.Owner, dock, helm);
         }
 

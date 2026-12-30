@@ -3,6 +3,7 @@
 
 - type: wgAugmentTraitSlots
   id: PrybarProsthetics
+  cybernetic: true
   slots: [ LeftArm, RightArm ]
 
 # The tumor replaces the heart.

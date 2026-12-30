@@ -26,7 +26,7 @@ public sealed class GetUpThroughDamageTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var laying = SEntMan.System<SharedLayingDownSystem>();
             Assert.That(laying.TryLieDown(body), Is.True);
             Assert.That(laying.TryStandUp(body), Is.True);

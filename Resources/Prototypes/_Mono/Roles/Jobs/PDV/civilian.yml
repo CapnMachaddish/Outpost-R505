@@ -11,7 +11,7 @@
   displayWeight: 0
   assignedCompany: PDVCivilian
   canBeAntag: true
-  setPreference: false # disabled with Helios IFF hiding
+  setPreference: true # WOLFGATE(StationRoles): open again at Helios
   accessGroups:
   - GeneralAccess
   special:

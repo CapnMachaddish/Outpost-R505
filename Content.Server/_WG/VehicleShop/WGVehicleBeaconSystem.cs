@@ -20,7 +20,7 @@ namespace Content.Server._WG.VehicleShop;
 /// Vehicle delivery beacons: set down, they count down and open into their vehicle where they lie, square to the
 /// ground, if nothing solid is in the way. Priced off their catalogue, so a beacon never sells for more than it cost.
 /// </summary>
-public sealed class WGVehicleBeaconSystem : EntitySystem
+public sealed partial class WGVehicleBeaconSystem : EntitySystem
 {
     /// <summary>The key handed over with a vehicle the vehicle locks key.</summary>
     private static readonly EntProtoId VehicleKey = "RMCVehicleKey";
@@ -131,20 +131,22 @@ public sealed class WGVehicleBeaconSystem : EntitySystem
             return;
         }
 
-        var vehicle = Spawn(ent.Comp.Vehicle, spot);
+        var vehicle = SpawnAttachedTo(ent.Comp.Vehicle, spot);
         _transform.SetLocalRotation(vehicle, Angle.Zero);
         // A beacon bought at a bargain opens into a vehicle that resells for no more than the beacon would have.
         _shipServices.CarryBargain(ent, vehicle);
+        var opened = new WGVehicleBeaconOpenedEvent(vehicle);
+        RaiseLocalEvent(ent, ref opened);
 
         EntityUid? key = null;
         if (HasComp<RMCVehicleComponent>(vehicle))
         {
-            key = Spawn(VehicleKey, spot);
+            key = SpawnAttachedTo(VehicleKey, spot);
             _locks.BindKey((key.Value, EnsureComp<VehicleKeyComponent>(key.Value)), _locks.EnsureVehicleKeyId(vehicle), vehicle);
         }
         else if (ent.Comp.Key is { } keyProto)
         {
-            key = Spawn(keyProto, spot);
+            key = SpawnAttachedTo(keyProto, spot);
         }
 
         if (key != null && ent.Comp.ArmedBy is { } user && !TerminatingOrDeleted(user)
@@ -175,7 +177,7 @@ public sealed class WGVehicleBeaconSystem : EntitySystem
     /// <summary>A beacon's stock price, what a trader sells it for, is its catalogue listing.</summary>
     private void OnEstimatedPrice(ref EstimatedPriceCalculationEvent args)
     {
-        if (args.Handled || !args.Prototype.TryGetComponent<WGVehicleBeaconComponent>(out var beacon, EntityManager.ComponentFactory))
+        if (args.Handled || !args.Prototype.TryComp<WGVehicleBeaconComponent>(out var beacon, EntityManager.ComponentFactory))
             return;
 
         if (ListingPrice(beacon) is not { } listing)

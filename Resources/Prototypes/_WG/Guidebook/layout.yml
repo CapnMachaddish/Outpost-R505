@@ -1,0 +1,22 @@
+# What the guide entries' own children and priority can't say about the guidebook's contents tree: entries with no row
+# and icons for entries other modules own.
+- type: wgGuideLayout
+  id: WGGuideLayoutDefault
+  hide:
+  # "Miscellaneous" is one line of text once its pages are sorted into sections.
+  - MonoMisc
+  # Station department heads; no Frontier, Monolith or Wolfgate map has those jobs.
+  - Command
+  icons:
+    NewPlayer:
+      entity: PassengerPDA
+    MonolithRuleset:
+      entity: BookSpaceLaw
+    Jobs:
+      entity: ClothingHeadsetGrey
+    WGHomestead:
+      entity: HydroponicsToolMiniHoe
+    References:
+      entity: BoxFolderBlue
+    WGMappingGuide:
+      entity: RCD

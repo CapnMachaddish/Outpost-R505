@@ -1,0 +1,17 @@
+# An Avali offers a place in its nanite shell to the person it carries.
+- type: alert
+  id: WGSharedShellAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/shield-halved.svg.192dpi.png
+  name: wg-shared-shell-ask-alert-name
+  description: wg-shared-shell-ask-alert-desc
+
+# Inside someone's shell; a click leaves it.
+- type: alert
+  id: WGSharedShellInside
+  clickEvent: !type:WGLeaveShellAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/eject.svg.192dpi.png
+  name: wg-shared-shell-inside-alert-name
+  description: wg-shared-shell-inside-alert-desc

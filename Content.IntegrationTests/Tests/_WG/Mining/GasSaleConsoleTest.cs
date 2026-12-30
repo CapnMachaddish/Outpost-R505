@@ -56,7 +56,7 @@ public sealed class GasSaleConsoleTest
             DrydockTest.SetFloor(pair, grid, 5);
             console = DrydockTest.SpawnAnchored(pair, grid, Console, new Vector2i(0, 0));
             point = DrydockTest.SpawnAnchored(pair, grid, SalePoint, new Vector2i(2, 0));
-            actor = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 1.5f, 1.5f));
+            actor = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 1.5f, 1.5f));
 
             Assert.That(em.GetComponent<MarketModifierComponent>(console).HideExamine, Is.True,
                 "The console states its rate in its description, so examine should leave it out.");

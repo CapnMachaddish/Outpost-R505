@@ -20,7 +20,7 @@ internal sealed partial class PointingSystem
             return false;
 
         _rotateToFaceSystem.TryFaceCoordinates(pointer, _transform.ToMapCoordinates(coords).Position);
-        var arrow = Spawn("PointingArrow", coords);
+        var arrow = SpawnAttachedTo("PointingArrow", coords);
         if (TryComp<PointingArrowComponent>(arrow, out var pointing))
         {
             pointing.StartPosition = _transform.ToCoordinates((arrow, Transform(arrow)),

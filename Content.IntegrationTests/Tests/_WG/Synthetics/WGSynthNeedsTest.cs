@@ -27,7 +27,7 @@ public sealed class WGSynthNeedsTest
         {
             var profile = HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic);
             var synth = entMan.System<StationSpawningSystem>().SpawnPlayerMob(map.GridCoords, job: null, profile, station: null);
-            var food = entMan.SpawnEntity("FoodBreadPlain", map.GridCoords);
+            var food = entMan.SpawnAttachedTo("FoodBreadPlain", map.GridCoords);
             var blood = entMan.GetComponent<BloodstreamComponent>(synth);
             var before = blood.BloodSolution?.Comp.Solution.Volume;
 

@@ -216,8 +216,13 @@ namespace Content.Server.Cargo.Systems
 
             var cost = order.Price * order.OrderQuantity;
 
+            using var ledgerReason = EntityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-cargo-order")); // WOLFGATE(BankLedger): the ledger says this was a cargo order
+
             // Not enough balance
-            if (cost > bankAccount.Balance)
+            // WOLFGATE(CargoOrders) START: a frozen balance can cover the price even when the bank refuses payment
+            // if (cost > bankAccount.Balance)
+            if (cost > bankAccount.Balance || !_bank.TryBankWithdraw(player, cost))
+            // WOLFGATE END
             {
                 ConsolePopup(args.Actor, Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)));
                 PlayDenySound(uid, component);
@@ -277,7 +282,8 @@ namespace Content.Server.Cargo.Systems
                 var tax = (int)Math.Floor(cost * taxCoeff);
                 _bank.TrySectorDeposit(account, tax, LedgerEntryType.CargoTax);
             }
-            _bank.TryBankWithdraw(player, cost);
+            // WOLFGATE(CargoOrders): payment was taken before approval and tax
+            // _bank.TryBankWithdraw(player, cost);
             // End Frontier
 
             UpdateOrders(station.Value);
@@ -583,16 +589,17 @@ namespace Content.Server.Cargo.Systems
             if (!PopFrontOrder(consoleUidList, orderDB, out var order))
                 return false;
 
-            return FulfillOrder(order, spawn, paperProto);
+            return FulfillOrder(order, spawn, paperProto, WgTakeBatch(orderDB, order)); // WOLFGATE(CargoOrders): goods that can be carried come together
         }
 
         /// <summary>
         /// Fulfills the specified cargo order and spawns paper attached to it.
         /// </summary>
-        private bool FulfillOrder(CargoOrderData order, EntityCoordinates spawn, string? paperProto)
+        private bool FulfillOrder(CargoOrderData order, EntityCoordinates spawn, string? paperProto, int count = 1) // WOLFGATE(CargoOrders): how many to send
         {
             // Create the item itself
-            var item = Spawn(order.ProductId, spawn);
+            // WOLFGATE(CargoOrders): a large order comes in a crate, which takes the invoice
+            var item = WgSpawnBatch(order, count, spawn, out var wgName);
 
             // Ensure the item doesn't start anchored
             _transformSystem.Unanchor(item, Transform(item));
@@ -608,7 +615,7 @@ namespace Content.Server.Cargo.Systems
                 _paperSystem.SetContent((printed, paper), Loc.GetString(
                         "cargo-console-paper-print-text",
                         ("orderNumber", order.OrderId),
-                        ("itemName", MetaData(item).EntityName),
+                        ("itemName", wgName), // WOLFGATE(CargoOrders): the goods, not the crate they came in
                         ("orderQuantity", order.OrderQuantity),
                         ("requester", order.Requester),
                         ("reason", order.Reason),

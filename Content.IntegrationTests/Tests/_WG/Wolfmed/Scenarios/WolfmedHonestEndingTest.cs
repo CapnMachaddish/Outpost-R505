@@ -120,7 +120,7 @@ public sealed class WolfmedHonestEndingTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            body = SEntMan.SpawnEntity(prototype, map.GridCoords);
+            body = SEntMan.SpawnAttachedTo(prototype, map.GridCoords);
             mind = minds.CreateMind(session.UserId).Owner;
             minds.TransferTo(mind, body);
         });
@@ -163,10 +163,10 @@ public sealed class WolfmedHonestEndingTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            fainted = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            arrested = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            fainted = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            arrested = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(null).Owner, ipc);
         });
         await RunSeconds(2);
@@ -336,8 +336,8 @@ public sealed class WolfmedHonestEndingTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.Life.RepairBrain(body);
-            var medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var defib = SEntMan.SpawnEntity("Defibrillator", map.GridCoords);
+            var medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var defib = SEntMan.SpawnAttachedTo("Defibrillator", map.GridCoords);
             SEntMan.System<ItemToggleSystem>().TryActivate(defib, medic);
             s.Revival.ForcedRoll = 0f;
             SEntMan.System<DefibrillatorSystem>().Zap(defib, body, medic);
@@ -381,10 +381,10 @@ public sealed class WolfmedHonestEndingTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var autodoc = SEntMan.System<AutodocSystem>();
-            var pod = SEntMan.SpawnEntity("WolfmedEndingAutodoc", map.GridCoords);
+            var pod = SEntMan.SpawnAttachedTo("WolfmedEndingAutodoc", map.GridCoords);
             var podEnt = new Entity<AutodocComponent>(pod, SEntMan.GetComponent<AutodocComponent>(pod));
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod, AutodocComponent.ModuleSlotId,
-                SEntMan.SpawnEntity("WGAutodocDefibModule", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGAutodocDefibModule", map.GridCoords), null), Is.True);
             Assert.That(autodoc.TryInsert(podEnt, body), Is.True);
 
             s.Revival.ForcedRoll = 0f;
@@ -421,7 +421,7 @@ public sealed class WolfmedHonestEndingTest : WolfmedGameTest
         {
             foreach (var id in hosts)
             {
-                var mob = SEntMan.SpawnEntity(id, map.GridCoords);
+                var mob = SEntMan.SpawnAttachedTo(id, map.GridCoords);
                 if (SEntMan.HasComponent<WoundHostComponent>(mob) &&
                     SEntMan.TryGetComponent(mob, out MobStateActionsComponent? actions))
                 {
@@ -432,7 +432,7 @@ public sealed class WolfmedHonestEndingTest : WolfmedGameTest
                 SEntMan.DeleteEntity(mob);
             }
 
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<WolfmedConsciousnessSystem>().SetExternalPressure(human, "test", 1f);
             Assert.That(SEntMan.System<MobStateSystem>().IsCritical(human), Is.True);
             AssertNoWayOut(human, "a human held Critical");
@@ -450,7 +450,7 @@ public sealed class WolfmedHonestEndingTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            speaker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            speaker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<WolfmedConsciousnessSystem>().SetExternalPressure(listener, "test", 1f);
             Assert.That(SEntMan.System<MobStateSystem>().IsCritical(listener), Is.True);
             SEntMan.System<ChatSystem>().TrySendInGameICMessage(speaker, "Stay with me, you hear", InGameICChatType.Speak,

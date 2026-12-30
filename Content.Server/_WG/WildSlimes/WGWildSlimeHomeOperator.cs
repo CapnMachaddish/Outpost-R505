@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Robust.Shared.Map;
@@ -9,6 +10,7 @@ using Robust.Shared.Random;
 namespace Content.Server._WG.WildSlimes;
 
 /// <summary>Plans a walk back into its patch for a wild slime that has strayed past its leash.</summary>
+[NumobRequires(typeof(WGWildSlimeComponent))]
 public sealed partial class WGWildSlimeHomeOperator : HTNOperator
 {
     [Dependency] private IEntityManager _ent = default!;

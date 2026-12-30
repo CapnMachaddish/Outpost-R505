@@ -103,13 +103,14 @@ public sealed partial class WorldControllerSystem : EntitySystem
         WGLoadPending(); // WOLFGATE(Performance): loads the next few chunks the last sweep asked for
 
         _updateAccumulator += frameTime;
+        if (WGContinueSweep()) // WOLFGATE(Performance): the sweep's four parts run on successive ticks
+            return;
         if (_updateAccumulator < _updateInterval)
             return;
         _updateAccumulator -= _updateInterval; // Mono - Delay between updates
 
         //there was a to-do here about every frame alloc but it turns out it's a nothing burger here.
         _chunksToLoad.Clear();
-        WGClearLoads(); // WOLFGATE(Performance): this sweep asks again for whatever is still wanted
 
         var controllerEnum = EntityQueryEnumerator<WorldControllerComponent>();
         while (controllerEnum.MoveNext(out var uid, out _))
@@ -137,6 +138,14 @@ public sealed partial class WorldControllerSystem : EntitySystem
             TryAddChunkLoader(uid, xform, (int) Math.Ceiling(worldLoader.Radius / (float) WorldGen.ChunkSize) + 1);
         }
 
+        // WOLFGATE(Performance) START: the next part, run by WGContinueSweep a tick later
+        _wgSweepPart = 1;
+    }
+
+    /// <summary>Asks for the chunks around players and chunk loaders.</summary>
+    private void WGCollectPlayerChunks()
+    {
+        // WOLFGATE END
         var mindEnum = EntityQueryEnumerator<MindContainerComponent, TransformComponent>();
         var chunkLoaderEnum = EntityQueryEnumerator<ChunkLoaderComponent, TransformComponent>();
         var ghostQuery = GetEntityQuery<GhostComponent>();
@@ -167,6 +176,13 @@ public sealed partial class WorldControllerSystem : EntitySystem
         }
         // Mono edit end.
 
+        // WOLFGATE(Performance) START: the next part, run by WGContinueSweep a tick later
+    }
+
+    /// <summary>Unloads the chunks no loader asked for.</summary>
+    private void WGUnloadChunks()
+    {
+        // WOLFGATE END
         var loadedEnum = EntityQueryEnumerator<LoadedChunkComponent, WorldChunkComponent>();
         var chunksUnloaded = 0;
 
@@ -190,6 +206,15 @@ public sealed partial class WorldControllerSystem : EntitySystem
         WGFreeIdleChunks(); // WOLFGATE(Performance): delete chunks unloaded long ago
         WGLogChunkCount(); // WOLFGATE(Performance): loaded-chunk counter
 
+        // WOLFGATE(Performance) START: the next part, run by WGContinueSweep a tick later
+    }
+
+    /// <summary>Loads the chunks that were asked for and aren't loaded yet.</summary>
+    private void WGLoadChunks()
+    {
+        WGClearLoads(); // this sweep asks again for whatever is still wanted
+        // WOLFGATE END
+
         if (_chunksToLoad.All(x => x.Value.Count == 0))
             return;
 
@@ -199,7 +224,11 @@ public sealed partial class WorldControllerSystem : EntitySystem
         var controllerQuery = GetEntityQuery<WorldControllerComponent>();
         foreach (var (map, chunks) in _chunksToLoad)
         {
-            var controller = controllerQuery.GetComponent(map);
+            // WOLFGATE(Performance): the map can be deleted between the sweep's parts
+            // var controller = controllerQuery.GetComponent(map);
+            if (TerminatingOrDeleted(map) || !controllerQuery.TryGetComponent(map, out var controller))
+                continue;
+
             foreach (var (chunk, loaders) in chunks)
             {
                 // WOLFGATE(Performance): new chunks load over the next few ticks

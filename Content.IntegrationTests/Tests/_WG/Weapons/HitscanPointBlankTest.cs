@@ -17,8 +17,8 @@ public sealed class HitscanPointBlankTest
 
         await pair.Server.WaitAssertion(() =>
         {
-            var shooter = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
-            var beam = em.SpawnEntity("RedLaser", map.GridCoords);
+            var shooter = em.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            var beam = em.SpawnAttachedTo("RedLaser", map.GridCoords);
             var from = em.GetComponent<TransformComponent>(shooter).Coordinates;
 
             // Traced as it was, the zero direction normalised to NaN and failed the engine's ray assert.

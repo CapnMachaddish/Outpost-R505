@@ -308,7 +308,7 @@ public sealed partial class WGPlanetWarrantSystem : EntitySystem
             }
 
             if (found.Count == 0 && kind.Spawn && SpawnSpot(ground) is { } spot)
-                return Spawn(_random.Pick(kind.Entities).Id, spot);
+                return SpawnAttachedTo(_random.Pick(kind.Entities).Id, spot);
         }
 
         return found.Count == 0 ? null : _random.Pick(found);
@@ -332,7 +332,7 @@ public sealed partial class WGPlanetWarrantSystem : EntitySystem
         {
             var tile = (bounds.Centre + _random.NextAngle().ToVec() * bounds.Radius * _random.NextFloat(SpawnInner, SpawnOuter)).Floored();
             if (_maps.GetTileRef(ground, grid, tile).Tile.IsEmpty || _biome.WgIsWater((ground, biome), tile)
-                || _maps.GetAnchoredEntitiesEnumerator(ground, grid, tile).MoveNext(out _)
+                || _maps.GetAnchoredEntities(ground, grid, tile).MoveNext(out _)
                 || record != null && record.Sites.Any(site => site.Bounds.Contains(tile)))
                 continue;
 

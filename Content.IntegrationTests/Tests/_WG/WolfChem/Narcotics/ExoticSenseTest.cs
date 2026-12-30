@@ -43,7 +43,7 @@ public sealed class ExoticSenseTest
             Assert.That(sense.TryFindRock(new MapCoordinates(Vector2.Zero, map.MapId), 1500f, out _, out _), Is.False,
                 "Anchored space holds no exotic matter.");
 
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(coda, map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(coda, map.MapId));
             var comp = entMan.EnsureComponent<WGIntoxicationComponent>(mob);
             comp.Levels["WGChorus"] = 2f;
             sense.Tick();
@@ -77,7 +77,7 @@ public sealed class ExoticSenseTest
     /// <summary>Spawns a large asteroid with 100 veins and returns its rock.</summary>
     private static EntityUid SpawnRock(IEntityManager entMan, EntityUid mapUid, Vector2 position)
     {
-        var grid = entMan.SpawnEntity("WGAsteroidLarge", new EntityCoordinates(mapUid, position));
+        var grid = entMan.SpawnAttachedTo("WGAsteroidLarge", new EntityCoordinates(mapUid, position));
         var rock = entMan.GetComponent<WGAsteroidGridComponent>(grid).RockUid!.Value;
         entMan.GetComponent<WGAsteroidComponent>(rock).Mass = 100f;
         return rock;

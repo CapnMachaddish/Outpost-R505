@@ -57,7 +57,7 @@ public sealed class BirdTest
             if (wall)
             {
                 for (var y = -12; y <= 12; y++)
-                    server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, 3.5f, y + 0.5f));
+                    server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, 3.5f, y + 0.5f));
             }
         });
         return map;
@@ -70,7 +70,7 @@ public sealed class BirdTest
         EntityUid bird = default;
         await pair.Server.WaitPost(() =>
         {
-            bird = entMan.SpawnEntity(proto, new EntityCoordinates(map.Grid.Owner, position));
+            bird = entMan.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid.Owner, position));
             var query = entMan.EntityQueryEnumerator<WGBirdComponent>();
             var members = new List<EntityUid>();
             while (query.MoveNext(out var uid, out var comp))
@@ -121,7 +121,7 @@ public sealed class BirdTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            human = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
+            human = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, human);
             groundMask = Mask(entMan, bird);
         });
@@ -237,7 +237,7 @@ public sealed class BirdTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            human = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
+            human = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
             var mind = mindSys.CreateMind(session.UserId).Owner;
             mindSys.TransferTo(mind, human);
         });
@@ -283,7 +283,7 @@ public sealed class BirdTest
             var resources = server.ResolveDependency<IResourceManager>();
             foreach (var id in Birds)
             {
-                var uid = entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var uid = entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 Assert.That(entMan.HasComponent<MobStateComponent>(uid), Is.True, $"{id} is not a mob.");
                 Assert.That(entMan.HasComponent<WGBirdComponent>(uid), Is.True, $"{id} is not a bird.");
                 Assert.That(protos.Index<EntityPrototype>(id).Components.ContainsKey("HTN"), Is.False, $"{id} would be steered by an NPC too.");

@@ -52,14 +52,19 @@ Merak have one each (`road_dressing.yml`).
 A network's `tunnels` (`WGPlanetPoiSystem.Tunnels`) wall one or two straight stretches of road in the world's rock and roof
 them over: dark, with webs and bones along the edges and lurkers inside (`tunnels.yml`: giant spiders and the world's
 risen wreck crew). A tunnel keeps off the sites and clear of bends and junctions, and a footpath meeting the road
-inside one leaves a gap in its wall. Every road world has them.
+inside one leaves a gap in its wall. Every road world has them; where no clear stretch is `minLength` long, one half as
+long will do.
 
 A table's `wrecks` (`WGPlanetPoiSystem.Wrecks`, themes in `wrecks.yml`) crash a few vessels off the roads, torn open
 and reclaimed by the world, with its wildlife and what's left of the crew inside: spacers dressed for that world who
 rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). A hull torn down to no open deck is dropped and
 another vessel drawn, up to four in all. About half the wrecks still have something in the hold
 (`wreck_loot.yml`): a crate with a ship gun flatpack and the hardpoint it mounts on, or a crate of gunnery co-processor
-chips (`_WG/GunneryChips`).
+chips (`_WG/GunneryChips`). The hulls are any a shipyard sells in the sizes given, unless `vessels` names them, as a
+navy's ships are named whether or not they are for sale. A table may have a second set, `derelicts`, with a theme and
+hulls of its own beside the first; the pocket worlds use it (Rests module). A theme with no wildlife still has its
+hold and its crew. `WreckAdrift` does a wreck's damage to a hull loaded in open space and leaves it a ship: Rests
+uses it for the derelicts in its pockets.
 
 A placed wreck or camp hull is settled into the ground (`SettleWreck`): a city grid and z-level anchor with a static
 body, inherent gravity and a roof over every tile, and no shuttle. If one leaves its world's layers however it got out,
@@ -231,5 +236,6 @@ outside and the gas station has none; their traders only breathe, which takes mo
 ## Non-modular edits
 
 - [`Content.Server/Zombies/ZombieSystem.cs`](../../Zombies/ZombieSystem.cs): an inert zombie's kills do not rise
+- [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml): temple loot, and nothing else in the game supplies its cell
 
 <!-- WOLFGATE-GENERATED END -->

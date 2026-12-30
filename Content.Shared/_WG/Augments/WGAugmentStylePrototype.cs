@@ -14,6 +14,10 @@ public sealed partial class WGAugmentStylePrototype : IPrototype
     [DataField(required: true)]
     public LocId Name;
 
+    /// <summary>Draws the body's own limb, in its skin and with its markings, instead of the sprites below.</summary>
+    [DataField]
+    public bool Natural;
+
     [DataField]
     public Dictionary<HumanoidVisualLayers, ProtoId<HumanoidSpeciesSpriteLayer>> Sprites = new();
 

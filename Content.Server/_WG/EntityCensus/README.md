@@ -5,8 +5,8 @@ Says what the server's entities are, so a count that climbs through a round can 
 `WGEntityCensusSystem` counts every entity every `wg.census.interval` seconds (300; 0 turns it off), spending at most
 `wg.census.budget_ms` (0.5) a tick, so a count of 800,000 takes a few seconds of ticks and no hitch. Each entity is
 filed by where it is (`WGCensusKind`: station, player ship, NPC ship, asteroid, other grid, planet, loose in space,
-nullspace), whether it is paused, and its prototype. Deletions are tallied as they happen, so each census also gives
-how many of each prototype spawned and were deleted since the one before.
+nullspace) and whether it is paused. Prototypes are counted as entities come and go (`Flow`, below), so a census takes
+those counts as they are, with how many of each prototype spawned and were deleted since the one before.
 
 - Gauges: `wg_entities{kind, state}`, `wg_entities_prototype{prototype}` and
   `wg_entities_spawned_per_minute{prototype}` (the top 40 of each).
@@ -14,7 +14,19 @@ how many of each prototype spawned and were deleted since the one before.
 - Console: `wg_entcensus [now] [rows]` (Debug flag) prints the last count: place, prototypes, largest grids, spawns.
   `now` counts everything in one tick.
 
-Other systems read `WGEntityCensusSystem.Last`.
+`WGAudioCensusSystem` splits the sound entities (`Audio`, the prototype spawned most) by sound file over the same
+interval: the gauge `wg_audio_spawned_per_minute{file}` and one log line, the top 20 of each.
+
+`WGSolutionCensusSystem` splits the solution entities, which the census files under one name, by the solution's name
+(`puddle`, `bloodstream`, `drink`) over the same interval: the gauge `wg_solution_entities{solution}` and one log line,
+the top 20 of each.
+
+Other systems read `WGEntityCensusSystem.Last`. One that shows it to someone calls `Watch()`, which has the count run
+every `wg.census.watch_interval` seconds (120) for the next half minute, without the log lines.
+
+`WGEntityCensusSystem.Flow` holds how many there are of each prototype right now, without a walk: every entity is
+counted in as it is made and out as it goes. It also has what came and went in the last whole minute, and the counts
+of the ten before. An entity made without a prototype joins it at the next census, when it can be named.
 
 ## Physics census
 
@@ -29,6 +41,9 @@ by the solver each tick without saying what they were.
   - sleep disabled, touching a contact, jointed
   - grid, mob, projectile, ship shield, piloted hull, and piloted hull at rest
   - off any grid, on a map whose own grid is the ground (planets), on no map, paused
+  - far: no player's entity, ghosts included, within `wg.census.physics_far_range` (96 m) of the body's bounds;
+    moving far and piloted far are subsets. If moving far is a small share of moving, pausing what nobody is near
+    (grid stasis) saves little physics.
 - Gauge: `wg_physics_awake{bucket}`.
 - Log: one `Awake census` line every `wg.census.physics_log_every` counts (10, so every five minutes), with the
   buckets and the ten prototypes that move most.
@@ -53,17 +68,22 @@ pause: a powered player ship, for one, might have to stay awake.
 
 ### Server
 
+- [`Content.Server/_WG/EntityCensus/WGAudioCensusSystem.cs`](WGAudioCensusSystem.cs)
 - [`Content.Server/_WG/EntityCensus/WGEntityCensusCommand.cs`](WGEntityCensusCommand.cs)
 - [`Content.Server/_WG/EntityCensus/WGEntityCensusSystem.cs`](WGEntityCensusSystem.cs)
 - [`Content.Server/_WG/EntityCensus/WGIdleGridSystem.cs`](WGIdleGridSystem.cs)
 - [`Content.Server/_WG/EntityCensus/WGPhysicsCensusCommand.cs`](WGPhysicsCensusCommand.cs)
 - [`Content.Server/_WG/EntityCensus/WGPhysicsCensusSystem.cs`](WGPhysicsCensusSystem.cs)
+- [`Content.Server/_WG/EntityCensus/WGPrototypeFlow.cs`](WGPrototypeFlow.cs)
+- [`Content.Server/_WG/EntityCensus/WGSolutionCensusSystem.cs`](WGSolutionCensusSystem.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/EntityCensus/AudioCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/AudioCensusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/EntityCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/EntityCensusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/IdleGridTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/IdleGridTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/PhysicsCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/PhysicsCensusTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EntityCensus/SolutionCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/SolutionCensusTest.cs)
 
 ### Localization
 

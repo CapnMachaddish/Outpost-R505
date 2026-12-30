@@ -2,31 +2,36 @@
 
 ui-options-function-toggle-standing = Toggle Standing
 
-ui-options-function-target-left-hand = Target left hand
-ui-options-function-target-right-hand = Target right hand
-ui-options-function-target-left-foot = Target left foot
-ui-options-function-target-right-foot = Target right foot
+# WOLFGATE(TitleScreen): title case
+ui-options-function-target-left-hand = Target Left Hand
+ui-options-function-target-right-hand = Target Right Hand
+ui-options-function-target-left-foot = Target Left Foot
+ui-options-function-target-right-foot = Target Right Foot
 
-ui-options-function-smart-equip-pocket1 = Smart-equip to 1st pocket
-ui-options-function-smart-equip-pocket2 = Smart-equip to 2nd pocket
-ui-options-function-smart-equip-suit-storage = Smart-equip to shoulder
-ui-options-function-smart-equip-id = Smart-equip to PDA slot
-ui-options-function-smart-equip-shoes = Smart-equip to boots
-ui-options-function-smart-equip-outer-clothing = Smart-equip to armor storage
+# WOLFGATE(TitleScreen): title case
+ui-options-function-smart-equip-pocket1 = Smart-Equip to 1st Pocket
+ui-options-function-smart-equip-pocket2 = Smart-Equip to 2nd Pocket
+ui-options-function-smart-equip-suit-storage = Smart-Equip to Shoulder
+ui-options-function-smart-equip-id = Smart-Equip to PDA Slot
+ui-options-function-smart-equip-shoes = Smart-Equip to Boots
+ui-options-function-smart-equip-outer-clothing = Smart-Equip to Armor Storage
 
-ui-options-function-equip-backpack = Quick-equip to backpack
-ui-options-function-equip-belt = Quick-equip to belt
-ui-options-function-equip-suit-storage = Quick-equip to shoulder
-ui-options-function-equip-pocket1 = Quick-equip to 1st pocket
-ui-options-function-equip-pocket2 = Quick-equip to 2nd pocket
-ui-options-function-equip-id = Quick-equip to PDA slot
-ui-options-function-equip-wallet = Quick-equip to wallet
+# WOLFGATE(TitleScreen): title case
+ui-options-function-equip-backpack = Quick-Equip to Backpack
+ui-options-function-equip-belt = Quick-Equip to Belt
+ui-options-function-equip-suit-storage = Quick-Equip to Shoulder
+ui-options-function-equip-pocket1 = Quick-Equip to 1st Pocket
+ui-options-function-equip-pocket2 = Quick-Equip to 2nd Pocket
+ui-options-function-equip-id = Quick-Equip to PDA Slot
+ui-options-function-equip-wallet = Quick-Equip to Wallet
 
-ui-options-function-open-pocket1 = Open 1st pocket
-ui-options-function-open-pocket2 = Open 2nd pocket
-ui-options-function-open-suit-storage = Open shoulder storage
-ui-options-function-open-outer-clothing = Open armor storage
+# WOLFGATE(TitleScreen): title case
+ui-options-function-open-pocket1 = Open 1st Pocket
+ui-options-function-open-pocket2 = Open 2nd Pocket
+ui-options-function-open-suit-storage = Open Shoulder Storage
+ui-options-function-open-outer-clothing = Open Armor Storage
 
-ui-options-general-area-echo = Area echo
-ui-options-area-echo-enabled = Apply echo to audio in large open spaces
-ui-options-area-echo-highres = Use improved but slower calculations for echoes, if enabled
+# WOLFGATE(TitleScreen): title case
+ui-options-general-area-echo = Area Echo
+ui-options-area-echo-enabled = Apply Echo to Audio in Large Open Spaces
+ui-options-area-echo-highres = Use Improved but Slower Calculations for Echoes, If Enabled

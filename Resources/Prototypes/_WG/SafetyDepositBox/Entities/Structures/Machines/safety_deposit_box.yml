@@ -21,7 +21,6 @@
       - SubdermalImplant # Prevent recursion
       - SafetyDepositBox # Prevent recursion
       - ShipyardVoucher # Mfw 6 T4 vouchers in one box
-      - SecretStash # WL bypass
       - Implanter # WL bypass
       - OverwatchConsole # Requested by staff
       - GhostRoleMobSpawner # Reinforcement radios
@@ -43,7 +42,6 @@
       - MechEquipment # mech weapons and tools
       - MechAssembly # mech harnesses
       - HardpointItem # vehicle hardpoints
-      - BorgModule # cyborg modules
       - BodyPart # limbs, augments and cybernetic limbs
       - Organ # organs and cybernetic implants
       - Emag # emags and access breakers
@@ -58,11 +56,13 @@
       - Currency # Balance; thalers are allowed below, faction scrip (FMC, doubloons, LPCs, TC) is not
       - Contraband # items exchangeable for FMC or DC; faction gear only comes in through the allowances below
       - MachinePart # stock parts and economy capacitors; tier 1 and 2 stock parts and power cells are let back in below
+      - BorgModule # only the civilian ones listed below; one that nobody has listed stays out
     # Food and drink go in freely; medicine past what an item spawns with up to the limit across the box; any other
     # reagent only up to what the item spawns with, so nobody stores 6ku of letoferol in a bottle.
     reagentGroups:
     - Foods
     - Drinks
+    - FrozenTreats
     reagents:
     - WeldingFuel # welders printed empty and then refuelled
     reagentLimits:
@@ -143,6 +143,42 @@
       - NanoManipulatorStockPart
       - AdvancedMatterBinStockPart
       limit: 10
+    # A new cyborg module goes here, or in safety-deposit-refused-borg-modules if it is a weapon, military or faction one.
+    # EveryModuleIsClassedTest fails until it is in one of them.
+    - name: safety-deposit-allowed-borg-modules
+      prototypes:
+      - BorgModuleCable
+      - BorgModuleGPS
+      - BorgModuleFireExtinguisher
+      - BorgModuleRadiationDetection
+      - BorgModuleTool
+      - BorgModuleJetpack
+      - WGBorgModuleGripper
+      - WGBorgModulePhotography
+      - BorgModuleArtifact
+      - BorgModuleAnomaly
+      - BorgModuleAppraisal # its tether and force guns move cargo
+      - BorgModuleMining
+      - BorgModuleAdvancedMining
+      - BorgModuleGrapplingGun
+      - BorgModuleAdvancedTool
+      - BorgModuleConstruction
+      - BorgModuleRCD
+      - BorgModuleLightReplacer
+      - BorgModuleCleaning
+      - BorgModuleAdvancedCleaning
+      - BorgModuleDiagnosis
+      - BorgModuleTreatment
+      - BorgModuleAdvancedTreatment
+      - BorgModuleDefibrillator
+      - BorgModuleAdvancedParamedic
+      - BorgModuleSurgery
+      - BorgModuleAdvancedSurgery
+      - BorgModuleService
+      - BorgModuleMusique
+      - BorgModuleGardening
+      - BorgModuleHarvesting
+      - BorgModuleClowning
     # Refused even where nothing marks them contraband. Each entry covers its variants too.
     refused:
     - name: safety-deposit-refused-launchers
@@ -194,11 +230,33 @@
       - ModsuitDeviceResinMister
       - ModsuitDeviceTether
       - VehicleAPCM56FPWPortGunBase
+    - name: safety-deposit-refused-borg-modules
+      prototypes:
+      - BaseBorgModuleSyndicate # with the TSF and PDV weapon modules
+      - BaseBorgModuleSyndicateAssault # with the TSF and PDV assault modules and the NCI AK-220
+      - BorgModuleXenoborgBase # every xenoborg module
+      - BorgModuleSecurity
+      - BorgModuleMercenary
+      - BorgModuleSyndicateWeapon
+      - BorgModuleAdvancedWeapon
+      - BorgModuleMartyr
+      - BorgModuleRedactedRCD
+      - BorgModuleRedactedWeapon
+      - BorgModuleJetpackADM
+      - WGBorgModuleMunitions # for ship ammunition
     - name: safety-deposit-refused-nuclear-ordnance
       prototypes:
       - WGOrdnanceBeaconTactical # nuclear delivery beacon
       - WGNukeKey # its warhead's key
       - WGDeadManSwitch
+    - name: safety-deposit-refused-war-declarators
+      prototypes:
+      - BaseFactionWarDeclarator
+    - name: safety-deposit-refused-command-gear
+      prototypes:
+      - ClothingOuterHardsuitTraumaLeader # the Director of Care's T-53 tacsuit
+      - ClothingShoesBootsMagVoidTraumaLeader
+      - ClothingOuterHardsuitSecurityRed # the Overseer's hardsuit, also in the station representative's loadout
     - name: safety-deposit-refused-drone-loot
       prototypes:
       # Unopened, they would carry the stock parts, boards and flatpacks the box refuses inside.
@@ -253,7 +311,7 @@
 - type: entity
   id: SafetyDepositBoxSmall
   name: safety deposit box (small)
-  description: A small secure box for storing valuables. Holds a 4x3 grid of items up to normal size.
+  description: A small secure box for storing valuables. Holds a 4x3 grid of items up to medium size, so no long guns.
   parent: SafetyDepositBoxBase
   components:
   - type: Sprite

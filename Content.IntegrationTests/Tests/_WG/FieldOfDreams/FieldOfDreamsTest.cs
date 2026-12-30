@@ -72,7 +72,7 @@ public sealed class FieldOfDreamsTest
 
         await server.WaitAssertion(() =>
         {
-            player = em.SpawnEntity("MobHuman", home);
+            player = em.SpawnAttachedTo("MobHuman", home);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Dreamer").Owner, player);
             Assert.That(dreams.Banish(player, TimeSpan.FromSeconds(8)), Is.True, "Nobody was taken.");
@@ -181,7 +181,7 @@ public sealed class FieldOfDreamsTest
             var past = new Vector2(WGFieldOfDreamsSystem.Margin + WGFieldOfDreamsSystem.SpanX + 0.5f, walked);
             xforms.SetLocalPosition(player, past);
             // And something dropped out there, past the seam.
-            dropped = em.SpawnEntity("Crowbar", new EntityCoordinates(field, past));
+            dropped = em.SpawnAttachedTo("Crowbar", new EntityCoordinates(field, past));
         });
         await pair.RunTicksSync(5);
 
@@ -237,7 +237,7 @@ public sealed class FieldOfDreamsTest
 
         await server.WaitAssertion(() =>
         {
-            player = em.SpawnEntity("MobHuman", map.GridCoords);
+            player = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Dreamer").Owner, player);
             dreams.MinStay = TimeSpan.FromSeconds(6);
@@ -321,7 +321,7 @@ public sealed class FieldOfDreamsTest
             Assert.That(em.EntityQuery<WGLighthouseWardComponent, TransformComponent>().Count(e => e.Item2.GridUid == lighthouse),
                 Is.GreaterThanOrEqualTo(3), "Its anchors and its stabiliser should all be warded.");
 
-            player = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(keeper).Coordinates);
+            player = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(keeper).Coordinates);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Thief").Owner, player);
 

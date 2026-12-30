@@ -63,6 +63,7 @@ public sealed partial class GenitalOrganSystem : EntitySystem
         SubscribeLocalEvent<GenitalOrganComponent, OrganRemovedFromBodyEvent>(OnOrganRemoved);
         SubscribeLocalEvent<GenitalConsentChangedEvent>(OnConsentChanged);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnAnatomyEnabledChanged);
+        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnAnatomyEnabledChanged);
 
         InitializeTransfer();
     }
@@ -175,8 +176,9 @@ public sealed partial class GenitalOrganSystem : EntitySystem
 
     /// <summary>The kill switch flipped: empties or restores every mirror, and builds organs that waited while it was off.</summary>
     /// <remarks>Uses the new value directly: SharedGenitalsSystem's own callback may not have run yet.</remarks>
-    private void OnAnatomyEnabledChanged(bool enabled)
+    private void OnAnatomyEnabledChanged(bool value)
     {
+        var enabled = WolfgateCVars.AllowsAnatomy(_cfg);
         _refreshBodies.Clear();
         var query = EntityQueryEnumerator<GenitalsComponent>();
         while (query.MoveNext(out var uid, out _))
@@ -221,7 +223,7 @@ public sealed partial class GenitalOrganSystem : EntitySystem
         }
 
         // Surgery needs the patient's consent, so this only catches dropped parts, admin tools and ghosted bodies.
-        if (_consent.HasMaster(body))
+        if (_genitals.AnatomyEnabled && _consent.HasMaster(body))
             return;
 
         QueueDel(organ);
@@ -381,7 +383,7 @@ public sealed partial class GenitalOrganSystem : EntitySystem
     public bool TrySpawnOrgan(EntityUid body, GenitalSlot slot, GenitalOrganState state, [NotNullWhen(true)] out EntityUid? organ)
     {
         organ = null;
-        if (!TryComp<BodyComponent>(body, out var bodyComp)
+        if (!WolfgateCVars.AllowsAnatomy(_cfg) || !TryComp<BodyComponent>(body, out var bodyComp)
             || _body.GetRootPartOrNull(body, bodyComp) is not { } root)
             return false;
 

@@ -13,7 +13,7 @@ namespace Content.Client._WG.Census;
 /// itself when the server says so, which it only does in the lobby.
 /// </summary>
 [UsedImplicitly]
-public sealed class CensusUIController : UIController, IOnSystemChanged<CensusSystem>
+public sealed partial class CensusUIController : UIController, IOnSystemChanged<CensusSystem>
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IStateManager _state = default!;

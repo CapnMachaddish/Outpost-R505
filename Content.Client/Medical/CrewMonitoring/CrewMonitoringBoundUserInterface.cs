@@ -1,3 +1,4 @@
+using Content.Shared._WG.Wolfmed.Medical; // WOLFGATE(Wolfmed)
 using Content.Shared.Medical.CrewMonitoring;
 using Robust.Client.UserInterface;
 
@@ -31,6 +32,7 @@ public sealed class CrewMonitoringBoundUserInterface : BoundUserInterface
 
         _menu = this.CreateWindow<CrewMonitoringWindow>();
         _menu.Set(stationName, gridUid);
+        _menu.OnWaypoint += sensor => SendMessage(new WolfmedCrewWaypointMessage(sensor)); // WOLFGATE(Wolfmed): mark a patient on the radar
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -41,6 +43,7 @@ public sealed class CrewMonitoringBoundUserInterface : BoundUserInterface
         {
             case CrewMonitoringState st:
                 EntMan.TryGetComponent<TransformComponent>(Owner, out var xform);
+                if (_menu != null) _menu.Distances = st.Distances; // WOLFGATE(Wolfmed): distances for sorting
                 _menu?.ShowSensors(st.Sensors, Owner, xform?.Coordinates);
                 break;
         }

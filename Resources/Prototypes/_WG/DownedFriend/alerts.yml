@@ -1,0 +1,7 @@
+# Points at a friend who is down close by. The client turns the arrow (WGDownedFriendSystem).
+- type: alert
+  id: WGDownedFriend
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
+  name: wg-downed-friend-alert-name
+  description: wg-downed-friend-alert-desc

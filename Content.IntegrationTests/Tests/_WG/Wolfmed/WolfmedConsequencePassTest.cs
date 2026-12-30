@@ -50,7 +50,7 @@ public sealed class WolfmedConsequencePassTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = entities.System<SharedBodySystem>().GetBodyChildrenOfType(body, BodyPartType.Torso).Single().Id;
             var data = entities.GetComponent<WolfmedBodyPartComponent>(torso);
             var threshold = entities.System<WolfmedOrganThresholdSystem>();
@@ -74,7 +74,7 @@ public sealed class WolfmedConsequencePassTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var hand = entities.System<SharedBodySystem>()
                 .GetBodyChildrenOfType(body, BodyPartType.Hand, symmetry: BodyPartSymmetry.Left).Single();
             var max = entities.GetComponent<WolfmedBodyPartComponent>(hand.Id).MaxDamage.Float();
@@ -98,7 +98,7 @@ public sealed class WolfmedConsequencePassTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arc = new WolfmedShortCircuitBehavior { Stun = TimeSpan.FromSeconds(2.2) };
             for (var i = 0; i < 10; i++)
             {
@@ -123,8 +123,8 @@ public sealed class WolfmedConsequencePassTest : WolfmedGameTest
         EntityUid body = default, item = default;
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            item = entities.SpawnEntity("Crowbar", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            item = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
             var hands = entities.System<SharedHandsSystem>();
             var handsComp = entities.GetComponent<HandsComponent>(body);
             var left = hands.EnumerateHands(body, handsComp).Single(hand => hand.Location == HandLocation.Left);
@@ -164,7 +164,7 @@ public sealed class WolfmedConsequencePassTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var graph = entities.System<SharedBodySystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             heart = graph.GetBodyOrgans(body).Single(organ => entities.HasComponent<HeartComponent>(organ.Id)).Id;
             entities.EnsureComponent<CyberneticsComponent>(heart);
             head = graph.GetBodyChildrenOfType(body, BodyPartType.Head).Single().Id;
@@ -197,8 +197,8 @@ public sealed class WolfmedConsequencePassTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var puller = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var victim = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var puller = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var victim = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var pulling = entities.System<PullingSystem>();
             Assert.That(pulling.TryStartPull(puller, victim), Is.True);
             entities.EnsureComponent<WolfmedDownedComponent>(victim);
@@ -226,7 +226,7 @@ public sealed class WolfmedConsequencePassTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.EnsureComponent<SandevistanUserComponent>(body);
             var blood = entities.System<BloodstreamSystem>();
             var before = blood.GetBloodLevelPercentage(body);

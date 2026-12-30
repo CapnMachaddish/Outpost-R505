@@ -186,6 +186,10 @@ public sealed partial class SurgerySystem : SharedSurgerySystem
         if (WgIsNumb(args.Body))
             return;
 
+        // WOLFGATE(Biotype): a synthetic patient has nothing to scream with (#821)
+        if (WgIsSynthetic(args.Body))
+            return;
+
         _chat.TryEmoteWithChat(args.Body, ent.Comp.Emote);
     }
     private void OnStepSpawnComplete(Entity<SurgeryStepSpawnEffectComponent> ent, ref SurgeryStepEvent args) =>

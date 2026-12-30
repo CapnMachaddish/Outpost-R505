@@ -54,8 +54,8 @@ public sealed partial class WGShipAdminSystem
         var factory = EntityManager.ComponentFactory;
         foreach (var proto in _proto.EnumeratePrototypes<EntityPrototype>()
                      .Where(proto => !proto.Abstract
-                                     && proto.TryGetComponent<LoadMapRuleComponent>(out _, factory)
-                                     && proto.TryGetComponent<StationEventComponent>(out _, factory))
+                                     && proto.TryComp<LoadMapRuleComponent>(out _, factory)
+                                     && proto.TryComp<StationEventComponent>(out _, factory))
                      .OrderBy(proto => proto.ID))
         {
             _events.Add(new WGShipAdminEvent { Id = proto.ID, Name = EventName(proto), Arrival = true });

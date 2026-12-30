@@ -214,6 +214,28 @@ public static class WGAugmentRules
         return Sprite(style, layer, digitigrade);
     }
 
+    /// <summary>
+    /// What a style draws on a layer of a body: the sprite fitted to its limb there, or for a natural style that limb
+    /// itself, in the skin colour where it takes one. Null for a layer it leaves alone.
+    /// </summary>
+    public static CustomBaseLayerInfo? Look(WGAugmentStylePrototype style,
+        HumanoidVisualLayers layer,
+        bool digitigrade,
+        HumanoidAppearanceComponent? humanoid,
+        IPrototypeManager proto)
+    {
+        var under = humanoid == null ? null : Underlying(humanoid, layer, proto);
+        if (!style.Natural)
+            return Sprite(style, layer, digitigrade, under, proto) is { } sprite ? new CustomBaseLayerInfo(sprite) : null;
+
+        if (humanoid == null
+            || under == null
+            || !proto.TryIndex<HumanoidSpeciesSpriteLayer>(HumanoidVisualLayersExtension.GetSexMorph(layer, humanoid.Sex, under), out var own))
+            return null;
+
+        return new CustomBaseLayerInfo(own.ID, own.MatchSkin ? humanoid.SkinColor.WithAlpha(own.LayerAlpha) : Color.White);
+    }
+
     /// <summary>The base sprite a body draws on a layer without augments: its leg style's, else its species'.</summary>
     public static string? Underlying(HumanoidAppearanceComponent humanoid, HumanoidVisualLayers layer, IPrototypeManager proto)
     {
@@ -230,9 +252,12 @@ public static class WGAugmentRules
         return null;
     }
 
-    /// <summary>Whether a style draws every layer of a slot.</summary>
+    /// <summary>Whether a style draws every layer of a slot. A natural one is for limbs and the chest: a head shell would show nothing.</summary>
     public static bool StyleFits(WGAugmentStylePrototype style, WGAugmentSlot slot)
     {
+        if (style.Natural)
+            return slot != WGAugmentSlot.Head;
+
         return Layers(slot).All(style.Sprites.ContainsKey);
     }
 
@@ -258,6 +283,7 @@ public static class WGAugmentRules
 
         return proto.EnumeratePrototypes<WGAugmentPrototype>()
             .Where(a => a.Slot == slot && a.Kind != WGAugmentKind.Upgrade && !a.SpeciesBlacklist.Contains(species))
+            .Where(a => !customBody || a.Kind != WGAugmentKind.Shell)
             .OrderBy(a => a.Order)
             .ThenBy(a => a.ID)
             .ToList();
@@ -506,6 +532,7 @@ public static class WGAugmentRules
                 || !proto.TryIndex(choice.Augment, out var augment)
                 || augment.Slot != slot
                 || augment.Kind == WGAugmentKind.Upgrade
+                || customBody && augment.Kind == WGAugmentKind.Shell
                 || augment.SpeciesBlacklist.Contains(species)
                 || !PlaceAvailable(species, place, proto, factory, biotype, customBody))
                 continue;
@@ -591,15 +618,58 @@ public static class WGAugmentRules
         return due;
     }
 
+    /// <summary>The copies the profile owns and doesn't pick, whether kept or up for sale.</summary>
+    public static List<ProtoId<WGAugmentPrototype>> Unpicked(HumanoidCharacterProfile profile)
+    {
+        return Less(profile.AugmentUnlocks, Picked(profile).Select(p => p.Augment));
+    }
+
+    /// <summary>The copies the profile owns that it neither picks nor sells: kept, and worn by nobody.</summary>
+    public static List<WGAugmentPrototype> Unfitted(HumanoidCharacterProfile profile, IPrototypeManager proto)
+    {
+        var unfitted = new List<WGAugmentPrototype>();
+        foreach (var id in Less(Unpicked(profile), profile.AugmentSales).OrderBy(id => id.Id))
+        {
+            if (proto.TryIndex(id, out var augment))
+                unfitted.Add(augment);
+        }
+
+        return unfitted;
+    }
+
+    /// <summary>The profile without the choices and implants its species, biotype, traits and limbs rule out. It still owns them.</summary>
+    public static HumanoidCharacterProfile Fit(HumanoidCharacterProfile profile, IPrototypeManager proto, IComponentFactory factory)
+    {
+        var custom = profile.BodyRig != null;
+        var choices = Validate(profile.Species, profile.Augments, profile.TraitPreferences, proto, factory, profile.Biotype, custom);
+        return profile.WithAugments(choices).WithAugmentImplants(ValidateImplants(profile.Species, choices,
+            profile.AugmentImplants, profile.TraitPreferences, proto, factory, profile.Biotype, custom));
+    }
+
     /// <summary>
-    /// The unlocked copies the profile no longer picks, which are sold back or scrapped when it is saved, and what
+    /// The profile once its player has changed the picks in the creator. An owned copy they took off goes up for sale;
+    /// one that only stopped fitting because of the change stays owned.
+    /// </summary>
+    public static HumanoidCharacterProfile Edit(HumanoidCharacterProfile profile,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
+        IEnumerable<WGAugmentPick> implants,
+        IPrototypeManager proto,
+        IComponentFactory factory)
+    {
+        var edited = profile.WithAugments(choices).WithAugmentImplants(implants);
+        var takenOff = Less(Picked(profile).Select(p => p.Augment), Picked(edited).Select(p => p.Augment));
+        return Fit(edited.WithAugmentSales(profile.AugmentSales.Concat(takenOff)), proto, factory);
+    }
+
+    /// <summary>
+    /// The unlocked copies the profile puts up for sale, which are sold back or scrapped when it is saved, and what
     /// each pays. Paid-for copies go before those kept from a round, which pay nothing.
     /// </summary>
     public static List<(WGAugmentPrototype Augment, int Refund)> Sold(HumanoidCharacterProfile profile, IPrototypeManager proto)
     {
         var sold = new List<(WGAugmentPrototype Augment, int Refund)>();
         var paid = Copies(Less(profile.AugmentUnlocks, profile.AugmentFound));
-        foreach (var id in Less(profile.AugmentUnlocks, Picked(profile).Select(p => p.Augment)).OrderBy(id => id.Id))
+        foreach (var id in profile.AugmentSales.OrderBy(id => id.Id))
         {
             if (!proto.TryIndex(id, out var augment))
                 continue;

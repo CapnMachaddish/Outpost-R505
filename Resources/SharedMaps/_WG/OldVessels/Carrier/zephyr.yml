@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 03/02/2026 19:39:00
-  entityCount: 178
+  entityCount: 179
 maps: []
 grids:
 - 1
@@ -602,6 +602,14 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 179
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 1.5,-3.5
+      parent: 1
 - proto: GasPassiveGate
   entities:
   - uid: 72

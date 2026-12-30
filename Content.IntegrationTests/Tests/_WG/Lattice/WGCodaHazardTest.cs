@@ -41,7 +41,7 @@ public sealed class WGCodaHazardTest
             var remade = entities.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype is { } proto && hunters.Contains(proto.ID));
             Assert.That(remade, Is.GreaterThanOrEqualTo(2));
 
-            var wall = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, new Vector2(3.5f, 0.5f)));
+            var wall = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, new Vector2(3.5f, 0.5f)));
             for (var i = 0; i < 40; i++)
             {
                 hazards.RotNow(grid, 1f, profile);
@@ -83,10 +83,10 @@ public sealed class WGCodaHazardTest
                 maps.SetTile(map.Grid, new Vector2i(x, 0), floor);
             }
 
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
-            apc = entities.SpawnEntity("APCBasic", map.GridCoords.Offset(new Vector2(2f, 0f)));
-            door = entities.SpawnEntity("AirlockGlass", map.GridCoords.Offset(new Vector2(-2f, 0f)));
+            apc = entities.SpawnAttachedTo("APCBasic", map.GridCoords.Offset(new Vector2(2f, 0f)));
+            door = entities.SpawnAttachedTo("AirlockGlass", map.GridCoords.Offset(new Vector2(-2f, 0f)));
             // No APC feeds it here; a powered door is what the fault acts on.
             entities.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(door).NeedsPower = false;
         });
@@ -117,6 +117,25 @@ public sealed class WGCodaHazardTest
             Assert.That(entities.HasComponent<WGCodaFlutterComponent>(apc), Is.False, "the flicker never ended.");
             Assert.That(entities.GetComponent<Content.Server.Power.Components.PowerNetworkBatteryComponent>(apc).CanDischarge, Is.True,
                 "the APC was left cut off.");
+
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 3, 1f), Is.True, "the Coda couldn't touch the power.");
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 2, 1f), Is.False, "the power failed twice in a row.");
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 4, 1f), Is.True, "a power fault kept the doors safe too.");
+            players.SetAttachedEntity(players.Sessions.Single(), null);
+        });
+
+        // The crew steps off and comes back: its time out there starts over, the power's rest doesn't.
+        await pair.RunSeconds(6f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hazards.IsExposed(map.Grid.Owner), Is.False, "an empty ship still counts as crewed.");
+            players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
+        });
+        await pair.RunSeconds(6f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hazards.IsExposed(map.Grid.Owner), Is.True, "the crew came back and nothing noticed.");
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 3, 1f), Is.False, "stepping off the ship let the power fail again early.");
         });
 
         await pair.CleanReturnAsync();
@@ -158,7 +177,7 @@ public sealed class WGCodaHazardTest
             maps.SetTile(map.Grid, new Vector2i(12, 2), floor);
             tilesBefore = maps.GetAllTiles(map.Grid, gridComp).Count();
 
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
         });
 

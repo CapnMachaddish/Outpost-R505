@@ -81,7 +81,7 @@ public sealed class XenoWolfmedDownTest : WolfmedGameTest
         var s = new WolfmedScenario(SEntMan);
         var headbite = SEntMan.System<XenoHeadbiteSystem>();
         EntityUid body = default;
-        await Server.WaitPost(() => body = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Server.WaitPost(() => body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await RunSeconds(1);
 
         await Server.WaitAssertion(() =>
@@ -115,8 +115,8 @@ public sealed class XenoWolfmedDownTest : WolfmedGameTest
         EntityUid body = default, puller = default;
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            puller = SEntMan.SpawnEntity(clawer, map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            puller = SEntMan.SpawnAttachedTo(clawer, map.GridCoords);
             SEntMan.RemoveComponent<HTNComponent>(puller);
             SEntMan.System<WolfmedConsciousnessSystem>().SetExternalPressure(body, "test", 0.75f);
         });
@@ -148,8 +148,8 @@ public sealed class XenoWolfmedDownTest : WolfmedGameTest
         EntityUid body = default, xeno = default;
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            xeno = SEntMan.SpawnEntity(xenoProto, map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            xeno = SEntMan.SpawnAttachedTo(xenoProto, map.GridCoords);
             // Its own AI would land blows the count doesn't see.
             SEntMan.RemoveComponent<HTNComponent>(xeno);
             // The old claws were plain unarmed hits: the attacker as the tool, without the Claw cause.
@@ -157,7 +157,7 @@ public sealed class XenoWolfmedDownTest : WolfmedGameTest
                 SEntMan.RemoveComponent<WolfmedDamageCauseComponent>(xeno);
             if (armor != "")
             {
-                var suit = SEntMan.SpawnEntity(armor, map.GridCoords);
+                var suit = SEntMan.SpawnAttachedTo(armor, map.GridCoords);
                 Assert.That(SEntMan.System<InventorySystem>().TryEquip(body, suit, "outerClothing", silent: true, force: true));
             }
         });

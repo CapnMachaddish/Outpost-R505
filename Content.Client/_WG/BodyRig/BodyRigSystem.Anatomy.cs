@@ -24,7 +24,8 @@ public sealed partial class BodyRigSystem
 
     /// <summary>A layer of anatomy on a body: its anchor's slot and the art it shows.</summary>
     /// <param name="Behind">Whether it is art under the body, which no part is drawn over.</param>
-    private sealed record Organ(BodyRigAnchorSlot Slot, ResPath Rsi, string State, bool Behind);
+    /// <param name="Fronts">Whether it is drawn over clothing where its part is.</param>
+    private sealed record Organ(BodyRigAnchorSlot Slot, ResPath Rsi, string State, bool Behind, bool Fronts);
 
     /// <summary>The copy of a layer of anatomy that shows where the part it is on is drawn over clothing.</summary>
     public static string FrontOf(string key)
@@ -36,7 +37,8 @@ public sealed partial class BodyRigSystem
     /// Has a layer show a piece of anatomy on the custom body a humanoid wears from now on, wherever the body has it.
     /// False when it can't be drawn on it.
     /// </summary>
-    public bool ShowOrgan(EntityUid uid, string key, BodyRigAnchorSlot slot, ResPath rsi, string state, bool behind, Color color)
+    /// <param name="fronts">Whether it is drawn over clothing where its part is; otherwise it isn't drawn there.</param>
+    public bool ShowOrgan(EntityUid uid, string key, BodyRigAnchorSlot slot, ResPath rsi, string state, bool behind, Color color, bool fronts = true)
     {
         if (!_worn.TryGetValue(uid, out var worn)
             || OrganArt(rsi, state) == null
@@ -47,12 +49,15 @@ public sealed partial class BodyRigSystem
         }
 
         var sprite = new Entity<SpriteComponent?>(uid, spriteComp);
-        var organ = new Organ(slot, rsi, state, behind);
+        var organ = new Organ(slot, rsi, state, behind, fronts);
         worn.Anatomy[key] = organ;
         _sprite.LayerSetColor(sprite, index, color);
 
+        if (!fronts)
+            _sprite.RemoveLayer(sprite, FrontOf(key), false);
+
         var anchor = AnatomyAnchor(worn.Variant, slot);
-        var over = !behind && anchor.Part >= 0 && Array.IndexOf(worn.Variant.Rig.Parts[anchor.Part].Depth, BodyRigDepth.Front) >= 0;
+        var over = fronts && !behind && anchor.Part >= 0 && Array.IndexOf(worn.Variant.Rig.Parts[anchor.Part].Depth, BodyRigDepth.Front) >= 0;
         if (over && TryGetTop(sprite, FrontKey, out var top))
         {
             if (!_sprite.LayerMapTryGet(sprite, FrontOf(key), out var front, false))
@@ -87,7 +92,7 @@ public sealed partial class BodyRigSystem
         foreach (var (key, organ) in old.Anatomy)
         {
             if (_sprite.LayerMapTryGet(sprite, key, out var index, false) && sprite.Comp![index] is SpriteComponent.Layer { Visible: true } layer)
-                ShowOrgan(sprite, key, organ.Slot, organ.Rsi, organ.State, organ.Behind, layer.Color);
+                ShowOrgan(sprite, key, organ.Slot, organ.Rsi, organ.State, organ.Behind, layer.Color, organ.Fronts);
         }
     }
 

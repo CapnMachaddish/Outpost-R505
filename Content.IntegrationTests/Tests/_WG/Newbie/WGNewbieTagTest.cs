@@ -74,7 +74,7 @@ public sealed class WGNewbieTagTest : GameTest
         {
             var session = ServerSession!;
             minds.WipeMind(session.ContentData()?.Mind);
-            _body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            _body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, _body);
             SEntMan.EnsureComponent<ShipOwnershipComponent>(_ship).OwnerUserId = session.UserId;
         });
@@ -156,9 +156,9 @@ public sealed class WGNewbieTagTest : GameTest
         {
             var session = ServerSession!;
             minds.WipeMind(session.ContentData()?.Mind);
-            _body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            _body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, _body);
-            helm = SEntMan.SpawnEntity("ComputerShuttle", map.GridCoords);
+            helm = SEntMan.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             // Someone else, offline and never tagged, owns the ship.
             SEntMan.EnsureComponent<ShipOwnershipComponent>(_ship).OwnerUserId = new NetUserId(Guid.NewGuid());
             SEntMan.EnsureComponent<PilotComponent>(_body);

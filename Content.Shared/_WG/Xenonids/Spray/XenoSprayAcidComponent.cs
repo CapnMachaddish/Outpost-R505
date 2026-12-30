@@ -13,6 +13,9 @@ public sealed partial class XenoSprayAcidComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId Acid = "XenoAcidSprayWeak";
 
+    /// <summary>Extra corrosive wear on each wheel caught by a spray line.</summary>
+    [DataField] public float WheelDamage;
+
     [DataField, AutoNetworkedField]
     public FixedPoint2 PlasmaCost = 40;
 

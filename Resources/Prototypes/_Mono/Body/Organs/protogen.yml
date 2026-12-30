@@ -57,6 +57,8 @@
     context: "ghost"
   - type: Brain
   - type: InputMover
+  - type: WGSynthCore # WOLFGATE(RaceSynth): runs programs, without those that need a chassis to begin with
+    hasStarters: false
   - type: Examiner
   - type: BlockMovement
   - type: BadFood
@@ -222,6 +224,12 @@
         - ReagentId: UncookedAnimalProteins
           Quantity: 5
   - type: Stomach
+    # WOLFGATE(RaceProtogen) START: takes ramsticks as well as everything else
+    isSpecialDigestibleExclusive: false
+    specialDigestible:
+      tags:
+      - WGRamstick
+    # WOLFGATE END
   # The stomach metabolizes stuff like foods and drinks.
   # TODO: Have it work off of the ent's solution container, and move this
   # to intestines instead.

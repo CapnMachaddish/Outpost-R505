@@ -8,7 +8,7 @@ namespace Content.Client._WG.MappingMode;
 /// <summary>Draws a reference file's floor plan, scaled to fit: its floor, then walls, then windows and doors.</summary>
 public sealed class WGMappingReferencePreviewControl : Control
 {
-    private const float Margin = 8f;
+    private new const float Margin = 8f;
     private const float MaxTilePixels = 16f;
 
     private static readonly Color BackgroundColor = Color.FromHex("#101014");

@@ -1,4 +1,4 @@
-wg-planet-warrant-author = Caelestinus Marshals, Planetary Desk
+wg-planet-warrant-author = The Bench, Planetary Desk
 wg-planet-warrant-paid = Planetary warrant on {$name} ({$world}) claimed. {$amount} { $amount ->
         [one] thaler has
        *[other] thalers have
@@ -53,3 +53,6 @@ wg-planet-warrant-restored-targets = { $count ->
        *[other] The mast on {$world} has a fix on {$count} wanted targets:
     }
 wg-planet-warrant-restored-target = {$name} at {$x}, {$y}. Marked on the world's radars.
+
+wg-planet-warrant-standing-served = Served the warrant on {$name}
+wg-planet-warrant-standing-restored = Repaired the comms on {$world}

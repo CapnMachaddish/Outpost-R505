@@ -44,6 +44,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
         InitializePaid();
         InitializeScavenge();
         InitializeExtract();
+        InitializeBioGrafts();
     }
 
     private void OnApplyAugments(Entity<BodyComponent> ent, ref WGApplyAugmentsEvent args)
@@ -224,7 +225,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
         if (parent is not { Valid: true } parentUid || !TryComp(parentUid, out BodyPartComponent? parentPart))
             return null;
 
-        var limb = Spawn(proto, new EntityCoordinates(body, Vector2.Zero));
+        var limb = SpawnAttachedTo(proto, new EntityCoordinates(body, Vector2.Zero));
         if (!TryComp(limb, out BodyPartComponent? limbPart)
             || !_body.AttachPart(parentUid, slotId, limb, parentPart, limbPart))
         {
@@ -244,14 +245,13 @@ public sealed partial class WGAugmentSystem : EntitySystem
             if (comp.ToHumanoidLayers() is not { } layer)
                 continue;
 
-            var under = humanoid == null ? null : WGAugmentRules.Underlying(humanoid, layer, _proto);
-            if (WGAugmentRules.Sprite(style, layer, digitigrade, under, _proto) is not { } sprite)
+            if (WGAugmentRules.Look(style, layer, digitigrade, humanoid, _proto) is not { } look)
                 continue;
 
             var appearance = EnsureComp<BodyPartAppearanceComponent>(part);
             appearance.Type = layer;
-            appearance.ID = sprite;
-            appearance.Color = null;
+            appearance.ID = look.Id;
+            appearance.Color = look.Color;
             Dirty(part, appearance);
         }
     }
@@ -289,7 +289,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
             _body.WgDeleteOrgan(body, old);
         }
 
-        var organ = Spawn(proto, new EntityCoordinates(body, Vector2.Zero));
+        var organ = SpawnAttachedTo(proto, new EntityCoordinates(body, Vector2.Zero));
         if (!_body.InsertOrgan(part.Id, organ, organSlot, part.Component))
             Del(organ);
     }

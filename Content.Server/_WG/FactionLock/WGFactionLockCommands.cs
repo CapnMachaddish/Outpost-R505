@@ -13,7 +13,7 @@ namespace Content.Server._WG.FactionLock;
 
 /// <summary>Shows a player's per-character faction locks.</summary>
 [AdminCommand(AdminFlags.Moderator)]
-public sealed class WGFactionLockGetCommand : LocalizedEntityCommands
+public sealed partial class WGFactionLockGetCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerLocator _locator = default!;
     [Dependency] private IServerDbManager _db = default!;
@@ -59,7 +59,7 @@ public sealed class WGFactionLockGetCommand : LocalizedEntityCommands
 
 /// <summary>Clears a character's faction lock so they can join another faction.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class WGFactionLockResetCommand : LocalizedEntityCommands
+public sealed partial class WGFactionLockResetCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerLocator _locator = default!;
     [Dependency] private WGFactionLockSystem _locks = default!;
@@ -85,7 +85,7 @@ public sealed class WGFactionLockResetCommand : LocalizedEntityCommands
 
 /// <summary>Sets a character's faction lock to a non-civilian faction id.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class WGFactionLockSetCommand : LocalizedEntityCommands
+public sealed partial class WGFactionLockSetCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerLocator _locator = default!;
     [Dependency] private WGFactionLockSystem _locks = default!;

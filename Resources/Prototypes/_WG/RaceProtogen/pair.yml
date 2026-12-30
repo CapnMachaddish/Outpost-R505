@@ -1,0 +1,95 @@
+# A Protogen asks someone to be its paired friend.
+- type: alert
+  id: WGPairAsk
+  clickEvent: !type:WGAskAlertEvent
+  alertViewEntity: WGAlertHeartAsk
+  icons:
+  - sprite: /Textures/Effects/crayondecals.rsi
+    state: heart
+  name: wg-protogen-pair-alert-ask-name
+  description: wg-protogen-pair-alert-ask-desc
+
+# How the friend is. One heart in the colour of the state, all in one place.
+- type: alertCategory
+  id: WGPairedFriend
+
+- type: alert
+  id: WGPairedLost
+  category: WGPairedFriend
+  alertViewEntity: WGAlertHeartLost
+  icons:
+  - sprite: /Textures/Effects/crayondecals.rsi
+    state: heart
+  name: wg-protogen-pair-alert-lost-name
+  description: wg-protogen-pair-alert-lost-desc
+
+- type: alert
+  id: WGPairedWell
+  category: WGPairedFriend
+  alertViewEntity: WGAlertHeartWell
+  icons:
+  - sprite: /Textures/Effects/crayondecals.rsi
+    state: heart
+  name: wg-protogen-pair-alert-well-name
+  description: wg-protogen-pair-alert-well-desc
+
+- type: alert
+  id: WGPairedHurt
+  category: WGPairedFriend
+  alertViewEntity: WGAlertHeartHurt
+  icons:
+  - sprite: /Textures/Effects/crayondecals.rsi
+    state: heart
+  name: wg-protogen-pair-alert-hurt-name
+  description: wg-protogen-pair-alert-hurt-desc
+
+- type: alert
+  id: WGPairedDown
+  category: WGPairedFriend
+  alertViewEntity: WGAlertHeartDown
+  icons:
+  - sprite: /Textures/Effects/crayondecals.rsi
+    state: heart
+  name: wg-protogen-pair-alert-down-name
+  description: wg-protogen-pair-alert-down-desc
+
+- type: entity
+  parent: AlertSpriteView
+  id: WGAlertHeartAsk
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    scale: 1.7, 1.7
+    color: "#e6a0b4"
+
+- type: entity
+  parent: WGAlertHeartAsk
+  id: WGAlertHeartLost
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#6a7078"
+
+- type: entity
+  parent: WGAlertHeartAsk
+  id: WGAlertHeartWell
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#7fcdb8"
+
+- type: entity
+  parent: WGAlertHeartAsk
+  id: WGAlertHeartHurt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#e8b46a"
+
+- type: entity
+  parent: WGAlertHeartAsk
+  id: WGAlertHeartDown
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#e05858"

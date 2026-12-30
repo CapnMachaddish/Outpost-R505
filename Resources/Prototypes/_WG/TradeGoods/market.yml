@@ -38,6 +38,8 @@
   priceSmoothing: 120
   # Under this level a good is scarce: chutes take it off their table, and after the delay it can be reported as a shortage.
   scarceLevel: 0.3
+  # Once scarce, chutes keep taking a good to this level, so a shortage is 24 crates or more and not one.
+  refillLevel: 0.5
   shortageClearLevel: 0.45
   shortageDelay: 900
   # The material prices of a station's console catch up this many seconds after a purchase or sale.
@@ -93,7 +95,7 @@
   minOutput: 0.25
   exportRate: 1
   outsideSupply: 14
-  # An industry with materials to work from makes half as much again, at this many spesos of material a crate.
+  # An industry with materials to work from makes half as much again, at this many thalers of material a crate.
   materialBoost: 0.5
   materialCrateValue: 1000
   # A blockaded station's imports go off its shelves toward the floor, most of the way in half an hour.
@@ -105,6 +107,20 @@
   materialStockTarget: 10000
   # Stations use up what they hold, so a glut clears and a station nobody supplies runs down.
   materialHalfLife: 10800
+  # Half of the materials sold at a faction station are kept for its ship vouchers, ore as what it smelts into. They are
+  # numbers on the station, never sheets, so nobody can sell them again.
+  factionStockShare: 0.5
+  # Not materialGoods: on that curve a sheet of these would pay less past 17 sheets and half at 50.
+  factionStockGoods: [ SheetPlastitanium1, SheetPdvComposite1 ]
+  factionStockOres:
+    RawIron: Steel
+    RawQuartz: Glass
+    RawPlasma: Plasma
+    RawUranium: Uranium
+    RawGold: Gold
+    RawSilver: Silver
+    CopperOre: Copper
+    LithiumOre: Lithium
   materialGlut: 3
   materialPayMax: 1.2
   materialPayMin: 0.5
@@ -131,14 +147,16 @@
   # Smuggling crates from the Underground: open chutes pay a fixed price that sales never glut, plus telecrystals, but
   # each sale heats its seller as narcotics do (wg.narcotics.* cvars).
   contrabandGoods: [ WGTradeGoodContraband ]
-  contrabandTelecrystals: 2
+  # Most crates in one bulk order from the fence vendor.
+  contrabandOrderLimit: 5
+  contrabandTelecrystals: 3
   contrabandAlertChannel: Nfsd
-  # Only one open station buys it at a time. The Underground hears where at once, security ten minutes later.
+  # Only one open station buys it at a time. The Underground hears where at once, security five minutes later.
   contrabandDropInterval: 1800
-  contrabandDropLeak: 600
-  # Off the books: the app lists these under its Underground tab, shown only to the companies below.
+  contrabandDropLeak: 300
+  # Off the books: the app lists these under its Underground tab, shown to cantina contacts and the companies below.
   hiddenChutes: [ CargoChuteHideout, WGCargoChuteUnderground ]
-  undergroundCompanies: [ PDV, PDVCivilian, PDVHighComm, WGUnderground ]
+  undergroundCompanies: [ PDV, PDVCivilian, PDVHighComm ]
   # The app groups stations by faction, in this order; a chute listed nowhere is Independent.
   marketFactions:
   - name: wg-market-faction-caelestinus

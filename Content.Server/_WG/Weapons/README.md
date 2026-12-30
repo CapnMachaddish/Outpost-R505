@@ -26,6 +26,10 @@ builds on it with the unanchorable base, so it has no `Anchorable`, isn't pullab
 stay unanchorable. In the same change asteroid rocks moved to the `StructuralInorganic` damage container
 (AsteroidMining), so they also take the Structural part of ship-collision damage and break up sooner when rammed.
 
+How well someone aims (`PlayerAccuracyModifier`: Oni, grown Reptilian claws) multiplies the spread a gun has in hand, after
+the two-handed grip and the attachments. `WGHeldGunSpreadEvent` asks the holder at that point. With `beforeGrip`, as on
+the Chimera, it multiplies the loose spread first, and the grip then takes off only its usual share.
+
 Entry points: the `GunSystem.Prediction` partials (shared, client and server), `impacts.yml` with the sounds under
 `Resources/Audio/_WG/Weapons`, and `WGContractorMosinLoadout`. `WGGunPredictionTest` covers prediction.
 
@@ -35,9 +39,31 @@ fires slowly. Vagrants with the civilian veteran playtime (`MonoCivVet`) take it
 same special gun group also offers cased Merc POI vend guns (`WGWeaponCaseLong*Registered`), and the Vagrant
 sidearm group the vend's sidearms and knives.
 
-Upstream's shield rule lets only ballistic sidearms fire alongside a shield. A gun is exempt through
-`CanShootWithShield`; `enabled: false` takes the exemption back off a gun that inherits it, such as the HCLM.
-`ShieldSidearmTest` covers the HCLM and the Anaconda family.
+Handheld guns have no armor-piercing rounds. The plasteel AP family, both .357 AP rounds, the 12 and 4 gauge AP slugs
+and flechettes and the plasteel crossbow bolt are gone, with their recipes and the Plasteel Core Ammunition technology;
+the technologies that needed it now need Material Research 2. A saved round, magazine, box or preloaded revolver loads as
+the ordinary one (`Resources/migration.yml`). A few guns keep an ordinary round that happens to pierce: the 8x65mm SKR,
+the 14.5x114mm Hristov and the Shenzhen. `ArmorPiercingRoundsTest` lists those and fails on any other.
+
+One-handed guns fire beside a raised shield: every pistol, revolver and SMG, ballistic or energy, and the energy gun.
+None of them needs both hands; an SMG with a two-handed grip fires without its bonus, since the shield has the other
+hand. Rifles, shotguns (sawn-off ones too), machine guns and launchers are still refused, all but the one-handed "Dignity"
+energy shotgun, which fires wider there. A gun is exempt through
+`CanShootWithShield`, mostly from its base (`BaseWeaponPistol`, `BaseWeaponRevolver`, `BaseWeaponSubMachineGun`,
+`BaseWeaponBatterySmall`, `BaseWeaponPowerCellSmall`), so a new one-handed gun with another base needs its own;
+`enabled: false` takes the exemption back off a gun that inherits it, such as the HCLM, a light machine gun on the
+revolver base. Upstream exempted ballistic sidearms only. `ShieldSidearmTest` covers the rule.
+
+To let a gun fire beside a shield at a cost, add `WGShieldSpread` next to its `CanShootWithShield`. It works on any gun and
+applies only while the holder has a shield up (`WGShieldSpreadSystem.HasShieldUp`):
+
+    - type: CanShootWithShield
+    - type: WGShieldSpread
+      multiplier: 1.75 # the fan of a shell's pellets and the gun's own scatter, 1.5 by default
+      addedAim: 6      # degrees added to the arc a shot may stray in, for a gun too accurate for the multiplier to show
+
+Examining the gun shows the multiplier. The scatter goes through `WGGetAimSpreadEvent`, raised on the gun for each shot on
+the server and on the client that predicts it, so other systems can widen or tighten a shot without touching recoil.
 
 Impact blasts stay on the hull they hit. The projectile sweep holds each hit on the struck grid, and `QueueExplosion`
 keeps a grid-held entity in that grid's frame even off its tiles. Before, a shell detonating on a hull's outer face was
@@ -72,6 +98,15 @@ the wall it hits, while 20 mm rounds are still stopped.
 
 A ship gun with `WGLoaderAutoFeed` refills from its linked ammo loaders after each shot, so a single-round gun such as
 the CHARON keeps firing without a click in the loader window per slug. `WGLoaderAutoFeedTest` covers the CHARON.
+The Echidna's salvaged one (`WGWeaponTurretCharonSalvaged`) has neither that nor a device link, so it is loaded by hand
+only. It is a prototype of its own because repairs rebuild a part from its prototype, not from edits made on the map.
+
+A crowbar levers a loose ship gun onto a clear tile near the user, with room for all of it, out of a wall it is wedged in
+(`WGLooseShipGunSystem`). It takes only a gun a wrench can unbolt and that is already unbolted, raises the same
+`UnanchorAttemptEvent` a wrench does, and never moves a gun to another grid; a gun adrift in space comes onto the user's.
+
+An ammo box used in hand puts its next round in the free hand, and a click on a bandolier with the box fills it, as does
+any storage that holds rounds but not the box (`SharedGunSystem.AmmoBox.cs`, `AmmoBoxHandlingTest`).
 
 Guns above 5 shots/s play the networked gunshot sound at most once per 0.2 s. The shooter still hears every shot
 predicted on their own client; this only cuts the audio entities other players receive (`GunSystem.WGGunshotAudio.cs`,
@@ -89,6 +124,9 @@ A gun takes its rounds from one ammo provider. The rogue catcher unit (`MobRogue
 a viscerator launcher, so one shot drew two rounds and failed the gun system's debug assertion whenever one fired; it
 keeps the bolas (`CatcherAmmoTest`).
 
+Bows and crossbows are sold at the PMC liberation station on Caelestinus Central, with a filled quiver for each
+(`WGClothingBeltQuiverFilled` holds the arrows).
+
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -104,14 +142,21 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs`](Ranged/Systems/GunSystem.Prediction.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.WGGunshotAudio.cs`](Ranged/Systems/GunSystem.WGGunshotAudio.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/WGLoaderAutoFeedSystem.cs`](Ranged/Systems/WGLoaderAutoFeedSystem.cs)
+- [`Content.Server/_WG/Weapons/WGLooseShipGunSystem.cs`](WGLooseShipGunSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/Weapons/Ranged/Components/WGLoaderAutoFeedComponent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Components/WGLoaderAutoFeedComponent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Components/WGShieldSpreadComponent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Components/WGShieldSpreadComponent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs)
+- [`Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs)
+- [`Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs`](../../../Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs)
 
 ### Client
 
@@ -122,29 +167,44 @@ keeps the bolas (`CatcherAmmoTest`).
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Weapons/AmmoBoxHandlingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/AmmoBoxHandlingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/ArmorPiercingRoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ArmorPiercingRoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/AttachmentWieldBonusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/AttachmentWieldBonusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/EventGridHardpointTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/EventGridHardpointTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/HeldGunSpreadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HeldGunSpreadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/RevolverEmptiedRoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/RevolverEmptiedRoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSpreadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSpreadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGGunPredictionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGGunPredictionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGHullImpactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGHullImpactTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGHullTunnelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGHullTunnelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGLoaderAutoFeedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGLoaderAutoFeedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunAnchoringTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunAnchoringTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunGuideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunGuideTest.cs)
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/Weapons/bows.yml`](../../../Resources/Prototypes/_WG/Weapons/bows.yml)
 - [`Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml`](../../../Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml)
 - [`Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml`](../../../Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml)
+- [`Resources/Prototypes/_WG/Weapons/ship_guns.yml`](../../../Resources/Prototypes/_WG/Weapons/ship_guns.yml)
 - [`Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml`](../../../Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/Weapons/loose-ship-gun.ftl`](../../../Resources/Locale/en-US/_WG/Weapons/loose-ship-gun.ftl)
+- [`Resources/Locale/en-US/_WG/Weapons/weapons.ftl`](../../../Resources/Locale/en-US/_WG/Weapons/weapons.ftl)
 
 ### Textures
 
@@ -236,6 +296,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - collisions that arrived outside a first-time tick, handled on the next one
   - SharedGunSystem.OnShootRequest replays RequestShootEvent when repredicting instead
   - sweep copies fired this tick before physics moves them
+  - off every map its coordinates name itself, and setting those throws
   - moved to SharedGunSystem.OnShootRequest, which now replays RequestShootEvent when repredicting
   - hits go through Hit, filtered like the server and deferred off first-time ticks
   - same filter as SharedProjectileSystem.OnStartCollide, which skips predicted copies
@@ -266,6 +327,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - draw the beam now rather than waiting for the server's
   - the server fires the hitscan, so don't leak the client-side ammo
 - [`Content.Server/_DV/Execution/ExecutionSystem.cs`](../../_DV/Execution/ExecutionSystem.cs): redraw the executor's ammo counter after this unpredicted shot
+- [`Content.Server/_DV/Weapons/Ranged/Systems/EnergyGunSystem.cs`](../../_DV/Weapons/Ranged/Systems/EnergyGunSystem.cs): synchronize the ammo provider used by client-predicted shots
 - [`Content.Server/_RMC14/Weapons/Ranged/Prediction/GunPredictionSystem.cs`](../../_RMC14/Weapons/Ranged/Prediction/GunPredictionSystem.cs)
   - unused, RequestShootEvent is handled by SharedGunSystem.OnShootRequest now
   - RequestShootEvent is handled once, by SharedGunSystem.OnShootRequest
@@ -280,11 +342,16 @@ keeps the bolas (`CatcherAmmoTest`).
   - a handled hit returns before the shared Dirty, so network the spent flag here
   - the sweep is ProjectileSystem.Sweep.cs, run on the first physics substep
 - [`Content.Server/Weapons/Ranged/Systems/GunSystem.cs`](../../Weapons/Ranged/Systems/GunSystem.cs)
+  - the engine's velocity at a point leaves out the grid's spin, which then went into every shot
   - seeded so the shooter's client predicts the same spread
   - cap networked gunshot audio for guns above 5 shots/s
   - links to the shooter's predicted copy, see _WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs
   - LinearSpread and GetRecoilAngle moved to _WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs so the client can predict them
-- [`Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs`](../../../Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs): moved above the gun refresh, which reads the wield values
+- [`Content.Shared/_DV/Weapons/Ranged/Components/PlayerAccuracyModifierComponent.cs`](../../../Content.Shared/_DV/Weapons/Ranged/Components/PlayerAccuracyModifierComponent.cs): the multiplier applies to the spread the gun has in hand
+- [`Content.Shared/_DV/Weapons/Ranged/Systems/PlayerAccuracyModifierSystem.cs`](../../../Content.Shared/_DV/Weapons/Ranged/Systems/PlayerAccuracyModifierSystem.cs): the multiplier applies to the spread the gun has in hand
+- [`Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs`](../../../Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs)
+  - moved above the gun refresh, which reads the wield values
+  - a gun deleted in someone's hand refreshes on the way out and can't take components
 - [`Content.Shared/_Mono/Blocking/Components/CanShootWithShieldComponent.cs`](../../../Content.Shared/_Mono/Blocking/Components/CanShootWithShieldComponent.cs): a gun that inherits the exemption can switch it off, as a child can't drop a component
 - [`Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanDiffractSystem.cs`](../../../Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanDiffractSystem.cs)
   - the shooter's client draws the split beams too
@@ -297,6 +364,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - the client's GunPredictionSystem handles its predicted copies
   - a reflected projectile is no longer the shooter's predicted bullet, so stop hiding it from them
   - skip these for a shooter whose own predicted copy already played them
+  - an item that is only a projectile once shot, such as bread, drags on the floor unless it is in flight
 - [`Content.Shared/Weapons/Hitscan/Events/HitscanEvents.cs`](../../../Content.Shared/Weapons/Hitscan/Events/HitscanEvents.cs): predicted hitscan
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanBasicRaycastSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanBasicRaycastSystem.cs)
   - a chained beam passes through its shooter and the targets it already hit
@@ -308,9 +376,18 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs): a predicted beam is drawn client-side only; reflections are rolled on the server
 - [`Content.Shared/Weapons/Ranged/Components/GunComponent.cs`](../../../Content.Shared/Weapons/Ranged/Components/GunComponent.cs): predicted recoil
 - [`Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs`](../../../Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs): predicted shot effects
+- [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Ballistic.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Ballistic.cs)
+  - a box fills a bandolier
+  - a box's round goes to a free hand
+- [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs)
+  - restore projectile prototypes for client-predicted shots
+  - replicate projectile prototypes for client-predicted shots
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs)
   - one path for both sides that links predicted projectiles
   - a shot at a target on the shooter's own spot has no direction to trace
+  - only a spent casing goes; live rounds tipped out of a revolver used to go too
+  - unequipping during deletion must not add attachment components back to a terminating entity
+  - the holder's own aim counts after the grip and the attachments
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs)
   - a cancelled transfer still moved rounds
   - a slot can hold a round that is gone or not yet received; clear it without touching it
@@ -318,14 +395,24 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.Shared/Wieldable/SharedWieldableSystem.cs`](../../../Content.Shared/Wieldable/SharedWieldableSystem.cs)
   - a gun loaded from a save skipped map init and had no wield bonus
   - attachable pistols have no wield bonus, which is not an error
+- [`Resources/Maps/_Mono/POI/anomalouslab.yml`](../../../Resources/Maps/_Mono/POI/anomalouslab.yml): Armor-piercing 9x19mm cartridges became ordinary ones.
+- [`Resources/Maps/centcomm.yml`](../../../Resources/Maps/centcomm.yml): The armor-piercing Mateba and its speed loaders became ordinary ones.
+- [`Resources/migration.yml`](../../../Resources/migration.yml): armor-piercing rounds for handheld guns were removed; each becomes the ordinary round, magazine or box
 - [`Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml)
+  - fired in one hand, with no two-handed grip to lose
   - was 2; part of the laser sustain buff
   - a kill shot back every 4 s after 2 s idle
+- [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml): no SMG needs both hands, so all of them fire beside a shield
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): this ballistic sidearm and its children (Hawk-4, Dragoon, registered copy) fire alongside a shield
+- [`Resources/Prototypes/_Mono/Catalogs/Fills/Backpacks/npc_loot_NT.yml`](../../../Resources/Prototypes/_Mono/Catalogs/Fills/Backpacks/npc_loot_NT.yml): armor-piercing rounds were removed
+- [`Resources/Prototypes/_Mono/Entities/Markers/Spawners/Random/Loot/weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Markers/Spawners/Random/Loot/weapons.yml): armor-piercing rounds were removed from the POI ammo tables
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml): a chimera stays as bad with two-handed guns as it was
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml): material bullet impacts
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): the one-handed shotgun fires beside a raised shield, less accurately
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml): a pistol fires beside a shield, whatever its base
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Projectiles/hitscan.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Projectiles/hitscan.yml): was 25; the pulse rifle hits a little harder
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/registered_loadout_cases.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/registered_loadout_cases.yml): Extra guns for Vagrants, from libertyvend.
-- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/SMGs/nt.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/SMGs/nt.yml): a full-auto SMG is no sidearm, so the revolver base's shield exemption is switched off
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/SMGs/nt.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/SMGs/nt.yml): a heavy-caliber light machine gun is no SMG or sidearm, so the revolver base's shield exemption is switched off
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Energy/launcher.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Energy/launcher.yml): sold and dropped as a flatpack, so it must unwrench; upstream #4041 made it unanchorable
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/charon_launcher.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/charon_launcher.yml)
   - sold and dropped as a flatpack (M381Flatpack), so it must unwrench
@@ -342,12 +429,15 @@ keeps the bolas (`CatcherAmmoTest`).
   - Extra guns for Vagrants, from libertyvend.
   - New revolver for vagrants
 - [`Resources/Prototypes/_Mono/Loadouts/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/gun.yml): Extra guns for Vagrants, from libertyvend. Provided in cases.
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Ammo/Intermediate_357_magnum.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Ammo/Intermediate_357_magnum.yml): armor-piercing rounds were removed
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Ammo/Intermediate_5.56x45mm.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Ammo/Intermediate_5.56x45mm.yml): Adding Novalite mags to the mercfab.
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/merc_weapons.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/merc_weapons.yml): Strix is craftable through research. Lee Enfield, Keyboard, Energy Gun, Viper and MK32 are craftable.
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/ammo.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/ammo.yml): Adding Novalite mags to the mercfab.
 - [`Resources/Prototypes/_Mono/Research/arsenal.yml`](../../../Resources/Prototypes/_Mono/Research/arsenal.yml): Make Strix craftable through research
 - [`Resources/Prototypes/_Mono/Research/Organizations/mieyo.yml`](../../../Resources/Prototypes/_Mono/Research/Organizations/mieyo.yml): the Sakura needs its .160 smart magazine
+- [`Resources/Prototypes/_Mono/Research/Universal/explosives.yml`](../../../Resources/Prototypes/_Mono/Research/Universal/explosives.yml): the armor-piercing ammunition technology it followed was removed
 - [`Resources/Prototypes/_Mono/Research/Universal/prerequisites.yml`](../../../Resources/Prototypes/_Mono/Research/Universal/prerequisites.yml): the SKR FMJ box sat in the dynamic pack with no tech to unlock it
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/weaponryworks.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/weaponryworks.yml): bows and crossbows, which could only be crafted or printed
 - [`Resources/Prototypes/_NF/Entities/Mobs/NPCs/mob_hostile_rogue_ai.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/NPCs/mob_hostile_rogue_ai.yml): the catcher keeps one ammo provider, its bolas.
 - [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/mercenary_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/mercenary_techfab.yml)
   - LiberationVend weapons made craftable.
@@ -355,6 +445,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/floordecor.yml`](../../../Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/floordecor.yml): material bullet impacts
 - [`Resources/Prototypes/Entities/Mobs/base.yml`](../../../Resources/Prototypes/Entities/Mobs/base.yml): material bullet impacts
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml)
+  - energy sidearms fire beside a shield, as ballistic ones do
   - was 2; part of the laser sustain buff
   - faster fire and a shot back every 4 s after 2 s idle
   - a little faster fire and a shot back every 6 s after 2 s idle
@@ -362,7 +453,14 @@ keeps the bolas (`CatcherAmmoTest`).
   - own pulse rifle shot
   - was 1.5; part of the laser sustain buff
   - a shot back every 5 s after 2 s idle
+  - a one-handed SMG fires beside a shield
+  - Was 30, makes the delay the same as baseline energy weapons.
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Bow/bow.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Bow/bow.yml): sold on Central; sells for less than its wood and cloth cost
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/flare_gun.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/flare_gun.yml): a one-handed sidearm fires beside a shield
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Pistols/pistols.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Pistols/pistols.yml): a pistol fires beside a shield, whatever its base
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/projectiles.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/projectiles.yml): untagged targets sound like metal
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/SMGs/smgs.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/SMGs/smgs.yml): no SMG needs both hands, so all of them fire beside a shield
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Snipers/snipers.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Snipers/snipers.yml): a pistol fires beside a shield, whatever its base
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml)
   - parented to BaseWeaponTurret so its 50 rounds of 9mm are its one ammo provider.
   - description copied from BaseWeaponBallisticTurret
@@ -380,8 +478,5 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Resources/Prototypes/Entities/Structures/Windows/window.yml`](../../../Resources/Prototypes/Entities/Structures/Windows/window.yml): material bullet impacts
 - [`Resources/Prototypes/Research/arsenal.yml`](../../../Resources/Prototypes/Research/arsenal.yml): Make energy gun craftable
 - [`Resources/Prototypes/SoundCollections/gun_impacts.yml`](../../../Resources/Prototypes/SoundCollections/gun_impacts.yml): Skyrat metal impacts
-- [`Resources/ServerInfo/_Mono/Guidebook/Specifications/ballistics.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Specifications/ballistics.xml): ship gunnery specs brought in line with the current weapons
-- [`Resources/ServerInfo/_Mono/Guidebook/Specifications/energy.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Specifications/energy.xml): ship gunnery specs brought in line with the current weapons
-- [`Resources/ServerInfo/_Mono/Guidebook/Specifications/missiles.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Specifications/missiles.xml): ship gunnery specs brought in line with the current weapons
 
 <!-- WOLFGATE-GENERATED END -->

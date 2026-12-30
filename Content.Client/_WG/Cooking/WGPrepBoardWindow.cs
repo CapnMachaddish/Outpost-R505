@@ -72,6 +72,10 @@ public sealed class WGPrepBoardWindow : DefaultWindow
         left.AddChild(new Label { Text = Loc.GetString("wg-prep-ui-on-board"), StyleClasses = { "LabelHeading" } });
         _items = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
         left.AddChild(new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, Children = { _items } });
+        // Always there: an empty board has no Chop buttons to learn it from.
+        var help = new RichTextLabel { HorizontalExpand = true };
+        help.SetMessage(Loc.GetString("wg-prep-ui-help"));
+        left.AddChild(help);
         _main.AddChild(left);
 
         var right = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 4 };

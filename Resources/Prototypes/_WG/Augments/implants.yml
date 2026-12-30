@@ -56,6 +56,10 @@
       - "#5cff6e" # green
       - "#41D7D9" # Gen 4 cyan
       - "#FFE4B3" # white
+      phosphorNames:
+      - wg-augment-phosphor-green
+      - wg-augment-phosphor-cyan
+      - wg-augment-phosphor-white
 
 # Deployed items
 
@@ -160,6 +164,12 @@
   id: WGAugmentFingerLighterFlame
   name: finger lighter
   description: A lighter built into a fingertip.
+  components:
+  # Comes out lit, so flicking the implant on gives a flame and its light at once, as bright as a zippo.
+  - type: ItemToggle
+    activated: true
+  - type: PointLight
+    radius: 1.2
 
 # The Hotaru's beam: a light laser with a little more bite.
 - type: entity
@@ -213,6 +223,19 @@
     autoRechargePauseTime: 1.5
   - type: AmmoCounter
   - type: Appearance
+
+# The Kaginawa's hook: the grappling gun, worth nothing by itself.
+- type: entity
+  categories: [ DoNotMap, HideSpawnMenu ]
+  parent: WeaponGrapplingGun
+  id: WGAugmentGrapplingGun
+  name: palm grapple
+  description: A grappling hook that fires from the palm, on a winch in the forearm.
+  components:
+  - type: StaticPrice
+    price: 0
+  - type: PhysicalComposition
+    materialComposition: {}
 
 # The Zaslon's shield. WGHandShieldSystem does the blocking; the item only fills the hand and shows it.
 - type: entity
@@ -499,8 +522,8 @@
 
 - type: entity
   id: WGActionCycleThermalTint
-  name: Cycle Night Vision
-  description: Switch your eyes' night vision to the next tint, from green through cyan and white, then off.
+  name: Night Vision
+  description: Pick your eyes' night vision on a wheel. Choose green, cyan, white or off.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -508,7 +531,7 @@
     checkCanInteract: false
     icon: { sprite: _White/Clothing/Eyes/Goggles/nightvision.rsi, state: icon }
     itemIconStyle: NoItem
-    event: !type:WGCycleThermalTintEvent
+    event: !type:WGOpenPhosphorWheelEvent
 
 - type: entity
   id: WGActionHaloBurst
@@ -584,6 +607,38 @@
   name: Right Hand Shield
   description: Raise a shield from your right palm, or lower it. It only covers your front, and it only recharges while lowered.
   categories: [ HideSpawnMenu ]
+
+- type: entity
+  id: WGActionToggleLeftGrapple
+  name: Left Palm Grapple
+  description: Swing the grappling hook out of your left palm, or put it away.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    icon: { sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi, state: base }
+    itemIconStyle: NoItem
+    event: !type:WGToggleDeployableImplantEvent
+
+- type: entity
+  parent: WGActionToggleLeftGrapple
+  id: WGActionToggleRightGrapple
+  name: Right Palm Grapple
+  description: Swing the grappling hook out of your right palm, or put it away.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  id: WGActionToggleMagSoles
+  name: Toggle Magnetic Soles
+  description: Switch the magnets in your sole on or off. On, they hold you to the floor and slow you down, as magboots do.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    icon: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon }
+    iconOn: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon-on }
+    itemIconStyle: NoItem
+    event: !type:WGToggleMagSolesEvent
 
 - type: entity
   id: WGActionOpticalCamo
@@ -785,6 +840,62 @@
     targetBodyPartSymmetry: Right
     componentsToUser:
     - type: TrapAvoider
+
+- type: entity
+  parent: BaseAutosurgeon
+  id: WGAutosurgeonLeftGrapple
+  name: autosurgeon (left KG-3 "Kaginawa")
+  description: Winds a grappling hook and its winch into the palm of the left hand.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Hand
+    targetBodyPartSymmetry: Left
+    componentsToPart:
+    - type: WGGrappleHand
+      items: [ WGAugmentGrapplingGun ]
+      action: WGActionToggleLeftGrapple
+      deploySound: /Audio/Items/change_drill.ogg
+      retractSound: /Audio/Items/change_drill.ogg
+
+- type: entity
+  parent: BaseAutosurgeon
+  id: WGAutosurgeonRightGrapple
+  name: autosurgeon (right KG-3 "Kaginawa")
+  description: Winds a grappling hook and its winch into the palm of the right hand.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Hand
+    targetBodyPartSymmetry: Right
+    componentsToPart:
+    - type: WGGrappleHand
+      items: [ WGAugmentGrapplingGun ]
+      action: WGActionToggleRightGrapple
+      deploySound: /Audio/Items/change_drill.ogg
+      retractSound: /Audio/Items/change_drill.ogg
+
+- type: entity
+  parent: BaseAutosurgeon
+  id: WGAutosurgeonLeftMagSole
+  name: autosurgeon (left MS-6 "Yakor")
+  description: Sets switchable magnets into the left sole.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Foot
+    targetBodyPartSymmetry: Left
+    componentsToPart:
+    - type: WGMagSoleFoot
+
+- type: entity
+  parent: BaseAutosurgeon
+  id: WGAutosurgeonRightMagSole
+  name: autosurgeon (right MS-6 "Yakor")
+  description: Sets switchable magnets into the right sole.
+  components:
+  - type: AutoSurgeon
+    targetBodyPart: Foot
+    targetBodyPartSymmetry: Right
+    componentsToPart:
+    - type: WGMagSoleFoot
 
 - type: entity
   parent: BaseAutosurgeon

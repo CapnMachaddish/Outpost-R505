@@ -45,7 +45,7 @@ public sealed class WGIdleHelmSleepTest
                 EntityUid source = default;
                 for (var i = 0; i < 16 && steerer == null; i++)
                 {
-                    source = entMan.SpawnEntity(null, map.GridCoords);
+                    source = entMan.SpawnAttachedTo(null, map.GridCoords);
                     if (WGTickSpread.Due(source, timing.CurTick, SteeringPeriod))
                         continue;
                     steerer = entMan.AddComponent<ShipSteererComponent>(source);

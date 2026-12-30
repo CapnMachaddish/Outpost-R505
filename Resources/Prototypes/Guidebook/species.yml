@@ -1,7 +1,8 @@
 - type: guideEntry
   id: Species
   name: guide-entry-species
-  text: "/ServerInfo/Guidebook/Mobs/Species.xml"
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
+  text: "/ServerInfo/Guidebook/Mobs/Species.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Arachnid
   - Diona # Note: Frontier changes inside
@@ -32,63 +33,64 @@
   - Tajaran # Goobstation
   - Feroxi
   - Flight # CE
+  - WGMachineSystems # WOLFGATE(RaceIpc): what IPCs, Synths and Protogens share
 
 - type: guideEntry
   id: Arachnid
   name: species-name-arachnid
-  text: "/ServerInfo/Guidebook/Mobs/Arachnid.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Arachnid.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Diona
   name: species-name-diona
-  text: "/ServerInfo/_NF/Guidebook/Mobs/Diona.xml" # Frontier: moved to _NF folder
+  text: "/ServerInfo/_NF/Guidebook/Mobs/Diona.md" # Frontier: moved to _NF folder # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Dwarf
   name: species-name-dwarf
-  text: "/ServerInfo/_NF/Guidebook/Mobs/Dwarf.xml" # Frontier: moved to _NF folder
+  text: "/ServerInfo/_NF/Guidebook/Mobs/Dwarf.md" # Frontier: moved to _NF folder # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Human
   name: species-name-human
-  text: "/ServerInfo/Guidebook/Mobs/Human.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Human.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Moth
   name: species-name-moth
-  text: "/ServerInfo/Guidebook/Mobs/Moth.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Moth.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Reptilian
   name: species-name-reptilian
-  text: "/ServerInfo/Guidebook/Mobs/_Mono/MonoReptilian.xml" # Mono
+  text: "/ServerInfo/Guidebook/Mobs/_Mono/MonoReptilian.md" # Mono # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: SlimePerson
   name: species-name-slime
-  text: "/ServerInfo/Guidebook/Mobs/SlimePerson.xml"
+  text: "/ServerInfo/Guidebook/Mobs/SlimePerson.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Vox
   name: species-name-vox
-  text: "/ServerInfo/Guidebook/Mobs/Vox.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Vox.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Resomi
   name: species-name-resomi
-  text: "/ServerInfo/Guidebook/Mobs/Resomi.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Resomi.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Protogen
   name: species-name-protogen
-  text: "/ServerInfo/Guidebook/Mobs/Protogen.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Protogen.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: IPC
   name: species-name-ipc
-  text: "/ServerInfo/Guidebook/Mobs/IPCs.xml"
+  text: "/ServerInfo/Guidebook/Mobs/IPCs.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Tajaran
   name: species-name-tajaran
-  text: "/ServerInfo/Guidebook/Mobs/Tajaran.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Tajaran.md" # WOLFGATE(Guidebook): Markdown page

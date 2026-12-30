@@ -24,8 +24,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      210: Critical
+      270: Dead
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -39,8 +39,8 @@
     - ActionXenoTailStab
     - ActionXenoAcidWeak
     - ActionXenoSlowingSpit
-    - ActionXenoScatteredSpit
     - ActionXenoParalyzingSlash
+    - WGActionDrainingBite
     - ActionXenoDevolve
     tier: 1
     hudOffset: -0.15,0.157
@@ -66,8 +66,9 @@
     - CMXenoQueen
   - type: XenoAcid
   - type: XenoParalyzingSlash
+  - type: WGParatoxinClaws
   - type: XenoSlowingSpit
-  - type: XenoScatteredSpit
+    projectileId: WGParatoxinSpit
   - type: MeleeWeapon
     damage:
       types:

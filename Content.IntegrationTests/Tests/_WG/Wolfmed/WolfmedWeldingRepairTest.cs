@@ -49,8 +49,8 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity(prototype, map.GridCoords);
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo(prototype, map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.RemoveComponent<BarotraumaComponent>(body);
             entities.RemoveComponent<BarotraumaComponent>(user);
             entities.RemoveComponent<TemperatureComponent>(body);
@@ -62,7 +62,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
             {
                 var torso = graph.GetBodyChildrenOfType(body, BodyPartType.Torso).Single().Id;
                 Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(part), Is.True);
-                part = entities.SpawnEntity(replacement, map.GridCoords);
+                part = entities.SpawnAttachedTo(replacement, map.GridCoords);
                 var slot = target == TargetBodyPart.LeftLeg ? "left leg" : "right leg";
                 Assert.That(graph.AttachPart(torso, slot, part), Is.True);
             }
@@ -82,7 +82,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
             if (replacement != null)
                 Assert.That(entities.GetComponent<BloodstreamComponent>(body).BleedAmount, Is.GreaterThan(0f));
 
-            tool = entities.SpawnEntity("Welder", map.GridCoords);
+            tool = entities.SpawnAttachedTo("Welder", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(tool, user), Is.True);
             entities.GetComponent<TargetingComponent>(user).Target = target;
@@ -143,8 +143,8 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity(mobId, map.GridCoords);
-            var user = self ? body : entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo(mobId, map.GridCoords);
+            var user = self ? body : entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.RemoveComponent<BarotraumaComponent>(body);
             entities.RemoveComponent<TemperatureComponent>(body);
             entities.RemoveComponent<BarotraumaComponent>(user);
@@ -157,7 +157,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
             Assert.That(entities.System<WoundSystem>().GetWounds(leg).Any(), Is.True, "no breach to weld.");
             Assert.That(entities.GetComponent<BloodstreamComponent>(body).BleedAmount, Is.GreaterThan(0f), "the breach does not leak.");
 
-            tool = entities.SpawnEntity(toolId, map.GridCoords);
+            tool = entities.SpawnAttachedTo(toolId, map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             if (entities.HasComponent<Content.Shared.Item.ItemToggle.Components.ItemToggleComponent>(tool))
                 Assert.That(entities.System<ItemToggleSystem>().TryActivate(tool, user), Is.True);
@@ -195,8 +195,8 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobIPC", map.GridCoords);
-            user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.RemoveComponent<BarotraumaComponent>(body);
             entities.RemoveComponent<TemperatureComponent>(body);
             entities.RemoveComponent<BarotraumaComponent>(user);
@@ -213,7 +213,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
             foreach (var breach in breaches)
                 Assert.That(embedded.Add(breach, "WGWolfmedSpentRound", 1, 1), Is.EqualTo(1));
 
-            tool = entities.SpawnEntity("Welder", map.GridCoords);
+            tool = entities.SpawnAttachedTo("Welder", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(tool, user), Is.True);
             entities.GetComponent<TargetingComponent>(user).Target = TargetBodyPart.RightLeg;
@@ -274,8 +274,8 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.RemoveComponent<BarotraumaComponent>(body);
             entities.RemoveComponent<TemperatureComponent>(body);
             entities.RemoveComponent<BarotraumaComponent>(user);
@@ -291,14 +291,14 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
             Assert.That(embedded.Add(breach, "WGWolfmedSpentRound", 1, 1), Is.EqualTo(1));
             entities.GetComponent<TargetingComponent>(user).Target = TargetBodyPart.Torso;
 
-            var knife = entities.SpawnEntity("KitchenKnife", map.GridCoords);
+            var knife = entities.SpawnAttachedTo("KitchenKnife", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, knife), Is.True);
             var cut = new AfterInteractUsingEvent(user, knife, body, map.GridCoords, true);
             entities.EventBus.RaiseLocalEvent(body, cut);
             Assert.That(cut.Handled, Is.False, "a knife dug into a limb the doll was not on.");
             entities.DeleteEntity(knife);
 
-            var hemostat = entities.SpawnEntity("Hemostat", map.GridCoords);
+            var hemostat = entities.SpawnAttachedTo("Hemostat", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, hemostat), Is.True);
             var pull = new AfterInteractUsingEvent(user, hemostat, body, map.GridCoords, true);
             entities.EventBus.RaiseLocalEvent(body, pull);
@@ -345,8 +345,8 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobIPC", map.GridCoords);
-            user = self ? body : entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            user = self ? body : entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.RemoveComponent<BarotraumaComponent>(body);
             entities.RemoveComponent<TemperatureComponent>(body);
             entities.RemoveComponent<BarotraumaComponent>(user);
@@ -358,7 +358,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
             var piercing = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>(PiercingProto);
             for (var i = 0; i < hits; i++)
             {
-                var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+                var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
                 entities.System<DamageableSystem>().TryChangeDamage(body, new DamageSpecifier(piercing, damage),
                     origin: null, targetPart: aim, tool: bullet);
             }
@@ -366,7 +366,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
             Assert.That(entities.System<WolfmedEmbeddedObjectSystem>().GetPartCount(torso), Is.GreaterThan(0),
                 $"Precondition: the round did not lodge. {Describe()}");
 
-            var hemostat = entities.SpawnEntity("Hemostat", map.GridCoords);
+            var hemostat = entities.SpawnAttachedTo("Hemostat", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, hemostat), Is.True);
             entities.GetComponent<TargetingComponent>(user).Target = aim;
         });
@@ -400,7 +400,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
 
             var hands = entities.System<SharedHandsSystem>();
             hands.TryDrop(user, hands.GetActiveItem(user)!.Value);
-            var tool = entities.SpawnEntity("Welder", map.GridCoords);
+            var tool = entities.SpawnAttachedTo("Welder", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(user, tool), Is.True);
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(tool, user), Is.True);
             var interact = new InteractUsingEvent(user, tool, body, map.GridCoords);
@@ -435,8 +435,8 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.RemoveComponent<BarotraumaComponent>(body);
             entities.RemoveComponent<TemperatureComponent>(body);
             entities.RemoveComponent<BarotraumaComponent>(user);
@@ -450,7 +450,7 @@ public sealed class WolfmedWeldingRepairTest : WolfmedGameTest
                 .TryApplyPartDamage(body, leg, new DamageSpecifier(slash, 100), user, ignoreResistances: true), Is.True);
             Assert.That(entities.System<WoundSystem>().GetWounds(leg).Any(), Is.True, "no breach to weld.");
 
-            var tool = entities.SpawnEntity("Welder", map.GridCoords);
+            var tool = entities.SpawnAttachedTo("Welder", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(tool, user), Is.True);
             entities.GetComponent<TargetingComponent>(user).Target = TargetBodyPart.RightLeg;

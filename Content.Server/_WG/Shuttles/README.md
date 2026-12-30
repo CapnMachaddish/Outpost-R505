@@ -10,9 +10,14 @@ bubbles are taken from the point it looks at rather than from the helm. It draws
 do-after bars, so it can't be used to spot people outside a hull.
 
 In every camera view, hull cameras and EXTERNAL alike, positional sound is still heard from the pilot's own body:
-the client `ShuttleCameraListenerSystem` takes over the engine's per-sound pass while a view is up, judges range and
-occlusion from the body, and places each sound so the eye-bound engine listener hears it from there. The ship PA
-picks its nearest speaker from the same point.
+the client `ShuttleCameraListenerSystem` takes over the engine's per-sound pass, judges range and occlusion from the
+body, and places each sound so the eye-bound engine listener hears it from there. The ship PA picks its nearest
+speaker from the same point.
+
+The same system keeps far-off ship sounds out of the lobby. The engine turns a sound up, with no range check, each time
+its state reaches the client, and the lobby listens from the map origin, where an unplaced sound sits. So the system
+moves every sound that can't be heard far away, and the lobby hears no positional sound at all. Global sounds, such as
+announcements, still play there.
 
 The cockpit HULL gauge averages the condition of surveyed hull locations, including missing floors and destroyed
 walls, windows (diagonal ones included) and airtight doors; curtains, gates, machinery and furniture do not
@@ -47,8 +52,29 @@ in the client cvars `wg.radar_show_iff`, `wg.radar_show_iff_detailed` and `wg.ra
 `ShuttleNavControl.Settings.cs`. Docks always show on player radars. The
 rotation and anchor modes still start from each console's own defaults.
 
+Docks at loading bays show in amber on radars and docking screens instead of the usual purple. `WGCargoDockSystem` marks an
+airlock dock when a conveyor belt lies on any of the eight tiles around it, on map load or when either is built, so a bay
+needs no mapping work. A dock whose map sets its own `radarColor` keeps it.
+
+The helm takes a turn rate limit beside its speed limit, in degrees a second. It sits on the grid
+(`WGTurnLimitComponent`), so every helm aboard shows it, and `MoverController.TurnLimit.cs` cuts the turning torque of any
+input to it: a pilot, several pilots, the facing key or the autopilot. A ship knocked past the limit slows to it with its own
+thrust when it next turns. The limit is not saved with the ship.
+
 Autopilot arrival, cancellation and manual takeover use the supplied disengagement cue credited to gandalf.
 The mono import supports positional audio and plays at -7 dB; other console and navigation cues retain their sounds.
+
+A helm's autopilot that can't get past what is in its way brakes, switches off and says why
+(`ShipSteeringSystem.NoPath.cs`). That is either every way blocked for 1.5 s, as deep in a rock field, or 25 s without
+coming 5 m closer while it spent at least 5 s of them dodging, as with a station straight between it and its destination:
+backing off one thing is always safe, so the first never happens there and it used to go back and forth for good. A slow
+ship with a clear way, or one working its way round, flies on. Ships docked to the helm's own are not dodged. NPC pilots
+steer as before, and "Dock at" is left out: it has its own tries and messages. `AutopilotNoPathTest` covers it.
+The hull a destination is on is never dodged, so a helm sent to a point on another ship or a station stops 20 to 40 m
+short of that hull instead (`ShipSteeringSystem.Standoff.cs`, `AutopilotStandoffTest`).
+Every pilot dodges as a circle round the middle of its ship's tiles (`ShipSteeringSystem.HullCentre.cs`). It used to be
+round the grid's origin, which is wherever the mapper laid the first tile and can be off the hull altogether, so a ship
+such as the Tetsu-kuzu, built 42 m from its origin, flew into hulls it thought it was clearing (`AutopilotHullCentreTest`).
 
 Entry points: the server `ShipStatusSystem`, `CollisionWarningSystem`, `ShuttleCameraSystem` and
 `ShuttleNavMapSystem`; the client `ShipScreen`, `ShipViewControl`, `CollisionWarningBanner` and `ShuttleCameraBar`,
@@ -80,6 +106,18 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 (`ShuttleSystem.GetFtlGroupMass`), so a light drive pod docked to a heavy ship can't jump it on the pod's own mass.
 `FtlGroupMassTest` covers it.
 
+A powered helm within range stops a jump, since that is mostly a chase. Ships docked at a station
+(`ShuttleConsoleSystem.WgParkedAtStation`) don't count, straight on or through another docked ship.
+`WGFtlParkedShipTest` covers it.
+
+A shortband call from a player aboard a player ship whose IFF shows reads `[Ship Name] Speaker` (#521). One marked hook
+in `RadioSystem` calls `RadioSystem.ShipName.cs`, which leaves out NPCs and anyone on a station, a POI or a ship running
+dark.
+
+`WGHeldInputReleaseSystem` lets go of the walking and helm keys of a player whose client has acknowledged no game state
+for 2 seconds, and of a pilot whose player disconnects or leaves the body. The server is only told when a key goes down
+and comes up, and the helm stays open for a body nobody is in, so a dropped connection used to leave a ship accelerating.
+A player whose client comes back presses the key again. `WGHeldInputReleaseTest` covers it.
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -90,8 +128,16 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.Server/_WG/Shuttles/ApplyIFFFlagsToDockedShipsSystem.Wolfgate.cs`](ApplyIFFFlagsToDockedShipsSystem.Wolfgate.cs)
 - [`Content.Server/_WG/Shuttles/DockedHostIffFlagsComponent.cs`](DockedHostIffFlagsComponent.cs)
 - [`Content.Server/_WG/Shuttles/FTLAntiCollisionSystem.DockedGroup.cs`](FTLAntiCollisionSystem.DockedGroup.cs)
+- [`Content.Server/_WG/Shuttles/MoverController.HeldInput.cs`](MoverController.HeldInput.cs)
+- [`Content.Server/_WG/Shuttles/MoverController.TurnLimit.cs`](MoverController.TurnLimit.cs)
 - [`Content.Server/_WG/Shuttles/NavMapSystem.Wolfgate.cs`](NavMapSystem.Wolfgate.cs)
+- [`Content.Server/_WG/Shuttles/RadioSystem.ShipName.cs`](RadioSystem.ShipName.cs)
+- [`Content.Server/_WG/Shuttles/ShipSteeringSystem.HullCentre.cs`](ShipSteeringSystem.HullCentre.cs)
+- [`Content.Server/_WG/Shuttles/ShipSteeringSystem.NoPath.cs`](ShipSteeringSystem.NoPath.cs)
+- [`Content.Server/_WG/Shuttles/ShipSteeringSystem.Standoff.cs`](ShipSteeringSystem.Standoff.cs)
+- [`Content.Server/_WG/Shuttles/ShuttleConsoleAutopilotSystem.NoPath.cs`](ShuttleConsoleAutopilotSystem.NoPath.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleConsoleSystem.FtlDrive.cs`](ShuttleConsoleSystem.FtlDrive.cs)
+- [`Content.Server/_WG/Shuttles/ShuttleConsoleSystem.FtlParked.cs`](ShuttleConsoleSystem.FtlParked.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleSystem.FtlMass.cs`](ShuttleSystem.FtlMass.cs)
 - [`Content.Server/_WG/Shuttles/Systems/CollisionWarningSystem.cs`](Systems/CollisionWarningSystem.cs)
 - [`Content.Server/_WG/Shuttles/Systems/ShipStatusSystem.cs`](Systems/ShipStatusSystem.cs)
@@ -99,6 +145,9 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.Server/_WG/Shuttles/Systems/ShipStatusSystem.Hull.cs`](Systems/ShipStatusSystem.Hull.cs)
 - [`Content.Server/_WG/Shuttles/Systems/ShuttleCameraSystem.cs`](Systems/ShuttleCameraSystem.cs)
 - [`Content.Server/_WG/Shuttles/Systems/ShuttleNavMapSystem.cs`](Systems/ShuttleNavMapSystem.cs)
+- [`Content.Server/_WG/Shuttles/Systems/WGCargoDockSystem.cs`](Systems/WGCargoDockSystem.cs)
+- [`Content.Server/_WG/Shuttles/Systems/WGHeldInputReleaseSystem.cs`](Systems/WGHeldInputReleaseSystem.cs)
+- [`Content.Server/_WG/Shuttles/Systems/WGTurnLimitSystem.cs`](Systems/WGTurnLimitSystem.cs)
 
 ### Shared
 
@@ -113,6 +162,7 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.Shared/_WG/Shuttles/WGFtlDriveStatus.cs`](../../../Content.Shared/_WG/Shuttles/WGFtlDriveStatus.cs)
 - [`Content.Shared/_WG/Shuttles/WGHullDeconstructedEvent.cs`](../../../Content.Shared/_WG/Shuttles/WGHullDeconstructedEvent.cs)
 - [`Content.Shared/_WG/Shuttles/WGHullTileDeconstructedEvent.cs`](../../../Content.Shared/_WG/Shuttles/WGHullTileDeconstructedEvent.cs)
+- [`Content.Shared/_WG/Shuttles/WGTurnLimitComponent.cs`](../../../Content.Shared/_WG/Shuttles/WGTurnLimitComponent.cs)
 
 ### Client
 
@@ -127,6 +177,7 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.Client/_WG/Shuttles/UI/CollisionWarningBanner.xaml.cs`](../../../Content.Client/_WG/Shuttles/UI/CollisionWarningBanner.xaml.cs)
 - [`Content.Client/_WG/Shuttles/UI/MapScreen.DestinationSearch.cs`](../../../Content.Client/_WG/Shuttles/UI/MapScreen.DestinationSearch.cs)
 - [`Content.Client/_WG/Shuttles/UI/MapScreen.FtlDrive.cs`](../../../Content.Client/_WG/Shuttles/UI/MapScreen.FtlDrive.cs)
+- [`Content.Client/_WG/Shuttles/UI/NavScreen.TurnLimit.cs`](../../../Content.Client/_WG/Shuttles/UI/NavScreen.TurnLimit.cs)
 - [`Content.Client/_WG/Shuttles/UI/ShipScreen.xaml`](../../../Content.Client/_WG/Shuttles/UI/ShipScreen.xaml)
 - [`Content.Client/_WG/Shuttles/UI/ShipScreen.xaml.cs`](../../../Content.Client/_WG/Shuttles/UI/ShipScreen.xaml.cs)
 - [`Content.Client/_WG/Shuttles/UI/ShipViewControl.cs`](../../../Content.Client/_WG/Shuttles/UI/ShipViewControl.cs)
@@ -141,10 +192,15 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.Client/_WG/Shuttles/UI/ShuttleNavControl.ZoomToMouse.cs`](../../../Content.Client/_WG/Shuttles/UI/ShuttleNavControl.ZoomToMouse.cs)
 - [`Content.Client/_WG/Shuttles/UI/ShuttlePoiPointerOverlay.cs`](../../../Content.Client/_WG/Shuttles/UI/ShuttlePoiPointerOverlay.cs)
 - [`Content.Client/_WG/Shuttles/UI/WGFtlDriveNotice.cs`](../../../Content.Client/_WG/Shuttles/UI/WGFtlDriveNotice.cs)
+- [`Content.Client/_WG/Shuttles/UI/WGTurnLimitBox.cs`](../../../Content.Client/_WG/Shuttles/UI/WGTurnLimitBox.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotHullCentreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotHullCentreTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotStandoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotStandoffTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/CargoDockColorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CargoDockColorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs)
@@ -160,8 +216,11 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleExternalCameraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleExternalCameraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleNavMapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleNavMapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleSoundPlacementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleSoundPlacementTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/TurnLimitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/TurnLimitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveWindowTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlParkedShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlParkedShipTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/WGHeldInputReleaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGHeldInputReleaseTest.cs)
 
 ### Unit tests
 
@@ -173,12 +232,15 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Shuttles/autopilot.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/autopilot.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/collision-warning.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/collision-warning.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/destination-search.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/destination-search.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/ftl-drive.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/ftl-drive.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/radar-zoom.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/radar-zoom.ftl)
+- [`Resources/Locale/en-US/_WG/Shuttles/radio-ship-name.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/radio-ship-name.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/ship-view.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/ship-view.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/shuttle-camera.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/shuttle-camera.ftl)
+- [`Resources/Locale/en-US/_WG/Shuttles/turn-limit.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/turn-limit.ftl)
 
 ### Audio
 
@@ -227,6 +289,14 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
   - per-ship done flag on the blackboard
   - the done flag is per ship, not on the shared operator
   - every ship shares this operator, so its flag let one ship's stop silence another's arrival
+- [`Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs`](../../_Mono/NPC/HTN/ShipSteeringSystem.cs)
+  - a helm sent to a point on another ship stops beside it instead of ramming it
+  - keep off the hull aimed at
+  - a helm's autopilot that can't get past what's in its way brakes and switches off; NPC pilots fly on
+  - a helm's autopilot doesn't dodge what is docked to its own ship
+  - the circle sits on the middle of the hull, not on a grid origin that can lie well off it
+- [`Content.Server/Physics/Controllers/MoverController.cs`](../../Physics/Controllers/MoverController.cs): the helm's turn rate limit holds for every pilot and the autopilot
+- [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): shortband calls from a player ship carry its name
 - [`Content.Server/Shuttles/Components/ShuttleConsoleComponent.cs`](../../Shuttles/Components/ShuttleConsoleComponent.cs): use the supplied quiet autopilot disengagement cue.
 - [`Content.Server/Shuttles/Systems/FTLAntiCollisionSystem.cs`](../../Shuttles/Systems/FTLAntiCollisionSystem.cs)
   - the docked grids arrive too, so check their hulls as well as the pilot's
@@ -242,6 +312,8 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.FTL.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.FTL.cs)
   - the no-drive refusal goes only to the sender
   - a jump needs a powered drive; this is the test the helm's FTL page reports
+  - from the jumping ship; it was from the other ship to its own helm, so small ships blocked at full range
+  - a ship docked at a station isn't in the fight the check is there for
   - docked grids that jump along count toward the mass
   - takes the jumping group's mass
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.FasterThanLight.cs`](../../Shuttles/Systems/ShuttleSystem.FasterThanLight.cs)

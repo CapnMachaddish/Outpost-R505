@@ -12,8 +12,9 @@ namespace Content.Client._WG.PixelShift;
 /// still play from the mob's own base and the tilt stacks on whatever rotation they leave. The shown values glide to
 /// the set ones each frame. <see cref="WGPixelShiftRestoreSystem"/> takes them back off before the next frame.
 /// </summary>
-public sealed class WGPixelShiftVisualsSystem : EntitySystem
+public sealed partial class WGPixelShiftVisualsSystem : EntitySystem
 {
+    [Dependency] private Content.Client._WG.Liquids.WGLiquidVisualsSystem _swim = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
     /// <summary>
@@ -59,6 +60,7 @@ public sealed class WGPixelShiftVisualsSystem : EntitySystem
 
             var offset = shift.ShownOffset / EyeManager.PixelsPerMeter;
             var tilt = Angle.FromDegrees(shift.ShownTilt);
+            _swim.AddStroke(uid, ref offset, ref tilt);
 
             shift.AppliedOffset = offset;
             shift.AppliedTilt = tilt;

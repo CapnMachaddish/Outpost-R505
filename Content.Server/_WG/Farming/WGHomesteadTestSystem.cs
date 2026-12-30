@@ -12,7 +12,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Farming;
 
 /// <summary>Builds a queued test ground once its world has finished generating.</summary>
-public sealed class WGHomesteadTestSystem : EntitySystem
+public sealed partial class WGHomesteadTestSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private BiomeSystem _biomes = default!;
@@ -54,7 +54,7 @@ public sealed class WGHomesteadTestSystem : EntitySystem
     /// <summary>Wipes the patch to bare biome ground and reserves it, keeping players.</summary>
     public void Clear(EntityUid ground, Box2 patch)
     {
-        if (!TryComp<MapGridComponent>(ground, out var grid) || !TryComp<TransformComponent>(ground, out var xform))
+        if (!TryComp<MapGridComponent>(ground, out var grid) || !TryComp(ground, out TransformComponent? xform))
             return;
 
         var mapId = xform.MapID;

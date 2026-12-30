@@ -129,3 +129,5 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items

@@ -155,6 +155,10 @@ public sealed partial class PlantHolderSystem : EntitySystem
 
     private void OnInteractUsing(Entity<PlantHolderComponent> entity, ref InteractUsingEvent args)
     {
+        // WOLFGATE(RaceDiona): a planter a Diona stands in has refused the seeds already
+        if (args.Handled)
+            return;
+
         var (uid, component) = entity;
 
         if (TryComp(args.Used, out SeedComponent? seeds))

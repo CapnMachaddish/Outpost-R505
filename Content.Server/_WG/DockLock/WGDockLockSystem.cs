@@ -20,7 +20,7 @@ namespace Content.Server._WG.DockLock;
 /// locked it: that is a clamp, which holds both sides. Only the ship's crew can lock or unlock a port, from its helm's
 /// docking screen.
 /// </summary>
-public sealed class WGDockLockSystem : EntitySystem
+public sealed partial class WGDockLockSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private ShuttleConsoleSystem _consoles = default!;

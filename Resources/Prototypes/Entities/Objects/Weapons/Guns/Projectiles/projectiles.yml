@@ -184,25 +184,6 @@
     length: 3
 
 - type: entity
-  id: BaseBulletAP
-  name: base bullet armor-piercing
-  parent: BaseBullet
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
-    layers:
-    - state: piercing
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 11 # 20% decrease
-    ignoreResistances: true
-  - type: Tracer # Mono
-    color: "#71C978FF"
-    length: 3
-
-- type: entity
   id: BaseBulletUranium
   name: base bullet uranium
   parent: BaseBullet
@@ -595,7 +576,6 @@
   - type: Reflective
     reflective:
     - Energy
-
 
 - type: entity
   parent: AnomalousParticleDelta

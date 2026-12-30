@@ -39,7 +39,7 @@ public sealed partial class WGCreateGradedEntity : EntityEffect
 
         for (var i = 0; i < count; i++)
         {
-            var uid = entMan.SpawnEntity(Entity, coords);
+            var uid = entMan.Spawn(Entity, coords);
             transform.AttachToGridOrMap(uid);
 
             if (grade >= Solution.StandardPurityThreshold)

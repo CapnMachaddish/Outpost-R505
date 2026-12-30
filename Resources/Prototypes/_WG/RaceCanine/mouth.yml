@@ -1,0 +1,9 @@
+# Something is between a Canine's teeth: a small item or a friend's collar. A click lets go.
+- type: alert
+  id: WGMouthFull
+  clickEvent: !type:WGMouthLetGoAlertEvent
+  icons:
+  - sprite: _RMC14/Actions/species_emotes.rsi
+    state: snarl
+  name: wg-canine-mouth-alert-name
+  description: wg-canine-mouth-alert-desc

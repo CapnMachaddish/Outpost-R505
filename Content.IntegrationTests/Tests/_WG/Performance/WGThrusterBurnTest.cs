@@ -25,8 +25,8 @@ public sealed class WGThrusterBurnTest
 
         await server.WaitPost(() =>
         {
-            thruster = entMan.SpawnEntity("Thruster", map.GridCoords);
-            victim = entMan.SpawnEntity("WallSolid", map.GridCoords);
+            thruster = entMan.SpawnAttachedTo("Thruster", map.GridCoords);
+            victim = entMan.SpawnAttachedTo("WallSolid", map.GridCoords);
             comp = entMan.GetComponent<ThrusterComponent>(thruster);
         });
 

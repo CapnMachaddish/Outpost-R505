@@ -46,7 +46,7 @@ public sealed class WGIgnitionExposeTest
             {
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
                 if (Math.Abs(x) == 2 || Math.Abs(y) == 2)
-                    entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+                    entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
             }
 
             entMan.EnsureComponent<GridAtmosphereComponent>(grid);
@@ -71,7 +71,7 @@ public sealed class WGIgnitionExposeTest
 
         EntityUid source = default;
         await server.WaitPost(() =>
-            source = entMan.SpawnEntity("WGIgnitionExposeDummy", new EntityCoordinates(grid, centre.X + 0.5f, centre.Y + 0.5f)));
+            source = entMan.SpawnAttachedTo("WGIgnitionExposeDummy", new EntityCoordinates(grid, centre.X + 0.5f, centre.Y + 0.5f)));
 
         // Unlit, the plasma stays cold: any hotspot below comes from the source.
         await server.WaitRunTicks(30);

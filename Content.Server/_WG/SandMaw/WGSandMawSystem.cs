@@ -37,7 +37,7 @@ namespace Content.Server._WG.SandMaw;
 /// The sand maw: lashes a tentacle round whoever comes near and reels them in, sucks in loose things, swallows what
 /// reaches its throat into its belly, and lets the swallowed tear their way out.
 /// </summary>
-public sealed class WGSandMawSystem : EntitySystem
+public sealed partial class WGSandMawSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private BiomeSystem _biome = default!;
@@ -167,7 +167,7 @@ public sealed class WGSandMawSystem : EntitySystem
             return;
         }
 
-        var grip = Spawn(maw.Comp.Grip, Transform(victim).Coordinates);
+        var grip = SpawnAttachedTo(maw.Comp.Grip, Transform(victim).Coordinates);
         _transform.SetParent(grip, victim);
         _transform.SetLocalPosition(grip, Vector2.Zero);
         var gripComp = EnsureComp<WGSandMawGripComponent>(grip);
@@ -345,7 +345,7 @@ public sealed class WGSandMawSystem : EntitySystem
                 return;
         }
 
-        Spawn(maw.Comp.EscapeTool, new EntityCoordinates(belly, spot + new Vector2(0.5f, 0f)));
+        SpawnAttachedTo(maw.Comp.EscapeTool, new EntityCoordinates(belly, spot + new Vector2(0.5f, 0f)));
     }
 
     /// <summary>
@@ -431,7 +431,7 @@ public sealed class WGSandMawSystem : EntitySystem
             var anchored = new List<EntityUid>();
             foreach (var (tile, _) in tiles)
             {
-                var enumerator = _maps.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+                var enumerator = _maps.GetAnchoredEntities(gridUid, grid, tile);
                 while (enumerator.MoveNext(out var uid))
                     anchored.Add(uid.Value);
             }
@@ -444,16 +444,16 @@ public sealed class WGSandMawSystem : EntitySystem
 
         foreach (var tile in walls)
         {
-            var wall = Spawn(maw.Comp.BellyWall, new EntityCoordinates(gridUid, tile + new Vector2(0.5f)));
+            var wall = SpawnAttachedTo(maw.Comp.BellyWall, new EntityCoordinates(gridUid, tile + new Vector2(0.5f)));
             EnsureComp<WGSandMawBellyWallComponent>(wall).Maw = maw.Owner;
         }
 
         _random.Shuffle(open);
         var next = 0;
         for (; next < Math.Min(6, open.Count); next++)
-            Spawn(maw.Comp.Acid, new EntityCoordinates(gridUid, open[next] + new Vector2(0.5f)));
+            SpawnAttachedTo(maw.Comp.Acid, new EntityCoordinates(gridUid, open[next] + new Vector2(0.5f)));
         for (var glow = 0; glow < 3 && next < open.Count; glow++, next++)
-            Spawn(maw.Comp.Glow, new EntityCoordinates(gridUid, open[next] + new Vector2(0.5f)));
+            SpawnAttachedTo(maw.Comp.Glow, new EntityCoordinates(gridUid, open[next] + new Vector2(0.5f)));
 
         // The loot of the fallen, off the acid.
         if (maw.Comp.Loot is { } loot && next < open.Count)
@@ -461,7 +461,7 @@ public sealed class WGSandMawSystem : EntitySystem
             foreach (var id in _tables.GetSpawns(loot))
             {
                 var tile = open[_random.Next(next, open.Count)];
-                Spawn(id, new EntityCoordinates(gridUid, tile + new Vector2(_random.NextFloat(0.2f, 0.8f), _random.NextFloat(0.2f, 0.8f))));
+                SpawnAttachedTo(id, new EntityCoordinates(gridUid, tile + new Vector2(_random.NextFloat(0.2f, 0.8f), _random.NextFloat(0.2f, 0.8f))));
             }
         }
     }
@@ -471,7 +471,7 @@ public sealed class WGSandMawSystem : EntitySystem
         // Under the maw, a broken wall is just the way out into the rock.
         if (!TryComp(ent.Comp.Maw, out WGSandMawComponent? maw) || !maw.PocketBelly)
             return;
-        var exit = Spawn(ent.Comp.Exit, Transform(ent).Coordinates);
+        var exit = SpawnAttachedTo(ent.Comp.Exit, Transform(ent).Coordinates);
         EnsureComp<WGSandMawExitComponent>(exit).Maw = ent.Comp.Maw;
     }
 

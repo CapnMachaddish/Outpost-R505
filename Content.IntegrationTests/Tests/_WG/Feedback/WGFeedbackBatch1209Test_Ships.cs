@@ -31,8 +31,8 @@ public sealed class WGFeedbackBatch1209ShipsTest
         await server.WaitAssertion(() =>
         {
             var drydock = server.System<WGDrydockSystem>();
-            var adsOnly = server.EntMan.SpawnEntity("WeaponTurretHarbringer", map.GridCoords);
-            var wrenchable = server.EntMan.SpawnEntity("WeaponTurretSunder", map.GridCoords);
+            var adsOnly = server.EntMan.SpawnAttachedTo("WeaponTurretHarbringer", map.GridCoords);
+            var wrenchable = server.EntMan.SpawnAttachedTo("WeaponTurretSunder", map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -61,7 +61,7 @@ public sealed class WGFeedbackBatch1209ShipsTest
             var em = server.EntMan;
             var drydock = server.System<WGDrydockSystem>();
             var maps = server.System<SharedMapSystem>();
-            var console = em.SpawnEntity("WGComputerMobileDrydock", new MapCoordinates(-50, -50, map.MapId));
+            var console = em.Spawn("WGComputerMobileDrydock", new MapCoordinates(-50, -50, map.MapId));
             var pay = em.GetComponent<WGDrydockMaterialPaymentComponent>(console);
 
             var ship = maps.CreateGridEntity(map.MapId).Owner;
@@ -114,7 +114,7 @@ public sealed class WGFeedbackBatch1209ShipsTest
                 DrydockTest.SetFloor(pair, piece, 2);
                 em.AddComponent<LinkedLifecycleGridParentComponent>(hull).LinkedEntities.Add(piece);
                 em.AddComponent<LinkedLifecycleGridChildComponent>(piece).LinkedUid = hull;
-                var cargo = em.SpawnEntity("CrateGenericSteel", new EntityCoordinates(piece, 0.5f, 0.5f));
+                var cargo = em.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(piece, 0.5f, 0.5f));
                 return (hull, piece, cargo);
             }
 

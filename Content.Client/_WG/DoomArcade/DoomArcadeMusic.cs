@@ -50,6 +50,8 @@ public sealed class DoomArcadeMusic : IMusic, IDisposable
     private readonly Task<SoundFont> _soundFont;
 
     private Bgm _current = Bgm.NONE;
+    private string? _track;
+    private int _toldVolume;
     private bool _loop;
     private CancellationTokenSource? _cancel;
     private Task<short[]?>? _pending;
@@ -64,7 +66,9 @@ public sealed class DoomArcadeMusic : IMusic, IDisposable
         set => _config.audio_musicvolume = value;
     }
 
-    /// <summary>The game changed track: the WAD lump, or null for none, and whether it loops.</summary>
+    /// <summary>
+    /// The game changed track, or the player its volume: the WAD lump, or null for none, and whether it loops.
+    /// </summary>
     public event Action<string?, bool>? TrackChanged;
 
     /// <summary>True once the current track has rendered and started.</summary>
@@ -96,12 +100,15 @@ public sealed class DoomArcadeMusic : IMusic, IDisposable
         Stop();
 
         var lump = "D_" + DoomInfo.BgmNames[(int) bgm].ToString().ToUpper();
+        _toldVolume = Volume;
         if (_wad.GetLumpNumber(lump) == -1)
         {
+            _track = null;
             TrackChanged?.Invoke(null, false);
             return;
         }
 
+        _track = lump;
         TrackChanged?.Invoke(lump, loop);
 
         var midi = _wad.ReadLump(lump);
@@ -135,6 +142,12 @@ public sealed class DoomArcadeMusic : IMusic, IDisposable
             if (finished.Result is { Length: > 0 } samples)
                 Play(samples);
 #pragma warning restore RA0004
+        }
+
+        if (_track != null && _toldVolume != Volume)
+        {
+            _toldVolume = Volume;
+            TrackChanged?.Invoke(_track, _loop);
         }
 
         if (_source != null)

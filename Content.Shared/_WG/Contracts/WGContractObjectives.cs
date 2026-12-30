@@ -64,6 +64,7 @@ public sealed partial class WGContractSweep : WGContractObjective
     [DataField]
     public float CacheChance;
 
+    /// <summary>Road sweep: what a cache turns up as.</summary>
     [DataField]
     public EntProtoId Cache = "WGContractRoadsideCache";
 }
@@ -77,6 +78,10 @@ public sealed partial class WGContractClear : WGContractObjective
     /// <summary>What must be destroyed.</summary>
     [DataField(required: true)]
     public WGContractSpawn Targets = default!;
+
+    /// <summary>The objective line, given <c>done</c> and <c>count</c>; the nest or den line when unset.</summary>
+    [DataField]
+    public LocId? Objective;
 
     /// <summary>Hostile mobs placed aboard besides the targets.</summary>
     [DataField]
@@ -265,6 +270,61 @@ public sealed partial class WGContractDeploy : WGContractObjective
     public int PerPoint;
 }
 
+/// <summary>On foot: carry packages from the board to another contract pad on the same station and set them down on it.</summary>
+public sealed partial class WGContractErrand : WGContractObjective
+{
+    /// <summary>What each package is.</summary>
+    [DataField(required: true)]
+    public EntProtoId Package;
+
+    /// <summary>How many packages, rolled between the two.</summary>
+    [DataField]
+    public Vector2i Count = new(1, 1);
+
+    /// <summary>Metres from the destination pad a package set down counts at.</summary>
+    [DataField]
+    public float Range = 1.5f;
+
+    /// <summary>The nearest a destination pad may be to the board the job is taken at.</summary>
+    [DataField]
+    public float MinDistance = 20f;
+
+    /// <summary>Pay added per package.</summary>
+    [DataField]
+    public int PerPackage;
+}
+
+/// <summary>On foot: vermin loose aboard the station the job is taken at; kill every one. Needs no contract pads.</summary>
+public sealed partial class WGContractPests : WGContractObjective
+{
+    /// <summary>What gets loose, one picked for each.</summary>
+    [DataField(required: true)]
+    public List<EntProtoId> Mobs = new();
+
+    /// <summary>How many, rolled between the two.</summary>
+    [DataField]
+    public Vector2i Count = new(4, 6);
+
+    /// <summary>Pay added for each.</summary>
+    [DataField]
+    public int PerPest;
+
+    /// <summary>The nearest one may be let loose to the board the job is taken at, in metres.</summary>
+    [DataField]
+    public float MinDistance = 8f;
+}
+
+/// <summary>A first flight: be aboard a ship that is no contractor's station, flown clear of the board's station.</summary>
+public sealed partial class WGContractLaunch : WGContractObjective
+{
+    /// <summary>Metres the ship must be from the board's station.</summary>
+    [DataField]
+    public float Distance = 500f;
+}
+
+/// <summary>A first landing: set foot on the ground of one of the sector's worlds.</summary>
+public sealed partial class WGContractLanding : WGContractObjective;
+
 /// <summary>Hold a point in open space for a while; raiders are sent against whoever arrives.</summary>
 public sealed partial class WGContractPicket : WGContractObjective
 {
@@ -285,11 +345,15 @@ public sealed partial class WGContractPicket : WGContractObjective
     public float RaiderDistance = 900f;
 
     [DataField]
-    public float MinDistance = 2500f;
+    public float MinDistance = 5000f;
 
     [DataField]
-    public float MaxDistance = 4500f;
+    public float MaxDistance = 8500f;
 
     [DataField]
     public float StationClearance = 2000f;
+
+    /// <summary>How far outside the Lattice's ring of primary anchors the point is placed.</summary>
+    [DataField]
+    public float LatticeClearance = 3500f;
 }

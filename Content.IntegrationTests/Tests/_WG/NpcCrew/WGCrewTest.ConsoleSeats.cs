@@ -44,10 +44,12 @@ public sealed partial class WGCrewTest
     [Test]
     public async Task GunnerStandsWhenChairTaken()
     {
+        await AddAtmosphere();
         var deck = await CreateDeck(new Vector2(6, 0), 7, gravity: true);
         EntityUid gunner = default, chair = default, sitter = default;
         await Server.WaitAssertion(() =>
         {
+            FillCrewTestAir(deck);
             SEntMan.SpawnAtPosition("WGTestGunnery", new EntityCoordinates(deck, new Vector2(3.5f)));
             chair = SEntMan.SpawnAtPosition(SeatChair, new EntityCoordinates(deck, new Vector2(3.5f, 2.5f)));
             sitter = SEntMan.SpawnAtPosition("MobHuman", new EntityCoordinates(deck, new Vector2(3.5f, 2.5f)));

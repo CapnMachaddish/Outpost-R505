@@ -9,7 +9,7 @@ using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.ChatFormatting;
 
-/// <summary>Markup a player types shows as text to listeners; only the emphasis delimiters become tags.</summary>
+/// <summary>Markup a player types shows as text to listeners; only emphasis and the style tags change how it looks.</summary>
 [TestFixture]
 [TestOf(typeof(ChatSystem))]
 public sealed class ChatSpeechEscapeTest
@@ -62,18 +62,20 @@ public sealed class ChatSpeechEscapeTest
         await pair.Client.WaitAssertion(() =>
         {
             var history = pair.Client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>().History;
-            var line = history.Select(h => h.Msg).LastOrDefault(m => m.Channel == channel);
+            // Other lines arrive on these channels too, such as the vacuum warning a test map gives on Emotes.
+            var line = history.Select(h => h.Msg).LastOrDefault(m => m.Channel == channel && m.WrappedMessage.Contains("soft"));
             Assert.That(line, Is.Not.Null, $"No {channel} line reached the client.");
 
             var raw = line!.WrappedMessage;
             Assert.Multiple(() =>
             {
-                Assert.That(ContainsUnescaped(raw, "[color=red]"), Is.False, "Typed color markup reached the listener as a tag.");
+                Assert.That(raw, Does.Not.Contain("[color=red]"), "A typed color must be taken off, not passed on as it is.");
+                Assert.That(ContainsUnescaped(raw, "[wgstyle="), Is.True, "The typed color didn't reach the listener.");
                 Assert.That(ContainsUnescaped(raw, "[font size=40]"), Is.False, "Typed font markup reached the listener as a tag.");
                 Assert.DoesNotThrow(() => FormattedMessage.FromMarkupOrThrow(raw), "The line the listener got doesn't parse.");
                 // Whispers and emotes strip typed markup, as before; speech shows it as text.
                 if (type == InGameICChatType.Speak)
-                    Assert.That(raw, Does.Contain(@"\[color=red]"), "Typed markup in speech should show as text.");
+                    Assert.That(raw, Does.Contain(@"\[font size=40]"), "Typed markup in speech should show as text.");
             });
         });
 

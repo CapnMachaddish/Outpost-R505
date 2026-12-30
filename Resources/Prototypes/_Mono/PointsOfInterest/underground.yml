@@ -4,16 +4,19 @@
 - type: pointOfInterest
   id: Underground
   parent: [BasePOI, BaseRepairablePOI]
-  name: 'Underground Black Market'
+# WOLFGATE(Underground) START: rename the cantina
+#   name: 'Underground Black Market'
+  name: 'The Filthy Grail'
+# WOLFGATE END
   minimumDistance: 18000
   maximumDistance: 25000
   spawnGroup: SyndicateFOB
   gridPath: /Maps/_Mono/POI/underground.yml
   addComponents:
-  # WOLFGATE(Ordnance) START: the faction's ordnance terminal
-  - type: WGOrdnanceStation
-    terminal: WGOrdnanceTerminalUnderground
-  # WOLFGATE END
+# WOLFGATE(Underground) START: retire faction requisitions
+#   - type: WGOrdnanceStation
+#     terminal: WGOrdnanceTerminalUnderground
+# WOLFGATE END
   - type: WGRefusesNarcotics # WOLFGATE(WolfChem): the black market's pallets won't buy narcotics
   # WOLFGATE(ReaverCampaign): the station flies the neutral WGUnderground company, so the Reavers leave it and its cell alone
   - type: Company
@@ -34,7 +37,10 @@
 
 - type: gameMap
   id: Underground
-  mapName: 'Underground Black Market'
+# WOLFGATE(Underground) START: rename the cantina
+#   mapName: 'Underground Black Market'
+  mapName: 'The Filthy Grail'
+# WOLFGATE END
   mapPath: /Maps/_Mono/POI/underground.yml
   minPlayers: 0
   stations:
@@ -54,15 +60,20 @@
         nameOverride: TSF Cargo Monitoring
       components:
         - type: StationNameSetup
-          mapNameTemplate: 'Underground Black Market'
+# WOLFGATE(Underground) START: rename the cantina
+#           mapNameTemplate: 'Underground Black Market'
+          mapNameTemplate: 'The Filthy Grail'
+# WOLFGATE END
         - type: ExtraStationInformation
           icon: /Textures/_Mono/Interface/Misc/LateJoin/underground.png
           stationSubtext: 'frontier-lobby-underground-subtext'
           stationDescription: 'frontier-lobby-underground-description'
         - type: StationJobs
-          availableJobs:
-            Godfather: [ 1, 1 ]
-            Fugitive: [ 5, 5 ]
+          availableJobs: {} # WOLFGATE(Underground): no cantina spawn slots
+# WOLFGATE(Underground) START: retire Underground spawn slots
+#             Godfather: [ 1, 1 ]
+#             Fugitive: [ 5, 5 ]
+# WOLFGATE END
           tags:
           - CentralCommand # no changing these slots
         - type: StationDeadDropHintExempt

@@ -40,7 +40,7 @@ public sealed class AugmentEditorTest
                         Assert.That(icons.Of(augment), Is.Not.Empty, $"{augment.ID} has no icon.");
                 }
 
-                foreach (var style in WGAugmentRules.StylesFor(WGAugmentSlot.LeftArm, proto))
+                foreach (var style in WGAugmentRules.StylesFor(WGAugmentSlot.LeftArm, proto).Where(style => !style.Natural))
                 {
                     Assert.That(icons.Of(style, WGAugmentSlot.LeftArm), Has.Count.EqualTo(2), $"{style.ID} draws an arm and a hand.");
                 }

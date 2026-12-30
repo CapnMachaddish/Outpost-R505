@@ -27,9 +27,9 @@ public sealed class WGItemOfferTest
         EntityUid offerer = default, taker = default, item = default;
         await server.WaitAssertion(() =>
         {
-            offerer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            taker = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            item = entMan.SpawnEntity(Item, map.GridCoords);
+            offerer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            taker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            item = entMan.SpawnAttachedTo(Item, map.GridCoords);
             Assert.That(hands.TryPickup(offerer, item), Is.True);
         });
         await pair.RunTicksSync(5);
@@ -66,9 +66,9 @@ public sealed class WGItemOfferTest
         EntityUid offerer = default, taker = default, item = default;
         await server.WaitAssertion(() =>
         {
-            offerer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            taker = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            item = entMan.SpawnEntity(Item, map.GridCoords);
+            offerer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            taker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            item = entMan.SpawnAttachedTo(Item, map.GridCoords);
             Assert.That(hands.TryPickup(offerer, item), Is.True);
             Assert.That(offers.TryOffer(offerer), Is.True);
             Assert.That(hands.TryDrop(offerer, item), Is.True);

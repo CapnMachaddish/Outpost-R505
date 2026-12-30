@@ -19,7 +19,7 @@ public sealed partial class WGXenoSpoilsComponent : Component
     public int? Chitin;
 
     [DataField]
-    public EntProtoId ChitinEntity = "ChitinChunk";
+    public EntProtoId ChitinEntity = "WGXenoChitinChunk";
 
     /// <summary>Butchered besides the chitin.</summary>
     [DataField]
@@ -51,6 +51,10 @@ public sealed partial class WGXenoSpoilsComponent : Component
 
     [DataField]
     public float ButcherDelay = 8f;
+
+    /// <summary>Recorded at death so transporting or storing the body cannot increase its yield.</summary>
+    [DataField]
+    public bool Immature;
 
     /// <summary>Whether its heart is already out.</summary>
     [ViewVariables]

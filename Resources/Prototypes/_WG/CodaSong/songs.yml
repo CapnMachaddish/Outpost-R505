@@ -1,5 +1,5 @@
-# The song the Coda sings in a drifting mind, and that a fragment's heart sings to anyone near it. Each piece is
-# stems from its generator (make_hymn.py, kept outside the repo) --stems; WGCodaSongSystem mixes them live from the listener's Drift.
+# The song the Coda sings in a drifting mind, and that a fragment's heart sings to anyone near it. Each piece is a set of
+# stems; WGCodaSongSystem mixes them live from the listener's Drift.
 
 # A lullaby in three; the first thing a drifting mind hears.
 - type: wgCodaSong
@@ -145,3 +145,113 @@
     tenor: /Audio/_WG/CodaSong/lament/tenor_turned.ogg
     bass: /Audio/_WG/CodaSong/lament/bass_turned.ogg
     profondo: /Audio/_WG/CodaSong/lament/profondo_turned.ogg
+
+# What the Coda's sites sing (a wgCodaSite's song): each in two settings, a tone apart, that order its tunes differently.
+
+# An evening hymn in C, for the sites that shelter.
+- type: wgCodaSong
+  id: WGCodaSongVespers
+  seconds: 102.8
+  source: site-mercy
+  stems:
+    soprano: /Audio/_WG/CodaSong/vespers/soprano.ogg
+    alto: /Audio/_WG/CodaSong/vespers/alto.ogg
+    tenor: /Audio/_WG/CodaSong/vespers/tenor.ogg
+    bass: /Audio/_WG/CodaSong/vespers/bass.ogg
+    profondo: /Audio/_WG/CodaSong/vespers/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/vespers/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/vespers/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/vespers/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/vespers/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/vespers/profondo_turned.ogg
+
+# The evening hymn set another way, in D.
+- type: wgCodaSong
+  id: WGCodaSongVespersSecond
+  seconds: 102.8
+  source: site-mercy
+  stems:
+    soprano: /Audio/_WG/CodaSong/vespers-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/vespers-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/vespers-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/vespers-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/vespers-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/vespers-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/vespers-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/vespers-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/vespers-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/vespers-ii/profondo_turned.ogg
+
+# A list being read in A minor, for the sites to fear.
+- type: wgCodaSong
+  id: WGCodaSongLitany
+  seconds: 107.04
+  source: site-fear
+  stems:
+    soprano: /Audio/_WG/CodaSong/litany/soprano.ogg
+    alto: /Audio/_WG/CodaSong/litany/alto.ogg
+    tenor: /Audio/_WG/CodaSong/litany/tenor.ogg
+    bass: /Audio/_WG/CodaSong/litany/bass.ogg
+    profondo: /Audio/_WG/CodaSong/litany/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/litany/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/litany/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/litany/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/litany/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/litany/profondo_turned.ogg
+
+# The litany read another way, in G minor.
+- type: wgCodaSong
+  id: WGCodaSongLitanySecond
+  seconds: 106.48
+  source: site-fear
+  stems:
+    soprano: /Audio/_WG/CodaSong/litany-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/litany-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/litany-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/litany-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/litany-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/litany-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/litany-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/litany-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/litany-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/litany-ii/profondo_turned.ogg
+
+# What a Rest sings (Rests module): a hummed line over a low drone, mostly silence.
+- type: wgCodaSong
+  id: WGCodaSongCompline
+  seconds: 91.0
+  source: rest
+  stems:
+    soprano: /Audio/_WG/CodaSong/compline/soprano.ogg
+    alto: /Audio/_WG/CodaSong/compline/alto.ogg
+    tenor: /Audio/_WG/CodaSong/compline/tenor.ogg
+    bass: /Audio/_WG/CodaSong/compline/bass.ogg
+    profondo: /Audio/_WG/CodaSong/compline/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/compline/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/compline/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/compline/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/compline/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/compline/profondo_turned.ogg
+
+# What a rift holds (Rests module): one unresolved chord in three long breaths.
+- type: wgCodaSong
+  id: WGCodaSongFermata
+  seconds: 39.0
+  source: rift
+  stems:
+    soprano: /Audio/_WG/CodaSong/fermata/soprano.ogg
+    alto: /Audio/_WG/CodaSong/fermata/alto.ogg
+    tenor: /Audio/_WG/CodaSong/fermata/tenor.ogg
+    bass: /Audio/_WG/CodaSong/fermata/bass.ogg
+    profondo: /Audio/_WG/CodaSong/fermata/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/fermata/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/fermata/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/fermata/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/fermata/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/fermata/profondo_turned.ogg

@@ -76,7 +76,13 @@ namespace Content.Client.Lobby
             }
 
             profile.EnsureValid(_playerManager.LocalSession!, collection);
-            var characters = new Dictionary<int, ICharacterProfile>(Preferences.Characters) {[slot] = profile};
+            // WOLFGATE(Augments) START: a sale goes out once; a later save before the server answers must not repeat it
+            // var characters = new Dictionary<int, ICharacterProfile>(Preferences.Characters) {[slot] = profile};
+            var kept = profile is HumanoidCharacterProfile { AugmentSales.Count: > 0 } selling
+                ? selling.WithAugmentSales(Array.Empty<ProtoId<Content.Shared._WG.Augments.WGAugmentPrototype>>())
+                : profile;
+            var characters = new Dictionary<int, ICharacterProfile>(Preferences.Characters) {[slot] = kept};
+            // WOLFGATE END
             Preferences = new PlayerPreferences(characters, Preferences.SelectedCharacterIndex, Preferences.AdminOOCColor);
             var msg = new MsgUpdateCharacter
             {

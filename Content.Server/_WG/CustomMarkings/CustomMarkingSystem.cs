@@ -180,8 +180,8 @@ public sealed partial class CustomMarkingSystem : EntitySystem
 
     private static CustomMarkingEntry ToEntry(WolfgateCustomMarking row)
     {
-        var placement = (CustomMarkingPlacement) row.Placement;
-        return new CustomMarkingEntry(row.Id, row.Name, row.ArtHash, Enum.IsDefined(placement) ? placement : CustomMarkingPlacement.Skin, row.Slot);
+        var (placement, sides) = CustomMarkingSides.Unpack(row.Placement);
+        return new CustomMarkingEntry(row.Id, row.Name, row.ArtHash, Enum.IsDefined(placement) ? placement : CustomMarkingPlacement.Skin, row.Slot, sides);
     }
 
     private async void OnSave(CustomMarkingSaveEvent msg, EntitySessionEventArgs args)
@@ -244,7 +244,7 @@ public sealed partial class CustomMarkingSystem : EntitySystem
         CustomMarkingSaveResult result;
         try
         {
-            result = await _db.SaveCustomMarkingAsync(session.UserId, msg.Id, name, (int) msg.Placement, hash, stored,
+            result = await _db.SaveCustomMarkingAsync(session.UserId, msg.Id, name, CustomMarkingSides.Pack(msg.Placement, msg.Sides), hash, stored,
                 _cfg.GetCVar(CustomMarkingCVars.LibraryLimit), _cfg.GetCVar(CustomMarkingCVars.DailyArtLimit), msg.Slot);
         }
         catch (Exception e)

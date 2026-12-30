@@ -6,6 +6,10 @@ namespace Content.Shared._WG.RMCCore.Dialog;
 [Access(typeof(DialogSystem))]
 public sealed partial class DialogComponent : Component
 {
+    /// <summary>Who the dialog was opened for, and the only one who may answer it.</summary>
+    [DataField, AutoNetworkedField]
+    public EntityUid? Reader;
+
     [DataField, AutoNetworkedField]
     public DialogType DialogType;
 

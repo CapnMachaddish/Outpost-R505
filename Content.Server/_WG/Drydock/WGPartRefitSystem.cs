@@ -217,7 +217,7 @@ public sealed partial class WGPartRefitSystem : EntitySystem
 
             for (var i = 0; i < count; i++)
             {
-                _container.Insert(Spawn(replacement, coords), comp.PartContainer);
+                _container.Insert(SpawnAttachedTo(replacement, coords), comp.PartContainer);
             }
 
             changed = true;

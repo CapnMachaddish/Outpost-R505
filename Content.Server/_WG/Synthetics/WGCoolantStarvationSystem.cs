@@ -14,7 +14,7 @@ namespace Content.Server._WG.Synthetics;
 /// A chassis drained below Wolfmed's unconscious fluid line starves its positronic core, which fails in
 /// <see cref="StarveTime"/>: the machine's version of bleeding out. Refilling the fluid stops it.
 /// </summary>
-public sealed class WGCoolantStarvationSystem : EntitySystem
+public sealed partial class WGCoolantStarvationSystem : EntitySystem
 {
     /// <summary>How long a full core lasts with the fluid below the line.</summary>
     public static readonly TimeSpan StarveTime = TimeSpan.FromMinutes(8);

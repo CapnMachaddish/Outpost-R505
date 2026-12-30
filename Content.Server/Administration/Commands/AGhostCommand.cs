@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.RaceSkrell.Dream; // WOLFGATE(RaceSkrell)
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
 using Content.Shared.Ghost;
@@ -91,6 +92,8 @@ public sealed partial class AGhostCommand : LocalizedCommands
                 return;
         }
 
+        _entities.System<WGSkrellDreamSystem>().EndFor(mind.VisitingEntity); // WOLFGATE(RaceSkrell): out of a shared dream first, as a mind visits one thing at a time
+
         var canReturn = mind.CurrentEntity != null
                         && !_entities.HasComponent<GhostComponent>(mind.CurrentEntity);
         var coordinates = player!.AttachedEntity != null
@@ -106,6 +109,11 @@ public sealed partial class AGhostCommand : LocalizedCommands
                 metaDataSystem.SetEntityName(ghost, mind.CharacterName);
             else if (!string.IsNullOrWhiteSpace(player.Name))
                 metaDataSystem.SetEntityName(ghost, player.Name);
+
+            // WOLFGATE(RaceDiona) START: a mind out in something else, such as a nymph, leaves it first, or the visit is refused
+            if (mind.VisitingEntity != null)
+                mindSystem.UnVisit(mindId, mind);
+            // WOLFGATE END
 
             mindSystem.Visit(mindId, ghost, mind);
         }

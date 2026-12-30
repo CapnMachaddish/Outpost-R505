@@ -535,4 +535,19 @@ public enum LogType
     /// <summary>Paintings finished, scanned into the catalogue, ordered, removed and blocked.</summary>
     WGPainting = 12495,
     // WOLFGATE END
+
+    // WOLFGATE(Mentors) START: mentor roster, duty and ban actions
+    /// <summary>Mentor roster, tier, duty and ban changes.</summary>
+    WGMentor = 12496,
+    // WOLFGATE END
+
+    // WOLFGATE(MentorHelp) START: Mentor Help ticket messages and state
+    /// <summary>Mentor Help ticket messages and state changes.</summary>
+    WGMentorHelp = 12497,
+    // WOLFGATE END
+
+    // WOLFGATE(PowderToy) START: creations shared to and removed from the gallery
+    /// <summary>Powder Toy creations shared to the gallery, deleted, removed and restored.</summary>
+    WGPowderToy = 12498,
+    // WOLFGATE END
 }

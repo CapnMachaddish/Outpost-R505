@@ -28,7 +28,7 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
             component.LightEntity = null;
         }
 
-        RemoveFireUnderlay(uid); // WOLFGATE(BetterFire): removes the fire underlay layer
+        RemoveFireUnderlay(uid); // WOLFGATE(Fire): removes the fire underlay layer
 
         // Need LayerMapTryGet because Init fails if there's no existing sprite / appearancecomp
         // which means in some setups (most frequently no AppearanceComp) the layer never exists.
@@ -49,8 +49,8 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
         sprite.LayerSetShader(FireVisualLayers.Fire, "unshaded");
         if (component.Sprite != null)
             sprite.LayerSetRSI(FireVisualLayers.Fire, component.Sprite);
-        AddFireUnderlay(uid, component, sprite); // WOLFGATE(BetterFire): adds a fire underlay layer below the sprite
-        UnsnapFireLayers(uid, component, sprite); // WOLFGATE(BetterFire): directional flames on a sprite that snaps to cardinals turn on their own
+        AddFireUnderlay(uid, component, sprite); // WOLFGATE(Fire): adds a fire underlay layer below the sprite
+        UnsnapFireLayers(uid, component, sprite); // WOLFGATE(Fire): directional flames on a sprite that snaps to cardinals turn on their own
 
         UpdateAppearance(uid, component, sprite, appearance);
     }
@@ -72,7 +72,7 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
         AppearanceSystem.TryGetData<int>(uid, FireVisuals.FireStacks, out var fireStacks, appearance);
         // ES END
         sprite.LayerSetVisible(index, onFire);
-        UpdateFireUnderlay(uid, component, sprite, onFire, fireStacks); // WOLFGATE(BetterFire): shows the matching fire underlay
+        UpdateFireUnderlay(uid, component, sprite, onFire, fireStacks); // WOLFGATE(Fire): shows the matching fire underlay
 
         if (!onFire)
         {
@@ -90,7 +90,7 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
         else
             sprite.LayerSetState(index, component.NormalState);
 
-        // WOLFGATE START: a mob that arrives burning would get its light child before it is initialised itself; the appearance update queued at startup lays it.
+        // WOLFGATE(Fire) START: a mob that arrives burning would get its light child before it is initialised itself; the appearance update queued at startup lays it.
         if (LifeStage(uid) < EntityLifeStage.Initialized)
             return;
         // WOLFGATE END

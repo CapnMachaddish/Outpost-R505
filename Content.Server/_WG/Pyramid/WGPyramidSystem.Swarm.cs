@@ -190,7 +190,7 @@ public sealed partial class WGPyramidSystem
 
             // A field that is down, spent or open on this side lets it through, once and for good.
             missile.Passed.Add(grid);
-            if (_shields.AbsorbWolfgateCollision(grid, position, missile.ShieldDamage, 1f) >= missile.ShieldDamage)
+            if (_shields.AbsorbWolfgateFieldHit(grid, position, missile.ShieldDamage, 1f) >= missile.ShieldDamage)
                 continue;
 
             Blame(missile, grid);

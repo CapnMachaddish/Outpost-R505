@@ -57,7 +57,7 @@ public sealed partial class WGEncounterTest
                 for (var dy = -1; dy <= 1; dy++)
                     maps.SetTile(ship, grid, tile + new Vector2i(dx, dy), new Tile(1));
             }
-            reactor = SEntMan.SpawnEntity("NuclearReactorSmall", maps.GridTileToLocal(ship, grid, tile));
+            reactor = SEntMan.SpawnAttachedTo("NuclearReactorSmall", maps.GridTileToLocal(ship, grid, tile));
             Assert.That(SEntMan.GetComponent<TransformComponent>(reactor).Anchored, Is.True);
             var fission = SEntMan.GetComponent<NuclearReactorComponent>(reactor);
             Assert.That(CountFuelRods(fission), Is.EqualTo(0), "The shipyard's reactor comes without fuel.");

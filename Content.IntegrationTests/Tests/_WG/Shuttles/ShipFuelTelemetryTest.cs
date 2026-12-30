@@ -42,14 +42,14 @@ public sealed class ShipFuelTelemetryTest
             var status = em.System<ShipStatusSystem>();
             var materials = em.System<MaterialStorageSystem>();
             var solutions = em.System<SharedSolutionContainerSystem>();
-            var console = em.SpawnEntity("ComputerShuttle", At(0));
+            var console = em.SpawnAttachedTo("ComputerShuttle", At(0));
 
             Assert.That(Read().Sources, Is.Zero);
             Assert.That(Read().Available, Is.False);
             Assert.That(Read().Low, Is.False, "No fuel plant is not an empty fuel plant.");
             Assert.That(Read().Critical, Is.False, "No fuel plant must not flash FUEL LOW.");
 
-            var solid = em.SpawnEntity("PortableGeneratorPacman", At(1));
+            var solid = em.SpawnAttachedTo("PortableGeneratorPacman", At(1));
             var adapter = em.GetComponent<SolidFuelGeneratorAdapterComponent>(solid);
             var storage = em.GetComponent<MaterialStorageComponent>(solid);
             Assert.That(materials.TrySetMaterialAmount(solid, adapter.FuelMaterial, storage.StorageLimit!.Value / 2), Is.True);
@@ -58,7 +58,7 @@ public sealed class ShipFuelTelemetryTest
             Assert.That(em.GetComponent<FuelGeneratorComponent>(solid).On, Is.False);
             Assert.That(Read().Fraction, Is.EqualTo(0.5f).Within(0.0001f), "Offline installed reserves still count.");
 
-            var liquid = em.SpawnEntity("PortableGeneratorJrPacman", At(2));
+            var liquid = em.SpawnAttachedTo("PortableGeneratorJrPacman", At(2));
             Assert.That(transform.AnchorEntity(liquid), Is.True);
             var tank = em.GetComponent<ChemicalFuelGeneratorAdapterComponent>(liquid);
             Assert.That(solutions.TryGetSolution(liquid, tank.SolutionName, out var solution, out var contents), Is.True);
@@ -68,11 +68,11 @@ public sealed class ShipFuelTelemetryTest
             Assert.That(Read().Sources, Is.EqualTo(2));
             Assert.That(Read().Fraction, Is.EqualTo(0.5f).Within(0.0001f), "Non-fuel chemicals do not fill the fuel gauge.");
 
-            var ame = em.SpawnEntity("AmeController", At(3));
+            var ame = em.SpawnAttachedTo("AmeController", At(3));
             Assert.That(em.GetComponent<TransformComponent>(ame).Anchored, Is.True);
             var controller = em.GetComponent<AmeControllerComponent>(ame);
             Assert.That(Read().Fraction, Is.EqualTo(1f / 3f).Within(0.0001f), "An empty installed injector contributes zero.");
-            var jar = em.SpawnEntity("AmeJar", At(4));
+            var jar = em.SpawnAttachedTo("AmeJar", At(4));
             var fuel = em.GetComponent<AmeFuelContainerComponent>(jar);
             fuel.FuelAmount = fuel.FuelCapacity / 4;
             Assert.That(Read().Fraction, Is.EqualTo(1f / 3f).Within(0.0001f), "Loose fuel is not installed reserves.");
@@ -90,7 +90,7 @@ public sealed class ShipFuelTelemetryTest
 
             var other = pair.Server.System<SharedMapSystem>().CreateGridEntity(map.MapId);
             maps.SetTile(other.Owner, other.Comp, Vector2i.Zero, map.Tile.Tile);
-            em.SpawnEntity("AmeController", new EntityCoordinates(other.Owner, new Vector2(0.5f, 0.5f)));
+            em.SpawnAttachedTo("AmeController", new EntityCoordinates(other.Owner, new Vector2(0.5f, 0.5f)));
             Assert.That(Read().Sources, Is.EqualTo(3), "An adjacent grid must not change this ship's reserves.");
 
             Assert.That(materials.TrySetMaterialAmount(solid, adapter.FuelMaterial, 0), Is.True);
@@ -131,8 +131,8 @@ public sealed class ShipFuelTelemetryTest
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
             var status = em.System<ShipStatusSystem>();
             var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
-            var console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var reactorEntity = em.SpawnEntity("NuclearReactorEmpty", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var reactorEntity = em.SpawnAttachedTo("NuclearReactorEmpty", map.GridCoords);
             var reactor = em.GetComponent<NuclearReactorComponent>(reactorEntity);
             Assert.That(em.GetComponent<TransformComponent>(reactorEntity).Anchored, Is.True);
             Assert.That(Read().Sources, Is.EqualTo(1));
@@ -141,8 +141,8 @@ public sealed class ShipFuelTelemetryTest
             Assert.That(Read().Low, Is.True);
             Assert.That(Read().Critical, Is.True);
 
-            var uraniumEntity = em.SpawnEntity("UraniumReactorFuelRod", map.GridCoords);
-            var cerenkiteEntity = em.SpawnEntity("CerenkiteReactorFuelRod", map.GridCoords);
+            var uraniumEntity = em.SpawnAttachedTo("UraniumReactorFuelRod", map.GridCoords);
+            var cerenkiteEntity = em.SpawnAttachedTo("CerenkiteReactorFuelRod", map.GridCoords);
             var uranium = new ReactorPartComponent(em.GetComponent<ReactorPartComponent>(uraniumEntity));
             var cerenkite = new ReactorPartComponent(em.GetComponent<ReactorPartComponent>(cerenkiteEntity));
             var uraniumFresh = prototypes.Index(uranium.Material).Properties;
@@ -202,7 +202,7 @@ public sealed class ShipFuelTelemetryTest
             reactor.Melted = false;
             Assert.That(Read().Fraction, Is.EqualTo(1f));
 
-            var solid = em.SpawnEntity("PortableGeneratorPacman", new EntityCoordinates(map.Grid.Owner, new Vector2(3.5f, 3.5f)));
+            var solid = em.SpawnAttachedTo("PortableGeneratorPacman", new EntityCoordinates(map.Grid.Owner, new Vector2(3.5f, 3.5f)));
             Assert.That(em.System<SharedTransformSystem>().AnchorEntity(solid), Is.True);
             Assert.That(Read().Sources, Is.EqualTo(2));
             Assert.That(Read().Fraction, Is.EqualTo(0.5f), "A full reactor and empty generator each contribute one normalized source.");

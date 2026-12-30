@@ -1,0 +1,31 @@
+# What someone plugged into a ship looks through. It goes where the cameras see, as an AI's does.
+- type: entity
+  parent: StationAiHolo
+  id: WGHelmEye
+  name: ship's eye
+  description: Someone looks out through the ship.
+  categories: [ HideSpawnMenu, DoNotMap ]
+  save: false
+
+- type: entity
+  id: WGActionHelmUnplug
+  name: Come Back
+  description: Take the cable out of the helm and come back into your body. Takes 3 seconds.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    useDelay: 1
+    icon: /Textures/_WG/FontAwesome/Solid/plug.svg.192dpi.png
+    iconColor: "#ffb000"
+    event: !type:WGHelmUnplugActionEvent
+
+# A machine body asks a ship's owner for leave to plug into its helm.
+- type: alert
+  id: WGHelmLeaveAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/plug.svg.192dpi.png
+  name: wg-helm-alert-name
+  description: wg-helm-alert-desc

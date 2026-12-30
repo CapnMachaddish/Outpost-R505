@@ -27,6 +27,9 @@ uniform highp vec2 worldToScreenY;
 uniform highp float unmooring;
 // Tacet: how far through its swell it is, 0 to 1. It shudders and burns brighter as it grows.
 uniform highp float swell;
+// A rift is this hole in another light: its warm colours are recast in this one and its white heat kept. Black leaves
+// the hole as it is.
+uniform highp vec3 riftLight;
 
 // Differential rotation winds the turbulence into narrow, continuous plasma streams.
 highp vec4 accretionDisk(highp vec2 q, highp float pixelWidth, highp vec3 baseColor, highp float diskTime) {
@@ -241,6 +244,12 @@ void fragment() {
 
     if (disk.y < 0.0) {
         composite = compositeOver(composite, directDisk);
+    }
+
+    if (riftLight.r + riftLight.g + riftLight.b > 0.0) {
+        highp float level = max(composite.r, max(composite.g, composite.b));
+        highp float heat = smoothstep(0.2, 0.95, composite.b / max(composite.r, 0.001));
+        composite.rgb = level * mix(riftLight, vec3(1.0), heat);
     }
 
     COLOR = composite;

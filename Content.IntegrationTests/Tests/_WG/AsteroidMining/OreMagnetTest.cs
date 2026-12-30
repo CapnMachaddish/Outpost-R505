@@ -34,7 +34,7 @@ public sealed class OreMagnetTest
             "The magnet should switch on.");
         if (wall)
             DrydockTest.SpawnAnchored(pair, ship, "WallSolid", new Vector2i(4, 1));
-        var ore = em.SpawnEntity("SteelOre1", new EntityCoordinates(ship, 7.5f, 1.5f));
+        var ore = em.SpawnAttachedTo("SteelOre1", new EntityCoordinates(ship, 7.5f, 1.5f));
         return (magnet, ore);
     }
 
@@ -100,7 +100,7 @@ public sealed class OreMagnetTest
         {
             Assert.That(em.HasComponent<WGOreMagnetPulledComponent>(ore), Is.True, "The magnet should lock on first.");
             // Stands in for a hand or ore bag picking the ore up mid-lock.
-            holder = em.SpawnEntity(null, em.GetComponent<TransformComponent>(ore).Coordinates);
+            holder = em.SpawnAttachedTo(null, em.GetComponent<TransformComponent>(ore).Coordinates);
             var containers = server.System<SharedContainerSystem>();
             Assert.That(containers.Insert(ore, containers.EnsureContainer<Container>(holder, "held")), Is.True);
         });
@@ -130,12 +130,12 @@ public sealed class OreMagnetTest
             (magnet, ore) = SetUp(pair, map.MapId, wall: false);
             var storage = server.System<SharedStorageSystem>();
             var at = em.GetComponent<TransformComponent>(magnet).Coordinates;
-            Assert.That(storage.Insert(magnet, em.SpawnEntity("SteelOre1", at), out _, playSound: false), Is.True,
+            Assert.That(storage.Insert(magnet, em.SpawnAttachedTo("SteelOre1", at), out _, playSound: false), Is.True,
                 "The magnet should take a partial steel stack.");
             // Fill every slot left with full stacks of another ore, so only the steel stack has room.
             for (var i = 0; i < 100; i++)
             {
-                var filler = em.SpawnEntity("GoldOre", at);
+                var filler = em.SpawnAttachedTo("GoldOre", at);
                 if (storage.Insert(magnet, filler, out _, playSound: false))
                     continue;
 
@@ -170,12 +170,12 @@ public sealed class OreMagnetTest
             (magnet, ore) = SetUp(pair, map.MapId, wall: false);
             var range = em.GetComponent<WGOreMagnetComponent>(magnet).Range;
             var at = server.System<SharedTransformSystem>().GetWorldPosition(magnet);
-            near = em.SpawnEntity("SteelOre1", new MapCoordinates(at + new Vector2(range - 1f, 0f), map.MapId));
-            far = em.SpawnEntity("SteelOre1", new MapCoordinates(at + new Vector2(-range - 1f, 0f), map.MapId));
+            near = em.Spawn("SteelOre1", new MapCoordinates(at + new Vector2(range - 1f, 0f), map.MapId));
+            far = em.Spawn("SteelOre1", new MapCoordinates(at + new Vector2(-range - 1f, 0f), map.MapId));
             // Items the storage whitelist refuses, lying beside the ore.
             for (var i = 0; i < 5; i++)
             {
-                sheets.Add(em.SpawnEntity("SheetSteel1",
+                sheets.Add(em.SpawnAttachedTo("SheetSteel1",
                     new EntityCoordinates(em.GetComponent<TransformComponent>(ore).ParentUid, 6.5f, 2.5f + i)));
             }
         });

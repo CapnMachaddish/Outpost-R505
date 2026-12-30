@@ -12,7 +12,7 @@ public sealed partial class SafetyDepositBoxSystem
     /// <summary>
     /// Serializes an item with its place in the box's grid.
     /// </summary>
-    private string SaveStoredItem(EntityUid item, StorageComponent storage)
+    private string? SaveStoredItem(EntityUid item, StorageComponent storage)
     {
         var located = storage.StoredItems.TryGetValue(item, out var location);
         if (located)
@@ -21,8 +21,7 @@ public sealed partial class SafetyDepositBoxSystem
         try
         {
             using var writer = new StringWriter();
-            _loader.TrySaveEntity(item, writer);
-            return writer.ToString();
+            return _loader.TrySaveEntity(item, writer) ? writer.ToString() : null;
         }
         finally
         {
@@ -33,12 +32,11 @@ public sealed partial class SafetyDepositBoxSystem
 
     /// <summary>
     /// Puts withdrawn items into the box: first each in the place it was saved in, then the rest, largest first, wherever
-    /// they fit. Whatever doesn't go in is put down beside the box. Returns how many were put down.
+    /// they fit. Returns whatever doesn't go in, for <see cref="DropRefusedItem"/>.
     /// </summary>
-    private int PutBackStoredItems(EntityUid player, Guid boxId, EntityUid boxEntity, StorageComponent storage,
-        List<EntityUid> items)
+    private List<EntityUid> PutBackStoredItems(EntityUid boxEntity, StorageComponent storage, List<EntityUid> items)
     {
-        var refused = 0;
+        var refused = new List<EntityUid>();
         var unplaced = new List<EntityUid>();
         foreach (var item in items)
         {
@@ -57,11 +55,8 @@ public sealed partial class SafetyDepositBoxSystem
         unplaced.Sort((a, b) => ItemArea(b).CompareTo(ItemArea(a)));
         foreach (var item in unplaced)
         {
-            if (_storage.Insert(boxEntity, item, out _, storageComp: storage, playSound: false))
-                continue;
-
-            DropRefusedItem(player, boxId, boxEntity, item);
-            refused++;
+            if (!_storage.Insert(boxEntity, item, out _, storageComp: storage, playSound: false))
+                refused.Add(item);
         }
 
         return refused;

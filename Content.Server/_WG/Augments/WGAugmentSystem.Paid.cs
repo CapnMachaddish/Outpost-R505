@@ -230,6 +230,9 @@ public sealed partial class WGAugmentSystem
         var unlocks = new List<ProtoId<WGAugmentPrototype>>();
         var owned = WGAugmentRules.Copies(WGAugmentRules.Less(profile.AugmentUnlocks, profile.AugmentFound));
 
+        // Marked hardware still in the body that no pick below is for.
+        var idle = owned.Keys.ToDictionary(id => id, id => Marks(owner, id).Count(m => BodyOf(m.Part) == body));
+
         foreach (var copies in picks.OrderBy(pick => pick.Index).GroupBy(pick => pick.Augment))
         {
             var id = copies.Key;
@@ -279,14 +282,18 @@ public sealed partial class WGAugmentSystem
             }
 
             unlocks.AddRange(copies.Where(backed.Contains).Select(pick => pick.Augment));
+            if (idle.ContainsKey(id))
+                idle[id] = moved;
         }
 
         // Copies neither picked nor spawned with, as of an augment the species can't take, are still there to be sold.
+        // So is one the body still carries though its pick was taken off or no longer fits.
         var picked = WGAugmentRules.Copies(WGAugmentRules.Picked(profile).Select(pick => pick.Augment));
         var spawned = WGAugmentRules.Copies(played.Fitted().Select(pick => pick.Augment));
         foreach (var (id, copies) in owned)
         {
-            var spare = copies - Math.Max(picked.GetValueOrDefault(id), spawned.GetValueOrDefault(id));
+            var spare = Math.Max(0, copies - Math.Max(picked.GetValueOrDefault(id), spawned.GetValueOrDefault(id)));
+            spare += Math.Clamp(copies - spare - backed.Count(pick => pick.Augment == id), 0, idle[id]);
             for (var i = 0; i < spare; i++)
             {
                 unlocks.Add(id);
@@ -346,13 +353,7 @@ public sealed partial class WGAugmentSystem
                 _chat.DispatchServerMessage(session, Loc.GetString(message, ("name", profile.Name), ("augments", names)));
                 Log.Info($"{profile.Name} of user {victim.User} lost augments ({message}): {string.Join(", ", picks)}.");
 
-                var selected = cached.SelectedCharacterIndex;
                 await _preferences.SetProfile(victim.User, victim.Slot, left);
-
-                // An authoritative save selects its slot, and the bank writes to the selected one.
-                if (selected != victim.Slot
-                    && _preferences.GetPreferencesOrNull(victim.User)?.Characters.GetValueOrDefault(selected) is { } current)
-                    await _preferences.SetProfile(victim.User, selected, current);
                 _preferences.ResendPreferences(victim.User);
                 return;
             }

@@ -19,7 +19,7 @@ public sealed class WGStaleSpriteBoundsTest
         await client.WaitAssertion(() =>
         {
             var entities = client.EntMan;
-            var crowbar = entities.SpawnEntity("Crowbar", MapCoordinates.Nullspace);
+            var crowbar = entities.Spawn("Crowbar", MapCoordinates.Nullspace);
             var sprite = entities.GetComponent<SpriteComponent>(crowbar);
             entities.System<SpriteSystem>().GetLocalBounds((crowbar, sprite));
             var name = entities.ToPrettyString(crowbar).ToString();

@@ -133,7 +133,7 @@ public sealed class GroundCoverRound12Test
 
             // A map with another linked above it is a level below a surface.
             var z = entMan.EnsureComponent<CEZMapComponent>(map.MapUid);
-            z.MapAbove = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            z.MapAbove = entMan.Spawn(null, MapCoordinates.Nullspace);
             Assert.That(weather.IsSurface(map.MapUid), Is.False, "A level below another is a surface.");
 
             weather.SetWeather(map.MapUid, "WGRainHeavy", null, 0);

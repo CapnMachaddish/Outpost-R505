@@ -56,9 +56,9 @@ public sealed class CollisionWarningTest
             xformSystem.SetWorldPosition(obstacle, new Vector2(100f, 0f));
 
             entManager.EnsureComponent<ShuttleComponent>(ship);
-            entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
 
-            var speaker = entManager.SpawnEntity("WGWallmountShipPaSpeaker",
+            var speaker = entManager.SpawnAttachedTo("WGWallmountShipPaSpeaker",
                 new EntityCoordinates(ship, new Vector2(1.5f, 1.5f)));
             entManager.RemoveComponent<ApcPowerReceiverComponent>(speaker);
 
@@ -155,8 +155,8 @@ public sealed class CollisionWarningTest
             xformSystem.SetWorldPosition(obstacle, new Vector2(120f, 0f));
 
             entManager.EnsureComponent<ShuttleComponent>(ship);
-            entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
-            entManager.SpawnEntity("WGWallmountShipPaSpeaker", new EntityCoordinates(ship, new Vector2(1.5f, 1.5f)));
+            entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            entManager.SpawnAttachedTo("WGWallmountShipPaSpeaker", new EntityCoordinates(ship, new Vector2(1.5f, 1.5f)));
 
             physicsSystem.SetBodyType(ship, BodyType.Dynamic);
             physicsSystem.SetLinearVelocity(ship, new Vector2(100f, 0f));
@@ -232,7 +232,7 @@ public sealed class CollisionWarningTest
             xformSystem.SetWorldPosition(obstacle, new Vector2(120f, 0f));
 
             entManager.EnsureComponent<ShuttleComponent>(ship);
-            entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
 
             physicsSystem.SetBodyType(ship, BodyType.Dynamic);
             physicsSystem.SetLinearVelocity(ship, new Vector2(100f, 0f));
@@ -287,8 +287,8 @@ public sealed class CollisionWarningTest
             xformSystem.SetWorldPosition(obstacle, new Vector2(120f, 0f));
 
             entManager.EnsureComponent<ShuttleComponent>(ship);
-            var console = entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
-            entManager.SpawnEntity("WGWallmountShipPaSpeaker", new EntityCoordinates(ship, new Vector2(1.5f, 1.5f)));
+            var console = entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            entManager.SpawnAttachedTo("WGWallmountShipPaSpeaker", new EntityCoordinates(ship, new Vector2(1.5f, 1.5f)));
 
             physicsSystem.SetBodyType(ship, BodyType.Dynamic);
             physicsSystem.SetLinearVelocity(ship, new Vector2(100f, 0f));
@@ -337,7 +337,7 @@ public sealed class CollisionWarningTest
             xformSystem.SetWorldPosition(rammer, new Vector2(300f, 0f));
 
             entManager.EnsureComponent<ShuttleComponent>(parked);
-            entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(parked, new Vector2(0.5f, 0.5f)));
+            entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(parked, new Vector2(0.5f, 0.5f)));
 
             // The parked ship is not moving at all; everything closing is the other ship's doing.
             physicsSystem.SetBodyType(rammer, BodyType.Dynamic);
@@ -374,14 +374,14 @@ public sealed class CollisionWarningTest
             var obstacle = MakeGrid(entManager, maps, maps, map.MapId);
             server.System<SharedTransformSystem>().SetWorldPosition(obstacle, new Vector2(100f, 0f));
             entManager.EnsureComponent<ShuttleComponent>(ship);
-            entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
             physics.SetBodyType(ship, BodyType.Dynamic);
             physics.SetLinearVelocity(ship, new Vector2(100f, 0f));
 
             warnings.Sweep(true);
             Assert.That(entManager.HasComponent<CollisionWarningComponent>(ship), Is.False, "An empty ship was warned.");
 
-            pilot = entManager.SpawnEntity("MobHuman", new EntityCoordinates(ship, new Vector2(2.5f, 2.5f)));
+            pilot = entManager.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, new Vector2(2.5f, 2.5f)));
             server.PlayerMan.SetAttachedEntity(session, pilot);
             warnings.Sweep(true);
             Assert.That(entManager.HasComponent<CollisionWarningComponent>(ship), Is.True, "A ship with a player aboard wasn't warned.");
@@ -416,9 +416,9 @@ public sealed class CollisionWarningTest
             transform.SetWorldPosition(station, new Vector2(0f, 500f));
 
             entManager.EnsureComponent<ShuttleComponent>(ship);
-            var helm = entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            var helm = entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
 
-            var remote = entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(station, new Vector2(0.5f, 0.5f)));
+            var remote = entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(station, new Vector2(0.5f, 0.5f)));
             entManager.AddComponent(remote, new DroneConsoleComponent { Entity = helm });
             var remoteHelm = entManager.GetComponent<ShuttleConsoleComponent>(remote);
 

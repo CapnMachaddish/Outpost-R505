@@ -26,6 +26,7 @@ public sealed class HealthAnalyzerScannedUserMessage : BoundUserInterfaceMessage
     public FixedPoint2? VitalDamage; // WOLFGATE(Wolfmed): EXT 2 — the damage figure that decides crit on a wound host.
     public Content.Shared._WG.WolfChem.Narcotics.WGAnalyzerConditions? Conditions; // WOLFGATE(WolfChem): drug levels, held effects and dependence
     public List<Robust.Shared.Prototypes.ProtoId<Content.Shared._WG.Augments.WGAugmentPrototype>>? Augments; // WOLFGATE(Augments): the cyberware in the body, for the organs tab
+    public Dictionary<string, int>? BioAugments; // WOLFGATE(BioAugments): mutation stages for the organs tab
     public Robust.Shared.Prototypes.ProtoId<Content.Shared._WG.BloodChemistry.WGBloodChemistryPrototype>? BloodChemistry; // WOLFGATE(BloodChemistry): the body's blood chemistry, null when its blood has none
     public float? HemophageReserve; // WOLFGATE(MeridianTraits): a hemophage's blood reserve in units, null for anyone else
 

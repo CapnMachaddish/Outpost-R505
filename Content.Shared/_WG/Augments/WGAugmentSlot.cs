@@ -51,6 +51,12 @@ public enum WGAugmentKind : byte
     /// Several fit one part, up to its <see cref="WGAugmentPrototype.ImplantSlots"/>.
     /// </summary>
     Upgrade,
+
+    /// <summary>
+    /// A casing over the slot's part that only changes how it is drawn: the part, its organs and what implants it takes
+    /// stay as they are. A custom body draws its own art, so it takes none.
+    /// </summary>
+    Shell,
 }
 
 /// <summary>The parts an implant goes in.</summary>

@@ -4,11 +4,13 @@ using Content.Server._WG.Performance;
 using Content.Server.NPC;
 using Content.Server.NPC.Systems;
 using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Performance;
 
@@ -61,7 +63,7 @@ public sealed class WGNpcSearchTest
         var grid = map.Grid.Owner;
         EntityUid seeker = default, near = default, edge = default, far = default;
 
-        EntityUid Spawn(float x) => entMan.SpawnEntity("WGNpcSearchMember", new EntityCoordinates(grid, x, 0.5f));
+        EntityUid Spawn(float x) => entMan.SpawnAttachedTo("WGNpcSearchMember", new EntityCoordinates(grid, x, 0.5f));
 
         HashSet<EntityUid> Found()
         {
@@ -109,7 +111,7 @@ public sealed class WGNpcSearchTest
             Assert.That(Found(), Is.EquivalentTo(Engine()));
 
             // Shut in a box it is out of sight; in the arms of another member it isn't.
-            var box = entMan.SpawnEntity(null, new EntityCoordinates(grid, 3.5f, 0.5f));
+            var box = entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, 3.5f, 0.5f));
             Assert.That(containers.Insert(far, containers.EnsureContainer<Container>(box, "test")));
             Assert.That(Found(), Does.Not.Contain(far), "One shut away is found.");
 
@@ -120,6 +122,95 @@ public sealed class WGNpcSearchTest
             entMan.DeleteEntity(far);
             Assert.That(Found(), Does.Not.Contain(far));
         });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A member's kept factions and reach follow it as it changes side and moves between squares.</summary>
+    [Test]
+    public async Task ChangedFactionsAreFoundAtOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var factions = server.System<NpcFactionSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+        EntityUid seeker = default, other = default;
+
+        bool Finds(string faction)
+        {
+            var found = new HashSet<Entity<NpcFactionMemberComponent>>();
+            factions.WgGetNearbyMembers(seeker, Range, found, new HashSet<ProtoId<NpcFactionPrototype>> { faction });
+            return found.Any(ent => ent.Owner == other);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            for (var x = 0; x < 20; x++)
+            {
+                server.System<SharedMapSystem>().SetTile(map.Grid, map.Grid, new Vector2i(x, 0), map.Tile.Tile);
+            }
+
+            seeker = entMan.SpawnAttachedTo("WGNpcSearchMember", new EntityCoordinates(grid, 0.5f, 0.5f));
+            other = entMan.SpawnAttachedTo("WGNpcSearchMember", new EntityCoordinates(grid, 2.5f, 0.5f));
+            Assert.That(Finds("SimpleHostile"));
+        });
+        await pair.RunTicksSync(15);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Finds("SimpleHostile"));
+            factions.ClearFactions(other);
+            factions.AddFaction(other, "Syndicate");
+            Assert.That(Finds("Syndicate"), "A new faction isn't seen in the tick it is given.");
+            // Into another square, its side in range and its middle out of it.
+            xforms.SetCoordinates(other, new EntityCoordinates(grid, 10.8f, 0.5f));
+        });
+
+        // Through several filings, most of which keep what was read of it.
+        for (var i = 0; i < 5; i++)
+        {
+            await pair.RunTicksSync(10);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(Finds("Syndicate"), "A filed member is lost between two reads.");
+                Assert.That(Finds("SimpleHostile"), Is.False, "A member is still filed under the faction it left.");
+            });
+        }
+
+        // A mech holds its pilot's set of factions, also after the pilot has left.
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<NpcFactionMemberComponent>(other);
+            var pilot = entMan.GetComponent<NpcFactionMemberComponent>(seeker);
+#pragma warning disable RA0002
+            comp.Factions = pilot.Factions;
+#pragma warning restore RA0002
+            factions.WgFactionsShared((other, comp), (seeker, pilot));
+            Assert.That(Finds("SimpleHostile"), "Shared factions aren't seen in the tick they are set.");
+        });
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Finds("SimpleHostile"), "Shared factions are lost at the next filing.");
+            Assert.That(Finds("Syndicate"), Is.False, "A member is still filed under its replaced factions.");
+            factions.ClearFactions(seeker);
+            factions.AddFaction(seeker, "Syndicate");
+            Assert.That(Finds("Syndicate"), "A change to shared factions is seen on only one of the two.");
+        });
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Finds("Syndicate"), "A change to shared factions is lost at the next filing.");
+            Assert.That(Finds("SimpleHostile"), Is.False, "A member is still filed under the shared faction it left.");
+            // Told to nobody, as a brassard taken off someone who had no faction before it.
+            factions.ClearFactions(seeker, false);
+        });
+        await pair.RunTicksSync(10);
+        await server.WaitAssertion(() =>
+            Assert.That(Finds("Syndicate"), Is.False, "A member is still filed under factions that were cleared quietly."));
 
         await pair.CleanReturnAsync();
     }
@@ -139,10 +230,10 @@ public sealed class WGNpcSearchTest
 
         await server.WaitAssertion(() =>
         {
-            blackboard.SetValue(NPCBlackboard.Owner, entMan.SpawnEntity(null, map.GridCoords));
+            blackboard.SetValue(NPCBlackboard.Owner, entMan.SpawnAttachedTo(null, map.GridCoords));
             Assert.That(Search(), Is.EqualTo(EntityUid.Invalid));
 
-            crayon = entMan.SpawnEntity("CrayonRed", map.GridCoords);
+            crayon = entMan.SpawnAttachedTo("CrayonRed", map.GridCoords);
             Assert.That(Search(), Is.EqualTo(EntityUid.Invalid), "An empty search is repeated at once.");
         });
         await pair.RunTicksSync(45);
@@ -156,7 +247,7 @@ public sealed class WGNpcSearchTest
 
             server.CfgMan.SetCVar(WGNpcSearchCVars.EmptySearchSeconds, 0f);
             Assert.That(Search(), Is.EqualTo(EntityUid.Invalid));
-            crayon = entMan.SpawnEntity("CrayonRed", map.GridCoords);
+            crayon = entMan.SpawnAttachedTo("CrayonRed", map.GridCoords);
             Assert.That(Search(), Is.EqualTo(crayon), "With the cvar at 0 a search is put off.");
             server.CfgMan.SetCVar(WGNpcSearchCVars.EmptySearchSeconds, WGNpcSearchCVars.EmptySearchSeconds.DefaultValue);
         });

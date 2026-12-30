@@ -1,0 +1,23 @@
+- type: mobDifficultyTier
+  id: Easy
+  aim: 0.75
+  awareness: 0.75
+  tactics: 0.75
+  toughness: 0.8
+
+- type: mobDifficultyTier
+  id: Normal
+
+- type: mobDifficultyTier
+  id: Hard
+  aim: 1.25
+  awareness: 1.25
+  tactics: 1.25
+  toughness: 1.25
+
+- type: mobDifficultyTier
+  id: Brutal
+  aim: 1.5
+  awareness: 1.5
+  tactics: 1.5
+  toughness: 1.5

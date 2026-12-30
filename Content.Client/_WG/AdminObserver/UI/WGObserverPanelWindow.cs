@@ -16,7 +16,7 @@ namespace Content.Client._WG.AdminObserver.UI;
 /// The observer panel: who the admin appears as and how they are marked (Presence), what they carry (Kit), the
 /// consoles the observer has built in (Tools) and the windows for putting people in the round (People).
 /// </summary>
-public sealed class WGObserverPanelWindow : DefaultWindow
+public sealed partial class WGObserverPanelWindow : DefaultWindow
 {
     [Dependency] private IClientConsoleHost _console = default!;
     [Dependency] private IEntityManager _entities = default!;

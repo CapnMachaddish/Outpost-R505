@@ -160,6 +160,11 @@ public sealed partial class SharedPersonalShieldSystem : EntitySystem
         var query = EntityQueryEnumerator<PersonalShieldComponent>();
         while (query.MoveNext(out var uid, out var shield))
         {
+            // WOLFGATE(Performance): one switched off, down and whole has nothing to do, so its stats aren't asked for
+            if (shield.Runtime is { Form: <= 0f, Shatter: <= 0f, Offline: <= 0f }
+                && _itemToggleQuery.TryComp(uid, out var wgToggle) && !wgToggle.Activated)
+                continue;
+
             var ent = (uid, shield);
             var before = shield.Runtime;
             var stats = GetStats(ent);

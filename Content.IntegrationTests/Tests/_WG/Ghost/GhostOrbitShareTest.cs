@@ -24,15 +24,15 @@ public sealed class GhostOrbitShareTest
         {
             server.CfgMan.SetCVar(WGGhostOrbitCVars.ShareSeconds, 2f);
             // Mobs, since a ghost with no player is in no section; the viewer can be anything.
-            first = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            second = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            first = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
         {
             var forFirst = orbit.SharedTargets(first, false);
-            late = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            late = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var forSecond = orbit.SharedTargets(second, false);
 
             var netFirst = entMan.GetNetEntity(first);

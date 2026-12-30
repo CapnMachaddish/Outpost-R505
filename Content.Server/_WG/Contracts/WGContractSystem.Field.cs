@@ -47,7 +47,7 @@ public sealed partial class WGContractSystem
     private bool FieldSiteOpen(EntityUid board, WGContract contract)
     {
         if (CompOrNull<WGContractBoardComponent>(board)?.Board != WGContractBoards.Planetside
-            || _proto.Index(contract.Prototype).Objective is not { Planet: { } planet } objective || objective is WGContractSweep or WGContractSupply
+            || Objective(contract) is not { Planet: { } planet } objective || objective is WGContractSweep or WGContractSupply
             || contract.PlanetGround is not { } ground || HeldSite(contract) != null)
             return true;
 
@@ -60,7 +60,7 @@ public sealed partial class WGContractSystem
     /// <summary>The world a contract's work is on: a planetside site's, or an outpost supply's; null for work in space.</summary>
     private EntityUid? FieldWorld(WGContract contract)
     {
-        return _proto.Index(contract.Prototype).Objective.Planet != null ? contract.PlanetGround : contract.TurnInGround;
+        return Objective(contract).Planet != null ? contract.PlanetGround : contract.TurnInGround;
     }
 
     /// <summary>The planetside board on a world nearest a mob, for a planetside offer taken there.</summary>
@@ -92,7 +92,7 @@ public sealed partial class WGContractSystem
         if (contract.TurnInGround is { } outpost)
             return outpost;
 
-        return _proto.Index(contract.Prototype).Objective is WGContractRecovery { Planet: not null } or WGContractSupply { Planet: not null }
+        return Objective(contract) is WGContractRecovery { Planet: not null } or WGContractSupply { Planet: not null }
             ? contract.PlanetGround
             : null;
     }
@@ -103,7 +103,9 @@ public sealed partial class WGContractSystem
     /// </summary>
     private bool AtTurnIn(EntityUid item, WGContract contract)
     {
-        var outpost = _proto.Index(contract.Prototype).Objective is WGContractSupply { Outpost: true } && contract.TurnInGround != null;
+        var outpost = Objective(contract) is WGContractSupply { Outpost: true } && contract.TurnInGround != null;
+        if (contract.DeadDrop is { } chute && AtDeadDrop(item, chute))
+            return true;
         if (!outpost && OnStation(item, contract.Destination))
             return true;
 

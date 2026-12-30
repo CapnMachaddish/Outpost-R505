@@ -1,10 +1,10 @@
+using System.Linq;
 using Content.Server._WG.Performance;
 using Content.Server._WG.Planets;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._WG.NetTraffic;
 using Robust.Server.GameStates;
 using Robust.Shared.Configuration;
-using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
@@ -21,16 +21,15 @@ namespace Content.Server._WG.NetTraffic;
 /// maps exempted through <see cref="WGMapScopeExemptEvent"/> are left as they were, as are rocks
 /// <see cref="WGAsteroidCullSystem"/> sends only to players near them.
 /// </remarks>
-public sealed class WGMapScopedPvsSystem : EntitySystem
+public sealed partial class WGMapScopedPvsSystem : EntitySystem
 {
     [Dependency] private WGAsteroidCullSystem _asteroids = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
-    [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private WGViewPointSystem _viewPoints = default!;
 
     /// <summary>Ticks between walks of every grid while none has appeared, gone or changed map.</summary>
-    private const int GridPassTicks = 5;
+    private const int GridPassTicks = 10;
 
     private EntityQuery<MapGridComponent> _gridQuery;
     private bool _enabled;
@@ -50,7 +49,10 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
     private readonly HashSet<EntityUid> _excluded = new();
     private readonly HashSet<EntityUid> _seen = new();
     private readonly List<EntityUid> _gone = new();
-    private readonly List<(ICommonSession Session, MapCoordinates At)> _points = new();
+
+    // The map of every view point at the last look, and at this one. Players are matched again only when they differ.
+    private List<(ICommonSession Session, EntityUid Map)> _views = new();
+    private List<(ICommonSession Session, EntityUid Map)> _viewsNow = new();
     private readonly Dictionary<ICommonSession, HashSet<EntityUid>> _wanted = new();
     private readonly List<ICommonSession> _left = new();
     private readonly List<EntityUid> _changed = new();
@@ -93,9 +95,15 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
             return;
 
         // The engine sends a new grid to everyone until it is scoped, so a change is walked at once.
-        if (_gridsChanged || ++_sinceGridPass >= GridPassTicks || _asteroids.CulledCount != _culled)
+        var walked = _gridsChanged || ++_sinceGridPass >= GridPassTicks || _asteroids.CulledCount != _culled;
+        if (walked)
             UpdateGrids();
 
+        _viewPoints.CollectMaps(_viewsNow);
+        if (!walked && _viewsNow.SequenceEqual(_views))
+            return;
+
+        (_views, _viewsNow) = (_viewsNow, _views);
         UpdateSessions();
     }
 
@@ -252,19 +260,14 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
     // Each player watches the systems their view points are in.
     private void UpdateSessions()
     {
-        _viewPoints.Collect(_points);
         foreach (var set in _wanted.Values)
         {
             set.Clear();
         }
 
-        foreach (var (session, at) in _points)
+        foreach (var (session, map) in _views)
         {
             var set = _wanted.GetOrNew(session);
-            if (at.MapId == MapId.Nullspace)
-                continue;
-
-            var map = _maps.GetMapOrInvalid(at.MapId);
             if (map.IsValid() && !_excluded.Contains(map))
                 set.Add(SystemOf(map));
         }

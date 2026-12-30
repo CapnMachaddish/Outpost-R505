@@ -10,8 +10,23 @@ namespace Content.Server._Crescent.ShipShields;
 
 public sealed partial class ShipShieldsSystem
 {
-    /// <summary>Charges local shield capacity for hull collision protection and returns unabsorbed energy.</summary>
-    public float AbsorbWolfgateCollision(EntityUid grid, Vector2 worldPoint, float energy, float damagePerEnergy)
+    private const float RamAbsorption = 0.5f;
+    private const float DeflectorAbsorption = 0.25f;
+
+    /// <summary>Applies a Lattice or Pyramid hit with the field's full directional strength.</summary>
+    public float AbsorbWolfgateFieldHit(EntityUid grid, Vector2 worldPoint, float energy, float damagePerEnergy)
+    {
+        return AbsorbWolfgateImpact(grid, worldPoint, energy, damagePerEnergy, null);
+    }
+
+    /// <summary>Charges the field for the part of a hull impact it can stop and returns the rest.</summary>
+    public float AbsorbWolfgateCollision(EntityUid grid, Vector2 worldPoint, float energy, float damagePerEnergy, bool ramming = false)
+    {
+        return AbsorbWolfgateImpact(grid, worldPoint, energy, damagePerEnergy, ramming ? RamAbsorption : 1f);
+    }
+
+    /// <summary>Only physical hull contacts have a limit on the share of incoming energy a field may absorb.</summary>
+    private float AbsorbWolfgateImpact(EntityUid grid, Vector2 worldPoint, float energy, float damagePerEnergy, float? hullLimit)
     {
         if (!float.IsFinite(energy) || energy <= 0f || !float.IsFinite(damagePerEnergy) || damagePerEnergy <= 0f ||
             !float.IsFinite(worldPoint.X) || !float.IsFinite(worldPoint.Y) ||
@@ -45,8 +60,18 @@ public sealed partial class ShipShieldsSystem
         }
         if (strength <= 0f || !float.IsFinite(strength))
             return energy;
+        var eligible = energy;
+        if (hullLimit is { } limit)
+        {
+            // Shunting can expose a hull, but concentrating the field cannot reinforce it against a ram.
+            strength = MathF.Min(1f, strength);
+            if (HasComp<WGShipShieldDeflectorComponent>(source))
+                limit = MathF.Min(limit, DeflectorAbsorption);
+            eligible *= limit;
+        }
+
         var availableEnergy = (double)remaining * strength / damagePerEnergy;
-        var absorbed = Math.Min(energy, availableEnergy);
+        var absorbed = Math.Min(eligible, availableEnergy);
         if (absorbed <= 0d)
             return energy;
         var damage = (float)(absorbed * damagePerEnergy / strength);
@@ -71,6 +96,9 @@ public sealed partial class ShipShieldsSystem
     /// <summary>Stops protection immediately when a collision consumes the remaining operating capacity.</summary>
     private void ExhaustWolfgateCollisionShield(EntityUid grid, EntityUid source, ShipShieldEmitterComponent emitter)
     {
+        if (HoldWolfgatePeaceShield(source, emitter))
+            return;
+
         emitter.Recharging = true;
         // A ship generator always waits out an overload; its recharge mode ends as soon as it cools a little.
         if (emitter.Damage >= emitter.DamageLimit || HasComp<WGShipShieldCostComponent>(source))

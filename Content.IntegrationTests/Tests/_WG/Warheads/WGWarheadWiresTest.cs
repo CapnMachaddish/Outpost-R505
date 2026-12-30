@@ -43,9 +43,9 @@ public sealed class WGWarheadWiresTest
         EntityUid good = default, bad = default, safe = default;
         await server.WaitPost(() =>
         {
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
 
-            good = entMan.SpawnEntity(chassis, map.GridCoords);
+            good = entMan.SpawnAttachedTo(chassis, map.GridCoords);
             Assert.That(entMan.HasComponent<WiresPanelComponent>(good), Is.True, "the warhead has no panel to unscrew.");
             Assert.That(entMan.GetComponent<WGWarheadComponent>(good).DisarmQuality, Is.Null,
                 "a multitool still disarms the warhead around its wires.");
@@ -57,14 +57,14 @@ public sealed class WGWarheadWiresTest
             Cut<WGWarheadDisarmWireAction>(entMan, good, user);
             Assert.That(goodComp.State, Is.EqualTo(WGWarheadState.Safe), "the disarm wire didn't make it safe.");
 
-            bad = entMan.SpawnEntity(chassis, map.GridCoords);
+            bad = entMan.SpawnAttachedTo(chassis, map.GridCoords);
             var badComp = entMan.GetComponent<WGWarheadComponent>(bad);
             badComp.CustomPayload = QuietPayload();
             warheads.StartCountdown((bad, badComp), null);
             Cut<WGWarheadDetonateWireAction>(entMan, bad, user);
 
             // Cutting while safe does nothing at all.
-            safe = entMan.SpawnEntity(chassis, map.GridCoords);
+            safe = entMan.SpawnAttachedTo(chassis, map.GridCoords);
             entMan.GetComponent<WGWarheadComponent>(safe).CustomPayload = QuietPayload();
             Cut<WGWarheadDetonateWireAction>(entMan, safe, user);
         });

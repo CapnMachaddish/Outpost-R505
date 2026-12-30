@@ -1,5 +1,3 @@
-using System.Linq;
-using Content.Client.Guidebook.Controls;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Client.UserInterface.Systems.Info;
 using Content.Shared._WG.Newbie;
@@ -22,20 +20,30 @@ public sealed partial class WGNewbieWelcomeSystem : EntitySystem
 
     private WGNewbieWelcomeWindow? _welcome;
     private WGNewbieCrewWindow? _crew;
-    private bool _shuttingDown;
+    private bool _crewNext;
 
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesOutsidePrediction = true;
         SubscribeNetworkEvent<WGNewbieWelcomeEvent>(OnWelcome);
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
-        _shuttingDown = true;
         _welcome?.Close();
         _crew?.Close();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (!_crewNext)
+            return;
+
+        _crewNext = false;
+        OpenCrew();
     }
 
     private void OnWelcome(WGNewbieWelcomeEvent ev)
@@ -65,9 +73,9 @@ public sealed partial class WGNewbieWelcomeSystem : EntitySystem
         if (_welcome == window)
             _welcome = null;
 
-        // The crew advice comes after the welcome, so a new player never has two popups at once.
-        if (fresh && !_shuttingDown)
-            OpenCrew();
+        // The crew advice comes after the welcome, so a new player never has two popups at once. It waits a tick: at a
+        // round restart all windows close in one loop, which breaks if a new one opens during it.
+        _crewNext |= fresh;
     }
 
     /// <summary>
@@ -77,8 +85,7 @@ public sealed partial class WGNewbieWelcomeSystem : EntitySystem
     private void OpenRule()
     {
         var ruleset = _ui.GetUIController<InfoUIController>().GetCoreRuleEntry().ID;
-        _ui.GetUIController<GuidebookUIController>().OpenGuidebook(selected: ruleset);
-        _ui.WindowRoot.Children.OfType<GuidebookWindow>().FirstOrDefault()?.HandleClick(RuleEntry);
+        _ui.GetUIController<GuidebookUIController>().OpenGuidebookLink(ruleset, RuleEntry);
     }
 
     private void OpenCrew()

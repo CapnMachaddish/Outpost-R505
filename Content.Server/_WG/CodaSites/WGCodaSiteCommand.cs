@@ -9,7 +9,7 @@ namespace Content.Server._WG.CodaSites;
 
 /// <summary>`wgcodasite place` places any Coda site a Lattice map lacks; `wgcodasite where` lists where each one is.</summary>
 [AdminCommand(AdminFlags.Mapping)]
-public sealed class WGCodaSiteCommand : LocalizedEntityCommands
+public sealed partial class WGCodaSiteCommand : LocalizedEntityCommands
 {
     [Dependency] private WGCodaSiteSystem _sites = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

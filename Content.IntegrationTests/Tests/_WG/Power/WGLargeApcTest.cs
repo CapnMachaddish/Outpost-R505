@@ -76,29 +76,29 @@ public sealed class WGLargeApcTest
 
         EntityCoordinates At(int y) => new(gridUid, 0.5f, y + 0.5f);
 
-        em.SpawnEntity("WGPowerTestGenerator", At(0));
-        em.SpawnEntity("CableHV", At(0));
-        em.SpawnEntity("CableHV", At(1));
+        em.SpawnAttachedTo("WGPowerTestGenerator", At(0));
+        em.SpawnAttachedTo("CableHV", At(0));
+        em.SpawnAttachedTo("CableHV", At(1));
 
         int lv;
         if (apcs == 0)
         {
-            rig.Providers.Add(em.SpawnEntity("LargeAPC", At(1)));
+            rig.Providers.Add(em.SpawnAttachedTo("LargeAPC", At(1)));
             lv = 1;
         }
         else
         {
-            var substation = em.SpawnEntity("SubstationBasic", At(1));
-            em.SpawnEntity("CableMV", At(1));
-            em.SpawnEntity("CableMV", At(2));
+            var substation = em.SpawnAttachedTo("SubstationBasic", At(1));
+            em.SpawnAttachedTo("CableMV", At(1));
+            em.SpawnAttachedTo("CableMV", At(2));
             var battery = em.GetComponent<BatteryComponent>(substation);
             batteries.SetCharge(substation, battery.MaxCharge, battery);
             for (var i = 0; i < apcs; i++)
-                rig.Providers.Add(em.SpawnEntity("APCBasic", At(2)));
+                rig.Providers.Add(em.SpawnAttachedTo("APCBasic", At(2)));
             lv = 2;
         }
 
-        em.SpawnEntity("CableApcExtension", At(lv));
+        em.SpawnAttachedTo("CableApcExtension", At(lv));
         foreach (var provider in rig.Providers)
         {
             Assert.That(em.GetComponent<TransformComponent>(provider).Anchored, $"{em.ToPrettyString(provider)} should anchor.");
@@ -106,8 +106,8 @@ public sealed class WGLargeApcTest
             batteries.SetCharge(provider, battery.MaxCharge, battery);
         }
 
-        rig.Lamp = em.GetComponent<ApcPowerReceiverComponent>(em.SpawnEntity("WGPowerTestLoad", At(lv)));
-        rig.Machine = em.GetComponent<ApcPowerReceiverComponent>(em.SpawnEntity("WGPowerTestLoad", At(lv)));
+        rig.Lamp = em.GetComponent<ApcPowerReceiverComponent>(em.SpawnAttachedTo("WGPowerTestLoad", At(lv)));
+        rig.Machine = em.GetComponent<ApcPowerReceiverComponent>(em.SpawnAttachedTo("WGPowerTestLoad", At(lv)));
         rig.Lamp.Load = LampLoad;
         return rig;
     }
@@ -223,7 +223,7 @@ public sealed class WGLargeApcTest
 
         await server.WaitAssertion(() =>
         {
-            var lapc = em.SpawnEntity("LargeAPC", map.GridCoords);
+            var lapc = em.SpawnAttachedTo("LargeAPC", map.GridCoords);
             SetCapacitors(em, lapc, capacitor);
             var battery = em.GetComponent<PowerNetworkBatteryComponent>(lapc);
             Assert.Multiple(() =>
@@ -264,7 +264,7 @@ public sealed class WGLargeApcTest
 
             containers.Remove(part, machine.PartContainer);
             em.DeleteEntity(part);
-            containers.Insert(em.SpawnEntity(capacitor, coords), machine.PartContainer);
+            containers.Insert(em.SpawnAttachedTo(capacitor, coords), machine.PartContainer);
             replaced++;
         }
 

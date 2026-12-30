@@ -406,6 +406,10 @@ namespace Content.Server.Database
         Task DepositSafetyDepositBoxItems(Guid boxId, List<string> entityDataList, CancellationToken cancel = default);
         Task UpdateSafetyDepositBoxNickname(Guid boxId, string? nickname, CancellationToken cancel = default);
         Task ClearSafetyDepositBoxItems(Guid boxId, int roundId, CancellationToken cancel = default);
+        // WOLFGATE(SafetyDepositBox) START: a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
+        Task<bool> WithdrawSafetyDepositBoxItems(Guid boxId, List<int> itemIds, int roundId, CancellationToken cancel = default);
+        Task<WayfarerSafetyDepositBox?> ReissueSafetyDepositBox(Guid boxId, string ownerName, int roundId, CancellationToken cancel = default);
+        // WOLFGATE END
         Task<int> DeleteStaleSafetyDepositBoxes(int daysStale, CancellationToken cancel = default);
         Task DeleteSafetyDepositBox(Guid boxId, CancellationToken cancel = default);
 
@@ -556,14 +560,22 @@ namespace Content.Server.Database
         public Task SetMonoCoinsAsync(NetUserId userId, long balance, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.SetMonoCoinsAsync(userId, balance, cancel));
+            // WOLFGATE(Underground): serialize savings writes with Blackwire transfers
+            return _wgProfileWrites.Run(userId, () => RunDbCommand(() => _db.SetMonoCoinsAsync(userId, balance, cancel)));
         }
 
-        public Task<long> AddMonoCoinsAsync(NetUserId userId, long amount, CancellationToken cancel = default)
+        // WOLFGATE(Underground) START: order savings adjustments with Blackwire transfers
+        public async Task<long> AddMonoCoinsAsync(NetUserId userId, long amount, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.AddMonoCoinsAsync(userId, amount, cancel));
+            long balance = 0;
+            await _wgProfileWrites.Run(userId, async () =>
+            {
+                balance = await RunDbCommand(() => _db.AddMonoCoinsAsync(userId, amount, cancel));
+            });
+            return balance;
         }
+        // WOLFGATE END
 
         public Task AssignUserIdAsync(string name, NetUserId userId)
         {
@@ -1232,6 +1244,20 @@ namespace Content.Server.Database
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.ClearSafetyDepositBoxItems(boxId, roundId, cancel));
         }
+
+        // WOLFGATE(SafetyDepositBox) START: a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
+        public Task<bool> WithdrawSafetyDepositBoxItems(Guid boxId, List<int> itemIds, int roundId, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.WithdrawSafetyDepositBoxItems(boxId, itemIds, roundId, cancel));
+        }
+
+        public Task<WayfarerSafetyDepositBox?> ReissueSafetyDepositBox(Guid boxId, string ownerName, int roundId, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.ReissueSafetyDepositBox(boxId, ownerName, roundId, cancel));
+        }
+        // WOLFGATE END
 
         public Task<int> DeleteStaleSafetyDepositBoxes(int daysStale, CancellationToken cancel = default)
         {

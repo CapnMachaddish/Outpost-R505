@@ -22,7 +22,7 @@ internal static class WGLatticeAxes
 }
 
 /// <summary>Bends, folds and lights the screen where the Lattice's fire lands.</summary>
-public sealed class WGLatticeTearOverlay : Overlay
+public sealed partial class WGLatticeTearOverlay : Overlay
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -96,7 +96,7 @@ public sealed class WGLatticeTearOverlay : Overlay
 }
 
 /// <summary>An anchor's reality waves: hexagonal fronts that refract space.</summary>
-public sealed class WGLatticeWrathWaveOverlay : Overlay
+public sealed partial class WGLatticeWrathWaveOverlay : Overlay
 {
     [Dependency] private IPrototypeManager _proto = default!;
 
@@ -180,7 +180,7 @@ public sealed class WGLatticeWrathWaveOverlay : Overlay
 }
 
 /// <summary>A heavy hit close by: the view bows, its colours split and its edges flare violet.</summary>
-public sealed class WGLatticeJoltOverlay : Overlay
+public sealed partial class WGLatticeJoltOverlay : Overlay
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;

@@ -13,7 +13,7 @@ namespace Content.Client._WG.WolfChem.Narcotics;
 /// global sounds stay as they are. The reverb takes over from area echo while it lasts, and both come back off when
 /// the high ends. While a nod shuts the eyes, world sounds are muffled as if through a wall.
 /// </summary>
-public sealed class WGDrugAudioSystem : EntitySystem
+public sealed partial class WGDrugAudioSystem : EntitySystem
 {
     [Dependency] private AudioEffectSystem _effects = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -24,7 +24,9 @@ public sealed class WGDrugAudioSystem : EntitySystem
         [WGDrugFamily.Psychedelic] = ("Psychotic", 1f),
         [WGDrugFamily.Opioid] = ("Underwater", 0.9f),
         [WGDrugFamily.Cannabinoid] = ("Dizzy", 0.96f),
+        [WGDrugFamily.Alcohol] = ("Dizzy", 0.97f),
         [WGDrugFamily.Empathogen] = ("Drugged", 1f),
+        [WGDrugFamily.Aphrodisiac] = ("Drugged", 1f),
         [WGDrugFamily.Stimulant] = (null, 1.06f),
     };
 

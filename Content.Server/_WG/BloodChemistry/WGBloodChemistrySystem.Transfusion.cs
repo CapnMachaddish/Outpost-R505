@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.BioAugments;
 using Content.Server._WG.Moyo;
 using Content.Server._WG.Wolfmed.Medical;
 using Content.Server.Body.Components;
@@ -31,6 +32,30 @@ public sealed partial class WGBloodChemistrySystem
 
     private static readonly string[] GlobinReagents = { UniversalGlobin.Id };
 
+    /// <summary>Only the globin in this successful injection goes straight from chemicals to blood.</summary>
+    private void OnHyposprayInjected(Entity<HyposprayComponent> ent, ref WGHyposprayInjectedEvent args)
+    {
+        var injected = args.Dose.GetTotalPrototypeQuantity(UniversalGlobin.Id);
+        if (injected <= FixedPoint2.Zero ||
+            !TryComp(args.Target, out BloodstreamComponent? stream) ||
+            TransfusionChemistry((args.Target, stream)) == null ||
+            !_solutions.ResolveSolution(args.Target, stream.ChemicalSolutionName, ref stream.ChemicalSolution, out var chemicals))
+            return;
+
+        if (GiveAsVolume((args.Target, stream), chemicals, GlobinReagents, injected) > FixedPoint2.Zero)
+            _solutions.UpdateChemicals(stream.ChemicalSolution.Value, needsReactionsProcessing: false);
+    }
+
+    /// <summary>The patient's chemistry if they accept ordinary transfusions.</summary>
+    private WGBloodChemistryPrototype? TransfusionChemistry(Entity<BloodstreamComponent> patient)
+    {
+        if (HasComp<WGHemophageComponent>(patient) || HasComp<WGMoyoDeepBlueComponent>(patient) ||
+            !_ivDrip.PacksCanTreat(patient))
+            return null;
+
+        return GetChemistry(patient, patient.Comp);
+    }
+
     /// <summary>
     /// Takes what a needle puts straight into a body's blood out of <paramref name="incoming"/>, up to what fits: blood
     /// of the body's own chemistry as volume that also heals Bloodloss, universal globin as volume, and another
@@ -39,11 +64,7 @@ public sealed partial class WGBloodChemistrySystem
     /// </summary>
     public void Transfuse(Entity<BloodstreamComponent> patient, Solution incoming)
     {
-        if (incoming.Volume <= FixedPoint2.Zero ||
-            GetChemistry(patient, patient.Comp) is not { } chemistry ||
-            HasComp<WGHemophageComponent>(patient) ||
-            HasComp<WGMoyoDeepBlueComponent>(patient) ||
-            !_ivDrip.PacksCanTreat(patient))
+        if (incoming.Volume <= FixedPoint2.Zero || TransfusionChemistry(patient) is not { } chemistry)
             return;
 
         if (chemistry.Donor)
@@ -78,7 +99,8 @@ public sealed partial class WGBloodChemistrySystem
     }
 
     /// <summary>As much of these reagents as fits goes into the body as its own blood. Returns the units given.</summary>
-    private FixedPoint2 GiveAsVolume(Entity<BloodstreamComponent> patient, Solution incoming, string[] reagents)
+    private FixedPoint2 GiveAsVolume(Entity<BloodstreamComponent> patient, Solution incoming, string[] reagents,
+        FixedPoint2? limit = null)
     {
         var present = incoming.GetTotalPrototypeQuantity(reagents);
         if (present <= FixedPoint2.Zero ||
@@ -86,7 +108,7 @@ public sealed partial class WGBloodChemistrySystem
                 out var blood))
             return FixedPoint2.Zero;
 
-        var fits = FixedPoint2.Min(present, blood.AvailableVolume);
+        var fits = FixedPoint2.Min(present, blood.AvailableVolume, limit ?? present);
         if (fits <= FixedPoint2.Zero || !_bloodstream.TryModifyBloodLevel(patient, fits, patient.Comp))
             return FixedPoint2.Zero;
 

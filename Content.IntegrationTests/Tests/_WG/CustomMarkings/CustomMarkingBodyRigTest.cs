@@ -71,7 +71,7 @@ public sealed class CustomMarkingBodyRigTest
 
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             var sprite = new Entity<SpriteComponent>(doll, entMan.GetComponent<SpriteComponent>(doll));
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(doll);
 
@@ -199,7 +199,7 @@ public sealed class CustomMarkingBodyRigTest
 
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             var sprite = entMan.GetComponent<SpriteComponent>(doll);
             var worn = new List<CustomMarking>
             {

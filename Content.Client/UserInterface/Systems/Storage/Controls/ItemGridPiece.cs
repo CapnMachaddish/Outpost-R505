@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Items.Systems;
+using Content.Client._WG.Liquids; // WOLFGATE(Liquids)
 using Content.Shared.Item;
 using Content.Shared.Storage;
 using Robust.Client.GameObjects;
@@ -73,7 +74,7 @@ public sealed class ItemGridPiece : Control, IEntityControl
 
         return new Tooltip
         {
-            Text = _entityManager.GetComponent<MetaDataComponent>(Entity).EntityName
+            Text = Content.Shared.IdentityManagement.Identity.Name(Entity, _entityManager, IoCManager.Resolve<Robust.Client.Player.IPlayerManager>().LocalEntity) // WOLFGATE(AdultContent): with the viewer, for what an adult item is
         };
     }
 
@@ -181,18 +182,20 @@ public sealed class ItemGridPiece : Control, IEntityControl
 
             handle.SetTransform(pos, iconRotation);
             var box = new UIBox2(root, root + sprite.Size * scale);
+            using var stain = _entityManager.System<WGCoatingVisualsSystem>().DrawIcon(Entity, handle); // WOLFGATE(Liquids): coat the stored icon directly
             handle.DrawTextureRect(sprite, box);
             handle.SetTransform(GlobalPixelPosition, Angle.Zero);
         }
         else
         {
             _entityManager.System<SpriteSystem>().ForceUpdate(Entity);
+            using var stain = _entityManager.System<WGCoatingVisualsSystem>().DrawIcon(Entity, handle); // WOLFGATE(Liquids): coat only this item during its draw
             handle.DrawEntity(Entity,
                 PixelPosition + iconPosition,
                 Vector2.One * 2 * UIScale,
                 Angle.Zero,
                 eyeRotation: iconRotation,
-                overrideDirection: Direction.South);
+                overrideDirection: Direction.South); // WOLFGATE(Liquids): use the normal sprite draw without a pooled post-shader target
         }
 
         if (maybeMarkedPos is {} markedPos)

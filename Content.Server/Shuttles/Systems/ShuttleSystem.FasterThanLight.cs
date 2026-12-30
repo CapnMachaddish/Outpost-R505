@@ -704,7 +704,8 @@ public sealed partial class ShuttleSystem
         comp.State = FTLState.Arriving;
 
         // Create visualizer if it doesn't exist
-        if (comp.VisualizerProto != null && comp.VisualizerEntity == null)
+        // WOLFGATE(LiveFixes): the destination can be deleted during the trip; the arrival then picks another place
+        if (comp.VisualizerProto != null && comp.VisualizerEntity == null && Exists(comp.TargetCoordinates.EntityId))
         {
             comp.VisualizerEntity = SpawnAttachedTo(entity.Comp1.VisualizerProto, entity.Comp1.TargetCoordinates);
             DebugTools.Assert(Transform(comp.VisualizerEntity.Value).ParentUid == entity.Comp1.TargetCoordinates.EntityId);
@@ -1028,7 +1029,7 @@ public sealed partial class ShuttleSystem
             {
                 // goob edit - stunmeta
                 // WOLFGATE: FTLKnockdownImmune, dropped by Monolith#3414, stops the knockdown again
-                if (!HasComp<Content.Server._NF.Shuttles.Components.FTLKnockdownImmuneComponent>(child))
+                if (!HasComp<Content.Server._NF.Shuttles.Components.FTLKnockdownImmuneComponent>(child) && !WgHoldsOn(child, true)) // WOLFGATE(RaceOni): an Oni's group keeps its feet
                     _stuns.TryKnockdown(child, _hyperspaceKnockdownTime, true, _statusQuery.Get(child));
 
                 // WOLFGATE START: the jump knocks crew down but never throws them off the grid; only leaving it strands you

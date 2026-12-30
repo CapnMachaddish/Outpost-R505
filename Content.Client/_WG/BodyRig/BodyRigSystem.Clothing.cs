@@ -51,9 +51,12 @@ public sealed partial class BodyRigSystem
             return current;
 
         var warped = BodyRigRules.WarpedIndex(_neckSuit.GetVisualSlot(item, slot));
-        if (warped < 0)
-            return null;
+        return warped < 0 ? null : StandInMaps(warped);
+    }
 
+    /// <summary>The map a warped slot's layer is added with, until this body's own replaces it.</summary>
+    private static DisplacementData StandInMaps(int warped)
+    {
         return new DisplacementData
         {
             SizeMaps = new Dictionary<int, PrototypeLayerData>

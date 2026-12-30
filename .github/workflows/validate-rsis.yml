@@ -17,13 +17,13 @@ jobs:
     name: Validate RSIs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
       - name: Setup Submodule
         run: git submodule update --init
       - name: Pull engine updates
         uses: space-wizards/submodule-dependency@v0.1.5
       - name: Set up Python 3.10 # Frontier
-        uses: actions/setup-python@v3 # Frontier
+        uses: actions/setup-python@v6 # Frontier # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
         with: # Frontier
           python-version: "3.10" # Frontier
       - name: Install Python dependencies

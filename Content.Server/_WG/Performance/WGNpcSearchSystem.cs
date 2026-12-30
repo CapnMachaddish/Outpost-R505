@@ -23,7 +23,7 @@ public sealed class WGNpcSearchCVars
 }
 
 /// <summary>Gives the shared faction system its server-only cvar.</summary>
-public sealed class WGNpcSearchSystem : EntitySystem
+public sealed partial class WGNpcSearchSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private NpcFactionSystem _factions = default!;

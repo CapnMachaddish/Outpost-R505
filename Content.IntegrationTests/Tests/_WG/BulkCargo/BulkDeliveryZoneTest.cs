@@ -182,13 +182,13 @@ public sealed class BulkDeliveryZoneTest
             Assert.That(zones.TryZone(id, out var zone), Is.True);
 
             // A wall.
-            var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(grid, 1.5f, 1.5f));
+            var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 1.5f, 1.5f));
             var wallXform = em.GetComponent<TransformComponent>(wall);
             if (!wallXform.Anchored)
                 em.System<SharedTransformSystem>().AnchorEntity(wall, wallXform);
 
             // Another crate, which the engine's own crate mask sees.
-            em.SpawnEntity(BulkCargoTestWorld.Fabric, new EntityCoordinates(grid, 2.5f, 2.5f));
+            em.SpawnAttachedTo(BulkCargoTestWorld.Fabric, new EntityCoordinates(grid, 2.5f, 2.5f));
 
             // And a hole to space.
             em.System<SharedMapSystem>().SetTile(grid, em.GetComponent<MapGridComponent>(grid), new Vector2i(3, 3), Tile.Empty);

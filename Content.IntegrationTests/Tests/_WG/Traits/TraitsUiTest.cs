@@ -18,8 +18,10 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Input;
+using Robust.Shared.Localization;
 using Robust.Shared.Log;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.Traits;
 
@@ -142,7 +144,7 @@ public sealed class TraitsUiTest
             Assert.That(naniteTip?.Text, Does.Contain("You must not be"),
                 "The popup should explain the species restriction.");
 
-            var shadekin = entries.First(entry => entry.Trait.ID == "ShadekinRegeneration");
+            var shadekin = entries.First(entry => entry.Trait.ID == "ExtremeShadekinRegeneration");
             Assert.That(shadekin.Visible, Is.True, "A whitelist-blocked trait should still be listed.");
             Assert.That(shadekin.FindControl<CheckBox>("TraitCheckbox")!.Disabled, Is.True,
                 "A whitelist-blocked trait should be disabled.");
@@ -157,7 +159,8 @@ public sealed class TraitsUiTest
 
             var heretic = entries.First(entry => entry.Trait.ID == "Heretic");
             var hereticTip = heretic.TooltipSupplier?.Invoke(heretic) as Tooltip;
-            Assert.That(hereticTip?.Text, Does.Contain("New players can't take this"),
+            var warning = FormattedMessage.FromMarkupPermissive(Loc.GetString("wg-newbie-trait-blocked")).ToMarkup();
+            Assert.That(hereticTip?.Text, Does.Contain(warning),
                 "The popup should carry the newbie warning.");
 
             // Incompatibilities show under the trait even before either one is picked.

@@ -1,0 +1,114 @@
+- type: planetType
+  id: WGPlanetNeris
+  name: Neris
+  shader: RockyPlanet
+  earthMass: 0.94
+  rotation: 2.2
+  palette: PaletteHabitableNauvis
+  atmosphere: StandardAtmosphere
+  liquid: LiquidWater
+  customData:
+    floats:
+      terrainScale: 0.7
+      macroFrequency: 3.75
+      macroAmplitude: 0.5
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 3.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 1.0
+      polarCapCoverage: 0.05
+
+- type: wgPlanetSurface
+  id: WGSurfaceNeris
+  planetType: WGPlanetNeris
+  ground: WGNerisSurface
+  automaticSeabed: true
+  landingIsland: 32
+  # The first island joins the north shore for the comms outpost. The other two stand offshore.
+  islandOffsets: ["0,42", "-108,68", "122,-78"]
+  seed: 20260913
+  radius: 256
+  airLayers: 3
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: true
+  sanctioned: true
+  climate: wg-liquids-climate
+  hazards: [wg-liquids-hazard, wg-planet-scan-hazard-thunderstorms]
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 298.15
+      moles: [21.824879, 82.10312]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#B7DAE8"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2A3340"
+
+# Pay the usual comms restoration bounty without posting land hunts at sea.
+- type: wgPlanetWarrantWorld
+  id: WGSurfaceNeris
+  minWarrants: 0
+  maxWarrants: 0
+
+- type: planet
+  id: WGNerisSurface
+  biome: WGArchipelago
+  mapName: wg-liquids-surface
+  mapLight: "#C8E7F5"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 298.15
+    moles: [21.824879, 82.10312]
+
+- type: wgPlanetWeather
+  id: WGWeatherNeris
+  planetType: WGPlanetNeris
+  storms:
+  - main: WGRainLow
+  - telegraph: WGRainLow
+    main: WGRainHigh
+    end: WGRainEnd
+  - telegraph: WGFogMist
+    main: WGFog
+    end: WGFogMist
+  wolfWeathers:
+    WGRainLow: WGRainLight
+    WGRainEnd: WGRainLight
+    WGRainHigh: WGThunderstorm
+    WGFogMist: WGFogWisps
+    WGFog: WGFogBank
+  dayTemperatureSwing: 3
+
+- type: planet
+  id: WGNerisSeabed
+  biome: WGBenthic
+  mapName: wg-liquids-seabed
+  mapLight: "#628CA4"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 285.15
+    # A shallow shelf under eight metres of freshwater, about 180 kPa.
+    moles: [0, 190]
+
+- type: biomeTemplate
+  id: WGBenthic
+  # The planet network replaces this fallback with the surface's tile layers.
+  layers:
+  - !type:BiomeTileLayer
+    tile: WGIslandBase
+    threshold: -1

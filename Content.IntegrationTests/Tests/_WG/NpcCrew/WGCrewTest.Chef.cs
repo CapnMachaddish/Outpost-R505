@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server.Kitchen.Components;
 using Content.Server.Storage.Components;
 using Content.Server.Storage.EntitySystems;
@@ -35,14 +36,17 @@ public sealed partial class WGCrewTest
     /// and bakes them in the real microwave's oven, and puts the dish on the table beside his post; with the stores
     /// spent he makes no more.
     /// </summary>
-    [Test]
-    public async Task ChefCooksMissingDishFromStores()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ChefCooksMissingDishFromStores(bool removeRole)
     {
+        await AddAtmosphere();
         var deck = await CreateDeck(new Vector2(6, 0), 9, gravity: true);
         var chefs = Server.System<WGCrewChefSystem>();
         EntityUid chef = default, pantry = default, oven = default, counter = default;
         await Server.WaitAssertion(() =>
         {
+            FillCrewTestAir(deck);
             EntityCoordinates At(float x, float y) => new(deck, new Vector2(x, y));
             var storage = Server.System<EntityStorageSystem>();
 
@@ -61,6 +65,22 @@ public sealed partial class WGCrewTest
             comp.RestockInterval = TimeSpan.FromHours(1);
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(chef).Duty, Is.EqualTo(WGCrewDuties.Chef));
         });
+
+        if (removeRole)
+        {
+            await WaitUntil(() => chefs.HasJob(chef), 300, () => "The chef should claim the ingredients and oven.");
+            await Server.WaitAssertion(() =>
+            {
+                var claims = Server.System<MobErrandSystem>();
+                Assert.That(claims.Claimant(oven), Is.EqualTo(chef));
+                SEntMan.RemoveComponent<WGCrewChefComponent>(chef);
+                Assert.That(chefs.HasJob(chef), Is.False);
+                var reserved = new List<EntityUid>();
+                claims.ClaimsOf(chef, MobClaimPurpose.Cooking, reserved);
+                Assert.That(reserved, Is.Empty);
+            });
+            return;
+        }
 
         await WaitUntil(() => DishesOn(counter) == 1, 3000,
             () => $"The chef should cook the missing dish and put it on the counter. job={chefs.HasJob(chef)} " +

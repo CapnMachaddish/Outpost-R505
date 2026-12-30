@@ -2,6 +2,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Overlays; // WOLFGATE(Species): Wolfgate already has NightVisionComponent here
 using Content.Shared.NightVision; // WOLFGATE(Species)
 using Content.Shared._WG.Augments; // WOLFGATE(Augments)
+using Content.Server._WG.RaceShadekin; // WOLFGATE(RaceShadekin)
 using Content.Shared.Alert;
 using System.Linq;
 using Robust.Server.GameObjects;
@@ -52,6 +53,7 @@ public sealed partial class ShadekinSystem : EntitySystem
     [Dependency] private readonly EyeSystem _eye = default!;
     [Dependency] private SharedNightVisionSystem _nightVision = default!; // WOLFGATE(Species)
     [Dependency] private WGThermalTintsSystem _wgThermalTints = default!; // WOLFGATE(Augments): augment night vision outranks the light check
+    [Dependency] private WGShadekinShadeSystem _wgShade = default!; // WOLFGATE(RaceShadekin)
 
     private TimeSpan _nextUpdate = TimeSpan.Zero;
     private TimeSpan _updateCooldown = TimeSpan.FromSeconds(1f);
@@ -143,6 +145,7 @@ public sealed partial class ShadekinSystem : EntitySystem
         var lightQuery = _lookup.GetEntitiesInRange<PointLightComponent>(Transform(uid).Coordinates, 10, LookupFlags.All | LookupFlags.Approximate);
 
         var wgTargetPos = _transform.GetMapCoordinates(uid); // WOLFGATE(Performance): for the range test below
+        var wgDusk = 0f; // WOLFGATE(RaceShadekin): the strongest dusk lamp in reach
         foreach (var light in lightQuery)
         {
             // WOLFGATE(Performance) START: cheap tests first, and no occlusion ray to a light whose radius can't reach
@@ -175,6 +178,14 @@ public sealed partial class ShadekinSystem : EntitySystem
             if (!_examine.InRangeUnOccluded(light, uid, light.Comp.Radius, null))
                 continue;
 
+            // WOLFGATE(RaceShadekin) START: a dusk lamp keeps a place out of the dark, but never makes it brighter
+            if (_wgShade.DuskExposure(light.Owner) is { } wgExposure)
+            {
+                wgDusk = Math.Max(wgDusk, wgExposure);
+                continue;
+            }
+            // WOLFGATE END
+
             Transform(uid).Coordinates.TryDistance(EntityManager, Transform(light).Coordinates, out var dist);
 
             var denom = dist / light.Comp.Radius;
@@ -206,7 +217,7 @@ public sealed partial class ShadekinSystem : EntitySystem
             illumination += calculatedLight; //Math.Max(illumination, calculatedLight);
         }
 
-        return illumination;
+        return Math.Max(illumination, wgDusk); // WOLFGATE(RaceShadekin): dusk lamps
     }
 
     private void SetPassiveBuff(EntityUid uid, ShadekinState shadekinState)
@@ -263,7 +274,8 @@ public sealed partial class ShadekinSystem : EntitySystem
         // Keep the component, and the look set in YAML, and switch it with the light level instead.
         var nightVision = EnsureComp<NightVisionComponent>(uid);
         // WOLFGATE(Augments): night-vision eyes on a phosphor keep it on in the light
-        _nightVision.SetEnabled((uid, nightVision), shadekinState == ShadekinState.Dark || _wgThermalTints.InNightVision(uid));
+        // WOLFGATE(RaceShadekin): a shade hood covers the eyes
+        _nightVision.SetEnabled((uid, nightVision), (shadekinState == ShadekinState.Dark || _wgThermalTints.InNightVision(uid)) && !_wgShade.EyesCovered(uid));
     }
 
     /// <summary>
@@ -287,7 +299,7 @@ public sealed partial class ShadekinSystem : EntitySystem
 
     private void CheckThresholds(EntityUid uid, ShadekinComponent component, float lightExposure)
     {
-        component.CurrentState = GetLightExposureLevel(component.Thresholds, lightExposure);
+        component.CurrentState = _wgShade.Felt(uid, GetLightExposureLevel(component.Thresholds, lightExposure)); // WOLFGATE(RaceShadekin): open daylight counts too
         UpdateAlert(uid, component, (short) component.CurrentState);
         Dirty(uid, component);
     }

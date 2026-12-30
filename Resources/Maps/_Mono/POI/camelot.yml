@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/02/2026 10:52:16
-  entityCount: 11918
+  entityCount: 11913
 maps: []
 grids:
 - 1
@@ -9273,11 +9273,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -21.5,22.5
-  - uid: 464
-    components:
-    - type: Transform
-      parent: 1
-      pos: -23.5,1.5
   - uid: 465
     components:
     - type: Transform
@@ -9507,12 +9502,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -16.5,34.5
-  - uid: 503
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -12.5,17.5
   - uid: 504
     components:
     - type: Transform
@@ -9568,12 +9557,6 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -10.5,17.5
-  - uid: 513
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -13.5,17.5
   - uid: 514
     components:
     - type: Transform
@@ -23998,7 +23981,7 @@ entities:
           ent: null
           showEnts: False
           occludes: True
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 3284
     components:
@@ -24163,7 +24146,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -14.5,56.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 3340
     components:
@@ -24186,7 +24169,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -21.5,49.5
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 3343
     components:
@@ -26664,6 +26647,13 @@ entities:
     - type: Transform
       parent: 1
       pos: -23.5,0.5
+- proto: DatafarmResearchFaction
+  entities:
+  - uid: 8947
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,23.5
 - proto: DecalSpawnerBloodSplatters
   entities:
   - uid: 3663
@@ -63793,12 +63783,6 @@ entities:
       pos: -15.5,64.5
 - proto: RandomSpawner
   entities:
-  - uid: 8947
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 2.5,23.5
   - uid: 8948
     components:
     - type: Transform
@@ -80376,19 +80360,13 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: -1.5,25.5
-  - uid: 11821
-    components:
-    - type: Transform
-      parent: 1
       rot: 3.141592653589793 rad
-      pos: -35.5,36.5
+      pos: -13.5,17.5
   - uid: 11822
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: -15.5,-6.5
+      pos: 18.5,-16.5
 - proto: WGContractBoardVG
   entities:
   - uid: 11908
@@ -80402,17 +80380,12 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: -1.5,24.5
-  - uid: 11905
-    components:
-    - type: Transform
-      parent: 1
-      pos: -34.5,36.5
+      pos: -12.5,17.5
   - uid: 11906
     components:
     - type: Transform
       parent: 1
-      pos: -15.5,-5.5
+      pos: 18.5,-17.5
   - uid: 11907
     components:
     - type: Transform

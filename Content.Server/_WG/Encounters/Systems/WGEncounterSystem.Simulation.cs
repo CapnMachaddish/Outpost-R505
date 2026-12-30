@@ -276,7 +276,7 @@ public sealed partial class WGEncounterSystem
     private int LivingCrew(WGEncounterShipState ship)
     {
         var count = 0;
-        var crew = EntityQueryEnumerator<WGCrewComponent>();
+        var crew = AllEntityQuery<WGCrewComponent>(); // Paused crew count: a ship in stasis still has its crew.
         while (crew.MoveNext(out var uid, out var member))
         {
             if (member.Group == ship.Group && _mobs.IsAlive(uid))

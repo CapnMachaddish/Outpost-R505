@@ -7,7 +7,9 @@ one crate, and a zone is saved in grid-local tiles so it follows a ship as it mo
 and several queued orders can share one zone, while their reserved tiles fit; a new zone may not overlap an existing one.
 On a grid with a trade vendor (a station), both corners must stand within the projector's `vendorRange` (10 m) of one, and
 only the placer, their crew or their company may take a corner down; ship zones work as before. The vendor window opens
-on its own counter. One buyer's luxury orders count toward the market's per-buyer cap.
+on its own counter. One buyer's luxury orders count toward the market's per-buyer cap. Smuggling crates have no shelf: a
+cart takes up to the market's `contrabandOrderLimit` of them at their fixed price, and the screen shows that limit in
+place of a stock count (`WGCargoBulkProduct.OrderLimit`).
 
 The cart pricing and stock primitives live in the TradeGoods module (`WGTradeMarketSystem.Bulk.cs`), since they are the
 market's own curve. This module owns the rest: the zone corners and their cell classification and reservations
@@ -75,6 +77,7 @@ accepts it.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/BulkCargo/BulkCargoTestWorld.cs`](../../../Content.IntegrationTests/Tests/_WG/BulkCargo/BulkCargoTestWorld.cs)
+- [`Content.IntegrationTests/Tests/_WG/BulkCargo/BulkContrabandTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BulkCargo/BulkContrabandTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDeliveryQueueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDeliveryQueueTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDeliveryZoneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDeliveryZoneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDestinationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDestinationTest.cs)

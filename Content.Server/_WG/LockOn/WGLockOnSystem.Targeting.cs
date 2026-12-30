@@ -49,12 +49,12 @@ public sealed partial class WGLockOnSystem
         {
             if (uid == console ||
                 TerminatingOrDeleted(uid) ||
-                !EntityManager.EntityExists(uid) ||
+                !Exists(uid) ||
                 HasComp<MapComponent>(uid) ||
                 HasComp<GhostComponent>(uid))
                 continue;
 
-            if (!TryComp<TransformComponent>(uid, out var xform) || xform.MapID != point.MapId)
+            if (!TryComp(uid, out TransformComponent? xform) || xform.MapID != point.MapId)
                 continue;
 
             // Everything aboard the ship doing the locking is off limits, including its own hull.
@@ -73,7 +73,12 @@ public sealed partial class WGLockOnSystem
             if (HasComp<AudioComponent>(uid) || HasComp<ItemComponent>(uid))
                 continue;
 
+            // For grid entities, use the center of the grid's AABB instead of its origin
             var position = _transform.GetWorldPosition(xform);
+            if (TryComp<MapGridComponent>(uid, out var gridComp))
+            {
+                position = _transform.ToMapCoordinates(new EntityCoordinates(uid, gridComp.LocalAABB.Center)).Position;
+            }
             var distance = Vector2.Distance(position, point.Position);
             if (distance > reach)
                 continue;
@@ -97,7 +102,7 @@ public sealed partial class WGLockOnSystem
 
         foreach (var grid in grids)
         {
-            if (grid == ship || TerminatingOrDeleted(grid) || !EntityManager.EntityExists(grid))
+            if (grid == ship || TerminatingOrDeleted(grid) || !Exists(grid))
                 continue;
 
             var distance = ContactDistance(grid, point.Position);
@@ -133,6 +138,10 @@ public sealed partial class WGLockOnSystem
             if (Matrix3x2.Invert(matrix, out var inverse) &&
                 grid.LocalAABB.Contains(Vector2.Transform(point, inverse)))
                 return 0f;
+
+            // Calculate distance to the center of the grid's AABB
+            var center = grid.LocalAABB.Center;
+            return Vector2.Distance(Vector2.Transform(center, matrix), point);
         }
 
         var centre = CompOrNull<PhysicsComponent>(uid)?.LocalCenter ?? Vector2.Zero;

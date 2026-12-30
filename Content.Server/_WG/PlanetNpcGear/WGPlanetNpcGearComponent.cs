@@ -8,6 +8,10 @@ public sealed partial class WGPlanetNpcGearComponent : Component
     [ViewVariables]
     public EntityUid Map;
 
+    /// <summary>Whether a player has driven him, so what he wears may be theirs: it's dropped for a suit, never deleted.</summary>
+    [ViewVariables]
+    public bool Played;
+
     /// <summary>The tank put on him, kept topped up while he wears it.</summary>
     [ViewVariables]
     public EntityUid? Tank;

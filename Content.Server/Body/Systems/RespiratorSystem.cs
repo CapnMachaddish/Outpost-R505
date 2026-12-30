@@ -53,6 +53,7 @@ public sealed partial class RespiratorSystem : EntitySystem
         // We want to process lung reagents before we inhale new reagents.
         UpdatesAfter.Add(typeof(MetabolizerSystem));
         SubscribeLocalEvent<RespiratorComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<RespiratorComponent, ComponentInit>((uid, comp, _) => _wgQueue.Enqueue((uid, comp))); // WOLFGATE(Performance): entities loaded already map-initialised get no MapInitEvent
         SubscribeLocalEvent<RespiratorComponent, EntityUnpausedEvent>(OnUnpaused);
         SubscribeLocalEvent<RespiratorComponent, ApplyMetabolicMultiplierEvent>(OnApplyMetabolicMultiplier);
     }
@@ -60,28 +61,43 @@ public sealed partial class RespiratorSystem : EntitySystem
     private void OnMapInit(Entity<RespiratorComponent> ent, ref MapInitEvent args)
     {
         ent.Comp.NextUpdate = _gameTiming.CurTime + ent.Comp.UpdateInterval;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     private void OnUnpaused(Entity<RespiratorComponent> ent, ref EntityUnpausedEvent args)
     {
         ent.Comp.NextUpdate += args.PausedTime;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<RespiratorComponent, BodyComponent>();
-        while (query.MoveNext(out var uid, out var respirator, out var body))
+        // WOLFGATE(Performance) START: only the due ones are visited, their next update already moved on
+        // var query = EntityQueryEnumerator<RespiratorComponent, BodyComponent>();
+        // while (query.MoveNext(out var uid, out var respirator, out var body))
+        foreach (var (uid, respirator) in _wgQueue.TakeDue(_gameTiming.CurTime, EntityManager))
         {
-            if (_gameTiming.CurTime < respirator.NextUpdate)
+            // if (_gameTiming.CurTime < respirator.NextUpdate)
+            //     continue;
+            //
+            // respirator.NextUpdate += respirator.UpdateInterval;
+            if (respirator.LifeStage > ComponentLifeStage.Running || !TryComp(uid, out BodyComponent? body))
                 continue;
 
-            respirator.NextUpdate += respirator.UpdateInterval;
+            // WOLFGATE END
             if (_wgDormancy.BodySleeps(uid)) continue; // WOLFGATE(Dormancy): an NPC body no player is near on a planet skips its upkeep
 
             if (_mobState.IsDead(uid) || HasComp<BreathingImmunityComponent>(uid)) // Shitmed: BreathingImmunity
                 continue;
+
+            if (WgHeldAir(uid, respirator)) continue; // WOLFGATE(HeldBreath): nothing is breathed in while the breath is held
+
+            // WOLFGATE(Liquids) START: submerged swimmers can spend stamina to hold their current breath
+            if (WgHoldBreath(uid, respirator, body))
+                continue;
+            // WOLFGATE END
 
             UpdateSaturation(uid, -(float) respirator.UpdateInterval.TotalSeconds, respirator);
 
@@ -142,6 +158,14 @@ public sealed partial class RespiratorSystem : EntitySystem
         }
 
         var actualGas = ev.Gas.RemoveVolume(Atmospherics.BreathVolume);
+
+        // WOLFGATE(RaceResomi) START: what was really drawn in, for whoever can taste it
+        if (organs.Count > 0)
+        {
+            var wgBreath = new Content.Server._WG.RaceResomi.Canary.WGBreathDrawnEvent(actualGas);
+            RaiseLocalEvent(uid, ref wgBreath);
+        }
+        // WOLFGATE END
 
         var lungRatio = 1.0f / organs.Count;
         var gas = organs.Count == 1 ? actualGas : actualGas.RemoveRatio(lungRatio);

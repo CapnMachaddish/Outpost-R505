@@ -24,7 +24,7 @@ public sealed class WGBoomboxTest
 
         await server.WaitAssertion(() =>
         {
-            var box = entMan.SpawnEntity("WGBoombox", map.GridCoords);
+            var box = entMan.SpawnAttachedTo("WGBoombox", map.GridCoords);
             var source = entMan.GetComponent<InternetSoundSourceComponent>(box);
             Assert.That(entMan.HasComponent<WGBoomboxComponent>(box), Is.True);
 

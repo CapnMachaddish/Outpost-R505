@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Lattice.Wrath;
 
 /// <summary>Draws the Lattice's Marker glyphs: rings round marks, bursts where fire lands, one per glyph missile.</summary>
-public sealed class WGLatticeScriptOverlay : Overlay
+public sealed partial class WGLatticeScriptOverlay : Overlay
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;

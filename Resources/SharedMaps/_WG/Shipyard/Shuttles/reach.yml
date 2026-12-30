@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261023-201310-d5515d3-tm231-b5e79818
   time: 10/24/2026 02:41:59
-  entityCount: 2902
+  entityCount: 2903
 maps: []
 grids:
 - 2
@@ -7805,7 +7805,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -1.5,-16.5
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 893
     components:
@@ -7825,7 +7825,7 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -6.5,11.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 896
     components:
@@ -7839,7 +7839,7 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -6.5,12.5
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 898
     components:
@@ -18804,6 +18804,13 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 12.5,8.5
+- proto: WarpPoint
+  entities:
+  - uid: 2913
+    components:
+    - type: Transform
+      parent: 2
+      pos: -0.5,21.5
 - proto: WaterTankHighCapacity
   entities:
   - uid: 2417

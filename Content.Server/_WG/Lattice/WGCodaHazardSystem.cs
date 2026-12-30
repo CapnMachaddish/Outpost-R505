@@ -50,6 +50,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private WGLatticeSystem _lattice = default!;
     [Dependency] private WGCodaFleshSystem _flesh = default!;
+    [Dependency] private WGCodaGearSystem _gear = default!;
 
     private static readonly ProtoId<DamageTypePrototype> Structural = "Structural";
     private static readonly SoundSpecifier BoardSound = new SoundCollectionSpecifier("WGDreadMenace");
@@ -59,6 +60,9 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
     private const float HunterRollSeconds = 60f;
     private const float RotSeconds = 20f;
 
+    /// <summary>How long a ship's power is safe after a power fault has ended.</summary>
+    public static readonly TimeSpan PowerFaultGap = TimeSpan.FromMinutes(3);
+
     /// <summary>Most doors one fault slams, opens or bolts.</summary>
     private const int DoorFaults = 5;
 
@@ -67,6 +71,10 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
 
     private readonly Dictionary<EntityUid, Ship> _ships = new();
     private readonly List<(EntityUid Uid, TimeSpan Until, Failure Kind)> _failed = new();
+
+    /// <summary>When each ship's power may fail again. Kept apart from its exposure, which starts over whenever the crew leaves.</summary>
+    private readonly Dictionary<EntityUid, TimeSpan> _powerFaultsAfter = new();
+
     private readonly Dictionary<EntityUid, List<EntityUid>> _crew = new();
     private TimeSpan _next;
 
@@ -98,6 +106,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
         {
             _ships.Clear();
             _failed.Clear();
+            _powerFaultsAfter.Clear();
         });
     }
 
@@ -120,6 +129,12 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
         {
             if (!_crew.ContainsKey(grid))
                 _ships.Remove(grid);
+        }
+
+        foreach (var (grid, after) in _powerFaultsAfter)
+        {
+            if (now >= after || TerminatingOrDeleted(grid))
+                _powerFaultsAfter.Remove(grid);
         }
 
         foreach (var (grid, crew) in _crew)
@@ -192,7 +207,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
 
         for (var i = 0; i < count; i++)
         {
-            Spawn(_random.Pick(profile.HunterMobs), at);
+            SpawnAttachedTo(_random.Pick(profile.HunterMobs), at);
         }
 
         return count;
@@ -274,11 +289,12 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
 
         for (var i = 0; i < size; i++)
         {
-            ship.Hunters.Add(Spawn(_random.Pick(profile.HunterMobs), at));
+            ship.Hunters.Add(SpawnAttachedTo(_random.Pick(profile.HunterMobs), at));
         }
 
         ship.HuntersAfter = now + TimeSpan.FromSeconds(profile.HunterCooldown);
         _audio.PlayPvs(BoardSound, at);
+        _gear.Alarm(grid);
         foreach (var mob in crew)
         {
             _popup.PopupEntity(Loc.GetString("wg-coda-hunters"), mob, mob, PopupType.LargeCaution);
@@ -306,6 +322,10 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
             if (crew.Any(mob => _transform.InRange(Transform(mob).Coordinates, coords, BoardDistance)))
                 continue;
 
+            // Nothing comes aboard in a watch lamp's light.
+            if (_gear.Watched(grid.Owner, coords))
+                continue;
+
             at = coords;
             return true;
         }
@@ -326,7 +346,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
         for (var attempt = 0; attempt < targets * 6 && hit < targets; attempt++)
         {
             var tile = _random.Pick(tiles);
-            var anchored = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile.GridIndices);
+            var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, tile.GridIndices);
             while (anchored.MoveNext(out var uid))
             {
                 if (HasComp<MobStateComponent>(uid) || HasComp<WGLatticeAnchorComponent>(uid) || !HasComp<DamageableComponent>(uid))
@@ -353,15 +373,40 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
             return;
 
         var until = now + TimeSpan.FromSeconds(_random.NextFloat(profile.FailureSeconds.X, profile.FailureSeconds.Y));
-        var message = Fail(grid, _random.Pick(FailureKinds), until);
-
-        if (message == null)
+        if (Fault(grid, _random.Pick(FailureKinds), until, now) is not { } message)
             return;
 
         foreach (var mob in crew)
         {
             _popup.PopupEntity(Loc.GetString(message), mob, mob, PopupType.MediumCaution);
         }
+    }
+
+    /// <summary>
+    /// Makes one kind of system give out unless something spares it. A surge bus holds the power, so the breakers stay in
+    /// and the flicker never starts; and power that failed lately doesn't fail again.
+    /// </summary>
+    private string? Fault(EntityUid grid, int kind, TimeSpan until, TimeSpan now)
+    {
+        var power = kind is 2 or 3;
+        if (power && (now < _powerFaultsAfter.GetValueOrDefault(grid) || _gear.HoldsPower(grid)))
+            return null;
+
+        var message = Fail(grid, kind, until);
+        if (power && message != null)
+            _powerFaultsAfter[grid] = until + PowerFaultGap;
+
+        return message;
+    }
+
+    /// <summary>
+    /// Puts one of the Coda's faults on an exposed ship, where a surge bus or a recent power fault can spare it, unlike
+    /// <see cref="FailNow"/>, whose numbers it takes. Whether anything gave out.
+    /// </summary>
+    public bool FaultNow(EntityUid grid, int kind, float seconds)
+    {
+        var now = _timing.CurTime;
+        return _ships.ContainsKey(grid) && Fault(grid, kind, now + TimeSpan.FromSeconds(seconds), now) != null;
     }
 
     /// <summary>Cuts out about half the ship's thrusters of one type.</summary>

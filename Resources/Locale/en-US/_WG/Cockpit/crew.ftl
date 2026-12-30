@@ -1,0 +1,13 @@
+wg-cockpit-crew = CREW MONITOR
+wg-cockpit-crew-short = CRW
+wg-cockpit-crew-title = Crew Monitor
+wg-cockpit-crew-empty = Nobody in range has their coordinates on.
+wg-cockpit-crew-name = { $name }, { $job }
+wg-cockpit-crew-dead = Dead
+wg-cockpit-crew-alive = Alive
+wg-cockpit-crew-hurt = { $percent }% hurt
+wg-cockpit-crew-place = { $location } ({ $x }, { $y }), { $metres } m away
+wg-cockpit-crew-elsewhere = { $location }, on another map
+wg-cockpit-crew-mark = Mark
+wg-cockpit-crew-mark-tooltip = Puts a waypoint where they are now. It doesn't follow them.
+wg-cockpit-crew-mark-elsewhere = They are on another map, where a waypoint can't be set from here.

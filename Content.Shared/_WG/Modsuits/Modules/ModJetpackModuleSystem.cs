@@ -27,7 +27,12 @@ public sealed partial class ModJetpackModuleSystem : EntitySystem
         var query = EntityQueryEnumerator<ModJetpackModuleComponent, ModModuleComponent>();
         while (query.MoveNext(out var uid, out _, out var module))
         {
-            if (!module.Active || HasComp<ActiveJetpackComponent>(uid))
+            if (!module.Active)
+                continue;
+
+            // As for gas packs, a wearer carried below orbit on a hull never changes parent, so the module is cut here.
+            if (HasComp<ActiveJetpackComponent>(uid)
+                && !(TryComp<JetpackComponent>(uid, out var jetpack) && _jetpack.WgFlyingInAtmosphere((uid, jetpack))))
                 continue;
 
             if (_modSuit.TryGetModuleSuit(uid, out var suit))

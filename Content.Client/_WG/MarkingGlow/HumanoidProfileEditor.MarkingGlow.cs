@@ -1,10 +1,11 @@
 using Content.Shared._WG.MarkingGlow;
+using Content.Shared.Humanoid.Markings;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Lobby.UI;
 
 /// <summary>
-/// The glow switches: one per applied marking on the Markings tab, ones for the eyes and hair, and one per drawn organ on
+/// The glow switches: one per applied marking on the Markings tab, or one per colour where it has several, ones for the eyes and hair, and one per drawn organ on
 /// the Anatomy tab.
 /// </summary>
 public sealed partial class HumanoidProfileEditor
@@ -14,7 +15,9 @@ public sealed partial class HumanoidProfileEditor
     private void InitializeMarkingGlow()
     {
         Markings.IsGlowing = id => Profile?.Glows(id) == true;
+        Markings.IsColorGlowing = (marking, color) => Profile != null && MarkingGlowRules.Glows(Profile.MarkingGlow, marking, color);
         Markings.OnGlowChanged += SetMarkingGlow;
+        Markings.OnColorGlowChanged += SetMarkingColorGlow;
         // Runs after the profile takes the change, so glow goes with the marking taken off.
         Markings.OnMarkingRemoved += _ => PruneMarkingGlow();
 
@@ -69,6 +72,16 @@ public sealed partial class HumanoidProfileEditor
             return;
 
         Profile = Profile.WithMarkingGlow(entry, on);
+        SetDirty();
+        ReloadProfilePreview();
+    }
+
+    private void SetMarkingColorGlow(MarkingPrototype marking, int color, bool on)
+    {
+        if (Profile == null || MarkingGlowRules.Glows(Profile.MarkingGlow, marking, color) == on)
+            return;
+
+        Profile = Profile.WithMarkingColorGlow(marking, color, on);
         SetDirty();
         ReloadProfilePreview();
     }

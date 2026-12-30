@@ -14,7 +14,7 @@ public sealed partial class WGUnstuckSystem
     private static readonly TimeSpan WatchInterval = TimeSpan.FromSeconds(0.5);
 
     /// <summary>How long after freeing someone without asking before it is tried again.</summary>
-    private static readonly TimeSpan FreeCooldown = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan FreeCooldown = TimeSpan.FromSeconds(10);
 
     /// <summary>How near a grid must be, in metres, for a player in space to be noted as outside it.</summary>
     private const float OutsideRange = 32f;

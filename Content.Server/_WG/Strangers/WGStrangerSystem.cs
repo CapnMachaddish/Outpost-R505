@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Cowardice;
 using Content.Server._WG.Planets.Bounds;
 using Content.Server._WG.Vehicles.Npc;
@@ -9,6 +10,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.Shuttles.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Strangers;
 using Content.Shared._WG.Vehicles.Core;
 using Content.Shared.Chat;
@@ -385,7 +387,14 @@ public sealed partial class WGStrangerSystem : EntitySystem
         var option = node.Options[index];
         _chat.TrySendInGameICMessage(user, Loc.GetString(option.Text), InGameICChatType.Speak, false);
 
-        if (option.Cost > 0 && !TryPay(user, option.Cost))
+        var paid = option.Cost <= 0;
+        if (!paid)
+        {
+            using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Payment, Name(ent)))
+                paid = TryPay(user, option.Cost);
+        }
+
+        if (!paid)
         {
             if (option.Broke is { } broke)
                 GoTo(ent, user, dialogue, broke);
@@ -396,7 +405,7 @@ public sealed partial class WGStrangerSystem : EntitySystem
 
         if (option.Items.Count > 0)
         {
-            var item = Spawn(_random.Pick(option.Items), Transform(user).Coordinates);
+            var item = SpawnAttachedTo(_random.Pick(option.Items), Transform(user).Coordinates);
             _hands.PickupOrDrop(user, item);
         }
 
@@ -648,7 +657,7 @@ public sealed partial class WGStrangerSystem : EntitySystem
         var markTile = _maps.TileIndicesFor(ship, grid, Transform(mark).Coordinates);
         var floor = _maps.GetAllTiles(ship, grid)
             .Select(tile => tile.GridIndices)
-            .Where(tile => !_maps.GetAnchoredEntitiesEnumerator(ship, grid, tile).MoveNext(out _))
+            .Where(tile => !_maps.GetAnchoredEntities(ship, grid, tile).MoveNext(out _))
             .OrderByDescending(tile => (tile - markTile).LengthSquared)
             .Take(8)
             .ToList();

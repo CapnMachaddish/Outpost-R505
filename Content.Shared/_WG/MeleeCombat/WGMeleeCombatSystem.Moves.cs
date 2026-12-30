@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Shared._Mono.Claws.ClawTypes;
 using Content.Shared._Mono.Claws.Components;
+using Content.Shared._WG.RaceOni.OpenHands;
+using Content.Shared._WG.RaceOni.TwoPalms;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
@@ -17,7 +19,9 @@ namespace Content.Shared._WG.MeleeCombat;
 public sealed partial class WGMeleeCombatSystem
 {
     /// <summary>The mode of a weapon that offers none, so a blow always has one.</summary>
+#pragma warning disable RA0039 // Stands in for "no mode": every field at its default, and never indexed.
     private static readonly WGMeleeModePrototype NoMode = new();
+#pragma warning restore RA0039
 
     #region Windup
 
@@ -30,9 +34,12 @@ public sealed partial class WGMeleeCombatSystem
     /// <summary>Starts winding up a heavy blow, paying its stamina up front. The blow lands when the windup ends.</summary>
     public bool TryStartWindup(EntityUid user, EntityUid weapon)
     {
-        if (!TryComp<WGMeleeCombatantComponent>(user, out var combatant) || combatant.WindupWeapon != null ||
+        if (!TryComp<WGMeleeCombatantComponent>(user, out var combatant) || combatant.WindupWeapon != null || HasComp<WGPalmLockComponent>(user) ||
             !_melee.TryGetWeapon(user, out var held, out var melee) || held != weapon ||
-            !CanFight(user) || IsAttackLocked(user) || melee.NextAttack > _timing.CurTime)
+            !CanFight(user) || IsAttackLocked(user) || melee.NextAttack > _timing.CurTime || KeepsToLightBlows(user))
+            return false;
+
+        if (weapon == user && !CanUseSchool(user))
             return false;
 
         // A blow the weapon would refuse on release, such as an unwielded two-hander's, isn't wound up or paid for.
@@ -148,6 +155,14 @@ public sealed partial class WGMeleeCombatSystem
     {
         var target = _transform.ToMapCoordinates(GetCoordinates(attack.Coordinates));
         var origin = _transform.GetMapCoordinates(attacker);
+        // Of two wedges only one is real. Turned back by as much, a blow in that one is straight ahead.
+        if (TryComp<WGMeleeCombatantComponent>(attacker, out var combatant) && combatant.WindupWeapon is { } weapon
+            && SplitOffset(attacker, combatant, weapon) is var offset && offset != Angle.Zero)
+        {
+            var back = origin.Position + (-offset).RotateVec(target.Position - origin.Position);
+            return target.MapId != origin.MapId || FacesPoint(attacker, back, SplitAimArc);
+        }
+
         return target.MapId != origin.MapId || FacesPoint(attacker, target.Position, HeavyAimArc);
     }
 
@@ -245,7 +260,13 @@ public sealed partial class WGMeleeCombatSystem
     /// </summary>
     public bool TryDodge(EntityUid uid)
     {
+        if (HasComp<WGPalmLockComponent>(uid))
+            return false;
+
         var direction = _mover.GetWishDir(uid);
+        if (direction.LengthSquared() <= 1e-4f && TryFallFlat(uid))
+            return true;
+
         if (direction.LengthSquared() <= 1e-4f || !TryComp<WGMeleeCombatantComponent>(uid, out var combatant) ||
             !CanFight(uid))
             return false;
@@ -253,7 +274,7 @@ public sealed partial class WGMeleeCombatSystem
         // A body reeling from a parry, deflection, clash or feint can't slip away from the punish, and a committed
         // heavy can't be dodge-cancelled.
         var now = _timing.CurTime;
-        if (now < combatant.NextDodge || IsAttackLocked(uid) ||
+        if (now < combatant.NextDodge || IsAttackLocked(uid) || Stance(uid)?.Rooted == true ||
             combatant.WindupWeapon is { } windup && Committed(uid, combatant, windup))
         {
             NotReady(uid);
@@ -272,11 +293,12 @@ public sealed partial class WGMeleeCombatSystem
             return false;
         }
 
-        direction = Vector2.Normalize(direction);
+        direction = DriftDodge(uid, Vector2.Normalize(direction));
 
         _stamina.TakeStaminaDamage(uid, cost, visual: false, immediate: false);
         EndWindup((uid, combatant));
         LowerGuard((uid, combatant));
+        KataDodge(uid);
 
         // With gravity, dash in the wish direction; in zero-G, slip in place for the evade window without free thrust.
         if (!_gravity.IsWeightless(uid))
@@ -308,6 +330,10 @@ public sealed partial class WGMeleeCombatSystem
     {
         if (TryComp<WGMeleeModesComponent>(weapon, out var own) && own.Modes.Count > 0)
             return own.Modes;
+
+        // The schools a pair of empty hands was taught (RaceOni).
+        if (weapon == user && TryComp<WGHandSchoolsComponent>(user, out var schools) && schools.Modes.Count > 0)
+            return schools.Modes;
 
         var tuning = TryComp<WGMeleeCombatantComponent>(user, out var combatant) ? combatant.Tuning : DefaultTuning;
         if (!_proto.TryIndex(tuning, out var proto))
@@ -379,7 +405,10 @@ public sealed partial class WGMeleeCombatSystem
             return NoMode;
 
         var index = TryComp<WGMeleeModesComponent>(weapon, out var own) ? own.Index : 0;
-        return _proto.TryIndex(modes[Math.Clamp(index, 0, modes.Count - 1)], out var mode) ? mode : NoMode;
+        if (!_proto.TryIndex(modes[Math.Clamp(index, 0, modes.Count - 1)], out var mode))
+            return NoMode;
+
+        return mode.BareHanded && (!_openHands.HasEmptyHands(user) || _ring.IsHandicapped(user)) ? OrdinaryMode(modes) : mode;
     }
 
     /// <summary>Names a weapon's current attack mode and its others on examine.</summary>
@@ -435,6 +464,8 @@ public sealed partial class WGMeleeCombatSystem
         var own = EnsureComp<WGMeleeModesComponent>(weapon);
         own.Index = (own.Index + 1) % modes.Count;
         Dirty(weapon, own);
+        if (weapon == uid)
+            ChangeStance(uid);
 
         if (_proto.TryIndex(modes[own.Index], out var mode))
         {

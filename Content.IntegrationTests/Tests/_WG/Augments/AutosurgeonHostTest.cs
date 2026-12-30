@@ -20,9 +20,9 @@ public sealed class AutosurgeonHostTest
 
         await server.WaitAssertion(() =>
         {
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var editor = entities.SpawnEntity("WGAutosurgeonPainEditor", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var editor = entities.SpawnAttachedTo("WGAutosurgeonPainEditor", map.GridCoords);
             var surgeon = (editor, entities.GetComponent<AutoSurgeonComponent>(editor));
 
             Assert.Multiple(() =>

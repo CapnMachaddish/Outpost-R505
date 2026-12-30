@@ -1,0 +1,15 @@
+# Sneaking for a Rodentia. With nothing on it, it goes flat and fits under tables.
+- type: entity
+  parent: ActionToggleSneakMode
+  id: WGActionRodentiaSneak
+  categories: [ HideSpawnMenu ]
+
+# Flat on the floor. A click stands up.
+- type: alert
+  id: WGRodentiaFlat
+  clickEvent: !type:WGStandUpAlertEvent
+  icons:
+  - sprite: Structures/Furniture/Tables/generic.rsi
+    state: full
+  name: wg-rodentia-flat-alert-name
+  description: wg-rodentia-flat-alert-desc

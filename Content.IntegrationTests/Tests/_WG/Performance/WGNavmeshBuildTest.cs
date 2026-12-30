@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Content.Server.NPC.Pathfinding;
+using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -31,7 +33,7 @@ public sealed class WGNavmeshBuildTest
 
         void Spawn(string proto, float x, float y, double degrees = 0)
         {
-            var uid = entMan.SpawnEntity(proto, new EntityCoordinates(grid, x, y));
+            var uid = entMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, x, y));
             entMan.System<SharedTransformSystem>().SetLocalRotation(uid, Angle.FromDegrees(degrees));
         }
 
@@ -137,8 +139,8 @@ public sealed class WGNavmeshBuildTest
         {
             comp = entMan.GetComponent<GridPathfindingComponent>(grid);
             BuildRoom(entMan, server.System<SharedMapSystem>(), map.Grid, map.Tile.Tile);
-            inside = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 3.5f, 3.5f));
-            edge = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 8.5f, 2.5f));
+            inside = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 3.5f, 3.5f));
+            edge = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 8.5f, 2.5f));
         });
         await pair.RunTicksSync(60);
 
@@ -146,8 +148,8 @@ public sealed class WGNavmeshBuildTest
         await server.WaitPost(() =>
         {
             entMan.DeleteEntity(inside);
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 7.5f, 1.5f));
-            entMan.SpawnEntity("Railing", new EntityCoordinates(grid, 10.5f, 10.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 7.5f, 1.5f));
+            entMan.SpawnAttachedTo("Railing", new EntityCoordinates(grid, 10.5f, 10.5f));
         });
         await pair.RunTicksSync(60);
 
@@ -168,6 +170,165 @@ public sealed class WGNavmeshBuildTest
             Assert.That(Snapshot(comp), Is.EqualTo(changed));
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A mesh built over several ticks is the one built at once, and a path asked for meanwhile waits for it.</summary>
+    [Test]
+    public async Task SlicedBuildMakesTheSameMesh()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var pathfinding = server.System<PathfindingSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+        GridPathfindingComponent comp = default!;
+
+        await server.WaitPost(() =>
+        {
+            comp = server.EntMan.GetComponent<GridPathfindingComponent>(grid);
+            BuildRoom(server.EntMan, server.System<SharedMapSystem>(), map.Grid, map.Tile.Tile);
+        });
+        await pair.RunTicksSync(60);
+
+        var whole = new List<string>();
+        Task<PathResultEvent> path = null;
+        await server.WaitPost(() =>
+        {
+            whole = Snapshot(comp);
+            server.CfgMan.SetCVar(WGPathfindingSliceCVars.GridChunkBudget, 1);
+            Rebuild(pathfinding, grid, comp);
+            path = pathfinding.GetPath(new EntityCoordinates(grid, 1.5f, 1.5f), new EntityCoordinates(grid, 22.5f, 1.5f), 0.5f,
+                (int) CollisionGroup.MobLayer, (int) CollisionGroup.MobMask, CancellationToken.None);
+        });
+        var left = comp.DirtyChunks.Count;
+        Assert.That(left, Is.GreaterThan(4), "The room is too small to slice.");
+
+        await pair.RunTicksSync(1);
+        Assert.That(comp.DirtyChunks, Has.Count.EqualTo(left - 1), "A tick doesn't build its budget of chunks.");
+        Assert.That(path.IsCompleted, Is.False, "A path is answered from half a mesh.");
+
+        // A change to the grid meanwhile doesn't put the rest off.
+        await server.WaitPost(() => server.EntMan.SpawnAttachedTo("Table", new EntityCoordinates(grid, 20.5f, 5.5f)));
+        await pair.RunTicksSync(left + 5);
+        Assert.That(comp.DirtyChunks, Is.Empty, "The build stopped part of the way.");
+        Assert.That(path.IsCompleted, "The path is never answered.");
+        Assert.That((await path).Result, Is.EqualTo(PathResult.Path));
+
+        var sliced = new List<string>();
+        await server.WaitPost(() =>
+        {
+            sliced = Snapshot(comp);
+            server.CfgMan.SetCVar(WGPathfindingSliceCVars.GridChunkBudget, 0);
+            Rebuild(pathfinding, grid, comp);
+        });
+        await pair.RunTicksSync(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.DirtyChunks, Is.Empty, "With the budget off the mesh isn't built at once.");
+            Assert.That(whole, Has.Count.GreaterThan(Width * Height / 2), "The room wasn't meshed.");
+            Assert.That(sliced, Is.EqualTo(Snapshot(comp)));
+            server.CfgMan.SetCVar(WGPathfindingSliceCVars.GridChunkBudget, WGPathfindingSliceCVars.GridChunkBudget.DefaultValue);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// While a grid is built over several ticks, a path that crosses it from one docked grid to another waits for it, and
+    /// a queue of paths on it holds up neither one on another grid nor one between two grids docked elsewhere.
+    /// </summary>
+    [Test]
+    public async Task SlicedGridHoldsOnlyPathsThatNeedIt()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var maps = server.System<SharedMapSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+        var pathfinding = server.System<PathfindingSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+        GridPathfindingComponent comp = default!;
+        EntityUid left = default;
+        EntityUid right = default;
+        EntityUid farLeft = default;
+        EntityUid farRight = default;
+
+        EntityUid Annex(float x)
+        {
+            var annex = maps.CreateGridEntity(map.MapId);
+            for (var tileX = 0; tileX < 4; tileX++)
+            for (var tileY = 0; tileY < 4; tileY++)
+            {
+                maps.SetTile(annex, annex, new Vector2i(tileX, tileY), map.Tile.Tile);
+            }
+
+            xforms.SetLocalPosition(annex, new System.Numerics.Vector2(x, 0f));
+            return annex;
+        }
+
+        Task<PathResultEvent> Path(EntityUid from, float fromX, EntityUid to, float toX)
+        {
+            return pathfinding.GetPath(new EntityCoordinates(from, fromX, 1.5f), new EntityCoordinates(to, toX, 1.5f), 0.5f,
+                (int) CollisionGroup.MobLayer, (int) CollisionGroup.MobMask, CancellationToken.None);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            comp = server.EntMan.GetComponent<GridPathfindingComponent>(grid);
+            BuildRoom(server.EntMan, maps, map.Grid, map.Tile.Tile);
+            left = Annex(-5f);
+            right = Annex(Width + 1f);
+            farLeft = Annex(100f);
+            farRight = Annex(105f);
+            Assert.That(pathfinding.TryCreatePortal(new EntityCoordinates(farLeft, 3.5f, 1.5f), new EntityCoordinates(farRight, 0.5f, 1.5f), out _));
+        });
+        await pair.RunTicksSync(60);
+
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(WGPathfindingSliceCVars.GridChunkBudget, 1);
+            Rebuild(pathfinding, grid, comp);
+        });
+        await pair.RunTicksSync(1);
+
+        Task<PathResultEvent> across = null;
+        Task<PathResultEvent> elsewhere = null;
+        Task<PathResultEvent> joined = null;
+        var queue = new List<Task<PathResultEvent>>();
+        await server.WaitAssertion(() =>
+        {
+            // Freeing a chunk forgets its portals, so the grids are joined after it.
+            Assert.That(pathfinding.TryCreatePortal(new EntityCoordinates(left, 3.5f, 1.5f), new EntityCoordinates(grid, 0.5f, 1.5f), out _));
+            Assert.That(pathfinding.TryCreatePortal(new EntityCoordinates(grid, Width - 0.5f, 1.5f), new EntityCoordinates(right, 0.5f, 1.5f), out _));
+            // More than one tick takes.
+            for (var i = 0; i < 300; i++)
+            {
+                queue.Add(Path(grid, 1.5f, grid, 3.5f));
+            }
+
+            across = Path(left, 0.5f, right, 3.5f);
+            elsewhere = Path(left, 0.5f, left, 3.5f);
+            joined = Path(farLeft, 0.5f, farRight, 3.5f);
+        });
+        var chunks = comp.DirtyChunks.Count;
+        await pair.RunTicksSync(3);
+        Assert.That(comp.DirtyChunks, Is.Not.Empty, "The build is over too soon to tell.");
+        Assert.That(elsewhere.IsCompleted, "Paths on a grid being built hold up one on another grid.");
+        Assert.That((await elsewhere).Result, Is.EqualTo(PathResult.Path));
+        Assert.That(joined.IsCompleted, "A path between two docked grids waits for a grid that isn't docked to them.");
+        Assert.That((await joined).Result, Is.EqualTo(PathResult.Path));
+        Assert.That(queue.Any(path => path.IsCompleted), Is.False, "A path is answered from half a mesh.");
+        Assert.That(across.IsCompleted, Is.False, "A path across a grid being built doesn't wait for it.");
+
+        await pair.RunTicksSync(chunks + 60);
+        Assert.That(across.IsCompleted, "The path across is never answered.");
+        Assert.That((await across).Result, Is.EqualTo(PathResult.Path));
+        Assert.That(queue.All(path => path.IsCompleted), "The queue is never answered.");
+
+        await server.WaitPost(() => server.CfgMan.SetCVar(WGPathfindingSliceCVars.GridChunkBudget,
+            WGPathfindingSliceCVars.GridChunkBudget.DefaultValue));
         await pair.CleanReturnAsync();
     }
 
@@ -192,13 +353,13 @@ public sealed class WGNavmeshBuildTest
 
             foreach (var proto in new[] { "Crowbar", "BulletMinigun", "CartridgeMinigun", "Paper" })
             {
-                var loose = entMan.SpawnEntity(proto, at);
+                var loose = entMan.SpawnAttachedTo(proto, at);
                 Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.False, $"Spawning {proto} rebuilds the mesh.");
                 entMan.DeleteEntity(loose);
                 Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.False, $"Deleting {proto} rebuilds the mesh.");
             }
 
-            wall = entMan.SpawnEntity("WallSolid", at);
+            wall = entMan.SpawnAttachedTo("WallSolid", at);
             Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.True, "A new wall doesn't rebuild the mesh.");
         });
         await pair.RunTicksSync(60);
@@ -214,7 +375,7 @@ public sealed class WGNavmeshBuildTest
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(WGPathfindingBuildCVars.SkipLoose, false);
-            entMan.SpawnEntity("Crowbar", at);
+            entMan.SpawnAttachedTo("Crowbar", at);
             Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.True, "With the cvar off an item rebuilds the mesh.");
             server.CfgMan.SetCVar(WGPathfindingBuildCVars.SkipLoose, WGPathfindingBuildCVars.SkipLoose.DefaultValue);
         });

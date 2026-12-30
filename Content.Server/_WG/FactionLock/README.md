@@ -1,10 +1,12 @@
 # FactionLock
 
-Prevents player characters from hopping between non-civilian factions across rounds. The first time a character spawns in a non-civilian faction job (`TSF`, `PDV`, `MMC`, `TheViperGroup`, `USSP`, `WGAsf`, `WGUnderground`, etc., grouped via `WGCompanyFamily`), that character's profile is permanently locked to that faction in `WolfgateCharacterFaction` until an admin resets it.
+Prevents player characters from hopping between non-civilian factions across rounds. The first time a character spawns in a non-civilian faction job (`TSF`, `PDV`, `MMC`, `TheViperGroup`, `USSP`, `WGAsf`, etc., grouped via `WGCompanyFamily`), that character's profile is permanently locked to that faction in `WolfgateCharacterFaction` until an admin resets it.
+
+Old Underground locks are cleared when the player next loads. The station itself retains the neutral company flag.
 
 Allied factions share a lock: a character locked to either `USSP` or `MMC` may join both, and keeps the faction it first locked to. The table is `Alliances` in `WGFactionLockPolicy`.
 
-Civilian factions remain freely hoppable for every character regardless of lock: Vagrant/factionless jobs (`None`) and Caelestinus workers and Medical (`Colonial`).
+Civilian factions remain freely hoppable for every character regardless of lock: Vagrant/factionless jobs (`None`) and Caelestinus workers and Medical (`Colonial`). The command posts of Caelestinus (the `Colonial` jobs with `CaelestinusCommand` access: Overseer, Director of Care, Station Traffic Controller) refuse a character locked to any faction. Holding one doesn't lock a character.
 
 `WGFactionLockSystem` enforces the lock on `IsJobAllowedEvent`, `StationJobsGetCandidatesEvent`, and `GetDisallowedJobsEvent` (covering roundstart, late-join, and Crew Setup), and pushes each player's per-slot locks to `WGFactionLockClientSystem` so `JobRequirementsManager` disables blocked jobs with a reason in the character editor and late-join picker.
 

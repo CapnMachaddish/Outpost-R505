@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/24/2026 22:51:13
-  entityCount: 1119
+  entityCount: 1120
 maps: []
 grids:
 - 1
@@ -3049,107 +3049,6 @@ entities:
         20:
         - - device-button-2
           - DoorBolt
-        846:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        847:
-        - - device-button-8
-          - Off
-        - - device-button-7
-          - On
-        848:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        849:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        856:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        851:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        853:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        861:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        862:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        860:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        858:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        859:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        857:
-        - - device-button-8
-          - Off
-        - - device-button-7
-          - On
-        852:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        854:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        855:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        693:
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        - - device-button-1
-          - Toggle
-        694:
-        - - device-button-1
-          - Toggle
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
-        695:
-        - - device-button-1
-          - Toggle
-        - - device-button-7
-          - On
-        - - device-button-8
-          - Off
         719:
         - - device-button-5
           - On
@@ -3469,6 +3368,14 @@ entities:
       parent: 425
     - type: Physics
       canCollide: False
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 1120
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -1.5,6.5
+      parent: 1
 - proto: FaxMachineShip
   entities:
   - uid: 438

@@ -1,0 +1,90 @@
+# Standing table. Ranks hold from their points; tier is the highest they open. discount below 0 is a surcharge;
+# refused turns the rank away at the station. retainer: thalers once a shift; buyBack: share added to pallet sales.
+
+- type: wgContractStanding
+  id: WGContractStanding
+  ranks:
+  - name: wg-contract-rank-hostile
+    from: -2000
+    refused: true
+    # Paid instead where the contractor won't refuse anyone, as at Central.
+    discount: -0.25
+  - name: wg-contract-rank-distrusted
+    from: -500
+    tier: 1
+    discount: -0.1
+  - name: wg-contract-rank-applicant
+    from: 0
+    tier: 2
+    newcomer: true
+  - name: wg-contract-rank-junior
+    from: 250
+    tier: 3
+    pay: 0.04
+    discount: 0.03
+  - name: wg-contract-rank-member
+    from: 750
+    tier: 4
+    pay: 0.08
+    noDeposit: true
+    discount: 0.05
+    buyBack: 0.02
+  - name: wg-contract-rank-experienced
+    from: 1750
+    tier: 5
+    pay: 0.12
+    noDeposit: true
+    discount: 0.08
+    retainer: 5000
+    buyBack: 0.05
+  - name: wg-contract-rank-senior
+    from: 3500
+    tier: 5
+    pay: 0.16
+    noDeposit: true
+    firstLook: true
+    discount: 0.12
+    mentor: true
+    retainer: 15000
+    buyBack: 0.08
+  - name: wg-contract-rank-partner
+    from: 6000
+    tier: 5
+    pay: 0.2
+    noDeposit: true
+    firstLook: true
+    discount: 0.15
+    mentor: true
+    retainer: 30000
+    buyBack: 0.12
+  gain: [ 50, 100, 200, 350, 500 ]
+  bonusGain: 0.1
+  beneathTiers: 2
+  beneathShare: 0.25
+  loss: 100
+  min: -2000
+  max: 10000
+  firstLookSeconds: 120
+  ledger: 5
+  # A run of jobs for one contractor in a shift: +10% standing a job, up to +30%; its regular's rate (+8% pay) once
+  # three are done; a favour every fourth. Failing, abandoning or working against it ends the run.
+  streakStep: 0.1
+  streakSteps: 3
+  regularAt: 3
+  regularPay: 0.08
+  streakFavourEvery: 4
+  # Favours: held up to maxFavours, lost below favoursFrom standing.
+  maxFavours: 3
+  favoursFrom: 0
+  holdMinutes: 10
+  extendMinutes: 5
+  wordStanding: 250
+  mentorGain: 150
+  # The contractor short of hands each shift takes this off at its station for anyone who worked for it.
+  shortHandedDiscount: 0.15
+  # One other station holds a sale day: this much off its vending machines for everyone.
+  saleDiscount: 0.2
+  # A newcomer's first finished contract each shift pays this much more.
+  newcomerPay: 0.5
+  # Retainers: only this many contractors pay one each shift, the largest first, so high rank with many doesn't stack.
+  retainerContractors: 1

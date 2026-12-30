@@ -2,6 +2,10 @@
 using Content.IntegrationTests.Tests._WG.EngineCompat;
 using System.Reflection;
 using Content.Client._Mono.Company;
+using Content.Client._WG.BodyRig;
+using Content.Client._WG.CharacterStudio;
+using Content.Shared.Preferences;
+using Robust.Client.GameObjects;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.Client.Players.PlayTimeTracking;
@@ -66,6 +70,55 @@ public sealed class SizePercentTest
             Enter(percent, "500");
             Enter(percent, "tall");
             Assert.That(percent.Text, Is.EqualTo(MathF.Round(slider.MaxValue * 100).ToString()), "junk is put back");
+
+            var width = editor.FindControl<Slider>("WidthSlider");
+            var widthPercent = editor.FindControl<LineEdit>("WidthPercent");
+            Assert.That(slider.MaxValue, Is.EqualTo(2f));
+            Assert.That(width.MinValue, Is.EqualTo(1.6f));
+            Enter(widthPercent, "200");
+            Assert.That(width.Value, Is.EqualTo(2f));
+            Enter(percent, "150");
+            Assert.That(widthPercent.Text, Is.EqualTo("180"));
+            Enter(widthPercent, "80");
+            Assert.That(widthPercent.Text, Is.EqualTo("120"));
+            Enter(percent, "80");
+            Assert.That(widthPercent.Text, Is.EqualTo("96"));
+            Enter(widthPercent, "200");
+            Assert.That(width.Value, Is.EqualTo(0.96f).Within(0.001f));
+
+            var bodies = client.System<BodyRigSystem>();
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
+            var large = profile.WithCharacterAppearance(profile.Appearance.WithHeight(2f).WithWidth(1.9f));
+            var body = bodies.Template("Human", profile.Sex)!;
+            StudioBody.Resize(body, 64);
+            var hash = Content.Server._WG.BodyRig.BodyRigSystem.Hash(body);
+            client.ResolveDependency<IUserInterfaceManager>().RootControl.AddChild(editor);
+            editor.SetProfile(large.WithBodyRig(hash), null);
+            bodies.Remember(hash, body);
+            Assert.That(slider.MaxValue, Is.EqualTo(2f));
+            Assert.That(width.MaxValue, Is.EqualTo(2f));
+            Assert.That(editor.Profile!.Appearance.Width, Is.EqualTo(1.9f));
+            Assert.That(editor.Profile.Appearance.Height, Is.EqualTo(2f));
+            Assert.That(client.EntMan.GetComponent<SpriteComponent>(editor.PreviewDummy).Scale.Y, Is.EqualTo(2f));
+
+            var full = body.Clone();
+            Array.Fill(full.Parts[0].Pixels, (byte) 255);
+            var fullHash = Content.Server._WG.BodyRig.BodyRigSystem.Hash(full);
+            editor.SetProfile(large.WithBodyRig(fullHash), null);
+            bodies.Remember(fullHash, full);
+            // Art that fills the canvas still reaches the 120% every body had before larger sizes.
+            Assert.That(slider.MaxValue, Is.EqualTo(1.2f));
+            Assert.That(width.MaxValue, Is.EqualTo(1.2f));
+            Assert.That(editor.Profile!.Appearance.Width, Is.EqualTo(1.2f));
+            Assert.That(editor.Profile.Appearance.Height, Is.EqualTo(1.2f));
+            Assert.That(client.EntMan.GetComponent<SpriteComponent>(editor.PreviewDummy).Scale.Y, Is.EqualTo(1.2f));
+
+            editor.SetProfile(large, null);
+            Assert.That(percent.Text, Is.EqualTo("200"));
+            Assert.That(widthPercent.Text, Is.EqualTo("190"));
+            Assert.That(client.EntMan.GetComponent<SpriteComponent>(editor.PreviewDummy).Scale.X, Is.EqualTo(1.9f));
+            Enter(percent, "100");
+            Assert.That(editor.Profile!.Appearance.Width, Is.EqualTo(1.2f));
 
             editor.Teardown();
         });

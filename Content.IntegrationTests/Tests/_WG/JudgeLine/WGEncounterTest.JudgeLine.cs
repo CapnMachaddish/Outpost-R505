@@ -291,7 +291,7 @@ public sealed partial class WGEncounterTest
                     far = ClampDeck(at + new Vector2(5000, 0)).Grid;
                     SEntMan.EnsureComponent<StationMemberComponent>(near);
                     SEntMan.EnsureComponent<StationMemberComponent>(far);
-                    caller = SEntMan.SpawnEntity("MobHuman", new MapCoordinates(at, MapData.MapId));
+                    caller = SEntMan.Spawn("MobHuman", new MapCoordinates(at, MapData.MapId));
                     // Down and kept so: open space would otherwise hurt them and their thresholds set them back on their feet.
                     Server.System<SharedGodmodeSystem>().EnableGodmode(caller);
                     Server.System<MobStateSystem>().ChangeMobState(caller, MobState.Critical);

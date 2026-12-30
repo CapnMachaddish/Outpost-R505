@@ -11,7 +11,7 @@ namespace Content.Server._WG.NpcVehicleCrew;
 
 /// <summary>NPC vehicle crews from the console: spawn one beside you, list them, clear a group or all.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class WGVehicleCrewCommand : LocalizedEntityCommands
+public sealed partial class WGVehicleCrewCommand : LocalizedEntityCommands
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private WGVehicleCrewSystem _crews = default!;

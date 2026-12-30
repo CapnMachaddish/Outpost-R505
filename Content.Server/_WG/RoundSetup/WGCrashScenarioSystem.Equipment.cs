@@ -19,32 +19,32 @@ public sealed partial class WGCrashScenarioSystem
     public void GiveEmergencyEquipment(EntityUid body)
     {
         var coordinates = Transform(body).Coordinates;
-        var bag = Spawn("ClothingBackpackDuffel", coordinates);
+        var bag = SpawnAttachedTo("ClothingBackpackDuffel", coordinates);
         _metadata.SetEntityName(bag, Loc.GetString("wg-round-setup-emergency-kit"));
         _metadata.SetEntityDescription(bag, Loc.GetString("wg-round-setup-emergency-kit-description"));
         var survival = MatchesBreather(body, "NitrogenBreatherNF") ? "BoxSurvivalMonoNitrogenExtended"
             : MatchesBreather(body, "WaterBreather") ? "BoxSurvivalMonoVaporExtended" : "BoxSurvivalMonoOxygenExtended";
-        Stow(Spawn(survival, coordinates));
+        Stow(SpawnAttachedTo(survival, coordinates));
         foreach (var supply in new[] { "MedkitFilled", "HandheldHealthAnalyzer", "WelderMini", "Screwdriver", "Wrench", "Wirecutter", "FireExtinguisherMini",
                      "FlashlightLantern", "DrinkWaterBottleFull", "FoodSnackEnergyBar", "HarmonicaInstrument" })
-            Stow(Spawn(supply, coordinates));
+            Stow(SpawnAttachedTo(supply, coordinates));
         var hasSuit = _inventory.TryGetSlotEntity(body, "outerClothing", out var outer);
         if (!hasSuit || !HasComp<PressureProtectionComponent>(outer))
         {
             if (hasSuit && _inventory.TryUnequip(body, "outerClothing", silent: true, force: true))
                 Stow(outer!.Value);
-            var suit = Spawn("ClothingOuterSuitEmergency", coordinates);
+            var suit = SpawnAttachedTo("ClothingOuterSuitEmergency", coordinates);
             if (!_inventory.TryEquip(body, suit, "outerClothing", silent: true, force: true))
                 Stow(suit);
         }
         if (!_inventory.TryGetSlotEntity(body, "mask", out _))
         {
-            var mask = Spawn("ClothingMaskBreath", coordinates);
+            var mask = SpawnAttachedTo("ClothingMaskBreath", coordinates);
             if (!_inventory.TryEquip(body, mask, "mask", silent: true, force: true))
                 Stow(mask);
         }
         else
-            Stow(Spawn("ClothingMaskBreath", coordinates));
+            Stow(SpawnAttachedTo("ClothingMaskBreath", coordinates));
         if (!_inventory.TryEquip(body, bag, "back", silent: true, force: true))
             _hands.TryPickupAnyHand(body, bag);
 

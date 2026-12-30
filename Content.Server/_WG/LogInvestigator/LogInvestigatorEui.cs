@@ -27,7 +27,7 @@ namespace Content.Server._WG.LogInvestigator;
 /// The log investigator: pages through a round's logs by players, entities, categories, impact, text, round time,
 /// position and ship, and builds the encounter, timeline, nearby, deaths and ship reports.
 /// </summary>
-public sealed class LogInvestigatorEui : BaseEui
+public sealed partial class LogInvestigatorEui : BaseEui
 {
     [Dependency] private IAdminLogManager _adminLogs = default!;
     [Dependency] private IAdminManager _admins = default!;

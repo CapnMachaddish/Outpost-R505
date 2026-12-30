@@ -64,6 +64,9 @@ public sealed partial class SalvageSystem
     /// </summary>
     private static readonly TimeSpan WgSiteRecovery = TimeSpan.FromMinutes(45);
 
+    /// <summary>How long the console waits before looking for a free site again when every one is taken or cleared.</summary>
+    private static readonly TimeSpan WgSiteRetry = TimeSpan.FromMinutes(3);
+
     /// <summary>Most offers drawn first from the world the station's ships are on.</summary>
     private const int WgLocalOffers = 3;
 
@@ -79,20 +82,26 @@ public sealed partial class SalvageSystem
 
     /// <summary>Who a cleared site earns standing with, and how much for each of the crew.</summary>
     private static readonly ProtoId<WGContractorPrototype> WgClearContractor = "WGContractorColonialDevelopment";
-    private const int WgClearStanding = 1;
+    private const int WgClearStanding = 100;
 
     private void WgInitializePlanetExpeditions()
     {
         SubscribeLocalEvent<WGPlanetExpeditionComponent, ComponentShutdown>(WgOnExpeditionShutdown);
     }
 
+    /// <summary>Whether expeditions go to the sector's worlds, which takes both the mode and the worlds themselves.</summary>
+    private bool WgPlanetExpeditionsOn()
+    {
+        return _cfgManager.GetCVar(PlanetCVars.PlanetExpeditions) && _cfgManager.GetCVar(PlanetCVars.PlanetNetworks);
+    }
+
     /// <summary>
-    /// Fills the station's offers from free sites on the worlds; false when there are none, so upstream generates
-    /// its maps instead.
+    /// Fills the station's offers from free sites on the worlds; with none free it offers nothing and looks again in a
+    /// few minutes. False only when planet expeditions are off, so upstream generates its maps instead.
     /// </summary>
     private bool WgTryOfferPlanetMissions(EntityUid station, SalvageExpeditionDataComponent data)
     {
-        if (!_cfgManager.GetCVar(PlanetCVars.PlanetExpeditions))
+        if (!WgPlanetExpeditionsOn())
             return false;
 
         var free = new List<(EntityUid Ground, int Index)>();
@@ -117,12 +126,16 @@ public sealed partial class SalvageSystem
             }
         }
 
-        if (free.Count == 0)
-            return false;
-
         var offers = EnsureComp<WGPlanetExpeditionComponent>(station);
         offers.Offers.Clear();
         data.Missions.Clear();
+
+        if (free.Count == 0)
+        {
+            data.NextOffer = _timing.CurTime + WgSiteRetry;
+            return true;
+        }
+
         _random.Shuffle(free);
 
         // A crew on a world gets most of its offers there, the rest from other worlds.
@@ -630,7 +643,7 @@ public sealed partial class SalvageSystem
         var crew = WgMissionCrew(station, active.Ground, active.SiteIndex);
         foreach (var holder in crew)
         {
-            _wgContracts.GrantStanding(holder, WgClearContractor, WgClearStanding);
+            _wgContracts.GrantStanding(holder, WgClearContractor, WgClearStanding, Loc.GetString("wg-expedition-standing-cleared"));
         }
 
         if (crew.Count == 0 || _wgContracts.GroundWorld(active.Ground) is not { } world || WGContractSystem.ExcludedWorlds.Contains(world))

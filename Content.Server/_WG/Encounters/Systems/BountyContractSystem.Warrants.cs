@@ -47,7 +47,7 @@ public sealed partial class BountyContractSystem
         if (_proto.TryIndex(collection, out var bountyCollection))
             Notify(contract, bountyCollection.NotificationType);
 
-        _adminLog.Add(LogType.BountyContractCreated, $"The sector posted a {category} bounty with ID {contractId} in the {collection} collection for ${reward}: {description ?? ""}");
+        _adminLog.Add(LogType.BountyContractCreated, $"The sector posted a {category} bounty with ID {contractId} in the {collection} collection for {BankSystemExtensions.ToSpesoString(reward)}: {description ?? ""}");
         RefreshOpenLists(collection);
         return contract;
     }

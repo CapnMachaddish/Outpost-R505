@@ -45,7 +45,7 @@ internal static class WGLatticeDraw
 }
 
 /// <summary>Draws the Lattice's lances, tethers, marks, spirals, shockwaves and motes.</summary>
-public sealed class WGLatticeWrathOverlay : Overlay
+public sealed partial class WGLatticeWrathOverlay : Overlay
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IEntityManager _entities = default!;

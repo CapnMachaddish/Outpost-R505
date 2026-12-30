@@ -11,6 +11,7 @@ using Robust.Server.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.RoundSetup;
@@ -32,6 +33,10 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
     private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
     private readonly Dictionary<NetUserId, TimeSpan> _nextCodeAttempt = new();
     private TimeSpan _nextUpdate;
+
+    /// <summary>The part of the two-second check the next tick runs; 0 waits for the next check.</summary>
+    private int _checkPart;
+    private bool _checkChanged;
     private TimeSpan _nextBroadcast;
     private bool _broadcastPending;
     private int _nextId;
@@ -52,6 +57,8 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         public bool Ready;
         public bool Spawned;
         public EntityUid? Body;
+        /// <summary>The mind of the character they joined with, which moves to a new body with them.</summary>
+        public EntityUid? Mind;
         public WGShipAccessKey? AccessKey;
         /// <summary>Joined with a character already in the round instead of spawning through the crew.</summary>
         public bool Live;
@@ -98,6 +105,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         SubscribeNetworkEvent<WGRoundSetupRequest>(OnRequest);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnReturnedToLobby);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPoiPrototypesReloaded);
         InitializeShipAccess();
         InitializeCrewSignals();
         InitializeSpawning();
@@ -111,16 +119,13 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         base.Update(frameTime);
         UpdateCrewSignals();
         var now = _timing.CurTime;
-        if (now >= _nextUpdate)
+        if (_checkPart == 0 && now >= _nextUpdate)
         {
             _nextUpdate = now + TimeSpan.FromSeconds(2);
-            var pruned = PrunePendingAdmissions();
-            UpdateDemo();
-            SyncCrewShips();
-            var locks = SyncCompanyLocks();
-            SyncCompanyShips();
-            BroadcastIfChanged(pruned | locks | UpdateCrewStatus());
+            _checkChanged = false;
+            _checkPart = 1;
         }
+        RunCheckPart();
         if (_broadcastPending && now >= _nextBroadcast)
         {
             _broadcastPending = false;
@@ -130,10 +135,41 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         SendQueuedStates();
     }
 
+    /// <summary>Runs one part of the two-second check, so the whole of it never falls on one tick.</summary>
+    private void RunCheckPart()
+    {
+        switch (_checkPart)
+        {
+            case 1:
+                _checkChanged |= PrunePendingAdmissions();
+                UpdateDemo();
+                break;
+            case 2:
+                SyncCrewShips();
+                break;
+            case 3:
+                _checkChanged |= SyncCompanyLocks();
+                break;
+            case 4:
+                SyncCompanyShips();
+                _checkChanged |= SyncShipAi();
+                break;
+            case 5:
+                BroadcastIfChanged(UpdateCrewStatus() | _checkChanged);
+                break;
+            default:
+                return;
+        }
+
+        _checkPart = (_checkPart + 1) % 6;
+    }
+
     /// <summary>Discards round-scoped membership and pending spawn authorization.</summary>
     private void OnRestart(RoundRestartCleanupEvent args)
     {
         _lobbies.Clear();
+        _trackTargets.Clear();
+        _nextTrackList.Clear();
         _postingCooldowns.Clear();
         SyncCrewSignals();
         SyncCrewShips();
@@ -333,6 +369,8 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 break;
             case WGRoundSetupAction.Leave when own != null && msg.LobbyId == own.Id:
                 RemoveMember(own, user);
+                var left = new WGCrewLeftEvent(user, own.Id);
+                RaiseLocalEvent(ref left);
                 success = true;
                 break;
             case WGRoundSetupAction.AssignShip when own != null && msg.LobbyId == own.Id:
@@ -396,6 +434,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         else
         {
             SyncCompanyLocks();
+            SyncShipAi();
             SendState(session, joinConfirmed: msg.Action is WGRoundSetupAction.ConfirmJoin or WGRoundSetupAction.Launch);
             Broadcast();
         }
@@ -779,7 +818,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 .Select(ForRecipient).ToArray(),
             InviteTargets = own?.Host == session.UserId ? _players.Sessions.Where(s => FindLobby(s.UserId) == null && CanAdmit(own, s))
                 .Select(s => new WGRoundSetupPlayer(s.UserId, CharacterName(s.UserId))).ToArray() : Array.Empty<WGRoundSetupPlayer>(),
-            Jobs = own != null && (canEnter || own.Host == session.UserId) ? JobsFor(own).ToArray() : Array.Empty<WGRoundSetupJob>(),
+            Jobs = own != null && (canEnter || own.Host == session.UserId) ? OwnJobs(own, session.UserId, JobsFor(own)) : Array.Empty<WGRoundSetupJob>(),
             SavedSetups = GetSavedSetups(session.UserId).ToArray(),
             RoleJobs = own?.Host == session.UserId ? (WGRoundSetupPolicy.IsShip(own.Scenario) || WGRoundSetupPolicy.IsFormed(own.Scenario) ? GetRoleJobs(session, own) : JobsFor(own)).ToArray() : Array.Empty<WGRoundSetupJob>(),
             Factions = WGFactionCrewPolicy.All.Where(faction => CanCreateFaction(session, faction, eligibility)).ToArray(),

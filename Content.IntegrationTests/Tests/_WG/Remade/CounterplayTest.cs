@@ -14,6 +14,7 @@ using Content.Server._WG.Remade.Monolith;
 using Content.Server._WG.Warheads;
 using Content.Server.Body.Systems;
 using Content.Server.Destructible;
+using Content.Server.NPC.HTN;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Remade;
@@ -74,14 +75,14 @@ public sealed class CounterplayTest
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
-            burned = entMan.SpawnEntity("WGCorruption", At(map, 10, 10));
-            cut = entMan.SpawnEntity("WGCorruption", At(map, 12, 10));
+            burned = entMan.SpawnAttachedTo("WGCorruption", At(map, 10, 10));
+            cut = entMan.SpawnAttachedTo("WGCorruption", At(map, 12, 10));
             Hit(entMan, server.ProtoMan, burned, "Heat", 200f);
             Hit(entMan, server.ProtoMan, cut, "Slash", 200f);
 
             // Block a tile beside the Scion before anything has grown.
             scorch.Scorch(grid, blocked);
-            var scion = entMan.SpawnEntity(Scion, At(map, 0, 0));
+            var scion = entMan.SpawnAttachedTo(Scion, At(map, 0, 0));
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
 
@@ -131,13 +132,13 @@ public sealed class CounterplayTest
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
-            slasher = entMan.SpawnEntity(Slasher, At(map, 0, 0));
-            control = entMan.SpawnEntity(Slasher, At(map, 6, 0));
+            slasher = entMan.SpawnAttachedTo(Slasher, At(map, 0, 0));
+            control = entMan.SpawnAttachedTo(Slasher, At(map, 6, 0));
             Assert.That(bloodstream.TryAddToChemicals(slasher, new Solution(WGNecrotoxinSystem.Reagent, FixedPoint2.New(15))), Is.True,
                 "a slasher has no blood to poison.");
 
-            dosed = entMan.SpawnEntity("MobHuman", At(map, 0, 6));
-            clean = entMan.SpawnEntity("MobHuman", At(map, 6, 6));
+            dosed = entMan.SpawnAttachedTo("MobHuman", At(map, 0, 6));
+            clean = entMan.SpawnAttachedTo("MobHuman", At(map, 6, 6));
             foreach (var corpse in new[] { dosed, clean })
             {
                 entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
@@ -183,10 +184,12 @@ public sealed class CounterplayTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 0, 0));
-            arc = entMan.SpawnEntity("WGRemadeCutterArc", map.GridCoords);
-            slasher = entMan.SpawnEntity(Slasher, At(map, 10, 10));
-            shot = entMan.SpawnEntity(Slasher, At(map, 4, 0));
-            cutter = entMan.SpawnEntity("WGRemadeCutter", At(map, 0, 0));
+            arc = entMan.SpawnAttachedTo("WGRemadeCutterArc", map.GridCoords);
+            slasher = entMan.SpawnAttachedTo(Slasher, At(map, 10, 10));
+            shot = entMan.SpawnAttachedTo(Slasher, At(map, 4, 0));
+            // The test checks a fixed tile after a second of simulation. Keep the NPC from leaving it.
+            entMan.GetComponent<HTNComponent>(shot).Enabled = false;
+            cutter = entMan.SpawnAttachedTo("WGRemadeCutter", At(map, 0, 0));
         });
         await pair.RunSeconds(1f);
 
@@ -205,6 +208,8 @@ public sealed class CounterplayTest
             Assert.That(limbs.Severed, Does.Not.Contain("chest"));
             Assert.That(Total(entMan, slasher), Is.LessThan(100f), "taking an arm killed it outright.");
 
+            var position = entMan.GetComponent<TransformComponent>(shot).Coordinates;
+            Assert.That(entMan.System<SharedTransformSystem>().InRange(position, At(map, 4, 0), 0.1f));
             var gun = entMan.GetComponent<GunComponent>(cutter);
             var battery = entMan.GetComponent<BatteryComponent>(cutter);
             var before = battery.CurrentCharge;
@@ -239,12 +244,12 @@ public sealed class CounterplayTest
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
-            scion = entMan.SpawnEntity(Scion, At(map, 3, 0));
+            scion = entMan.SpawnAttachedTo(Scion, At(map, 3, 0));
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 60f;
-            shard = entMan.SpawnEntity(WGShardSystem.ShardProto, At(map, 8, 8));
+            shard = entMan.SpawnAttachedTo(WGShardSystem.ShardProto, At(map, 8, 8));
             entMan.GetComponent<WGMonolithShardComponent>(shard).Parent = scion;
             entMan.GetComponent<WGMonolithComponent>(scion).Shards.Add(shard);
-            slasher = entMan.SpawnEntity(Slasher, At(map, -8, 8));
+            slasher = entMan.SpawnAttachedTo(Slasher, At(map, -8, 8));
             director.Enlist(slasher, scion);
         });
         await pair.RunSeconds(4f);
@@ -313,7 +318,7 @@ public sealed class CounterplayTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 0, 0));
             entMan.AddComponent<BankAccountComponent>(crewman);
-            scion = entMan.SpawnEntity(Scion, At(map, 3, 0));
+            scion = entMan.SpawnAttachedTo(Scion, At(map, 3, 0));
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 100f;
         });
         await pair.RunSeconds(3f);
@@ -391,7 +396,7 @@ public sealed class CounterplayTest
         var b = new Robust.Shared.Network.NetUserId(Guid.NewGuid());
         var shares = WGPrimeSystem.Split(1_000_001, new Dictionary<Robust.Shared.Network.NetUserId, float> { [a] = 300f, [b] = 100f });
 
-        Assert.That(shares.Values.Sum(), Is.EqualTo(1_000_001), "the split lost or made up spesos.");
+        Assert.That(shares.Values.Sum(), Is.EqualTo(1_000_001), "the split lost or made up thalers.");
         Assert.That(shares[a], Is.GreaterThan(shares[b] * 2), "the player who dealt three times as much didn't get about three times as much.");
         Assert.That(WGPrimeSystem.Split(1000, new Dictionary<Robust.Shared.Network.NetUserId, float>()), Is.Empty);
     }

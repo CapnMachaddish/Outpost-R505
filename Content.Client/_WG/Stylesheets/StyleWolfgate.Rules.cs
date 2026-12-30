@@ -589,6 +589,6 @@ public sealed partial class StyleWolfgate
                 .Prop(Control.StylePropertyModulateSelf, ContextPressed),
         };
 
-        return rules.Concat(RoundSetupRules()).Concat(LobbyRules()).Concat(CreatorRules()).Concat(LoadoutRules()).Concat(OptionsRules()).Concat(PdaUiRules()).ToArray(); // WOLFGATE(PdaUi): program view rules
+        return rules.Concat(RoundSetupRules()).Concat(LobbyRules()).Concat(CreatorRules()).Concat(LoadoutRules()).Concat(OptionsRules()).Concat(PdaUiRules()).Concat(EmojiRules()).ToArray(); // WOLFGATE(PdaUi): program view rules
     }
 }

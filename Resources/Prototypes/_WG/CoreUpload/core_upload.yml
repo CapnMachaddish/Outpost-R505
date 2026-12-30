@@ -1,0 +1,23 @@
+# The AI in a core goes back to the body its mind came from.
+- type: entity
+  id: WGActionReturnToBody
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    useDelay: 1
+    priority: -9
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/house.svg.192dpi.png
+    iconColor: "#ffb000"
+    event: !type:WGReturnToBodyActionEvent
+
+# A machine person asks a ship's owner for leave to move into its AI core.
+- type: alert
+  id: WGCoreLeaveAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/microchip.svg.192dpi.png
+  name: wg-core-alert-name
+  description: wg-core-alert-desc

@@ -9,14 +9,14 @@ using Robust.Shared.Map;
 namespace Content.IntegrationTests.Tests._WG.TradeGoods;
 
 /// <summary>
-/// The Market app groups stations by faction, and hidden markets reach only holders of an underground company.
+/// The Market app groups stations by faction, and the old station flag grants no market access.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGMarketCartridgeSystem))]
 public sealed class MarketUndergroundTest
 {
     [Test]
-    public async Task HiddenMarketsReachOnlyTheUnderground()
+    public async Task OnlyCurrentMarketCompaniesReceiveAutomaticAccess()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
         var server = pair.Server;
@@ -33,9 +33,9 @@ public sealed class MarketUndergroundTest
             // A loader carried by someone of a given company; the app reads the holder's company.
             EntityUid Loader(string company)
             {
-                var holder = entMan.SpawnEntity(null, map.GridCoords);
+                var holder = entMan.SpawnAttachedTo(null, map.GridCoords);
                 entMan.EnsureComponent<CompanyComponent>(holder).CompanyName = company;
-                return entMan.SpawnEntity(null, new EntityCoordinates(holder, 0f, 0f));
+                return entMan.SpawnAttachedTo(null, new EntityCoordinates(holder, 0f, 0f));
             }
 
             var lawful = cartridge.BuildState(Loader("TSFCivilian"));
@@ -45,13 +45,14 @@ public sealed class MarketUndergroundTest
             var open = lawful.Stations.Single(station => station.Name == TradeTestWorld.Name(entMan, map.Grid.Owner));
             Assert.That(open.Faction, Is.EqualTo("Caelestinus"), "The trade mall chute should group under Caelestinus.");
 
-            foreach (var company in new[] { "PDV", "WGUnderground" })
+            Assert.That(cartridge.BuildState(Loader("WGUnderground")).Stations.Any(s => s.Underground), Is.False);
+            foreach (var company in new[] { "PDV", "PDVCivilian", "PDVHighComm" })
             {
                 var criminal = cartridge.BuildState(Loader(company));
                 var hidden = criminal.Stations.SingleOrDefault(station => station.Name == fenceName);
                 Assert.That(hidden, Is.Not.Null, $"A {company} holder should see the fence.");
                 Assert.That(hidden!.Underground, Is.True);
-                Assert.That(hidden.Faction, Is.EqualTo("The Underground"));
+                Assert.That(hidden.Faction, Is.EqualTo("The Filthy Grail"));
             }
         });
 

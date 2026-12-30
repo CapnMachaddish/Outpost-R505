@@ -6,6 +6,7 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server._Mono.Cleanup;
 using Content.Server._WG.BloodChemistry;
+using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -14,6 +15,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -70,6 +72,50 @@ public sealed class BloodChemistryRestorationTest
                     $"Iron didn't restore a human's blood: {treated} against {control} untreated.");
                 Assert.That(treatedMoth, Is.LessThanOrEqualTo(controlMoth + Tolerance),
                     $"Iron restored a moth's insect blood: {treatedMoth} against {controlMoth} untreated.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Saline, and iron in haemoglobin, refill a dead body; nothing else raises its blood.</summary>
+    [Test]
+    public async Task RestorationWorksOnTheDeadTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await BloodChemistryKit.CreateMap(pair);
+
+        EntityUid saline = default, iron = default, control = default;
+        FixedPoint2 salineBefore = default, ironBefore = default, controlBefore = default;
+        await server.WaitAssertion(() =>
+        {
+            saline = BloodChemistryKit.Subject(entMan, BloodChemistryKit.Human, map, reagent: "Saline");
+            iron = BloodChemistryKit.Subject(entMan, BloodChemistryKit.Human, map, reagent: "Iron");
+            control = BloodChemistryKit.Subject(entMan, BloodChemistryKit.Human, map);
+            var life = entMan.System<WolfmedLifeSystem>();
+            foreach (var body in new[] { saline, iron, control })
+            {
+                Assert.That(life.StartArrest(body, "blood", atOnce: true), "The fixture could not stop the heart.");
+                Assert.That(life.Kill(body), "The fixture could not kill the body.");
+            }
+
+            salineBefore = BloodChemistryKit.Blood(entMan, saline);
+            ironBefore = BloodChemistryKit.Blood(entMan, iron);
+            controlBefore = BloodChemistryKit.Blood(entMan, control);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(RunSeconds));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.System<MobStateSystem>().IsDead(saline), "The body came back under the test.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(BloodChemistryKit.Blood(entMan, saline), Is.GreaterThan(salineBefore), "Saline did not refill a corpse.");
+                Assert.That(BloodChemistryKit.Blood(entMan, iron), Is.GreaterThan(ironBefore), "Iron did not refill a corpse.");
+                Assert.That(BloodChemistryKit.Blood(entMan, control), Is.LessThanOrEqualTo(controlBefore));
             });
         });
 
@@ -225,7 +271,7 @@ internal static class BloodChemistryKit
     public static EntityUid Subject(IEntityManager entMan, string prototype, TestMapData map,
         ProtoId<WGBloodChemistryPrototype>? pick = null, string? reagent = null, int amount = 10, bool drain = true)
     {
-        var mob = entMan.SpawnEntity(prototype, map.GridCoords);
+        var mob = entMan.SpawnAttachedTo(prototype, map.GridCoords);
         if (pick != null)
         {
             entMan.System<WGBloodChemistrySystem>().Apply(mob, pick);

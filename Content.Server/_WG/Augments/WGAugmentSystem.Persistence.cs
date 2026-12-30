@@ -7,6 +7,7 @@ using Content.Server.Preferences.Managers;
 using Content.Server.Traits;
 using Content.Shared._Shitmed.BodyEffects.Subsystems;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.BioAugments;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -70,11 +71,13 @@ public sealed partial class WGAugmentSystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete, after: new[] { typeof(TraitSystem) });
         SubscribeLocalEvent<BodyComponent, CryosleepBeforeMindRemovedEvent>(OnCryosleep);
         SubscribeLocalEvent<BodyComponent, CryosleepWakeUpEvent>(OnCryoWakeUp);
+        SubscribeLocalEvent<BodyComponent, EntityTerminatingEvent>(OnSleepingBodyDeleted);
         SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnded);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             _played.Clear();
             _asleep.Clear();
+            RaiseNetworkEvent(new WGBioDeploymentEvent(null, null));
         });
     }
 
@@ -105,6 +108,9 @@ public sealed partial class WGAugmentSystem
         if (spawnSlot is not { } slot)
             return;
 
+        if (profile.BioAugments.Length > 0 && WGBioOrder.Organic(profile, _proto)
+            && !WGBioOrder.HasCyberware(profile, _proto))
+            Bio.Restore(mob, profile.BioAugments, newRound: true);
         Track(user, new PlayedCharacter(slot.Slot,
             slot.Mind,
             mob,
@@ -119,6 +125,7 @@ public sealed partial class WGAugmentSystem
     {
         _played[user] = character;
         _asleep.Remove(user);
+        SendBioDeployment(user);
     }
 
     /// <summary>The profile's picks a freshly spawned body doesn't carry.</summary>
@@ -165,6 +172,7 @@ public sealed partial class WGAugmentSystem
             }
 
             // Out of play from here: the stored body is deleted when its player goes to the lobby or it expires.
+            Bio.SetSleeping(uid, true);
             SaveBody(user, played, uid);
             _played.Remove(user);
             _asleep[user] = played;
@@ -174,7 +182,24 @@ public sealed partial class WGAugmentSystem
     private void OnCryoWakeUp(EntityUid uid, BodyComponent body, CryosleepWakeUpEvent args)
     {
         if (args.User is { } user && _asleep.Remove(user, out var played) && uid == played.Body)
+        {
+            Bio.SetSleeping(uid, false);
             _played[user] = played;
+        }
+    }
+
+    /// <summary>Cryo discards the saved body on expiry or lobby return without sending a wake-up event.</summary>
+    private void OnSleepingBodyDeleted(Entity<BodyComponent> body, ref EntityTerminatingEvent args)
+    {
+        foreach (var (user, asleep) in _asleep)
+        {
+            if (asleep.Body != body.Owner)
+                continue;
+
+            _asleep.Remove(user);
+            SendBioDeployment(user);
+            return;
+        }
     }
 
     private void OnRoundEnded(RoundEndedEvent args)
@@ -203,6 +228,10 @@ public sealed partial class WGAugmentSystem
                 || HasComp<GhostComponent>(mind.Value.Comp.OwnedEntity) && !_mind.TryGetMind(played.Body, out _, out _)))
             return SaveBody(user, played, played.Body);
 
+        // A character its player gave to another mind lives on, and keeps what is still in it.
+        if (!Deleted(played.Body) && !_mobState.IsDead(played.Body) && EntityManager.System<RaceDiona.WGBorrowedBodySystem>().BelongsTo(played.Body, user))
+            return SaveBody(user, played, played.Body);
+
         return _cryoSleep.HasCryosleepingBody(user) ? null : Forfeit(user, played, "wg-augments-forfeit-dead");
     }
 
@@ -229,18 +258,28 @@ public sealed partial class WGAugmentSystem
     /// <summary>Writes the cyberware in the body of a player who has left to their stored profile.</summary>
     private async Task SaveBodyOffline(NetUserId user, PlayedCharacter played, EntityUid body)
     {
+        // Cryo may expire while this write waits for the profile or a previous save.
+        var mutations = Bio.CaptureDna(body);
         var revokes = new List<Task>();
         await Queued(user, async () =>
         {
             try
             {
-                // A body deleted while the profile loaded leaves the profile as it was.
                 var stored = await _db.GetPlayerPreferencesAsync(user, default);
-                if (Deleted(body) || stored?.Characters.GetValueOrDefault(played.Slot) is not HumanoidCharacterProfile profile)
+                if (stored?.Characters.GetValueOrDefault(played.Slot) is not HumanoidCharacterProfile profile)
                     return;
 
-                var updated = Reconcile(user, played, body, profile, out var taken);
-                revokes.AddRange(taken.Select(t => Revoke(t.Key, t.Value)));
+                HumanoidCharacterProfile? updated;
+                if (mutations.Length > 0)
+                    updated = mutations == profile.BioAugments ? null : profile.WithBioAugments(mutations);
+                else
+                {
+                    if (Deleted(body))
+                        return;
+
+                    updated = Reconcile(user, played, body, profile, out var taken);
+                    revokes.AddRange(taken.Select(t => Revoke(t.Key, t.Value)));
+                }
                 if (updated == null)
                     return;
 
@@ -267,6 +306,14 @@ public sealed partial class WGAugmentSystem
         HumanoidCharacterProfile profile,
         out Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>> taken)
     {
+        var mutations = Bio.CaptureDna(body);
+        if (mutations.Length > 0)
+        {
+            // DNA cannot inherit a paid mark from a donor, even after forced surgery.
+            taken = new();
+            return mutations == profile.BioAugments ? null : profile.WithBioAugments(mutations);
+        }
+
         var installed = ReadBody(body, played.Spawned, profile.Augments);
         var augments = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
         foreach (var place in profile.Augments.Keys.Concat(played.Spawned.Keys).Concat(installed.Keys).Distinct())
@@ -315,14 +362,16 @@ public sealed partial class WGAugmentSystem
             augments.Remove(place);
         implants = FitImplants(body, profile, played, augments, implants.Where(Kept).ToHashSet());
 
-        if (augments.Count == profile.Augments.Count
+        if (mutations == profile.BioAugments
+            && augments.Count == profile.Augments.Count
             && augments.All(a => profile.Augments.TryGetValue(a.Key, out var c) && c == a.Value)
             && implants.SetEquals(profile.AugmentImplants)
             && WGAugmentRules.SameCopies(unlocks, profile.AugmentUnlocks)
             && profile.AugmentFound.Count == 0)
             return null;
 
-        return profile.WithAugments(augments)
+        return profile.WithBioAugments(mutations)
+            .WithAugments(augments)
             .WithAugmentImplants(implants)
             .WithAugmentUnlocks(unlocks)
             .WithAugmentFound(new List<ProtoId<WGAugmentPrototype>>());
@@ -518,6 +567,7 @@ public sealed partial class WGAugmentSystem
     internal Task? Forfeit(NetUserId user, PlayedCharacter played, string message)
     {
         _played.Remove(user);
+        SendBioDeployment(user);
         ReleasePaid(null, new WGAugmentOwner(user, played.Slot));
         if (!_players.TryGetSessionById(user, out var session))
             return Queued(user, () => ForfeitOffline(user, played));
@@ -557,8 +607,8 @@ public sealed partial class WGAugmentSystem
     {
         var spawned = played.Fitted();
         var ids = spawned.Select(pick => pick.Augment).ToHashSet();
-        return WGAugmentRules.Picked(profile).Any(spawned.Contains) || profile.AugmentUnlocks.Any(ids.Contains)
-            ? WGAugmentRules.Without(profile, spawned, _proto)
+        return profile.BioAugments.Length > 0 || WGAugmentRules.Picked(profile).Any(spawned.Contains) || profile.AugmentUnlocks.Any(ids.Contains)
+            ? WGAugmentRules.Without(profile, spawned, _proto).WithBioAugments("")
             : null;
     }
 

@@ -4,7 +4,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.BulkCargo;
 
 /// <summary>Registers the delivery zone's world-space energy field overlay.</summary>
-public sealed class WGCargoZoneFieldOverlaySystem : EntitySystem
+public sealed partial class WGCargoZoneFieldOverlaySystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IGameTiming _timing = default!;

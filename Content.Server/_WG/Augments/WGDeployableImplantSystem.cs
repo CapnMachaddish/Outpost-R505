@@ -22,7 +22,7 @@ namespace Content.Server._WG.Augments;
 /// the item in and locks the implant until it wears off. An item whose implant keeps its charge comes back out with
 /// the battery it went in with, plus what it recharged meanwhile.
 /// </summary>
-public sealed class WGDeployableImplantSystem : EntitySystem
+public sealed partial class WGDeployableImplantSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -39,6 +39,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
         Subscribe<WGFingerLighterComponent>();
         Subscribe<WGArmLaserComponent>();
         Subscribe<WGHandShieldComponent>();
+        Subscribe<WGGrappleHandComponent>();
         SubscribeNetworkEvent<WGDeployableWheelPickEvent>(OnPick);
     }
 
@@ -96,7 +97,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
     /// <summary>Folds an implant item away if one of the part's deployables put it out, and returns whether one did.</summary>
     public bool TryStowItem(EntityUid part, EntityUid item)
     {
-        foreach (var implant in EntityManager.GetComponents<WGDeployableImplantComponent>(part))
+        foreach (var implant in AllComps<WGDeployableImplantComponent>(part))
         {
             if (implant.Deployed != item)
                 continue;
@@ -142,6 +143,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
         if (implant.Items.Count > 1)
         {
             // The wheel's pick starts the action's delay, not opening it.
+            args.WheelOpened = true;
             if (TryComp<ActorComponent>(body, out var actor))
             {
                 RaiseNetworkEvent(new WGDeployableWheelOpenEvent
@@ -188,7 +190,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
             return false;
 
         WGDeployableImplantComponent? implant = null;
-        foreach (var candidate in EntityManager.GetComponents<WGDeployableImplantComponent>(part))
+        foreach (var candidate in AllComps<WGDeployableImplantComponent>(part))
         {
             if (candidate.ActionEntity == action)
                 implant = candidate;

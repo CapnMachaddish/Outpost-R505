@@ -13,7 +13,7 @@ namespace Content.Server._WG.Remade.Critters;
 /// Leapers hugging walls. Finds the nearest free floor tile beside a wall for a <see cref="WGWallHuggerComponent"/> to stand on,
 /// and says whether a mob is standing against one, which is what powers its leap.
 /// </summary>
-public sealed class WGWallClingSystem : EntitySystem
+public sealed partial class WGWallClingSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedMapSystem _map = default!;

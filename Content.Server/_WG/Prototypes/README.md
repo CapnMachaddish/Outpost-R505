@@ -1,9 +1,11 @@
 # Prototypes
 
 Keeps saved data loading after a Wolfgate prototype is renamed. `WGLegacyPrototypeIds` maps old ids to current ones,
-one table per kind (consent toggles, genital shapes, HUD themes, loadouts, ship alert codes, species), and resolves
+one table per kind (consent toggles, genital shapes, HUD themes, languages, lathe recipes, loadouts, ship alert codes, species, technologies), and resolves
 profiles and character exports. `WGLegacyDbRows` rewrites a loaded profile or consent row, so the load that finds an
-old id also saves the new one. Renamed entity ids go in `Resources/migration.yml` instead.
+old id also saves the new one. `WGLegacyResearchSystem` does the same for research servers, lathes and technology disks
+on a loaded ship, whose consoles break on a technology that no longer exists.
+`WGLegacyLanguageSystem` moves speakers, translators and tapes on a loaded ship off a language that was merged into another. Renamed entity ids go in `Resources/migration.yml` instead.
 
 The Wolfgate prefix itself moved from WF to WG. `WGLegacyPrototypeIds.Prefix` carries any saved id across, and
 profile rows are rewritten with it on load. Entities have their old ids in `Resources/migration.yml` and tiles in
@@ -21,9 +23,12 @@ an existing prototype and that no old id still exists.
 
 ### Server
 
+- [`Content.Server/_WG/Prototypes/ResearchSystem.LegacyIds.cs`](ResearchSystem.LegacyIds.cs)
 - [`Content.Server/_WG/Prototypes/WGLegacyDbRows.cs`](WGLegacyDbRows.cs)
+- [`Content.Server/_WG/Prototypes/WGLegacyLanguageSystem.cs`](WGLegacyLanguageSystem.cs)
 - [`Content.Server/_WG/Prototypes/WGLegacyMapFilesSystem.cs`](WGLegacyMapFilesSystem.cs)
 - [`Content.Server/_WG/Prototypes/WGLegacyMapText.cs`](WGLegacyMapText.cs)
+- [`Content.Server/_WG/Prototypes/WGLegacyResearchSystem.cs`](WGLegacyResearchSystem.cs)
 
 ### Shared
 
@@ -32,7 +37,9 @@ an existing prototype and that no old id still exists.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyDbRowsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyDbRowsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyLanguageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyLanguageTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyPrototypeIdsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyPrototypeIdsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyResearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyResearchTest.cs)
 
 ### Unit tests
 
@@ -59,5 +66,8 @@ an existing prototype and that no old id still exists.
 - [`Resources/migration.yml`](../../../Resources/migration.yml)
   - WG prototype id prefix
   - the Wolfgate prefix moved from WF to WG
+  - rename the Monolith Dignity energy shotgun prototype
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): rename the energy shotgun prototype
+- [`Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml): rename the energy shotgun prototype
 
 <!-- WOLFGATE-GENERATED END -->

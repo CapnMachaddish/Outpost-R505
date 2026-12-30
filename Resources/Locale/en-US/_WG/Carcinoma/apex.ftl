@@ -1,0 +1,14 @@
+ent-WGGutButcher = the Butcher
+    .desc = Barbed hooks curve back along its arms. Get behind a wall when it lowers its shoulders.
+ent-WGGutChoir = the Choir
+    .desc = Something moves in each of its throats. A wounded Choir calls blood leeches to its side.
+ent-WGGutBurrower = the Burrower
+    .desc = Rows of teeth grind against each other. When it dives, close ranks and watch your footing.
+ent-WGButcherHook = Butcher's hook
+    .desc = A serrated claw long enough to reach around a pressure suit. Worth selling intact.
+ent-WGChoirTongue = Choir tongue
+    .desc = Each ridge still hums at a different pitch. Collectors pay well for a whole tongue.
+ent-WGBurrowerTooth = Burrower tooth
+    .desc = Polished smooth by a lifetime of tunnelling through bone. A prized specimen.
+wg-apex-butcher-charge = The Butcher lowers its shoulders and spreads its hooks!
+wg-apex-choir-call = The Choir screams! Kill it before the leeches answer!

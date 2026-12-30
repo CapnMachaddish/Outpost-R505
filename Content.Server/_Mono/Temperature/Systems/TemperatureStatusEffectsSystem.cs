@@ -42,6 +42,11 @@ public sealed partial class TemperatureStatusEffectsSystem : EntitySystem
 
                 foreach (var effect in tEff.Effects)
                 {
+                    // WOLFGATE(Species) START: an effect's own probability and conditions count, for an occasional popup
+                    if (!effect.ShouldApply(args))
+                        continue;
+                    // WOLFGATE END
+
                     effect.Effect(args);
                 }
             }

@@ -141,7 +141,7 @@ public sealed partial class ChargerSystem : SharedChargerSystem
             // Frontier: we already have the battery separated (it is what charges)
             //           so we will charge the battery ourselves, instead of finding it
             //           again through TransferPower
-            _battery.TrySetCharge(uid, battery.CurrentCharge + charger.ChargeRate * frameTime, battery); // Frontier: Upstream - #28984
+            _battery.TrySetCharge(uid, battery.CurrentCharge + _battery.WgFillAmount(uid, charger.ChargeRate * frameTime), battery); // Frontier: Upstream - #28984, WOLFGATE(RaceIpc): an IPC's Morpheus legs slow the cell in it
             // Just so the sprite won't be set to 99.99999% visibility
             if (battery.MaxCharge - battery.CurrentCharge < 0.01)
             {
@@ -172,6 +172,10 @@ public sealed partial class ChargerSystem : SharedChargerSystem
             return; // Frontier
 
         StartChargingBattery(uid, component, batteryEntity.Value); // Frontier: Upstream - #28984
+
+        // WOLFGATE(Silicons): a worn suit charges alongside the wearer's own cell
+        if (WgTryGetWornBattery(args.Entity, batteryEntity.Value, out var worn))
+            StartChargingBattery(uid, component, worn.Value);
     }
 
     private void OnRemoved(EntityUid uid, ChargerComponent component, EntRemovedFromContainerMessage args)
@@ -183,6 +187,10 @@ public sealed partial class ChargerSystem : SharedChargerSystem
             return; // Frontier
 
         StopChargingBattery(uid, component, batteryEntity.Value); // Frontier: Upstream - #28984
+
+        // WOLFGATE(Silicons): a worn suit charges alongside the wearer's own cell
+        if (WgTryGetWornBattery(args.Entity, batteryEntity.Value, out var worn))
+            StopChargingBattery(uid, component, worn.Value);
     }
 
     /// <summary>
@@ -296,6 +304,16 @@ public sealed partial class ChargerSystem : SharedChargerSystem
 
             // if all batteries are either EMP'd or fully charged, represent the charger as fully charged
             statusOut = CellChargerStatus.Charged;
+
+            // WOLFGATE(Silicons): a worn suit charges alongside the wearer's own cell
+            if (WgTryGetWornBattery(containedEntity, batteryEntity.Value, out var worn)
+                && HasComp<ChargingComponent>(worn.Value)
+                && !HasComp<EmpDisabledComponent>(worn.Value))
+            {
+                statusOut = CellChargerStatus.Charging;
+                break;
+            }
+
             if (HasComp<EmpDisabledComponent>(batteryEntity))
                 continue;
 

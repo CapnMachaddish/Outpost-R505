@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.Cargo.Systems;
+using Content.Server.Popups;
 using Content.Server._WG.NpcCrew;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.Drydock;
@@ -15,14 +16,16 @@ namespace Content.Server._WG.ShipCommand;
 
 /// <summary>
 /// Prices and logs the services aboard a commanded ship. A service calls <see cref="Quote"/> for what a customer pays
-/// and <see cref="Record"/> once they have paid; both do nothing for a service on any other grid, so the hooks are
-/// safe everywhere. The service's own grid decides, not the customer's, since a hail can reach a service from afar.
+/// and <see cref="Record"/> once they have paid. Off a commanded ship the terms come from <see cref="WGServiceTermsEvent"/>
+/// (standing with contractors) and nothing is logged. The service's own grid decides, not the customer's, since a
+/// hail can reach a service from afar.
 /// </summary>
-public sealed class WGShipServiceSystem : EntitySystem
+public sealed partial class WGShipServiceSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PricingSystem _pricing = default!;
+    [Dependency] private PopupSystem _popup = default!;
     [Dependency] private WGShipCommandSystem _command = default!;
 
     /// <summary>How many uses a ship's round ledger keeps; older ones remain in the admin log.</summary>
@@ -45,35 +48,67 @@ public sealed class WGShipServiceSystem : EntitySystem
 
     /// <summary>
     /// Whether a service aboard a commanded ship turns this customer away, with the words to show them. The barred are
-    /// refused everywhere aboard; nobody is refused off a commanded ship.
+    /// refused everywhere aboard; off a commanded ship nobody is refused here.
     /// </summary>
     public bool Refuses(EntityUid service, EntityUid customer, [NotNullWhen(true)] out string? reason)
     {
+        return Refuses(service, customer, WGShipServiceKind.None, out reason);
+    }
+
+    /// <summary>Whether a service refuses this customer.</summary>
+    public bool Refuses(EntityUid service, EntityUid customer, WGShipServiceKind kind, [NotNullWhen(true)] out string? reason)
+    {
         reason = null;
-        if (Transform(service).GridUid is not { } grid || !HasComp<WGShipCommandComponent>(grid)
-            || _command.GetAuthority(customer, grid) != WGShipAuthority.Barred)
+        if (Transform(service).GridUid is not { } grid)
+            return false;
+
+        if (!HasComp<WGShipCommandComponent>(grid))
+        {
+            if (kind == WGShipServiceKind.None)
+                return false;
+
+            var terms = new WGServiceTermsEvent(service, customer, kind);
+            RaiseLocalEvent(ref terms);
+            reason = terms.Refusal;
+            return reason != null;
+        }
+
+        if (_command.GetAuthority(customer, grid) != WGShipAuthority.Barred)
             return false;
 
         reason = Loc.GetString("wg-ship-service-refused", ("ship", Name(grid)));
         return true;
     }
 
-    /// <summary>The price a customer pays for a service; the base price off a commanded ship.</summary>
+    /// <summary>The price a customer pays for a service.</summary>
     public int Quote(EntityUid service, EntityUid customer, WGShipServiceKind kind, int basePrice)
     {
         return Quote(service, customer, kind, basePrice, out _);
     }
 
     /// <summary>
-    /// The price a customer pays for a service, and the name of the rule that set it (null at the usual price). The
-    /// owner, and admins, are served free while the ship's switches say so; otherwise the lowest multiplier among
-    /// the enabled rules that cover the customer and the service applies. The barred always pay the base price.
+    /// The price a customer pays for a service, and the name of the rule that set it (null at the usual price). Aboard
+    /// a commanded ship the owner, and admins, are served free while the ship's switches say so; otherwise the lowest
+    /// multiplier among the enabled rules that cover the customer and the service applies, and the barred always pay
+    /// the base price. Anywhere else <see cref="WGServiceTermsEvent"/> sets it.
     /// </summary>
-    public int Quote(EntityUid service, EntityUid customer, WGShipServiceKind kind, int basePrice, out string? rule)
+    /// <param name="goods">The prototypes of what is bought together at that price, if it is goods.</param>
+    public int Quote(EntityUid service, EntityUid customer, WGShipServiceKind kind, int basePrice, out string? rule, IReadOnlyCollection<string>? goods = null)
     {
         rule = null;
-        if (basePrice <= 0 || Transform(service).GridUid is not { } grid || !TryComp<WGShipCommandComponent>(grid, out var command))
+        if (basePrice <= 0 || Transform(service).GridUid is not { } grid)
             return basePrice;
+
+        if (!TryComp<WGShipCommandComponent>(grid, out var command))
+        {
+            var terms = new WGServiceTermsEvent(service, customer, kind) { BasePrice = basePrice, Goods = goods };
+            RaiseLocalEvent(ref terms);
+            if (terms.Rule == null || Math.Abs(terms.Multiplier - 1f) < 0.0001f)
+                return basePrice;
+
+            rule = terms.Rule;
+            return Math.Max(0, (int) MathF.Round(basePrice * Math.Max(0f, terms.Multiplier)));
+        }
 
         var authority = _command.GetAuthority(customer, grid);
         if (authority == WGShipAuthority.Barred)
@@ -103,6 +138,16 @@ public sealed class WGShipServiceSystem : EntitySystem
         }
 
         return best is { } multiplier ? Math.Max(0, (int) MathF.Round(basePrice * Math.Max(0f, multiplier))) : basePrice;
+    }
+
+    /// <summary>Tells a customer off a commanded ship why their price differs.</summary>
+    public void Notify(EntityUid service, EntityUid customer, int basePrice, int charged, string? rule)
+    {
+        if (rule == null || charged == basePrice || Transform(service).GridUid is not { } grid || HasComp<WGShipCommandComponent>(grid))
+            return;
+
+        _popup.PopupEntity(Loc.GetString(charged < basePrice ? "wg-ship-service-rate-cheaper" : "wg-ship-service-rate-dearer",
+            ("rule", rule), ("amount", Math.Abs(basePrice - charged))), customer, customer);
     }
 
     /// <summary>Marks a ship bought below its list price: the discount comes off what it is sold for.</summary>
@@ -225,12 +270,20 @@ public sealed class WGShipServiceSystem : EntitySystem
 
     /// <summary>
     /// Logs a paid (or free) use of a service aboard a commanded ship: one admin log line, linked to the customer,
-    /// and one entry in the ship's round ledger. Nothing for a service elsewhere.
+    /// and one entry in the ship's round ledger. Elsewhere it raises <see cref="WGServiceChargedEvent"/> instead.
     /// </summary>
-    public void Record(EntityUid service, EntityUid customer, WGShipServiceKind kind, string what, int basePrice, int charged, string? rule)
+    /// <param name="goods">The prototypes of what was bought, as they were quoted.</param>
+    public void Record(EntityUid service, EntityUid customer, WGShipServiceKind kind, string what, int basePrice, int charged, string? rule, IReadOnlyCollection<string>? goods = null)
     {
-        if (Transform(service).GridUid is not { } grid || !HasComp<WGShipCommandComponent>(grid))
+        if (Transform(service).GridUid is not { } grid)
             return;
+
+        if (!HasComp<WGShipCommandComponent>(grid))
+        {
+            var paid = new WGServiceChargedEvent(service, customer, kind, basePrice, charged) { Goods = goods };
+            RaiseLocalEvent(ref paid);
+            return;
+        }
 
         var ruleName = rule ?? "none";
         _adminLog.Add(LogType.WGShipService, rule == null ? LogImpact.Low : LogImpact.Medium,

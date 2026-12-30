@@ -21,7 +21,7 @@ namespace Content.Client._WG.Screentips;
 /// <summary>
 /// Shows the name of the entity under the cursor, at the top of the game view or beside the cursor.
 /// </summary>
-public sealed class ScreentipUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
+public sealed partial class ScreentipUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IInputManager _input = default!;

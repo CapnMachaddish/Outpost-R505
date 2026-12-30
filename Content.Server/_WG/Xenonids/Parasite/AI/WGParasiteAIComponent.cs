@@ -15,4 +15,11 @@ public sealed partial class WGParasiteAIComponent : Component
     /// <summary>How close a target must be before the hugger leaps instead of chasing.</summary>
     [DataField]
     public float LeapRange = 5f;
+
+    /// <summary>
+    /// How close a host must be for the hugger to have a mind at all; until then it costs nothing but a distance check
+    /// a second. Null keeps it thinking, as any other NPC, while a player is near.
+    /// </summary>
+    [DataField]
+    public float? WakeRange;
 }

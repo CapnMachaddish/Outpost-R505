@@ -69,6 +69,7 @@ public sealed partial class WolfmedDiagnosticPanel : BoxContainer
         _lastMessage = msg; // UI2
         DrawWoundDiagnostics(msg);
         DrawOrgans(msg);
+        MutationsList.Populate(msg.ScanMode == true ? msg.BioAugments : null);
         DrawChemicals(msg);
         DrawConditions(msg);
         ApplyTab();
@@ -89,6 +90,7 @@ public sealed partial class WolfmedDiagnosticPanel : BoxContainer
         WoundStateLabel.Visible = false;
         VitalDamageRow.Visible = false;
         ClearOrganRows();
+        MutationsList.Populate(null);
         ChemicalsContainer.RemoveAllChildren();
         ConditionsContainer.RemoveAllChildren();
     }

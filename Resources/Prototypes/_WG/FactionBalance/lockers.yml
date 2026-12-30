@@ -1,0 +1,16 @@
+- type: entity
+  id: WGLockerBrigmedicFilled
+  parent: LockerBrigmedic
+  name: TSF Corpsman Locker
+  description: A locker containing additional duty equipment issued to corpsmen of the TSFMC and TSFN.
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+      - id: HandheldHealthAnalyzer
+      - id: ClothingHandsGlovesNitrile
+      - id: ClothingMaskSterile
+      - id: ClothingBeltMedicalEMTFilled
+      - id: RollerBedSpawnFolded
+      - id: MedkitAdvancedFilled
+      - id: BoxBodyBag

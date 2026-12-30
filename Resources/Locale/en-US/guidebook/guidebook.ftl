@@ -1,6 +1,7 @@
 guidebook-window-title = Guidebook
 guidebook-placeholder-text = Select an entry.
-guidebook-placeholder-text-2 = If you're new, head over to "New? Start here!"
+# WOLFGATE(Guidebook): matches the Title Case entry name
+guidebook-placeholder-text-2 = If you're new, head over to "New? Start Here!"
 guidebook-filter-placeholder-text = Filter items
 
 guidebook-parser-error = Parser Error

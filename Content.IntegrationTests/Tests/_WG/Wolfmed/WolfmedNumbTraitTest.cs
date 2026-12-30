@@ -34,7 +34,7 @@ public sealed class WolfmedNumbTraitTest : WolfmedGameTest
 
             EntityUid Spawn(bool trait)
             {
-                var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+                var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
                 entities.EnsureComponent<PainNumbnessComponent>(mob);
                 if (trait)
                     entities.EnsureComponent<WolfmedNumbTraitComponent>(mob);

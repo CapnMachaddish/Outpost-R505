@@ -41,10 +41,6 @@
       map: [ syringe ]
       visible: false
     - sprite: _NF/Objects/Weapons/Guns/Projectiles/crossbow_bolts.rsi
-      state: icon-bolt-plasteel
-      map: [ plasteel ]
-      visible: false
-    - sprite: _NF/Objects/Weapons/Guns/Projectiles/crossbow_bolts.rsi
       state: icon-bolt-explosive
       map: [ explosive ]
       visible: false
@@ -109,7 +105,6 @@
           - CrossbowBoltPlasmaGlassShard
           - CrossbowBoltUraniumGlassShard
           - CrossbowBoltSyringe
-          - CrossbowBoltPlasteel
           - CrossbowBoltExplosive
           - CrossbowBoltEMP
           - CrossbowBoltIncendiary
@@ -132,7 +127,6 @@
     - glassp
     - glassu
     - syringe
-    - plasteel
     - explosive
     - electrified
     - incendiary
@@ -166,10 +160,6 @@
         whitelist:
           tags:
           - CrossbowBoltSyringe
-      plasteel:
-        whitelist:
-          tags:
-          - CrossbowBoltPlasteel
       explosive:
         whitelist:
           tags:

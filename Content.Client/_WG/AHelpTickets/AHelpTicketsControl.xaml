@@ -54,6 +54,9 @@
                             <Button Name="ReopenButton" Text="{Loc 'wg-ahelp-tickets-reopen'}" ToolTip="{Loc 'wg-ahelp-tickets-reopen-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
                             <Button Name="AssistButton" Text="{Loc 'wg-ahelp-tickets-assist'}" ToolTip="{Loc 'wg-ahelp-tickets-assist-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
                             <Button Name="ExportButton" Text="{Loc 'wg-ahelp-tickets-export'}" ToolTip="{Loc 'wg-ahelp-tickets-export-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <!-- Mentor Help: AHelpTicketsControl.MentorHelp.cs -->
+                            <Button Name="SendToMentorHelpButton" Text="{Loc 'wg-mhelp-ahelp-send'}" ToolTip="{Loc 'wg-mhelp-ahelp-send-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="MentorHelpButton" Text="{Loc 'wg-mhelp-ahelp-staff-view'}" ToolTip="{Loc 'wg-mhelp-ahelp-staff-view-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
                         </GridContainer>
                         <Label Text="{Loc 'wg-ahelp-tickets-section-player'}" StyleClasses="LabelHeading" Margin="0 8 0 0" />
                         <BoxContainer Name="Card" Orientation="Vertical" HorizontalExpand="True" />

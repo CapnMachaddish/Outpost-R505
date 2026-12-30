@@ -26,9 +26,9 @@ public sealed class WGShowItemTest
         EntityUid user = default, held = default, loose = default;
         await server.WaitAssertion(() =>
         {
-            user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            held = entMan.SpawnEntity("Crowbar", map.GridCoords);
-            loose = entMan.SpawnEntity("Wrench", map.GridCoords);
+            user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            held = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
+            loose = entMan.SpawnAttachedTo("Wrench", map.GridCoords);
             Assert.That(hands.TryPickup(user, held), Is.True);
             server.PlayerMan.SetAttachedEntity(pair.Player!, user);
 

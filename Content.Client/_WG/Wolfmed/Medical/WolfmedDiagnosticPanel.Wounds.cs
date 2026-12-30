@@ -250,6 +250,13 @@ public sealed partial class WolfmedDiagnosticPanel
 
         WoundStateLabel.Visible = false;
 
+        // A lost limb has no card of its own, so it is named here, a line for each.
+        if (msg.WoundDiagnostics.Missing.Count > 0)
+        {
+            CreateBannerRow("warning", WolfmedWoundStyle.Necrosis, MissingText(msg.WoundDiagnostics), out var missingRow);
+            WoundAlertsContainer.AddChild(missingRow);
+        }
+
         // W5: systemic, so it is banner-level rather than an entry against any one part.
         if (msg.WoundDiagnostics.Sepsis > 0f)
         {
@@ -296,7 +303,7 @@ public sealed partial class WolfmedDiagnosticPanel
             cards++;
         }
 
-        if (cards > 0)
+        if (cards > 0 || _categoryFilter == null && msg.WoundDiagnostics.Missing.Count > 0)
             return;
 
         var empty = _categoryFilter is { } shown
@@ -343,6 +350,11 @@ public sealed partial class WolfmedDiagnosticPanel
                 : diagnostics.BrainActivity < BrainDamageFinding ? 'd' : '-');
         // CONSC: only the presence of each banner, never the numbers on it.
         text.Append((int) diagnostics.PainRelief).Append(diagnostics.Sedation > 0f ? '1' : '0');
+
+        foreach (var missing in diagnostics.Missing)
+        {
+            text.Append("|m").Append((int) missing.Zone).Append(missing.Name);
+        }
 
         foreach (var (part, diagnostic) in WGLimbCard.All(diagnostics))
         {
@@ -435,6 +447,11 @@ public sealed partial class WolfmedDiagnosticPanel
     /// <summary>M1a: the vitals block, one line each, worded by the shared text so the tests read the same.</summary>
     private static string VitalsText(WolfmedVitalsReport vitals) =>
         FormattedMessage.EscapeText(string.Join("\n", WolfmedVitalsText.Lines(vitals)));
+
+    /// <summary>A line for each limb the patient has lost.</summary>
+    private static string MissingText(HealthAnalyzerWoundDiagnostics diagnostics) =>
+        string.Join("\n", diagnostics.Missing.Select(missing => Loc.GetString("health-analyzer-wound-missing-limb",
+            ("limb", FormattedMessage.EscapeText(missing.Name ?? new WGLimbCard(missing.Zone).Name(null))))));
 
     /// <summary>M1a: the block's edge colour follows how much trouble the patient is in.</summary>
     private static Color VitalsColour(WolfmedVitalsReport vitals) => vitals.State switch

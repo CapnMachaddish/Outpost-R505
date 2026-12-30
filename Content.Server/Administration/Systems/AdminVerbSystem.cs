@@ -75,6 +75,7 @@ namespace Content.Server.Administration.Systems
         [Dependency] private SharedPopupSystem _popup = default!;
         [Dependency] private StationSystem _stations = default!;
         [Dependency] private StationSpawningSystem _spawning = default!;
+        [Dependency] private Content.Server.Traits.TraitSystem _wgTraits = default!; // WOLFGATE(Traits)
         [Dependency] private ExamineSystemShared _examine = default!;
         [Dependency] private AdminFrozenSystem _freeze = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
@@ -160,12 +161,15 @@ namespace Content.Server.Administration.Systems
 
                             var profile = _ticker.GetPlayerProfile(targetActor.PlayerSession);
                             var mobUid = _spawning.SpawnPlayerMob(coords.Value, null, profile, stationUid, session: targetActor.PlayerSession); // Frontier: added session
+                            var targetSession = targetActor.PlayerSession; // WOLFGATE(Traits): the transfer takes it off the old body
                             var targetMind = _mindSystem.GetMind(args.Target);
 
                             if (targetMind != null)
                             {
                                 _mindSystem.TransferTo(targetMind.Value, mobUid, true);
                             }
+
+                            _wgTraits.WgApplyProfileTraits(mobUid, targetSession, profile); // WOLFGATE(Traits): only a job spawn applied them; after the mind, as there, since an adult trait asks its player's setting
                         },
                         ConfirmationPopup = true,
                         Impact = LogImpact.High,

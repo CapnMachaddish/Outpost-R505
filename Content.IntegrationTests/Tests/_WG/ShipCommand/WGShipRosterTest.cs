@@ -33,8 +33,8 @@ public sealed class WGShipRosterTest
         Entity<WGShipRosterComponent> ship = new(EntityUid.Invalid, null!);
         await server.WaitPost(() =>
         {
-            var a = entMan.SpawnEntity("WGShipCrewPostDeckhand", map.GridCoords);
-            var b = entMan.SpawnEntity("WGShipCrewPostMarine", map.GridCoords);
+            var a = entMan.SpawnAttachedTo("WGShipCrewPostDeckhand", map.GridCoords);
+            var b = entMan.SpawnAttachedTo("WGShipCrewPostMarine", map.GridCoords);
             Assert.That(entMan.GetComponent<TransformComponent>(a).ParentUid, Is.EqualTo(grid), "Precondition: the post sits on the grid.");
             Assert.That(entMan.HasComponent<WGShipCrewPostComponent>(b), Is.True, "Precondition: the marker is a post.");
             ship = (grid, entMan.AddComponent<WGShipRosterComponent>(grid));
@@ -106,10 +106,10 @@ public sealed class WGShipRosterTest
             for (var x = 1; x <= 3; x++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
 
-            var desk = entMan.SpawnEntity("WGShipCounterPostLupercalApothecary", map.GridCoords);
+            var desk = entMan.SpawnAttachedTo("WGShipCounterPostLupercalApothecary", map.GridCoords);
             entMan.System<SharedTransformSystem>().SetLocalRotation(desk, Angle.FromDegrees(90));
-            entMan.SpawnEntity("WGShipCrewPostGunner", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
-            entMan.SpawnEntity("WGShipCrewBay", map.GridCoords.Offset(new System.Numerics.Vector2(3, 0)));
+            entMan.SpawnAttachedTo("WGShipCrewPostGunner", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
+            entMan.SpawnAttachedTo("WGShipCrewBay", map.GridCoords.Offset(new System.Numerics.Vector2(3, 0)));
             ship = (grid, entMan.AddComponent<WGShipRosterComponent>(grid));
             roster.ReadPosts(ship);
             roster.Staff(ship, null, null);
@@ -117,7 +117,7 @@ public sealed class WGShipRosterTest
             gunner = ship.Comp.Slots.Values.Single(s => s.Kind == WGShipRosterKind.Crew);
             trader = counter.Occupant!.Value;
             crewman = gunner.Occupant!.Value;
-            player = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            player = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         await server.WaitAssertion(() =>

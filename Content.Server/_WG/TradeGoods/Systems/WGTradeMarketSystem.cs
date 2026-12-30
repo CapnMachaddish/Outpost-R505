@@ -101,7 +101,7 @@ public sealed partial class WGTradeMarketSystem : EntitySystem
         return profile.ContrabandGoods.Contains(good) ? listed : (int) MathF.Round(listed * profile.ChuteTableRate);
     }
 
-    /// <summary>The spesos a cash prototype is worth, from its stack count.</summary>
+    /// <summary>The thalers a cash prototype is worth, from its stack count.</summary>
     private int? CashValue(string cash)
     {
         if (_cashValues.TryGetValue(cash, out var cached))
@@ -198,9 +198,9 @@ public sealed partial class WGTradeMarketSystem : EntitySystem
         raise = Math.Min(raise, profile.ModifierCap);
         var raised = MathF.Min(price * raise, basePrice * profile.PriceCap);
 
-        // A station short of a good keeps it off its vendors and pays in full. Past that its vendors sell it, and its
+        // A station refilling a good keeps it off its vendors and pays in full. Past that its vendors sell it, and its
         // chutes pay less than a crate there ever cost, whatever raises the chute.
-        if (!Restocking(grid, good) && VendorCeiling(grid, good) is { } ceiling && raised > ceiling.Amount)
+        if (!Refilling(grid, good) && VendorCeiling(grid, good) is { } ceiling && raised > ceiling.Amount)
         {
             basePrice = ceiling.Base;
             raised = ceiling.Amount;
@@ -285,7 +285,7 @@ public sealed partial class WGTradeMarketSystem : EntitySystem
         if (itemId != dispenser.DefaultItem)
             return false;
 
-        var paper = Spawn(itemId, coordinates);
+        var paper = SpawnAttachedTo(itemId, coordinates);
         if (TryComp<PaperComponent>(paper, out var paperComp))
             _paper.SetContent((paper, paperComp), PriceSheet(chute, dispenser));
 

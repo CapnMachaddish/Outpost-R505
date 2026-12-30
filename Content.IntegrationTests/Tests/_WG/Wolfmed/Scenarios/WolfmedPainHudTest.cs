@@ -60,9 +60,9 @@ public sealed class WolfmedPainHudTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            b = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            machine = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            b = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            machine = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(2);
 

@@ -30,7 +30,7 @@ public sealed class WGNeckSuitTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            coat = SEntMan.SpawnEntity(Coat, SEntMan.GetCoordinates(TargetCoords));
+            coat = SEntMan.SpawnAttachedTo(Coat, SEntMan.GetCoordinates(TargetCoords));
             var clothing = SEntMan.GetComponent<ClothingComponent>(coat);
             var system = SEntMan.System<WGNeckSuitSystem>();
             Assert.That(system.CanAdjust((coat, clothing)), Is.True);
@@ -104,7 +104,7 @@ public sealed class WGNeckSuitTest : InteractionTest
     {
         await Server.WaitAssertion(() =>
         {
-            var suit = SEntMan.SpawnEntity(suitId, SEntMan.GetCoordinates(TargetCoords));
+            var suit = SEntMan.SpawnAttachedTo(suitId, SEntMan.GetCoordinates(TargetCoords));
             var clothing = SEntMan.GetComponent<ClothingComponent>(suit);
             var system = SEntMan.System<WGNeckSuitSystem>();
 
@@ -121,7 +121,7 @@ public sealed class WGNeckSuitTest : InteractionTest
     {
         await Server.WaitAssertion(() =>
         {
-            var suit = SEntMan.SpawnEntity(suitId, SEntMan.GetCoordinates(TargetCoords));
+            var suit = SEntMan.SpawnAttachedTo(suitId, SEntMan.GetCoordinates(TargetCoords));
             var clothing = SEntMan.GetComponent<ClothingComponent>(suit);
             Assert.That(SEntMan.System<WGNeckSuitSystem>().CanAdjust((suit, clothing)), Is.False);
         });
@@ -140,7 +140,7 @@ public sealed class WGNeckSuitTest : InteractionTest
             var system = SEntMan.System<WGNeckSuitSystem>();
             foreach (var slot in new[] { "neck2", "neck" })
             {
-                var coat = SEntMan.SpawnEntity(Coat, SEntMan.GetCoordinates(TargetCoords));
+                var coat = SEntMan.SpawnAttachedTo(Coat, SEntMan.GetCoordinates(TargetCoords));
                 system.SetNeckMode((coat, SEntMan.GetComponent<ClothingComponent>(coat)), true);
                 Assert.That(inventory.TryEquip(mob, coat, slot, force: true), Is.True);
             }

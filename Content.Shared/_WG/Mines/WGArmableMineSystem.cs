@@ -84,7 +84,7 @@ public sealed partial class WGArmableMineSystem : EntitySystem
             return false;
 
         tile = tileRef.Value;
-        var anchored = _map.GetAnchoredEntitiesEnumerator(tile.GridUid, grid, tile.GridIndices);
+        var anchored = _map.GetAnchoredEntities(tile.GridUid, grid, tile.GridIndices);
         while (anchored.MoveNext(out var other))
         {
             if (!HasComp<WGArmableMineComponent>(other))

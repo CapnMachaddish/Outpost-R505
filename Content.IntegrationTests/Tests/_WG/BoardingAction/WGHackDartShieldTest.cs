@@ -22,13 +22,13 @@ public sealed class WGHackDartShieldTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var shields = entities.System<ShipShieldsSystem>();
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             shields.Update(1.5f);
             Assert.That(emitter.Shield, Is.Not.Null);
-            var dart = entities.SpawnEntity("WGHackDart", map.GridCoords);
-            var harpoon = entities.SpawnEntity("WGShipHarpoon", map.GridCoords);
+            var dart = entities.SpawnAttachedTo("WGHackDart", map.GridCoords);
+            var harpoon = entities.SpawnAttachedTo("WGShipHarpoon", map.GridCoords);
 
             bool Passes(EntityUid shot)
             {

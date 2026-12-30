@@ -217,9 +217,11 @@ namespace Content.Server.Decals
             {
                 case SessionStatus.InGame:
                     _previousSentChunks[e.Session] = new();
+                    _wgDecalViews.Remove(e.Session); // WOLFGATE(NetTraffic): update them at the next tick
                     break;
                 case SessionStatus.Disconnected:
                     _previousSentChunks.Remove(e.Session);
+                    _wgDecalViews.Remove(e.Session); // WOLFGATE(NetTraffic)
                     break;
             }
         }
@@ -469,6 +471,10 @@ namespace Content.Server.Decals
                     if (session.Status != SessionStatus.InGame)
                         continue;
 
+                    // WOLFGATE(NetTraffic): between flushes only a player whose view moved to other entities or maps is updated
+                    if (!WgDecalsDue(session))
+                        continue;
+
                     _sessions.Add(session);
                 }
 
@@ -497,7 +503,8 @@ namespace Content.Server.Decals
                     previouslySent.Remove(netGrid);
 
                     // Was the grid deleted?
-                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value))
+                    // WOLFGATE(NetTraffic): nor for one that left every map the player looks at, which the client may have dropped by now
+                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value) && WgSeesMapOf(player, gridId.Value))
                     {
                         // no -> add it to the list of stale chunks
                         staleChunks[netGrid] = oldIndices;

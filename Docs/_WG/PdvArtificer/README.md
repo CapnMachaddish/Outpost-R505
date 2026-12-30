@@ -1,7 +1,7 @@
 # PdvArtificer
 
 The PDV Artificer, the Vanguard's engineer and the counterpart of the TSFMC engineer. It needs 6 hours overall, as
-the TSFMC engineer does, ranks with the Rakhshan in crew deployment and uses the Rakhshan chat ranks. It spawns with
+the TSFMC engineer does, ranks with the Rakhshan in crew deployment and uses the Rakhshan chat ranks, which its hours count toward. It spawns with
 an engineering encryption key, a recharging RCD, two foam grenades and a utility pouch, and has its own loadout groups
 for mesons or a diagnostic HUD and an engineering toolbelt. Its specialist kit is the Artificer kit
 (`SpecialistKits`).

@@ -5,7 +5,7 @@ using Robust.Client.Player;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
-using Robust.Shared.Network.Messages;
+using Robust.Shared.Placement;
 
 namespace Content.Client._WG.MappingMode.Modes;
 
@@ -15,7 +15,6 @@ namespace Content.Client._WG.MappingMode.Modes;
 /// </summary>
 public sealed partial class WGMappingPlaceMode(WGMappingBuildModeSystem modes) : WGMappingModeHandlerBase(modes)
 {
-    [Dependency] private IClientNetManager _net = default!;
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPlayerManager _player = default!;
 
@@ -46,10 +45,9 @@ public sealed partial class WGMappingPlaceMode(WGMappingBuildModeSystem modes) :
             var target = args.EntityUid;
             if (target.IsValid() && _entities.EntityExists(target) && target != _player.LocalEntity)
             {
-                _net.ClientSendMessage(new MsgPlacement
+                _entities.EntityNetManager.SendSystemNetworkMessage(new RequestEraseEntityEvent
                 {
-                    PlaceType = PlacementManagerMessage.RequestEntRemove,
-                    EntityUid = _entities.GetNetEntity(target),
+                    Entity = _entities.GetNetEntity(target),
                 });
             }
 

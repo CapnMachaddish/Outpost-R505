@@ -171,7 +171,7 @@ public sealed class AugmentCustomBodyTest
             var slots = entities.EntityQuery<BodyPartComponent>().Where(p => p.Body == plain).Sum(p => p.Children.Count);
             var names = entities.GetComponent<HandsComponent>(plain).Hands.Keys.ToList();
             var hand = entities.GetComponent<HandsComponent>(plain).Hands[rigs.HandOf(plain, rigs.LimbAt((plain, limbs), BodyPartType.Arm, BodyPartSymmetry.Left, 0)!.Value)!];
-            var held = entities.SpawnEntity("Crowbar", map.GridCoords);
+            var held = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
             Assert.That(server.System<SharedHandsSystem>().TryPickup(plain, held, hand.Name));
             Assert.That(rigs.ReplaceLimb((plain, limbs), rigs.LimbAt((plain, limbs), BodyPartType.Arm, BodyPartSymmetry.Left, 0)!.Value, "WGAugmentLeftArm"), Is.Not.Null);
             Assert.That(rigs.ReplaceLimb((plain, limbs), rigs.LimbAt((plain, limbs), BodyPartType.Hand, BodyPartSymmetry.Left, 0)!.Value, "DexLeftHand"), Is.Not.Null);
@@ -283,7 +283,7 @@ public sealed class AugmentCustomBodyTest
         EntityUid plain = default;
         await server.WaitPost(() =>
         {
-            plain = entities.SpawnEntity("MobHuman", map.GridCoords);
+            plain = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.GetComponent<HumanoidAppearanceComponent>(plain).BodyRig = new string('0', hash.Length);
             rigs.FitStored(plain, null);
             entities.AddComponent<PrybarProstheticsComponent>(plain);

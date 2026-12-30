@@ -71,7 +71,7 @@ public sealed partial class ToggleableClothingSystem
             if (comp.ClothingUids.ContainsValue(slot))
                 continue;
 
-            var spawned = Spawn(proto, xform.Coordinates);
+            var spawned = SpawnAttachedTo(proto, xform.Coordinates);
             var attached = EnsureComp<AttachedClothingComponent>(spawned);
             attached.AttachedUid = uid;
             EnsureComp<ContainerManagerComponent>(spawned);

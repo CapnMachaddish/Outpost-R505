@@ -43,7 +43,7 @@ public sealed class WGAiChatRecipientsTest
         EntityUid drone = default;
         await server.WaitPost(() =>
         {
-            drone = entMan.SpawnEntity("WGAiChatTestDrone", map.GridCoords);
+            drone = entMan.SpawnAttachedTo("WGAiChatTestDrone", map.GridCoords);
             entMan.System<AiRemoteControlSystem>().AiTakeControl(brain, drone);
             Assert.That(pair.Player!.AttachedEntity, Is.EqualTo(drone), "The AI never reached the drone.");
         });
@@ -56,9 +56,13 @@ public sealed class WGAiChatRecipientsTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The drone's shuttle, holding the drone and the AI's hologram, is deleted while the AI controls it.</summary>
-    [Test]
-    public async Task DeletedDroneGridTest()
+    /// <summary>
+    /// The drone's shuttle, holding the drone and the AI's hologram, is deleted while the AI controls it. The hologram's
+    /// deletion is announced before the drone's mind goes home, or it is gone already.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task DeletedDroneGridTest(bool hologramFirst)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
@@ -77,7 +81,7 @@ public sealed class WGAiChatRecipientsTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
 
             var onShuttle = new EntityCoordinates(shuttle, new Vector2(0.5f, 0.5f));
-            var drone = entMan.SpawnEntity("WGAiChatTestDrone", onShuttle);
+            var drone = entMan.SpawnAttachedTo("WGAiChatTestDrone", onShuttle);
             entMan.System<WGAiRemoteLinkSystem>().Link(brain, drone);
             // The AI looks at the drone before taking it, so its hologram spawns on the shuttle.
             xforms.SetCoordinates(entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value, onShuttle);
@@ -85,7 +89,12 @@ public sealed class WGAiChatRecipientsTest
             Assert.That(pair.Player!.AttachedEntity, Is.EqualTo(drone), "The AI never reached the drone.");
         });
         await pair.RunTicksSync(5);
-        await server.WaitPost(() => entMan.DeleteEntity(shuttle));
+        await server.WaitPost(() =>
+        {
+            if (hologramFirst)
+                entMan.DeleteEntity(entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value);
+            entMan.DeleteEntity(shuttle);
+        });
         await pair.RunTicksSync(5);
 
         await AssertChatWorks(pair, map.GridCoords);
@@ -130,7 +139,7 @@ public sealed class WGAiChatRecipientsTest
         EntityUid brain = default;
         await server.WaitPost(() =>
         {
-            core = entMan.SpawnEntity("PlayerStationAiTSFMC", coords);
+            core = entMan.SpawnAttachedTo("PlayerStationAiTSFMC", coords);
             Assert.That(entMan.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out brain));
         });
         await pair.RunTicksSync(5);
@@ -151,7 +160,7 @@ public sealed class WGAiChatRecipientsTest
         var entMan = pair.Server.EntMan;
         await pair.Server.WaitAssertion(() =>
         {
-            var speaker = entMan.SpawnEntity(null, coords);
+            var speaker = entMan.SpawnAttachedTo(null, coords);
             var recipients = new Dictionary<ICommonSession, ChatSystem.ICChatRecipientData>();
             Assert.DoesNotThrow(() => entMan.EventBus.RaiseEvent(EventSource.Local, new ExpandICChatRecipientsEvent(speaker, 10f, recipients)),
                 "An AI core with a deleted remote entity broke local chat.");
@@ -162,6 +171,8 @@ public sealed class WGAiChatRecipientsTest
     private static async Task AssertBackInCore(Pair.TestPair pair, EntityUid core, EntityUid brain)
     {
         var entMan = pair.Server.EntMan;
+        // A new core has no power, and so gets no new eye, until the next power update.
+        await PoolManager.WaitUntil(pair.Server, () => entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity != null, maxTicks: 300);
         await pair.Server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<StationAiCoreComponent>(core);

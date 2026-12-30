@@ -87,6 +87,15 @@ namespace Content.Shared.Verbs
             var canInteract = force || _actionBlockerSystem.CanInteract(user, target);
             var canComplexInteract = force || _actionBlockerSystem.CanComplexInteract(user);
 
+            // WOLFGATE(Xenonids) START: xenonids can't use what people built; some verbs never look at canInteract
+            if (!force && !_interactionSystem.WgMayUse(user, target))
+            {
+                canInteract = false;
+                types = types.FindAll(type => type != typeof(InteractionVerb)
+                    && type != typeof(AlternativeVerb) && type != typeof(ActivationVerb));
+            }
+            // WOLFGATE END
+
             _interactionSystem.TryGetUsedEntity(user, out var @using);
             TryComp<HandsComponent>(user, out var hands);
 

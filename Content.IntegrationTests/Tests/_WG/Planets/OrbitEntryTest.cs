@@ -343,7 +343,7 @@ public sealed partial class OrbitEntryTest
 
             server.System<SharedMapSystem>().SetTiles(site.Hull, hullGrid, deck);
 
-            mob = entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(site.Console).Coordinates);
+            mob = entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(site.Console).Coordinates);
 
             // A throw made off-planet must not leave an unspent arc that launches the crew on arrival.
             server.System<Content.Shared.Throwing.ThrowingSystem>().TryThrow(mob, new Vector2(0.4f, 0f), 0.8f);
@@ -663,7 +663,7 @@ public sealed partial class OrbitEntryTest
             site.Hull = grid.Owner;
 
             // No cabling on a code-built hull, and no FTL drive.
-            site.Console = entMan.SpawnEntity(ConsoleProto, new EntityCoordinates(grid.Owner, new Vector2(2.5f, 2.5f)));
+            site.Console = entMan.SpawnAttachedTo(ConsoleProto, new EntityCoordinates(grid.Owner, new Vector2(2.5f, 2.5f)));
             receiver.SetNeedsPower(site.Console, false);
         });
 
@@ -720,7 +720,7 @@ public sealed partial class OrbitEntryTest
 
             if (hullDock == EntityUid.Invalid)
             {
-                hullDock = entMan.SpawnEntity(DockProto, new EntityCoordinates(site.Hull, new Vector2(2.5f, 4.5f)));
+                hullDock = entMan.SpawnAttachedTo(DockProto, new EntityCoordinates(site.Hull, new Vector2(2.5f, 4.5f)));
                 transform.SetLocalRotation(hullDock, Angle.FromDegrees(180));
                 server.System<SharedPowerReceiverSystem>().SetNeedsPower(hullDock, false);
             }

@@ -18,7 +18,7 @@ public sealed class EncountersCVars
     public static readonly CVarDef<bool> Vote =
         CVarDef.Create("wg.encounters.vote", true, CVar.SERVERONLY);
 
-    /// <summary>The most spesos encounter rewards pay one player in an hour.</summary>
+    /// <summary>The most thalers encounter rewards pay one player in an hour.</summary>
     public static readonly CVarDef<int> PayoutHourlyCap =
         CVarDef.Create("wg.encounters.payout_hourly_cap", 1000000, CVar.SERVERONLY);
 
@@ -55,8 +55,8 @@ public sealed class EncountersCVars
         CVarDef.Create("wg.encounters.cleanup_delay", 300f, CVar.SERVERONLY);
 
     /// <summary>
-    /// Seconds after an encounter resolves before its ships are removed however near players are; only players
-    /// aboard or docked with a ship keep it longer. A trader that should jump out waits this long for its customers.
+    /// Seconds before a resolved encounter's ships are removed however near players are, counted from when it resolved
+    /// or from the last visit to or fight with any of them, whichever came last.
     /// </summary>
     public static readonly CVarDef<float> CleanupLinger =
         CVarDef.Create("wg.encounters.cleanup_linger", 1200f, CVar.SERVERONLY);
@@ -71,6 +71,13 @@ public sealed class EncountersCVars
     /// </summary>
     public static readonly CVarDef<float> CombatGrace =
         CVarDef.Create("wg.encounters.combat_grace", 600f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// How near, in metres between their bounding boxes, a player-owned ship keeps a wreck from being removed, until
+    /// <see cref="CleanupLinger"/> runs out; 0 never does.
+    /// </summary>
+    public static readonly CVarDef<float> WreckRange =
+        CVarDef.Create("wg.encounters.wreck_range", 500f, CVar.SERVERONLY);
 
     /// <summary>
     /// Stations no encounter is placed at or routed to, and that open-space encounters keep clear of: a comma-separated

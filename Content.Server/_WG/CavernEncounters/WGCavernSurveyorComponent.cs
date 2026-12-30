@@ -7,7 +7,7 @@ namespace Content.Server._WG.CavernEncounters;
 [RegisterComponent, Access(typeof(WGCavernSurveyorSystem))]
 public sealed partial class WGCavernSurveyorComponent : Component
 {
-    /// <summary>Spesos he pays on reaching the surface.</summary>
+    /// <summary>Thalers he pays on reaching the surface.</summary>
     [DataField]
     public int Reward = 1500;
 

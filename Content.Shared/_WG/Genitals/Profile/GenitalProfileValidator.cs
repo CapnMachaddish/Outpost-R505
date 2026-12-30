@@ -136,10 +136,16 @@ public static class GenitalProfileValidator
             ? profile.NsfwText[..GenitalProfile.MaxNsfwTextLength]
             : profile.NsfwText;
 
+        // Crafted network data can deliver null.
+        var borgNsfwText = profile.BorgNsfwText ?? string.Empty;
+        if (borgNsfwText.Length > GenitalProfile.MaxNsfwTextLength)
+            borgNsfwText = borgNsfwText[..GenitalProfile.MaxNsfwTextLength];
+
         // Crafted network data can deliver null; a bad URL is dropped.
         var nsfwHeadshot = HeadshotRules.Clean(profile.NsfwHeadshotUrl);
 
-        return profile.Normalised(version, reveal, penis, testicles, vagina, womb, breasts, nsfwText, nsfwHeadshot, legacy);
+        return profile.Normalised(version, reveal, penis, testicles, vagina, womb, breasts, nsfwText, nsfwHeadshot,
+            borgNsfwText, legacy);
     }
 
     /// <summary>Longest legacy "id@colours" string kept. Real ones are far shorter.</summary>

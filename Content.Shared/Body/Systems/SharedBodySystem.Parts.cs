@@ -78,6 +78,11 @@ public partial class SharedBodySystem
         if (!partEnt.Comp.CanEnable && args.Enabled)
             return;
 
+        // WOLFGATE(Wolfmed) START: only the end of an EMP brings a shorted limb back; its own shock damage did so at once
+        if (args.Enabled && TryComp(partEnt, out Content.Shared._Shitmed.Cybernetics.CyberneticsComponent? wgCybernetics) && wgCybernetics.Disabled)
+            return;
+        // WOLFGATE END
+
         partEnt.Comp.Enabled = args.Enabled;
 
         if (args.Enabled)

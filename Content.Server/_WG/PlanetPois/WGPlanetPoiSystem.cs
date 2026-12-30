@@ -92,19 +92,24 @@ public sealed partial class WGPlanetPoiSystem : EntitySystem
     }
 
     /// <summary>The marker on the orbit layer over a site, unidentified until someone on the ground reaches it.</summary>
-    private EntityUid SpawnSignal(EntityUid ground, EntityUid orbit, Vector2i origin, WGPlanetPoiEntry entry, WGPlanetPoiTablePrototype table)
+    private EntityUid SpawnSignal(EntityUid ground, EntityUid orbit, Vector2i origin, WGPlanetPoiEntry entry, WGPlanetPoiTablePrototype table) =>
+        SpawnSignal(ground, orbit, origin, entry.Name, table.RevealRange);
+
+    /// <summary>Mark an isolated site on a world that has no road network or procedural site table.</summary>
+    public EntityUid SpawnSignal(EntityUid ground, EntityUid orbit, Vector2i origin, LocId name, float? revealRange = null)
     {
         if (TerminatingOrDeleted(orbit))
             return EntityUid.Invalid;
 
-        var signal = Spawn(SignalProto, new EntityCoordinates(orbit, new Vector2(origin.X + 0.5f, origin.Y + 0.5f)));
+        var signal = SpawnAttachedTo(SignalProto, new EntityCoordinates(orbit, new Vector2(origin.X + 0.5f, origin.Y + 0.5f)));
         _meta.SetEntityName(signal, Loc.GetString("wg-poi-unknown-signal"));
 
         var comp = EnsureComp<WGPoiSignalComponent>(signal);
         comp.Ground = ground;
         comp.Origin = origin;
-        comp.Name = entry.Name;
-        comp.RevealRange = table.RevealRange;
+        comp.Name = name;
+        if (revealRange is { } range)
+            comp.RevealRange = range;
         return signal;
     }
 

@@ -97,9 +97,9 @@ public sealed class WGShipModuleAbilitiesTest
 
         await server.WaitPost(() =>
         {
-            helm = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
+            helm = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(helm).NeedsPower = false;
-            pilot = entities.SpawnEntity(null, map.GridCoords);
+            pilot = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.AddComponent<PilotComponent>(pilot);
         });
         await pair.RunTicksSync(Ticks(1f));
@@ -143,9 +143,9 @@ public sealed class WGShipModuleAbilitiesTest
 
         await server.WaitPost(() =>
         {
-            kinetic = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            cannon = entities.SpawnEntity("WeaponTurretHades", map.GridCoords);
-            energy = entities.SpawnEntity("WeaponTurretType35", map.GridCoords);
+            kinetic = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            cannon = entities.SpawnAttachedTo("WeaponTurretHades", map.GridCoords);
+            energy = entities.SpawnAttachedTo("WeaponTurretType35", map.GridCoords);
             modules.Fit(grid, 0, Feeder);
         });
         await pair.RunTicksSync(2);
@@ -204,7 +204,7 @@ public sealed class WGShipModuleAbilitiesTest
             Assert.That(entities.System<WGGunGyrosSystem>().TurnFactor(kinetic, grid, 0), Is.EqualTo(1f));
             var gyros = prototypes.Index<WGShipModulePrototype>(Gyros);
             Assert.That(modules.HasKitFor(grid, gyros), Is.False);
-            var kit = entities.SpawnEntity("WGShipModuleKitGunGyros", map.GridCoords);
+            var kit = entities.SpawnAttachedTo("WGShipModuleKitGunGyros", map.GridCoords);
             Assert.That(modules.HasKitFor(grid, gyros), Is.True);
             entities.System<WGDrydockSystem>().ApplyItem(grid, new WGDrydockWorkItem
             {
@@ -233,8 +233,8 @@ public sealed class WGShipModuleAbilitiesTest
 
         await server.WaitPost(() =>
         {
-            presets.Add(entities.SpawnEntity("WGShipModulePresetGunGyros", map.GridCoords));
-            presets.Add(entities.SpawnEntity("WGShipModulePresetGunGyros", map.GridCoords));
+            presets.Add(entities.SpawnAttachedTo("WGShipModulePresetGunGyros", map.GridCoords));
+            presets.Add(entities.SpawnAttachedTo("WGShipModulePresetGunGyros", map.GridCoords));
             var fortress = entities.CreateEntityUninitialized("WGShipModulePresetFortressShield", map.GridCoords);
             entities.GetComponent<WGShipModulePresetComponent>(fortress).Slot = 3;
             entities.InitializeAndStartEntity(fortress, doMapInit: true);
@@ -281,9 +281,9 @@ public sealed class WGShipModuleAbilitiesTest
 
         await server.WaitPost(() =>
         {
-            var helm = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
+            var helm = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(helm).NeedsPower = false;
-            var npc = entities.SpawnEntity(null, map.GridCoords);
+            var npc = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.AddComponent<ShipTargetingComponent>(npc);
             modules.Fit(grid, 0, jets);
         });
@@ -294,7 +294,7 @@ public sealed class WGShipModuleAbilitiesTest
         {
             var body = entities.GetComponent<PhysicsComponent>(grid);
             var center = transform.GetWorldPosition(grid) + body.LocalCenter;
-            var round = entities.SpawnEntity("BulletDebug", new MapCoordinates(center - new Vector2(0f, 60f), map.MapId));
+            var round = entities.Spawn("BulletDebug", new MapCoordinates(center - new Vector2(0f, 60f), map.MapId));
             entities.GetComponent<ProjectileComponent>(round).Damage = new DamageSpecifier();
             entities.System<SharedPhysicsSystem>().SetLinearVelocity(round, body.LinearVelocity + new Vector2(0f, 60f));
         });

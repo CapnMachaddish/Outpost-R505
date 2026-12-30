@@ -12,6 +12,7 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server._Shitmed.Medical.Surgery;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.Wolfmed.Autodoc;
 using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared._WG.Wolfmed.Wounds;
@@ -323,7 +324,7 @@ public sealed partial class AutodocSystem : EntitySystem
     {
         // An unconscious body cannot climb in by itself; the action blocker has already refused the verb for
         // one. Downed is deliberately allowed, which is what WolfmedDownedReachable on the pod buys.
-        if (!TryInsert(ent, user))
+        if (!EntityManager.System<SharedCharacterSizeSystem>().MayPutIn(user, user) || !TryInsert(ent, user))
             return;
 
         ent.Comp.SelfService = true;
@@ -359,7 +360,7 @@ public sealed partial class AutodocSystem : EntitySystem
             return;
         }
 
-        if (!TryInsert(ent, args.Dragged))
+        if (!EntityManager.System<SharedCharacterSizeSystem>().MayPutIn(args.User, args.Dragged) || !TryInsert(ent, args.Dragged))
             return;
 
         ent.Comp.SelfService = args.Dragged == args.User;

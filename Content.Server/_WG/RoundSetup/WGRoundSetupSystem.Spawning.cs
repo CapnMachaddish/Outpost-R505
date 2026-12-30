@@ -10,6 +10,7 @@ using Content.Server.Spawners.EntitySystems;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.GameTicking;
 using Content.Shared.Roles;
 using Content.Shared.Preferences;
@@ -78,7 +79,7 @@ public sealed partial class WGRoundSetupSystem
         if (!_prototypes.HasIndex<JobPrototype>(job) || !_userDb.IsLoadComplete(session))
             return false;
         var bans = _bans.GetJobBans(session.UserId);
-        if (bans == null || bans.Contains(job))
+        if (bans == null || bans.Contains(job) || job == WGShipAiRules.Job && bans.Contains(WGShipAiRules.StationJob))
             return false;
         var allowed = new IsJobAllowedEvent(session, new ProtoId<JobPrototype>(job));
         RaiseLocalEvent(ref allowed);
@@ -208,6 +209,9 @@ public sealed partial class WGRoundSetupSystem
                 }
             }
         }
+
+        // Before any ghost can be offered a core that a crew keeps for its AI.
+        SyncShipAi();
     }
 
     /// <summary>Starts a ready group or admits an existing member to its running scenario.</summary>
@@ -279,6 +283,11 @@ public sealed partial class WGRoundSetupSystem
                 error = "wg-round-setup-faction-slot-unavailable";
                 return false;
             }
+            if (member.Job == WGShipAiRules.Job && !_ships.TryGetFreeCore(lobby.Id, out _, out _))
+            {
+                error = "wg-round-setup-ai-no-core";
+                return false;
+            }
         }
         else if (lobby.Scenario == WGRoundScenario.Crashlanded)
         {
@@ -329,6 +338,14 @@ public sealed partial class WGRoundSetupSystem
             if (lobby.Scenario == WGRoundScenario.FactionShip && !TryFactionStation(member.Job, out station))
             {
                 error = "wg-round-setup-faction-slot-unavailable";
+                if (!lobby.Started)
+                    RollbackShip(lobby);
+                return false;
+            }
+            // Checked before anyone pays. Nothing else runs between here and the spawn, so no ghost can take the core first.
+            if (member.Job == WGShipAiRules.Job && !_ships.TryGetFreeCore(lobby.Id, out _, out _))
+            {
+                error = "wg-round-setup-ai-no-core";
                 if (!lobby.Started)
                     RollbackShip(lobby);
                 return false;
@@ -400,17 +417,30 @@ public sealed partial class WGRoundSetupSystem
             station = selected.Value;
             return true;
         }
+        var best = int.MaxValue;
+        var found = false;
         var query = EntityQueryEnumerator<StationJobsComponent, StationSpawningComponent>();
         while (query.MoveNext(out var candidate, out _, out _))
         {
-            if (IsStandardStation(candidate) && !IsPlayerShip(candidate) &&
-                _jobs.TryGetJobSlot(candidate, member.Job, out var slots) && slots != 0)
-            {
-                station = candidate;
-                return true;
-            }
+            if (!IsStandardStation(candidate) || IsPlayerShip(candidate) ||
+                !_jobs.TryGetJobSlot(candidate, member.Job, out var slots) || slots == 0)
+                continue;
+            var order = LobbyOrder(candidate);
+            if (found && order >= best)
+                continue;
+            station = candidate;
+            best = order;
+            found = true;
         }
-        return false;
+        return found;
+    }
+
+    /// <summary>A station's place in the lobby's station picker, lowest first; one without a place comes last.</summary>
+    public int LobbyOrder(EntityUid station)
+    {
+        return TryComp<ExtraStationInformationComponent>(station, out var info) && info.LobbySortOrder != 0
+            ? info.LobbySortOrder
+            : int.MaxValue;
     }
 
     /// <summary>Places an authorized crew member on their scenario's surviving deck.</summary>
@@ -420,6 +450,12 @@ public sealed partial class WGRoundSetupSystem
             !_pendingSpawns.TryGetValue(args.Session.UserId, out var pending) ||
             pending.Station != args.Station || pending.Coordinates is not { } coordinates)
             return;
+        if (args.Job?.Id == WGShipAiRules.Job)
+        {
+            if (FindLobby(args.Session.UserId) is { } crew)
+                args.SpawnResult = _ships.WakeAi(crew.Id, args, owner: !crew.Started && crew.Host == args.Session.UserId);
+            return;
+        }
         args.SpawnResult = _spawning.SpawnPlayerMob(coordinates, args.Job, args.HumanoidCharacterProfile,
             args.Station, session: args.Session);
     }

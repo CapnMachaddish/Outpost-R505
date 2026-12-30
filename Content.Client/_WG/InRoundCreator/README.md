@@ -6,7 +6,8 @@ edited, created or deleted except the one being played, which cannot be deleted.
 
 Picking a slot there only shows it: the selected character does not change mid-round, because the bank, safety deposit
 boxes and persistence all write to the selected slot. `ServerPreferencesManager` enforces that for players who have
-joined the game, so a modified client cannot switch either. Entry points: `LobbyUIController.OpenInRoundCharacterSetup`
+joined the game, so a modified client cannot switch either. Saving a character, from the creator or by a deposit into its
+account, never selects it; only picking it in the lobby does. Entry points: `LobbyUIController.OpenInRoundCharacterSetup`
 and `InRoundCreatorWindow`, whose close button asks about unsaved edits first.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -17,6 +18,10 @@ and `InRoundCreatorWindow`, whose close button asks about unsaved edits first.
 ### Client
 
 - [`Content.Client/_WG/InRoundCreator/InRoundCreatorWindow.cs`](InRoundCreatorWindow.cs)
+
+### Integration tests
+
+- [`Content.IntegrationTests/Tests/_WG/InRoundCreator/SavedCharacterSelectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/InRoundCreator/SavedCharacterSelectionTest.cs)
 
 ### Localization
 
@@ -45,10 +50,11 @@ and `InRoundCreatorWindow`, whose close button asks about unsaved edits first.
   - the saved copy of the slot being edited
 - [`Content.Client/Options/UI/EscapeMenu.xaml`](../../Options/UI/EscapeMenu.xaml): opens the character creator over the round
 - [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeUIController.cs`](../../UserInterface/Systems/EscapeMenu/EscapeUIController.cs): character creator entry in the game menu
+- [`Content.Server/_NF/Bank/BankSystem.cs`](../../../Content.Server/_NF/Bank/BankSystem.cs): listeners take it for the selected character's balance
 - [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../../Content.Server/Preferences/Managers/ServerPreferencesManager.cs)
   - the selected character is fixed for a player who is in the round
   - no switching character mid-round
-  - a client saving another slot mid-round does not select it
+  - saving a character doesn't select it, only the player's own choice does
   - deleting the selected character would switch to another one
 
 <!-- WOLFGATE-GENERATED END -->

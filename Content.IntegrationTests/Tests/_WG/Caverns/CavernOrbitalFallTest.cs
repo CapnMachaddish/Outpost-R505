@@ -45,7 +45,7 @@ public sealed class CavernOrbitalFallTest
             // As OrbitalMobFallTest drops its faller: spawned beside the drop, then moved over it and pushed down.
             await server.WaitPost(() =>
             {
-                mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(orbit, TileCentre(drop - new Vector2i(4, 4))));
+                mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(orbit, TileCentre(drop - new Vector2i(4, 4))));
                 entMan.RunMapInit(mob, entMan.GetComponent<MetaDataComponent>(mob));
                 server.System<SharedTransformSystem>().SetCoordinates(mob, new EntityCoordinates(orbit, TileCentre(drop)));
                 server.System<CESharedZLevelsSystem>().SetZVelocity(mob, -2);

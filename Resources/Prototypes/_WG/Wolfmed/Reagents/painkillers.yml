@@ -16,7 +16,7 @@
       # Weak: takes the edge off enough to get back on your feet, never enough to keep you awake.
       - !type:WolfmedPainRelief
         tier: Weak
-        strength: 22
+        strength: 20
       - !type:HealthChange
         conditions:
         - !type:ReagentThreshold
@@ -48,7 +48,7 @@
       # two put the patient on the floor.
       - !type:WolfmedPainRelief
         tier: Strong
-        strength: 70
+        strength: 55
         sedationPerUnit: 0.22
       - !type:HealthChange
         conditions:
@@ -71,11 +71,11 @@
     Medicine:
       metabolismRate: 0.4
       effects:
-      # Emergency: 30 seconds on your feet whatever the pain says, then the bill.
+      # Emergency: 15 seconds of pain suppression followed by a crash.
       - !type:WolfmedPainRelief
         tier: Emergency
         strength: 0
-        duration: 30
+        duration: 15
       - !type:HealthChange
         conditions:
         - !type:ReagentThreshold

@@ -20,9 +20,13 @@ the number itself, not a preformatted string.
 ## Non-modular edits
 
 - [`Content.Client/Store/Ui/StoreMenu.xaml.cs`](../../../Content.Client/Store/Ui/StoreMenu.xaml.cs): plural currency names need an amount
+- [`Content.Server/_Mono/MonoCoins/CurrencyBalanceCommand.cs`](../../../Content.Server/_Mono/MonoCoins/CurrencyBalanceCommand.cs): amounts carry the thaler sign
+- [`Content.Server/_Mono/MonoCoins/CurrencyTransferCommand.cs`](../../../Content.Server/_Mono/MonoCoins/CurrencyTransferCommand.cs): amounts carry the thaler sign
+- [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../../Content.Server/VendingMachines/VendingMachineSystem.cs): amounts carry the thaler sign
 - [`Resources/Locale/en-US/_DV/cartridge-loader/cartridges.ftl`](../../../Resources/Locale/en-US/_DV/cartridge-loader/cartridges.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Goobstation/round-end/round-end-summary-window.ftl`](../../../Resources/Locale/en-US/_Goobstation/round-end/round-end-summary-window.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Mono/cargo/mmc-bounties.ftl`](../../../Resources/Locale/en-US/_Mono/cargo/mmc-bounties.ftl): the currency is thalers
+- [`Resources/Locale/en-US/_Mono/currency/server-currency.ftl`](../../../Resources/Locale/en-US/_Mono/currency/server-currency.ftl): amounts carry the thaler sign
 - [`Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Mono/store/tsfmc-uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/tsfmc-uplink-catalog.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Mono/store/uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/uplink-catalog.ftl): the currency is thalers
@@ -48,12 +52,5 @@ the number itself, not a preformatted string.
 - [`Resources/Prototypes/Datasets/ion_storm.yml`](../../../Resources/Prototypes/Datasets/ion_storm.yml): the currency is thalers
 - [`Resources/Prototypes/Entities/Objects/Misc/space_cash.yml`](../../../Resources/Prototypes/Entities/Objects/Misc/space_cash.yml): the currency is thalers
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/Signs/bar_sign.yml`](../../../Resources/Prototypes/Entities/Structures/Wallmounts/Signs/bar_sign.yml): the currency is thalers
-- [`Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml): the currency is thalers
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml): the currency is thalers
-- [`Resources/ServerInfo/_NF/Guidebook/Bank.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Bank.xml): the currency is thalers
-- [`Resources/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.xml): the currency is thalers
-- [`Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml`](../../../Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml): the currency is thalers
-- [`Resources/ServerInfo/Guidebook/Cargo/Cargo.xml`](../../../Resources/ServerInfo/Guidebook/Cargo/Cargo.xml): the currency is thalers
-- [`Resources/ServerInfo/Guidebook/Cargo/CargoBounties.xml`](../../../Resources/ServerInfo/Guidebook/Cargo/CargoBounties.xml): the currency is thalers
 
 <!-- WOLFGATE-GENERATED END -->

@@ -49,8 +49,8 @@ public sealed class EveryRecipeCooksTest
         var providers = new Dictionary<string, string>();
         foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.Abstract || !proto.TryGetComponent<FoodRecipeProviderComponent>(out var provider, factory)
-                || !proto.TryGetComponent<WGHearthComponent>(out var hearthComp, factory) || hearthComp.OvenCapacity <= 0)
+            if (proto.Abstract || !proto.TryComp<FoodRecipeProviderComponent>(out var provider, factory)
+                || !proto.TryComp<WGHearthComponent>(out var hearthComp, factory) || hearthComp.OvenCapacity <= 0)
                 continue;
             foreach (var id in provider.ProvidedRecipes)
                 providers.TryAdd(id, proto.ID);
@@ -72,11 +72,11 @@ public sealed class EveryRecipeCooksTest
             return new EntityCoordinates(map.Grid, index * 4 + 0.5f, 0.5f);
         }
 
-        // Our own cookware that stands in for kitchen ware: the kitchen's prototype, and what does for it.
+        // What of ours stands in for a kitchen ingredient or kitchen ware: the kitchen's prototype, and what does for it.
         var standIns = new Dictionary<string, string>();
         foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.Abstract || !proto.TryGetComponent<WGStandInComponent>(out var stand, factory))
+            if (proto.Abstract || !proto.TryComp<WGStandInComponent>(out var stand, factory))
                 continue;
             foreach (var other in stand.For)
                 standIns.TryAdd(other, proto.ID);
@@ -86,14 +86,14 @@ public sealed class EveryRecipeCooksTest
         // With stand-ins, kitchen ware is swapped for the cookware that does for it.
         EntityUid? Prepare(FoodRecipePrototype recipe, EntityCoordinates spot, out EntityUid board, bool withStandIns = false)
         {
-            board = entMan.SpawnEntity("WGPrepBoard", spot);
+            board = entMan.SpawnAttachedTo("WGPrepBoard", spot);
             var contents = containers.GetContainer(board, WGPrepBoardComponent.Contents);
             foreach (var (solid, count) in recipe.IngredientsSolids)
             {
                 var id = withStandIns ? standIns.GetValueOrDefault(solid, solid) : solid;
                 for (var i = 0; i < count.Int(); i++)
                 {
-                    var item = entMan.SpawnEntity(id, map.GridCoords);
+                    var item = entMan.SpawnAttachedTo(id, map.GridCoords);
                     entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, item, board, map.GridCoords));
                     if (contents.Contains(item))
                         continue;
@@ -104,7 +104,7 @@ public sealed class EveryRecipeCooksTest
 
             foreach (var (reagent, amount) in recipe.IngredientsReagents)
             {
-                var vessel = entMan.SpawnEntity(Vessel, map.GridCoords);
+                var vessel = entMan.SpawnAttachedTo(Vessel, map.GridCoords);
                 if (!solutions.TryGetRefillableSolution(vessel, out var soln, out _) || !solutions.TryAddReagent(soln.Value, reagent, amount))
                 {
                     failures.Add($"{recipe.ID}: couldn't fill a vessel with {amount} {reagent}.");
@@ -118,7 +118,9 @@ public sealed class EveryRecipeCooksTest
                 return null;
             }
 
-            var made = cooking.Assemble((board, entMan.GetComponent<WGPrepBoardComponent>(board)), cook);
+            // Two fish fillets are also the board's own sashimi, so a stand-in's dish is asked for by name, as the window does.
+            var made = cooking.Assemble((board, entMan.GetComponent<WGPrepBoardComponent>(board)), cook,
+                withStandIns ? recipe.ID : null, withStandIns);
             if (made == null)
                 failures.Add($"{recipe.ID}: its ingredients made nothing on the board.");
             return made;
@@ -126,7 +128,7 @@ public sealed class EveryRecipeCooksTest
 
         await server.WaitPost(() =>
         {
-            cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var index = 0;
             foreach (var recipe in recipes)
             {
@@ -138,10 +140,10 @@ public sealed class EveryRecipeCooksTest
                     continue;
                 }
 
-                var hearth = entMan.SpawnEntity(hearthId, spot);
+                var hearth = entMan.SpawnAttachedTo(hearthId, spot);
                 power.SetNeedsPower(hearth, false);
 
-                // A wooden bowl, a platter or a cup does for the kitchen's own in the same recipe.
+                // A wooden bowl, a platter or a cup does for the kitchen's own in the same recipe, and a fish fillet for carp.
                 if (recipe.IngredientsSolids.Keys.Any(standIns.ContainsKey) && Prepare(recipe, spot, out var stood, true) is { } same)
                 {
                     var right = (recipe.RecipeType & (int) MicrowaveRecipeType.Assembler) != 0
@@ -191,8 +193,8 @@ public sealed class EveryRecipeCooksTest
                     continue;
 
                 spot = Spot(++index);
-                var stove = entMan.SpawnEntity("WGCampStove", spot);
-                var pan = entMan.SpawnEntity("WGCookPan", map.GridCoords);
+                var stove = entMan.SpawnAttachedTo("WGCampStove", spot);
+                var pan = entMan.SpawnAttachedTo("WGCookPan", map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(stove, new InteractUsingEvent(cook, pan, stove, map.GridCoords));
                 if (Prepare(recipe, spot, out var second) is not { } again)
                     continue;

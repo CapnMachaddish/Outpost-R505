@@ -49,7 +49,7 @@ public sealed class BiotypeApplyTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var held = HoldTwoItems(body, map.GridCoords);
             var oldRoot = SEntMan.GetComponent<BodyComponent>(body).RootContainer.ContainedEntity;
             var before = ComponentNames(body);
@@ -105,7 +105,7 @@ public sealed class BiotypeApplyTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var held = HoldTwoItems(body, map.GridCoords);
             var before = ComponentNames(body);
 
@@ -154,7 +154,7 @@ public sealed class BiotypeApplyTest : WolfmedGameTest
             {
                 foreach (var stored in new[] { biotype, WGBiotype.Default })
                 {
-                    var body = SEntMan.SpawnEntity(mob, map.GridCoords);
+                    var body = SEntMan.SpawnAttachedTo(mob, map.GridCoords);
                     var root = SEntMan.GetComponent<BodyComponent>(body).RootContainer.ContainedEntity;
                     var before = ComponentNames(body);
 
@@ -188,7 +188,7 @@ public sealed class BiotypeApplyTest : WolfmedGameTest
 
     private HashSet<string> Fresh(EntProtoId prototype, Robust.Shared.Map.EntityCoordinates coords)
     {
-        var mob = SEntMan.SpawnEntity(prototype, coords);
+        var mob = SEntMan.SpawnAttachedTo(prototype, coords);
         var names = ComponentNames(mob);
         SEntMan.DeleteEntity(mob);
         return names;
@@ -202,7 +202,7 @@ public sealed class BiotypeApplyTest : WolfmedGameTest
         var held = new Dictionary<string, EntityUid>();
         foreach (var hand in SEntMan.GetComponent<HandsComponent>(body).Hands.Keys.ToList())
         {
-            var item = SEntMan.SpawnEntity("Crowbar", coords);
+            var item = SEntMan.SpawnAttachedTo("Crowbar", coords);
             Assert.That(hands.TryPickup(body, item, hand, checkActionBlocker: false), $"Could not put a crowbar in {hand}.");
             held[hand] = item;
         }

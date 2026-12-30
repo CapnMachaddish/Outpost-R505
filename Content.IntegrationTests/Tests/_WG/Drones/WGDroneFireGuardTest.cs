@@ -1,7 +1,12 @@
 #nullable enable
 using System;
 using System.Numerics;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.Drones;
+using Content.Server._Mono.Drone.Components;
+using Content.Server.Physics.Controllers;
+using Content.Shared._Mono.Ships.Components;
+using Robust.Shared.Timing;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Shared._Mono.Company;
 using Content.Shared.Shuttles.Components;
@@ -19,6 +24,62 @@ namespace Content.IntegrationTests.Tests._WG.Drones;
 public sealed class WGDroneFireGuardTest
 {
     [Test]
+    public async Task WildDroneDropsAnUnattendedShip()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var targets = em.System<WGDroneTargetSystem>();
+        var ship = map.Grid.Owner;
+        EntityUid attacker = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            attacker = em.SpawnAttachedTo(null, map.GridCoords);
+            em.EnsureComponent<VesselComponent>(ship).VesselId = "Bluefin";
+            Assert.That(targets.Ignore(attacker, ship), Is.False);
+            em.EnsureComponent<HostileDroneGridComponent>(attacker);
+            Assert.That(targets.Ignore(attacker, null), Is.False);
+            Assert.That(targets.Ignore(attacker, ship), Is.True);
+            targets.ObserveCrew(new() { ship });
+            Assert.That(targets.Ignore(attacker, ship), Is.False);
+            targets.ObserveCrew(new());
+            Assert.That(targets.Ignore(attacker, ship), Is.False, "Boarding grace");
+        });
+        var rate = pair.Server.ResolveDependency<IGameTiming>().TickRate;
+        await pair.RunTicksSync(rate * 31);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(targets.Ignore(attacker, ship), Is.True);
+            em.EnsureComponent<PilotedShuttleComponent>(ship).ActiveSources = 1;
+            Assert.That(targets.Ignore(attacker, ship), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2596: drones shot up a contract's wreck before the crew sent to it arrived.</summary>
+    [Test]
+    public async Task WildDroneSparesAnEmptyContractWreck()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var targets = em.System<WGDroneTargetSystem>();
+        var wreck = map.Grid.Owner;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var drone = em.SpawnAttachedTo(null, map.GridCoords);
+            em.EnsureComponent<HostileDroneGridComponent>(drone);
+            Assert.That(targets.Ignore(drone, wreck), Is.False, "A wreck of no one's is fair game.");
+            em.EnsureComponent<WGContractWreckComponent>(wreck);
+            Assert.That(targets.Ignore(drone, wreck), Is.True);
+            targets.ObserveCrew(new() { wreck });
+            Assert.That(targets.Ignore(drone, wreck), Is.False, "The crew it was laid out for is aboard.");
+            em.DeleteEntity(drone);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task DroneSparesItsCarrierAndFaction()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
@@ -33,7 +94,7 @@ public sealed class WGDroneFireGuardTest
 
             // The drone at the origin, a walled carrier five metres east, and the target past it.
             maps.SetTile(droneGrid, map.Grid.Comp, Vector2i.Zero, map.Tile.Tile);
-            drone = em.SpawnEntity("DroneController", new EntityCoordinates(droneGrid, new Vector2(0.5f, 0.5f)));
+            drone = em.SpawnAttachedTo("DroneController", new EntityCoordinates(droneGrid, new Vector2(0.5f, 0.5f)));
 
             var carrierGrid = maps.CreateGridEntity(map.MapId);
             carrier = carrierGrid.Owner;
@@ -41,9 +102,9 @@ public sealed class WGDroneFireGuardTest
             {
                 maps.SetTile(carrier, carrierGrid.Comp, new Vector2i(5, y), map.Tile.Tile);
                 maps.SetTile(carrier, carrierGrid.Comp, new Vector2i(6, y), map.Tile.Tile);
-                em.SpawnEntity("WallSolid", new EntityCoordinates(carrier, new Vector2(5.5f, y + 0.5f)));
+                em.SpawnAttachedTo("WallSolid", new EntityCoordinates(carrier, new Vector2(5.5f, y + 0.5f)));
             }
-            console = em.SpawnEntity("ComputerDroneControl", new EntityCoordinates(carrier, new Vector2(6.5f, 0.5f)));
+            console = em.SpawnAttachedTo("ComputerDroneControl", new EntityCoordinates(carrier, new Vector2(6.5f, 0.5f)));
         });
 
         await pair.RunTicksSync(5);
@@ -97,7 +158,7 @@ public sealed class WGDroneFireGuardTest
         await pair.Server.WaitAssertion(() =>
         {
             var guns = em.System<SharedGunSystem>();
-            var gun = em.SpawnEntity("WeaponTurretHydra", map.GridCoords);
+            var gun = em.SpawnAttachedTo("WeaponTurretHydra", map.GridCoords);
             var comp = em.GetComponent<GunComponent>(gun);
 
             guns.AttemptShots(gun, gun, comp, new EntityCoordinates(map.Grid.Owner, new Vector2(10f, 0f)), TimeSpan.FromSeconds(1));

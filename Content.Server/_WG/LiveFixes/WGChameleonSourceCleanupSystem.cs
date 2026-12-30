@@ -7,7 +7,7 @@ namespace Content.Server._WG.LiveFixes;
 /// Makes a chameleon disguise forget the object it copied as that object is deleted. The disguise kept pointing at it,
 /// so every state sent for the disguise afterwards failed to resolve it.
 /// </summary>
-public sealed class WGChameleonSourceCleanupSystem : EntitySystem
+public sealed partial class WGChameleonSourceCleanupSystem : EntitySystem
 {
     [Dependency] private SharedChameleonProjectorSystem _chameleon = default!;
 

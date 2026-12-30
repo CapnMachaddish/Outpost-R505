@@ -110,6 +110,7 @@ public sealed partial class AtmosphereSystem
            RebuildGridTiles(grid);
 
            var query = GetEntityQuery<AtmosFixMarkerComponent>();
+           var wgFixTiles = CompOrNull<Content.Server._WG.Performance.WGAtmosFixTilesComponent>(euid.Value); // WOLFGATE(Performance): a grid in play keeps its markers' modes, not the markers
            foreach (var (indices, tile) in gridAtmosphere.Tiles.ToArray())
            {
                if (tile.Air is not {Immutable: false} air)
@@ -123,6 +124,10 @@ public sealed partial class AtmosphereSystem
                    if (query.TryComp(entUid, out var marker))
                        mixtureId = marker.Mode;
                }
+
+               // WOLFGATE(Performance): the mode a marker left behind when the grid entered play
+               if (wgFixTiles != null && wgFixTiles.Modes.TryGetValue(indices, out var wgMode))
+                   mixtureId = wgMode;
 
                var mixture = mixtures[mixtureId];
                Merge(air, mixture);

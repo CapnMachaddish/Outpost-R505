@@ -34,10 +34,10 @@ public sealed class SettlersBoardTest
 
         await server.WaitAssertion(() =>
         {
-            board = em.SpawnEntity("WGSettlersBoard", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            alice = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
-            bob = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
-            carol = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -0.5f, 0.5f));
+            board = em.SpawnAttachedTo("WGSettlersBoard", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            alice = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            bob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
+            carol = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -0.5f, 0.5f));
 
             foreach (var player in new[] { alice, bob, carol })
             {

@@ -35,7 +35,7 @@ public sealed class ChimeraMedicalBountyTest
 
         await server.WaitAssertion(() =>
         {
-            patient = entMan.SpawnEntity(BodyProto, map.GridCoords);
+            patient = entMan.SpawnAttachedTo(BodyProto, map.GridCoords);
             entMan.AddComponent<MedicalBountyComponent>(patient);
             patientsBefore = Count<MedicalBountyComponent>(entMan);
 
@@ -43,7 +43,7 @@ public sealed class ChimeraMedicalBountyTest
                 "Letoferol may turn a medical bounty patient.");
 
             // The same body without the marker, so the ticks below are shown to be enough to turn one.
-            control = entMan.SpawnEntity(BodyProto, map.GridCoords);
+            control = entMan.SpawnAttachedTo(BodyProto, map.GridCoords);
 
             foreach (var body in new[] { patient, control })
             {

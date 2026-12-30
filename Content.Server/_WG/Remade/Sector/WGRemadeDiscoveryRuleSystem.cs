@@ -8,7 +8,7 @@ namespace Content.Server._WG.Remade.Sector;
 /// A while into the round, and rarely, places one dormant Scion in the sector for a crew to find. At most one is wild at a
 /// time, and none follows soon after one is gone.
 /// </summary>
-public sealed class WGRemadeDiscoveryRuleSystem : GameRuleSystem<WGRemadeDiscoveryRuleComponent>
+public sealed partial class WGRemadeDiscoveryRuleSystem : GameRuleSystem<WGRemadeDiscoveryRuleComponent>
 {
     [Dependency] private WGRemadeSiteSystem _sites = default!;
 

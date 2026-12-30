@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Server._WG.BloodChemistry;
 using Content.Server.Body.Components;
+using Content.Server.Chemistry.EntitySystems;
 using Content.Server.Medical.Components;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Systems;
@@ -14,6 +15,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Stacks;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -70,6 +73,49 @@ public sealed class BloodChemistryTransfusionTest
                         $"{entMan.ToPrettyString(mob)} holds blood other than its own {reagent}.");
                     Assert.That(Chemicals(entMan, mob).GetTotalPrototypeQuantity(Globin), Is.EqualTo(FixedPoint2.Zero));
                 }
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A hypospray transfuses only the injected globin, even when the patient cannot metabolise it.</summary>
+    [TestCase(5)]
+    [TestCase(4)]
+    public async Task HyposprayTransfusesGlobinIntoDeadSkrellTest(int globin)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await BloodChemistryKit.CreateMap(pair);
+
+        await server.WaitAssertion(() =>
+        {
+            var patient = BloodChemistryKit.Subject(entMan, "RMCMobSkrell", map);
+            var user = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            var states = entMan.System<MobStateSystem>();
+            states.ChangeMobState(patient, MobState.Dead);
+            Assert.That(states.IsDead(patient), Is.True);
+            BloodChemistryKit.Inject(entMan, patient, Globin, 1);
+            var before = BloodChemistryKit.Blood(entMan, patient);
+
+            var hypo = entMan.SpawnAttachedTo("HypoMini", map.GridCoords);
+            var component = entMan.GetComponent<HyposprayComponent>(hypo);
+            var solutions = entMan.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(hypo, component.SolutionName, out var tank, out var contents));
+            var saline = component.TransferAmount - FixedPoint2.New(globin);
+            solutions.TryAddReagent(tank!.Value, Globin, FixedPoint2.New(globin));
+            if (saline > FixedPoint2.Zero)
+                solutions.TryAddReagent(tank.Value, "Saline", saline);
+            Assert.That(entMan.System<HypospraySystem>().TryDoInject((hypo, component), patient, user));
+
+            var chemicals = Chemicals(entMan, patient);
+            Assert.Multiple(() =>
+            {
+                Assert.That(contents!.Volume, Is.EqualTo(FixedPoint2.Zero));
+                Assert.That(BloodChemistryKit.Blood(entMan, patient), Is.EqualTo(before + FixedPoint2.New(globin)));
+                Assert.That(chemicals.GetTotalPrototypeQuantity(Globin), Is.EqualTo(FixedPoint2.New(1)));
+                Assert.That(chemicals.GetTotalPrototypeQuantity("Saline"), Is.EqualTo(saline));
             });
         });
 
@@ -169,6 +215,10 @@ public sealed class BloodChemistryTransfusionTest
     [Test]
     public async Task MismatchedDonorBloodTest()
     {
+        // Each tick may bring on vomiting, which throws up 2.66u before it can act. Of 20u at least 3.5u still acts, even
+        // when every tick does; 10u could run out at 2u.
+        var dose = FixedPoint2.New(20);
+
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var entMan = server.EntMan;
@@ -185,19 +235,19 @@ public sealed class BloodChemistryTransfusionTest
         await server.WaitAssertion(() =>
         {
             var before = BloodChemistryKit.Blood(entMan, human);
-            var incoming = new Solution("CopperBlood", FixedPoint2.New(10));
+            var incoming = new Solution("CopperBlood", dose);
             chemistry.Transfuse((human, entMan.GetComponent<BloodstreamComponent>(human)), incoming);
 
             Assert.Multiple(() =>
             {
                 Assert.That(incoming.Volume, Is.EqualTo(FixedPoint2.Zero), "Mismatched blood was left over.");
                 Assert.That(BloodChemistryKit.Blood(entMan, human), Is.EqualTo(before), "Mismatched blood added volume.");
-                Assert.That(Chemicals(entMan, human).GetTotalPrototypeQuantity(Agglutinated), Is.EqualTo(FixedPoint2.New(10)),
+                Assert.That(Chemicals(entMan, human).GetTotalPrototypeQuantity(Agglutinated), Is.EqualTo(dose),
                     "Mismatched blood didn't agglutinate unit for unit.");
             });
         });
 
-        // About 7u of the 10u metabolise at 0.5u a second.
+        // About 7u metabolises, at 0.5u a second.
         await server.WaitRunTicks(pair.SecondsToTicks(15));
 
         await server.WaitAssertion(() =>
@@ -269,10 +319,10 @@ public sealed class BloodChemistryTransfusionTest
         EntityUid medic = default, patient = default, pack = default, beaker = default;
         await server.WaitPost(() =>
         {
-            medic = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            medic = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             patient = BloodChemistryKit.Subject(entMan, BloodChemistryKit.Human, map);
-            pack = entMan.SpawnEntity(Pack, map.GridCoords);
-            beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
+            pack = entMan.SpawnAttachedTo(Pack, map.GridCoords);
+            beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
         });
 
         await pair.RunSeconds(1);
@@ -368,7 +418,7 @@ public sealed class BloodChemistryTransfusionTest
             foreach (var species in server.ProtoMan.EnumeratePrototypes<SpeciesPrototype>()
                          .Where(s => s.RoundStart && s.ID != MoyoSpecies).OrderBy(s => s.ID))
             {
-                var mob = entMan.SpawnEntity(species.Prototype.Id, map.GridCoords);
+                var mob = entMan.SpawnAttachedTo(species.Prototype.Id, map.GridCoords);
                 if (!entMan.TryGetComponent(mob, out BloodstreamComponent? stream) || chemistry.GetChemistry(mob, stream) == null)
                 {
                     entMan.DeleteEntity(mob);

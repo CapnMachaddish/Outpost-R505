@@ -215,7 +215,39 @@ public sealed partial class HealthAnalyzerSystem
         {
             Limbs = limbs.Count > 0 ? limbs.OrderBy(limb => limb.Limb).ToList() : null,
             Tailed = _bodySystem.GetBodyChildren(body).Any(part => WGLimbTargeting.ExtraZone(part.Component.PartType) == TargetBodyPart.Groin),
+            Missing = MissingLimbs(body),
         };
+    }
+
+    /// <summary>The parts the body was made with, or its kind has, that are no longer on it.</summary>
+    private List<WGMissingLimb> MissingLimbs(EntityUid body)
+    {
+        if (_wgTargets.NamedLimbs(body) is { } named)
+            return named.Where(limb => limb.Limb == null).Select(limb => new WGMissingLimb(limb.Zone, limb.Name)).ToList();
+
+        if (CompOrNull<BodyComponent>(body)?.Prototype is not { } id || !_prototypes.TryIndex(id, out var kind))
+            return new List<WGMissingLimb>();
+
+        var zones = new HashSet<TargetBodyPart>();
+        foreach (var slot in kind.Slots.Values)
+        {
+            if (slot.Part is { } partId &&
+                _prototypes.TryIndex(partId, out var proto) &&
+                proto.TryComp<BodyPartComponent>(out var part, EntityManager.ComponentFactory) &&
+                _bodySystem.GetTargetBodyPart(part) is { } zone)
+                zones.Add(zone);
+        }
+
+        foreach (var (_, part) in _bodySystem.GetBodyChildren(body))
+        {
+            if (_bodySystem.GetTargetBodyPart(part) is { } zone)
+                zones.Remove(zone);
+        }
+
+        return SharedTargetingSystem.GetValidParts()
+            .Where(zones.Contains)
+            .Select(zone => new WGMissingLimb(zone, null))
+            .ToList();
     }
 
     /// <summary>A custom body's limb, numbered among its zone's, and by its number too where they share a name.</summary>

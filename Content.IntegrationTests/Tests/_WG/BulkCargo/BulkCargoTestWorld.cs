@@ -47,7 +47,7 @@ public static class BulkCargoTestWorld
     /// <summary>Places one zone corner at the centre of a tile.</summary>
     public static EntityUid Marker(IEntityManager em, EntityUid grid, int x, int y)
     {
-        return em.SpawnEntity(Corner, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+        return em.SpawnAttachedTo(Corner, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
     }
 
     /// <summary>Creates a connected player's body with funds, since charging reads the player's saved character.</summary>
@@ -60,7 +60,7 @@ public static class BulkCargoTestWorld
         var mind = server.System<SharedMindSystem>();
         mind.WipeMind(session.ContentData()?.Mind);
 
-        var payer = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, mapId));
+        var payer = em.Spawn("MobHuman", new MapCoordinates(0, 0, mapId));
         mind.TransferTo(mind.CreateMind(session.UserId).Owner, payer);
         em.EnsureComponent<BankAccountComponent>(payer);
         Assert.That(server.System<BankSystem>().TryBankDeposit(payer, Funds, tax: false), Is.True,

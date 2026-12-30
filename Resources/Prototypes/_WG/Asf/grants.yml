@@ -117,7 +117,7 @@
   name: wg-asf-grant-category-research
   priority: 3
 
-# Vouchers: priced near a hull's cost at 1 ARG to 1,000 spesos, a little under it for the civilian hulls.
+# Vouchers: priced near a hull's cost at 1 ARG to 1,000 thalers, a little under it for the civilian hulls.
 - type: listing
   id: WGAsfGrantVoucherCivilian
   productEntity: WGAsfVoucherCivilian

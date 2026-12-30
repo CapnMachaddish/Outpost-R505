@@ -19,7 +19,7 @@ namespace Content.Server._WG.SpecialistKits;
 /// Holds job-locked specialist kits to their jobs and caps how many of a faction hold each limited kit, by members
 /// online. A holder who leaves the round frees the slot.
 /// </summary>
-public sealed class WGSpecialistKitSystem : EntitySystem
+public sealed partial class WGSpecialistKitSystem : EntitySystem
 {
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IPrototypeManager _protos = default!;
@@ -51,7 +51,7 @@ public sealed class WGSpecialistKitSystem : EntitySystem
     private void OnVendAttempt(ref WGSpecialistKitVendAttemptEvent args)
     {
         if (!_protos.TryIndex(args.Entry, out var proto)
-            || !proto.TryGetComponent(out WGSpecialistKitComponent? kit, _factory))
+            || !proto.TryComp(out WGSpecialistKitComponent? kit, _factory))
             return;
 
         if (kit.Jobs.Count > 0
@@ -93,7 +93,7 @@ public sealed class WGSpecialistKitSystem : EntitySystem
     private void OnVended(ref WGSpecialistKitVendedEvent args)
     {
         if (!_protos.TryIndex(args.Entry, out var proto)
-            || !proto.TryGetComponent(out WGSpecialistKitComponent? _, _factory)
+            || !proto.TryComp(out WGSpecialistKitComponent? _, _factory)
             || !TryComp<CompanyComponent>(args.User, out var company)
             || !TryComp<ActorComponent>(args.User, out var actor))
             return;
@@ -126,7 +126,7 @@ public sealed class WGSpecialistKitSystem : EntitySystem
             foreach (var entry in section.Entries)
             {
                 if (!_protos.TryIndex(entry.Id, out var proto)
-                    || !proto.TryGetComponent(out WGSpecialistKitComponent? kit, _factory)
+                    || !proto.TryComp(out WGSpecialistKitComponent? kit, _factory)
                     || !kit.Limited)
                     continue;
 

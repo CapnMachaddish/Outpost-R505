@@ -166,7 +166,7 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
     // needed so it doesn't do it twice
     // WOLFGATE(Shuttles) START: per-ship done flag on the blackboard
     // private bool _raisedEvent = false;
-    private const string WgDoneRaisedKey = "WgShipSteeringDoneRaised";
+    public const string WgDoneRaisedKey = "WgShipSteeringDoneRaised";
     // WOLFGATE END
 
     public override void Initialize(IEntitySystemManager sysManager)
@@ -239,6 +239,7 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
         if (!_entManager.TryGetComponent<ShipSteererComponent>(owner, out var steerer)
             || !blackboard.TryGetValue<EntityCoordinates>(TargetKey, out var target, _entManager)
             || !_entManager.TryGetComponent<TransformComponent>(owner, out var xform)
+            || _entManager.System<Content.Server._WG.Drones.WGDroneTargetSystem>().IgnoreTarget(xform.GridUid, target.EntityId) // WOLFGATE(Drones): abandon a stale target
             // also fail if we're anchorable but are unanchored and require to be anchored
             || RequireAnchored
                 && _entManager.TryGetComponent<AnchorableComponent>(owner, out var anchorable) && !xform.Anchored

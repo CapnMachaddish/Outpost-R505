@@ -59,10 +59,10 @@ namespace Content.Server.Atmos.EntitySystems
 
         private static readonly TimeSpan UpdateTime = TimeSpan.FromSeconds(1);
 
-        // WOLFGATE(Performance): double buffer, so fire events queued while igniting cannot break the loop
+        // WOLFGATE(Fire): double buffer, so fire events queued while igniting cannot break the loop
         private Dictionary<Entity<FlammableComponent>, float> _fireEvents = new();
-        private Dictionary<Entity<FlammableComponent>, float> _processingFireEvents = new(); // WOLFGATE(Performance)
-        private readonly List<Entity<FlammableComponent>> _wgDueFlammables = new(); // WOLFGATE(Performance): see Update
+        private Dictionary<Entity<FlammableComponent>, float> _processingFireEvents = new(); // WOLFGATE(Fire)
+        private readonly List<Entity<FlammableComponent>> _wgDueFlammables = new(); // WOLFGATE(Fire): see Update
 
         public override void Initialize()
         {
@@ -90,7 +90,7 @@ namespace Content.Server.Atmos.EntitySystems
             SubscribeLocalEvent<ExtinguishOnInteractComponent, ActivateInWorldEvent>(OnExtinguishActivateInWorld);
 
             SubscribeLocalEvent<IgniteOnHeatDamageComponent, DamageChangedEvent>(OnDamageChanged);
-            WgInitializeActive(); // WOLFGATE(Performance): tracks what is burning, wet or resisting
+            WgInitializeActive(); // WOLFGATE(Fire): tracks what is burning, wet or resisting
         }
 
         private void OnExtinguishEvent(Entity<FlammableComponent> ent, ref ExtinguishEvent args)
@@ -321,7 +321,7 @@ namespace Content.Server.Atmos.EntitySystems
 
         public void UpdateAppearance(EntityUid uid, FlammableComponent? flammable = null, AppearanceComponent? appearance = null)
         {
-            // WOLFGATE START: a flammable without appearance (an envelope, a xeno wall) has no fire visuals to set, not an error
+            // WOLFGATE(Fire) START: a flammable without appearance (an envelope, a xeno wall) has no fire visuals to set, not an error
             // if (!Resolve(uid, ref flammable, ref appearance))
             if (!Resolve(uid, ref flammable) || !Resolve(uid, ref appearance, false))
             // WOLFGATE END
@@ -346,7 +346,7 @@ namespace Content.Server.Atmos.EntitySystems
             if (!Resolve(uid, ref flammable))
                 return;
 
-            SetFireStacks(uid, flammable.FireStacks + relativeFireStacks, flammable, ignite);
+            SetFireStacks(uid, flammable.FireStacks + WgStacksGained(uid, relativeFireStacks), flammable, ignite); // WOLFGATE(Fire): the body may catch more
         }
 
         public void SetFireStacks(EntityUid uid, float stacks, FlammableComponent? flammable = null, bool ignite = false)
@@ -366,7 +366,7 @@ namespace Content.Server.Atmos.EntitySystems
                 UpdateAppearance(uid, flammable);
             }
 
-            WgTrack(uid, flammable); // WOLFGATE(Performance): it may have caught fire or got wet
+            WgTrack(uid, flammable); // WOLFGATE(Fire): it may have caught fire or got wet
         }
 
         public void Extinguish(EntityUid uid, FlammableComponent? flammable = null)
@@ -426,7 +426,7 @@ namespace Content.Server.Atmos.EntitySystems
                 RaiseLocalEvent(uid, ref extinguished);
             }
 
-            WgTrack(uid, flammable); // WOLFGATE(Performance): it may have caught fire
+            WgTrack(uid, flammable); // WOLFGATE(Fire): it may have caught fire
             UpdateAppearance(uid, flammable);
         }
 
@@ -448,7 +448,7 @@ namespace Content.Server.Atmos.EntitySystems
                     return;
 
                 // Ignite that sucker
-                flammable.FireStacks += component.FireStacks;
+                flammable.FireStacks += WgStacksGained(uid, component.FireStacks); // WOLFGATE(Fire): the body may catch more
                 Ignite(uid, uid, flammable);
             }
 
@@ -473,7 +473,7 @@ namespace Content.Server.Atmos.EntitySystems
         public override void Update(float frameTime)
         {
             // process all fire events
-            // WOLFGATE(Performance) START: swap buffers so events raised while igniting wait for the next tick
+            // WOLFGATE(Fire) START: swap buffers so events raised while igniting wait for the next tick
             (_fireEvents, _processingFireEvents) = (_processingFireEvents, _fireEvents);
             foreach (var (flammable, deltaTemp) in _processingFireEvents)
             {
@@ -491,15 +491,15 @@ namespace Content.Server.Atmos.EntitySystems
                 }
                 Ignite(flammableEntity, flammableEntity, flammable);
             }
-            _processingFireEvents.Clear(); // WOLFGATE(Performance): clear the processed buffer
+            _processingFireEvents.Clear(); // WOLFGATE(Fire): clear the processed buffer
 
-            if (WgSkipSweep()) // WOLFGATE(Dormancy): the once-a-second sweep runs ten times a second, not every tick.
+            if (WgSkipSweep()) // WOLFGATE(Fire): the once-a-second sweep runs ten times a second, not every tick.
                 return;
 
             var curTime = _timing.CurTime;
 
             // TODO: This needs cleanup to take off the crust from TemperatureComponent and shit.
-            // WOLFGATE(Performance) START: burning can destroy things and spawn flammable debris, which broke the live query
+            // WOLFGATE(Fire) START: burning can destroy things and spawn flammable debris, which broke the live query
             _wgDueFlammables.Clear();
             // Only what is burning, wet or resisting has anything to do.
             if (_wgTrackActive)
@@ -535,6 +535,7 @@ namespace Content.Server.Atmos.EntitySystems
                     flammable.FireStacks = MathF.Min(0, flammable.FireStacks + 1);
                 }
 
+                WgApplyRain(uid, flammable); // WOLFGATE(Fire): check exposure before dealing damage
                 if (!flammable.OnFire)
                 {
                     _alertsSystem.ClearAlert(uid, flammable.FireAlert);
@@ -556,6 +557,7 @@ namespace Content.Server.Atmos.EntitySystems
                         continue;
                     }
 
+                    WgBurnContacts(uid, flammable); // WOLFGATE(Fire): a mob standing in a fire keeps burning
                     var source = EnsureComp<IgnitionSourceComponent>(uid);
                     _ignitionSourceSystem.SetIgnited((uid, source));
 
@@ -578,7 +580,10 @@ namespace Content.Server.Atmos.EntitySystems
                     // ES START
                     // allow empty damage
                     if (!flammable.Damage.Empty)
-                        _damageableSystem.TryChangeDamage(uid, flammable.Damage * flammable.FireStacks * ev.Multiplier, interruptsDoAfters: false);
+                        // WOLFGATE(Fire) START: scale small mob burns before applying fire protection
+                        // _damageableSystem.TryChangeDamage(uid, flammable.Damage * flammable.FireStacks * ev.Multiplier, interruptsDoAfters: false);
+                        _damageableSystem.TryChangeDamage(uid, flammable.Damage * WgDamageStacks(uid, flammable.FireStacks) * MathF.Max(0f, ev.Multiplier), interruptsDoAfters: false);
+                        // WOLFGATE END
 
                     // release smoke
                     // this should probably be extracted in the future,

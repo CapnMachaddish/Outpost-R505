@@ -1,8 +1,9 @@
-# WOLFGATE(Species): icon and obfuscation font fields dropped
-# Wolfgate's language system has neither.
+# WOLFGATE(Species): obfuscation font field dropped
 # WOLFGATE(Species): ported from HardLight
 - type: language
   id: Machine
+  icon: LanguageIconMachine # WOLFGATE(Synthetics): kept from RobotTalk, which this language replaces
+  chatPrefix: rob # WOLFGATE(Synthetics): kept from RobotTalk, which this language replaces
   speech:
     color: "#6174ff"
     fontId: Monospace # WOLFGATE(Species): Octatrax is a cipher font, unreadable to listeners who understand it

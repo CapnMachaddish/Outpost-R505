@@ -356,7 +356,7 @@ public sealed partial class AtmosphereSystem
     {
         var hole = _mapSystem.ToCenterCoordinates(grid, breach.Hole);
         if (TerminatingOrDeleted(breach.Marker))
-            breach.Marker = Spawn(WGBreachMarker, hole);
+            breach.Marker = SpawnAttachedTo(WGBreachMarker, hole);
         else
             _transformSystem.SetCoordinates(breach.Marker, hole);
 

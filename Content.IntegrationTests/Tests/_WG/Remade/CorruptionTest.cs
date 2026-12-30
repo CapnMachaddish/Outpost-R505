@@ -51,7 +51,7 @@ public sealed class CorruptionTest
 
     private static EntityUid SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var scion = entMan.SpawnEntity("WGMonolithScion", at);
+        var scion = entMan.SpawnAttachedTo("WGMonolithScion", at);
         entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
         entMan.GetComponent<WGMonolithComponent>(scion).Resonance = resonance;
         return scion;
@@ -177,8 +177,8 @@ public sealed class CorruptionTest
         await server.WaitPost(() =>
         {
             LayDeck(pair, map, 6);
-            east = entMan.SpawnEntity("WallSolid", At(map, 3, 0));
-            west = entMan.SpawnEntity("WallSolid", At(map, -3, 0));
+            east = entMan.SpawnAttachedTo("WallSolid", At(map, 3, 0));
+            west = entMan.SpawnAttachedTo("WallSolid", At(map, -3, 0));
             // Harvest, which may cover the whole deck: Growth stops at 64 random tiles, which can miss a wall's side.
             scion = SpawnScion(entMan, At(map, 0, 0), 60f);
         });
@@ -261,7 +261,7 @@ public sealed class CorruptionTest
             LayDeck(pair, map, 6);
             // A bulkhead down x = 3 with one door in it.
             for (var y = -6; y < 6; y++)
-                entMan.SpawnEntity(y == 0 ? "Airlock" : "WallSolid", At(map, 3, y));
+                entMan.SpawnAttachedTo(y == 0 ? "Airlock" : "WallSolid", At(map, 3, y));
 
             scion = SpawnScion(entMan, At(map, 0, 0), 80f);
         });
@@ -351,11 +351,11 @@ public sealed class CorruptionTest
                 var wallX = Mod(x, 10) == 0;
                 var wallY = Mod(y, 10) == 0;
                 if (wallX && wallY)
-                    entMan.SpawnEntity("WallSolid", At(map, x, y));
+                    entMan.SpawnAttachedTo("WallSolid", At(map, x, y));
                 else if (wallX)
-                    entMan.SpawnEntity(Mod(y, 10) == 5 ? "Airlock" : "WallSolid", At(map, x, y));
+                    entMan.SpawnAttachedTo(Mod(y, 10) == 5 ? "Airlock" : "WallSolid", At(map, x, y));
                 else if (wallY)
-                    entMan.SpawnEntity(Mod(x, 10) == 5 ? "Airlock" : "WallSolid", At(map, x, y));
+                    entMan.SpawnAttachedTo(Mod(x, 10) == 5 ? "Airlock" : "WallSolid", At(map, x, y));
             }
 
             hull = corruption.HullTiles(map.Grid.Owner);

@@ -149,13 +149,13 @@ public sealed partial class ModDeviceModuleSystem : EntitySystem
         {
             _pendingReturn.Remove(old);
             ent.Comp.DeviceEntity = null;
-            PredictedQueueDel(old);
+            QueueDel(old);
         }
 
         if (ent.Comp.DeviceContainer.ContainedEntity is { } contained)
         {
             _container.Remove(contained, ent.Comp.DeviceContainer);
-            PredictedQueueDel(contained);
+            QueueDel(contained);
         }
 
         ent.Comp.Device = device;

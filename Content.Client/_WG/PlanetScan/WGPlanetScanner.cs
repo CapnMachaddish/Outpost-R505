@@ -3,7 +3,9 @@ using Content.Client._WG.AsteroidMining;
 using Content.Client._WG.CombatConsole;
 using Content.Shared._WG.PlanetCargoHubs;
 using Content.Shared._WG.PlanetMap;
+using Content.Shared._WG.Planets;
 using Content.Shared._WG.PlanetScan;
+using Content.Shared.Shuttles.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
@@ -19,7 +21,7 @@ namespace Content.Client._WG.PlanetScan;
 /// The planet scan over a radar plot, built like the cockpit's asteroid scanner: pointing at a world locks brackets
 /// onto it and types out a callout with its climate, gravity, air, hazards, known sites, landing zone and range.
 /// </summary>
-public sealed class WGPlanetScanner : Control
+public sealed partial class WGPlanetScanner : Control
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -36,18 +38,27 @@ public sealed class WGPlanetScanner : Control
     private const float CalloutWidth = 236f;
     private const float Padding = 7f;
     private const float LineHeight = 14f;
+    /// <summary>Seconds between two requests for the ship's lift while a callout is open.</summary>
+    private const float LiftInterval = 2f;
+    /// <summary>Lift that flies, and lift under which a hull falls; the same marks the flight panel uses.</summary>
+    private const float FullLift = 1f;
+    private const float PartialLift = 0.5f;
     /// <summary>Share of the plot's short side past which a world's brackets give way to the pointer's.</summary>
     private const float LargeShare = 0.35f;
 
     private readonly Control _surface;
     private readonly Func<(Matrix3x2 WorldToLocal, MapId Map)?> _projection;
     private readonly float _minRadius;
+    private readonly Func<EntityUid?> _console;
     private readonly WGPlanetScanReader _reader;
     private readonly WGPlanetScanReading _reading = new();
     private readonly List<Line> _lines = new();
     private readonly Font _title;
     private readonly Font _text;
     private EntityUid? _locked;
+    /// <summary>A world picked from a list, shown until the pointer is used on the plot.</summary>
+    private EntityUid? _picked;
+    private float _liftAge = LiftInterval;
     private Vector2 _pointer;
     private bool _hovering;
     private float _lockAge;
@@ -70,7 +81,9 @@ public sealed class WGPlanetScanner : Control
     /// <param name="surface">The control the pointer must be over for the scan to look.</param>
     /// <param name="projection">World to this control's pixels and the map shown, or null while the plot shows nothing.</param>
     /// <param name="minRadius">The smallest radius the plot draws a world at, in virtual pixels.</param>
-    public WGPlanetScanner(Control surface, Func<(Matrix3x2 WorldToLocal, MapId Map)?> projection, float minRadius)
+    /// <param name="console">The console the plot is on. A shuttle console adds its ship's lift to the callout.</param>
+    public WGPlanetScanner(Control surface, Func<(Matrix3x2 WorldToLocal, MapId Map)?> projection, float minRadius,
+        Func<EntityUid?> console)
     {
         IoCManager.InjectDependencies(this);
         MouseFilter = MouseFilterMode.Ignore;
@@ -78,15 +91,23 @@ public sealed class WGPlanetScanner : Control
         _surface = surface;
         _projection = projection;
         _minRadius = minRadius;
+        _console = console;
         _reader = new WGPlanetScanReader(_entities, _prototypes);
         var cache = IoCManager.Resolve<IResourceCache>();
         _title = new VectorFont(cache.GetResource<FontResource>("/Fonts/RobotoMono/RobotoMono-Bold.ttf"), 11);
         _text = new VectorFont(cache.GetResource<FontResource>("/Fonts/RobotoMono/RobotoMono-Regular.ttf"), 10);
     }
 
+    /// <summary>Opens the callout on a world picked from a list, or drops the last pick when what was picked is no world.</summary>
+    public void Pick(EntityUid? body)
+    {
+        _picked = body;
+    }
+
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        _liftAge += args.DeltaSeconds;
         _lockAge += args.DeltaSeconds;
         _refresh += args.DeltaSeconds;
         if (_refresh >= RefreshInterval)
@@ -110,18 +131,18 @@ public sealed class WGPlanetScanner : Control
             UserInterfaceManager.MouseGetControl(pointer) == _surface && _projection() is { } view &&
             Matrix3x2.Invert(view.WorldToLocal, out var localToWorld))
         {
+            _picked = null;
             _pointer = pointer.Position - GlobalPixelPosition;
             var point = Vector2.Transform(_pointer, localToWorld);
             var perMetre = MathF.Max(0.0001f, new Vector2(view.WorldToLocal.M11, view.WorldToLocal.M12).Length());
             if (_reader.TryFind(view.Map, point, PointerSlack * UIScale / perMetre, _minRadius * UIScale / perMetre, out var body))
             {
-                _hovering = true;
-                if (_locked != body)
-                {
-                    _locked = body;
-                    _lockAge = 0f;
-                }
+                LockOn(body);
             }
+        }
+        else if (_picked is { } picked && _surface.VisibleInTree)
+        {
+            LockOn(picked);
         }
 
         var pilot = _player.LocalEntity is { } local
@@ -134,7 +155,31 @@ public sealed class WGPlanetScanner : Control
             return;
         }
 
+        if (_hovering && _reading.Surface && _liftAge >= LiftInterval && _console() is { } console)
+        {
+            // Dropped by the engine unless this player has the shuttle console open.
+            _liftAge = 0f;
+            _entities.System<SharedUserInterfaceSystem>().ClientSendUiMessage(console, ShuttleConsoleUiKey.Key, new WGConsoleLiftRequestMessage());
+        }
+
         BuildLines();
+    }
+
+    private void LockOn(EntityUid body)
+    {
+        _hovering = true;
+        if (_locked == body)
+            return;
+        _locked = body;
+        _lockAge = 0f;
+    }
+
+    /// <summary>The ship's lift at the world being read, or null away from a shuttle console or before the server answers.</summary>
+    private float? ShipLift()
+    {
+        return _reading.Gravity > 0f && _entities.TryGetComponent(_console(), out WGConsoleLiftComponent? lift)
+            ? lift.LiftAtOneGee / _reading.Gravity
+            : null;
     }
 
     private void BuildLines()
@@ -164,6 +209,13 @@ public sealed class WGPlanetScanner : Control
         _lines.Add(new Line(LineKind.Pair, Loc.GetString("wg-planet-scan-gravity"),
             Loc.GetString("wg-planet-scan-gravity-value", ("gravity", reading.Gravity.ToString("0.0#"))),
             reading.Gravity >= 1.5f ? skin.Caution : null));
+        if (ShipLift() is { } lift)
+        {
+            // Rounded down, so 100% is never short of it.
+            var percent = float.IsFinite(lift) ? (int) Math.Clamp(MathF.Floor(lift * 100f), 0f, 999f) : 999;
+            _lines.Add(new Line(LineKind.Pair, Loc.GetString("wg-planet-scan-lift"), Loc.GetString("wg-planet-scan-lift-value", ("percent", percent)),
+                lift >= FullLift ? skin.Good : lift >= PartialLift ? skin.Caution : skin.Danger));
+        }
         _lines.Add(new Line(LineKind.Pair, Loc.GetString("wg-planet-scan-air"),
             Loc.GetString(reading.Breathable ? "wg-planet-scan-air-breathable" : "wg-planet-scan-air-unbreathable",
                 ("pressure", (int) MathF.Round(reading.Pressure))),

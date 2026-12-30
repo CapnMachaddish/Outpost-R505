@@ -7,7 +7,7 @@ namespace Content.Shared._WG.ShipCommand;
 /// <see cref="WGShipCommandComponent.StaffOnlyWires"/> and leaves the server to decide; a predicted success would show
 /// the emag working on a ship that then refuses it.
 /// </summary>
-public sealed class WGShipEmagPredictionSystem : EntitySystem
+public sealed partial class WGShipEmagPredictionSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
 

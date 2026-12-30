@@ -79,6 +79,11 @@ public sealed partial class EncryptionKeySystem : EntitySystem
             }
         }
 
+        // WOLFGATE(BuiltInRadio) START: channels the radio has without a key
+        foreach (var channel in component.WgBuiltInChannels)
+            component.Channels.Add(channel);
+        // WOLFGATE END
+
         RaiseLocalEvent(uid, new EncryptionChannelsChangedEvent(component));
     }
 
@@ -169,12 +174,16 @@ public sealed partial class EncryptionKeySystem : EntitySystem
 
     private void OnHolderExamined(EntityUid uid, EncryptionKeyHolderComponent component, ExaminedEvent args)
     {
+        // WOLFGATE(BuiltInRadio) START: someone whose own body holds the keys always sees their channels
+        var own = args.Examiner == uid;
         if (!args.IsInDetailsRange
-            || !component.ExamineWhileLocked && !component.KeysUnlocked // Goobstation
-            || !component.ExamineWhileLocked && TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open) // Goobstation
+            || !own && !component.ExamineWhileLocked && !component.KeysUnlocked // Goobstation
+            || !own && !component.ExamineWhileLocked && TryComp<WiresPanelComponent>(uid, out var panel) && !panel.Open) // Goobstation
             return;
+        // WOLFGATE END
 
-        if (component.KeyContainer.ContainedEntities.Count == 0)
+        if (component.KeyContainer.ContainedEntities.Count == 0
+            && component.Channels.Count == 0) // WOLFGATE(BuiltInRadio): a keyless radio still lists its built-in channels
         {
             args.PushMarkup(Loc.GetString("encryption-keys-no-keys"));
             return;

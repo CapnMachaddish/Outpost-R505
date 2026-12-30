@@ -19,8 +19,8 @@ public sealed class AvaliFlightTest
 
         await server.WaitAssertion(() =>
         {
-            var avali = entMan.SpawnEntity("MobAvali", map.GridCoords);
-            var moth = entMan.SpawnEntity("MobMoth", map.GridCoords);
+            var avali = entMan.SpawnAttachedTo("MobAvali", map.GridCoords);
+            var moth = entMan.SpawnAttachedTo("MobMoth", map.GridCoords);
             var flyer = entMan.GetComponent<CEZFlyerComponent>(avali);
             var mothFlyer = entMan.GetComponent<CEZFlyerComponent>(moth);
             var control = entMan.GetComponent<CEControllableFlightComponent>(avali);

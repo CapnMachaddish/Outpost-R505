@@ -1,0 +1,325 @@
+# Opt-in settlement workers. Place desks, chairs, bins and vending machines on the same grid.
+- type: entity
+  id: WGMobCivilian
+  parent: BaseMobHuman
+  components:
+  - type: RandomHumanoidAppearance
+  - type: Loadout
+    prototypes: [ WGCivilianGear ]
+  - type: NpcFactionMember
+    factions: [ SimpleNeutral ]
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: WGCivilianCompound
+  - type: Numob
+    family: WGCivilians
+  - type: MobWorker
+  - type: MobCapabilities
+    skills:
+      Clerk: 1
+
+- type: startingGear
+  id: WGCivilianGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGrey
+    shoes: ClothingShoesColorBlack
+
+# A clerk's desk: each visit ends with the form filed, which shows.
+- type: entity
+  id: WGCivilianDesk
+  parent: Table
+  components:
+  - type: MobWorkPost
+    skill: Clerk
+    emote: wg-numob-work-desk-done
+  - type: MobWorkOutput
+    spawn: Paper
+
+- type: mobPlaceKind
+  id: WGPlaceWork
+  refresh: 10
+  whitelist:
+    components:
+    - MobWorkPost
+
+- type: mobFamily
+  id: WGCivilians
+  desc: Settlement workers who make rounds, visit vendors and take breaks.
+  priority: 125
+  parents:
+  - WGMobCivilian
+  root: WGCivilianCompound
+  always: true
+  expectedJobs: [ Rounds ]
+  traits:
+  - WGCivilianBody
+  - WGShelter
+
+- type: mobTrait
+  id: WGCivilianBody
+  layer: Body
+  components:
+  - type: MobSenses
+  - type: MobLeash
+    range: 30
+  - type: MobHazard
+  - type: MobRules
+    engagement: Never
+  # Treats its own wounds out of a fight, with what a medical store sells.
+  - type: MobItemUse
+    treatsCalm: true
+
+# Meet basic needs and make rounds at local workstations.
+- type: htnCompound
+  id: WGCivilianCompound
+  branches:
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobOpeningCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobDutyCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobNeedsCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobJobCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobQuietCompound
+
+# The one needs and break tree, for civilians and crew alike: eat what is in hand, bin the rubbish, treat a wound from
+# a medical store, buy food or drink when hungry or thirsty, and on a break (MobWorkBoardSystem, the one scheduler) a
+# snack, a drink or a sit-down.
+- type: htnCompound
+  id: WGNumobNeedsCompound
+  branches:
+  # Holding the meal he bought, say after something cut him off: he eats it in a free seat, then sees to the rubbish.
+  - preconditions:
+    - !type:MobHoldingPrecondition
+      key: Meal
+    tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobSitCompound
+  # No seat free: standing.
+  - preconditions:
+    - !type:MobHoldingPrecondition
+      key: Meal
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobConsumeOperator
+        key: Meal
+    - !type:HTNCompoundTask
+      task: WGNumobBinCompound
+  # Hurt, out of a fight, with nothing to treat it: a healing item from the nearest medical store (WGPlaceMedical).
+  - preconditions:
+    - !type:MobInContactPrecondition
+      sensedOnly: true
+      invert: true
+    - !type:MobHurtPrecondition
+      above: 0.2
+    - !type:MobMayTreatPrecondition
+      calm: true
+    tasks:
+    # A walk to a vendor that fails at once is not planned again every second.
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHoldOnFailOperator
+        wait: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:MobFindVendorOperator
+        sells: Medicine
+        place: WGPlaceMedical
+        claim: true
+        retry: 30
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: VendorCoordinates
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MobVendOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:MobUseInHandOperator
+        treat: true
+        calm: true
+  - preconditions:
+    - !type:ThirstyPrecondition
+      minThirstState: Thirsty
+    tasks:
+    # A walk to a vendor that fails at once is not planned again every second.
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHoldOnFailOperator
+        wait: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:MobFindVendorOperator
+        sells: Drink
+        place: WGPlaceVendor
+        claim: true
+    - !type:HTNCompoundTask
+      task: WGNumobBuyMealCompound
+  - preconditions:
+    - !type:HungryPrecondition
+      minHungerState: Peckish
+    tasks:
+    # A walk to a vendor that fails at once is not planned again every second.
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHoldOnFailOperator
+        wait: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:MobFindVendorOperator
+        sells: Snack
+        place: WGPlaceVendor
+        claim: true
+    - !type:HTNCompoundTask
+      task: WGNumobBuyMealCompound
+  # A break: now and then a snack from a machine, eaten by the branches above,
+  - preconditions:
+    - !type:MobOffDutyPrecondition
+    - !type:MobChancePrecondition
+      chance: 0.35
+    tasks:
+    # A walk to a vendor that fails at once is not planned again every second.
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHoldOnFailOperator
+        wait: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:MobFindVendorOperator
+        sells: Snack
+        place: WGPlaceVendor
+        claim: true
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: VendorCoordinates
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MobVendOperator
+        key: Meal
+  # or a drink,
+  - preconditions:
+    - !type:MobOffDutyPrecondition
+    - !type:MobChancePrecondition
+      chance: 0.54
+    tasks:
+    # A walk to a vendor that fails at once is not planned again every second.
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHoldOnFailOperator
+        wait: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:MobFindVendorOperator
+        sells: Drink
+        place: WGPlaceVendor
+        claim: true
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: VendorCoordinates
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MobVendOperator
+        key: Meal
+  # or just a sit-down.
+  - preconditions:
+    - !type:MobOffDutyPrecondition
+    tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobSitCompound
+  # On a break with nothing left to do on it: over.
+  - preconditions:
+    - !type:MobOffDutyPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobEndBreakOperator
+
+# Walk to the chosen vendor, collect the purchase and consume it.
+- type: htnCompound
+  id: WGNumobBuyMealCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: VendorCoordinates
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MobVendOperator
+        key: Meal
+    - !type:HTNPrimitiveTask
+      operator: !type:MobConsumeOperator
+        key: Meal
+    - !type:HTNCompoundTask
+      task: WGNumobBinCompound
+
+# Sit down in a free seat: the one place the break seat rules live. WGPlaceSeat leaves beds, operating tables and
+# toilets out; a seat at a shuttle console or a gun console is a pilot's or a gunner's, whose seat claims outrank a sitter's.
+- type: htnCompound
+  id: WGNumobSitCompound
+  branches:
+  - tasks:
+    # A seat that can't be sat on is not planned again every second.
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHoldOnFailOperator
+        wait: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:MobFindSeatOperator
+        place: WGPlaceSeat
+        avoidNear:
+          components: [ ShuttleConsole, FireControlConsole ]
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: SeatCoordinates
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MobSitOperator
+    - !type:HTNCompoundTask
+      task: WGNumobSeatedCompound
+
+- type: htnCompound
+  id: WGNumobSeatedCompound
+  branches:
+  - preconditions:
+    - !type:MobHoldingPrecondition
+      key: Meal
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobConsumeOperator
+        key: Meal
+    - !type:HTNCompoundTask
+      task: WGNumobBinCompound
+  - preconditions:
+    - !type:MobOffDutyPrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobWaitOperator
+        min: 20
+        max: 60
+    - !type:HTNPrimitiveTask
+      operator: !type:MobEndBreakOperator
+
+# Rubbish in hand into the nearest bin, up out of the seat first; that ends a break. With no bin, the break ends anyway.
+- type: htnCompound
+  id: WGNumobBinCompound
+  branches:
+  - tasks:
+    # A bin that can't be reached is not walked to again at once: the next branch drops the rubbish instead.
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHoldOnFailOperator
+        wait: 5
+    - !type:HTNPrimitiveTask
+      operator: !type:MobFindPlaceOperator
+        kind: WGPlaceBin
+    - !type:HTNPrimitiveTask
+      operator: !type:UnbuckleOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: PlaceCoordinates
+        rangeKey: InteractRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MobDisposeMealOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:MobEndBreakOperator
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobDisposeMealOperator
+        bin: false
+    - !type:HTNPrimitiveTask
+      operator: !type:MobEndBreakOperator

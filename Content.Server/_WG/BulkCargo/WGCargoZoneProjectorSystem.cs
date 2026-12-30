@@ -66,7 +66,7 @@ public sealed partial class WGCargoZoneProjectorSystem : EntitySystem
 
         if (ent.Comp.Pending is not { } pending || TerminatingOrDeleted(pending))
         {
-            var marker = Spawn(ent.Comp.Marker, centre);
+            var marker = SpawnAttachedTo(ent.Comp.Marker, centre);
             Stamp(marker, user);
             ent.Comp.Pending = marker;
             ent.Comp.PendingGrid = grid;
@@ -89,7 +89,7 @@ public sealed partial class WGCargoZoneProjectorSystem : EntitySystem
             return;
         }
 
-        var second = Spawn(ent.Comp.Marker, centre);
+        var second = SpawnAttachedTo(ent.Comp.Marker, centre);
         Stamp(second, user);
         if (!_zones.TryPair(pending, second, out var id, out var error) || !_zones.TryZone(id, out var zone))
         {

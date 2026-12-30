@@ -112,9 +112,9 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var container = entities.SpawnEntity(prototype, map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var container = entities.SpawnAttachedTo(prototype, map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetDrainableSolution(container, out var solution, out var contents), Is.True);
             if (added > 0)
@@ -148,9 +148,9 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var beaker = entities.SpawnEntity("Beaker", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var beaker = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             var silos = server.System<FabricationSiloSystem>();
             Assert.That(silos.TryGetSolution((silo, entities.GetComponent<FabricationSiloComponent>(silo)),
@@ -187,10 +187,10 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var first = entities.SpawnEntity("Beaker", map.GridCoords);
-            var second = entities.SpawnEntity("Beaker", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var first = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var second = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             var data = new List<ReagentData> { new DnaData { DNA = "WGTEST" } };
 
@@ -246,7 +246,7 @@ public sealed class FabricationSiloTest
             }
 
             // A spawned machine, as from a flatpack, gets the default parts for its board.
-            var uid = entities.SpawnEntity(machine, map.GridCoords);
+            var uid = entities.SpawnAttachedTo(machine, map.GridCoords);
             var parts = server.System<ContainerSystem>().GetContainer(uid, MachineFrameComponent.PartContainerName);
             foreach (var (_, info) in expected.TagRequirements)
             {
@@ -268,10 +268,10 @@ public sealed class FabricationSiloTest
         var entities = pair.Server.EntMan;
         await pair.Server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
-            var item = entities.SpawnEntity(null, map.GridCoords);
-            var component = entities.SpawnEntity("ElectromagnetEconomy1", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
+            var item = entities.SpawnAttachedTo(null, map.GridCoords);
+            var component = entities.SpawnAttachedTo("ElectromagnetEconomy1", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var storage = entities.GetComponent<FabricationSiloComponent>(silo).Parts;
             Assert.That(storage, Is.Not.Null);
 
@@ -298,10 +298,10 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
-            var lathe = entities.SpawnEntity("PrecisionAssemblerEconomyCompact", map.GridCoords);
-            var tool = entities.SpawnEntity("Multitool", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
+            var lathe = entities.SpawnAttachedTo("PrecisionAssemblerEconomyCompact", map.GridCoords);
+            var tool = entities.SpawnAttachedTo("Multitool", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             Assert.That(server.System<FabricationSiloSystem>().IsAcceptedPart((EntProtoId) "Multitool"), Is.True);
 
             entities.EventBus.RaiseLocalEvent(silo, new InteractUsingEvent(user, tool, silo, map.GridCoords));
@@ -329,9 +329,9 @@ public sealed class FabricationSiloTest
 
         await server.WaitAssertion(() =>
         {
-            var machine = entities.SpawnEntity("PrecisionAssemblerEconomyCompact", map.GridCoords);
-            var parts = entities.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
-            var chemicals = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("PrecisionAssemblerEconomyCompact", map.GridCoords);
+            var parts = entities.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
+            var chemicals = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
             var silos = server.System<FabricationSiloSystem>();
             var containers = server.System<ContainerSystem>();
             var partsStore = entities.GetComponent<FabricationSiloComponent>(parts);
@@ -353,7 +353,7 @@ public sealed class FabricationSiloTest
 
             for (var i = 0; i < 3; i++)
             {
-                containers.Insert(entities.SpawnEntity("ElectromagnetEconomy1", map.GridCoords), partsStore.Parts!);
+                containers.Insert(entities.SpawnAttachedTo("ElectromagnetEconomy1", map.GridCoords), partsStore.Parts!);
             }
 
             AddToSilo(server, chemicals, new Solution(Superconductant, 30));
@@ -390,9 +390,9 @@ public sealed class FabricationSiloTest
 
         await server.WaitAssertion(() =>
         {
-            var machine = entities.SpawnEntity("PrecisionAssemblerEconomyCompact", map.GridCoords);
-            var parts = entities.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
-            var chemicals = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("PrecisionAssemblerEconomyCompact", map.GridCoords);
+            var parts = entities.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
+            var chemicals = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
             var lathes = server.System<LatheSystem>();
             var lathe = entities.GetComponent<LatheComponent>(machine);
             var data = new List<ReagentData> { new DnaData { DNA = "WGTEST" } };
@@ -402,7 +402,7 @@ public sealed class FabricationSiloTest
             Power(server, chemicals);
             Toggle(server, parts, machine);
             Toggle(server, chemicals, machine);
-            server.System<ContainerSystem>().Insert(entities.SpawnEntity("CapacitorEconomy1", map.GridCoords),
+            server.System<ContainerSystem>().Insert(entities.SpawnAttachedTo("CapacitorEconomy1", map.GridCoords),
                 entities.GetComponent<FabricationSiloComponent>(parts).Parts!);
             AddToSilo(server, chemicals, new Solution(Superconductant, 40, data));
 
@@ -438,9 +438,9 @@ public sealed class FabricationSiloTest
 
         await server.WaitAssertion(() =>
         {
-            machine = entities.SpawnEntity("PrecisionAssemblerEconomyCompact", map.GridCoords);
-            parts = entities.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
-            chemicals = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
+            machine = entities.SpawnAttachedTo("PrecisionAssemblerEconomyCompact", map.GridCoords);
+            parts = entities.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
+            chemicals = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
             Power(server, parts);
             Power(server, chemicals);
             Toggle(server, parts, machine);
@@ -448,7 +448,7 @@ public sealed class FabricationSiloTest
             var store = entities.GetComponent<FabricationSiloComponent>(parts).Parts!;
             for (var i = 0; i < 2; i++)
             {
-                server.System<ContainerSystem>().Insert(entities.SpawnEntity("ElectromagnetEconomy1", map.GridCoords), store);
+                server.System<ContainerSystem>().Insert(entities.SpawnAttachedTo("ElectromagnetEconomy1", map.GridCoords), store);
             }
 
             AddToSilo(server, chemicals, new Solution(Superconductant, 25));
@@ -487,10 +487,10 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var beaker = entities.SpawnEntity("Beaker", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
-            var farUser = entities.SpawnEntity(null, map.GridCoords.Offset(new Vector2(10, 0)));
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var beaker = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
+            var farUser = entities.SpawnAttachedTo(null, map.GridCoords.Offset(new Vector2(10, 0)));
             var silos = server.System<FabricationSiloSystem>();
             var itemSlots = server.System<ItemSlotsSystem>();
             var ent = (silo, entities.GetComponent<FabricationSiloComponent>(silo));
@@ -551,9 +551,9 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
-            var farUser = entities.SpawnEntity(null, map.GridCoords.Offset(new Vector2(10, 0)));
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
+            var farUser = entities.SpawnAttachedTo(null, map.GridCoords.Offset(new Vector2(10, 0)));
             var silos = server.System<FabricationSiloSystem>();
             var ent = (silo, entities.GetComponent<FabricationSiloComponent>(silo));
             var data = new List<ReagentData> { new DnaData { DNA = "WGTEST" } };
@@ -589,10 +589,10 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var beaker = entities.SpawnEntity("Beaker", map.GridCoords);
-            var mop = entities.SpawnEntity("MopItem", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var beaker = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var mop = entities.SpawnAttachedTo("MopItem", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             AddToSilo(server, silo, new Solution("Water", 50));
             AddToSilo(server, silo, new Solution("Potassium", 20));
@@ -640,8 +640,8 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var bot = entities.SpawnEntity("MobCleanBot", map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var bot = entities.SpawnAttachedTo("MobCleanBot", map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             if (stocked)
             {
@@ -684,11 +684,11 @@ public sealed class FabricationSiloTest
 
         await server.WaitAssertion(() =>
         {
-            silo = entities.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
+            silo = entities.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
             var store = entities.GetComponent<FabricationSiloComponent>(silo).Parts!;
             for (var i = 0; i < 3; i++)
             {
-                var part = entities.SpawnEntity("ElectromagnetEconomy1", map.GridCoords);
+                var part = entities.SpawnAttachedTo("ElectromagnetEconomy1", map.GridCoords);
                 Assert.That(server.System<ContainerSystem>().Insert(part, store), Is.True);
                 parts.Add(part);
             }
@@ -742,8 +742,8 @@ public sealed class FabricationSiloTest
 
         await server.WaitAssertion(() =>
         {
-            silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            beaker = entities.SpawnEntity("Beaker", map.GridCoords);
+            silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            beaker = entities.SpawnAttachedTo("Beaker", map.GridCoords);
             puddles = entities.Count<PuddleComponent>();
 
             // Silicon, potassium and nitrogen react to dylovene anywhere that lets them.
@@ -862,9 +862,9 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var beaker = entities.SpawnEntity("Beaker", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var beaker = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetDrainableSolution(beaker, out var soln, out var contents), Is.True);
             Assert.That(solutions.TryAddReagent(soln!.Value, Silicon, 10), Is.True);
@@ -907,9 +907,9 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var syringe = entities.SpawnEntity("Syringe", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var syringe = entities.SpawnAttachedTo("Syringe", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             var injector = entities.GetComponent<InjectorComponent>(syringe);
             server.System<SharedInjectorSystem>().SetMode((syringe, injector), InjectorToggleMode.Inject);
@@ -944,10 +944,10 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var mixed = entities.SpawnEntity("Beaker", map.GridCoords);
-            var clean = entities.SpawnEntity("Beaker", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var mixed = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var clean = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var solutions = server.System<SharedSolutionContainerSystem>();
             var transfer = server.System<SolutionTransferSystem>();
             Assert.That(server.System<FabricationSiloSystem>()
@@ -982,12 +982,12 @@ public sealed class FabricationSiloTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var silo = entities.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
-            var chemicals = entities.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            var bag = entities.SpawnEntity("ClothingBackpack", map.GridCoords);
-            var part = entities.SpawnEntity("CapacitorEconomy1", map.GridCoords);
-            var other = entities.SpawnEntity("Beaker", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var silo = entities.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
+            var chemicals = entities.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            var bag = entities.SpawnAttachedTo("ClothingBackpack", map.GridCoords);
+            var part = entities.SpawnAttachedTo("CapacitorEconomy1", map.GridCoords);
+            var other = entities.SpawnAttachedTo("Beaker", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var storage = server.System<SharedStorageSystem>();
             Assert.That(storage.Insert(bag, part, out _, playSound: false), Is.True);
             Assert.That(storage.Insert(bag, other, out _, playSound: false), Is.True);

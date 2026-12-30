@@ -108,6 +108,14 @@
 # Melee
     Machete: 4294967295
     WGMoyoLaminarBlade: 4294967295 # WOLFGATE(Moyo): Infinite, the laminar cartel blade beside the machete
+    # WOLFGATE(Weapons) START: bows and crossbows, which could only be crafted or printed
+    BowImprovised: 4294967295
+    WGClothingBeltQuiverFilled: 4294967295
+    CrossbowModern: 4294967295
+    ClothingBeltQuiverCrossbowFilledBolt: 4294967295
+    # WOLFGATE END
+# Gear
+    WGClothingNeckMagneticHarness: 4294967295 # WOLFGATE(Modsuits): the gun-catching harness for people without a modsuit
     ThrowingKnife: 4294967295
     KukriKnife: 4294967295
     CombatKnife: 4294967295

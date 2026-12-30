@@ -1,7 +1,18 @@
 using System.Linq;
+using Content.Server._WG.Caverns;
 using Content.Server._WG.Contracts;
+using Content.Server.GameTicking;
 using Content.Server.Ghost.Roles;
+using Content.Shared._WG.RMCCore.Sprite;
+using Content.Shared._WG.Xenonids;
+using Content.Shared._WG.Xenonids.Hive;
+using Content.Shared._WG.Xenonids.Markers;
+using Content.Shared.Damage;
+using Content.Shared.Examine;
+using Content.Shared.GameTicking;
+using Robust.Shared.Configuration;
 using Content.Server.Ghost.Roles.Events;
+using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Wild;
 using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared.Destructible;
@@ -28,10 +39,18 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private WGCavernStairsSystem _stairs = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
 
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedRMCSpriteSystem _sprite = default!;
+    [Dependency] private SharedXenoHiveSystem _hives = default!;
+
+    private bool _starterReserveGranted;
+    private static readonly TimeSpan EarlyInterval = TimeSpan.FromSeconds(90);
     private static readonly TimeSpan Tick = TimeSpan.FromSeconds(1);
 
     private TimeSpan _nextTick;
@@ -39,11 +58,79 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _starterReserveGranted = false);
+        SubscribeLocalEvent<WGWildHiveComponent, BeforeDamageChangedEvent>(OnBeforeDamage);
+        SubscribeLocalEvent<WGWildHiveComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<WGWildHiveComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WGWildHiveComponent, DestructionEventArgs>(OnDestruction);
         SubscribeLocalEvent<WGWildHiveComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<WGXenoWildComponent, GhostRoleSpawnerUsedEvent>(OnTaken);
+        SubscribeLocalEvent<NewXenoEvolvedEvent>(OnEvolved);
+        SubscribeLocalEvent<XenoDevolvedEvent>(OnDevolved);
         SubscribeLocalEvent<WGWildHiveComponent, WGContractHuntWorthEvent>(OnHuntWorth);
+    }
+
+    /// <summary>All natural hives share one deadline, including cores placed after round start.</summary>
+    public TimeSpan Remaining
+    {
+        get
+        {
+            var elapsed = _ticker.RunLevel == GameRunLevel.PreRoundLobby ? TimeSpan.Zero : _ticker.RoundDuration();
+            return TimeSpan.FromSeconds(_config.GetCVar(WGXenoCVars.HiveMaturationSeconds)) - elapsed;
+        }
+    }
+
+    /// <summary>Aerumna's cavern carries the wild hive range. Its surface links to the same map.</summary>
+    public bool IsMaturingOnAerumna(EntityUid uid)
+    {
+        if (Remaining <= TimeSpan.Zero || Transform(uid).MapUid is not { } map)
+            return false;
+
+        return HasComp<WGWildHiveRangeComponent>(map) ||
+               TryComp<WGCavernGroundComponent>(map, out var ground) && HasComp<WGWildHiveRangeComponent>(ground.Cavern);
+    }
+
+    private void OnBeforeDamage(Entity<WGWildHiveComponent> ent, ref BeforeDamageChangedEvent args)
+    {
+        if (IsMaturingOnAerumna(ent))
+            args.Cancelled = true;
+    }
+
+    private void OnExamined(Entity<WGWildHiveComponent> ent, ref ExaminedEvent args)
+    {
+        if (IsMaturingOnAerumna(ent))
+            args.PushMarkup(Loc.GetString("wg-wild-hive-hardened", ("seconds", (int) Math.Ceiling(Remaining.TotalSeconds))));
+    }
+
+    /// <summary>Only the first played Queen on Aerumna gets a top-up, even if the hive is rebuilt.</summary>
+    private void CheckStarterReserve()
+    {
+        if (_starterReserveGranted || Remaining <= TimeSpan.Zero ||
+            _hives.GetHiveByName(SharedXenoHiveSystem.DefaultHiveName) is not { } hive ||
+            hive.Comp.CurrentQueen is not { } queen || !HasComp<ActorComponent>(queen) ||
+            _mobState.IsDead(queen) || !IsMaturingOnAerumna(queen))
+            return;
+
+        _starterReserveGranted = true;
+        if (hive.Comp.BurrowedLarva < 2)
+            _hives.ChangeBurrowedLarva(hive, 2 - hive.Comp.BurrowedLarva);
+    }
+
+    /// <summary>Change schedules once at the boundary, leaving no accelerated replacement pending.</summary>
+    private void UpdateMaturation(Entity<WGWildHiveComponent> ent, TimeSpan now)
+    {
+        var maturing = IsMaturingOnAerumna(ent);
+        if (maturing == ent.Comp.Maturing)
+            return;
+
+        ent.Comp.Maturing = maturing;
+        ent.Comp.Replacing = false;
+        ent.Comp.NextBrood = now + (maturing ? EarlyInterval : ent.Comp.BroodInterval);
+        if (maturing)
+            RemComp<DeletedByWeedKillerComponent>(ent);
+        else
+            EnsureComp<DeletedByWeedKillerComponent>(ent);
+        _sprite.SetColor(ent.Owner, maturing ? Color.FromHex("#D800FF") : Color.White);
     }
 
     private void OnMapInit(Entity<WGWildHiveComponent> ent, ref MapInitEvent args)
@@ -51,6 +138,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         var now = _timing.CurTime;
         ent.Comp.NextLevel = now + ent.Comp.LevelTime;
         ent.Comp.NextBrood = now + ent.Comp.BroodInterval;
+        UpdateMaturation(ent, now);
         // A new hive starts with its whole brood inside.
         while (ent.Comp.Stored.Count < Capacity(ent.Comp) && PickBrood(ent.Comp) is { } brood)
         {
@@ -66,6 +154,8 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         var level = ent.Comp.Level;
         SpawnSpoils(ent.Comp.Jelly, 2 + level, coords);
         SpawnSpoils(ent.Comp.Chitin, 1 + level, coords);
+        if (level >= 3)
+            SpawnSpoils("WGXenoPlasmaSample", level - 2, coords);
 
         Unmark(ent.Comp);
     }
@@ -110,6 +200,25 @@ public sealed partial class WGWildHiveSystem : EntitySystem
             spawner.Prototype = hive.Stored[^1];
     }
 
+    private void OnEvolved(ref NewXenoEvolvedEvent ev) => ReplaceResident(ev.OldXeno.Owner, ev.NewXeno);
+
+    private void OnDevolved(ref XenoDevolvedEvent ev) => ReplaceResident(ev.OldXeno, ev.NewXeno);
+
+    /// <summary>A caste change keeps the same brood slot until the new body dies.</summary>
+    private void ReplaceResident(EntityUid previous, EntityUid current)
+    {
+        var hives = AllEntityQuery<WGWildHiveComponent>();
+        while (hives.MoveNext(out _, out var hive))
+        {
+            var index = hive.Residents.IndexOf(previous);
+            if (index < 0)
+                continue;
+
+            hive.Residents[index] = current;
+            return;
+        }
+    }
+
     /// <summary>Offers ghosts one slot for each xeno kept inside, each the next to come out.</summary>
     private void SyncRole(Entity<WGWildHiveComponent> ent)
     {
@@ -124,7 +233,8 @@ public sealed partial class WGWildHiveSystem : EntitySystem
 
     private void OnHuntWorth(Entity<WGWildHiveComponent> ent, ref WGContractHuntWorthEvent args)
     {
-        args.Worth += ent.Comp.LevelWorth * ent.Comp.Level;
+        if (!IsMaturingOnAerumna(ent))
+            args.Worth += ent.Comp.LevelWorth * ent.Comp.Level;
     }
 
     /// <summary>Ages a hive to a level at once, for admins and tests; its growth is laid out the next time someone is near.</summary>
@@ -166,6 +276,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
             return;
 
         _nextTick = now + Tick;
+        CheckStarterReserve();
         var query = EntityQueryEnumerator<WGWildHiveComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var hive, out var xform))
         {
@@ -178,6 +289,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
                 hive.NextLevel = now + hive.LevelTime;
             }
 
+            UpdateMaturation((uid, hive), now);
             UpdateBrood((uid, hive), now);
 
             var watched = PlayerNear(xform, hive.WakeRange);
@@ -198,11 +310,13 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     private void UpdateBrood(Entity<WGWildHiveComponent> ent, TimeSpan now)
     {
         var hive = ent.Comp;
-        hive.Residents.RemoveAll(r => TerminatingOrDeleted(r) || _mobState.IsDead(r));
-        if (hive.Residents.Count + hive.Stored.Count >= Capacity(hive))
+        var lost = hive.Residents.RemoveAll(r => TerminatingOrDeleted(r) || _mobState.IsDead(r));
+        var interval = hive.Maturing ? EarlyInterval : hive.BroodInterval;
+        var full = hive.Residents.Count + hive.Stored.Count >= Capacity(hive);
+        if (full || lost > 0 && (!hive.Maturing || !hive.Replacing))
         {
-            // The clock starts when one is lost, not when the hive last raised one.
-            hive.NextBrood = now + hive.BroodInterval;
+            hive.Replacing = !full;
+            hive.NextBrood = now + interval;
             return;
         }
 
@@ -210,7 +324,8 @@ public sealed partial class WGWildHiveSystem : EntitySystem
             return;
 
         hive.Stored.Add(brood);
-        hive.NextBrood = now + hive.BroodInterval;
+        hive.NextBrood = now + interval;
+        hive.Replacing = hive.Residents.Count + hive.Stored.Count < Capacity(hive);
     }
 
     private EntProtoId? PickBrood(WGWildHiveComponent hive)
@@ -281,8 +396,9 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         for (var i = hive.Residents.Count - 1; i >= 0; i--)
         {
             var xeno = hive.Residents[i];
-            // One a player has taken over stays out, and stays in the brood for bounties until it dies.
-            if (TryComp<MindContainerComponent>(xeno, out var mind) && mind.HasMind)
+            // Only untouched wild guards can go back into storage.
+            if (!HasComp<WGXenoWildComponent>(xeno) ||
+                TryComp<MindContainerComponent>(xeno, out var mind) && mind.HasMind)
                 continue;
 
             if (MetaData(xeno).EntityPrototype is { } proto)
@@ -297,7 +413,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     private EntityUid? SpawnNear(EntProtoId proto, Entity<MapGridComponent> grid, Vector2i centre, int min, int max, bool anchored = true)
     {
         return FreeTileNear(grid, centre, min, max, anchored) is { } tile
-            ? Spawn(proto, _map.GridTileToLocal(grid, grid.Comp, tile))
+            ? SpawnAttachedTo(proto, _map.GridTileToLocal(grid, grid.Comp, tile))
             : null;
     }
 
@@ -329,7 +445,10 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         if (!anchored)
             return true;
 
-        var standing = _map.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+        if (_stairs.IsNearOpening(grid.Owner, tile))
+            return false;
+
+        var standing = _map.GetAnchoredEntities(grid, grid.Comp, tile);
         while (standing.MoveNext(out var other))
         {
             if (other is { } uid && !HasComp<XenoWeedsComponent>(uid))
@@ -343,7 +462,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     {
         for (var i = 0; i < count; i++)
         {
-            Spawn(proto, coords.Offset(_random.NextVector2(0.4f)));
+            SpawnAttachedTo(proto, coords.Offset(_random.NextVector2(0.4f)));
         }
     }
 

@@ -16,7 +16,7 @@ public sealed class WGFactionLockWarningWindow : DefaultWindow
     {
         Title = Loc.GetString("wg-faction-lock-warning-title");
         MinSize = new Vector2(360, 200);
-        SetSize = new Vector2(480, 240 + 20 * jobs.Count);
+        SetWidth = 480; // The height follows the wrapped text.
 
         var body = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 8, Margin = new Thickness(8) };
         Contents.AddChild(body);

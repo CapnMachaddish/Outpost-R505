@@ -36,7 +36,7 @@ namespace Content.Server._WG.ShipCommand;
 /// bottomless storage's stock stays in it: it won't eject, drops nothing when the machine is taken apart or destroyed,
 /// adds nothing to the machine's price, and what it prints sells for nothing.
 /// </summary>
-public sealed class WGShipFittingSystem : EntitySystem
+public sealed partial class WGShipFittingSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ConstructionSystem _construction = default!;
@@ -248,7 +248,7 @@ public sealed class WGShipFittingSystem : EntitySystem
         foreach (var (old, best) in swaps)
         {
             var coords = Transform(machine).Coordinates;
-            var fresh = Spawn(best, coords);
+            var fresh = SpawnAttachedTo(best, coords);
             _container.Remove(old, machine.Comp.PartContainer);
             QueueDel(old);
             _container.Insert(fresh, machine.Comp.PartContainer);
@@ -267,7 +267,7 @@ public sealed class WGShipFittingSystem : EntitySystem
         _bestParts = new();
         foreach (var proto in _proto.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.Abstract || !proto.TryGetComponent<MachinePartComponent>(out var part, _factory))
+            if (proto.Abstract || !proto.TryComp<MachinePartComponent>(out var part, _factory))
                 continue;
 
             var kind = part.PartType.Id;

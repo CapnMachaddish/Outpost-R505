@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.AlertLevel;
 using Content.Server._WG.AdsIncursion.Systems;
+using Content.Server._WG.CombatConsole;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
@@ -299,6 +300,12 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
             if (other == uid && !encounter.Begun)
                 continue;
 
+            // A ship that is there for players has no quarrel with another encounter's, nor it with that ship; an escort
+            // wing limited to its foes, such as a favour's, still fights one of them.
+            if (other != uid && (ship.PlayerTargetsOnly || rival.PlayerTargetsOnly)
+                && !HuntsFoe(ship, rival) && !HuntsFoe(rival, ship))
+                continue;
+
             var theirs = Company(rival.Grid);
             if (WGCompanyFamily.Same(company, theirs) || IsNeutral(ship, theirs))
                 continue;
@@ -322,6 +329,13 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
                 CallOut(encounter, ship, rivalGrid, () => _dialogue.AttackLine(encounter, ship, rivalGrid, Name(rivalGrid), false));
             }
         }
+    }
+
+    /// <summary>Whether a foe-limited ship that is not there for players has one of its foes aboard a ship that is.</summary>
+    private bool HuntsFoe(WGEncounterShipState hunter, WGEncounterShipState prey)
+    {
+        return prey.PlayerTargetsOnly && !hunter.PlayerTargetsOnly && HasComp<WGCrewFoesComponent>(hunter.Grid)
+               && _alerts.IsFoe(hunter.Grid, prey.Grid);
     }
 
     /// <summary>Every ship with a living player aboard. Zones answer to ships people are flying, not to stations or debris.</summary>
@@ -707,11 +721,12 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
             var challenged = masked && ship.ZoneTargets == WGEncounterZoneTargets.AtWar;
             var name = masked ? Loc.GetString("wg-encounter-zone-unknown") : Name(intruder);
             var distance = (there.Position - here.Position).Length();
-            // One lying still is hailed to show itself and no more, wherever the zone finds it. Under way, or once
-            // fired on, it is treated as any unknown.
-            var idle = masked && ship.ZoneTargets != WGEncounterZoneTargets.Interrogate && !ship.Engaged.Contains(intruder)
+            // One lying still is hailed to show itself and no more, wherever the zone finds it. Under way, once fired
+            // on, or once it has fired on the ship, it is treated as any unknown.
+            var idle = (masked || ship.SparesParked) && ship.ZoneTargets != WGEncounterZoneTargets.Interrogate && !ship.Engaged.Contains(intruder)
                        && (!TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(intruder, out var body)
-                           || body.LinearVelocity.LengthSquared() < IdleSpeed * IdleSpeed);
+                           || body.LinearVelocity.LengthSquared() < IdleSpeed * IdleSpeed)
+                       && !_alerts.IsAttacker(ship.Grid, intruder);
             if (idle)
                 _alerts.EndZoneWarning(ship.Grid, intruder);
 
@@ -865,6 +880,10 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
         var query = EntityQueryEnumerator<ProjectileComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var projectile, out _))
         {
+            // Flares are countermeasures: they do no damage, so launching them is no attack.
+            if (HasComp<WGFlareLauncherComponent>(projectile.Weapon))
+                continue;
+
             _liveShots.Add(uid);
             var shooter = _alerts.IsShipWeapon(projectile.Weapon)
                 ? Transform(projectile.Weapon!.Value).GridUid

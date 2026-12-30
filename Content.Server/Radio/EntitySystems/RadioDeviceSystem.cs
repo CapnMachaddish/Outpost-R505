@@ -254,6 +254,7 @@ public sealed partial class RadioDeviceSystem : SharedRadioDeviceSystem
         //     nameOverride: name,
         //     checkRadioPrefix: component.SpeakNormally,
         //     languageOverride: args.Language); // Einstein Engines - Languages
+        using var wgStyle = _chat.WgRepeatStyle(uid, args.WgWords); // WOLFGATE(ChatFormatting): said again in the speaker's colours
         _chat.TrySendInGameICMessage(uid,
             message,
             component.SpeakNormally ? InGameICChatType.Speak : component.OutputChatType,

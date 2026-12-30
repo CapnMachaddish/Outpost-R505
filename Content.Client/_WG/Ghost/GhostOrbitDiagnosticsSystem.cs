@@ -16,7 +16,7 @@ namespace Content.Client._WG.Ghost;
 /// on this client (with its stack trace), the follow removed by a server state, a move input while orbiting, or the
 /// ghost leaving its target without any of those.
 /// </summary>
-public sealed class GhostOrbitDiagnosticsSystem : EntitySystem
+public sealed partial class GhostOrbitDiagnosticsSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

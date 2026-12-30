@@ -10,6 +10,7 @@ using Content.Shared._WG.ChatTextSize;
 using Content.Shared._WG.DarkFlash;
 using Content.Shared._WG.HideTyping;
 using Content.Shared._WG.Notifications;
+using Content.Shared._WG.QuickSignals;
 using Content.Shared._WG.SpeechBubbles;
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
@@ -52,7 +53,10 @@ public sealed class DisplayOptionsTabTest
                 ("FlashHighlightCheckBox", NotificationCVars.FlashHighlight),
                 ("SoundHighlightCheckBox", NotificationCVars.SoundHighlight),
                 ("FlashGhostRoleCheckBox", NotificationCVars.FlashGhostRole),
-                ("SoundGhostRoleCheckBox", NotificationCVars.SoundGhostRole));
+                ("SoundGhostRoleCheckBox", NotificationCVars.SoundGhostRole),
+                ("QuickSignalsReceiveCheckBox", WGQuickSignalCVars.Receive),
+                ("QuickSignalsSoundCheckBox", WGQuickSignalCVars.Sound),
+                ("QuickSignalsChatCheckBox", WGQuickSignalCVars.Chat));
 
             OptionsTabTestHelper.AssertCheckBoxesApply<WGAccessibilityTab>(config,
                 ("DarkFlashCheckBox", DarkFlashCVars.Enabled));

@@ -54,7 +54,7 @@ public sealed class ShipAdminRescueTest
         await server.WaitAssertion(() =>
         {
             DrydockTest.SetFloor(pair, grid, 5);
-            serverUid = em.SpawnEntity(null, map.GridCoords);
+            serverUid = em.SpawnAttachedTo(null, map.GridCoords);
             var fireServer = em.AddComponent<FireControlServerComponent>(serverUid);
             fireServer.ConnectedGrid = grid;
             fireServer.ProcessingPower = 100;
@@ -118,7 +118,7 @@ public sealed class ShipAdminRescueTest
             if (!wasAdmin)
                 admins.PromoteHost(session);
 
-            body = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-60, 0), map.MapId));
+            body = em.Spawn("MobHuman", new MapCoordinates(new Vector2(-60, 0), map.MapId));
             server.PlayerMan.SetAttachedEntity(session, body);
             server.ConsoleHost.ExecuteCommand(session, $"{WGShipAdminCommands.Panel} {WGShipAdminCommands.SpawnArg}");
         });
@@ -187,9 +187,9 @@ public sealed class ShipAdminRescueTest
         await server.WaitAssertion(() =>
         {
             DrydockTest.SetFloor(pair, grid, 5);
-            trash = em.SpawnEntity("FoodPacketChipsTrash", new EntityCoordinates(grid, 1.5f, 1.5f));
+            trash = em.SpawnAttachedTo("FoodPacketChipsTrash", new EntityCoordinates(grid, 1.5f, 1.5f));
             Assert.That(server.System<TagSystem>().HasTag(trash, "Trash"), "Precondition: the wrapper is trash.");
-            puddle = em.SpawnEntity("Puddle", new EntityCoordinates(grid, 2.5f, 1.5f));
+            puddle = em.SpawnAttachedTo("Puddle", new EntityCoordinates(grid, 2.5f, 1.5f));
             light = DrydockTest.SpawnAnchored(pair, grid, "Poweredlight", new Vector2i(3, 3));
             var lights = server.System<PoweredLightSystem>();
             brokenBulb = lights.GetBulb(light)!.Value;
@@ -252,7 +252,7 @@ public sealed class ShipAdminRescueTest
             Assert.That(ships.SetHullFaction(session, grid, null, out result), Is.True, result);
             Assert.That(ships.BuildDetail(grid)!.Faction, Is.Empty, "The faction was not taken off.");
 
-            var body = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-40, 0), map.MapId));
+            var body = em.Spawn("MobHuman", new MapCoordinates(new Vector2(-40, 0), map.MapId));
             server.PlayerMan.SetAttachedEntity(session, body);
             Assert.That(ships.JumpTo(session, grid, out result), Is.True, result);
             var bodyXform = em.GetComponent<TransformComponent>(body);

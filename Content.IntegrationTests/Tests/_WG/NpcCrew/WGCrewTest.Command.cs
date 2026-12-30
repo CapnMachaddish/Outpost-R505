@@ -60,8 +60,8 @@ public sealed partial class WGCrewTest
                 new EntityCoordinates(deck, new Vector2(1.5f)), "hull")!.Value;
             SEntMan.GetComponent<HTNComponent>(radio).Enabled = false;
             var hull = SEntMan.SpawnAtPosition("WallSolid", new EntityCoordinates(deck, new Vector2(2.5f)));
-            var gun = SEntMan.SpawnEntity(null, new EntityCoordinates(deck, Vector2.One));
-            var shot = SEntMan.SpawnEntity(null, new EntityCoordinates(deck, Vector2.One));
+            var gun = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(deck, Vector2.One));
+            var shot = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(deck, Vector2.One));
             SEntMan.EnsureComponent<ShipWeaponProjectileComponent>(shot);
             SEntMan.EnsureComponent<ProjectileComponent>(shot).Weapon = gun;
             var hit = new ProjectileHitEvent(new DamageSpecifier { DamageDict = { ["Blunt"] = 5 } }, hull);

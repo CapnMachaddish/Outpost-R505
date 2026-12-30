@@ -114,11 +114,11 @@ public sealed class MameRomLibrary
 
     public INvramStore Nvram() => new NvramStore(_data);
 
-    public bool HasState(string game) => _data.Exists(StateFolder / $"{game}.sta");
+    public bool HasState(string game) => _data.Exists(SavedPath(_data, StatePath(game), OldStatePath(game)));
 
     public bool TryLoadState(string game, out byte[] state)
     {
-        var path = StateFolder / $"{game}.sta";
+        var path = SavedPath(_data, StatePath(game), OldStatePath(game));
         state = _data.Exists(path) ? _data.ReadAllBytes(path) : Array.Empty<byte>();
         return state.Length > 0;
     }
@@ -126,8 +126,19 @@ public sealed class MameRomLibrary
     public void SaveState(string game, byte[] state)
     {
         _data.CreateDir(StateFolder);
-        using var file = _data.OpenWrite(StateFolder / $"{game}.sta");
+        using var file = _data.OpenWrite(StatePath(game));
         file.Write(state, 0, state.Length);
+    }
+
+    // The engine only lets a client save certain file types; .sta and .nv files are from before that limit.
+    private static ResPath StatePath(string game) => StateFolder / $"{game}.sav";
+    private static ResPath OldStatePath(string game) => StateFolder / $"{game}.sta";
+    private static ResPath NvramPath(string game) => NvramFolder / $"{game}.bin";
+    private static ResPath OldNvramPath(string game) => NvramFolder / $"{game}.nv";
+
+    private static ResPath SavedPath(IWritableDirProvider data, ResPath path, ResPath old)
+    {
+        return data.Exists(path) ? path : old;
     }
 
     /// <summary>A lowercase file name with only the characters MAME set names use.</summary>
@@ -184,14 +195,14 @@ public sealed class MameRomLibrary
 
         public byte[] Load(string game)
         {
-            var path = NvramFolder / $"{game}.nv";
+            var path = SavedPath(_data, NvramPath(game), OldNvramPath(game));
             return _data.Exists(path) ? _data.ReadAllBytes(path) : null!;
         }
 
         public void Save(string game, byte[] data)
         {
             _data.CreateDir(NvramFolder);
-            using var file = _data.OpenWrite(NvramFolder / $"{game}.nv");
+            using var file = _data.OpenWrite(NvramPath(game));
             file.Write(data, 0, data.Length);
         }
     }

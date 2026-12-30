@@ -1,0 +1,126 @@
+# WOLFGATE(AdultContent): bar drinks from Floof, through Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0.
+
+- type: reagent
+  id: DragonsBlood
+  name: reagent-name-dragonsblood
+  parent: BaseAlcohol
+  desc: reagent-desc-dragonsblood
+  physicalDesc: reagent-physical-desc-blazing
+  flavor: dragonsblood
+  color: "#6b1414"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/dragonsblood.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.05
+      - !type:AdjustReagent
+        reagent: Blood
+        amount: 0.15
+
+- type: reagent
+  id: HolyVice
+  name: reagent-name-holyvice
+  parent: BaseAlcohol
+  desc: reagent-desc-holyvice
+  physicalDesc: reagent-physical-desc-holy
+  flavor: holyvice
+  color: "#420101"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/holyvice.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.15
+      - !type:AdjustReagent
+        reagent: Blood
+        amount: 0.15
+
+- type: reagent
+  id: SalvagersDelight
+  name: reagent-name-salvagersdelight
+  parent: BaseAlcohol
+  desc: reagent-desc-salvagersdelight
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: salvagersdelight
+  color: "#005500"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/salvagersdelight.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 3
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.4
+
+- type: reagent
+  id: SlimesDelight
+  name: reagent-name-slimesdelight
+  parent: BaseAlcohol
+  desc: reagent-desc-slimesdelight
+  physicalDesc: reagent-physical-desc-exotic-smelling
+  flavor: slimesdelight
+  color: "#031c08"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/slimesdelight.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.2
+
+- type: reagent
+  id: SyndicatesOverseer
+  name: reagent-name-syndicatesoverseer
+  parent: BaseAlcohol
+  desc: reagent-desc-syndicatesoverseer
+  physicalDesc: reagent-physical-desc-viscous
+  flavor: syndicatesoverseer
+  color: "#b22222"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/syndicatesoverseer.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.08
+      - !type:AdjustReagent
+        reagent: Blood
+        amount: 0.08

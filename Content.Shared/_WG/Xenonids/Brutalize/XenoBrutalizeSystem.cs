@@ -54,7 +54,7 @@ public sealed partial class XenoBrutalizeSystem : EntitySystem
 
         foreach (var extra in _entityLookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(mainTarget.Value), xeno.Comp.Range))
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, extra) || _mobState.IsDead(extra))
+            if (!_xeno.CanAreaAttackTarget(xeno, extra) || _mobState.IsDead(extra))
                 continue;
 
             if (args.HitEntities.Contains(extra))

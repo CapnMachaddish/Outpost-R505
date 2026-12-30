@@ -14,6 +14,8 @@ public sealed class WGCloneTemplate
 
     public List<ProtoId<EmoteVoicePrototype>>? EmoteVoices;
 
+    public float EmotePitch = EmoteVoiceRules.DefaultPitch;
+
     public bool HasSpeech;
 
     public ProtoId<SpeechSoundsPrototype>? SpeechSounds;
@@ -24,4 +26,7 @@ public sealed class WGCloneTemplate
 
     /// <summary>The custom body, whose hash is in the appearance.</summary>
     public BodyRigData? Body;
+
+    /// <summary>The height a reshaped slime came with, or null for one that kept it.</summary>
+    public float? OwnHeight;
 }

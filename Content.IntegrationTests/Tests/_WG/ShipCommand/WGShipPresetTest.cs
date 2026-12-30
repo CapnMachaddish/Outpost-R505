@@ -88,8 +88,8 @@ public sealed class WGShipPresetTest
             presets.Apply(second, WGShipPresetSystem.Deserialize(stored!)!, null, "test");
 
             // The officer was kept by player: a fresh body with a fresh card is still an officer on the fresh ship.
-            body = entMan.SpawnEntity("MobHuman", new EntityCoordinates(second, Vector2.Zero));
-            var card = entMan.SpawnEntity("PassengerIDCard", new EntityCoordinates(second, Vector2.Zero));
+            body = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(second, Vector2.Zero));
+            var card = entMan.SpawnAttachedTo("PassengerIDCard", new EntityCoordinates(second, Vector2.Zero));
             entMan.EnsureComponent<StationRecordKeyStorageComponent>(card);
             entMan.System<StationRecordKeyStorageSystem>().AssignKey(card, new StationRecordKey(42, second));
             Assert.That(entMan.System<InventorySystem>().TryEquip(body, card, "id", force: true), Is.True);

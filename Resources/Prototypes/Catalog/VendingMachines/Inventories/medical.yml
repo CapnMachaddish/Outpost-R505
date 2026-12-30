@@ -7,6 +7,7 @@
     Bloodpack: 5
     WGDeepBluePack: 3 # WOLFGATE(Moyo): the Moyo's blood pack; a blood pack does nothing for one
     WGWolfmedHydraulicFluidPack: 2 # WOLFGATE(Wolfmed): a chassis's blood pack, as the wall NanoMed stocks it
+    NitrousOxideTankFilled: 8 # WOLFGATE(Wolfmed): anaesthetic gas for surgery without a trip to atmos (#1739)
     Gauze: 5 # Frontier
     EpinephrineChemistryBottle: 3
     WGSpaceacillinChemistryBottle: 3 # WOLFGATE(Wolfmed): W7: the only cure for a spread infection (W5).
@@ -14,7 +15,7 @@
     WGWolfmedAntisepticSpray: 3 # WOLFGATE(Wolfmed): the topical way to clean a wound (W5 antiseptics work by touch).
     WGWolfmedAnalgesicPill: 6 # WOLFGATE(Wolfmed): CONSC: the weak rung of the painkiller ladder.
     WGWolfmedOpiateChemistryBottle: 2 # WOLFGATE(Wolfmed): CONSC: the strong rung.
-    WGWolfmedStimPen: 2 # WOLFGATE(Wolfmed): CONSC: thirty seconds on your feet, then the crash.
+    WGWolfmedStimPen: 1 # WOLFGATE(Wolfmed): limit emergency stimulant stock.
     WGWolfmedNaloxonePen: 2 # WOLFGATE(Wolfmed): M2: OD14, the opioid antagonist that reverses an overdose.
     WGWolfmedSplint: 4 # WOLFGATE(Wolfmed): V5: field treatment for a fracture, short of the table.
     Tourniquet: 4 # WOLFGATE(Wolfmed): ITEMS: stops a limb bleeding out; the standard kit's first tool.

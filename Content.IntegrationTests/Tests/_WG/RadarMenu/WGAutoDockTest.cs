@@ -5,6 +5,9 @@ using Content.Server._Mono.NPC.HTN;
 using Content.Server._WG.RadarMenu;
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
+using Content.Shared._NF.Shuttles.Events;
+using Content.Shared.Shuttles.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -35,8 +38,8 @@ public sealed class WGAutoDockTest
             (new Vector2i(0, 0), new Tile(1)), (new Vector2i(0, 1), new Tile(1)), (new Vector2i(0, 2), new Tile(1)),
         });
         entities.EnsureComponent<ShuttleComponent>(ship.Owner);
-        var shipDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 0.5f)));
-        var console = entities.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 2.5f)));
+        var shipDock = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 0.5f)));
+        var console = entities.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 2.5f)));
         entities.GetComponent<HTNComponent>(console).Enabled = false;
 
         var station = maps.CreateGridEntity(mapId);
@@ -46,7 +49,7 @@ public sealed class WGAutoDockTest
             (new Vector2i(0, 0), new Tile(1)), (new Vector2i(0, 1), new Tile(1)), (new Vector2i(0, 2), new Tile(1)),
             (new Vector2i(-1, 2), new Tile(1)), (new Vector2i(1, 2), new Tile(1)),
         });
-        var stationDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(station.Owner, new Vector2(0.5f, 0.5f)));
+        var stationDock = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(station.Owner, new Vector2(0.5f, 0.5f)));
         return new Setup(ship.Owner, shipDock, console, station.Owner, stationDock);
     }
 
@@ -138,7 +141,7 @@ public sealed class WGAutoDockTest
             // A world 6 km off whose orbit reaches 2 km out.
             var orbitMap = maps.CreateMap(out _);
             entities.EnsureComponent<Content.Shared._WG.Planets.WGOrbitLayerComponent>(orbitMap).Range = 2000f;
-            var planet = entities.SpawnEntity(null, new MapCoordinates(new Vector2(6000f, 0f), map.MapId));
+            var planet = entities.Spawn(null, new MapCoordinates(new Vector2(6000f, 0f), map.MapId));
             var sector = entities.EnsureComponent<Content.Shared._WG.Planets.WGSectorPlanetComponent>(planet);
             sector.OrbitMap = entities.GetNetEntity(orbitMap);
             sector.Sanctioned = false;
@@ -212,6 +215,47 @@ public sealed class WGAutoDockTest
             request.PhaseStart = server.Timing.CurTime - TimeSpan.FromSeconds(request.ApproachBudget - 1f);
             Assert.That(autoDock.Advance(console, request), Is.Null, "Within its budget it flies on.");
             Assert.That(request.Phase, Is.EqualTo(WGAutoDockPhase.Approach));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A flight mode set at the helm switches a flying autopilot off, or it would set its own mode again.</summary>
+    [Test]
+    public async Task PickingAFlightModeSwitchesTheAutopilotOff()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            entities.DeleteEntity(map.Grid);
+            var (ship, _, console, _, _) = Build(entities, map.MapId);
+            var helm = entities.GetComponent<ShuttleConsoleComponent>(console);
+            var htn = entities.GetComponent<HTNComponent>(console);
+            var pilot = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, new Vector2(0.5f, 1.5f)));
+            var elsewhere = new EntityCoordinates(map.MapUid, new Vector2(-200f, 0f));
+            htn.Blackboard.SetValue(helm.AutopilotTargetKey, elsewhere);
+            entities.System<ShipSteeringSystem>().Steer(console, elsewhere);
+
+            void Send(InertiaDampeningMode mode) => entities.EventBus.RaiseLocalEvent(console,
+                new SetInertiaDampeningRequest { Mode = mode, Actor = pilot, UiKey = ShuttleConsoleUiKey.Key });
+
+            // The helm asks for the current mode as it opens.
+            Send(InertiaDampeningMode.Query);
+            Assert.That(entities.HasComponent<ShipSteererComponent>(console), Is.True, "Opening the helm must not stop the autopilot.");
+
+            Send(InertiaDampeningMode.Anchor);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entities.HasComponent<ShipSteererComponent>(console), Is.False, "Park must stop the autopilot's steering.");
+                Assert.That(htn.Blackboard.TryGetValue<EntityCoordinates>(helm.AutopilotTargetKey, out _, entities), Is.False,
+                    "The autopilot must not set off again.");
+                Assert.That(entities.System<ShuttleSystem>().NfGetInertiaDampeningMode(console), Is.EqualTo(InertiaDampeningMode.Anchor),
+                    "The ship must stay parked.");
+            });
         });
 
         await pair.CleanReturnAsync();

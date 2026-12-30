@@ -5,9 +5,10 @@ pixel canvas, and clothing drawn for humans is refitted to it with displacement 
 `Docs/_WG/BodyRig/DESIGN.md` is the design.
 
 Players build them in the character studio (`CharacterStudio`), from the **Custom body** button of the creator's Body
-card. A body starts as all the character's doll draws but its hair: the parts of its species, its eyes and its
-markings, tinted by its skin and eye colour. After that its species markings are hidden, all but hair and facial hair;
-the creator's Markings tab says so, and the studio adds one as a part. Each part has four facings
+card. A new body starts with the species parts, eyes and markings in the character's colours. Hair, facial hair and
+underwear stay separate. Other species markings can be added as decoration in the studio. The **Underwear** section
+of the Markings tab controls the garments drawn over a body. `BodyRigSystem.Underwear.cs` uses clothing maps or
+the manual anchors saved on the body. See the Underwear module for fitting and older bodies. Each part has four facings
 of art, a kind (what it is in play), a color it is multiplied by (the wearer's skin or eyes, or one of its own), a side, a parent, the human part whose clothing it wears in each slot
 and a layer per facing.
 A limb hangs from what it is drawn on and is lost with it. A **body segment** is for a large part that isn't a limb: it
@@ -43,18 +44,20 @@ spawn, a scenario's crew) has its species' body until its own is read, and then 
 The shape counts in play:
 
 - A body larger than a human is hit in a larger circle than its species, up to 0.65 tiles, and still goes through doors;
-  a smaller one is a smaller target, down to three quarters of its species' circle. It weighs half to twice as much. The
+  a smaller one is a smaller target, down to three quarters of its species' circle. Its mass ranges from half to just under three times the baseline. The
   largest it gets counts: standing, walking, in a loop or in a pose kept while moving. Only shots and swings go by the
   larger circle. Doors, fire, lockers, step triggers, mines and the reach of hands go by the species' one; code that
   looks for bodies by their fixtures asks `BodyRigShapeSystem.Room.cs` where they are.
 - A large body eats, drinks, breathes from its tank and burns jetpack fuel (or a modsuit's ion charge) faster, by half of
   what it is larger, and is harder to shove. A small one is cheaper to keep (but breathes as any) and easier to shove, and is slowed more by
-  what it wears and holds: up to half as much again. All go by one size (`BodyRigShapeComponent.Size`, a human's is 1).
+  what it wears and holds: up to a fifth more for the smallest drawn bodies. All use `BodyRigShapeComponent.Metrics`. CharacterSize applies both profile sliders to ordinary and custom bodies.
 - Each hand after the second takes one of the torso's implant slots. What no longer fits stays on the character, as for a
   limb the body lacks. The studio's summary says what the size and the hands come to.
-- A large limb takes more before it comes off and is hit more often, a small one the reverse. All the limbs of a body
-  together take no more than a human's (but no limb less than a quarter of what it would), and the torso and the head
-  take what they always do.
+- A large limb takes more before it comes off and is hit more often. A small one is hit less often but takes as much as a
+  human's (`BodyRigSize.LimbSize` sets the aim, `BodyRigSize.Toughness` what it takes). The arms, hands, legs and
+  feet of a body together take no more than a human's (but none less than a quarter of what it would). Tails and segments
+  come on top: they weaken no other limb and none weakens them (`BodyRigShapeSystem.LimbShare`). CharacterSize then
+  multiplies all of them by the size toughness. The torso and the head take what they always do.
 - Armour protects no part that is drawn bare of its garment. A tail or a segment is protected by what it is drawn in:
   wrapped in cloth it needs armour that covers legs too. Every other part goes by its kind.
 - Held items, bags and suit storage are always seen from some side, and stay on the canvas, whatever anchors and frames
@@ -239,6 +242,7 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Sprite.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Sprite.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Talk.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Talk.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Template.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Template.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Underwear.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Underwear.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Wrap.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Wrap.cs)
 - [`Content.Client/_WG/BodyRig/ClickMapManager.BodyRig.cs`](../../../Content.Client/_WG/BodyRig/ClickMapManager.BodyRig.cs)
 - [`Content.Client/_WG/BodyRig/HandsSystem.BodyRig.cs`](../../../Content.Client/_WG/BodyRig/HandsSystem.BodyRig.cs)
@@ -261,6 +265,7 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigSpawnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigSplitTailTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigSplitTailTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigStatsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigStatsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigUnderwearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigUnderwearTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigUninitializedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigUninitializedTest.cs)
 
 ### Unit tests
@@ -334,12 +339,13 @@ outfits on every body, and asserts that every garment comes out unchanged on the
   - a custom body takes the species' place
   - a custom body replaces the species' layers just rebuilt
   - the doll has the profile's custom body
+  - whether underwear shows on it
 - [`Content.Client/Interaction/DragDropSystem.cs`](../../../Content.Client/Interaction/DragDropSystem.cs): what a custom body wears at anchors is where it is in the facing copied
 - [`Content.Client/Lobby/LobbyUIController.cs`](../../../Content.Client/Lobby/LobbyUIController.cs): its own bodies go to every character
 - [`Content.Client/Lobby/UI/CharacterPickerButton.xaml`](../../../Content.Client/Lobby/UI/CharacterPickerButton.xaml): a view that places what a custom body wears at anchors (xmlns:bodyRig above)
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml)
   - opens the custom body builder (HumanoidProfileEditor.BodyRig.cs)
-  - says that a custom body shows none of these (HumanoidProfileEditor.BodyRig.cs)
+  - says that a custom body shows none of these; outside the scroll area it pushes the preview out of the window
   - what the custom body changes in play (HumanoidProfileEditor.BodyRig.cs)
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs)
   - a custom body's anchors follow the preview's facing
@@ -354,6 +360,7 @@ outfits on every body, and asserts that every garment comes out unchanged on the
   - player-made bodies and each player's library of them
   - a library entry points at its body, which outlives it
   - hash of the character's custom body; empty for the species' own.
+  - whether underwear markings are drawn over the custom body.
 - [`Content.Server/_Mono/Body/Systems/BodyRejuvenateSystem.cs`](../../_Mono/Body/Systems/BodyRejuvenateSystem.cs): a custom body fits its own limbs
 - [`Content.Server/Atmos/EntitySystems/AtmosphereSystem.cs`](../../Atmos/EntitySystems/AtmosphereSystem.cs)
 - [`Content.Server/Atmos/EntitySystems/AtmosphereSystem.Hotspot.cs`](../../Atmos/EntitySystems/AtmosphereSystem.Hotspot.cs): a large body burns where it stands, not where it is hit
@@ -399,7 +406,9 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Shared/Ensnaring/SharedEnsnareableSystem.cs`](../../../Content.Shared/Ensnaring/SharedEnsnareableSystem.cs): a custom body without hands still wriggles out
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs)
   - copies have the same custom body
+  - and show the same underwear on it
   - the profile's custom body
+  - whether underwear shows on it
   - a loaded body has all its parts
   - fits the limbs to the custom body before anything goes in them
 - [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs): a large body reaches, and is reached, as far as any

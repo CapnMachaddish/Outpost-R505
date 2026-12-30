@@ -38,6 +38,12 @@
                SetWidth="96"
                Align="Center"
                Margin="0 396 0 0" />
+        <CheckBox Name="WheelPower"
+                  Text="{Loc 'wg-billiards-window-wheel'}"
+                  ToolTip="{Loc 'wg-billiards-window-wheel-tooltip'}"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Top"
+                  Margin="12 420 0 0" />
         <Label Text="{Loc 'wg-billiards-window-pocketed'}"
                StyleClasses="LabelKeyText"
                HorizontalAlignment="Right"

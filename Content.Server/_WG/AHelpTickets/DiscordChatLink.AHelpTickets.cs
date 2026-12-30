@@ -18,6 +18,9 @@ public sealed partial class DiscordChatLink
     /// <summary>How many tickets each player has had closed, and the latest, so a line held up can tell it missed one.</summary>
     private readonly Dictionary<NetUserId, (int Count, int Number, AHelpTicketState State)> _wgCloses = new();
 
+    /// <summary>Whether ahelp lines go to Discord threads at all: an ahelp channel is set.</summary>
+    public bool WGThreadsConfigured => _ahelpChannelId != null;
+
     /// <summary>A mark to hand to <see cref="WGClosedSince"/> later.</summary>
     public int WGCloseCount(NetUserId userId)
     {

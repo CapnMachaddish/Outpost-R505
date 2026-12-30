@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.CharacterSize; // WOLFGATE(CharacterSize)
 using Content.Client.StatusIcon;
 using Content.Client.UserInterface.Systems;
 using Content.Shared.Damage;
@@ -19,7 +20,7 @@ namespace Content.Client.Overlays;
 /// <summary>
 /// Overlay that shows a health bar on mobs.
 /// </summary>
-public sealed class EntityHealthBarOverlay : Overlay
+public sealed partial class EntityHealthBarOverlay : Overlay // WOLFGATE(Wolfmed): functional bar and condition glyphs
 {
     private readonly IEntityManager _entManager;
     private readonly IPrototypeManager _prototype;
@@ -76,11 +77,19 @@ public sealed class EntityHealthBarOverlay : Overlay
                 continue;
 
             // we use the status icon component bounds if specified otherwise use sprite
-            var bounds = _entManager.GetComponentOrNull<StatusIconComponent>(uid)?.Bounds ?? spriteComponent.Bounds;
+            // WOLFGATE(CharacterSize) START: a tall character's bar goes over its head, not its face
+            // var bounds = _entManager.GetComponentOrNull<StatusIconComponent>(uid)?.Bounds ?? spriteComponent.Bounds;
+            var bounds = CharacterSizeOverhead.Bounds(_entManager, uid, spriteComponent, _entManager.GetComponentOrNull<StatusIconComponent>(uid)?.Bounds);
+            // WOLFGATE END
             var worldPos = _transform.GetWorldPosition(xform, xformQuery);
 
             if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
                 continue;
+
+            // WOLFGATE(Wolfmed) START: draw the reserve and state rather than a legacy damage ratio.
+            if (DrawWolfmed(uid, handle, bounds, worldPos, rotationMatrix))
+                continue;
+            // WOLFGATE END
 
             // we are all progressing towards death every day
             if (CalcProgress(uid, mobStateComponent, damageableComponent, mobThresholdsComponent) is not { } deathProgress)

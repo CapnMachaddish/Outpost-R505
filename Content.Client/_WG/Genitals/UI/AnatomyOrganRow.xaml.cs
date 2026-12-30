@@ -22,6 +22,7 @@ public sealed partial class AnatomyOrganRow : PanelContainer
         var group = new ButtonGroup(false);
         SetUp(NormalButton, GenitalVisibility.Normal, group);
         SetUp(HiddenButton, GenitalVisibility.AlwaysHidden, group);
+        SetUp(UnderButton, GenitalVisibility.ShowUnderClothing, group);
         SetUp(ThroughButton, GenitalVisibility.ShowThroughClothing, group);
     }
 
@@ -40,6 +41,7 @@ public sealed partial class AnatomyOrganRow : PanelContainer
         var button = visibility switch
         {
             GenitalVisibility.AlwaysHidden => HiddenButton,
+            GenitalVisibility.ShowUnderClothing => UnderButton,
             GenitalVisibility.ShowThroughClothing => ThroughButton,
             _ => NormalButton,
         };

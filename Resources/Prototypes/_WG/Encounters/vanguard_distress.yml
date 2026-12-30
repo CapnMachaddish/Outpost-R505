@@ -57,7 +57,7 @@
       target: patrol
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -155,7 +155,7 @@
       target: frigate
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -175,7 +175,7 @@
       target: frigate
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -195,7 +195,7 @@
       target: frigate
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -215,7 +215,7 @@
       target: frigate
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -338,7 +338,7 @@
       target: capital
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -358,7 +358,7 @@
       target: capital
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -378,7 +378,7 @@
       target: capital
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -398,7 +398,7 @@
       target: capital
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [ Horsefly, Tick ]
+    vessels: [ Horsefly, Tick, QJ490 ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]

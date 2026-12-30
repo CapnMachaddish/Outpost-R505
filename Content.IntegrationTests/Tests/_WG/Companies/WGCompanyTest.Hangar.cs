@@ -87,7 +87,20 @@ public sealed partial class WGCompanyTest
             }
             state = await Send(new(WGCompanyAction.Refresh));
             Assert.That(state.Own!.Members, Has.Length.EqualTo(3));
-            state = await Send(new(WGCompanyAction.BuyLicence) { CompanyId = id.Value, Vessel = "Guppy" });
+
+            // Only a rank the owner gave Manage hangar buys ships.
+            await Run(() => companies.HandleRequest(new(WGCompanyAction.BuyLicence) { CompanyId = id.Value, Vessel = "Guppy" }, hands[0]));
+            state = await Send(new(WGCompanyAction.Refresh));
+            Assert.That(state.Own!.Licences, Is.Empty, "A recruit can't buy a licence.");
+            var recruit = state.Own.Ranks[^1];
+            state = await Send(new(WGCompanyAction.UpsertRank)
+            {
+                CompanyId = id.Value, RankId = recruit.Id, Name = recruit.Title, BaseJob = recruit.BaseJob,
+                Permissions = recruit.Permissions | WGCompanyPermissions.ManageHangar,
+            });
+            Assert.That(state.Own!.Ranks[^1].Permissions, Is.EqualTo(recruit.Permissions | WGCompanyPermissions.ManageHangar), state.Message);
+            await Run(() => companies.HandleRequest(new(WGCompanyAction.BuyLicence) { CompanyId = id.Value, Vessel = "Guppy" }, hands[0]));
+            state = await Send(new(WGCompanyAction.Refresh));
             Assert.That(state.Own!.Licences.Single().Vessel, Is.EqualTo("Guppy"), state.Message);
             Assert.That(state.Own.Balance, Is.EqualTo(100000), "The licence price comes out of the account.");
             await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
@@ -147,7 +160,7 @@ public sealed partial class WGCompanyTest
                 ticker.SetGamePreset("Sandbox");
                 ticker.StartRound(force: true);
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                    em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
             });
             state = await Send(new(WGCompanyAction.Launch) { CompanyId = id.Value, LicenceId = licence });
             Assert.That(state.Own!.Licences.Single().Launched, Is.True, state.Message);
@@ -212,7 +225,7 @@ public sealed partial class WGCompanyTest
                 Assert.That(ownerCard.Comp.LocalizedJobTitle, Is.EqualTo(ownerRank), "A member in the overflow job shows their rank, not Vagrant.");
 
                 // Breaking it or stripping it for sale pays nothing.
-                var console = em.SpawnEntity(null, MapCoordinates.Nullspace);
+                var console = em.Spawn(null, MapCoordinates.Nullspace);
                 var drydock = em.AddComponent<WGDrydockConsoleComponent>(console);
                 Assert.That(server.System<WGDrydockSystem>().BreakRefusal(console, drydock, grid), Is.Not.Null);
                 em.DeleteEntity(console);
@@ -227,7 +240,7 @@ public sealed partial class WGCompanyTest
                     Assert.That(pricing.GetPrice(uid, includeContents: false), Is.Zero, $"{em.ToPrettyString(uid)} sells for nothing.");
                 }
                 Assert.That(properties, Is.GreaterThan(10));
-                var loose = em.SpawnEntity("SheetSteel", new EntityCoordinates(grid, default));
+                var loose = em.SpawnAttachedTo("SheetSteel", new EntityCoordinates(grid, default));
                 Assert.That(pricing.GetPrice(loose), Is.GreaterThan(0), "Things brought aboard later keep their value.");
             });
             state = await Send(new(WGCompanyAction.Launch) { CompanyId = id.Value, LicenceId = licence });
@@ -248,6 +261,19 @@ public sealed partial class WGCompanyTest
                 Assert.That(access.SetMode(ship, Content.Shared._WG.ShipAccess.WGShipAccessMode.Company), Is.True);
                 Assert.That(ship.Comp.CompanyName, Is.EqualTo("Hangar Works"));
                 Assert.That(ship.Comp.CompanyKeys, Is.Not.Empty, "The owner's issued ID is a company key.");
+            });
+
+            // The ship stays the company's after everyone leaves its crew.
+            await server.WaitPost(() => onRequest.Invoke(roundSetup, new object[]
+                { new WGRoundSetupRequest(WGRoundSetupAction.Leave) { LobbyId = crew.Id }, new EntitySessionEventArgs(hands[0]) }));
+            crewState = await Crew(new(WGRoundSetupAction.Leave) { LobbyId = crew.Id });
+            Assert.That(crewState.Lobbies.Any(lobby => lobby.Id == crew.Id), Is.False);
+            await pair.RunTicksSync(pair.SecondsToTicks(2.5f));
+            await server.WaitAssertion(() =>
+            {
+                var grid = em.GetComponent<TransformComponent>(owner.AttachedEntity!.Value).GridUid!.Value;
+                Assert.That(em.TryGetComponent(grid, out WGCompanyShipComponent flown), Is.True, "Disbanding the crew took the company's tag off its ship.");
+                Assert.That(flown!.Tag, Is.EqualTo("HNGR"));
             });
         }
         finally

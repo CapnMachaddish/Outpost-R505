@@ -32,14 +32,14 @@ public sealed class NarcoticHandInTest
 
         await server.WaitPost(() =>
         {
-            var pallet = entMan.SpawnEntity("ContrabandPallet", map.GridCoords);
+            var pallet = entMan.SpawnAttachedTo("ContrabandPallet", map.GridCoords);
             Assert.That(entMan.GetComponent<TransformComponent>(pallet).Anchored, "The pallet needs to be anchored to sell from.");
             for (var i = 0; i < baggies; i++)
             {
-                handedIn.Add(entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords));
+                handedIn.Add(entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords));
             }
 
-            console = entMan.SpawnEntity("ComputerContrabandPalletConsole", map.GridCoords);
+            console = entMan.SpawnAttachedTo("ComputerContrabandPalletConsole", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(console, new ContrabandPalletSellMessage { Actor = console });
         });
         await pair.RunTicksSync(5);

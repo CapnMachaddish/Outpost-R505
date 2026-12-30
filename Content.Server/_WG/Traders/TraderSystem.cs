@@ -19,10 +19,14 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Carrying;
 using Content.Server.Chat.Systems;
 using Content.Server.Stack;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
+using Content.Shared._WG.BankLedger;
+using Content.Shared._WG.ShipCommand;
 using Content.Shared.Chat;
 using Content.Shared.Climbing.Components;
 using Content.Shared._NF.Bank;
+using Content.Shared._WG.RaceDiona;
 using Content.Shared._WG.Traders;
 using Content.Shared.Access.Components;
 using Content.Shared.Body.Systems;
@@ -294,7 +298,7 @@ public sealed partial class TraderSystem : EntitySystem
             return;
 
         var coords = new EntityCoordinates(gridUid, _map.TileCenterToVector(gridUid, grid, tile));
-        ent.Comp.ZoneMarkerEntity = Spawn(ent.Comp.ZoneMarker, coords);
+        ent.Comp.ZoneMarkerEntity = SpawnAttachedTo(ent.Comp.ZoneMarker, coords);
     }
 
     private bool TryGetTableTile(Entity<TraderComponent> ent,
@@ -334,7 +338,8 @@ public sealed partial class TraderSystem : EntitySystem
             foreach (var uid in _lookup.GetLocalEntitiesIntersecting(gridUid, tile, 0f,
                          LookupFlags.Dynamic | LookupFlags.Sundries))
             {
-                if (!HasComp<ItemComponent>(uid) || Transform(uid).Anchored)
+                // Cash or goods already taken this tick wait to be deleted; they can't pay twice.
+                if (!HasComp<ItemComponent>(uid) || Transform(uid).Anchored || EntityManager.IsQueuedForDeletion(uid))
                     continue;
 
                 results.Add(uid);
@@ -344,7 +349,7 @@ public sealed partial class TraderSystem : EntitySystem
         }
 
         if (_container.TryGetContainer(ent, TraderComponent.OfferContainerId, out var container))
-            results.AddRange(container.ContainedEntities);
+            results.AddRange(container.ContainedEntities.Where(uid => !EntityManager.IsQueuedForDeletion(uid)));
 
         return results;
     }
@@ -460,13 +465,19 @@ public sealed partial class TraderSystem : EntitySystem
         if (!_proto.TryIndex(ent.Comp.Dialogue, out var dialogue))
             return false;
 
-        if (ent.Comp.Killable && _mobState.IsIncapacitated(ent))
+        if (IsOut(ent))
             return false;
 
-        // Whoever hurt the trader is not served again.
-        if (TryComp<TraderFleeComponent>(ent, out var fled) && fled.Attackers.Contains(customer))
+        if (WasHurtBy(ent, customer))
         {
             _popup.PopupEntity(Loc.GetString("trader-wont-trade"), ent.Owner, customer);
+            return false;
+        }
+
+        // What a body on loan carries isn't its player's to sell.
+        if (HasComp<WGBorrowedBodyComponent>(customer))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-diona-borrowed-refuse-console"), ent.Owner, customer);
             return false;
         }
 
@@ -495,12 +506,38 @@ public sealed partial class TraderSystem : EntitySystem
         return true;
     }
 
+    /// <summary>A killable trader who is down or dead trades with nobody.</summary>
+    private bool IsOut(Entity<TraderComponent> ent) => ent.Comp.Killable && _mobState.IsIncapacitated(ent);
+
+    /// <summary>Whoever hurt the trader is not served again.</summary>
+    private bool WasHurtBy(EntityUid trader, EntityUid customer) => CompOrNull<TraderFleeComponent>(trader)?.Attackers.Contains(customer) == true;
+
     /// <summary>
-    /// Turns away a customer the trader's commanded ship has barred, ending any conversation with them. True when it did.
+    /// Whether the trader would deal with this customer, for a sale made without a conversation. The refusal is what he
+    /// would tell them, or null if he says nothing.
+    /// </summary>
+    public bool Serves(Entity<TraderComponent> ent, EntityUid customer, out string? refusal)
+    {
+        refusal = null;
+        if (IsOut(ent))
+            return false;
+
+        if (WasHurtBy(ent, customer))
+        {
+            refusal = Loc.GetString("trader-wont-trade");
+            return false;
+        }
+
+        return !_shipServices.Refuses(ent.Owner, customer, WGShipServiceKind.Counter, out refusal);
+    }
+
+    /// <summary>
+    /// Turns away a customer the trader's commanded ship has barred, or its station's contractors won't serve, ending
+    /// any conversation with them. True when it did.
     /// </summary>
     public bool TurnAway(Entity<TraderComponent> ent, EntityUid customer)
     {
-        if (!_shipServices.Refuses(ent.Owner, customer, out var refusal))
+        if (!_shipServices.Refuses(ent.Owner, customer, WGShipServiceKind.Counter, out var refusal))
             return false;
 
         _popup.PopupEntity(refusal, ent.Owner, customer);
@@ -1030,6 +1067,10 @@ public sealed partial class TraderSystem : EntitySystem
         }
 
         var remainder = price - cashTotal - goodsTotal;
+        // A caller that says what the payment is for, such as the shop, keeps its label.
+        var ledger = EntityManager.System<WGBankLedgerSystem>();
+        var (kind, note) = ledger.CurrentReason() ?? (WGBankLedgerKind.Purchase, Name(ent));
+        using var ledgerReason = ledger.Reason(kind, note);
         if (!_bank.TryBankWithdraw(customer, remainder))
         {
             _bank.TryGetBalance(customer, out var balance);
@@ -1163,7 +1204,7 @@ public sealed partial class TraderSystem : EntitySystem
     /// </summary>
     public EntityUid PrintReceipt(Entity<TraderComponent> ent, string name, string content)
     {
-        var paper = Spawn(ent.Comp.ReceiptPrototype, GetOutputCoordinates(ent));
+        var paper = SpawnAttachedTo(ent.Comp.ReceiptPrototype, GetOutputCoordinates(ent));
         _metaData.SetEntityName(paper, name);
 
         if (!TryComp<PaperComponent>(paper, out var paperComp))

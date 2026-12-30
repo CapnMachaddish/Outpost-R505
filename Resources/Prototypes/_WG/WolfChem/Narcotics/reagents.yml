@@ -217,3 +217,20 @@
       - !type:WGDose
         profile: WGHalo
         perUnit: 1
+
+# In the stimulant auto-injector only: 2 u hold off stuns for 200 seconds. It gives no high and no habit.
+- type: reagent
+  id: WGCombatStabiliser
+  name: wg-reagent-name-combat-stabiliser
+  group: Narcotics
+  desc: wg-reagent-desc-combat-stabiliser
+  physicalDesc: reagent-physical-desc-translucent
+  flavor: bitter
+  color: "#d8e8f4"
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.01
+      effects:
+      - !type:WGDose
+        profile: WGCombatStabiliser
+        perUnit: 1

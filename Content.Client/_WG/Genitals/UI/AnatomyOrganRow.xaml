@@ -8,6 +8,7 @@
             <Label Text="{Loc 'wg-anatomy-visibility'}" StyleClasses="CreatorFieldLabel" MinWidth="80" VAlign="Center" />
             <Button Name="NormalButton" Text="{Loc 'wg-anatomy-visibility-normal'}" ToggleMode="True" StyleClasses="OpenRight" />
             <Button Name="HiddenButton" Text="{Loc 'wg-anatomy-visibility-hidden'}" ToggleMode="True" StyleClasses="OpenBoth" />
+            <Button Name="UnderButton" Text="{Loc 'wg-anatomy-visibility-under'}" ToolTip="{Loc 'wg-genitals-visibility-under-tooltip'}" ToggleMode="True" StyleClasses="OpenBoth" />
             <Button Name="ThroughButton" Text="{Loc 'wg-anatomy-visibility-through'}" ToggleMode="True" StyleClasses="OpenLeft" />
         </BoxContainer>
     </BoxContainer>

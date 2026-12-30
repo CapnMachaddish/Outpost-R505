@@ -22,12 +22,18 @@
         decal2:
           True: { visible: false }
           False: { visible: true }
+# WOLFGATE(Resprites): Added a new layer that shows the lock's light when the locker is open to facilitate finding it in low-light conditions.
+        lockOpen:
+          True: { visible: true, state: unlocked-open }
+          False: { visible: false }
+
   - type: ContainerContainer
     containers:
       entity_storage: !type:Container
       paper_label: !type:ContainerSlot # Defined for any locker inheriting a physical one.
 
 # Fuel / materials storage
+
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
   id: LockerWallColorFuelPlasma
@@ -38,10 +44,9 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#b97644"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
-      color: "#b97644"
+      color: "#fb21d5" # WOLFGATE(Resprites): Changed color of the locker to match plasma fuel canisters.
     - state: door-decal-line-01
       map: [ decal1 ]
       color: "#fff4e2"
@@ -53,6 +58,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -64,7 +75,6 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#287529"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#287529"
@@ -78,6 +88,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded  # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -89,7 +105,6 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#ae2023"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#ae2023"
@@ -104,6 +119,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded  # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -115,10 +136,9 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#b97644"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
-      color: "#b97644"
+      color: "#7d438d" # WOLFGATE(Resprites): Changed color of the locker to match IRE fuel canisters.
     - state: door-decal-line-01
       map: [ decal1 ]
       color: "#fff4e2"
@@ -130,6 +150,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -141,13 +167,12 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#c67421"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#c67421"
     - state: door-decal-line-01
       map: [ decal1 ]
-      color: "#ac221c"
+      color: "#f4d81e"
     - state: door-decal-fuel-uranium
       map: [ decal2 ]
     - state: welded
@@ -155,6 +180,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -166,11 +197,10 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#707070"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#707070"
-    - state: door-decal-line-01
+    - state: door-decal-line-04 # WOLFGATE(Resprites): Changed the displayed decal to better fit with the resprited icon.
       map: [ decal1 ]
       color: "#ad8c27"
     - state: door-decal-engi-01
@@ -181,6 +211,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 # Safety equipment: radiation protection, boihazard etc.
 - type: entity
@@ -193,7 +229,6 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#c82d2d"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#c82d2d"
@@ -204,6 +239,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -215,7 +256,6 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#ead152"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#ead152"
@@ -227,6 +267,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -238,7 +284,6 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#7c2900"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#7c2900"
@@ -249,6 +294,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -260,7 +311,6 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#3a493e"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#3a493e"
@@ -271,6 +321,12 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 # Other: Chemistry wall locker
 - type: entity
@@ -297,12 +353,28 @@
         ent: null
 
 - type: entity
-  id: ClosetWallN2
-  name: emergency nitrogen wall closet
+  id: CabinetWallO2 # WOLFGATE(Resprites): rename the O2 wall cabinet prototype
+  name: emergency oxygen cabinet
   parent: BaseWallClosetOld #WOLFGATE(Resprites): Fixes shit NF lockers
-  description: It's a storage unit for emergency breath masks and N2 tanks.
+  description: A standard-issue storage unit for emergency breath masks and O2 tanks.
   components:
   - type: Sprite
+    offset: -0.15625, -0.09375 # WOLFGATE(Resprites): Adjusted offset to match the new resprited locker sprite.
+    sprite: _NF/Structures/Storage/wall_locker.rsi
+  - type: Appearance
+  - type: EntityStorageVisuals
+    stateBaseClosed: o2
+    stateDoorOpen: o2_open
+    stateDoorClosed: o2_door
+
+- type: entity
+  id: CabinetWallN2 # WOLFGATE(Resprites): rename the N2 wall cabinet prototype
+  name: emergency nitrogen cabinet
+  parent: BaseWallClosetOld #WOLFGATE(Resprites): Fixes shit NF lockers
+  description: A standard-issue storage unit for emergency breath masks and N2 tanks.
+  components:
+  - type: Sprite
+    offset: -0.15625, -0.09375 # WOLFGATE(Resprites): Adjusted offset to match the new resprited locker sprite.
     sprite: _NF/Structures/Storage/wall_locker.rsi
   - type: Appearance
   - type: EntityStorageVisuals
@@ -311,18 +383,51 @@
     stateDoorClosed: n2_door
 
 - type: entity
-  id: ClosetWallO2N2
-  name: emergency internals wall closet
+  id: CabinetWallO2N2 # WOLFGATE(Resprites): rename the mixed-gas wall cabinet prototype
+  name: emergency internals cabinet
   parent: BaseWallClosetOld #WOLFGATE(Resprites): Fixes shit NF lockers
-  description: It's a storage unit for emergency breathing equipment for all species.
+  description: A standard-issue storage unit for emergency breathing equipment for all species.
   components:
   - type: Sprite
+    offset: -0.15625, -0.09375 # WOLFGATE(Resprites): Adjusted offset to match the new resprited locker sprite.
     sprite: _NF/Structures/Storage/wall_locker.rsi
   - type: Appearance
   - type: EntityStorageVisuals
     stateBaseClosed: o2n2
     stateDoorOpen: o2n2_open
     stateDoorClosed: o2n2_door
+
+# WOLFGATE(Resprites) START: move the maintenance and fire cabinets to the NF wall-locker sprites for consistency with the other cabinets.
+- type: entity
+  id: CabinetWall
+  name: wall cabinet
+  parent: BaseWallClosetOld
+  description: A standard-issue storage unit.
+  components:
+  - type: Sprite
+    offset: -0.15625, -0.09375
+    sprite: _NF/Structures/Storage/wall_locker.rsi
+  - type: Appearance
+  - type: EntityStorageVisuals
+    stateBaseClosed: maint
+    stateDoorOpen: maint_open
+    stateDoorClosed: maint_door
+
+- type: entity
+  id: CabinetWallFire
+  name: emergency fire-safety cabinet
+  parent: BaseWallClosetOld
+  description: A standard-issue storage unit for fire-fighting supplies.
+  components:
+  - type: Sprite
+    offset: -0.15625, -0.09375
+    sprite: _NF/Structures/Storage/wall_locker.rsi
+  - type: Appearance
+  - type: EntityStorageVisuals
+    stateBaseClosed: fire
+    stateDoorOpen: fire_open
+    stateDoorClosed: fire_door
+# WOLFGATE END
 
 - type: entity
   id: NFPrisonerClosetWallOrange

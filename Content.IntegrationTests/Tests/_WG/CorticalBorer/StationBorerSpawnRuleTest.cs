@@ -65,7 +65,7 @@ public sealed class StationBorerSpawnRuleTest
         maps.SetTile(grid, Vector2i.Zero, map.Tile.Tile);
         entMan.AddComponent<StationMemberComponent>(grid).Station = station;
 
-        var vent = entMan.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+        var vent = entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
         entMan.AddComponent<VentCritterSpawnLocationComponent>(vent);
         return (station, grid);
     }

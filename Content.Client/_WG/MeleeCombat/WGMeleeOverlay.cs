@@ -123,6 +123,22 @@ public sealed class WGMeleeOverlay : Overlay
                 var (arc, reach, mode) = SwingShape(_entities, _combat, uid, windup);
 
                 var committed = _combat.Committed(uid, combatant, windup);
+                var split = _combat.SplitOffset(uid, combatant, windup);
+                if (split != Angle.Zero)
+                {
+                    // The false one of two: the same wedge on the other side, with nothing inside it.
+                    var decoy = _telegraphs.Next();
+                    decoy.SetParameter("kind", 0f);
+                    decoy.SetParameter("progress", _combat.WindupShare(combatant));
+                    decoy.SetParameter("commit", _combat.Stat(uid, windup, WGMeleeStat.WindupCommitShare));
+                    decoy.SetParameter("mode", (float) WGMeleeModeMark.None);
+                    decoy.SetParameter("fill_color", committed ? CommittedFill : WindupFill);
+                    decoy.SetParameter("rim_color", WindupRim);
+                    decoy.SetParameter("mode_color", Color.Transparent);
+                    WGMeleeTelegraphShaders.Draw(handle, decoy, position, (rotation - split).ToWorldVec(), arc, reach, time);
+                    facing = (rotation + split).ToWorldVec();
+                }
+
                 var shader = _telegraphs.Next();
                 shader.SetParameter("kind", 0f);
                 shader.SetParameter("progress", _combat.WindupShare(combatant));

@@ -12,10 +12,16 @@ public sealed partial class WGGunnerDutyComponent : Component
     [ViewVariables] public TimeSpan NextReach;
     [ViewVariables] public bool AtConsole;
 
-    /// <summary>When the costlier checks that the gunner still holds his post next run.</summary>
+    /// <summary>When the costlier checks that the gunner still holds its post next run.</summary>
     [ViewVariables] public TimeSpan NextPostCheck;
 
     /// <summary>How far off the target the guns are laid right now, by the gunner's skill.</summary>
     [ViewVariables] public System.Numerics.Vector2 AimError;
     [ViewVariables] public TimeSpan NextAimError;
+
+    /// <summary>The ship the gunner's pack fights together; chosen before a nearer threat while it can be engaged.</summary>
+    [ViewVariables] public EntityUid? Focus;
+
+    /// <summary>A part of <see cref="Focus"/> to lay the guns on, in its own frame, such as its engines; null for the hull.</summary>
+    [ViewVariables] public System.Numerics.Vector2? AimPoint;
 }

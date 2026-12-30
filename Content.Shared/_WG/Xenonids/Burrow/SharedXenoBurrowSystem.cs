@@ -162,7 +162,7 @@ public abstract partial class SharedXenoBurrowSystem : EntitySystem
                 var entitiesToStun = _entityLookup.GetEntitiesInRange(burrower, burrower.Comp.UnburrowStunRange);
                 foreach (var entity in entitiesToStun)
                 {
-                    if (!_xeno.CanAbilityAttackTarget(burrower, entity))
+                    if (!_xeno.CanAreaAttackTarget(burrower, entity))
                         continue;
 
                     _stun.TryParalyze(entity, burrower.Comp.UnburrowStunLength, false);

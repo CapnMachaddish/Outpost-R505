@@ -12,7 +12,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.FactionLock;
 
 /// <summary>Caches the local player's per-character faction locks and checks job eligibility for the UI.</summary>
-public sealed class WGFactionLockClientSystem : EntitySystem
+public sealed partial class WGFactionLockClientSystem : EntitySystem
 {
     [Dependency] private IBaseClient _client = default!;
     [Dependency] private IClientPreferencesManager _preferences = default!;
@@ -109,8 +109,15 @@ public sealed class WGFactionLockClientSystem : EntitySystem
     {
         reason = null;
         var locked = GetLock(profile);
-        if (WGFactionLockPolicy.IsAllowed(locked, job.AssignedCompany.Id))
+        if (WGFactionLockPolicy.IsAllowed(locked, job))
             return true;
+
+        if (WGFactionLockPolicy.IsCommandPost(job))
+        {
+            reason = FormattedMessage.FromUnformatted(Loc.GetString("wg-faction-lock-disallowed-command",
+                ("locked", WGFactionLockPolicy.DisplayName(locked!, _prototypes))));
+            return false;
+        }
 
         var attempted = WGFactionLockPolicy.LockedFactionOf(job.AssignedCompany.Id) ?? job.AssignedCompany.Id;
         reason = FormattedMessage.FromUnformatted(Loc.GetString("wg-faction-lock-disallowed",

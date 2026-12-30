@@ -549,6 +549,9 @@
   - type: Sprite
     sprite: _WG/Fishing/loot.rsi
     state: rod_fiberglass
+  - type: Clothing
+    sprite: _WG/Fishing/loot.rsi
+    equippedState: rod_fiberglass
   - type: WGFishingRod
     windowBonus: 0.75
     biteSpeed: 0.85
@@ -569,6 +572,9 @@
   - type: Sprite
     sprite: _WG/Fishing/loot.rsi
     state: rod_iridium
+  - type: Clothing
+    sprite: _WG/Fishing/loot.rsi
+    equippedState: rod_iridium
   - type: WGFishingRod
     windowBonus: 1.5
     biteSpeed: 0.7

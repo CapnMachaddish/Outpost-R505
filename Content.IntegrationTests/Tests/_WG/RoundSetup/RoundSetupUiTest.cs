@@ -147,7 +147,7 @@ public sealed partial class RoundSetupUiTest
                 Assert.That(button.VisibleInTree, Is.True);
                 Assert.That(button.Icon, Is.Not.Null);
                 Assert.That(Descendants(button).OfType<TextureRect>().Single().TextureScale, Is.EqualTo(Vector2.One));
-                Assert.That(button.ToolTip, Does.StartWith("Crew Setup"));
+                Assert.That(button.ToolTip, Is.EqualTo(Loc.GetString("wg-round-setup-toolbar-tooltip")));
                 Assert.That(Content.Client.UserInterface.BoundKeyHelper.ShortKeyName(button.BoundKey), Is.EqualTo(" "));
                 Assert.That(button.Pressed, Is.False);
             });
@@ -193,8 +193,9 @@ public sealed partial class RoundSetupUiTest
             row = Named<WGRoundSetupCrewRow>(screen, "RoundSetupCrewRow" + id);
             Assert.That(row.Height, Is.EqualTo(34));
             Assert.That(Labels(row), Does.Contain("Mercy medical crew"));
-            Assert.That(screen.ServerInfo.Parent!.Parent!.Height -
-                (screen.ServerInfo.Parent.Position.Y + screen.ServerInfo.Parent.Height), Is.LessThanOrEqualTo(1));
+            // With the round info gone, the crew list runs to the bottom of the menu page.
+            var crews = Named<Control>(screen, "LobbyMenuScroll");
+            Assert.That(crews.Parent!.Height - (crews.Position.Y + crews.Height), Is.LessThanOrEqualTo(1));
         });
         await Click(pair, row);
         await pair.Client.WaitAssertion(() =>
@@ -500,8 +501,9 @@ public sealed partial class RoundSetupUiTest
                 Assert.That(control.GlobalPosition.Y + control.Height, Is.LessThanOrEqualTo(height + 1), control.Name);
             }
             Assert.That(screen.RightSide.GlobalPosition.X, Is.GreaterThan(screen.ReadyButton.GlobalPosition.X));
-            Assert.That(screen.ServerInfo.VisibleInTree, Is.True);
-            Assert.That(screen.ServerInfo.GlobalPosition.Y, Is.GreaterThan(screen.RoundSetupButton.GlobalPosition.Y));
+            // The round info gave way to the test merge panel, which a build without test merges hides.
+            Assert.That(screen.ServerInfo.VisibleInTree, Is.False);
+            Assert.That(screen.TestMerges.Visible, Is.False);
             Assert.That(Named<Control>(screen, "ActiveCrews").GlobalPosition.Y,
                 Is.GreaterThanOrEqualTo(screen.LeaveButton.GlobalPosition.Y + screen.LeaveButton.Height));
             // The crew list keeps a usable height; a short window scrolls the whole menu page to reach the rest.
@@ -509,7 +511,7 @@ public sealed partial class RoundSetupUiTest
             var pageBottom = page.GlobalPosition.Y + page.Height;
             Assert.That(Named<Control>(screen, "LobbyMenuScroll").Height, Is.GreaterThanOrEqualTo(120));
             Assert.That(pageBottom, Is.LessThanOrEqualTo(height + 1));
-            foreach (var control in new[] { screen.LeaveButton, screen.ServerInfo.Parent! })
+            foreach (var control in new Control[] { screen.LeaveButton, Named<Control>(screen, "LobbyMenuScroll") })
             {
                 // Scroll the page to the control, as far as it goes, and expect all of it in view.
                 page.SetScrollValue(new Vector2(0, control.GlobalPosition.Y - page.GlobalPosition.Y));
@@ -519,7 +521,7 @@ public sealed partial class RoundSetupUiTest
                 page.SetScrollValue(Vector2.Zero);
                 page.Arrange(UIBox2.FromDimensions(page.Position, page.Size));
             }
-            Assert.That(screen.ServerInfo.GlobalPosition.X, Is.LessThan(screen.Chat.GlobalPosition.X));
+            Assert.That(Named<Control>(screen, "ActiveCrews").GlobalPosition.X, Is.LessThan(screen.Chat.GlobalPosition.X));
             foreach (var button in new[] { screen.ReadyButton, screen.RoundSetupButton, screen.CustomizeButton })
                 Assert.That(button.Label.Align, Is.EqualTo(Label.AlignMode.Left));
             Assert.That(screen.ReadyButton.HasStyleClass("LobbyNavPrimary"), Is.True);
@@ -775,7 +777,8 @@ public sealed partial class RoundSetupUiTest
             Assert.That(next.ToolTip, Is.EqualTo(Loc.GetString("wg-round-setup-ready-needs-job")));
             Assert.That(Descendants(window).Any(control => control.Name == "RoundSetupReady"), Is.False);
             var picker = Named<OptionButton>(window, "RoundSetupPersonalJob");
-            Assert.That(picker.ItemCount, Is.EqualTo(state.RoleJobs.Length + 1));
+            // The openings, the line for no job yet, and Ship AI, which the leader can take before there is a ship with a core.
+            Assert.That(picker.ItemCount, Is.EqualTo(state.RoleJobs.Length + 2));
             Assert.That(Descendants(picker.OptionsScroll).OfType<Button>().Where(button => button.Disabled)
                 .All(button => !string.IsNullOrWhiteSpace(button.ToolTip)), Is.True);
         });

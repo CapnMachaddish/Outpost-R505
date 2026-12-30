@@ -1,5 +1,6 @@
 using Content.Shared.Storage.Components; // Frontier: Server<Shared
 using Content.Shared.Examine;
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item.ItemToggle; // DeltaV
@@ -35,6 +36,10 @@ public sealed partial class MagnetPickupSystem : EntitySystem
     private const int WGPileSize = 64;
     private static readonly TimeSpan WGPileBackoff = TimeSpan.FromSeconds(5);
     private readonly HashSet<EntityUid> _wgNear = new();
+    private readonly Stopwatch _wgTimer = new();
+
+    /// <summary>What the magnets of the last scan cost; the server's slow-tick log names it.</summary>
+    public WGMagnetCost WGLastCost { get; private set; }
     // WOLFGATE END
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -113,6 +118,11 @@ public sealed partial class MagnetPickupSystem : EntitySystem
         if (_timing.CurTick.Value % 3 != 2)
             return;
 
+        // WOLFGATE(Performance) START: a scan has taken up to 211 ms of a live tick, so it notes what on
+        _wgTimer.Restart();
+        var wgCost = new WGMagnetCost { Tick = _timing.CurTick };
+        // WOLFGATE END
+
         var query = EntityQueryEnumerator<MagnetPickupComponent, StorageComponent, TransformComponent, MetaDataComponent>();
         var currentTime = _timing.CurTime;
 
@@ -122,6 +132,7 @@ public sealed partial class MagnetPickupSystem : EntitySystem
                 continue;
 
             comp.NextScan = currentTime + ScanDelay; // Frontier: no need to rerun if built late in-round
+            var wgStart = _wgTimer.Elapsed; // WOLFGATE(Performance)
 
             // Frontier: combine DeltaV/White Dream's magnet toggle with old system
             if (comp.MagnetCanBeEnabled)
@@ -160,10 +171,15 @@ public sealed partial class MagnetPickupSystem : EntitySystem
             // WOLFGATE(Performance) START: one set reused for every magnet, and a big pile it can take none of waits 5 s
             // foreach (var near in _lookup.GetEntitiesInRange(uid, comp.Range, LookupFlags.Dynamic | LookupFlags.Sundries))
             _wgNear.Clear();
+            var wgLookup = _wgTimer.Elapsed;
             _lookup.GetEntitiesInRange(uid, comp.Range, _wgNear, LookupFlags.Dynamic | LookupFlags.Sundries);
+            wgCost.LookupMs += (_wgTimer.Elapsed - wgLookup).TotalMilliseconds;
+            wgCost.Magnets++;
+            wgCost.Found += _wgNear.Count;
             if (_wgNear.Count >= WGPileSize)
                 comp.NextScan = currentTime + WGPileBackoff; // put back below if anything is taken
             var wgInserted = false;
+            var wgMaxSize = _storage.GetMaxItemSize((uid, storage)); // WOLFGATE(TradeGoods): see below
             foreach (var near in _wgNear)
             // WOLFGATE END
             {
@@ -180,12 +196,20 @@ public sealed partial class MagnetPickupSystem : EntitySystem
                 if (_whitelistSystem.IsWhitelistFail(storage.Whitelist, near))
                     continue;
 
+                if (_whitelistSystem.IsBlacklistPass(storage.Blacklist, near)) // WOLFGATE(TradeGoods): a blacklisted item ended the scan
+                    continue;
+
                 if (!TryComp<ItemComponent>(near, out var item))
+                    continue;
+
+                // WOLFGATE(TradeGoods) START: an item with no room is passed over; it ended the scan, so nothing smaller went in
+                if (_item.GetSizePrototype(item.Size) > wgMaxSize)
                     continue;
 
                 var itemSize = _item.GetItemShape((near, item)).GetArea();
                 if (itemSize > totalSlots - slotCount)
-                    break;
+                    continue;
+                // WOLFGATE END
 
                 // Count only objects we _could_ insert.
                 count++;
@@ -199,8 +223,15 @@ public sealed partial class MagnetPickupSystem : EntitySystem
                 var nearMap = _transform.GetMapCoordinates(near, xform: nearXform);
                 var nearCoords = _transform.ToCoordinates(moverCoords.EntityId, nearMap);
 
-                if (!_storage.Insert(uid, near, out var stacked, storageComp: storage, playSound: !playedSound))
-                    break; // Frontier: continue<break
+                // WOLFGATE(Performance) START: timed
+                // if (!_storage.Insert(uid, near, out var stacked, storageComp: storage, playSound: !playedSound))
+                var wgInsert = _wgTimer.Elapsed;
+                var wgTook = _storage.Insert(uid, near, out var stacked, storageComp: storage, playSound: !playedSound);
+                wgCost.InsertMs += (_wgTimer.Elapsed - wgInsert).TotalMilliseconds;
+                if (!wgTook)
+                    continue; // Frontier: continue<break, WOLFGATE(TradeGoods): back to continue; MaxEntitiesToInsert limits the tries
+                wgCost.Taken++;
+                // WOLFGATE END
 
                 slotCount += itemSize; // Frontier: adjust size (assume it's in a new slot)
 
@@ -217,8 +248,21 @@ public sealed partial class MagnetPickupSystem : EntitySystem
             // WOLFGATE(Performance) START: a magnet that took something from a big pile keeps its one-second scan
             if (wgInserted)
                 comp.NextScan = currentTime + ScanDelay;
+            var wgSpent = (_wgTimer.Elapsed - wgStart).TotalMilliseconds;
+            if (wgSpent > wgCost.SlowestMs)
+            {
+                wgCost.SlowestMs = wgSpent;
+                wgCost.Slowest = uid;
+                wgCost.SlowestFound = _wgNear.Count;
+            }
+
             _wgNear.Clear();
             // WOLFGATE END
         }
+
+        // WOLFGATE(Performance) START
+        wgCost.Ms = _wgTimer.Elapsed.TotalMilliseconds;
+        WGLastCost = wgCost;
+        // WOLFGATE END
     }
 }

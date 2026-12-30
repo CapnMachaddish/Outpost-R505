@@ -11,7 +11,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Gags;
 
 /// <summary>Adds the glowing partner of each in-hand and worn layer, before the item's colours tint them.</summary>
-public sealed class WGGlowPartnerLayersSystem : EntitySystem
+public sealed partial class WGGlowPartnerLayersSystem : EntitySystem
 {
     [Dependency] private IResourceCache _resources = default!;
 

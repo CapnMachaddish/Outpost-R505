@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/31/2026 07:44:33
-  entityCount: 1796
+  entityCount: 1797
 maps: []
 grids:
 - 1
@@ -7344,7 +7344,7 @@ entities:
     - type: Transform
       pos: 0.5,30.5
       parent: 1
-- proto: PlayerStationAiTSFMC
+- proto: WGShipAiCoreTSFMC
   entities:
   - uid: 1080
     components:
@@ -11263,4 +11263,11 @@ entities:
           ents:
           - 1291
           - 1292
+- proto: WGSpawnBorgAiShipTSF
+  entities:
+  - uid: 1797
+    components:
+    - type: Transform
+      pos: -4.5,1.5
+      parent: 1
 ...

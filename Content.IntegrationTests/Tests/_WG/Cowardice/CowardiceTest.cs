@@ -4,7 +4,9 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.Cowardice;
 using Content.Server._WG.Strangers;
+using Content.Server._WG.Numob;
 using Content.Server._WG.Traders;
+using Content.Shared._WG.Traders;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.Hands.EntitySystems;
@@ -37,7 +39,7 @@ public sealed class CowardiceTest
             gravity.Enabled = true;
             gravity.Inherent = true;
             server.EntMan.Dirty(map.Grid.Owner, gravity);
-            player = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            player = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         return (map, player);
@@ -52,7 +54,7 @@ public sealed class CowardiceTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            npc = entMan.SpawnEntity(prototype, new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
+            npc = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
             var coward = entMan.GetComponent<WGCowardiceComponent>(npc);
             coward.Cowardice = cowardice;
             coward.Flee = flee;
@@ -66,7 +68,7 @@ public sealed class CowardiceTest
                 entMan.DeleteEntity(held);
             if (armed)
             {
-                var gun = entMan.SpawnEntity("WeaponPistolMk58", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var gun = entMan.SpawnAttachedTo("WeaponPistolMk58", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(player, gun), Is.True);
             }
         });
@@ -177,8 +179,23 @@ public sealed class CowardiceTest
         {
             Assert.That(server.EntMan.GetComponent<WGCowardiceComponent>(trader).State, Is.EqualTo(WGCowardState.Fleeing));
             var flee = server.EntMan.GetComponent<TraderFleeComponent>(trader);
-            Assert.That(flee.Threat, Is.EqualTo(player), "He should run from the gunman.");
+            Assert.That(server.EntMan.GetComponent<MobSensesComponent>(trader).Threat, Is.EqualTo(player), "He should run from the gunman.");
             Assert.That(flee.Attackers, Is.Empty, "A gun that never fired is not a reason to refuse him custom.");
+            Assert.That(server.System<SharedHandsSystem>().TryDrop(player));
+            server.EntMan.GetComponent<WGCowardiceComponent>(trader).Until = TimeSpan.Zero;
+            server.EntMan.GetComponent<MobWaryComponent>(trader).HoldTime = TimeSpan.FromSeconds(0.5);
+        });
+
+        await pair.RunSeconds(3f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<WGCowardiceSystem>().IsScared(trader), Is.False);
+            Assert.That(server.System<TraderFleeSystem>().IsSpooked(trader), Is.False);
+            var merchant = server.EntMan.GetComponent<TraderComponent>(trader);
+            var market = server.System<TraderSystem>();
+            Assert.That(market.TryStartConversation((trader, merchant), player), Is.True);
+            Assert.That(merchant.Customer, Is.EqualTo(player));
+            market.EndConversation((trader, merchant), false);
         });
         await pair.CleanReturnAsync();
     }

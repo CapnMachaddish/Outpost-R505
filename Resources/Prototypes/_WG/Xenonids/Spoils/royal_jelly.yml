@@ -62,6 +62,14 @@
         - ReagentId: WGXenoRoyalJelly
           Quantity: 10
   - type: StaticPrice
+    price: 13500
+
+# Other fauna drop ordinary chitin.
+- type: entity
+  parent: ChitinChunk
+  id: WGXenoChitinChunk
+  components:
+  - type: StaticPrice
     price: 6000
 
 # Hearts cut whole from a dead xeno (WGXenoSpoils): a research server takes each as points, full for the first of each
@@ -70,26 +78,130 @@
   parent: RMCOrganXenoHeartT1
   id: WGXenoHeartSpecimenT1
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 15
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 15
+  - type: Extractable
+    grindableSolutionName: goo
+  - type: StaticPrice
+    price: 13500
   - type: WGXenoHeart
-    points: 10000
+    points: 20000
 
 - type: entity
   parent: RMCOrganXenoHeartT2
   id: WGXenoHeartSpecimenT2
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 35
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 35
+  - type: Extractable
+    grindableSolutionName: goo
+  - type: StaticPrice
+    price: 27000
   - type: WGXenoHeart
-    points: 20000
+    points: 40000
 
 - type: entity
   parent: RMCOrganXenoHeartT3
   id: WGXenoHeartSpecimenT3
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 75
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 75
+  - type: Extractable
+    grindableSolutionName: goo
+  - type: StaticPrice
+    price: 45000
   - type: WGXenoHeart
-    points: 35000
+    points: 70000
 
 - type: entity
   parent: RMCOrganXenoHeartTQ
   id: WGXenoHeartSpecimenTQ
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 200
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 200
+  - type: Extractable
+    grindableSolutionName: goo
+  - type: StaticPrice
+    price: 108000
   - type: WGXenoHeart
-    points: 75000
+    points: 150000
+
+- type: entity
+  parent: WGXenoHeartSpecimenTQ
+  id: WGXenoHeartBloodQueen
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 350
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 350
+  - type: Extractable
+    grindableSolutionName: goo
+  - type: StaticPrice
+    price: 150000
+  - type: WGXenoHeart
+    points: 200000
+
+- type: entity
+  parent: BaseItem
+  id: WGXenoBloodSample
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 15
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 15
+  - type: Extractable
+    grindableSolutionName: goo
+  - type: WGXenoSample
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/beaker.rsi
+    state: beaker
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 3000
+  - type: WGXenoHeart
+    points: 7500
+
+- type: entity
+  parent: WGXenoBloodSample
+  id: WGXenoPlasmaSample
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 40
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 40
+  - type: Extractable
+    grindableSolutionName: goo
+  - type: StaticPrice
+    price: 6500
+  - type: WGXenoHeart
+    points: 15000

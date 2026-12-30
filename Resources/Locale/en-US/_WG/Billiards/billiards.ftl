@@ -1,6 +1,8 @@
 wg-billiards-window-title = Billiards
 wg-billiards-window-power = Power
 wg-billiards-window-power-value = { $power }%
+wg-billiards-window-wheel = Wheel
+wg-billiards-window-wheel-tooltip = Set the power with the mouse wheel while you drag. The drag then only aims.
 wg-billiards-window-pocketed = Pocketed
 wg-billiards-window-pocketed-count = { $count } / { $total }
 wg-billiards-window-join = Join game
@@ -12,7 +14,7 @@ wg-billiards-window-restart = Restart
 wg-billiards-window-help-tooltip =
     Hold a billiards cue to play. Right-click a table to take one from its rack.
     To shoot, press on the felt, drag the way the ball should go, and let go. The further you drag, the harder the shot.
-    Mouse wheel while dragging: fine aim.
+    Mouse wheel while dragging: fine aim, or power if Wheel is checked.
     Right click while dragging: put the shot down.
     Ball in hand: move the cue ball and click to place it. Right click to pick it up again.
 

@@ -187,6 +187,11 @@ public partial class SharedBodySystem
 
         if (TryComp<BodyPartAppearanceComponent>(args.Part, out var partAppearance))
             RemoveAppearance(uid, partAppearance, args.Part);
+
+        // WOLFGATE(Augments) START: a prosthetic takes its look along, or a limb that grows back is drawn as the prosthetic
+        if (partAppearance != null && args.Part.Comp.BaseLayerId != null)
+            _humanoid.WgForgetPartLook((uid, bodyAppearance), partAppearance.Type, partAppearance.ID);
+        // WOLFGATE END
     }
 
     protected void UpdateAppearance(EntityUid target,

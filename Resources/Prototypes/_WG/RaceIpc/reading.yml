@@ -1,0 +1,6 @@
+# The mark on a machine reading in chat. The icon tag takes its picture from a job icon.
+- type: jobIcon
+  parent: JobIcon
+  id: WGIpcReadingIcon
+  icon: /Textures/_WG/FontAwesome/Solid/microchip.svg.192dpi.png
+  allowSelection: false

@@ -23,7 +23,9 @@ public sealed partial class WGXenoHeartSystem : EntitySystem
             return;
 
         var (points, repeats) = Feed(ent, (target, server));
-        var message = repeats == 0
+        var message = HasComp<WGXenoSampleComponent>(ent)
+            ? Loc.GetString("wg-xeno-sample-inserted", ("points", points))
+            : repeats == 0
             ? Loc.GetString("wg-xeno-heart-inserted", ("points", points))
             : Loc.GetString("wg-xeno-heart-inserted-repeat", ("points", points), ("times", repeats));
         _popup.PopupEntity(message, target, args.User);
@@ -44,3 +46,7 @@ public sealed partial class WGXenoHeartSystem : EntitySystem
         return (points, repeats);
     }
 }
+
+/// <summary>Uses the heart reward ledger with a separate sample category.</summary>
+[RegisterComponent]
+public sealed partial class WGXenoSampleComponent : Component;

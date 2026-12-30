@@ -89,7 +89,7 @@ public sealed partial class FaunaBurrowSystem : EntitySystem
             var index = comp.Index % comp.Prototypes.Count;
             var proto = comp.Prototypes[index];
             comp.Index = (index + 1) % comp.Prototypes.Count;
-            var spawned = Spawn(proto, xform.Coordinates);
+            var spawned = SpawnAttachedTo(proto, xform.Coordinates);
             comp.Spawned.Add(spawned);
             _audio.PlayPvs(comp.SpawnSound, uid);
 

@@ -37,7 +37,7 @@ public sealed class UsedShipUnsavableTest
         {
             var grid = maps.CreateGridEntity(map.MapId);
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
-            var item = entMan.SpawnEntity("Paper", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+            var item = entMan.SpawnAttachedTo("Paper", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
             entMan.AddComponent<WGUnsavableTestComponent>(item).Broken = 2;
 
             // The engine logs the component that failed as an error, which is right live but fails a test.

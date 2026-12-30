@@ -4,6 +4,8 @@ using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared._WG.ShipAi;
+using Content.Shared._WG.Xenonids.Construction.ResinWhisper;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
@@ -144,7 +146,9 @@ public sealed partial class WGShipAccessServerSystem
             Dirty(uid, mono);
         }
 
-        if (!IsShipReader(uid) || _emag.CheckFlag(uid, EmagType.Access) || !_accessReader.GetMainAccessReader(uid, out var found))
+        // A door broken into while the ship was unlocked is the ship's again once it locks. Broken into while locked, it
+        // keeps what the breaker did: see Released below.
+        if (!IsShipReader(uid) || _emag.CheckFlag(uid, EmagType.Access) && !HasComp<DoorComponent>(uid) || !_accessReader.GetMainAccessReader(uid, out var found))
             return;
 
         var reader = found.Value;
@@ -302,10 +306,10 @@ public sealed partial class WGShipAccessServerSystem
         return HasComp<TurbineComponent>(uid) && HasComp<LockComponent>(uid);
     }
 
-    /// <summary>A door that can take a rule of its own. Firelocks answer to the atmosphere, not the owner.</summary>
+    /// <summary>A door that can take a rule of its own. Firelocks answer to the atmosphere and resin doors to the hive, not the owner.</summary>
     private bool IsRuledDoor(EntityUid uid)
     {
-        return HasComp<DoorComponent>(uid) && !HasComp<FirelockComponent>(uid);
+        return HasComp<DoorComponent>(uid) && !HasComp<FirelockComponent>(uid) && !HasComp<ResinDoorComponent>(uid);
     }
 
     /// <summary>A nuclear reactor with a lock, so the ship's owner and crew can unlock its controls.</summary>
@@ -430,7 +434,7 @@ public sealed partial class WGShipAccessServerSystem
     {
         var keys = new HashSet<StationRecordKey>();
         var cardKey = false;
-        var query = EntityQueryEnumerator<ShuttleDeedComponent, StationRecordKeyStorageComponent>();
+        var query = AllEntityQuery<ShuttleDeedComponent, StationRecordKeyStorageComponent>();
         while (query.MoveNext(out var uid, out var deed, out var storage))
         {
             if (deed.ShuttleUid != ship.Owner || storage.Key is not { } key)
@@ -438,6 +442,11 @@ public sealed partial class WGShipAccessServerSystem
 
             keys.Add(key);
             cardKey |= HasComp<IdCardComponent>(uid);
+
+            // While the ship's AI is out driving a cyborg, the cyborg's own card makes it the owner at the helm.
+            if (HasComp<WGAiDeedCardComponent>(uid) && _aiDeeds.DrivenCyborg(uid) is { } cyborg && _access.TryGetWornCard(cyborg, out var carried) &&
+                CompOrNull<StationRecordKeyStorageComponent>(carried)?.Key is { } carriedKey)
+                keys.Add(carriedKey);
         }
 
         if (!cardKey && ship.Comp.BuyerKey is { } buyer)

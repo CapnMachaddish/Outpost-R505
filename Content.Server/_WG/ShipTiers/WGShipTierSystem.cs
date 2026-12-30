@@ -20,7 +20,7 @@ namespace Content.Server._WG.ShipTiers;
 /// Caps each fighting faction's capitals by its members online, keeps a new capital grounded while it is built and
 /// locks a lost capital's slot for a while.
 /// </summary>
-public sealed class WGShipTierSystem : EntitySystem
+public sealed partial class WGShipTierSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private DockingSystem _docking = default!;

@@ -173,6 +173,7 @@ namespace Content.Server.Lathe
                 avgTemp /= _environments.Count;
                 var wasHot = heatComp.IsHot;
                 heatComp.IsHot = heatComp.TemperatureCap != null && avgTemp + heatComp.EnergyPerSecond / totalHeatCap > heatComp.TemperatureCap;
+                WgNoteAir(heatComp, avgTemp); // WOLFGATE(Lathe): what the examine text gives as the reason
                 if (heatComp.IsHot)
                     continue;
                 else if (wasHot && !latheComp.Paused)
@@ -186,6 +187,7 @@ namespace Content.Server.Lathe
                 {
                     _atmosphere.AddHeat(env, heatPerTile);
                 }
+                WgWakeAir((uid, xform), position); // WOLFGATE(Lathe): the heated tiles pass their heat on to the room
             }
         }
 
@@ -247,12 +249,13 @@ namespace Content.Server.Lathe
             // // Mono - debt
             // if (!canDebt && !CanProduceEnd((uid, component), recipe, quantity)) // Frontier: 1<quantity
             //     return false;
-            if ((!canDebt && !HasRecipe(uid, recipe, component)) || !CanQueue(component, recipe, quantity))
+            if ((!canDebt && !HasRecipe(uid, recipe, component)) || !CanQueue(component, recipe, quantity, actor))
                 return false;
             // WOLFGATE END
 
             // Frontier: queue up a batch
-            if (component.Queue.Count > 0 && component.Queue[^1].Recipe.ID == recipe.ID)
+            // if (component.Queue.Count > 0 && component.Queue[^1].Recipe.ID == recipe.ID)
+            if (CanMerge(component, recipe, actor)) // WOLFGATE(Lathe): only with this person's own batch, so each print is known to whoever queued it
                 component.Queue[^1].ItemsRequested += quantity;
             else
                 component.Queue.Add(new LatheRecipeBatch(recipe, 0, quantity,
@@ -286,6 +289,7 @@ namespace Content.Server.Lathe
 
             var batch = component.Queue[batchIndex];
             component.PrintingBatch = batch.Index;
+            component.PrintingShared = batch.Shared;
             // WOLFGATE END
             var actor = batch.Actor; // Mono: Adds actor
             var recipe = batch.Recipe;
@@ -304,12 +308,23 @@ namespace Content.Server.Lathe
             // }
             // WOLFGATE END
 
+            var wgFromStock = 0; // WOLFGATE(TradeGoods): what the faction's stock paid of this print
             foreach (var (mat, amount) in recipe.Materials)
             {
                 var adjustedAmount = -AdjustMaterial(amount, recipe.MaterialDiscountScale, component.FinalMaterialUseMultiplier);
+                // WOLFGATE(TradeGoods) START: a faction's stock pays for its ship vouchers first
+                var fromStock = _factionStock.Draw(uid, recipe, mat, -adjustedAmount);
+                wgFromStock += fromStock;
+                adjustedAmount += fromStock;
+                // WOLFGATE END
 
                 _materialStorage.TryChangeMaterialAmount(uid, mat, adjustedAmount);
             }
+
+            // WOLFGATE(TradeGoods) START: the other lathes on the station show what is left of the stock
+            if (wgFromStock > 0)
+                _factionStock.RefreshOthers(uid);
+            // WOLFGATE END
 
             // WOLFGATE(Lathe) START: draw reagents and parts from linked silos too
             // foreach (var (reag, amount) in recipe.Reagents)
@@ -446,7 +461,13 @@ namespace Content.Server.Lathe
                 // <Mono>
                 // Add the actor that previously queued to looped items
                 if (comp.Loop)
-                    TryAddToQueue(uid, comp.CurrentRecipe, 1, comp, prodComp.Actor, true);
+                {
+                    // WOLFGATE(Lathe) START: a looped print of a batch several people added to stays nobody's in particular
+                    // TryAddToQueue(uid, comp.CurrentRecipe, 1, comp, prodComp.Actor, true);
+                    if (TryAddToQueue(uid, comp.CurrentRecipe, 1, comp, prodComp.Actor, true) && comp.PrintingShared)
+                        comp.Queue[^1].Shared = true;
+                    // WOLFGATE END
+                }
 
                 _deviceLink.SendSignal(uid, comp.ProducedPort, true);
                 // </Mono>
@@ -653,7 +674,7 @@ namespace Content.Server.Lathe
         private void OnHeatExamine(Entity<LatheHeatProducingComponent> ent, ref ExaminedEvent args)
         {
             if (ent.Comp.IsHot)
-                args.PushMarkup(Loc.GetString("lathe-heat-producing-too-hot"));
+                args.PushMarkup(WgHeatReason(ent.Comp)); // WOLFGATE(Lathe): was lathe-heat-producing-too-hot, also shown in a vacuum
         }
 
         // Frontier: modify item value

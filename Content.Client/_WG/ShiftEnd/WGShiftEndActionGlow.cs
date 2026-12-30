@@ -10,7 +10,7 @@ namespace Content.Client._WG.ShiftEnd;
 /// Drawn over the shift-end action's button: a gold border that pulses, and a band of light that sweeps across it.
 /// Draws nothing once the button holds another action, until <see cref="WGShiftEndActionGlowSystem"/> takes it off.
 /// </summary>
-public sealed class WGShiftEndActionGlow : Control
+public sealed partial class WGShiftEndActionGlow : Control
 {
     [Dependency] private IGameTiming _timing = default!;
 

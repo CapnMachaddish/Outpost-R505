@@ -44,7 +44,10 @@ are at war with it too). NPC faction `WGAds` (`ai_factions.yml`): `defaultHostil
 ## Hulls and crews
 
 The hulls are copies of Mono's ADS maps in `Resources/SharedMaps/_WG/AdsIncursion/` (vessel grids must live in
-`SharedMaps`): `nebula.yml`, `wyrm.yml`, `zenith.yml`, `razorn.yml`, `wyvern.yml`. The copies lose their ghost-role
+`SharedMaps`): `nebula.yml`, `wyrm.yml`, `zenith.yml`, `razorn.yml`, `wyvern.yml`. `razor.yml` is a Wolfgate edit of
+`razorn.yml`: the scuttle charge is out, a gunnery console and low-power server are in, a Flayer stands on each nose
+corner, and it has four 100 kJ APCs in place of one basic one, which give it full thrust from the moment it spawns (the
+ship draws 48 kW while its substation starts at 5 kW and ramps up over some 20 s; four 50 kJ APCs ran flat after 6 s). The copies lose their ghost-role
 spawners (`SpawnRedactedBorg`, `SpawnRedactedBorgPlaytime`, `PlayerStationAiRedacted`, and the Wyvern's
 `StationAiUploadComputerUnlocked`): a ghost at the helm of a node would fly the threat away. The turret-mob spawners (`SpawnMobWeaponTurret*`) stay: an automated hull defends its decks. Vessel
 prototypes `WGAdsNebula`, `WGAdsWyrm`, `WGAdsZenith`, `WGAdsRazorN`, `WGAdsWyvern` (`vessels.yml`), parent
@@ -56,6 +59,7 @@ above its appraisal so the shipyard arbitrage test holds.
 | Nebula | Sunder, Scythe, Harbringer, Flayer; no shield | node (the hub) |
 | Wyrm | Entropy torpedo, Tartarus, Flayer | sentinel, sweep, interdictor |
 | Zenith | Sunder, Scythe, Reaper, Flayer; shield | reserved: a fortified node at tier 5 (not built in this pass) |
+| Razor | two Flayers | fighter: wing of a sweep or interdictor |
 | Razor N | none; scuttle charge | not used by the campaign |
 | Wyvern | capital batteries; turret mobs | the tier 5 dreadnought |
 
@@ -89,8 +93,9 @@ interrogating ship turns on no rival encounter ship by itself either; it answers
   hull is worth boarding for).
 - `WGAdsSentinel`: lead Wyrm, Persistent, `evades: false`, pilot and gunner and one hand, warn 1200 m, attack 700 m.
   The campaign orders it `GoTo` its node (500 m) then `Circle` it.
-- `WGAdsSweep`: lead Wyrm alone, Transient, `duration: 3600`, warn 1200 m, attack 700 m, no wing.
-- `WGAdsInterdictor`: lead Wyrm, Persistent, `evades: false`, warn 1200 m, attack 700 m, `objectives: [ Hold ]` once
+- `WGAdsSweep`: lead Wyrm and wing Razor (pilot and gunner, on `Escort`), Transient, `duration: 3600`, warn 1200 m,
+  attack 700 m. It breaks with its lead, and the wing turns for home.
+- `WGAdsInterdictor`: lead Wyrm and wing Razor as a sweep, Persistent, `evades: false`, warn 1200 m, attack 700 m, `objectives: [ Hold ]` once
   arrived. The conflict boat (below).
 - `WGAdsDeployment`: lead Nebula, Persistent; a later node flying out from a standing one, as a Reaver convoy.
 - `WGAdsDreadnought`: lead Wyvern, Persistent, `platform: false` (a ship under way), `evades: false`, deckhands 8,

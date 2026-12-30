@@ -20,7 +20,7 @@ namespace Content.Client._WG.AdminObserver.UI;
 /// The Presence tab: the manifest toggle, the avatar presets and their editor, and the staff marker. It shows the
 /// admin's saved document and sends each change as it is made; what comes back from the server redraws it.
 /// </summary>
-public sealed class WGObserverPresenceTab : BoxContainer
+public sealed partial class WGObserverPresenceTab : BoxContainer
 {
     [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IClientConsoleHost _console = default!;

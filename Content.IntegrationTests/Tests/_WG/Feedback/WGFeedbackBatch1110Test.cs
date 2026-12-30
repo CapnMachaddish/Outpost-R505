@@ -28,8 +28,8 @@ public sealed class WGFeedbackBatch1110Test
         EntityUid body = default, locker = default;
         await server.WaitPost(() =>
         {
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            locker = entMan.SpawnEntity("ClosetEmergency", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            locker = entMan.SpawnAttachedTo("ClosetEmergency", map.GridCoords);
         });
         await server.WaitRunTicks(pair.SecondsToTicks(2f));
 
@@ -77,10 +77,10 @@ public sealed class WGFeedbackBatch1110Test
             Assert.That(kit, Does.Contain("SyndicateJawsOfLife"), "Precondition: the kit has no jaws.");
             foreach (var bagId in new[] { "ClothingBackpackMedical", "ClothingBackpackDuffelMedical", "ClothingBackpackSatchelMedical", "ClothingBackpackMessengerMedical" })
             {
-                var bag = entMan.SpawnEntity(bagId, map.GridCoords);
+                var bag = entMan.SpawnAttachedTo(bagId, map.GridCoords);
                 foreach (var item in kit)
                 {
-                    var ent = entMan.SpawnEntity(item, map.GridCoords);
+                    var ent = entMan.SpawnAttachedTo(item, map.GridCoords);
                     Assert.That(storage.Insert(bag, ent, out _, playSound: false), Is.True, $"{item} does not fit in a {bagId} with the rest of the kit.");
                 }
                 entMan.DeleteEntity(bag);

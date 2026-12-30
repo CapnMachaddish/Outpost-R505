@@ -1,42 +1,31 @@
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.Numob;
 using Content.Shared.Mobs.Systems;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.NpcCrew.Systems;
 
-/// <summary>Picks vermin for pest hunters to chase down; <c>WGCrewPestOperator</c> hands the pick to the HTN.</summary>
-public sealed class WGCrewPestSystem : EntitySystem
+/// <summary>
+/// Picks vermin for pest hunters to chase down and hands each to numob as an attack command, so numob's combat
+/// subtree runs it down. One hunter to a pest, by numob's errand claim.
+/// </summary>
+public sealed partial class WGCrewPestSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private MobCommandSystem _commands = default!;
+    [Dependency] private MobErrandSystem _errands = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGCrewSystem _crew = default!;
     [Dependency] private WGCrewWeaponSystem _weapons = default!;
 
-    /// <summary>The blackboard key the hunted pest is held under.</summary>
-    public const string PestKey = "WGCrewPest";
+    /// <summary>The issuer of a pest hunter's attack command.</summary>
+    public const string Issuer = "crew-pest";
 
     private float _timer;
-
-    /// <summary>The pest a hunter is after and where it is, if he is after one.</summary>
-    public bool TryGetPest(EntityUid hunter, out EntityUid pest, out EntityCoordinates coordinates)
-    {
-        pest = default;
-        coordinates = default;
-        if (!TryComp<WGCrewPestHunterComponent>(hunter, out var comp) || comp.Target is not { } target)
-            return false;
-        if (!StillHunting(hunter, comp, target))
-        {
-            comp.Target = null;
-            return false;
-        }
-        pest = target;
-        coordinates = Transform(target).Coordinates;
-        return true;
-    }
 
     public override void Update(float frameTime)
     {
@@ -50,43 +39,51 @@ public sealed class WGCrewPestSystem : EntitySystem
         var query = EntityQueryEnumerator<WGCrewPestHunterComponent, WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var hunter, out var crew, out var xform))
         {
-            if (hunter.Target is { } current && !StillHunting(uid, hunter, current))
-                hunter.Target = null;
+            // A real hostile, or another command, ends the hunt.
+            if (hunter.Target is { } current && (!StillHunting(uid, hunter, current) || _commands.AttackTarget(uid) != current
+                    || _weapons.PickTarget(uid) is { } threat && threat != current))
+                EndHunt(uid, hunter, current);
             if (hunter.Target != null || now < hunter.NextLook)
                 continue;
             hunter.NextLook = now + hunter.Interval;
+            // A command from anyone else, a fight or a stray off its ship comes first. Asleep, it would only hold the pest
+            // from janitors who are awake.
             if (!_mobs.IsAlive(uid) || HasComp<ActorComponent>(uid) || _weapons.HasLiveThreat(uid)
-                || crew.Post?.EntityId is not { } home || xform.GridUid != home || !_random.Prob(hunter.Chance))
+                || _commands.Kind(uid) != MobCommandKind.None
+                || crew.Post?.EntityId is not { } home || xform.GridUid != home || !_crew.IsAwake(uid)
+                || !_random.Prob(hunter.Chance))
                 continue;
-            if (FindPest(uid, hunter, xform) is { } pest)
+            if (FindPest(uid, hunter, xform) is not { } pest
+                || !_errands.TryClaim(uid, pest, MobClaimPurpose.Hunt, time: hunter.HuntTime))
+                continue;
+
+            if (!_commands.Command(uid, MobCommand.Attack(pest, hunter.HuntTime, Issuer)))
             {
-                hunter.Target = pest;
-                hunter.Until = now + hunter.HuntTime;
+                _errands.Release(uid, pest);
+                continue;
             }
+
+            hunter.Target = pest;
+            hunter.Until = now + hunter.HuntTime;
         }
     }
 
-    /// <summary>Whether a hunt is still worth going on with: the pest alive, on his ship, and time left.</summary>
+    /// <summary>Whether a hunt is still worth going on with: the pest alive, on its ship, and time left.</summary>
     private bool StillHunting(EntityUid hunter, WGCrewPestHunterComponent comp, EntityUid target)
     {
         return _timing.CurTime < comp.Until && !TerminatingOrDeleted(target) && _mobs.IsAlive(target)
             && _mobs.IsAlive(hunter) && Transform(target).GridUid == Transform(hunter).GridUid;
     }
 
-    /// <summary>Whether another hunter is after this pest now, his hunt not yet run out: one hunter to a pest.</summary>
-    private bool Hunted(EntityUid hunter, EntityUid pest)
+    /// <summary>Calls the hunt off: its attack command, if it is still the hunt's, and its claim on the pest.</summary>
+    private void EndHunt(EntityUid uid, WGCrewPestHunterComponent hunter, EntityUid pest)
     {
-        var now = _timing.CurTime;
-        var others = EntityQueryEnumerator<WGCrewPestHunterComponent>();
-        while (others.MoveNext(out var other, out var comp))
-        {
-            if (other != hunter && comp.Target == pest && now < comp.Until)
-                return true;
-        }
-        return false;
+        _commands.Clear(uid, Issuer);
+        _errands.Release(uid, pest);
+        hunter.Target = null;
     }
 
-    /// <summary>The nearest pest he can see within range that nobody else is already after.</summary>
+    /// <summary>The nearest pest it can see within range that nobody else is already after.</summary>
     private EntityUid? FindPest(EntityUid uid, WGCrewPestHunterComponent hunter, TransformComponent xform)
     {
         EntityUid? best = null;
@@ -99,7 +96,7 @@ public sealed class WGCrewPestSystem : EntitySystem
                 || !hunter.Pests.Contains(proto.ID) || !_mobs.IsAlive(other) || HasComp<ActorComponent>(other))
                 continue;
             var squared = (_transform.GetWorldPosition(there) - here).LengthSquared();
-            if (squared >= distance || !_weapons.CanSee(uid, other) || Hunted(uid, other))
+            if (squared >= distance || !_weapons.CanSee(uid, other) || !_errands.Free(uid, other))
                 continue;
             best = other;
             distance = squared;

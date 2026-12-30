@@ -1,5 +1,5 @@
 wg-crew-setup-navigation-tuning = Flight tuning...
-wg-crew-setup-navigation-help = Customize this scenario's flight limits. Selecting a profile replaces the values below; edits stay local until you create the crew or save its settings. Hull clearance still applies to orbit distances.
+wg-crew-setup-navigation-help = Selecting a flight profile replaces the values below. Changes take effect when you create the crew or save its settings. Orbits still allow for hull clearance.
 wg-crew-setup-navigation-profile = Navigation profile
 wg-crew-setup-navigation-custom = Custom values
 wg-crew-setup-navigation-defaults = Safe defaults
@@ -9,8 +9,8 @@ wg-crew-navigation-raider = Raider
 wg-crew-navigation-hunter = Hunter
 wg-crew-setup-navigation-reset = Reset flight tuning to safe defaults
 wg-crew-setup-navigation-bounds = Allowed range: { $min } to { $max }
-wg-crew-setup-navigation-invalid-value = Flight tuning: { $setting } must be a finite number from { $min } to { $max }.
-wg-crew-setup-navigation-invalid-hold = Flight tuning: the hold return tolerance must not exceed the hold drift limit.
+wg-crew-setup-navigation-invalid-value = Enter a finite value between { $min } and { $max } for { $setting }.
+wg-crew-setup-navigation-invalid-hold = Hold return tolerance can't exceed the hold drift limit.
 wg-crew-setup-navigation-category-speeds = Speeds
 wg-crew-setup-navigation-category-handling = Handling
 wg-crew-setup-navigation-category-clearances = Clearances

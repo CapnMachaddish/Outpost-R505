@@ -19,6 +19,7 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.FocusEmote);
             common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
             common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenAgs); // WOLFGATE(Subtle): opens the composer on an AGS, unbound
+            common.AddFunction(Content.Shared._WG.QuickSignals.WGQuickSignalKeys.WGOpenQuickSignals); // WOLFGATE(QuickSignals): opens the signal wheel
             common.AddFunction(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window, unbound
             common.AddFunction(ContentKeyFunctions.FocusWhisperChat);
             common.AddFunction(ContentKeyFunctions.FocusRadio);
@@ -35,6 +36,7 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.OpenConsentWindow); // WOLFGATE(Genitals): consent system
             common.AddFunction(ContentKeyFunctions.OpenAnatomyPanel); // WOLFGATE(Genitals): anatomy panel
             common.AddFunction(ContentKeyFunctions.OpenSectorMap); // WOLFGATE(SectorControl): sector map
+            common.AddFunction(Content.Shared._WG.Guidebook.WGGuidebookKeys.WGGuideHelp); // WOLFGATE(Guidebook): opens the guide for the hovered or held thing
             common.AddFunction(ContentKeyFunctions.TakeScreenshot);
             common.AddFunction(ContentKeyFunctions.TakeScreenshotNoUI);
             common.AddFunction(ContentKeyFunctions.ToggleFullscreen);
@@ -42,6 +44,10 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.RotateStoredItem);
             common.AddFunction(ContentKeyFunctions.SaveItemLocation);
             common.AddFunction(ContentKeyFunctions.Point);
+            // WOLFGATE(VerbHotkeys) START: keys that each run a verb the player names, unbound
+            foreach (var key in Content.Shared._WG.VerbHotkeys.WGVerbHotkeyKeys.Slots)
+                common.AddFunction(key);
+            // WOLFGATE END
             common.AddFunction(ContentKeyFunctions.ToggleStanding); // WD EDIT
             common.AddFunction(ContentKeyFunctions.ToggleFocus); // Mono
             common.AddFunction(ContentKeyFunctions.ZoomOut);
@@ -190,6 +196,8 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.OpenDecalSpawnWindow);
             common.AddFunction(ContentKeyFunctions.OpenAdminMenu);
             common.AddFunction(Content.Shared._WG.AdminObserver.WGAdminObserverKeys.WGToggleAghost); // WOLFGATE(AdminObserver): the admin ghost key works from any body
+            common.AddFunction(Content.Shared._WG.MentorHelp.WGMentorHelpKeys.WGOpenMentorHelp); // WOLFGATE(MentorHelp): Mentor Help key
+            common.AddFunction(Content.Shared._WG.MentorObserve.WGMentorObserveKeys.WGMentorReturn); // WOLFGATE(MentorObserve): return to body key
             common.AddFunction(ContentKeyFunctions.OpenGuidebook);
 
             // WOLFGATE(Xenonids) START: RMC's resist key and the xenonid input context xeno mobs use

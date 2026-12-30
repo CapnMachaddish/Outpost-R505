@@ -243,6 +243,9 @@
   name: wood
   suffix: Full
   components:
+  # WOLFGATE(Liquids) START: configure swimming and buoyancy
+  - type: WGBuoyant
+  # WOLFGATE END
   - type: ConstructionMaterials # Frontier
   - type: Material
   - type: PhysicalComposition
@@ -425,6 +428,7 @@
       Diamond: 100
   - type: PirateBountyItem # Frontier
     id: MaterialDiamond # Frontier
+  - type: ConstructionMaterials # WOLFGATE: construction boxes and bags take diamonds like every other refined material
 
 - type: entity
   parent: MaterialDiamond

@@ -10,6 +10,8 @@
   reward: 7700, 10500
   minutes: 45
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractSampleCase
     count: 1, 2
@@ -30,6 +32,15 @@
   deposit: 1500
   minutes: 55
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetLoneRaider
+    at: Destination
+    chance: 0.05
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightScience
     count: 2, 3
@@ -49,6 +60,10 @@
   deposit: 2000
   minutes: 60
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorMMC
   objective: !type:WGContractSupply
     premium: 1.5
     goods:
@@ -68,6 +83,10 @@
   deposit: 1000
   minutes: 60
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorMMC
   objective: !type:WGContractSupply
     premium: 1.5
     goods:
@@ -84,6 +103,10 @@
   reward: 18350, 24500
   minutes: 50
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorMMC
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -110,7 +133,11 @@
   crewBonus: 0.5
   weight: 1.6
   harms:
-    WGContractorMMC: 1
+    WGContractorMMC: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorMMC
   objective: !type:WGContractSupply
     premium: 2
     goods:
@@ -131,6 +158,22 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
+  rival:
+    contractor: WGContractorMMC
   objective: !type:WGContractRecovery
     item: WGContractAnomalySample
     minDistance: 3500
@@ -157,6 +200,20 @@
   minutes: 45
   crewBonus: 0.25
   weight: 2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.03
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.03
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractSurvey
     count: 1, 2
     perAnomaly: 3500
@@ -184,6 +241,20 @@
   minCrew: 2
   crewBonus: 0.35
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractSurvey
     count: 2, 3
     perAnomaly: 5600
@@ -217,6 +288,20 @@
   minCrew: 3
   crewBonus: 0.3
   weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.06
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.06
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractSurvey
     count: 3, 4
     perAnomaly: 8400
@@ -253,6 +338,22 @@
   minutes: 60
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
+  rival:
+    contractor: WGContractorMMC
   objective: !type:WGContractRecovery
     item: ComplexXenoArtifactItem
     perUnlockedNode: 3500
@@ -295,6 +396,20 @@
   minCrew: 2
   crewBonus: 0.35
   weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractSurvey
     derelicts: 2
     count: 3, 4
@@ -338,6 +453,8 @@
   deposit: 1000
   minutes: 75
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractSurvey
     wrecks: []
     count: 2, 3
@@ -356,6 +473,8 @@
   reward: 60000, 65000
   minutes: 70
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRecovery
     wrecks: []
     item: WGContractAnomalySample
@@ -375,6 +494,10 @@
   reward: 45000, 55000
   minutes: 90
   weight: 0.8
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorMMC
   objective: !type:WGContractSupply
     goods:
     - entity: WGXenoEggStasisCaseSealed

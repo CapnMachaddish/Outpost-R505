@@ -48,6 +48,8 @@ public sealed partial class WGDrydockSystem
             Forward(uid, args, (console, comp) => OnUpgrade(console, comp, args)));
         SubscribeLocalEvent<WGDrydockTerminalComponent, WGDrydockCleanDriftMessage>((uid, _, args) =>
             Forward(uid, args, (console, comp) => OnCleanDrift(console, comp, args)));
+        SubscribeLocalEvent<WGDrydockTerminalComponent, WGDrydockRecordMessage>((uid, _, args) =>
+            Forward(uid, args, (console, comp) => OnRecord(console, comp, args)));
         SubscribeLocalEvent<WGDrydockTerminalComponent, WGDrydockBreakMessage>((uid, _, args) =>
             Forward(uid, args, (console, comp) => OnBreak(console, comp, args)));
         SubscribeLocalEvent<WGDrydockTerminalComponent, WGDrydockToggleBerthLightsMessage>((uid, _, args) =>

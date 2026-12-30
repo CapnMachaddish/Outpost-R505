@@ -33,8 +33,8 @@ public sealed class WolfmedLostHandVisualsTest : WolfmedGameTest
         HandLocation location = default;
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            axe = SEntMan.SpawnEntity("FireAxe", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            axe = SEntMan.SpawnAttachedTo("FireAxe", map.GridCoords);
             var hands = SEntMan.System<SharedHandsSystem>();
             Assert.That(hands.TryPickupAnyHand(body, axe, checkActionBlocker: false), Is.True, "the axe was not picked up.");
             var hand = SEntMan.GetComponent<HandsComponent>(body).Hands.Values.First(h => h.HeldEntity == axe);

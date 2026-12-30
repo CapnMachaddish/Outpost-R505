@@ -6,7 +6,7 @@ the game window; anyone at the table can watch. A player with a billiards cue (`
 rack, crafted from three wood planks or bought) in a hand picks a game, joins it and shoots on their turn. To shoot,
 press on the felt and drag the way the ball should go, further for more power, and let go; right click puts the shot
 down. With ball in hand, the player places the cue ball first. Without a cue, the
-game menu says to pick one up. A three-tile table seen upside down on screen is shown upside down in the window too, so
+game menu says to pick one up. A three-tile or six-piece table seen upside down on screen is shown upside down in the window too, so
 the felt there matches the table in the world; seen sideways, the window stays unturned.
 
 Every playable table has a rack of eight cues (`WGBilliardsCueRack`): right-click it to take one or put one back. A
@@ -35,6 +35,9 @@ Entry points: `SharedBilliardsTableSystem` (opening, seats, aiming and shots, pr
 client's `BilliardsTableSystem` (replays shots and draws balls with the `WGBilliardsBalls` shader) and
 `BilliardsWindow`.
 
+A table's art is taller than its footprint, so the client's `BilliardsDrawOrderSystem` draws people behind or beside
+one under it while each frame is drawn. People in front of it or on it, and things on the felt, stay on top.
+
 The server runs each shot to its end when it is taken, to know when the balls stop, and settles the table then.
 Clients replay the shot with the same simulation from the table before it and the cue ball's velocity. A table built
 from several pieces keeps its game on one of them (`GetRoot`), and its window stays open for anyone within `range` of
@@ -52,6 +55,8 @@ Additions over the Omu original:
   progress unless they are the only one playing.
 - **Examining a table** shows the game, whose shot it is, and the scores.
 - **Fine aim.** While dragging, the mouse wheel turns the aim half a degree at a time.
+- **Wheel power.** With **Wheel** checked in the window (`wg.billiards.wheel_power`, off by default) the wheel sets the
+  power in steps of 5% instead, kept from shot to shot, and dragging only aims.
 - **Ship impacts.** An impact jolts every table on the grid. `ShuttleSystem.Impact.cs` raises `WGGridJoltEvent` with
   the velocity it throws loose items at, and the balls roll with it. An impact while a shot rolls lands on the balls where they are at that moment (each impact is kept in `Jolts` with its time, so a second one lands the same way; blows a moment apart land as one, and past sixteen the balls ride further impacts out rather than settle early), and spoils the shot: it settles as a jolt and its shooter goes again. A jolt is nobody's shot: no turn passes and
   nothing scores. Pocketed balls stay down, a pocketed cue ball comes back in hand, an early 8 is spotted, and a cleared
@@ -89,6 +94,7 @@ CC-BY-SA-3.0 per their `meta.json`. Omu's own construction hook sat in an AGPL-3
 - [`Content.Shared/_WG/Billiards/SharedBilliardsTableSystem.cs`](../../../Content.Shared/_WG/Billiards/SharedBilliardsTableSystem.cs)
 - [`Content.Shared/_WG/Billiards/TilesNotBlocked.cs`](../../../Content.Shared/_WG/Billiards/TilesNotBlocked.cs)
 - [`Content.Shared/_WG/Billiards/WGBilliardsCueRackSystem.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsCueRackSystem.cs)
+- [`Content.Shared/_WG/Billiards/WGBilliardsCVars.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsCVars.cs)
 - [`Content.Shared/_WG/Billiards/WGBilliardsKitComponent.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsKitComponent.cs)
 - [`Content.Shared/_WG/Billiards/WGBilliardsTableComponent.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsTableComponent.cs)
 - [`Content.Shared/_WG/Billiards/WGConstructionReachEvent.cs`](../../../Content.Shared/_WG/Billiards/WGConstructionReachEvent.cs)
@@ -96,6 +102,7 @@ CC-BY-SA-3.0 per their `meta.json`. Omu's own construction hook sat in an AGPL-3
 
 ### Client
 
+- [`Content.Client/_WG/Billiards/BilliardsDrawOrderSystem.cs`](../../../Content.Client/_WG/Billiards/BilliardsDrawOrderSystem.cs)
 - [`Content.Client/_WG/Billiards/BilliardsTableSystem.cs`](../../../Content.Client/_WG/Billiards/BilliardsTableSystem.cs)
 - [`Content.Client/_WG/Billiards/UI/BilliardsBallRow.cs`](../../../Content.Client/_WG/Billiards/UI/BilliardsBallRow.cs)
 - [`Content.Client/_WG/Billiards/UI/BilliardsBoundUserInterface.cs`](../../../Content.Client/_WG/Billiards/UI/BilliardsBoundUserInterface.cs)
@@ -108,6 +115,7 @@ CC-BY-SA-3.0 per their `meta.json`. Omu's own construction hook sat in an AGPL-3
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsDrawOrderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsDrawOrderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableFlatpackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableFlatpackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableTest.cs)
 

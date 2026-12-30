@@ -177,9 +177,26 @@ public sealed partial class XenoLeapSystem : EntitySystem
         if (!_physicsQuery.TryGetComponent(xeno, out var physics))
             return;
 
-        if (EnsureComp<XenoLeapingComponent>(xeno, out var leaping))
+        // A leaping component's removal fires landing effects, even if launch failed.
+        if (HasComp<XenoLeapingComponent>(xeno))
             return;
 
+        var origin = _transform.GetMapCoordinates(xeno);
+        var target = _transform.ToMapCoordinates(args.Coordinates);
+        var direction = target.Position - origin.Position;
+
+        // A distance too small to measure has no direction to leap in.
+        var length = direction.Length();
+        if (origin.MapId != target.MapId || !(length > 0.001f))
+            return;
+
+        if (xeno.Comp.PlasmaCost > FixedPoint2.Zero &&
+            !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))
+        {
+            return;
+        }
+
+        var leaping = AddComp<XenoLeapingComponent>(xeno);
         args.Handled = true;
 
         leaping.KnockdownRequiresInvisibility = xeno.Comp.KnockdownRequiresInvisibility;
@@ -192,22 +209,8 @@ public sealed partial class XenoLeapSystem : EntitySystem
         leaping.IgnoredCollisionGroupLarge = xeno.Comp.IgnoredCollisionGroupLarge;
         leaping.IgnoredCollisionGroupSmall = xeno.Comp.IgnoredCollisionGroupSmall;
 
-        if (xeno.Comp.PlasmaCost > FixedPoint2.Zero &&
-            !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))
-        {
-            return;
-        }
-
         _rmcPulling.TryStopAllPullsFromAndOn(xeno);
 
-        var origin = _transform.GetMapCoordinates(xeno);
-        var target = _transform.ToMapCoordinates(args.Coordinates);
-        var direction = target.Position - origin.Position;
-
-        if (direction == Vector2.Zero)
-            return;
-
-        var length = direction.Length();
         var distance = Math.Clamp(length, 0.1f, xeno.Comp.Range.Float());
         direction *= distance / length;
         var impulse = direction.Normalized() * xeno.Comp.Strength * physics.Mass;

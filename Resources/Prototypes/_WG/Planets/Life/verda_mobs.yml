@@ -20,7 +20,8 @@
       preset: TargetDistance
 
 # Dashes off in short hops, one after another, while something with hands is within WGVerdaStartleRange; else it
-# wanders. The path search reaches only three or four tiles, so a hop is a random spot at least WGVerdaMinFleeRange away.
+# wanders. A Felionoid that crouches gets much closer (RaceFelionoid). The path search reaches only three or four tiles, so a
+# hop is a random spot at least WGVerdaMinFleeRange away.
 - type: htnCompound
   id: WGVerdaSkittishCompound
   branches:
@@ -30,7 +31,7 @@
         proto: WGVerdaNearbyThreats
     - !type:HTNPrimitiveTask
       preconditions:
-      - !type:TargetInRangePrecondition
+      - !type:WGStartledPrecondition
         targetKey: Target
         rangeKey: WGVerdaStartleRange
       operator: !type:PickAccessibleOperator

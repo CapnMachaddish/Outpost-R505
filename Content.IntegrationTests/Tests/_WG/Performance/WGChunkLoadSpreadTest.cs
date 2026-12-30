@@ -37,7 +37,7 @@ public sealed class WGChunkLoadSpreadTest
         {
             map = server.System<SharedMapSystem>().CreateMap(out var mapId);
             entMan.EnsureComponent<WorldControllerComponent>(map);
-            entMan.SpawnEntity("WGTestFarWorldLoader", new MapCoordinates(new Vector2(64f, 64f), mapId));
+            entMan.Spawn("WGTestFarWorldLoader", new MapCoordinates(new Vector2(64f, 64f), mapId));
         });
 
         var wanted = 0;

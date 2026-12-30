@@ -78,6 +78,7 @@
     mode: SnapgridCenter
   components:
   - type: Clickable
+  - type: WolfmedCleanable
   - type: Sprite
     sprite: Fluids/smear.rsi
     drawdepth: FloorObjects
@@ -104,6 +105,7 @@
     mode: SnapgridCenter
   components:
   - type: Clickable
+  - type: WolfmedCleanable
   - type: Transform
     noRot: true
   - type: Sprite

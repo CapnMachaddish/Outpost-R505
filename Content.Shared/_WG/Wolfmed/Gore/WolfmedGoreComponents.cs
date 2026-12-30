@@ -1,16 +1,26 @@
+using System.Numerics;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.Wolfmed.Gore;
 
-/// <summary>
-/// A spray of blood thrown off a body by a hit, travelling along the exact line of the hit. The server
-/// decides everything at spawn; the client tints the sprite, picks the frame set, turns it to
-/// <see cref="Angle"/> and slides it along that same angle over <see cref="Travel"/> seconds.
-/// </summary>
-/// <remarks>
-/// Networked rather than client-predicted because wound creation is server-only, and every field has to
-/// survive a client entering PVS after the spawn, which a one-shot message would not.
-/// </remarks>
+/// <summary>One short-lived, grid-relative spray for nearby clients. Persistent marks replicate separately.</summary>
+[Serializable, NetSerializable]
+public sealed class WolfmedSprayEvent : EntityEventArgs
+{
+    public NetEntity Parent;
+    public Vector2 Origin;
+    public float Angle;
+    public float Distance;
+    public float Travel;
+    public Color Color;
+    public string State = default!;
+    public Vector2 Return;
+    public bool Slash;
+    public Vector2 Wings;
+}
+
+/// <summary>Legacy standalone effect. Combat uses WolfmedSprayEvent.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 public sealed partial class WolfmedHitSplatterComponent : Component
 {
@@ -42,10 +52,7 @@ public sealed partial class WolfmedHitSplatterComponent : Component
     public TimeSpan StartedAt;
 }
 
-/// <summary>
-/// Blood left on a wall or a window. An entity rather than a decal because decals draw under walls; it
-/// carries no physics and nothing that ticks except its own despawn clock.
-/// </summary>
+/// <summary>Legacy standalone splat. Combat stains the struck wall directly.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 public sealed partial class WolfmedBloodSplatComponent : Component
 {

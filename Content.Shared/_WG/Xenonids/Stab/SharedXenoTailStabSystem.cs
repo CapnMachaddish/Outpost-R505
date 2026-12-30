@@ -112,6 +112,8 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
             TerminatingOrDeleted(args.Entity) ||
             !_xeno.CanAbilityAttackTarget(stab, args.Entity.Value, !stabStats.HitMobsOnly))
         {
+            var fishing = new WGWaterStabEvent(argCoords);
+            RaiseLocalEvent(stab.Owner, ref fishing);
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), stab, stab, damage, null);
             RaiseLocalEvent(stab, missEvent);
 
@@ -334,3 +336,7 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
         }
     }
 }
+
+/// <summary>A missed tail strike may land in fishable water.</summary>
+[ByRefEvent]
+public readonly record struct WGWaterStabEvent(Robust.Shared.Map.EntityCoordinates Target);

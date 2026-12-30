@@ -77,7 +77,6 @@ public sealed partial class LogInvestigatorWindow : DefaultWindow
     /// <summary>The id given to the last live poll; only its reply is taken.</summary>
     private int _poll;
     private bool _awaitingFirstPage;
-    private bool _buildingReport;
     private TimeSpan _sinceLive;
 
     /// <summary>More new logs came in than one page holds; the button searches again instead of adding them.</summary>
@@ -266,7 +265,6 @@ public sealed partial class LogInvestigatorWindow : DefaultWindow
         switch (kind)
         {
             case LogRequestKind.Report:
-                _buildingReport = false;
                 ReportTitle.Text = Loc.GetString("wg-log-investigator-report-failed", ("reason", reason));
                 ReportTitle.ToolTip = reason;
                 return;
@@ -478,7 +476,6 @@ public sealed partial class LogInvestigatorWindow : DefaultWindow
 
     public void ShowReport(LogReport report)
     {
-        _buildingReport = false;
         ReportTitle.Text = report.Title;
         ReportTitle.ToolTip = report.Title;
         _report = report;
@@ -683,7 +680,6 @@ public sealed partial class LogInvestigatorWindow : DefaultWindow
             query.ToSeconds = at + TimelineAnchor.TotalSeconds;
         }
 
-        _buildingReport = true;
         ReportTitle.Text = Loc.GetString("wg-log-investigator-report-building");
         ReportTitle.ToolTip = null;
         ReportRequested?.Invoke(kind, query, point, Radius());

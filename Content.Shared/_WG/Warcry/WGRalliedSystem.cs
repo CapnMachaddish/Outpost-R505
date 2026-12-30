@@ -4,7 +4,7 @@ using Robust.Shared.Timing;
 namespace Content.Shared._WG.Warcry;
 
 /// <summary>Takes the edge off stamina damage while a body endures after answering a warcry.</summary>
-public sealed class WGRalliedSystem : EntitySystem
+public sealed partial class WGRalliedSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 

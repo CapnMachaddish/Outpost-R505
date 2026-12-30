@@ -119,7 +119,7 @@ public sealed class HullBondTest
             var alpha = CreateHull(pair, map.MapId, new Vector2(40, 40), "Alpha");
             var bravo = CreateHull(pair, map.MapId, new Vector2(60, 60), "Bravo");
 
-            var drive = entMan.SpawnEntity(Drive, At(alpha, 1, 1));
+            var drive = entMan.SpawnAttachedTo(Drive, At(alpha, 1, 1));
             var bond = entMan.GetComponent<WGHullBondComponent>(drive);
             Assert.Multiple(() =>
             {
@@ -170,7 +170,7 @@ public sealed class HullBondTest
             var raider = CreateHull(pair, map.MapId, new Vector2(40, 40), "Raider");
             var bravo = CreateHull(pair, map.MapId, new Vector2(60, 60), "Bravo");
 
-            var drive = entMan.SpawnEntity(Drive, At(raider, 1, 1));
+            var drive = entMan.SpawnAttachedTo(Drive, At(raider, 1, 1));
             var bond = entMan.GetComponent<WGHullBondComponent>(drive);
             Assert.That(bond.Hull, Is.Not.Null, "The drive bonds to the hull it spawned on.");
 
@@ -178,7 +178,7 @@ public sealed class HullBondTest
             hullBond.Loosen(raider);
             Assert.That(bond.Hull, Is.Null, "Loosening a hull frees the fittings bonded to it.");
 
-            var shield = entMan.SpawnEntity(Drive, At(raider, 2, 2));
+            var shield = entMan.SpawnAttachedTo(Drive, At(raider, 2, 2));
             Assert.That(entMan.GetComponent<WGHullBondComponent>(shield).Hull, Is.Null, "Nothing bonds to a loose hull.");
 
             Carry(pair, drive, bravo, 1, 1);
@@ -215,7 +215,7 @@ public sealed class HullBondTest
             var alpha = CreateHull(pair, map.MapId, new Vector2(40, 40), "Alpha");
             var bravo = CreateHull(pair, map.MapId, new Vector2(60, 60), "Bravo");
 
-            var crane = entMan.SpawnEntity(Crane, At(alpha, 1, 2));
+            var crane = entMan.SpawnAttachedTo(Crane, At(alpha, 1, 2));
             var bond = entMan.GetComponent<WGHullBondComponent>(crane);
             Assert.That(bond.Hull, Is.Null, "A fitting that was never bolted down has no bond.");
 
@@ -245,7 +245,7 @@ public sealed class HullBondTest
         {
             var alpha = CreateHull(pair, map.MapId, new Vector2(40, 40), "Alpha");
             var bravo = CreateHull(pair, map.MapId, new Vector2(60, 60), "Bravo");
-            var drive = entMan.SpawnEntity(Drive, At(alpha, 1, 1));
+            var drive = entMan.SpawnAttachedTo(Drive, At(alpha, 1, 1));
             var id = entMan.GetComponent<WGHullBondComponent>(drive).Hull;
             Assert.That(id, Is.Not.Null);
 
@@ -279,10 +279,11 @@ public sealed class HullBondTest
 
     /// <summary>
     /// The mobile drydock crane spawns loose, so an SRD rebuild once left it unbolted and unbonded, free to carry to
-    /// another ship.
+    /// another ship. A fitting rebuilt on a loose hull bonds to it too.
     /// </summary>
-    [Test]
-    public async Task SrdRebuildsFittingBoltedAndBonded()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SrdRebuildsFittingBoltedAndBonded(bool loose)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -297,13 +298,15 @@ public sealed class HullBondTest
         {
             alpha = CreateHull(pair, map.MapId, new Vector2(40, 40), "Alpha");
             bravo = CreateHull(pair, map.MapId, new Vector2(60, 60), "Bravo");
-            var crane = entMan.SpawnEntity(Crane, At(alpha, 1, 2));
+            var crane = entMan.SpawnAttachedTo(Crane, At(alpha, 1, 2));
             Bolt(pair, crane);
+            if (loose)
+                server.System<WGHullBondSystem>().Loosen(alpha);
             server.System<ShipRepairSystem>().GenerateRepairData(alpha);
             entMan.DeleteEntity(crane);
 
-            user = entMan.SpawnEntity("MobHuman", At(alpha, 0, 0));
-            tool = entMan.SpawnEntity("ShipRepairDeviceRecharging", At(alpha, 0, 0));
+            user = entMan.SpawnAttachedTo("MobHuman", At(alpha, 0, 0));
+            tool = entMan.SpawnAttachedTo("ShipRepairDeviceRecharging", At(alpha, 0, 0));
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             entMan.GetComponent<ShipRepairToolComponent>(tool).RepairTimeMultiplier = 0.03f;
         });
@@ -344,7 +347,7 @@ public sealed class HullBondTest
         await server.WaitAssertion(() =>
         {
             var alpha = CreateHull(pair, map.MapId, new Vector2(40, 40), "Alpha");
-            var console = entMan.SpawnEntity(Console, At(alpha, 1, 1));
+            var console = entMan.SpawnAttachedTo(Console, At(alpha, 1, 1));
             if (!entMan.GetComponent<TransformComponent>(console).Anchored)
                 server.System<SharedTransformSystem>().AnchorEntity(console);
 
@@ -354,9 +357,9 @@ public sealed class HullBondTest
             Assert.That(entMan.TryGetComponent(board, out WGHullBondComponent? bond) && bond.Hull == HullId(pair, alpha),
                 "A board taken out of a bolted-down fitting carries the hull's bond.");
 
-            var packer = entMan.SpawnEntity(Flatpacker, At(alpha, 3, 3));
+            var packer = entMan.SpawnAttachedTo(Flatpacker, At(alpha, 3, 3));
             Assert.That(slots.TryGetSlot(packer, entMan.GetComponent<FlatpackCreatorComponent>(packer).SlotId, out var slot));
-            var fresh = entMan.SpawnEntity(ConsoleBoard, At(alpha, 0, 0));
+            var fresh = entMan.SpawnAttachedTo(ConsoleBoard, At(alpha, 0, 0));
             Assert.Multiple(() =>
             {
                 Assert.That(slots.CanInsert(packer, fresh, null, slot!), Is.True, "A new board should flatpack.");

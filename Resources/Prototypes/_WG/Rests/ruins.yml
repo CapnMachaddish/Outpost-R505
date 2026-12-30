@@ -1,0 +1,444 @@
+# What is left on the pocket worlds (PlanetPois): ruins, temples, crashed ships and a few named hulls (`derelicts`),
+# with nobody living there. Worlds are built mid-round, so counts are small, and a site with no room is skipped.
+
+# How Amoena keeps a ship that came down on it: grass over the deck, a tree through the plating, and nobody aboard.
+# Nothing rises here and nothing has moved in; the hold is sometimes still full.
+- type: wgWreckTheme
+  id: WGWreckThemeAmoena
+  floorTile: FloorPlanetGrass
+  floorChance: 0.35
+  overgrowth: [ FloraTree ]
+  overgrowthChance: 0.04
+  loot: !type:NestedSelector
+    tableId: WGWreckLoot
+  lootChance: 0.3
+
+# Vestigia, the unraised world: the Helios that fell here, and the homes Asclepiu would have had, with nobody in them.
+# The fortress is listed first so it is placed while the world is still empty.
+- type: wgPlanetPoiTable
+  id: WGPoisVestigia
+  # Found records of the lost worlds (LostWorlds), lying on open ground: every one of this world's, a few of each.
+  roamers:
+  - id: WGLostWorldsScrapVestigiaCoast
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapVestigiaSky
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapVestigiaPriest
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapOculusLog
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapOculusMast
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapVestigiaDoor
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapVestigiaRites
+    minCount: 1
+    maxCount: 2
+  wrecks:
+    theme: WGWreckThemeVerda
+    minCount: 1
+    maxCount: 2
+    edgeMargin: 24
+  # The boats that left the fortress before it came down: Vanguard hulls, set down hard and never lifted.
+  derelicts:
+    theme: WGWreckThemeVerda
+    minCount: 2
+    maxCount: 3
+    breach: 0.15
+    edgeMargin: 24
+    vessels: [Bazalt, Gadfly, Kresta, Kynda, Ontos]
+  difficulty: Hazardous
+  minCount: 4
+  maxCount: 6
+  spacing: 56
+  footprint: 24
+  edgeMargin: 64
+  centreClear: 32
+  entries:
+  - mapPath: /Maps/_WG/Rests/helios_ruin.yml
+    name: wg-poi-helios-ruin
+    expeditions: false
+    footprint: -37,-33,45,96
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    sockets: []
+  - mapPath: /Maps/_WG/PlanetPois/ancient_temple.yml
+    name: wg-poi-ancient-temple
+    expeditions: false
+    footprint: -15,-1,14,31
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: 2,-1
+      direction: South
+    rotate: true
+    below: /Maps/_WG/PlanetPois/ancient_temple_below.yml
+  - mapPath: /Maps/_WG/PlanetPois/verda_corner_house.yml
+    name: wg-poi-empty-house
+    expeditions: false
+    footprint: -3,-8,6,2
+    minCount: 1
+    maxCount: 2
+    connection: Isolated
+    sockets:
+    - offset: -1,-8
+      direction: South
+    rotate: true
+  - mapPath: /Maps/_WG/PlanetPois/verda_small_house.yml
+    name: wg-poi-empty-house
+    expeditions: false
+    footprint: -1,-8,10,5
+    minCount: 0
+    maxCount: 2
+    connection: Isolated
+    sockets:
+    - offset: -1,-1
+      direction: West
+    rotate: true
+  - dungeon: WGPoiAsclepiuResearch
+    name: wg-poi-asclepiu-research
+    connection: Isolated
+    maxCount: 1
+  - dungeon: WGPoiAsclepiuDorms
+    name: wg-poi-asclepiu-dorms
+    connection: Isolated
+    maxCount: 1
+
+# Hiems, the tundra: what froze.
+- type: wgPlanetPoiTable
+  id: WGPoisHiems
+  # Found records of the lost worlds (LostWorlds), lying on open ground: every one of this world's, a few of each.
+  roamers:
+  - id: WGLostWorldsScrapHiemsPost
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapHiemsDoor
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapVoragoManifest
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapHiemsLetter
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapHiemsTally
+    minCount: 1
+    maxCount: 2
+  wrecks:
+    theme: WGWreckThemeThrascias
+    minCount: 1
+    maxCount: 2
+    edgeMargin: 24
+  # What came for the relay station and did not get home: a Dynasty tender, a Union hull off the Vorago roads.
+  derelicts:
+    theme: WGWreckThemeThrascias
+    minCount: 1
+    maxCount: 2
+    breach: 0.25
+    edgeMargin: 24
+    vessels: [Tethys, Kresta, Strayk]
+  difficulty: Hazardous
+  minCount: 2
+  maxCount: 4
+  spacing: 64
+  footprint: 24
+  edgeMargin: 56
+  centreClear: 48
+  entries:
+  - mapPath: /Maps/_WG/PlanetPois/ancient_temple.yml
+    name: wg-poi-ancient-temple
+    expeditions: false
+    footprint: -15,-1,14,31
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: 2,-1
+      direction: South
+    rotate: true
+    below: /Maps/_WG/PlanetPois/ancient_temple_below.yml
+  - dungeon: WGPoiThrasciasLabs
+    name: wg-poi-thrascias-labs
+    connection: Isolated
+    maxCount: 2
+  - dungeon: WGPoiThrasciasVirology
+    name: wg-poi-thrascias-virology
+    connection: Isolated
+    maxCount: 1
+
+# Silva, the jungle: what the growth took back.
+- type: wgPlanetPoiTable
+  id: WGPoisSilva
+  # Found records of the lost worlds (LostWorlds), lying on open ground: every one of this world's, a few of each.
+  roamers:
+  - id: WGLostWorldsScrapSilvaLane
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapSilvaStake
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapPallorStorms
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapSilvaLetter
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapSilvaTree
+    minCount: 1
+    maxCount: 2
+  wrecks:
+    theme: WGWreckThemeVerda
+    minCount: 1
+    maxCount: 3
+    edgeMargin: 24
+  # The United Nations survey party's own craft, where the growth has them now.
+  derelicts:
+    theme: WGWreckThemeVerda
+    minCount: 1
+    maxCount: 2
+    breach: 0.25
+    edgeMargin: 24
+    vessels: [Ocelot, Paladin, Seax, Xiphos, Shiv]
+  difficulty: Hazardous
+  minCount: 3
+  maxCount: 5
+  spacing: 64
+  footprint: 24
+  edgeMargin: 56
+  centreClear: 48
+  entries:
+  - mapPath: /Maps/_WG/PlanetPois/ancient_temple.yml
+    name: wg-poi-ancient-temple
+    expeditions: false
+    footprint: -15,-1,14,31
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: 2,-1
+      direction: South
+    rotate: true
+    below: /Maps/_WG/PlanetPois/ancient_temple_below.yml
+  - mapPath: /Maps/_WG/PlanetPois/greenhouse.yml
+    name: wg-poi-greenhouse
+    expeditions: false
+    footprint: -8,-12,2,2
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: -4,-12
+      direction: South
+    rotate: true
+  - dungeon: WGPoiAsclepiuResearch
+    name: wg-poi-asclepiu-research
+    connection: Isolated
+    maxCount: 2
+  - dungeon: WGPoiAsclepiuClinic
+    name: wg-poi-asclepiu-clinic
+    connection: Isolated
+    maxCount: 1
+
+# Noctis, the sunless planet: works nobody could have run in the dark.
+- type: wgPlanetPoiTable
+  id: WGPoisNoctis
+  # Found records of the lost worlds (LostWorlds), lying on open ground: every one of this world's, a few of each.
+  roamers:
+  - id: WGLostWorldsScrapNoctisTally
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapNoctisFire
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapNoctisLetter
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapNoctisGrave
+    minCount: 1
+    maxCount: 2
+  wrecks:
+    theme: WGWreckThemeAerumna
+    minCount: 1
+    maxCount: 2
+    edgeMargin: 24
+  # Dynasty hulls that were on the ground when the sun went out, and stayed.
+  derelicts:
+    theme: WGWreckThemeAerumna
+    minCount: 1
+    maxCount: 2
+    breach: 0.25
+    edgeMargin: 24
+    vessels: [Bazalt, Gadfly, Kynda, Ontos]
+  difficulty: Extreme
+  minCount: 2
+  maxCount: 3
+  spacing: 64
+  footprint: 24
+  edgeMargin: 56
+  centreClear: 48
+  entries:
+  - mapPath: /Maps/_WG/PlanetPois/ancient_temple.yml
+    name: wg-poi-ancient-temple
+    expeditions: false
+    footprint: -15,-1,14,31
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: 2,-1
+      direction: South
+    rotate: true
+    below: /Maps/_WG/PlanetPois/ancient_temple_below.yml
+  - dungeon: WGPoiAerumnaFactory
+    name: wg-poi-aerumna-factory
+    connection: Isolated
+    maxCount: 1
+  - dungeon: WGPoiAerumnaMine
+    name: wg-poi-aerumna-mine
+    connection: Isolated
+    maxCount: 1
+
+# Fracta, the shattered planet: whoever was mining it when it broke.
+- type: wgPlanetPoiTable
+  id: WGPoisFracta
+  # Found records of the lost worlds (LostWorlds), lying on open ground: every one of this world's, a few of each.
+  roamers:
+  - id: WGLostWorldsScrapFractaGrant
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapFractaShift
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapIgnisNote
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapFractaLetter
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapFractaNotice
+    minCount: 1
+    maxCount: 2
+  wrecks:
+    theme: WGWreckThemeFervidus
+    minCount: 2
+    maxCount: 3
+    edgeMargin: 24
+  # The guilds' ore haulers and the Union hulls that bought from them.
+  derelicts:
+    theme: WGWreckThemeFervidus
+    minCount: 1
+    maxCount: 2
+    breach: 0.3
+    edgeMargin: 24
+    vessels: [Strayk, Tayfun, Bazalt]
+  difficulty: Extreme
+  minCount: 2
+  maxCount: 4
+  spacing: 64
+  footprint: 24
+  edgeMargin: 56
+  centreClear: 48
+  entries:
+  - mapPath: /Maps/_WG/PlanetPois/planetary_vault.yml
+    name: wg-poi-planetary-vault
+    expeditions: false
+    footprint: -9,-21,16,10
+    minCount: 0
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: -5,-5
+      direction: West
+    rotate: true
+  - dungeon: WGPoiFervidusBrig
+    name: wg-poi-fervidus-brig
+    connection: Isolated
+    maxCount: 2
+  - dungeon: WGPoiFervidusCamp
+    name: wg-poi-fervidus-camp
+    connection: Isolated
+    maxCount: 2
+
+# Amoena, the garden world: a temple, a house or two, and nothing wrong with any of it but that it is empty.
+- type: wgPlanetPoiTable
+  id: WGPoisAmoena
+  # Found records of the lost worlds (LostWorlds), lying on open ground: every one of this world's, a few of each.
+  roamers:
+  - id: WGLostWorldsScrapAmoenaLetter
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapAmoenaDoor
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapPelagusLine
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapAmoenaKitchen
+    minCount: 1
+    maxCount: 2
+  - id: WGLostWorldsScrapAmoenaDiary
+    minCount: 1
+    maxCount: 2
+  wrecks:
+    theme: WGWreckThemeAmoena
+    minCount: 0
+    maxCount: 1
+    edgeMargin: 24
+  # United Nations boats standing on the green. Nobody is aboard, and somebody keeps the grass short round them.
+  derelicts:
+    theme: WGWreckThemeAmoena
+    minCount: 1
+    maxCount: 2
+    breach: 0.1
+    edgeMargin: 24
+    vessels: [Ocelot, Paladin, Seax]
+  difficulty: Moderate
+  minCount: 2
+  maxCount: 4
+  spacing: 64
+  footprint: 24
+  edgeMargin: 56
+  centreClear: 48
+  entries:
+  - mapPath: /Maps/_WG/PlanetPois/ancient_temple.yml
+    name: wg-poi-ancient-temple
+    expeditions: false
+    footprint: -15,-1,14,31
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: 2,-1
+      direction: South
+    rotate: true
+    below: /Maps/_WG/PlanetPois/ancient_temple_below.yml
+  - mapPath: /Maps/_WG/PlanetPois/verda_corner_house.yml
+    name: wg-poi-empty-house
+    expeditions: false
+    footprint: -3,-8,6,2
+    minCount: 1
+    maxCount: 2
+    connection: Isolated
+    sockets:
+    - offset: -1,-8
+      direction: South
+    rotate: true
+  - mapPath: /Maps/_WG/PlanetPois/greenhouse.yml
+    name: wg-poi-greenhouse
+    expeditions: false
+    footprint: -8,-12,2,2
+    minCount: 0
+    maxCount: 1
+    connection: Isolated
+    sockets:
+    - offset: -4,-12
+      direction: South
+    rotate: true

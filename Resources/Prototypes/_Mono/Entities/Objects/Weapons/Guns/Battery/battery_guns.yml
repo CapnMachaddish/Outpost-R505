@@ -1,7 +1,8 @@
 - type: entity
   name: energy shotgun "Dignity"
   parent: BaseWeaponBattery
-  id: WeaponEnergyShotgunOverseer
+# WOLFGATE(Prototypes): rename the energy shotgun prototype
+  id: WeaponEnergyShotgunDignity
   description: A weapon that has been the last thing seen by many pirates, "Dignity" is a 1-handed energy shotgun often used by pirate hunting overseers.
   components:
   - type: Sprite
@@ -39,6 +40,12 @@
     autoRechargeRate: 24
   - type: GunSpreadModifier
     spread: 0.8
+  # WOLFGATE(Weapons) START: the one-handed shotgun fires beside a raised shield, less accurately
+  - type: CanShootWithShield
+  - type: WGShieldSpread
+    multiplier: 1.75
+    addedAim: 6
+  # WOLFGATE END
   - type: Tag
     tags: 
     - SafetyDepositBlacklist

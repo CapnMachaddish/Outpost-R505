@@ -4,15 +4,18 @@ using Content.Server._DV.Mail.EntitySystems;
 using Content.Server._NF.Bank;
 using Content.Server._NF.Mail.Components;
 using Content.Server._NF.SectorServices;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Server.Administration.Logs;
 using Content.Server.CartridgeLoader;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Paintings;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Database;
 using Content.Shared.Popups;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -233,6 +236,7 @@ public sealed partial class WGArtAppSystem : EntitySystem
         }
 
         var price = _cfg.GetCVar(WGPaintingCVars.OrderPrice);
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-painting"));
         if (price > 0 && !_bank.TryBankWithdraw(user, price))
         {
             _popup.PopupEntity(Loc.GetString("wg-art-app-order-funds", ("price", price)), user, user,
@@ -244,10 +248,7 @@ public sealed partial class WGArtAppSystem : EntitySystem
         if (_canvas.SpawnPrint(entry, pixels, coordinates) is not { } print)
             return;
 
-        var parcel = Spawn(Parcel, coordinates);
-        var contents = _container.EnsureContainer<Container>(parcel, "contents");
-        _container.Insert(print, contents);
-        _mail.SetupMail(parcel, sectorMail!, recipient!.Value);
+        var parcel = PackPrint(print, sectorMail!, recipient!.Value, coordinates);
         var queue = _container.EnsureContainer<Container>(teleporter.Value, "queued");
         _container.Insert(parcel, queue);
 
@@ -255,5 +256,19 @@ public sealed partial class WGArtAppSystem : EntitySystem
             PopupType.Medium);
         _adminLog.Add(LogType.WGPainting, LogImpact.Low,
             $"{ToPrettyString(user):player} ordered a print of \"{entry.Title}\" ({hash}) for {price}");
+    }
+
+    /// <summary>
+    /// Puts a print in a parcel for its buyer. The delivery reward is for mail the sector sends; paid on an order, it
+    /// would be 30 times the print's price.
+    /// </summary>
+    public EntityUid PackPrint(EntityUid print, SectorMailComponent sectorMail, MailRecipient recipient,
+        EntityCoordinates coordinates)
+    {
+        var parcel = SpawnAttachedTo(Parcel, coordinates);
+        EnsureComp<MailComponent>(parcel).IsProfitable = false;
+        _container.Insert(print, _container.EnsureContainer<Container>(parcel, "contents"));
+        _mail.SetupMail(parcel, sectorMail, recipient);
+        return parcel;
     }
 }

@@ -124,7 +124,7 @@ public sealed partial class XenoTailLashSystem : EntitySystem
         foreach (var ent in _physics.GetCollidingEntities(Transform(xeno).MapID, xeno.Comp.Area.Value))
 #pragma warning restore CS0618
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, ent))
+            if (!_xeno.CanAreaAttackTarget(xeno, ent))
                 continue;
 
             if (!_interaction.InRangeUnobstructed(xeno.Owner, ent.Owner, xeno.Comp.Width * xeno.Comp.Height, collisionMask: CollisionGroup.MobMask)) //Ditto

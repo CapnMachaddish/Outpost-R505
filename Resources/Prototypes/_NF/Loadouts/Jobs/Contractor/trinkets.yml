@@ -271,6 +271,8 @@
 
 - type: loadout
   id: ContractorCardBoxBlack
+  description: wg-loadout-holds-black-deck # WOLFGATE(Loadouts): shows the deck, not the box
+  previewEntity: CardDeckBlack # WOLFGATE(Loadouts): shows the deck, not the box
   effects:
   - !type:GroupLoadoutEffect
     proto: ContractorT2

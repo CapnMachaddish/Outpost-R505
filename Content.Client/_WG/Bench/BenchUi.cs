@@ -17,13 +17,13 @@ public sealed partial class BenchUi : UIFragment
 
     public override void Setup(BoundUserInterface userInterface, EntityUid? fragmentOwner)
     {
-        _panel = new WGBenchPanel();
+        _panel = new WGBenchPanel(userInterface.Owner);
         _panel.OnAction += action => userInterface.SendMessage(new CartridgeUiMessage(new WGBenchCartridgeMessage(action)));
     }
 
     public override void UpdateState(BoundUserInterfaceState state)
     {
-        if (state is WGBenchUiState cast)
-            _panel?.UpdateState(cast);
+        if (state is WGBenchRefresh refresh)
+            _panel?.Expect(refresh.Sequence);
     }
 }

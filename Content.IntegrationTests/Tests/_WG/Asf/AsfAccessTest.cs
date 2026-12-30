@@ -41,10 +41,10 @@ public sealed class AsfAccessTest
         {
             foreach (var job in Jobs)
             {
-                var card = entities.SpawnEntity(job + "IDCard", map.GridCoords);
+                var card = entities.SpawnAttachedTo(job + "IDCard", map.GridCoords);
                 foreach (var (target, allowed) in Locks)
                 {
-                    var lockEnt = entities.SpawnEntity(target, map.GridCoords);
+                    var lockEnt = entities.SpawnAttachedTo(target, map.GridCoords);
                     Assert.That(access.IsAllowed(card, lockEnt), Is.EqualTo(allowed.Contains(job)),
                         allowed.Contains(job) ? $"{job} should open {target}." : $"{job} shouldn't open {target}.");
                     entities.DeleteEntity(lockEnt);

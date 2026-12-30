@@ -13,6 +13,7 @@
   # WOLFGATE END
   - type: CEControllableFlight
     startFlightDoAfter: 1.5
+  - type: WGNaturalTrapAvoider # WOLFGATE(Augments): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
   - type: HarpySinger
   - type: Instrument
     allowPercussion: false
@@ -158,7 +159,7 @@
   - type: MovementSpeedModifier
     #    baseWalkSpeed: 2.5 # Frontier
     #    baseSprintSpeed: 5.0 # Frontier
-    weightlessAcceleration: 2.5
+    baseWeightlessAcceleration: 2.5 # WOLFGATE(Species): the value without base is overwritten at spawn
   - type: Inventory
     speciesId: harpy
     displacements:

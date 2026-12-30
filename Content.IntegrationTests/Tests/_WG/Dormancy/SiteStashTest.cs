@@ -13,6 +13,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.Systems;
 using Content.Server.Spawners.Components;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Wolfmed.Gore;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Item;
@@ -121,8 +122,8 @@ public sealed class SiteStashTest
                     && !entMan.GetComponent<TransformComponent>(uid).Anchored);
                 xforms.SetCoordinates(taken, new EntityCoordinates(viewer, Vector2.Zero));
 
-                dropped = entMan.SpawnEntity("SheetSteel1", new EntityCoordinates(ground, centre + new Vector2(0.3f, 0.3f)));
-                grudger = entMan.SpawnEntity("WGTestStashGrudger", new EntityCoordinates(ground, centre + new Vector2(-0.6f, 0.4f)));
+                dropped = entMan.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(ground, centre + new Vector2(0.3f, 0.3f)));
+                grudger = entMan.SpawnAttachedTo("WGTestStashGrudger", new EntityCoordinates(ground, centre + new Vector2(-0.6f, 0.4f)));
                 Assert.That(server.System<NPCRetaliationSystem>().TryRetaliate((grudger, entMan.GetComponent<NPCRetaliationComponent>(grudger)), viewer), Is.True);
             });
 
@@ -200,7 +201,7 @@ public sealed class SiteStashTest
 
             // A mouse roams the open ground on the way; with nobody about it sleeps too.
             var mouse = EntityUid.Invalid;
-            await server.WaitPost(() => mouse = entMan.SpawnEntity("WGTestStashGrudger", new EntityCoordinates(ground, start + heading * 20f)));
+            await server.WaitPost(() => mouse = entMan.SpawnAttachedTo("WGTestStashGrudger", new EntityCoordinates(ground, start + heading * 20f)));
             var away = await pair.CreateTestMap();
             await server.WaitPost(() => xforms.SetCoordinates(viewer, new EntityCoordinates(away.MapUid, Vector2.Zero)));
             await pair.RunTicksSync(pair.SecondsToTicks(3f));
@@ -402,7 +403,13 @@ public sealed class SiteStashTest
         await pair.Server.WaitPost(() =>
         {
             foreach (var uid in Contents(pair, region))
+            {
+                // A bleeding keeper can spray a short-lived visual effect on the wake tick.
+                if (pair.Server.EntMan.HasComponent<WolfmedHitSplatterComponent>(uid))
+                    continue;
+
                 result.Add(Describe(pair.Server.EntMan, uid));
+            }
         });
         return result;
     }

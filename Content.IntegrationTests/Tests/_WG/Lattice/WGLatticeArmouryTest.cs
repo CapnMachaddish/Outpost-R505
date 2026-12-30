@@ -4,9 +4,12 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Ci;
 using Content.Server._WG.Lattice;
+using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.Remade.Director;
 using Content.Server._WG.Remade.Monolith;
+using Content.Server.NPC.HTN;
 using Content.Shared._Crescent.ShipShields;
+using Content.Shared._Mono.Company;
 using Content.Shared._WG.Lattice;
 using Content.Shared._WG.Remade;
 using Content.Shared.CCVar;
@@ -65,6 +68,46 @@ public sealed class WGLatticeArmouryTest
     }
 
     private static Vector2 At(IEntityManager entMan, EntityUid uid) => entMan.System<SharedTransformSystem>().GetWorldPosition(uid);
+
+    /// <summary>
+    /// An anchor's call sets a neutral NPC crew on its target, but not a crew of the target's own faction, nor one that
+    /// is itself fighting the anchor.
+    /// </summary>
+    [Test]
+    public async Task TheAnchorsCallSparesTheTargetsSideAndItsOwnFoes()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var station = await SetupStation(pair, map);
+        await server.WaitAssertion(() =>
+        {
+            var from = At(entMan, station);
+            var target = Crewed(new Vector2(0f, 900f), "WGAshfallReavers");
+            var kin = Crewed(new Vector2(200f, 900f), "WGAshfallReavers");
+            var foe = Crewed(new Vector2(400f, 900f), "PDV");
+            var neutral = Crewed(new Vector2(600f, 900f), "TSF");
+            var comp = entMan.GetComponent<WGLatticeAnchorStationComponent>(station);
+            comp.Hostiles[foe] = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMinutes(5);
+
+            entMan.System<WGLatticeSystem>().Rally(station, comp, entMan.GetComponent<TransformComponent>(station), new WGLatticeArmoury(), target);
+            var alerts = entMan.System<WGCrewAlertSystem>();
+            Assert.That(alerts.GetHostileShips(kin, "rally"), Is.Empty, "The target's own faction doesn't turn on it.");
+            Assert.That(alerts.GetHostileShips(foe, "rally"), Is.Empty, "A crew attacking the anchor doesn't fight for it.");
+            Assert.That(alerts.GetHostileShips(neutral, "rally"), Is.EquivalentTo(new[] { target }), "Anyone else answers.");
+
+            EntityUid Crewed(Vector2 at, string company)
+            {
+                var ship = Ship(pair, map, from + at);
+                entMan.EnsureComponent<CompanyComponent>(ship).CompanyName = company;
+                var pilot = entMan.System<WGCrewSystem>().SpawnCrewman("WGCrewPilot", new EntityCoordinates(ship, new Vector2(1.5f, 1.5f)), "rally")!.Value;
+                entMan.GetComponent<HTNComponent>(pilot).Enabled = false;
+                return ship;
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
 
     /// <summary>Attackers are slowed to the stillness cap; a ship ramming the wall is thrown back.</summary>
     [Test]
@@ -162,7 +205,7 @@ public sealed class WGLatticeArmouryTest
         var walls = new List<EntityUid>();
         for (var x = 0; x < 3; x++)
         for (var y = 0; y < 3; y++)
-            walls.Add(entMan.SpawnEntity("WallSolid", new EntityCoordinates(ship, new Vector2(x + 0.5f, y + 0.5f))));
+            walls.Add(entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ship, new Vector2(x + 0.5f, y + 0.5f))));
 
         return walls;
     }
@@ -204,7 +247,7 @@ public sealed class WGLatticeArmouryTest
             var comp = entMan.GetComponent<WGLatticeAnchorStationComponent>(station);
             var now = server.ResolveDependency<IGameTiming>().CurTime;
             comp.Hostiles[foe] = now + TimeSpan.FromMinutes(5);
-            comp.Strikes[foe] = (10f, now);
+            comp.Strikes[foe] = (25f, now);
         });
 
         await pair.RunSeconds(4f);
@@ -233,10 +276,10 @@ public sealed class WGLatticeArmouryTest
         await server.WaitPost(() =>
         {
             ship = Ship(pair, map, At(entMan, station) + outward * 8000f, 5);
-            crewman = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            crewman = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
             var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
             players.SetAttachedEntity(players.Sessions.Single(), crewman, force: true);
-            scion = entMan.SpawnEntity("WGMonolithScion", new EntityCoordinates(ship, new Vector2(2.5f, 2.5f)));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(ship, new Vector2(2.5f, 2.5f)));
             entMan.RemoveComponent<WGRemadeDirectorComponent>(scion);
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 20f;
             entMan.System<WGMonolithSystem>().SetDial((scion, entMan.GetComponent<WGMonolithComponent>(scion)), WGGift.Ward, 1f);
@@ -329,7 +372,7 @@ public sealed class WGLatticeArmouryTest
         await server.WaitPost(() =>
         {
             first = Ship(pair, map, At(entMan, station) + new Vector2(0f, 700f));
-            var scion = entMan.SpawnEntity("WGMonolithScion", new EntityCoordinates(first, new Vector2(1.5f, 1.5f)));
+            var scion = entMan.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(first, new Vector2(1.5f, 1.5f)));
             entMan.RemoveComponent<WGRemadeDirectorComponent>(scion);
         });
 
@@ -342,7 +385,7 @@ public sealed class WGLatticeArmouryTest
         {
             entMan.DeleteEntity(first);
             second = Ship(pair, map, At(entMan, station) + new Vector2(0f, -700f));
-            var splinter = entMan.SpawnEntity("WGMonolithSplinter", new EntityCoordinates(second, new Vector2(1.5f, 1.5f)));
+            var splinter = entMan.SpawnAttachedTo("WGMonolithSplinter", new EntityCoordinates(second, new Vector2(1.5f, 1.5f)));
             entMan.RemoveComponent<WGRemadeDirectorComponent>(splinter);
         });
 
@@ -355,11 +398,11 @@ public sealed class WGLatticeArmouryTest
         {
             entMan.DeleteEntity(second);
             third = Ship(pair, map, At(entMan, station) + new Vector2(700f, 0f), 5);
-            crewman = entMan.SpawnEntity("MobHuman", new EntityCoordinates(third, new Vector2(0.5f, 0.5f)));
+            crewman = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(third, new Vector2(0.5f, 0.5f)));
             var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
             players.SetAttachedEntity(players.Sessions.Single(), crewman, force: true);
             Assert.That(lattice.ShieldDown(station), Is.False, "the station's shield isn't up.");
-            for (var i = 0; i < 10; i++)
+            for (var i = 0; i < 25; i++)
                 lattice.Strike(station, third, 1f);
         });
 
@@ -399,7 +442,7 @@ public sealed class WGLatticeArmouryTest
             var target = Ship(pair, map, new Vector2(hull.Right + 120f, hull.Center.Y));
 
             // Aimed through the middle of the station.
-            glyph = entMan.SpawnEntity("WGLatticeGlyphMissile", new MapCoordinates(new Vector2(hull.Left - 20f, hull.Center.Y), map.MapId));
+            glyph = entMan.Spawn("WGLatticeGlyphMissile", new MapCoordinates(new Vector2(hull.Left - 20f, hull.Center.Y), map.MapId));
             var missile = entMan.GetComponent<Content.Server._WG.Pyramid.WGPyramidMissileComponent>(glyph);
             entMan.System<WGLatticeSystem>().SpareAnchors(missile.Spared);
             missile.Aim = new EntityCoordinates(target, new Vector2(1.5f, 1.5f));

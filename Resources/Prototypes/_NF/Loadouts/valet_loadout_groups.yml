@@ -20,6 +20,13 @@
   - WGLoadoutMoyoAbyssSuit
   - WGLoadoutMoyoColdSuit
   # WOLFGATE END
+  # WOLFGATE(StationRoles) START: work clothes, for the workers who mine and haul
+  - ContractorClothingUniformJumpsuitEngineeringHazard
+  - ContractorClothingUniformJumpsuitSalvageSpecialist
+  - ContractorClothingUniformJumpsuitCargo
+  - ContractorClothingUniformJumpskirtCargo
+  - ContractorClothingUniformOveralls
+  # WOLFGATE END
   fallbacks:
   - ValetClothingUniformJumpsuitValet
   - ValetClothingUniformJumpskirtValet
@@ -43,5 +50,6 @@
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
+  - ContractorClothingOuterVestHazard # WOLFGATE(StationRoles): work clothes
   fallbacks:
   - ValetClothingOuterVestValet

@@ -6,9 +6,9 @@ using Robust.Client.GameObjects;
 namespace Content.Client._WG.ItemSwitch;
 
 /// <summary>Client side of item switching: shows the current mode and swaps the sprite's state.</summary>
-public sealed class ItemSwitchSystem : SharedItemSwitchSystem
+public sealed partial class ItemSwitchSystem : SharedItemSwitchSystem
 {
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {

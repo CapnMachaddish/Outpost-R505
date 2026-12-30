@@ -11,7 +11,7 @@ namespace Content.Server._WG.WolfChem.Purity;
 /// <summary>
 /// Applies what a reagent's grade does to the body that metabolises it.
 /// </summary>
-public sealed class WGPuritySystem : EntitySystem
+public sealed partial class WGPuritySystem : EntitySystem
 {
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

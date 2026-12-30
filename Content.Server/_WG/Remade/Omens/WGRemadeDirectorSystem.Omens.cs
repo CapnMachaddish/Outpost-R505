@@ -100,7 +100,7 @@ public sealed partial class WGRemadeDirectorSystem
             return;
         }
 
-        var remade = Spawn(proto, spot);
+        var remade = SpawnAttachedTo(proto, spot);
         Enlist(remade, ent.Owner);
         PlayDead(remade);
         Comp<WGRemadePlayingDeadComponent>(remade).WakeRadius = 2.5f;
@@ -167,7 +167,7 @@ public sealed partial class WGRemadeDirectorSystem
                 if (!OpenFloor(spot) || SeenByCrew(spot, CrewSight) || !_examine.InRangeUnOccluded(uid, _transform.ToMapCoordinates(spot), CameraReach + 1f))
                     continue;
 
-                var phantom = Spawn(PhantomProto, spot);
+                var phantom = SpawnAttachedTo(PhantomProto, spot);
                 _transform.SetWorldRotation(phantom, (_transform.GetWorldPosition(xform) - _transform.ToMapCoordinates(spot).Position).ToWorldAngle());
                 return true;
             }

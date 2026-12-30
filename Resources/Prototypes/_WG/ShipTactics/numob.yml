@@ -1,0 +1,171 @@
+# Ship doctrines: numob traits that say how a crew fights its ship beside others (WGShipDoctrine, read from the pilot by
+# WGShipTacticsSystem). A crew profile names its faction's under `traits`, and an encounter ship may add its own after
+# it. A later trait's value replaces an earlier one's, lists included. A crew with none fights by the component's
+# defaults: rings, runs and falling back, every ship steady.
+
+# Reavers and other raiders. They gather before they go in, then surround, split into two wings or bait; they pick on
+# whoever is worst hurt, shoot for the engines and head off a ship that runs. Most are bold, and a few ram.
+- type: mobTrait
+  id: WGShipDoctrineWolfpack
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    plays: { Encircle: 3, Pincer: 3, Bait: 2, Slash: 2 }
+    focus: Weakest
+    shadowAllies: 2
+    shadowTime: 25
+    runGapMin: 10
+    runGapMax: 18
+    withdrawHull: 0.65
+    retreatBelow: 0.45
+    standOffAt: 2
+    hunters: 2
+    wheelAt: 0.6
+    blockShare: 0.34
+    wolfAim: Engines
+    lineAim: Engines
+    tempers: { Steady: 3, Cautious: 2, Aggressive: 4, Reckless: 1 }
+
+# The navies. Their big ships form a line across the target's bow or hold one side while the small ones strike from
+# the other; they go for the strongest ship and its guns, screen a transport they sail with and give ground in order.
+- type: mobTrait
+  id: WGShipDoctrineBattleLine
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    plays: { Encircle: 2, HammerAnvil: 4, CrossT: 4, Pincer: 1 }
+    focus: Strongest
+    rethinkMin: 50
+    rethinkMax: 90
+    withdrawHull: 0.6
+    retreatBelow: 0.4
+    screeners: 1
+    blockShare: 0.25
+    wolfAim: Engines
+    lineAim: Guns
+    tempers: { Steady: 6, Cautious: 2, Aggressive: 2 }
+
+# The Automated Defense System. Every unit is alike and holds its place exactly: no runs, no boldness, no giving ground.
+# It waits for full strength, encloses the nearest threat, shoots only to stop it and lets nothing leave.
+- type: mobTrait
+  id: WGShipDoctrineMachine
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    plays: { Encircle: 3, Pincer: 3, HammerAnvil: 2, CrossT: 2, Kite: 1 }
+    focus: Nearest
+    rethinkMin: 45
+    rethinkMax: 60
+    shadowAllies: 2
+    shadowTime: 20
+    runs: false
+    withdrawHull: 0.5
+    standOffAt: 2
+    closeTrial: 0
+    hunters: 2
+    blockShare: 0.5
+    wolfAim: Engines
+    lineAim: Engines
+    tempers: { Steady: 1 }
+
+# Hired guns. They use every play, pick on the weakest ship and shoot its guns out, screen whoever pays them, and
+# pull back by halves sooner than most: nobody is paid to die.
+- type: mobTrait
+  id: WGShipDoctrineMercenary
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    plays: { Encircle: 2, Pincer: 2, HammerAnvil: 2, Slash: 2, Bait: 2 }
+    focus: Weakest
+    retreatBelow: 0.55
+    wheelAt: 0.5
+    screeners: 1
+    wolfAim: Guns
+    lineAim: Guns
+    tempers: { Steady: 4, Cautious: 3, Aggressive: 3 }
+
+# Light crews with something to lose: smugglers, claim jumpers and armed fugitives. They keep their distance, make
+# quick passes and fall back early.
+- type: mobTrait
+  id: WGShipDoctrineSkirmisher
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    plays: { Kite: 3, Slash: 3, Encircle: 1 }
+    focus: Nearest
+    withdrawHull: 0.8
+    wolfAim: Engines
+    tempers: { Steady: 3, Cautious: 5, Aggressive: 1 }
+
+# One very good pilot. Fast passes at short intervals, guns on the helm, and a hull he will spend.
+- type: mobTrait
+  id: WGShipDoctrineAce
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    plays: { Slash: 3, Kite: 1, Encircle: 1 }
+    runGapMin: 8
+    runGapMax: 14
+    withdrawHull: 0.5
+    standOffAt: 2.5
+    wolfAim: Helm
+    tempers: { Steady: 1, Aggressive: 3, Reckless: 1 }
+
+# Ships that sail with something to protect. Two of them keep between it and the threat, the rest fight near it and
+# shoot the threat's guns out; they don't chase.
+- type: mobTrait
+  id: WGShipDoctrineEscort
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    plays: { Encircle: 2, Pincer: 1 }
+    focus: Nearest
+    screeners: 2
+    standOffAt: 0
+    wolfAim: Guns
+    lineAim: Guns
+    tempers: { Steady: 3, Cautious: 2, Aggressive: 1 }
+
+# Crews that hold a place: a stronghold's hub and the gun batteries round it. A battery shifts round the hub, up to
+# `guardArc` degrees either way from its own post, to stand in the line of fire of the ship doing the hub the most
+# damage, and goes back to its post to recover when its hull or shield gives out. `threatSize` is what an attacker's
+# size adds to its damage when the hub's defenders pick whom to stand against and go for. List after the crew's
+# doctrine: it only adds to it.
+- type: mobTrait
+  id: WGShipDoctrineBastion
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    guardArc: 100
+    guardSpeed: 14
+    threatSize: 0.75
+    withdrawHull: 0.55
+
+# One ship's temper, pinned: list after its doctrine. Without one each ship rolls its doctrine's `tempers`.
+- type: mobTrait
+  id: WGShipTemperSteady
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    tempers: { Steady: 1 }
+
+- type: mobTrait
+  id: WGShipTemperCautious
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    tempers: { Cautious: 1 }
+
+- type: mobTrait
+  id: WGShipTemperAggressive
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    tempers: { Aggressive: 1 }
+
+- type: mobTrait
+  id: WGShipTemperReckless
+  layer: Ability
+  components:
+  - type: WGShipDoctrine
+    tempers: { Reckless: 1 }

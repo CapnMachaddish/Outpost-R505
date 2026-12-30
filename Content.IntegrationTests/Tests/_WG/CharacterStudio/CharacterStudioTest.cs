@@ -16,6 +16,7 @@ using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.GearMounts;
+using Content.Shared._WG.Underwear;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -226,6 +227,29 @@ public sealed class CharacterStudioTest : InteractionTest
         await Zoom(false, 60);
         Assert.That(canvas.PixelSize.X, Is.EqualTo(whole));
         Assert.That(canvas.PixelPosition.X, Is.EqualTo((host.PixelSize.X - whole) / 2).Within(1));
+    }
+
+    /// <summary>The mirror line moves by half a pixel, in the facing shown only.</summary>
+    [Test]
+    public async Task MirrorLineMoves()
+    {
+        await Click("_customButton");
+        await Click("_symmetry");
+        var canvas = Control<CustomMarkingCanvas>("_canvas");
+        var middle = canvas.MirrorAxis;
+        Assert.That(middle, Is.Not.Null);
+
+        await Click("_lineRight");
+        Assert.That(canvas.MirrorAxis, Is.EqualTo(middle + 1));
+        await Click("_lineLeft");
+        await Click("_lineLeft");
+        Assert.That(canvas.MirrorAxis, Is.EqualTo(middle - 1));
+
+        // Off and on again, it stands where it was left.
+        await Click("_symmetry");
+        Assert.That(canvas.MirrorAxis, Is.Null);
+        await Click("_symmetry");
+        Assert.That(canvas.MirrorAxis, Is.EqualTo(middle - 1));
     }
 
     [Test]
@@ -605,9 +629,9 @@ public sealed class CharacterStudioTest : InteractionTest
             {
                 var doll = others[0]!.Value;
                 inventory.TryUnequip(doll, "head", silent: true, force: true, reparent: false);
-                var hat = CEntMan.SpawnEntity("ClothingHeadHatBeret", Robust.Shared.Map.MapCoordinates.Nullspace);
+                var hat = CEntMan.Spawn("ClothingHeadHatBeret", Robust.Shared.Map.MapCoordinates.Nullspace);
                 Assert.That(inventory.TryEquip(doll, hat, "head", true, true), Is.True);
-                Assert.That(inventory.TryEquip(doll, CEntMan.SpawnEntity(item, Robust.Shared.Map.MapCoordinates.Nullspace), slot, true, true), Is.True, item);
+                Assert.That(inventory.TryEquip(doll, CEntMan.Spawn(item, Robust.Shared.Map.MapCoordinates.Nullspace), slot, true, true), Is.True, item);
                 raise.Invoke(_window, new object[] { doll, null });
                 Assert.That(CEntMan.Deleted(hat), Is.True, item);
                 Assert.That(inventory.TryGetSlotEntity(doll, "head", out _), Is.True, item);
@@ -960,6 +984,28 @@ public sealed class CharacterStudioTest : InteractionTest
         await AssertStatus("wg-character-studio-saved");
         await Client.WaitPost(() => CEntMan.System<ClientBodyRigSystem>().Delete(Doc.BodyEntry));
         await RunTicks(10);
+    }
+
+    /// <summary>Switching fits is reversible, and drawing a garment twice reopens the same layer.</summary>
+    [Test]
+    public async Task UnderwearTools()
+    {
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            _window.SetMode(StudioMode.Anchors);
+            Invoke("PickAnchor", (BodyRigAnchorSlot.Bottoms, -1));
+            Press(Control<Button>("_fitGarment"));
+            Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Bottoms)?.Part, Is.GreaterThanOrEqualTo(0));
+            Assert.That(Control<OptionButton>("_anchorPart").VisibleInTree, Is.True);
+            Press(Control<Button>("_fitGarment"));
+            Assert.That(Doc.Body.GetAnchor(BodyRigAnchorSlot.Bottoms), Is.Null);
+            _window.OpenGarment(UnderwearSlot.Socks);
+            _window.OpenGarment(UnderwearSlot.Socks);
+            Assert.That(Doc.Markings, Has.Count.EqualTo(1));
+            Assert.That(Doc.Markings[0].Placement, Is.EqualTo(CustomMarkingPlacement.UndergarmentSocks));
+            Assert.That(_window.Picked, Is.EqualTo(StudioPick.Marking(Doc.Markings[0].Key)));
+        });
     }
 
     /// <summary>Anchors stay within the canvas, however far off they are typed, so that the draft can be opened again.</summary>
@@ -2226,7 +2272,7 @@ public sealed class CharacterStudioTest : InteractionTest
         Assert.That(drafts, Has.Count.GreaterThan(before));
         await Client.WaitAssertion(() =>
         {
-            var item = CEntMan.SpawnEntity("Crowbar", Robust.Shared.Map.MapCoordinates.Nullspace);
+            var item = CEntMan.Spawn("Crowbar", Robust.Shared.Map.MapCoordinates.Nullspace);
             Invoke("Equip", CEntMan.System<InventorySystem>(), Dolls[0]!.Value, item, "nowhere");
             Assert.That(CEntMan.Deleted(item), Is.True);
 
@@ -2442,7 +2488,11 @@ public sealed class CharacterStudioTest : InteractionTest
         {
             Assert.That(panel.VisibleInTree, Is.True);
             Assert.That(Control<Control>("_inspector").Visible, Is.False);
-            Assert.That(panel.Stats, Is.Empty, "The species' body has none.");
+            var build = panel.Stats.Single(s => s.Id == "build");
+            Assert.That(build.Number, Is.EqualTo(100));
+            Assert.That(build.Name, Is.EqualTo("Average"));
+            Assert.That(panel.Stats.Single(s => s.Id == "weight").Number, Is.EqualTo(100));
+            Assert.That(panel.Stats.Any(s => s.Id == "hands"), Is.False, "An ordinary profile has no custom limbs.");
         });
 
         await Client.WaitPost(() =>

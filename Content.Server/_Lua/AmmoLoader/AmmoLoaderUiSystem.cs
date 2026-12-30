@@ -4,6 +4,7 @@
 
 using System.Linq;
 using Content.Server._Mono.AmmoLoader;
+using Content.Server._WG.MachineMagnet; // WOLFGATE(MachineMagnet)
 using Content.Shared._Lua.AmmoLoader;
 using Content.Shared._Mono.AmmoLoader;
 using Content.Shared.DeviceLinking.Events;
@@ -25,6 +26,7 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private readonly WGMachineMagnetSystem _magnet = default!; // WOLFGATE(MachineMagnet): switched off when ammunition is taken out
 
     public SoundSpecifier ActionSound = new SoundPathSpecifier("/Audio/_Mono/Weapons/Guns/autoloader.ogg");
     public SoundSpecifier UnloadSound = new SoundPathSpecifier("/Audio/_Mono/Weapons/Guns/hydraulics_1.ogg");
@@ -145,6 +147,7 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
         if (!_containers.Remove(match.Value, ent.Comp.Container))
             return;
 
+        _magnet.SetEnabled(ent.Owner, false); // WOLFGATE(MachineMagnet): or it would pull a dropped round straight back
         _hands.PickupOrDrop(args.Actor, match.Value);
         UpdateUi(ent);
     }
@@ -154,6 +157,7 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
         foreach (var entity in ent.Comp.Container.ContainedEntities.ToArray())
             _containers.Remove(entity, ent.Comp.Container);
 
+        _magnet.SetEnabled(ent.Owner, false); // WOLFGATE(MachineMagnet): or it would pull the ammunition straight back
         UpdateUi(ent);
     }
 

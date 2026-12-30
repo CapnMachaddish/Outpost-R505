@@ -2,13 +2,15 @@
 
 Character traits ported from Meridian Rift's quirks, picked in the character editor like any other trait. This first
 set only covers quirks that run on components Wolfgate already has: Deaf, Pseudobulbar Affect, Illuminated, Fragility,
-Rad Fiend, Hardened Soles and the Canine and Avian speech traits.
+Rad Fiend, Hardened Soles and the Canine, Avian and Reptilian speech traits.
 
 Entry points: the trait prototypes in `Resources/Prototypes/_WG/MeridianTraits/traits.yml`, and
-`WGPermanentDeafSystem`, which puts `DeafComponent` back after a knockout or a deaf status removes it.
+`WGPermanentDeafSystem`, which puts `DeafComponent` back after a knockout or a deaf status removes it. Avian Traits runs
+on `WGSquawkAccentSystem`, which ends about one line in twenty with a squawk.
 
-Fragility and Rad Fiend each add a `DamageProtectionBuff`, as Dermal Armor and Hardened Lymphocytes do. A mob only
-holds one, so these four are mutually exclusive.
+Fragility and Rad Fiend each add a `DamageProtectionBuff`, as Dermal Armor and Hardened Lymphocytes do. A mob holds
+one such component, so `WGDamageBuffSystem` (Traits) merges a second buff's modifiers into it under their own keys. The
+three traits are still mutually exclusive; the Dermal Armor implant goes with any of them.
 
 ## Hemophagia
 
@@ -66,7 +68,9 @@ hemophage that breaks if either moves away, with no hold on the donor and no con
 the consent. The same person can be asked again only after 90 s (`AskCooldown`), whatever the answer. A no, no answer,
 a donor with no player or who can't answer, and a chaplain or garlic eater (who is never shown the prompt) all read the
 same to the asker, after a short random wait where nobody is asked, and nothing shows to anyone else. A bite refuses
-chaplains and garlic eaters openly, and both refuse the dead. A bitten or fed-from donor carries a bite mark
+chaplains and garlic eaters openly, and both refuse the dead. A full bite also
+moves `BiteChemicalShare` (a tenth) of the donor's chemical stream into the drinker's, a smaller one less, but never the
+Letoferols (`UnsiphonedReagents`), which would spread the Chimera infection. A bitten or fed-from donor carries a bite mark
 (`WGBiteMarkComponent`) for ten minutes, an examine line seen from 1.5 tiles or closer. Hungry and starving hemophages
 look pale on examine, and the health analyzer shows a hemophage's tumor and reserve in units
 (`HealthAnalyzerSystem.Hemophage.cs`, the marked `HemophageReserve` field, `WGHemophageScanRow`).
@@ -117,6 +121,8 @@ to. Peanut butter in the blood cake is sugar here.
 - [`Content.Server/_WG/MeridianTraits/WGMailGoodiesEvent.cs`](WGMailGoodiesEvent.cs)
 - [`Content.Server/_WG/MeridianTraits/WGPermanentDeafComponent.cs`](WGPermanentDeafComponent.cs)
 - [`Content.Server/_WG/MeridianTraits/WGPermanentDeafSystem.cs`](WGPermanentDeafSystem.cs)
+- [`Content.Server/_WG/MeridianTraits/WGSquawkAccentComponent.cs`](WGSquawkAccentComponent.cs)
+- [`Content.Server/_WG/MeridianTraits/WGSquawkAccentSystem.cs`](WGSquawkAccentSystem.cs)
 
 ### Shared
 
@@ -172,7 +178,7 @@ to. Peanut butter in the blood cake is sugar here.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml`](../../../Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml)
+- [`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.md`](../../../Resources/ServerInfo/_WG/MeridianTraits/Hemophage.md)
 
 ## Non-modular edits
 

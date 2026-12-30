@@ -24,11 +24,6 @@
       prob: 0.2
     - id: WeaponRifleNtsfLtr
       prob: 0.05
-    - id: Magazine556x45mmPlasteelAP
-      prob: 0.05
-      amount: 2
-    - id: AmmoBox556x45mmPlasteelAP
-      prob: 0.05
     - id: Magazine556x45mmFMJ
       prob: 0.1
       amount: 2
@@ -138,7 +133,7 @@
       prob: 0.1
     - id: WeaponRevolverMateba
       prob: 0.2
-    - id: AmmoBox357_magnumAP
+    - id: AmmoBox357_magnumFMJ # WOLFGATE(Weapons): armor-piercing rounds were removed
       amount: 2
       prob: 0.2
     - id: WeaponLRC21PPL
@@ -148,7 +143,7 @@
       prob: 0.1
     - id: WeaponLauncherMk348
       prob: 0.005
-    - id: AmmoBox9x19mmPlasteelAP
+    - id: AmmoBox9x19mmFMJ # WOLFGATE(Weapons): armor-piercing rounds were removed
       amount: 2
       prob: 0.2
     - id: AmmoBox9x19mmEmp

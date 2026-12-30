@@ -1,20 +1,21 @@
 - type: guideEntry
   id: WGCooking
   name: guide-entry-wg-cooking
-  text: "/ServerInfo/_WG/Cooking/Guidebook/Cooking.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/Cooking.md"
   children:
   - WGBrewing
 
 - type: guideEntry
   id: WGBrewing
   name: guide-entry-wg-brewing
-  text: "/ServerInfo/_WG/Cooking/Guidebook/Brewing.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/Brewing.md"
 
 # Recipe pages: cards read from the recipe prototypes (WGRecipeEmbed), so they stay current on their own.
 - type: guideEntry
   id: WGRecipes
   name: guide-entry-wg-recipes
-  text: "/ServerInfo/_WG/Cooking/Guidebook/Recipes.xml"
+  autoLink: false
+  text: "/ServerInfo/_WG/Cooking/Guidebook/Recipes.md"
   children:
   - WGRecipesSoups
   - WGRecipesBrews
@@ -23,17 +24,17 @@
 - type: guideEntry
   id: WGRecipesSoups
   name: guide-entry-wg-recipes-soups
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSoups.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSoups.md"
 
 - type: guideEntry
   id: WGRecipesBrews
   name: guide-entry-wg-recipes-brews
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesBrews.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesBrews.md"
 
 - type: guideEntry
   id: WGRecipesClassics
   name: guide-entry-wg-recipes-classics
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesClassics.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesClassics.md"
   children:
   - WGRecipesSavory
   - WGRecipesBreads
@@ -44,24 +45,24 @@
 - type: guideEntry
   id: WGRecipesSavory
   name: guide-entry-wg-recipes-savory
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSavory.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSavory.md"
 
 - type: guideEntry
   id: WGRecipesBreads
   name: guide-entry-wg-recipes-breads
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesBreads.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesBreads.md"
 
 - type: guideEntry
   id: WGRecipesSoupsPasta
   name: guide-entry-wg-recipes-soups-pasta
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSoupsPasta.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSoupsPasta.md"
 
 - type: guideEntry
   id: WGRecipesSweets
   name: guide-entry-wg-recipes-sweets
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSweets.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesSweets.md"
 
 - type: guideEntry
   id: WGRecipesOdds
   name: guide-entry-wg-recipes-odds
-  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesOdds.xml"
+  text: "/ServerInfo/_WG/Cooking/Guidebook/RecipesOdds.md"

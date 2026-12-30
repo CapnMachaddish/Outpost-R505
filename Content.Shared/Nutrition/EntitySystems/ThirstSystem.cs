@@ -214,7 +214,8 @@ public sealed partial class ThirstSystem : EntitySystem
 
             thirst.NextUpdateTime += thirst.UpdateRate;
 
-            ModifyThirst(uid, thirst, -thirst.ActualDecayRate * _wgShape.Needs(uid)); // WOLFGATE(BodyRig): a large body drinks more
+            // WOLFGATE(Intimacy): pregnancy affects thirst and hunger at different rates
+            ModifyThirst(uid, thirst, -thirst.ActualDecayRate * _wgShape.Appetite(uid, thirst: true)); // WOLFGATE(BodyRig): a large body drinks more
             var calculatedThirstThreshold = GetThirstThreshold(thirst, thirst.CurrentThirst);
 
             if (calculatedThirstThreshold == thirst.CurrentThirstThreshold)
@@ -222,6 +223,12 @@ public sealed partial class ThirstSystem : EntitySystem
 
             thirst.CurrentThirstThreshold = calculatedThirstThreshold;
             UpdateEffects(uid, thirst);
+            // WOLFGATE(LiveFixes) START: only the thirst itself was marked changed, so the client never got the threshold
+            DirtyFields(uid, thirst, null,
+                nameof(ThirstComponent.CurrentThirstThreshold),
+                nameof(ThirstComponent.LastThirstThreshold),
+                nameof(ThirstComponent.ActualDecayRate));
+            // WOLFGATE END
         }
     }
 }

@@ -249,6 +249,13 @@ public sealed partial class WGLatticeSystem : EntitySystem
         }
     }
 
+    /// <summary>Whether a point lies inside the ring of primary anchors round the map's origin, or within a margin outside it.</summary>
+    public bool NearRing(MapId map, Vector2 point, float margin)
+    {
+        return _maps.TryGetMap(map, out var uid) && TryComp<WGLatticeFieldComponent>(uid, out var field)
+               && _proto.TryIndex(field.Profile, out var profile) && point.Length() < profile.AnchorRadius + margin;
+    }
+
     /// <summary>Whether a point is within a distance of any reality anchor on its map: a primary core, Central's or a relay.</summary>
     public bool NearAnchor(MapId map, Vector2 point, float range)
     {
@@ -335,9 +342,11 @@ public sealed partial class WGLatticeSystem : EntitySystem
         _carriers.Clear();
         foreach (var session in _player.Sessions)
         {
-            if (session.AttachedEntity is not { } mob
-                || HasComp<GhostComponent>(mob)
-                || !TryGetCarrier(mob, map, out var carrier, out var position))
+            if (session.AttachedEntity is not { } attached || HasComp<GhostComponent>(attached))
+                continue;
+
+            var mob = BodyOf(attached);
+            if (!TryGetCarrier(mob, map, out var carrier, out var position))
                 continue;
 
             if (!_carriers.TryGetValue(carrier, out var entry))
@@ -370,10 +379,11 @@ public sealed partial class WGLatticeSystem : EntitySystem
                 : Math.Clamp(drift.Drift + rate * seconds, 0f, cap);
             Soak(carrier, drift, index, profile, seconds);
             var level = (int) (drift.Drift / WGDriftComponent.LevelStep);
-            if (drift.Band != index || drift.Level != level || MathF.Abs(drift.Depth - depth) >= 0.05f || drift.NoFtl == band.Ftl)
+            var noFtl = !band.Ftl || FtlDeadBeneath(map, position, map.Comp, profile);
+            if (drift.Band != index || drift.Level != level || MathF.Abs(drift.Depth - depth) >= 0.05f || drift.NoFtl != noFtl)
             {
                 drift.Band = index;
-                drift.NoFtl = !band.Ftl;
+                drift.NoFtl = noFtl;
                 drift.Level = level;
                 drift.Depth = depth;
                 Dirty(carrier, drift);
@@ -400,15 +410,24 @@ public sealed partial class WGLatticeSystem : EntitySystem
             {
                 var felt = Feel(mob, carrier, drift, aboard, profile);
 
-                // What they carry in their own head counts as much as where they are.
-                var own = Math.Max(felt, CompOrNull<WGDriftComponent>(mob)?.Mind ?? 0f);
+                // What they carry in their own head counts as much as where they are. Someone who calms them quiets both,
+                // but not what the Choir hears in them.
+                var mind = CompOrNull<WGDriftComponent>(mob)?.Mind ?? 0f;
+                var calm = _effects.CalmShare(mob);
+                var own = Math.Max(calm > 0f ? felt / calm : felt, mind);
 
                 // The Choir are at home out here: nothing they see is wrong to them.
                 if (HasComp<WGChoirMemberComponent>(mob))
                     continue;
 
-                _effects.Roll(session, mob, own, profile);
+                // Someone who dreams sees none of it. An offer from the Choir wakes them, so that they can answer.
+                var dreams = session.AttachedEntity != mob;
+                if (!dreams)
+                    _effects.Roll(session, mob, Math.Max(felt, mind * calm), profile);
+
                 _choir.Consider(session, mob, own);
+                if (dreams && HasComp<WGChoirOfferComponent>(mob))
+                    _dreams.Wake(mob, "wg-shared-dream-woke");
             }
         }
     }
@@ -466,10 +485,31 @@ public sealed partial class WGLatticeSystem : EntitySystem
         return !TerminatingOrDeleted(body);
     }
 
+    /// <summary>The anchors gathered last whose hold doesn't mend FTL drives.</summary>
+    private readonly List<(Vector2 Position, float Strength)> _unmending = new();
+
+    /// <summary>The map whose anchors were gathered last.</summary>
+    private EntityUid _gathered;
+
+    /// <summary>Whether drives are dead at a point of a map; a well that doesn't mend drives leaves them dead.</summary>
+    private bool FtlDeadBeneath(EntityUid map, Vector2 position, WGLatticeFieldComponent field, WGLatticeProfilePrototype profile)
+    {
+        if (_gathered != map)
+            GatherAnchors(map);
+
+        if (_unmending.Count == 0 || profile.Bands.Count == 0)
+            return false;
+
+        var beneath = WGLatticeMath.Field(position, _anchors, profile.Reach) - WGLatticeMath.Field(position, _unmending, profile.Reach);
+        return !profile.Bands[Math.Min(WGLatticeMath.Band(beneath, field.Thresholds), profile.Bands.Count - 1)].Ftl;
+    }
+
     private void GatherAnchors(EntityUid map)
     {
         _anchors.Clear();
+        _unmending.Clear();
         _primaries = 0;
+        _gathered = map;
 
         // Unstrung, only a mobile relay still holds; a station's own anchor doesn't. What held fades out below.
         var unstrung = TryComp<WGLatticeFieldComponent>(map, out var field) && field.Unstrung;
@@ -481,6 +521,8 @@ public sealed partial class WGLatticeSystem : EntitySystem
 
             // Secondary anchors carry their strength negated: they hold a local well, not the bands.
             _anchors.Add((_transform.GetWorldPosition(xform), anchor.Primary ? anchor.Strength : -anchor.Strength));
+            if (!anchor.MendsFtl)
+                _unmending.Add(_anchors[^1]);
             if (anchor.Primary)
                 _primaries++;
         }

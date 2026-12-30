@@ -1,3 +1,5 @@
+using Content.Server._CE.ZLevels.Core.Components;
+using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._WG.LandingGuide;
 using Content.Shared._WG.Planets;
 using Content.Shared.Shuttles.Components;
@@ -102,6 +104,14 @@ public sealed partial class CEZLevelsSystem
     private bool WgHoldsOverGround(EntityUid grid, EntityUid plane)
     {
         return WgIsGroundLayer(plane) && WgIsPlanetFlight(grid);
+    }
+
+    /// <summary>Whether a hull is in the air right above a planet's ground: whoever steps out drops and can't climb back.</summary>
+    public bool WgHoversOverGround(EntityUid grid)
+    {
+        return TryComp<CEZTransitMapComponent>(Transform(grid).MapUid, out var transit)
+            && transit.LowerMap is { } lower
+            && WgHoldsOverGround(grid, lower);
     }
 
     /// <summary>Whether anything hard and anchored on the ground below stands under one of the hull's real tiles.</summary>

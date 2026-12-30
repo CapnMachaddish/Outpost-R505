@@ -1,7 +1,10 @@
 using System.Linq;
 using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.BioAugments;
 using Content.Shared._WG.LimbTargeting;
+using Content.Shared._WG.RaceDiona;
+using Content.Shared._WG.Traits;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage;
@@ -14,6 +17,7 @@ public sealed partial class AutoSurgeonSystem
 {
     [Dependency] private IPrototypeManager _wgProto = default!;
     [Dependency] private SharedPopupSystem _wgPopup = default!;
+    [Dependency] private WGDamageBuffSystem _wgDamageBuffs = default!;
 
     /// <summary>
     /// The part or organ an upgrading autosurgeon works on in a body, if it has one. Of several limbs it is the first,
@@ -36,7 +40,8 @@ public sealed partial class AutoSurgeonSystem
     /// </summary>
     public bool WgApplyUpgrade(EntityUid body, AutoSurgeonComponent surgeon, EntityUid? part = null)
     {
-        if (surgeon.NewPartProto != null || (part ?? WgUpgradeTarget(body, surgeon)) is not { } target)
+        if (HasComp<WGBioStatusComponent>(body) || surgeon.NewPartProto != null
+            || (part ?? WgUpgradeTarget(body, surgeon)) is not { } target)
             return false;
 
         var added = AddComponents(target, surgeon.ComponentsToPart);
@@ -52,14 +57,32 @@ public sealed partial class AutoSurgeonSystem
         return true;
     }
 
+    /// <summary>Recheck genetic incompatibility before a delayed replacement removes the old tissue.</summary>
+    private bool WgRefusesBio(Entity<AutoSurgeonComponent> surgeon, EntityUid body, EntityUid user)
+    {
+        if (!HasComp<WGBioStatusComponent>(body))
+            return false;
+
+        _wgPopup.PopupClient(Loc.GetString("wg-bio-refuse-hardware"), surgeon, user);
+        return true;
+    }
+
     /// <summary>
     /// Whether an augment's autosurgeon refuses a body, telling the user why: an implant made for flesh won't go in a
     /// synthetic part, nor one made for a chassis in flesh, as in the creator.
     /// </summary>
     public bool WgRefusesHost(Entity<AutoSurgeonComponent> surgeon, EntityUid body, EntityUid user)
     {
+        if (WgRefusesBio(surgeon, body, user))
+            return true;
+
         if (Prototype(surgeon)?.ID is not { } id || WgUpgradeTarget(body, surgeon.Comp) is not { } target)
             return false;
+
+        var operation = new WGOperationAttemptEvent(user, target, null);
+        RaiseLocalEvent(body, ref operation);
+        if (operation.Cancelled)
+            return true;
 
         foreach (var augment in _wgProto.EnumeratePrototypes<WGAugmentPrototype>())
         {

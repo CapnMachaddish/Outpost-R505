@@ -304,6 +304,10 @@ public sealed partial class WGEncounterSystem
 
         state.Grid = grid;
         state.Virtual = false;
+        if (build.Ship.Foes.Count > 0)
+            EnsureComp<Content.Server._WG.NpcCrew.Components.WGCrewFoesComponent>(grid).Factions = build.Ship.Foes.Select(f => f.Id).ToHashSet();
+        if (build.Ship.PlayerTargetsOnly)
+            EnsureComp<WGCrewTruceComponent>(grid);
         // Not judged, tended or taken out of the fight while it is half built.
         state.Building = true;
         if (build.Proxy is not { } proxy)
@@ -399,7 +403,7 @@ public sealed partial class WGEncounterSystem
 
         foreach (var tile in _planner.CargoTiles(build.Grid, build.Ship.Cargo))
         {
-            var crate = Spawn(_random.Pick(manifest.Crates), tile);
+            var crate = SpawnAttachedTo(_random.Pick(manifest.Crates), tile);
             var loaded = new WGEncounterCargoLoadedEvent(build.Encounter, build.Grid, crate);
             RaiseLocalEvent(ref loaded);
         }
@@ -413,7 +417,7 @@ public sealed partial class WGEncounterSystem
         {
             Group = state.Group,
             Callsign = Capped(state.Name, WGCrewLimits.MaxCallsign),
-            Battlegroup = ship.Side.Length > 0 ? Capped($"enc{encounter.Owner.Id}-{ship.Side}", WGCrewLimits.MaxBattlegroup) : string.Empty,
+            Battlegroup = Battlegroup(encounter, ship.Side),
             Profile = ship.Profile?.Id ?? string.Empty,
             Company = ship.Company?.Id ?? string.Empty,
             Faction = ship.Faction.Id,
@@ -430,6 +434,8 @@ public sealed partial class WGEncounterSystem
         };
         if (ship.Navigation is { } navigation && _prototypes.TryIndex(navigation, out var profile))
             mission.Navigation = profile.Settings.Clone();
+        if (ship.Traits.Count > 0)
+            EnsureComp<WGCrewShipTraitsComponent>(grid).Traits = ship.Traits.ToList();
 
         var posts = _setup.Plan(grid, ship.Deckhands + ship.Guards, ship.Captain);
         if (ship.Roles.Count > 0)
@@ -509,7 +515,7 @@ public sealed partial class WGEncounterSystem
         var berths = _planner.HoldTiles(grid, ship.Passengers.Count);
         for (var i = 0; i < ship.Passengers.Count && berths.Count > 0; i++)
         {
-            var passenger = Spawn(ship.Passengers[i], berths[i % berths.Count]);
+            var passenger = SpawnAttachedTo(ship.Passengers[i], berths[i % berths.Count]);
             var aboard = AddComp<WGEncounterPassengerComponent>(passenger);
             aboard.Encounter = build.Encounter;
             aboard.Key = ship.Key;

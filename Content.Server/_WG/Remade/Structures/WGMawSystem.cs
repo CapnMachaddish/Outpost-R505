@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Director;
+using Content.Server._WG.Remade.Holds;
 using Content.Shared._WG.Remade.Structures;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Components;
@@ -40,6 +41,7 @@ public sealed partial class WGMawSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGGrowthSystem _growth = default!;
+    [Dependency] private WGRemadeHoldSystem _holds = default!;
     [Dependency] private WolfmedBodySystem _wolfmedBody = default!;
 
     private static readonly ProtoId<DamageTypePrototype> Slash = "Slash";
@@ -274,28 +276,42 @@ public sealed partial class WGMawSystem : EntitySystem
         _audio.PlayPvs(maw.BiteSound, victim);
         Pay(ent, maw.BiteBiomass);
 
-        if (maw.LimbEvery > 0 && maw.Bites % maw.LimbEvery == 0 && TakeLimb(ent, victim))
+        if (maw.LimbEvery > 0 && maw.Bites % maw.LimbEvery == 0 && TakeLimb(ent, victim, true))
             _popup.PopupEntity(Loc.GetString("wg-remade-maw-limb", ("target", victim)), victim, PopupType.LargeCaution);
         else
             _popup.PopupEntity(Loc.GetString("wg-remade-maw-bite", ("target", victim)), victim, victim, PopupType.MediumCaution);
     }
 
-    /// <summary>Tears a limb off a body and eats it. False if there are none left.</summary>
-    private bool TakeLimb(Entity<WGMawComponent, StrapComponent, WGGrowthComponent> ent, EntityUid victim)
+    /// <summary>
+    /// Tears a limb off a body and eats it. False if there are none left, or, for the <paramref name="living"/>, once
+    /// the Remade have had their share of this one's limbs.
+    /// </summary>
+    private bool TakeLimb(Entity<WGMawComponent, StrapComponent, WGGrowthComponent> ent, EntityUid victim, bool living = false)
     {
-        if (!TryComp<BodyComponent>(victim, out var body))
-            return false;
+        EntityUid limb;
+        if (living)
+        {
+            if (_holds.TakeLimb(victim) is not { } taken)
+                return false;
 
-        var limbs = _body.WgLimbs((victim, body))
-            .Where(part => _wolfmedBody.MayDetach(part.Id))
-            .ToList();
+            limb = taken;
+        }
+        else
+        {
+            if (!TryComp<BodyComponent>(victim, out var body))
+                return false;
 
-        if (limbs.Count == 0)
-            return false;
+            var limbs = _body.WgLimbs((victim, body))
+                .Where(part => _wolfmedBody.MayDetach(part.Id))
+                .ToList();
 
-        var limb = _random.Pick(limbs).Id;
-        if (!_wolfmedBody.TryDetachPart(limb))
-            return false;
+            if (limbs.Count == 0)
+                return false;
+
+            limb = _random.Pick(limbs).Id;
+            if (!_wolfmedBody.TryDetachPart(limb))
+                return false;
+        }
 
         QueueDel(limb);
         _audio.PlayPvs(ent.Comp1.EatSound, victim);

@@ -13,7 +13,6 @@ using Content.Shared._WG.Planets;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Hive;
-using Content.Shared.Anomaly.Components;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -51,7 +50,7 @@ public sealed class WGGhostOrbitCVars
     /// Each build walks every mob in the world, and every open menu asks every 5 s.
     /// </summary>
     public static readonly CVarDef<float> ShareSeconds =
-        CVarDef.Create("wg.ghost.orbit_share_seconds", 2f, CVar.SERVERONLY);
+        CVarDef.Create("wg.ghost.orbit_share_seconds", 4f, CVar.SERVERONLY);
 }
 
 /// <summary>
@@ -218,7 +217,11 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             return msg;
 
         return new ChatMessage(msg.Channel, msg.Message, msg.WrappedMessage, GetNetEntity(source), msg.SenderKey,
-            msg.HideChat, msg.MessageColorOverride, msg.AudioPath, msg.AudioVolume);
+            msg.HideChat, msg.MessageColorOverride, msg.AudioPath, msg.AudioVolume)
+        {
+            WgRadioChannel = msg.WgRadioChannel,
+            WgAnnouncer = msg.WgAnnouncer,
+        };
     }
 
     private void AddInterests(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin)
@@ -230,7 +233,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
         AddInterest<NukeComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-nuke");
         AddInterest<NukeDiskComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-disk");
         AddInterest<DragonRiftComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-rift");
-        AddInterest<AnomalyComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-anomaly");
+        AddLiveEvents(targets, isAdmin);
     }
 
     private void AddInterest<T>(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin, LocId? kind)
@@ -251,6 +254,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
                 Detail = GameModeDetail(uid) ?? (label != null ? Loc.GetString(label) : meta.EntityPrototype?.Name),
                 Prototype = meta.EntityPrototype?.ID,
                 Followers = CountFollowers(uid, isAdmin),
+                Urgency = InterestUrgency(uid),
             };
             SetPlace(ref target, xform);
             targets.Add(target);

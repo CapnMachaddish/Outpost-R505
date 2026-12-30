@@ -1,0 +1,14 @@
+- type: ssdIcon
+  id: WGNumobFleeIcon
+  icon:
+    sprite: /Textures/_WG/Numob/morale_icons.rsi
+    state: flee
+  locationPreference: Right
+  layer: Mod
+  isShaded: true
+
+- type: emote
+  id: WGNumobSurrender
+  name: numob-emote-name-surrender
+  available: false
+  chatMessages: ["numob-emote-msg-surrender"]

@@ -1,7 +1,10 @@
 using Content.Shared._WG.RMCCore.Stun;
 using Content.Shared._WG.Xenonids;
+using Content.Shared._WG.Xenonids.Construction.AcidPillar;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Projectile.Spit;
+using Content.Shared._WG.Xenonids.Spray;
+using Content.Shared._WG.Xenonids.Wild;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Standing;
@@ -80,6 +83,12 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
         if (_hive.FromSameHive(ent.Owner, other))
             return;
 
+        // WOLFGATE: a pillar's acid spares the wild xenos it won't aim at; a hive xeno's own spray still burns them
+        if (HasComp<WGXenoWildComponent>(other) &&
+            TryComp(ent.Owner, out XenoAcidSplatterComponent? splatter) &&
+            HasComp<AcidPillarComponent>(splatter.Xeno))
+            return;
+
         // WOLFGATE: RMCImmuneToFireTileDamage (RMC fire) and UncloakOnHit (marine thermal cloak) are cut
 
         ent.Comp.Damaged.Add(other);
@@ -104,7 +113,8 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
             _damageable.TryChangeDamage(other, damage, ent.Comp.IgnoreResistances);
         }
 
-        _xenoSpit.SetAcidCombo(other, ent.Comp.AcidComboDuration, ent.Comp.AcidComboDamage, ent.Comp.AcidComboParalyze, ent.Comp.AcidComboResists);
+        if (ent.Comp.ApplyAcidCombo)
+            _xenoSpit.SetAcidCombo(other, ent.Comp.AcidComboDuration, ent.Comp.AcidComboDamage, ent.Comp.AcidComboParalyze, ent.Comp.AcidComboResists);
 
         if (ent.Comp.Paralyze > TimeSpan.Zero && !_standing.IsDown(other) && (!_size.TryGetSize(other, out var size) || size < RMCSizes.Big))
         {

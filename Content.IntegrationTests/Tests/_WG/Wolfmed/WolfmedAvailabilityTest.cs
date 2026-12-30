@@ -41,6 +41,7 @@ public sealed class WolfmedAvailabilityTest : WolfmedGameTest
     private static readonly string[] ObtainableItems =
     [
         "WGWolfmedSkinGraft",
+        "WGWolfmedBoneKnitter",
         "WGSpaceacillinChemistryBottle",
         "WGWolfmedAntisepticSpray",
         "WGWolfmedSplint", // V5
@@ -255,7 +256,7 @@ public sealed class WolfmedAvailabilityTest : WolfmedGameTest
             {
                 foreach (var (id, content) in Fills)
                 {
-                    var spawned = entities.SpawnEntity(id, map.GridCoords);
+                    var spawned = entities.SpawnAttachedTo(id, map.GridCoords);
                     var held = Held(entities, spawned);
 
                     Assert.That(held, Does.Contain(content),
@@ -297,7 +298,7 @@ public sealed class WolfmedAvailabilityTest : WolfmedGameTest
             {
                 foreach (var (canister, pill, count, reagent) in Canisters)
                 {
-                    var spawned = entities.SpawnEntity(canister, map.GridCoords);
+                    var spawned = entities.SpawnAttachedTo(canister, map.GridCoords);
                     var pills = containers.GetAllContainers(spawned)
                         .SelectMany(container => container.ContainedEntities)
                         .Where(entity => entities.GetComponent<MetaDataComponent>(entity).EntityPrototype?.ID == pill)
@@ -317,7 +318,7 @@ public sealed class WolfmedAvailabilityTest : WolfmedGameTest
 
                 foreach (var (bottle, reagent) in Bottles)
                 {
-                    var spawned = entities.SpawnEntity(bottle, map.GridCoords);
+                    var spawned = entities.SpawnAttachedTo(bottle, map.GridCoords);
                     Assert.That(solutions.TryGetSolution(spawned, "drink", out _, out var solution), Is.True,
                         $"{bottle} has no drink solution.");
                     Assert.That(solution?.GetTotalPrototypeQuantity(reagent).Float() ?? 0f, Is.EqualTo(30f),
@@ -346,9 +347,9 @@ public sealed class WolfmedAvailabilityTest : WolfmedGameTest
             EntityUid pack = default;
             await server.WaitAssertion(() =>
             {
-                pack = entities.SpawnEntity(flatpack, map.GridCoords);
-                var user = entities.SpawnEntity(null, map.GridCoords);
-                var tool = entities.SpawnEntity("Multitool", map.GridCoords);
+                pack = entities.SpawnAttachedTo(flatpack, map.GridCoords);
+                var user = entities.SpawnAttachedTo(null, map.GridCoords);
+                var tool = entities.SpawnAttachedTo("Multitool", map.GridCoords);
                 var unpack = new InteractUsingEvent(user, tool, pack, map.GridCoords);
                 entities.EventBus.RaiseLocalEvent(pack, unpack);
                 Assert.That(unpack.Handled, Is.True, $"a multitool did not unpack {flatpack}.");

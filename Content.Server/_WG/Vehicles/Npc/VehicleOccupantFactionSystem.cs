@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Numob;
 using Content.Shared._WG.Vehicles.Core;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -15,7 +16,7 @@ namespace Content.Server._WG.Vehicles.Npc;
 /// as a live target, so whoever is hostile to the crew attacks the vehicle. An NPC with a grudge against someone inside
 /// holds it against the vehicle too. Empty, it belongs to nobody.
 /// </summary>
-public sealed class VehicleOccupantFactionSystem : EntitySystem
+public sealed partial class VehicleOccupantFactionSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -25,6 +26,18 @@ public sealed class VehicleOccupantFactionSystem : EntitySystem
 
     private TimeSpan _next;
     private readonly HashSet<ProtoId<NpcFactionPrototype>> _wanted = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WGOccupiedVehicleComponent, MobLiveTargetEvent>(OnLiveTarget);
+    }
+
+    /// <summary>Numob fights an occupied vehicle as it would its crew.</summary>
+    private void OnLiveTarget(Entity<WGOccupiedVehicleComponent> ent, ref MobLiveTargetEvent args)
+    {
+        args.Live = true;
+    }
 
     /// <inheritdoc/>
     public override void Update(float frameTime)

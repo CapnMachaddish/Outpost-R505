@@ -52,8 +52,11 @@ public sealed partial class RadarBlipsSystem : EntitySystem
 
     private void HandleReceiveBlips(GiveBlipsEvent ev, EntitySessionEventArgs args)
     {
-        _configPalette = ev.ConfigPalette;
-        _blips = ev.Blips;
+        // WOLFGATE(Performance) START: bolted blips are held from earlier answers
+        // _configPalette = ev.ConfigPalette;
+        // _blips = ev.Blips;
+        WGTakeBlips(ev);
+        // WOLFGATE END
         _missiles = ev.Missiles;
         _hitscans = ev.HitscanLines;
         _lastUpdatedTime = _timing.CurTime;
@@ -79,6 +82,7 @@ public sealed partial class RadarBlipsSystem : EntitySystem
 
         var netConsole = GetNetEntity(console);
         var ev = new RequestBlipsEvent(netConsole);
+        ev.WGFresh = !_wgHoldsBolted; // WOLFGATE(Performance): the server sends only what changed of the bolted blips held
         RaiseNetworkEvent(ev);
     }
 

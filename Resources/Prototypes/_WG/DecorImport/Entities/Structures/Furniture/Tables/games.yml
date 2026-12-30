@@ -12,11 +12,13 @@
     layers:
     - state: nv_pooltable
       renderingStrategy: Default
-    # Billiards module: the balls, drawn across the whole table from the piece holding the game.
+    # Billiards module: the balls, drawn across the whole table from the piece holding the game. They turn with the
+    # felt when the camera turns, so this layer takes the felt's rendering strategy.
     - sprite: _WG/Billiards/billiards_table.rsi
       state: balls
       map: ["enum.WGBilliardsTableLayers.Balls"]
       visible: false
+      renderingStrategy: Default
     snapCardinals: false
   - type: Icon
     sprite: _WG/DecorImport/Structures/Furniture/Tables/games.rsi

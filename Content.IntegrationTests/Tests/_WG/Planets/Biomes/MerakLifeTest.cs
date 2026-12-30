@@ -110,9 +110,9 @@ public sealed class MerakLifeTest
             for (var x = -8; x <= 8; x++)
             for (var y = -8; y <= 8; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            plantUid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            plantUid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             for (var i = 0; i < distances.Length; i++)
-                mobs[i] = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
+                mobs[i] = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
         });
         return (plantUid, mobs);
     }
@@ -150,7 +150,7 @@ public sealed class MerakLifeTest
             Assert.That(seen, Is.EquivalentTo(Mobs), "The region tables should hold exactly Merak's animals.");
 
             foreach (var id in Mobs.Concat(Plants).Concat(new[] { "WGCactusWater", "WGAgaveSap", "WGMerakDates", "WGMerakCactusSpine" }))
-                entMan.DeleteEntity(entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+                entMan.DeleteEntity(entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
 
             var tarantula = protos.Index<EntityPrototype>("WGMobDesertTarantula");
             var spider = protos.Index<EntityPrototype>("MobSpiderSpace");
@@ -165,7 +165,7 @@ public sealed class MerakLifeTest
         await server.WaitPost(() =>
         {
             foreach (var id in Mobs)
-                mobs.Add(entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+                mobs.Add(entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
         });
         await server.WaitAssertion(() =>
         {
@@ -200,7 +200,7 @@ public sealed class MerakLifeTest
         var entMan = server.EntMan;
         var (_, mobs) = await Rig(pair, "WGMerakStingNettle", 0.8f, 5f);
         EntityUid goat = default;
-        await server.WaitPost(() => goat = entMan.SpawnEntity("MobGoat", new EntityCoordinates(entMan.GetComponent<TransformComponent>(mobs[0]).ParentUid, 1f, 0.5f)));
+        await server.WaitPost(() => goat = entMan.SpawnAttachedTo("MobGoat", new EntityCoordinates(entMan.GetComponent<TransformComponent>(mobs[0]).ParentUid, 1f, 0.5f)));
         await pair.RunSeconds(1.5f);
 
         await server.WaitAssertion(() =>
@@ -243,7 +243,7 @@ public sealed class MerakLifeTest
         await server.WaitPost(() =>
         {
             foreach (var id in new[] { "WGMerakBarrelCactus", "WGMerakAgave", "WGMerakDatePalm" })
-                plants[id] = entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                plants[id] = entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
         });
 
         int Count(string id) => entMan.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == id);

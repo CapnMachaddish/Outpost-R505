@@ -4,25 +4,25 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.NpcCrew.Components;
 
 /// <summary>
-/// A crew chef (duty Chef): keeps each dish on his menu stocked on the serving counter, cooking more in the galley's
+/// A crew chef (duty Chef): keeps each dish on its menu stocked on the serving counter, cooking more in the galley's
 /// own appliances from the ingredients aboard. Worked by <see cref="Systems.WGCrewChefSystem"/>.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGCrewChefComponent : Component
 {
-    /// <summary>The dishes he keeps out, each with how many he keeps on the counter.</summary>
+    /// <summary>The dishes it keeps out, each with how many it keeps on the counter.</summary>
     [DataField]
     public List<WGCrewChefDish> Menu = new();
 
-    /// <summary>How far from his post, in metres, the galley reaches: its appliances, stores and serving spot markers.</summary>
+    /// <summary>How far from its post, in metres, the galley reaches: its appliances, stores and serving spot markers.</summary>
     [DataField]
     public float KitchenRange = 10f;
 
-    /// <summary>Without serving spot markers, how far from his post a table may be to count as the counter.</summary>
+    /// <summary>Without serving spot markers, how far from its post a table may be to count as the counter.</summary>
     [DataField]
     public float CounterRange = 3f;
 
-    /// <summary>How often a pantry aboard gets one more dish's worth of ingredients while he is at work.</summary>
+    /// <summary>How often a pantry aboard gets one more dish's worth of ingredients while it is at work.</summary>
     [DataField]
     public TimeSpan RestockInterval = TimeSpan.FromMinutes(4);
 
@@ -30,14 +30,14 @@ public sealed partial class WGCrewChefComponent : Component
     [DataField]
     public int PantrySets = 2;
 
-    /// <summary>How close a player has to come for him to call out what's on.</summary>
+    /// <summary>How close a player has to come for it to call out what's on.</summary>
     [DataField]
     public float GreetRange = 3f;
 
     [DataField]
     public TimeSpan GreetCooldown = TimeSpan.FromMinutes(3);
 
-    /// <summary>How long a player he greeted waits before he is greeted again.</summary>
+    /// <summary>How long a player it greeted waits before it is greeted again.</summary>
     [DataField]
     public TimeSpan GreetSamePlayer = TimeSpan.FromMinutes(10);
 
@@ -64,11 +64,11 @@ public sealed partial class WGCrewChefComponent : Component
 [DataDefinition]
 public sealed partial class WGCrewChefDish
 {
-    /// <summary>The recipe he cooks it by. Solid ingredients only; a recipe that needs reagents is skipped.</summary>
+    /// <summary>The recipe it cooks it by. Solid ingredients only; a recipe that needs reagents is skipped.</summary>
     [DataField(required: true)]
     public ProtoId<FoodRecipePrototype> Recipe;
 
-    /// <summary>How many he keeps on the counter.</summary>
+    /// <summary>How many it keeps on the counter.</summary>
     [DataField]
     public int Stock = 2;
 }

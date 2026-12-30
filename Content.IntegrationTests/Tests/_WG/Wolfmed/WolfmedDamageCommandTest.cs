@@ -28,7 +28,7 @@ public sealed class WolfmedDamageCommandTest : WolfmedGameTest
     /// </summary>
     private static EntityUid SpawnBody(IEntityManager entities, EntityCoordinates coords)
     {
-        var body = entities.SpawnEntity("MobHuman", coords);
+        var body = entities.SpawnAttachedTo("MobHuman", coords);
         entities.RemoveComponent<BarotraumaComponent>(body);
         return body;
     }

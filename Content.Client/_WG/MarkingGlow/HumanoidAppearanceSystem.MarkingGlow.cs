@@ -16,10 +16,10 @@ public sealed partial class HumanoidAppearanceSystem
     private static readonly ProtoId<ShaderPrototype> LegDisplaced = LegStyleSystem.MarkingShader;
     private static readonly ProtoId<ShaderPrototype> LegDisplacedGlow = "WGMarkingGlowLegDisplaced";
 
-    /// <summary>Whether a body's marking is drawn unshaded because its player made it glow.</summary>
-    private bool MarkingGlows(HumanoidAppearanceComponent humanoid, MarkingPrototype marking)
+    /// <summary>Whether a sprite of a body's marking is drawn unshaded because its player made it, or its colour, glow.</summary>
+    private bool MarkingGlows(HumanoidAppearanceComponent humanoid, MarkingPrototype marking, int sprite)
     {
-        return MarkingGlowEnabled && MarkingGlowRules.Glows(humanoid.MarkingGlow, marking);
+        return MarkingGlowEnabled && MarkingGlowRules.Glows(humanoid.MarkingGlow, marking, sprite);
     }
 
     /// <summary>

@@ -18,8 +18,8 @@ public sealed class WGCapitalApprovalTest
         await server.WaitAssertion(() =>
         {
             var tiers = entMan.System<WGShipTierSystem>();
-            var first = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            var second = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var first = entMan.Spawn(null, MapCoordinates.Nullspace);
+            var second = entMan.Spawn(null, MapCoordinates.Nullspace);
 
             // With nobody online the faction has one slot.
             Assert.That(tiers.TryApproveCapital(first, "Luda", "TSF", true, out _), Is.True);

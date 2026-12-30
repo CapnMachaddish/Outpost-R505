@@ -103,7 +103,7 @@ public sealed class WGBorgSkinTest
 
         await client.WaitAssertion(() =>
         {
-            var tall = entities.SpawnEntity("WGBorgChassisEngineeringMeka", MapCoordinates.Nullspace);
+            var tall = entities.Spawn("WGBorgChassisEngineeringMeka", MapCoordinates.Nullspace);
             var sprite = entities.GetComponent<SpriteComponent>(tall);
             Assert.That(sprites.TryGetLayer((tall, sprite), BorgVisualLayers.Body, out var body, false));
             Assert.Multiple(() =>
@@ -113,7 +113,7 @@ public sealed class WGBorgSkinTest
                 Assert.That(body.State.Name, Is.EqualTo("engineer"));
             });
 
-            var wide = entities.SpawnEntity("WGBorgChassisEngineeringDrake", MapCoordinates.Nullspace);
+            var wide = entities.Spawn("WGBorgChassisEngineeringDrake", MapCoordinates.Nullspace);
             sprite = entities.GetComponent<SpriteComponent>(wide);
             Assert.That(sprites.TryGetLayer((wide, sprite), BorgVisualLayers.Body, out body, false));
             Assert.Multiple(() =>

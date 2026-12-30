@@ -3,7 +3,8 @@
 Words in quotes in a typed emote are spoken aloud, as on SS13 roleplay servers: `*leans on the rail. "Rough night."
 They sigh.` shows the narration as an emote and the quote in the speech colour.
 - **Speech rules:** the quoted words go through the speaker's accents and language like speech. A listener who doesn't
-  know the language gets them garbled, and a deaf listener gets "(says something)".
+  know the language gets them garbled, and a deaf listener gets "(says something)". So does anyone more than 2 tiles
+  from a speaker who can only whisper (`WgVoiceIsQuiet`).
 - **Voice:** voice blips, triggers and recorders hear the words through `EntitySpokeEvent`.
 - **When it applies:** an emote with nothing quoted, or from someone who can't speak, goes out as before. Prototype
   emotes are never split.

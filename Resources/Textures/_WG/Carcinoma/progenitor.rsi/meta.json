@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original procedural pixel art for Wolfgate, authored with Codex in Aseprite.",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "heart",
+      "delays": [[0.48, 0.06, 0.10, 0.08, 0.08, 0.12]]
+    }
+  ]
+}

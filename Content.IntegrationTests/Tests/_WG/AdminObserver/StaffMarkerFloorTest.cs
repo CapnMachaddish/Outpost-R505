@@ -25,8 +25,8 @@ public sealed class StaffMarkerFloorTest
 
         await server.WaitAssertion(() =>
         {
-            var marked = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var onlooker = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var marked = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var onlooker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Wording: the rank by default, "Staff" without one, the account name only when asked for.
             Assert.Multiple(() =>

@@ -21,19 +21,19 @@ public sealed class WGShipShieldBiodomeTest
         await pair.Server.WaitAssertion(() =>
         {
             var entities = pair.Server.EntMan;
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorPOIBio", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorPOIBio", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             entities.System<ShipShieldsSystem>().Update(1.5f);
             Assert.That(emitter.Shield, Is.Not.Null);
 
             // Inside the hull, and out in space but still inside the padded field.
-            var onHull = entities.SpawnEntity("MobLetoferolBeast", map.GridCoords);
-            var nearHull = entities.SpawnEntity("MobLetoferolBeast",
+            var onHull = entities.SpawnAttachedTo("MobLetoferolBeast", map.GridCoords);
+            var nearHull = entities.SpawnAttachedTo("MobLetoferolBeast",
                 new EntityCoordinates(map.Grid.Owner, map.GridCoords.Position + new Vector2(3f, 0f)));
-            var farAway = entities.SpawnEntity("MobLetoferolBeast",
+            var farAway = entities.SpawnAttachedTo("MobLetoferolBeast",
                 new EntityCoordinates(map.Grid.Owner, map.GridCoords.Position + new Vector2(60f, 0f)));
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var dealer = entities.System<FixtureDamageDealerSystem>();
             dealer.Update(2f);

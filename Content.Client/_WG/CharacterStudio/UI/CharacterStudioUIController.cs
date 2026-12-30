@@ -12,6 +12,11 @@ public sealed partial class CharacterStudioUIController : UIController
 
     private CharacterStudioWindow? _studio;
 
+    // WOLFGATE(RaceProtogen) START: set by the creator while its character has a visor
+    /// <summary>Opens the editor for the faces of the visor beside a studio, or null when the character has none.</summary>
+    public Action<CharacterStudioWindow>? EditVisor;
+    // WOLFGATE END
+
     /// <summary>The studio open now, if any.</summary>
     public CharacterStudioWindow? Studio => _studio is { IsOpen: true } ? _studio : null;
 

@@ -42,6 +42,30 @@ public sealed partial class PathfindingSystem
     {
         Subs.CVar(_wgCfg, WGPathfindingBuildCVars.SkipLoose, value => _wgSkipLoose = value, true);
         Subs.CVar(_wgCfg, WGPathfindingBuildCVars.ChunkLookup, value => _wgChunkLookup = value, true);
+        Subs.CVar(_wgCfg, WGPathfindingSliceCVars.GridChunkBudget, value => _wgGridBudget = value, true);
+        SubscribeLocalEvent<GridPathfindingComponent, MapInitEvent>(WgOnGridMapInit);
+    }
+
+    /// <summary>
+    /// Marks every chunk with a tile for building when the map of a grid that is its own map initializes. Such a grid
+    /// has no bounds, so its open floor with nothing anchored on it was never built. Planet layers build their own.
+    /// </summary>
+    private void WgOnGridMapInit(Entity<GridPathfindingComponent> ent, ref MapInitEvent args)
+    {
+        if (!TryComp<MapGridComponent>(ent, out var grid)
+            || grid.LocalAABB.Width > 0f
+            || grid.LocalAABB.Height > 0f
+            || WgOnPlanet(ent))
+            return;
+
+        var chunks = new HashSet<Vector2i>();
+        var tiles = _maps.GetAllTiles(ent, grid);
+        while (tiles.MoveNext(out var tile))
+        {
+            var local = _maps.GridTileToLocal(ent, grid, tile.Value.GridIndices);
+            if (chunks.Add(GetOrigin(local.Position)))
+                DirtyChunk(ent, local);
+        }
     }
 
     /// <summary>Whether a body can't block a path, so nothing that happens to it changes the navmesh.</summary>
@@ -49,7 +73,8 @@ public sealed partial class PathfindingSystem
     private bool WgNeverBlocks(EntityUid uid, PhysicsComponent body)
     {
         // A deployable barrier is anchored while still soft and hardened after, with no event for it.
-        if (!_wgSkipLoose || HasComp<DeployableBarrierComponent>(uid))
+        // A hazard such as lava blocks nothing, but Numob's hazard flag on its tile has to follow it.
+        if (!_wgSkipLoose || HasComp<DeployableBarrierComponent>(uid) || _wgHazard.IsHazardEntity(uid))
             return false;
 
         if (_fixturesQuery.TryGetComponent(uid, out var fixtures) && fixtures.FixtureCount > 0)
@@ -100,14 +125,27 @@ public sealed partial class PathfindingSystem
         _lookup.GetLocalEntitiesIntersecting(grid.Owner, box, scratch.Found,
             LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
 
+        Array.Clear(scratch.Hazards);
         foreach (var ent in scratch.Found)
         {
-            if (!_fixturesQuery.TryGetComponent(ent, out var fixtures) || !IsBodyRelevant(fixtures))
+            // A hazard such as lava has no hard fixture, so it is noted here and never reaches the tile lists.
+            var blocks = _fixturesQuery.TryGetComponent(ent, out var fixtures) && IsBodyRelevant(fixtures);
+            var hazard = _wgHazard.IsHazardEntity(ent);
+            if (!blocks && !hazard)
                 continue;
 
             var xform = _xformQuery.GetComponent(ent);
             if (xform.ParentUid != grid.Owner)
                 continue;
+
+            if (!blocks)
+            {
+                var on = _maps.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) - origin;
+                if (xform.Anchored && on.X is >= 0 and < ChunkSize && on.Y is >= 0 and < ChunkSize)
+                    scratch.Hazards[GetIndex(on.X, on.Y)] = true;
+
+                continue;
+            }
 
             if (WgCoversTiles(ent))
             {
@@ -121,7 +159,11 @@ public sealed partial class PathfindingSystem
 
             var at = _maps.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) - origin;
             if (at.X is >= 0 and < ChunkSize && at.Y is >= 0 and < ChunkSize)
+            {
                 scratch.Tiles[GetIndex(at.X, at.Y)].Add(ent);
+                if (hazard && xform.Anchored)
+                    scratch.Hazards[GetIndex(at.X, at.Y)] = true;
+            }
         }
 
         scratch.Found.ClearAndTrim();
@@ -158,6 +200,9 @@ public sealed partial class PathfindingSystem
     {
         public readonly HashSet<EntityUid> Found = new();
         public readonly List<EntityUid>[] Tiles = new List<EntityUid>[ChunkSize * ChunkSize];
+
+        /// <summary>Which tiles hold an anchored hazard, for the Numob hazard flag.</summary>
+        public readonly bool[] Hazards = new bool[ChunkSize * ChunkSize];
 
         public WgChunkScratch()
         {

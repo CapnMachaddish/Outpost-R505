@@ -22,6 +22,10 @@ namespace Content.Client.HealthAnalyzer.UI
             _window = this.CreateWindow<HealthAnalyzerWindow>();
             _window.OnBodyPartSelected += SendBodyPartMessage; // Shitmed Change
             _window.Title = EntMan.GetComponent<MetaDataComponent>(Owner).EntityName;
+            // WOLFGATE(Wolfmed) START: a ghost's scan opens on the ghost, whose name would read as the patient's
+            if (EntMan.HasComponent<Content.Shared.Ghost.GhostComponent>(Owner))
+                _window.Title = Loc.GetString("wolfmed-ghost-scan-title");
+            // WOLFGATE END
         }
 
 

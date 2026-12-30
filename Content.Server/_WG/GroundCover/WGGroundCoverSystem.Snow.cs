@@ -1,11 +1,14 @@
 using Content.Server.Atmos.Components;
 using Content.Shared._WG.GroundCover;
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.WolfWeather;
 using Content.Shared.Atmos;
 using Content.Shared.Light.Components;
 using Content.Shared.Weather;
+using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Player;
 
 namespace Content.Server._WG.GroundCover;
 
@@ -30,6 +33,11 @@ public sealed partial class WGGroundCoverSystem
 
     private static readonly TimeSpan ScanInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>Ticks a scan's players are shared out over.</summary>
+    private const int ScanTicks = 10;
+
+    private readonly WGPassShare<ICommonSession> _scan = new();
+
     private readonly Queue<(EntityUid Grid, Vector2i Chunk)> _queue = new();
     private readonly HashSet<(EntityUid Grid, Vector2i Chunk)> _queued = new();
     private readonly List<(EntityUid Grid, Vector2i Chunk)> _view = new();
@@ -40,15 +48,20 @@ public sealed partial class WGGroundCoverSystem
         if (now >= _nextScan)
         {
             _nextScan = now + ScanInterval;
-            foreach (var session in _player.Sessions)
+            _scan.Start(_player.Sessions, ScanTicks);
+        }
+
+        foreach (var session in _scan.Take())
+        {
+            if (session.Status != SessionStatus.InGame)
+                continue;
+
+            _view.Clear();
+            CollectViewCached(session, _view);
+            foreach (var key in _view)
             {
-                _view.Clear();
-                CollectViewCached(session, _view);
-                foreach (var key in _view)
-                {
-                    if (_queued.Add(key))
-                        _queue.Enqueue(key);
-                }
+                if (_queued.Add(key))
+                    _queue.Enqueue(key);
             }
         }
 

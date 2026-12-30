@@ -4,9 +4,11 @@ using Content.Server._NF.Bank;
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Database;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.RoundSetup;
 using Robust.Shared.Enums;
+using Robust.Shared.Network;
 using Robust.Shared.Player;
 
 namespace Content.Server._WG.Companies;
@@ -82,7 +84,7 @@ public sealed partial class WGCompanySystem
             case WGCompanyAction.Apply when own == null && target != null && !IsIronman(character.Profile):
                 if (target.Applications.Count >= WGCompanyPolicy.MaximumMembers && !target.Applications.ContainsKey(character.ProfileId))
                     break;
-                if (HasPlayer(target, character.User))
+                if (AtCharacterLimit(target, character.User))
                 {
                     error = "wg-company-error-same-player";
                     break;
@@ -160,7 +162,7 @@ public sealed partial class WGCompanySystem
                 if (!_players.TryGetSessionById(user, out var invitee) || CurrentCharacter(invitee) is not { } guest ||
                     CompanyOf(guest.ProfileId) != null || IsIronman(guest.Profile))
                     return "wg-company-error-invite";
-                if (HasPlayer(company, user))
+                if (AtCharacterLimit(company, user))
                     return "wg-company-error-same-player";
                 company.Invitations.Add(guest.ProfileId);
                 _chat.DispatchServerMessage(invitee, Loc.GetString("wg-company-invited", ("company", company.Name),
@@ -172,12 +174,9 @@ public sealed partial class WGCompanySystem
                                                        company.Applications.TryGetValue(applicantId, out var applicant):
                 DropApplication(company, applicantId);
                 var profileRef = _preferences.GetPreferencesOrNull(applicant.User)?.Characters.GetValueOrDefault(applicant.Slot) as Content.Shared.Preferences.HumanoidCharacterProfile;
-                // The asked-for rank, when the accepter may hand it out; otherwise the lowest.
-                var granted = company.Ranks.FindIndex(rank => rank.Id == applicant.RankId) is >= 0 and var grantedOrder &&
-                              Has(company, you, WGCompanyPermissions.SetRanks) && WGCompanyPolicy.Outranks(RankOrder(company, you), grantedOrder)
-                    ? applicant.RankId
-                    : null;
-                return Join(company, applicantId, applicant.User, applicant.Name, applicant.Slot, profileRef, granted);
+                // The asked-for rank, when the accepter may hand it out; otherwise the starting one.
+                var granted = Has(company, you, WGCompanyPermissions.SetRanks) ? ManagedRank(company, you, applicant.RankId) : null;
+                return Join(company, applicantId, applicant.User, applicant.Name, applicant.Slot, profileRef, granted?.Id);
             case WGCompanyAction.RejectApplication when Has(company, you, WGCompanyPermissions.Invite) && msg.Target is { } rejected:
                 return DropApplication(company, rejected) ? null : "wg-company-error-denied";
             case WGCompanyAction.SetPrivate when owner:
@@ -193,15 +192,13 @@ public sealed partial class WGCompanySystem
             case WGCompanyAction.SetRankLoadout when FindRank(msg.RankId) is { } loadoutRank && CanEditLoadout(company, you, loadoutRank):
                 return SetRankLoadout(company, loadoutRank, msg.Loadouts);
             case WGCompanyAction.Kick when member != null && Has(company, you, WGCompanyPermissions.Kick) &&
-                                          WGCompanyPolicy.Outranks(RankOrder(company, you), RankOrder(company, member)):
+                                          Outranks(company, you, member):
                 RemoveMember(company, member);
                 extra.Add(member.User);
                 return null;
             case WGCompanyAction.SetMemberRank when member != null && Has(company, you, WGCompanyPermissions.SetRanks) &&
-                                                   company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var newOrder &&
-                                                   WGCompanyPolicy.Outranks(RankOrder(company, you), RankOrder(company, member)) &&
-                                                   WGCompanyPolicy.Outranks(RankOrder(company, you), newOrder):
-                member.Rank = msg.RankId;
+                                                   Outranks(company, you, member) && ManagedRank(company, you, msg.RankId) is { } newRank:
+                member.Rank = newRank.Id;
                 PersistMember(member);
                 return null;
             case WGCompanyAction.UpsertRank when owner && msg.RankId == company.OwnerRank.Id:
@@ -227,13 +224,18 @@ public sealed partial class WGCompanySystem
             case WGCompanyAction.UpsertRank when Has(company, you, WGCompanyPermissions.EditRanks):
                 return UpsertRank(company, you, msg);
             case WGCompanyAction.RemoveRank when Has(company, you, WGCompanyPermissions.EditRanks) &&
-                                                company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var removeOrder &&
-                                                WGCompanyPolicy.Outranks(RankOrder(company, you), removeOrder):
-                if (company.Ranks.Count <= 1 || company.Members.Values.Any(entry => entry.Rank == msg.RankId))
+                                                ManagedRank(company, you, msg.RankId) is { } removed:
+                // A rank still being added has no id yet, so nobody could hold it.
+                if (company.Ranks.Count(entry => entry.Id != 0) <= 1 || company.Members.Values.Any(entry => entry.Rank == removed.Id) ||
+                    company.Ranks.Any(entry => entry.Id == 0 && entry.Parent == removed.Id))
                     return "wg-company-error-rank-in-use";
-                company.Ranks.RemoveAt(removeOrder);
-                Track(_db.DeleteCompanyRankAsync(msg.RankId!.Value));
-                if (company.OpenRank == msg.RankId)
+                company.Ranks.Remove(removed);
+                // Its branch moves up to whoever managed it, as the database does in the same save.
+                foreach (var orphan in company.Ranks.Where(entry => entry.Parent == removed.Id))
+                    orphan.Parent = removed.Parent;
+                SortRanks(company);
+                Track(_db.DeleteCompanyRankAsync(removed.Id));
+                if (company.OpenRank == removed.Id)
                 {
                     company.OpenRank = null;
                     Track(_db.SetCompanyOpenRankAsync(company.Id, null));
@@ -241,11 +243,16 @@ public sealed partial class WGCompanySystem
                 PersistRanks(company);
                 return null;
             case WGCompanyAction.MoveRank when Has(company, you, WGCompanyPermissions.EditRanks) &&
-                                              company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var from:
-                var to = msg.Up ? from - 1 : from + 1;
-                if (to < 0 || to >= company.Ranks.Count || !WGCompanyPolicy.Outranks(RankOrder(company, you), Math.Min(from, to)))
+                                              ManagedRank(company, you, msg.RankId) is { } moved:
+                // Whoever manages a rank manages its siblings too, since they share a parent.
+                var siblings = company.Ranks.Where(entry => entry.Parent == moved.Parent).ToList();
+                var to = siblings.IndexOf(moved) + (msg.Up ? -1 : 1);
+                if (to < 0 || to >= siblings.Count)
                     return "wg-company-error-denied";
-                (company.Ranks[from], company.Ranks[to]) = (company.Ranks[to], company.Ranks[from]);
+                var first = company.Ranks.IndexOf(moved);
+                var second = company.Ranks.IndexOf(siblings[to]);
+                (company.Ranks[first], company.Ranks[second]) = (company.Ranks[second], company.Ranks[first]);
+                SortRanks(company);
                 PersistRanks(company);
                 return null;
             case WGCompanyAction.EditDetails when Has(company, you, WGCompanyPermissions.EditDetails):
@@ -299,13 +306,11 @@ public sealed partial class WGCompanySystem
                 success = "wg-company-logo-saved";
                 return null;
             case WGCompanyAction.SetRankIcon when Has(company, you, WGCompanyPermissions.Design) &&
-                                                 company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var iconOrder &&
-                                                 (you.Profile == company.Owner || WGCompanyPolicy.Outranks(RankOrder(company, you), iconOrder)):
+                                                 ManagedRank(company, you, msg.RankId) is { } iconRank:
                 if (company.ArtLocked)
                     return "wg-company-error-art-locked";
                 if (msg.Logo != null && msg.Logo.Length != WGCompanyPolicy.IconBytes)
                     return "wg-company-error-icon";
-                var iconRank = company.Ranks[iconOrder];
                 iconRank.Icon = msg.Logo;
                 iconRank.IconVersion++;
                 PersistRanks(company);
@@ -315,7 +320,7 @@ public sealed partial class WGCompanySystem
                 return null;
             case WGCompanyAction.Pay when owner && member != null:
                 return Pay(company, you, member, msg.Amount, msg.Description, out success);
-            case WGCompanyAction.BuyLicence when owner:
+            case WGCompanyAction.BuyLicence when Has(company, you, WGCompanyPermissions.ManageHangar):
                 return BuyLicence(company, you, msg.Vessel, out success);
             case WGCompanyAction.SellLicence when owner:
                 return SellLicence(company, msg.LicenceId);
@@ -325,7 +330,7 @@ public sealed partial class WGCompanySystem
                 company.LaunchFee = msg.Amount;
                 Track(_db.SetCompanyLaunchFeeAsync(company.Id, company.LaunchFee));
                 return null;
-            case WGCompanyAction.SetLicenceName when Has(company, you, WGCompanyPermissions.Launch):
+            case WGCompanyAction.SetLicenceName when Has(company, you, WGCompanyPermissions.Launch) || Has(company, you, WGCompanyPermissions.ManageHangar):
                 return SetLicenceName(company, msg.LicenceId, msg.Name);
             case WGCompanyAction.Launch when Has(company, you, WGCompanyPermissions.Launch) && _players.TryGetSessionById(character.User, out var launcher):
                 return LaunchLicence(company, launcher, msg.LicenceId, out success);
@@ -351,13 +356,20 @@ public sealed partial class WGCompanySystem
             return ("wg-company-error-hours", null);
         // The fee is taken first and refunded if the company can't be made.
         var fee = Math.Max(0, _config.GetCVar(WGCompanyCVars.CreateFee));
-        if (fee > 0 && (_preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
-                        !_bank.TryBankWithdraw(session, prefs, character.Profile, fee, out _)))
-            return ("wg-company-error-create-fee", null);
+        if (fee > 0)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-company-registration"));
+            if (_preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
+                !_bank.TryBankWithdraw(session, prefs, character.Profile, fee, out _))
+                return ("wg-company-error-create-fee", null);
+        }
         var (error, made) = await CreateRow(character, name, tag, description, msg);
         if (error != null && fee > 0 && _preferences.GetPreferencesOrNull(character.User) is { } refund &&
             refund.Characters.GetValueOrDefault(character.Slot) is Content.Shared.Preferences.HumanoidCharacterProfile current)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-company-registration"));
             _bank.TryBankDeposit(session, refund, current, fee, out _);
+        }
         return (error, made);
     }
 
@@ -365,14 +377,19 @@ public sealed partial class WGCompanySystem
         WGCompanyRequest msg)
     {
         var now = DateTime.UtcNow;
+        var ranks = new List<WolfgateCompanyRank>();
+        foreach (var (title, permissions, job) in WGCompanyPolicy.DefaultRanks)
+        {
+            ranks.Add(new WolfgateCompanyRank
+            {
+                Order = ranks.Count, ParentRank = ranks.LastOrDefault(), Title = title, Permissions = (int) permissions, BaseJob = job,
+            });
+        }
         var row = new WolfgateCompany
         {
             Name = name, Tag = tag, Description = description, Colour = msg.Colour.WithAlpha(1f).ToHex(), OwnerProfileId = character.ProfileId,
             Cut = WGCompanyPolicy.DefaultCut, CreatedAt = now,
-            Ranks = WGCompanyPolicy.DefaultRanks.Select((rank, order) => new WolfgateCompanyRank
-            {
-                Order = order, Title = rank.Title, Permissions = (int) rank.Permissions, BaseJob = rank.BaseJob,
-            }).ToList(),
+            Ranks = ranks,
         };
         WolfgateCompany? created;
         try
@@ -396,8 +413,8 @@ public sealed partial class WGCompanySystem
             Permissions = WGCompanyPermissions.All };
         foreach (var rank in created.Ranks.OrderBy(rank => rank.Order))
         {
-            company.Ranks.Add(new Rank { Id = rank.Id, Title = rank.Title, Permissions = (WGCompanyPermissions) rank.Permissions,
-                BaseJob = rank.BaseJob });
+            company.Ranks.Add(new Rank { Id = rank.Id, Parent = rank.ParentRankId, Title = rank.Title,
+                Permissions = (WGCompanyPermissions) rank.Permissions, BaseJob = rank.BaseJob });
         }
         company.Members[character.ProfileId] = new Member
         {
@@ -412,7 +429,7 @@ public sealed partial class WGCompanySystem
         return (null, company);
     }
 
-    /// <summary>Adds a character at the lowest rank; null on success.</summary>
+    /// <summary>Adds a character at the given rank, or the one furthest from the owner; null on success.</summary>
     private string? Join(Company company, int profile, Robust.Shared.Network.NetUserId user, string name, int slot,
         Content.Shared.Preferences.HumanoidCharacterProfile? character, int? rankId = null)
     {
@@ -424,10 +441,10 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-ironman";
         if (company.Members.Count >= WGCompanyPolicy.MaximumMembers)
             return "wg-company-error-full";
-        if (HasPlayer(company, user))
+        if (AtCharacterLimit(company, user))
             return "wg-company-error-same-player";
-        var member = new Member { Profile = profile, User = user, Name = name, Slot = slot, Rank = rankId ?? company.Ranks[^1].Id,
-            WithdrawDay = DateTime.UtcNow.Date };
+        var member = new Member { Profile = profile, User = user, Name = name, Slot = slot,
+            Rank = rankId ?? company.Ranks.Last(rank => rank.Id != 0).Id, WithdrawDay = DateTime.UtcNow.Date };
         company.Members[profile] = member;
         _memberCompany[profile] = company.Id;
         ClearInvitations(profile);
@@ -483,11 +500,15 @@ public sealed partial class WGCompanySystem
         return new WGCompanyProfileEvent(company.Id, false, members, ProfileShips(company));
     }
 
-    /// <summary>Whether one of the player's characters is already a member; a player has one character per company.</summary>
+    /// <summary>Whether one of the player's characters is a member.</summary>
     private static bool HasPlayer(Company company, Robust.Shared.Network.NetUserId user) =>
         company.Members.Values.Any(member => member.User == user);
 
-    /// <summary>Members counted by player, so alternate characters joined before the one-per-player rule count once.</summary>
+    /// <summary>Whether the player already has as many characters in the company as one player may.</summary>
+    private static bool AtCharacterLimit(Company company, Robust.Shared.Network.NetUserId user) =>
+        company.Members.Values.Count(member => member.User == user) >= WGCompanyPolicy.MaximumCharactersPerPlayer;
+
+    /// <summary>Members counted by player, so a player's several characters count once.</summary>
     private static int PlayerCount(Company company) => company.Members.Values.Select(member => member.User).Distinct().Count();
 
     /// <summary>Removes one application from memory and the database; false if there was none.</summary>
@@ -535,21 +556,28 @@ public sealed partial class WGCompanySystem
         // Nobody grants a permission they don't hold themselves.
         if ((msg.Permissions & ~Permissions(company, you)) != 0)
             return "wg-company-error-denied";
+        var place = RankPlace(company, you);
         Rank rank;
         if (msg.RankId is not { } id)
         {
             if (company.Ranks.Count >= WGCompanyPolicy.MaximumRanks)
                 return "wg-company-error-ranks-full";
-            rank = new Rank();
+            rank = new Rank { Parent = AskedParent(msg, place) };
+            if (!WGCompanyPolicy.CanPlaceUnder(RankParents(company), place, null, rank.Parent))
+                return "wg-company-error-rank-parent";
             company.Ranks.Add(rank);
         }
         else
         {
-            var order = company.Ranks.FindIndex(existing => existing.Id == id);
-            if (order < 0 || !WGCompanyPolicy.Outranks(RankOrder(company, you), order))
+            if (ManagedRank(company, you, id) is not { } existing)
                 return "wg-company-error-denied";
-            rank = company.Ranks[order];
+            rank = existing;
+            var parent = AskedParent(msg, rank.Parent);
+            if (parent != rank.Parent && !WGCompanyPolicy.CanPlaceUnder(RankParents(company), place, id, parent))
+                return "wg-company-error-rank-parent";
+            rank.Parent = parent;
         }
+        SortRanks(company);
         rank.Title = title;
         rank.Permissions = msg.Permissions;
         rank.Wage = msg.Wage;
@@ -562,6 +590,14 @@ public sealed partial class WGCompanySystem
         return null;
     }
 
+    /// <summary>The parent a request asks for, null for the owner, or the fallback if it names none.</summary>
+    private static int? AskedParent(WGCompanyRequest msg, int? fallback) => msg.ParentId switch
+    {
+        null => fallback,
+        0 => null,
+        _ => msg.ParentId,
+    };
+
     private Rank? FindRank(int? id) => id switch
     {
         null => null,
@@ -573,9 +609,13 @@ public sealed partial class WGCompanySystem
     {
         rank.Id = await _db.SaveCompanyRankAsync(new Content.Server.Database.WolfgateCompanyRank
         {
-            CompanyId = company.Id, Order = company.Ranks.IndexOf(rank), Title = rank.Title, Permissions = (int) rank.Permissions,
-            Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
+            CompanyId = company.Id, ParentRankId = rank.Parent, Order = company.Ranks.IndexOf(rank), Title = rank.Title,
+            Permissions = (int) rank.Permissions, Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
         });
+        if (_companies.GetValueOrDefault(company.Id) != company)
+            return;
+        // It may have landed before other ranks, which moves their places.
+        PersistRanks(company);
         Touch(company);
     }
 
@@ -588,12 +628,26 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-frozen";
         if (IsFactionProfile(character.ProfileId))
             return "wg-company-error-faction";
-        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
-            !_bank.TryBankWithdraw(session, prefs, character.Profile, amount, out _))
+        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs)
             return "wg-company-error-funds";
+        using (_bankLedger.Reason(WGBankLedgerKind.Company, company.Name))
+        {
+            if (!_bank.TryBankWithdraw(session, prefs, character.Profile, amount, out _))
+                return "wg-company-error-funds";
+        }
         Transact(company, WGCompanyLedgerKind.Deposit, amount, you.Profile, you.Name);
         success = "wg-company-deposited";
         return null;
+    }
+
+    /// <summary>What a player has taken out today with all their characters in a company, which their cap covers together.</summary>
+    private static int WithdrawnToday(Company company, NetUserId user)
+    {
+        var today = DateTime.UtcNow.Date;
+        var total = company.Members.Values
+            .Where(member => member.User == user && member.WithdrawDay == today)
+            .Sum(member => (long) member.WithdrawnToday);
+        return (int) Math.Min(total, int.MaxValue);
     }
 
     private string? Withdraw(Company company, Member you, Character character, int amount, out string? success)
@@ -614,11 +668,15 @@ public sealed partial class WGCompanySystem
             you.WithdrawnToday = 0;
         }
         var owner = you.Profile == company.Owner;
-        if (!WGCompanyPolicy.WithinWithdrawCap(owner, RankOf(company, you)?.WithdrawCap ?? 0, you.WithdrawnToday, amount))
+        if (!WGCompanyPolicy.WithinWithdrawCap(owner, RankOf(company, you)?.WithdrawCap ?? 0, WithdrawnToday(company, you.User), amount))
             return "wg-company-error-cap";
-        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
-            !_bank.TryBankDeposit(session, prefs, character.Profile, amount, out _))
+        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs)
             return "wg-company-error-failed";
+        using (_bankLedger.Reason(WGBankLedgerKind.Company, company.Name))
+        {
+            if (!_bank.TryBankDeposit(session, prefs, character.Profile, amount, out _))
+                return "wg-company-error-failed";
+        }
         Transact(company, WGCompanyLedgerKind.Withdraw, -amount, you.Profile, you.Name);
         if (!owner)
         {
@@ -647,10 +705,14 @@ public sealed partial class WGCompanySystem
         if (!_players.TryGetSessionById(member.User, out var session) || _preferences.GetPreferencesOrNull(member.User) is not { } prefs ||
             prefs.Characters.GetValueOrDefault(member.Slot) is not Content.Shared.Preferences.HumanoidCharacterProfile profile)
             return "wg-company-error-offline";
-        var paid = prefs.SelectedCharacterIndex == member.Slot && session.AttachedEntity is { } body &&
+        bool paid;
+        using (_bankLedger.Reason(WGBankLedgerKind.Company, company.Name))
+        {
+            paid = prefs.SelectedCharacterIndex == member.Slot && session.AttachedEntity is { } body &&
                    HasComp<Content.Shared._NF.Bank.Components.BankAccountComponent>(body)
-            ? _bank.TryBankDeposit(body, amount, false)
-            : _bank.TryBankDeposit(session, prefs, profile, amount, out _);
+                ? _bank.TryBankDeposit(body, amount, false)
+                : _bank.TryBankDeposit(session, prefs, profile, amount, out _);
+        }
         if (!paid)
             return "wg-company-error-failed";
         Transact(company, WGCompanyLedgerKind.Payment, -amount, owner.Profile, owner.Name, text.Length > 0 ? $"{member.Name}: {text}" : member.Name);

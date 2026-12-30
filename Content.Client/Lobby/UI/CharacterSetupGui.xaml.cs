@@ -67,6 +67,7 @@ namespace Content.Client.Lobby.UI
                 args.Event.Handle();
             };
 
+            WgInitializeSlots(); // WOLFGATE(CharacterSlots)
             CharEditor.AddChild(profileEditor);
             RulesButton.OnPressed += _ => new RulesAndInfoWindow().Open();
 
@@ -113,7 +114,7 @@ namespace Content.Client.Lobby.UI
 
             var selectedSlot = _preferencesManager.Preferences?.SelectedCharacterIndex;
 
-            foreach (var (slot, character) in _preferencesManager.Preferences!.Characters)
+            foreach (var (slot, character) in WgOrdered(_preferencesManager.Preferences!.Characters)) // WOLFGATE(CharacterSlots): in the player's own order
             {
                 numberOfFullSlots++;
                 // WOLFGATE START: a character this build cannot preview is skipped instead of aborting the loop
@@ -140,6 +141,7 @@ namespace Content.Client.Lobby.UI
                     characterPickerButton.HideDelete();
 
                 characterPickerButton.ShowCompany(slot); // WOLFGATE(Companies): the character list names their company
+                WgAddSlotControls(characterPickerButton, slot); // WOLFGATE(CharacterSlots): the grip and the copy button
                 Characters.AddChild(characterPickerButton);
 
                 characterPickerButton.OnPressed += args =>

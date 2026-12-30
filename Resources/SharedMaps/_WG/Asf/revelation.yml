@@ -1691,7 +1691,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -1.5,8.5
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 554
     components:

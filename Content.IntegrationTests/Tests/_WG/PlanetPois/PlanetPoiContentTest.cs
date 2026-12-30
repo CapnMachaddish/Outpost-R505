@@ -65,13 +65,13 @@ public sealed class PlanetPoiContentTest
                     {
                         // The level below shares the site's frame and footprint.
                         Assert.That(loader.TryLoadGrid(mapId, new ResPath(below), out var lower), Is.True, below);
-                        var lowerTiles = maps.GetAllTilesEnumerator(lower!.Value.Owner, lower.Value.Comp);
+                        var lowerTiles = maps.GetAllTiles(lower!.Value.Owner, lower.Value.Comp);
                         while (lowerTiles.MoveNext(out var tile))
                             Assert.That(Contains(entry.Footprint!.Value, tile.Value.GridIndices), Is.True, $"{below} has a tile outside its site's footprint.");
                     }
                     var bounds = entry.Footprint!.Value;
                     var tiles = new HashSet<Vector2i>();
-                    var enumerator = maps.GetAllTilesEnumerator(grid.Owner, grid.Comp);
+                    var enumerator = maps.GetAllTiles(grid.Owner, grid.Comp);
                     while (enumerator.MoveNext(out var tile))
                     {
                         Assert.That(Contains(bounds, tile.Value.GridIndices), Is.True, $"{entry.MapPath} has a tile outside its footprint.");

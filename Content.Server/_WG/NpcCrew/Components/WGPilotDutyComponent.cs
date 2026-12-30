@@ -5,7 +5,7 @@ using Robust.Shared.Map;
 namespace Content.Server._WG.NpcCrew.Components;
 
 /// <summary>
-/// A crewman that can fly the ship: the helm it takes and the orders it flies once there. Worked by
+/// A crewman that can fly the ship: the shuttle console it takes and the orders it flies once there. Worked by
 /// <c>WGPilotDutySystem</c> when the crewman's duty is Pilot.
 /// </summary>
 [RegisterComponent]
@@ -21,6 +21,36 @@ public sealed partial class WGPilotDutyComponent : Component
     public float? LoiterSpeedOverride;
     public float EscortSpacing = 100f;
 
+    /// <summary>Attack: the orbit radius the ship's pack asks for, in place of the profile's minimum.</summary>
+    public float? AttackRadius;
+
+    /// <summary>Attack: the orbit speed the pack asks for, in m/s above the target's; null for the profile's.</summary>
+    public float? AttackSpeed;
+
+    /// <summary>Attack: whether the orbit is flown clockwise, so two rings of a pack turn against each other.</summary>
+    public bool AttackClockwise;
+
+    /// <summary>
+    /// Attack: a station held in place of the orbit, as metres from the middle of the attacked hull in the world's
+    /// frame, so it keeps its bearing however the target turns. Null circles as usual.
+    /// </summary>
+    public System.Numerics.Vector2? AttackStation;
+
+    /// <summary>
+    /// Attack: the side of the hull kept towards the target at any range, as <c>WGPilotDutySystem.SectorSide</c>
+    /// gives it, in place of the best armed one: a ship showing its armour or an undamaged side. Null for the guns'.
+    /// </summary>
+    public Angle? AttackFacing;
+
+    /// <summary>Attack: flies straight into the target at full speed with its best armed side to it, and brakes for nothing.</summary>
+    public bool AttackRam;
+
+    /// <summary>Whether the pilot is flying a ramming attack right now.</summary>
+    public bool Ramming => AttackRam && Orders == WGPilotOrder.Loiter && OrbitKind == WGCrewObjectiveKind.Attack;
+
+    /// <summary>The ship the pack fights together; the captain turns to it before the nearest threat.</summary>
+    public EntityUid? FocusTarget;
+
     /// <summary>Flight order resumed after physically clearing the current docks.</summary>
     public WGPilotOrder? ResumeOrder;
     public List<EntityCoordinates> ResumeWaypoints = new();
@@ -31,6 +61,12 @@ public sealed partial class WGPilotDutyComponent : Component
     /// <summary>Fixed station captured when Hold is ordered, with hysteresis for drift correction.</summary>
     public EntityCoordinates? HoldPosition;
     public Angle HoldHeading;
+
+    /// <summary>Hold: the speed a station moved by <c>WGPilotDutySystem.SetHoldStation</c> is flown to; null for the profile's correction speed.</summary>
+    public float? HoldSpeed;
+
+    /// <summary>Hold: a vessel the hull's best armed side is kept to, before the nearest threat.</summary>
+    public EntityUid? HoldFace;
 
     /// <summary>A person is flying the ship, so this crewman leaves the controls alone until then; orders restart after it.</summary>
     public TimeSpan? YieldedUntil;
@@ -51,7 +87,7 @@ public sealed partial class WGPilotDutyComponent : Component
     public Angle? HeadingOverride;
     public bool CorrectingHold;
 
-    /// <summary>Assigned helm. Null takes the nearest powered shuttle console on the crewman's grid.</summary>
+    /// <summary>Assigned shuttle console. Null takes the nearest powered shuttle console on the crewman's grid.</summary>
     [DataField]
     public EntityUid? Console;
 
@@ -126,6 +162,14 @@ public sealed partial class WGPilotDutyComponent : Component
     [ViewVariables]
     public int DockAttempts;
 
+    /// <summary>Dock: the target's ports an attempt has failed at, passed over while any other can be reached.</summary>
+    [ViewVariables]
+    public HashSet<EntityUid> FailedDocks = new();
+
+    /// <summary>Dock: whether the last look found no port to dock at, all of them taken or their lanes blocked.</summary>
+    [ViewVariables]
+    public bool DockBlocked;
+
     /// <summary>Dock: seconds spent in the current phase.</summary>
     [ViewVariables]
     public float DockPhaseTime;
@@ -142,7 +186,7 @@ public sealed partial class WGPilotDutyComponent : Component
     [ViewVariables]
     public EntityUid? DockCollision;
 
-    /// <summary>Whether the crewman holds the helm and is steering.</summary>
+    /// <summary>Whether the crewman holds the shuttle console and is steering.</summary>
     [ViewVariables]
     public bool AtHelm;
 
@@ -167,7 +211,7 @@ public sealed partial class WGPilotDutyComponent : Component
     public bool Docked;
     public TimeSpan NextDockCheck;
 
-    /// <summary>Whether the held helm was in reach and unobstructed at the last check.</summary>
+    /// <summary>Whether the held shuttle console was in reach and unobstructed at the last check.</summary>
     public bool HelmInReach;
     public TimeSpan NextReachCheck;
 

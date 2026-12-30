@@ -56,7 +56,8 @@ public sealed partial class FultonSystem : SharedFultonSystem
         if (!Deleted(component.Beacon) &&
             TryComp(component.Beacon, out TransformComponent? beaconXform) &&
             !Container.IsEntityOrParentInContainer(component.Beacon.Value, xform: beaconXform) &&
-            CanFulton(uid))
+            CanFulton(uid) &&
+            WgPrepareLift(uid)) // WOLFGATE(Fultons): a person who came to stays; one held by someone is let go first
         {
             var xform = Transform(uid);
             var metadata = MetaData(uid);

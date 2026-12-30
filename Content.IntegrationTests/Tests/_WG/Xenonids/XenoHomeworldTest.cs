@@ -11,6 +11,7 @@ using Content.Server._WG.PlanetMap;
 using Content.Server._WG.PlanetPois;
 using Content.Server._WG.Planets;
 using Content.Server._WG.Xenonids.EggStasis;
+using Content.Server._WG.Xenonids.Hive;
 using Content.Server._WG.Xenonids.Spoils;
 using Content.Server._WG.Xenonids.Wild;
 using Content.Server.Atmos.EntitySystems;
@@ -21,8 +22,11 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.PlanetMap;
 using Content.Shared._WG.Planets;
+using Content.Shared._WG.Xenonids;
+using Content.Shared._WG.Xenonids.Construction;
 using Content.Shared._WG.Xenonids.Construction.Nest;
 using Content.Shared._WG.Xenonids.EggStasis;
+using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.HiveHeart;
 using Content.Shared._WG.Xenonids.Weeds;
@@ -38,8 +42,10 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Research.Components;
+using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -57,6 +63,23 @@ namespace Content.IntegrationTests.Tests._WG.Xenonids;
 [TestFixture]
 public sealed class XenoHomeworldTest
 {
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  id: WGTestWildHiveRecovery
+  parent: WGHiveCoreXenoWild
+  components:
+  - type: WGWildHive
+    broodInterval: 6
+
+- type: entity
+  id: WGTestHiveSuccession
+  parent: CMXenoHive
+  components:
+  - type: Hive
+    newQueenCooldown: 1
+";
+
     [Test]
     public async Task GripHoldsOnAGridWithoutGravity()
     {
@@ -70,8 +93,8 @@ public sealed class XenoHomeworldTest
         await server.WaitPost(() =>
         {
             entMan.EnsureComponent<GravityComponent>(map.Grid);
-            onGrid = entMan.SpawnEntity("CMXenoDrone", map.GridCoords);
-            inSpace = entMan.SpawnEntity("CMXenoDrone", new MapCoordinates(new Vector2(200, 200), map.MapId));
+            onGrid = entMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            inSpace = entMan.Spawn("CMXenoDrone", new MapCoordinates(new Vector2(200, 200), map.MapId));
         });
         await pair.RunTicksSync(5);
 
@@ -103,8 +126,8 @@ public sealed class XenoHomeworldTest
             moles[(int) Gas.Nitrogen] = 82.10312f;
             server.System<AtmosphereSystem>().SetMapAtmosphere(air.MapUid, false, new GasMixture(moles, Atmospherics.T20C));
 
-            exposed = entMan.SpawnEntity("CMXenoDrone", vacuum.GridCoords);
-            breathing = entMan.SpawnEntity("CMXenoDrone", air.GridCoords);
+            exposed = entMan.SpawnAttachedTo("CMXenoDrone", vacuum.GridCoords);
+            breathing = entMan.SpawnAttachedTo("CMXenoDrone", air.GridCoords);
         });
 
         await pair.RunSeconds(3);
@@ -135,20 +158,20 @@ public sealed class XenoHomeworldTest
 
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("HiveCoreXeno", map.GridCoords);
-            near = entMan.SpawnEntity("CMXenoDrone", map.GridCoords);
-            far = entMan.SpawnEntity("CMXenoDrone", new MapCoordinates(map.MapCoords.Position + new Vector2(30, 0), map.MapId));
+            entMan.SpawnAttachedTo("HiveCoreXeno", map.GridCoords);
+            near = entMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            far = entMan.Spawn("CMXenoDrone", new MapCoordinates(map.MapCoords.Position + new Vector2(30, 0), map.MapId));
 
-            var pylon = entMan.SpawnEntity("HivePylonXeno", rivalMap.GridCoords);
-            entMan.System<SharedXenoHiveSystem>().SetHive(pylon, entMan.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace));
-            rival = entMan.SpawnEntity("CMXenoDrone", rivalMap.GridCoords);
+            var pylon = entMan.SpawnAttachedTo("HivePylonXeno", rivalMap.GridCoords);
+            entMan.System<SharedXenoHiveSystem>().SetHive(pylon, entMan.Spawn("CMXenoHive", MapCoordinates.Nullspace));
+            rival = entMan.SpawnAttachedTo("CMXenoDrone", rivalMap.GridCoords);
         });
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
         {
             var heart = server.System<WGHiveHeartSystem>();
-            Assert.That(heart.GetMultiplier(near), Is.GreaterThan(1.9f), "A hiveless core should double regen beside it.");
+            Assert.That(heart.GetMultiplier(near), Is.InRange(1.45f, 1.5f), "Within one tile of the core.");
             Assert.That(heart.GetMultiplier(far), Is.EqualTo(1f), "The bonus should fade out with distance.");
             Assert.That(heart.GetMultiplier(rival), Is.EqualTo(1f), "Another hive's pylon shouldn't help.");
         });
@@ -168,9 +191,9 @@ public sealed class XenoHomeworldTest
 
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("WGXenoWeedsWild", map.GridCoords);
-            drone = entMan.SpawnEntity("CMXenoDrone", map.GridCoords);
-            wild = entMan.SpawnEntity("WGXenoRunnerWild", new MapCoordinates(map.MapCoords.Position + new Vector2(30, 0), map.MapId));
+            entMan.SpawnAttachedTo("WGXenoWeedsWild", map.GridCoords);
+            drone = entMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            wild = entMan.Spawn("WGXenoRunnerWild", new MapCoordinates(map.MapCoords.Position + new Vector2(30, 0), map.MapId));
         });
         await pair.RunTicksSync(5);
 
@@ -196,7 +219,7 @@ public sealed class XenoHomeworldTest
 
         await server.WaitPost(() =>
         {
-            var core = entMan.SpawnEntity("HiveCoreXeno", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("HiveCoreXeno", map.GridCoords);
             var damage = new DamageSpecifier { DamageDict = { ["Blunt"] = 1300 } };
             server.System<DamageableSystem>().TryChangeDamage(core, damage, true);
         });
@@ -206,7 +229,7 @@ public sealed class XenoHomeworldTest
         {
             Assert.That(Count(entMan, "HiveCoreXeno"), Is.Zero, "The core should be destroyed.");
             Assert.That(Count(entMan, "WGXenoRoyalJellyJar"), Is.EqualTo(1));
-            Assert.That(Count(entMan, "ChitinChunk"), Is.InRange(1, 2));
+            Assert.That(Count(entMan, "WGXenoChitinChunk"), Is.InRange(1, 2));
         });
 
         await pair.CleanReturnAsync();
@@ -224,13 +247,13 @@ public sealed class XenoHomeworldTest
 
         await server.WaitPost(() =>
         {
-            var egg = entMan.SpawnEntity("WGXenoEggWild", map.GridCoords);
-            var user = entMan.SpawnEntity("MobHuman", new MapCoordinates(map.MapCoords.Position + new Vector2(0, 5), map.MapId));
-            var emptyCase = entMan.SpawnEntity("WGXenoEggStasisCase", map.GridCoords);
+            var egg = entMan.SpawnAttachedTo("WGXenoEggWild", map.GridCoords);
+            var user = entMan.Spawn("MobHuman", new MapCoordinates(map.MapCoords.Position + new Vector2(0, 5), map.MapId));
+            var emptyCase = entMan.SpawnAttachedTo("WGXenoEggStasisCase", map.GridCoords);
             var stasis = server.System<WGXenoEggStasisSystem>();
             sealedCase = stasis.Seal((emptyCase, entMan.GetComponent<WGXenoEggStasisCaseComponent>(emptyCase)), egg, user);
 
-            failing = entMan.SpawnEntity("WGXenoEggStasisCaseSealed", new MapCoordinates(map.MapCoords.Position + new Vector2(10, 0), map.MapId));
+            failing = entMan.Spawn("WGXenoEggStasisCaseSealed", new MapCoordinates(map.MapCoords.Position + new Vector2(10, 0), map.MapId));
             entMan.GetComponent<WGXenoEggStasisComponent>(failing).Grace = TimeSpan.FromSeconds(1);
             var containers = server.System<SharedContainerSystem>();
             containers.EmptyContainer(containers.GetContainer(failing, "cell_slot"));
@@ -265,12 +288,12 @@ public sealed class XenoHomeworldTest
         {
             var stasis = server.System<WGXenoEggStasisSystem>();
             var hands = server.System<SharedHandsSystem>();
-            var egg = entMan.SpawnEntity("WGXenoEggWild", map.GridCoords);
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var other = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var firstCase = entMan.SpawnEntity("WGXenoEggStasisCase", map.GridCoords);
-            var secondCase = entMan.SpawnEntity("WGXenoEggStasisCase", map.GridCoords);
-            var filler = entMan.SpawnEntity("Crowbar", map.GridCoords);
+            var egg = entMan.SpawnAttachedTo("WGXenoEggWild", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var firstCase = entMan.SpawnAttachedTo("WGXenoEggStasisCase", map.GridCoords);
+            var secondCase = entMan.SpawnAttachedTo("WGXenoEggStasisCase", map.GridCoords);
+            var filler = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(user, firstCase) && hands.TryPickupAnyHand(user, filler), "Precondition: both hands full.");
 
             var sealedCase = stasis.Seal((firstCase, entMan.GetComponent<WGXenoEggStasisCaseComponent>(firstCase)), egg, user);
@@ -284,7 +307,7 @@ public sealed class XenoHomeworldTest
             stasis.Hatch(sealedStasis);
             Assert.That(Count(entMan, "CMXenoParasite"), Is.EqualTo(1), "A case breaking twice in a tick hatches once.");
 
-            var runner = entMan.SpawnEntity("CMXenoRunner", map.GridCoords);
+            var runner = entMan.SpawnAttachedTo("CMXenoRunner", map.GridCoords);
             server.System<MobStateSystem>().ChangeMobState(runner, MobState.Dead);
             entMan.QueueDeleteEntity(runner);
             Assert.That(server.System<WGXenoSpoilsSystem>().Dissect((runner, entMan.GetComponent<WGXenoSpoilsComponent>(runner))), Is.Null,
@@ -305,8 +328,8 @@ public sealed class XenoHomeworldTest
 
         await server.WaitPost(() =>
         {
-            guard = entMan.SpawnEntity("WGXenoRunnerWild", map.GridCoords);
-            var host = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            guard = entMan.SpawnAttachedTo("WGXenoRunnerWild", map.GridCoords);
+            var host = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<NPCMeleeCombatComponent>(guard).Target = host;
             entMan.EnsureComponent<XenoNestedComponent>(host);
         });
@@ -331,9 +354,10 @@ public sealed class XenoHomeworldTest
         {
             Floor(server, map.Grid, 8);
             var hives = server.System<WGWildHiveSystem>();
-            var core = entMan.SpawnEntity("WGHiveCoreXenoWild", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords);
             var hive = entMan.GetComponent<WGWildHiveComponent>(core);
             Assert.That(hive.Level, Is.EqualTo(1));
+            Assert.That(hive.BroodInterval, Is.EqualTo(TimeSpan.FromMinutes(8)));
             Assert.That(hive.Stored, Has.Count.EqualTo(2), "A new level 1 hive keeps two xenos inside.");
 
             hives.Wake((core, hive));
@@ -355,9 +379,40 @@ public sealed class XenoHomeworldTest
             server.System<DamageableSystem>().TryChangeDamage(core, damage, true);
             Assert.That(Count(entMan, "WGHiveCoreXenoWild"), Is.Zero, "The core should be destroyed.");
             Assert.That(Count(entMan, "WGXenoRoyalJellyJar"), Is.EqualTo(5), "A level 3 core leaves 2 + 3 jars.");
-            Assert.That(Count(entMan, "ChitinChunk"), Is.EqualTo(4), "A level 3 core leaves 1 + 3 chitin.");
+            Assert.That(Count(entMan, "WGXenoChitinChunk"), Is.EqualTo(4), "A level 3 core leaves 1 + 3 chitin.");
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Dissection accepts both surgical scalpels and slicing tools, including the medical multitool.</summary>
+    [Test]
+    public async Task XenoDissectionTools()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var xeno = entities.SpawnAttachedTo("CMXenoPraetorian", map.GridCoords);
+            server.System<MobStateSystem>().ChangeMobState(xeno, MobState.Dead);
+            var verbs = server.System<SharedVerbSystem>();
+            var hands = server.System<SharedHandsSystem>();
+
+            bool CanDissect(string tool)
+            {
+                var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+                Assert.That(hands.TryPickupAnyHand(user, entities.SpawnAttachedTo(tool, map.GridCoords)), Is.True);
+                return !verbs.GetLocalVerbs(xeno, user, typeof(InteractionVerb))
+                    .Single(v => v.Text == Loc.GetString("wg-xeno-dissect-verb")).Disabled;
+            }
+
+            Assert.That(CanDissect("OmnimedTool"), Is.True);
+            Assert.That(CanDissect("Scalpel"), Is.True);
+            Assert.That(CanDissect("CaptainSabre"), Is.True);
+            Assert.That(CanDissect("Screwdriver"), Is.False);
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -372,14 +427,14 @@ public sealed class XenoHomeworldTest
         await server.WaitAssertion(() =>
         {
             int Chitin(EntityUid uid) => entMan.TryGetComponent<ButcherableComponent>(uid, out var butcher)
-                ? butcher.SpawnedEntities.Where(e => e.PrototypeId == "ChitinChunk").Sum(e => e.Amount)
+                ? butcher.SpawnedEntities.Where(e => e.PrototypeId == "WGXenoChitinChunk").Sum(e => e.Amount)
                 : 0;
 
-            var runner = entMan.SpawnEntity("CMXenoRunner", map.GridCoords);
-            var warrior = entMan.SpawnEntity("CMXenoWarrior", map.GridCoords);
-            var praetorian = entMan.SpawnEntity("CMXenoPraetorian", map.GridCoords);
-            var queen = entMan.SpawnEntity("CMXenoQueen", map.GridCoords);
-            var larva = entMan.SpawnEntity("CMXenoLarva", map.GridCoords);
+            var runner = entMan.SpawnAttachedTo("CMXenoRunner", map.GridCoords);
+            var warrior = entMan.SpawnAttachedTo("CMXenoWarrior", map.GridCoords);
+            var praetorian = entMan.SpawnAttachedTo("CMXenoPraetorian", map.GridCoords);
+            var queen = entMan.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            var larva = entMan.SpawnAttachedTo("CMXenoLarva", map.GridCoords);
             Assert.That(Chitin(runner), Is.EqualTo(2));
             Assert.That(Chitin(warrior), Is.EqualTo(4));
             Assert.That(Chitin(praetorian), Is.EqualTo(6));
@@ -401,20 +456,28 @@ public sealed class XenoHomeworldTest
                 "A heart comes out once.");
 
             // A research server pays full for the first heart of a caste and half again for each repeat.
-            var second = entMan.SpawnEntity("CMXenoWarrior", map.GridCoords);
-            server.System<MobStateSystem>().ChangeMobState(second, MobState.Dead);
-            server.System<MobStateSystem>().ChangeMobState(runner, MobState.Dead);
-            var secondHeart = spoils.Dissect((second, entMan.GetComponent<WGXenoSpoilsComponent>(second)))!.Value;
-            var runnerHeart = spoils.Dissect((runner, entMan.GetComponent<WGXenoSpoilsComponent>(runner)))!.Value;
-            var rnd = entMan.SpawnEntity("ResearchAndDevelopmentServer", map.GridCoords);
-            var research = (rnd, entMan.GetComponent<ResearchServerComponent>(rnd));
+            var second = entMan.SpawnAttachedTo("CMXenoWarrior", map.GridCoords);
+            var rnd = entMan.SpawnAttachedTo("ResearchAndDevelopmentServer", map.GridCoords);
+            var research = entMan.GetComponent<ResearchServerComponent>(rnd);
+            var initialPoints = research.Points;
             var hearts = server.System<WGXenoHeartSystem>();
-            Assert.That(hearts.Feed((heart.Value, entMan.GetComponent<WGXenoHeartComponent>(heart.Value)), research),
-                Is.EqualTo((20000, 0)), "The first warrior heart pays in full.");
-            Assert.That(hearts.Feed((secondHeart, entMan.GetComponent<WGXenoHeartComponent>(secondHeart)), research),
-                Is.EqualTo((10000, 1)), "A second warrior heart pays half.");
-            Assert.That(hearts.Feed((runnerHeart, entMan.GetComponent<WGXenoHeartComponent>(runnerHeart)), research),
-                Is.EqualTo((10000, 0)), "Another caste's first heart pays in full.");
+
+            (int, int) Feed(EntityUid specimen) =>
+                hearts.Feed((specimen, entMan.GetComponent<WGXenoHeartComponent>(specimen)), (rnd, research));
+
+            (int, int) DissectAndFeed(EntityUid xeno)
+            {
+                server.System<MobStateSystem>().ChangeMobState(xeno, MobState.Dead);
+                var specimen = spoils.Dissect((xeno, entMan.GetComponent<WGXenoSpoilsComponent>(xeno)));
+                return Feed(specimen!.Value);
+            }
+
+            Assert.That(Feed(heart.Value), Is.EqualTo((40000, 0)), "The first warrior heart pays in full.");
+            Assert.That(DissectAndFeed(second), Is.EqualTo((20000, 1)), "A second warrior heart pays half.");
+            Assert.That(DissectAndFeed(runner), Is.EqualTo((20000, 0)), "Another caste's first heart pays in full.");
+            Assert.That(DissectAndFeed(praetorian), Is.EqualTo((70000, 0)));
+            Assert.That(DissectAndFeed(queen), Is.EqualTo((150000, 0)));
+            Assert.That(research.Points - initialPoints, Is.EqualTo(300000));
         });
 
         await pair.CleanReturnAsync();
@@ -433,17 +496,20 @@ public sealed class XenoHomeworldTest
         await server.WaitAssertion(() =>
         {
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
-            entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
             var contracts = entMan.System<WGContractSystem>();
             Assert.That(contracts.PostOffer("WGContractMarshalsHivePurge"), Is.Null, "No hive, no hunt.");
 
-            var core = entMan.SpawnEntity("WGHiveCoreXenoWild", hiveMap.GridCoords);
+            entMan.EnsureComponent<WGWildHiveRangeComponent>(hiveMap.MapUid);
+            var core = entMan.SpawnAttachedTo("WGHiveCoreXenoWild", hiveMap.GridCoords);
+            Assert.That(contracts.PostOffer("WGContractMarshalsHivePurge"), Is.Null, "A sheltered core cannot be tracked.");
+            server.CfgMan.SetCVar(WGXenoCVars.HiveMaturationSeconds, 0);
             server.System<WGWildHiveSystem>().SetLevel((core, entMan.GetComponent<WGWildHiveComponent>(core)), 3);
             var offer = contracts.PostOffer("WGContractMarshalsHivePurge");
             Assert.That(offer, Is.Not.Null);
             Assert.That(offer!.Quarry, Is.EqualTo(core));
             Assert.That(offer.Count, Is.EqualTo(8), "A level 3 hive is worth 2 per level and 2 for its core.");
-            Assert.That(offer.Reward, Is.InRange(120000 + 160000, 140000 + 160000), "Off the worlds there is no hazard pay.");
+            Assert.That(offer.Reward, Is.InRange(150000 + 192000, 165000 + 192000), "Off the worlds there is no hazard pay.");
             Assert.That(contracts.PostOffer("WGContractMarshalsHivePurge"), Is.Null, "A hive is bound to one hunt at a time.");
             Assert.That(contracts.PostOffer("WGContractMarshalsHiveBounty"), Is.Null, "A hive without players gets no bounty.");
         });
@@ -472,7 +538,7 @@ public sealed class XenoHomeworldTest
 
             Floor(server, map.Grid, 8);
             var hives = server.System<WGWildHiveSystem>();
-            var core = entMan.SpawnEntity("WGHiveCoreXenoWild", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords);
             var hive = entMan.GetComponent<WGWildHiveComponent>(core);
             hives.Wake((core, hive));
             Assert.That(Worth(core), Is.EqualTo(4), "A level 1 wild hive is worth 2 for its level and 2 for its core.");
@@ -486,8 +552,8 @@ public sealed class XenoHomeworldTest
             Assert.That(Worth(core), Is.EqualTo(7));
 
             // A built core counts its hive's played xenos, a queen most of all.
-            var queen = entMan.SpawnEntity("CMXenoQueen", builtMap.GridCoords);
-            var built = entMan.SpawnEntity("HiveCoreXeno", builtMap.GridCoords);
+            var queen = entMan.SpawnAttachedTo("CMXenoQueen", builtMap.GridCoords);
+            var built = entMan.SpawnAttachedTo("HiveCoreXeno", builtMap.GridCoords);
             server.System<SharedXenoHiveSystem>().SetSameHive(queen, built);
             Assert.That(Worth(built), Is.EqualTo(2), "A built core with nobody playing is worth its core.");
             server.System<MindSystem>().ControlMob(pair.Player!.UserId, queen);
@@ -495,6 +561,42 @@ public sealed class XenoHomeworldTest
             Assert.That(Worth(core), Is.EqualTo(4), "The xeno the player left no longer counts.");
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>New cores share the round deadline. Only natural cores receive protection.</summary>
+    [Test]
+    public async Task OnlyNaturalCoresHarden()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            Floor(server, map.Grid, 8);
+            entities.EnsureComponent<WGWildHiveRangeComponent>(map.MapUid);
+            var damage = server.System<DamageableSystem>();
+            var hit = new DamageSpecifier { DamageDict = { ["Blunt"] = 100 } };
+            var first = entities.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords);
+            var built = entities.SpawnAttachedTo("HiveCoreXeno", map.GridCoords.Offset(new Vector2(3, 0)));
+            Assert.That(server.CfgMan.GetCVar(WGXenoCVars.HiveMaturationSeconds), Is.EqualTo(3600));
+            Assert.That(damage.TryChangeDamage(first, hit), Is.Null);
+            Assert.That(damage.TryChangeDamage(built, hit)!.GetTotal().Float(), Is.EqualTo(100));
+            var worth = new WGContractHuntWorthEvent(0);
+            entities.EventBus.RaiseLocalEvent(built, ref worth);
+            Assert.That(worth.Worth, Is.Zero);
+
+            var second = entities.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords.Offset(new Vector2(-3, 0)));
+            Assert.That(damage.TryChangeDamage(second, hit), Is.Null);
+            server.CfgMan.SetCVar(WGXenoCVars.HiveMaturationSeconds, 0);
+            Assert.That(damage.TryChangeDamage(first, hit)!.GetTotal().Float(), Is.EqualTo(100));
+            Assert.That(damage.TryChangeDamage(second, hit)!.GetTotal().Float(), Is.EqualTo(100));
+            entities.EventBus.RaiseLocalEvent(built, ref worth);
+            Assert.That(worth.Worth, Is.EqualTo(2));
+            var late = entities.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords.Offset(new Vector2(0, 3)));
+            Assert.That(damage.TryChangeDamage(late, hit)!.GetTotal().Float(), Is.EqualTo(100));
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -541,6 +643,23 @@ public sealed class XenoHomeworldTest
             Assert.That(entMan.GetComponent<TransformComponent>(core).MapUid, Is.EqualTo(world.Cavern), "It grows in the cavern.");
             var hive = entMan.GetComponent<WGWildHiveComponent>(core);
             Assert.That(hive.Mouth, Is.EqualTo(opened!.Origin));
+            Assert.That(hive.Marker, Is.Null);
+            Assert.That(hive.Signal, Is.Null);
+            Assert.That(hive.Maturing, Is.True);
+            var hit = new DamageSpecifier { DamageDict = { ["Heat"] = 2000 } };
+            server.System<DamageableSystem>().TryChangeDamage(core, hit, ignoreResistances: true);
+            Assert.That(entMan.GetComponent<DamageableComponent>(core).TotalDamage, Is.EqualTo(FixedPoint2.Zero));
+            Assert.That(entMan.GetComponent<GhostRoleMobSpawnerComponent>(core).AvailableTakeovers, Is.EqualTo(2));
+            server.CfgMan.SetCVar(WGXenoCVars.HiveMaturationSeconds, 0);
+        });
+
+        await pair.RunSeconds(11);
+        await server.WaitAssertion(() =>
+        {
+            var range = entMan.GetComponent<WGWildHiveRangeComponent>(world.Cavern);
+            var core = range.Hives.Single();
+            var hive = entMan.GetComponent<WGWildHiveComponent>(core);
+            Assert.That(hive.Maturing, Is.False);
             Assert.That(hive.Marker, Is.Not.Null, "A marker pylon stands on the mouth's lip.");
             var marker = hive.Marker!.Value;
             Assert.That(entMan.GetComponent<TransformComponent>(marker).MapUid, Is.EqualTo(world.Ground), "The marker is on the surface.");
@@ -587,14 +706,14 @@ public sealed class XenoHomeworldTest
         await server.WaitAssertion(() =>
         {
             Floor(server, map.Grid, 8);
-            core = entMan.SpawnEntity("WGHiveCoreXenoWild", map.GridCoords);
+            core = entMan.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords);
             var hive = entMan.GetComponent<WGWildHiveComponent>(core);
             var role = entMan.GetComponent<GhostRoleComponent>(core);
             Assert.That(entMan.GetComponent<GhostRoleMobSpawnerComponent>(core).AvailableTakeovers, Is.EqualTo(2),
                 "A dormant level 1 hive offers a slot for each of its two xenos.");
             Assert.That(role.Taken, Is.False);
 
-            var ghost = entMan.SpawnEntity("MobObserver", map.GridCoords.Offset(new Vector2(6f, 6f)));
+            var ghost = entMan.SpawnAttachedTo("MobObserver", map.GridCoords.Offset(new Vector2(6f, 6f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, ghost);
             Assert.That(server.System<GhostRoleSystem>().Takeover(pair.Player!, role.Identifier), Is.True, "Taking a xeno from the hive failed.");
             taken = pair.Player!.AttachedEntity!.Value;
@@ -619,8 +738,238 @@ public sealed class XenoHomeworldTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A wipe leaves the first replacement on schedule and the next on the normal timer after expiry.</summary>
     [Test]
-    public async Task HiveGroundWildlifeIsWildCastesGhostsCanTake()
+    public async Task MaturingBroodSurvivesASecondLoss()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid core = default;
+        WGWildHiveComponent hive = default!;
+        await server.WaitAssertion(() =>
+        {
+            Floor(server, map.Grid, 8);
+            entities.EnsureComponent<WGWildHiveRangeComponent>(map.MapUid);
+            core = entities.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords);
+            hive = entities.GetComponent<WGWildHiveComponent>(core);
+            server.System<WGWildHiveSystem>().Wake((core, hive));
+            entities.DeleteEntity(hive.Residents[0]);
+        });
+        await pair.RunSeconds(3);
+        var due = TimeSpan.Zero;
+        await server.WaitAssertion(() =>
+        {
+            due = hive.NextBrood;
+            entities.DeleteEntity(hive.Residents.Single());
+        });
+        await pair.RunSeconds(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hive.NextBrood, Is.EqualTo(due));
+            Assert.That(hive.Residents, Is.Empty);
+            Assert.That(hive.Stored, Is.Empty);
+        });
+        await pair.RunSeconds(87);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hive.Stored, Has.Count.EqualTo(1));
+            Assert.That(entities.GetComponent<GhostRoleMobSpawnerComponent>(core).AvailableTakeovers, Is.EqualTo(1));
+            server.CfgMan.SetCVar(WGXenoCVars.HiveMaturationSeconds, 0);
+        });
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hive.NextBrood - due, Is.GreaterThanOrEqualTo(TimeSpan.FromMinutes(8)));
+            Assert.That(hive.Stored, Has.Count.EqualTo(1));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The first played Queen tops up an existing reserve once, even across a succession.</summary>
+    [Test]
+    public async Task FirstQueenReserve()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid hiveId = default;
+        await server.WaitAssertion(() =>
+        {
+            Floor(server, map.Grid, 8);
+            entities.EnsureComponent<WGWildHiveRangeComponent>(map.MapUid);
+            var queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            var hive = server.System<WGXenoHiveBootstrapSystem>().EnsureDefaultHive();
+            hiveId = hive.Owner;
+            Assert.That(hive.Comp.BurrowedLarva, Is.Zero);
+            server.System<SharedXenoHiveSystem>().ChangeBurrowedLarva(hive, 1);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, queen);
+        });
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            var hive = entities.GetComponent<HiveComponent>(hiveId);
+            Assert.That(hive.BurrowedLarva, Is.EqualTo(2));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, entities.SpawnAttachedTo("MobObserver", map.GridCoords));
+            Assert.That(server.System<SharedXenoHiveSystem>().JoinBurrowedLarva((hiveId, hive), pair.Player!), Is.True);
+            Assert.That(hive.BurrowedLarva, Is.EqualTo(1));
+            var successor = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, successor);
+        });
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+            Assert.That(entities.GetComponent<HiveComponent>(hiveId).BurrowedLarva, Is.EqualTo(1)));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task WildBroodNeedsTimeWithoutLosses()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid core = default;
+        WGWildHiveComponent hive = default!;
+        await server.WaitAssertion(() =>
+        {
+            Floor(server, map.Grid, 8);
+            core = entities.SpawnAttachedTo("WGTestWildHiveRecovery", map.GridCoords);
+            hive = entities.GetComponent<WGWildHiveComponent>(core);
+            server.System<WGWildHiveSystem>().Wake((core, hive));
+            Assert.That(hive.Residents, Has.Count.EqualTo(2));
+            var changed = server.System<XenoEvolutionSystem>().DevolveInto(hive.Residents[0], "CMXenoDrone");
+            Assert.That(hive.Residents, Does.Contain(changed), "The new caste still occupies the original slot.");
+            server.System<MobStateSystem>().ChangeMobState(changed, MobState.Dead);
+        });
+
+        await pair.RunSeconds(4);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hive.Residents, Has.Count.EqualTo(1));
+            entities.DeleteEntity(hive.Residents.Single());
+        });
+
+        await pair.RunSeconds(4);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hive.Residents, Is.Empty);
+            Assert.That(hive.Stored, Is.Empty, "A second loss interrupted the first replacement.");
+            Assert.That(entities.GetComponent<GhostRoleComponent>(core).Taken, Is.True);
+        });
+
+        await pair.RunSeconds(4);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hive.Stored, Has.Count.EqualTo(1));
+            Assert.That(entities.GetComponent<GhostRoleMobSpawnerComponent>(core).AvailableTakeovers, Is.EqualTo(1));
+            Assert.That(entities.GetComponent<GhostRoleComponent>(core).Taken, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task LostLesserDroneRestartsPylonTimer()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid pylon = default;
+        await server.WaitPost(() =>
+        {
+            Floor(server, map.Grid, 8);
+            var queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            pylon = entities.SpawnAttachedTo("HivePylonXeno", map.GridCoords);
+            server.System<SharedXenoHiveSystem>().SetSameHive(queen, pylon);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, entities.SpawnAttachedTo("MobObserver", map.GridCoords));
+        });
+
+        await pair.RunTicksSync(3);
+        var previous = TimeSpan.Zero;
+        await server.WaitAssertion(() =>
+        {
+            var role = entities.GetComponent<GhostRoleComponent>(pylon);
+            var spawner = entities.GetComponent<HiveLesserSpawnerComponent>(pylon);
+            Assert.That(spawner.NextLesserDroneOviCooldown, Is.EqualTo(TimeSpan.FromMinutes(2)));
+            previous = spawner.NextLesserDroneAt;
+            Assert.That(server.System<GhostRoleSystem>().Takeover(pair.Player!, role.Identifier), Is.True);
+            Assert.That(spawner.LiveLesserDrones.Single(), Is.EqualTo(pair.Player!.AttachedEntity));
+        });
+
+        await pair.RunSeconds(2);
+        await server.WaitPost(() => entities.DeleteEntity(pair.Player!.AttachedEntity!.Value));
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            var spawner = entities.GetComponent<HiveLesserSpawnerComponent>(pylon);
+            Assert.That(spawner.LiveLesserDrones, Is.Empty);
+            Assert.That(spawner.NextLesserDroneAt, Is.GreaterThan(previous + TimeSpan.FromSeconds(1)));
+            Assert.That(entities.GetComponent<GhostRoleComponent>(pylon).Taken, Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task QueenDeathStopsLesserDronesAndDelaysWildSuccessors()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid queen = default;
+        EntityUid core = default;
+        EntityUid drone = default;
+        await server.WaitPost(() =>
+        {
+            Floor(server, map.Grid, 8);
+            // The default hive lives in nullspace and can outlast the previous test's map.
+            var hives = server.System<XenoHiveSystem>();
+            if (hives.GetHiveByName(SharedXenoHiveSystem.DefaultHiveName) is { } previous)
+                entities.DeleteEntity(previous.Owner);
+            hives.CreateHive(SharedXenoHiveSystem.DefaultHiveName, "WGTestHiveSuccession");
+            queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            core = entities.SpawnAttachedTo("HiveCoreXeno", map.GridCoords);
+            hives.SetSameHive(queen, core);
+            drone = entities.SpawnAttachedTo("WGXenoDroneWild", map.GridCoords);
+            var minds = server.System<MindSystem>();
+            minds.TransferTo(minds.CreateMind(null), drone);
+        });
+
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<GhostRoleComponent>(core).Taken, Is.False);
+            Assert.That(server.System<SharedXenoHiveSystem>().HasHive(drone), Is.False);
+            var hive = server.System<SharedXenoHiveSystem>().GetHive(core)!.Value;
+            Assert.That(hive.Comp.NewQueenCooldown, Is.EqualTo(TimeSpan.FromSeconds(1)));
+            server.System<MobStateSystem>().ChangeMobState(queen, MobState.Dead);
+            Assert.That(hive.Comp.NewQueenAt, Is.Not.Null);
+            var evo = entities.GetComponent<XenoEvolutionComponent>(drone);
+            Assert.That(server.System<XenoEvolutionSystem>().TryEvolve((drone, evo), "CMXenoQueen"), Is.False);
+        });
+
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<GhostRoleComponent>(core).Taken, Is.True);
+            Assert.That(Damage(entities, drone), Is.EqualTo(FixedPoint2.Zero));
+            var evo = entities.GetComponent<XenoEvolutionComponent>(drone);
+            Assert.That(server.System<XenoEvolutionSystem>().TryEvolve((drone, evo), "CMXenoQueen"), Is.True);
+        });
+        await pair.RunSeconds(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.Deleted(drone), Is.True);
+            Assert.That(entities.GetComponent<GhostRoleComponent>(core).Taken, Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HiveGroundWildlifeDoesNotOfferExtraGhostRoles()
     {
         await using var pair = await PoolManager.GetServerClient();
         await PlanetFixture.EnableFeature(pair);
@@ -639,7 +988,7 @@ public sealed class XenoHomeworldTest
             foreach (var x in new[] { 0, 8, 16 })
             {
                 server.System<SharedMapSystem>().SetTile(ground, grid, new Vector2i(x, 0), new Tile(hiveFloor));
-                entMan.SpawnEntity("WGFaunaAerumnaHive", new EntityCoordinates(ground, new Vector2(x + 0.5f, 0.5f)));
+                entMan.SpawnAttachedTo("WGFaunaAerumnaHive", new EntityCoordinates(ground, new Vector2(x + 0.5f, 0.5f)));
             }
 
             // Far enough that the sites spawn, near enough that they may.
@@ -657,8 +1006,8 @@ public sealed class XenoHomeworldTest
 
                 xenos++;
                 Assert.That(entMan.HasComponent<WGXenoWildComponent>(uid), $"{entMan.ToPrettyString(uid)} is not a wild caste.");
-                Assert.That(entMan.HasComponent<GhostRoleComponent>(uid), $"{entMan.ToPrettyString(uid)} lost its ghost role.");
-                Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(uid), $"{entMan.ToPrettyString(uid)} can't be taken over.");
+                Assert.That(entMan.HasComponent<GhostRoleComponent>(uid), Is.False);
+                Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(uid), Is.False);
             }
 
             Assert.That(xenos, Is.GreaterThan(0), "Precondition: the hive ground spawned no wildlife.");

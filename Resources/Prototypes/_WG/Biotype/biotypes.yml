@@ -39,6 +39,9 @@
   - UniversalHealModifier
   - Uncloneable
   - Sanitized
+  # A chassis has no marrow for a Chitinid to risk, and no shell to climb out of.
+  - WGTakeGlow
+  - WGMoult
   ensure:
   - type: ItemSlots
     slots:
@@ -126,17 +129,23 @@
   - type: BatteryDrinker
   - type: EncryptionKeyHolder
     keySlots: 8
+    wgBuiltInChannels: [ Traffic ]
     examineWhileLocked: false
     keysExtractionMethod: Cutting
     keysUnlocked: false
+  # The radio is added after its key holder, so it starts with shortband itself until a key goes in.
   - type: ActiveRadio
+    channels: [ Traffic ]
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
+    channels: [ Common, Traffic ]
   - type: DeadStartupButton
     sound:
       path: /Audio/_EinsteinEngines/Effects/Silicon/startup.ogg
   - type: EmitBuzzWhileDamaged
   - type: WeldingHealable
+  - type: WGHelmPort # HelmLink: what an IPC pays
+    draw: 0.35
   - type: WGChassisFilter
   - type: Temperature
     interactionExchangeCoefficient: 0.002
@@ -239,6 +248,15 @@
   - EmitBuzzWhileDamaged
   - WeldingHealable
   - WGChassisFilter
+  - WGHelmPort
+  # RaceSynth: what the fittings in the old torso put on the body, those that act on the others first
+  - WGSpareToolsOut
+  - WGSpareBay
+  - WGCoilFeeding
+  - WGCoilHot
+  - WGCoilBody
+  - WGConverterPrinting
+  - WGConverterBody
   - KillOnOverheat
   - ZombieImmune
   - SynthBattery

@@ -5,6 +5,7 @@
   physicalDesc: reagent-physical-desc-gaseous
   flavor: bitter
   color: "#c4f5ff"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: -183.0
   meltingPoint: -218.4
   metabolisms:
@@ -328,6 +329,7 @@
   physicalDesc: reagent-physical-desc-gaseous
   flavor: bitter
   color: "#a1e1ff"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: -195.8
   meltingPoint: -210.0
   metabolisms:

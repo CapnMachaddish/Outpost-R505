@@ -125,30 +125,30 @@ public sealed class AsfGrantsTest
             var at = new EntityCoordinates(mapUid, 0, 0);
             var bounty = (string id) => prototypes.Index<CargoBountyPrototype>(id);
 
-            var crate = entities.SpawnEntity("CrateGenericSteel", at);
+            var crate = entities.SpawnAttachedTo("CrateGenericSteel", at);
             for (var i = 0; i < 2; i++)
             {
-                Assert.That(storage.Insert(entities.SpawnEntity("MonolithicCrystalSmall", at), crate));
+                Assert.That(storage.Insert(entities.SpawnAttachedTo("MonolithicCrystalSmall", at), crate));
             }
 
             Assert.That(cargo.IsBountyComplete(crate, bounty("WGAsfBountyCrystalSmall")), Is.True);
             Assert.That(cargo.IsBountyComplete(crate, bounty("WGAsfBountyCrystalSmallBulk")), Is.False);
             Assert.That(cargo.IsBountyComplete(crate, bounty("WGAsfBountyCrystalMedium")), Is.False);
-            Assert.That(storage.Insert(entities.SpawnEntity("MonolithicCrystalMedium", at), crate));
+            Assert.That(storage.Insert(entities.SpawnAttachedTo("MonolithicCrystalMedium", at), crate));
             Assert.That(cargo.IsBountyComplete(crate, bounty("WGAsfBountyCrystalMedium")), Is.True);
             Assert.That(cargo.IsBountyComplete(crate, bounty("WGAsfBountyCrystalLarge")), Is.False);
 
-            var container = entities.SpawnEntity("CrateArtifactContainer", at);
+            var container = entities.SpawnAttachedTo("CrateArtifactContainer", at);
             Assert.That(cargo.IsBountyComplete(container, bounty("WGAsfBountyArtifact")), Is.False);
-            Assert.That(storage.Insert(entities.SpawnEntity("ComplexXenoArtifact", at), container));
+            Assert.That(storage.Insert(entities.SpawnAttachedTo("ComplexXenoArtifact", at), container));
             Assert.That(cargo.IsBountyComplete(container, bounty("WGAsfBountyArtifact")), Is.True);
 
-            var fragments = entities.SpawnEntity("CrateGenericSteel", at);
-            var stack = entities.SpawnEntity("ArtifactFragment1", at);
+            var fragments = entities.SpawnAttachedTo("CrateGenericSteel", at);
+            var stack = entities.SpawnAttachedTo("ArtifactFragment1", at);
             entities.System<StackSystem>().SetCount(stack, 5);
             Assert.That(storage.Insert(stack, fragments));
             Assert.That(cargo.IsBountyComplete(fragments, bounty("WGAsfBountyArtifactFragments")), Is.False);
-            Assert.That(storage.Insert(entities.SpawnEntity("ArtifactFragment1", at), fragments));
+            Assert.That(storage.Insert(entities.SpawnAttachedTo("ArtifactFragment1", at), fragments));
             Assert.That(cargo.IsBountyComplete(fragments, bounty("WGAsfBountyArtifactFragments")), Is.True);
 
             maps.DeleteMap(entities.GetComponent<TransformComponent>(mapUid).MapID);

@@ -1,3 +1,4 @@
+using Content.Server._WG.CustomItems;
 using Content.Server._WG.Genitals;
 using Content.Server._WG.Headshot;
 using Content.Server.Chat.Managers;
@@ -16,12 +17,14 @@ namespace Content.Server._WG.ExamineCard;
 /// <summary>Sends a character's examine card to whoever examined them, and tells the character they were looked at.</summary>
 public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 {
+    [Dependency] private WGCustomItemSystem _customItems = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private GenitalConsentSystem _genitalConsent = default!;
     [Dependency] private Content.Server._WG.Companies.WGCompanySystem _companies = default!;
     [Dependency] private HeadshotSystem _headshot = default!;
+    [Dependency] private WGRightNowSystem _rightNow = default!;
 
     /// <summary>The same examiner looking again within this time doesn't tell the character twice.</summary>
     private static readonly TimeSpan NoticeCooldown = TimeSpan.FromSeconds(20);
@@ -36,6 +39,7 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
         var card = BuildCard(target, examiner, detailed);
         if (detailed)
         {
+            card.RightNow = _rightNow.LineFor(target);
             if (MayReadNsfw(target, examiner))
             {
                 card.NsfwText = CompOrNull<NsfwDescriptionComponent>(target)?.Text;
@@ -43,6 +47,7 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
             }
 
             _companies.FillExamineCard(target, card);
+            card.CustomItems = _customItems.InView(target);
         }
 
         RaiseNetworkEvent(card, session);

@@ -77,6 +77,7 @@ public sealed partial class ChannelSelectorButton : ChatPopupButton<ChannelSelec
             ChatSelectChannel.Dead => Color.MediumPurple,
             ChatSelectChannel.Admin => Color.HotPink,
             ChatSelectChannel.Event => Color.Gold, // WOLFGATE(EventStaff)
+            ChatSelectChannel.Mentor => ChatChannelExtensions.MentorColor, // WOLFGATE(Mentors)
             ChatSelectChannel.Subtle => ChatChannelExtensions.SubtleColor, // WOLFGATE(Subtle)
             ChatSelectChannel.SubtleOOC => ChatChannelExtensions.SubtleOocColor, // WOLFGATE(Subtle)
             _ => Color.DarkGray

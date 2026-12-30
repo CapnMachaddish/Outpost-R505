@@ -1,0 +1,14 @@
+# A gentler Moyo for people trying the race: hardsuits and running are safe, and the void, the core charge and regrown
+# limbs are gone (WGMoyoShelfBornSystem). Free, as it takes more than it gives.
+- type: trait
+  id: WGShelfBorn
+  name: trait-wg-shelf-born-name
+  description: trait-wg-shelf-born-desc
+  category: Physical
+  biotypeBlacklist:
+  - Synthetic
+  conditions:
+  - !type:IsSpeciesCondition
+    species: WGMoyo
+  components:
+  - type: WGMoyoShelfBorn

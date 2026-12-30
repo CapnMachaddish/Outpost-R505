@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/20/2025 23:25:59
-  entityCount: 876
+  entityCount: 877
 maps: []
 grids:
 - 1
@@ -2991,7 +2991,7 @@ entities:
     - type: Transform
       pos: 7.73004,1.8741841
       parent: 1
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 84
     components:
@@ -3082,6 +3082,14 @@ entities:
     components:
     - type: Transform
       pos: 5.346033,-6.746304
+      parent: 1
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 882
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -5.5,-6.5
       parent: 1
 - proto: FaceHuggerPlushie
   entities:

@@ -74,6 +74,9 @@ public sealed partial class GenitalCoverageSystem : EntitySystem
                 return new GenitalExposure(true, false, GenitalLayerSet.Hidden, coveredBy, under);
             case GenitalVisibility.ShowThroughClothing:
                 return new GenitalExposure(true, true, cloth ? GenitalLayerSet.Over : GenitalLayerSet.Under, coveredBy, under);
+            case GenitalVisibility.ShowUnderClothing:
+                // Under everything worn, covered or not. Its description still needs it uncovered.
+                return new GenitalExposure(true, !cloth && !under, GenitalLayerSet.BelowClothing, coveredBy, under);
             default:
                 var exposed = !cloth && !under;
                 return new GenitalExposure(true, exposed, exposed ? GenitalLayerSet.Under : GenitalLayerSet.Hidden, coveredBy, under);
@@ -131,14 +134,14 @@ public sealed partial class GenitalCoverageSystem : EntitySystem
 
     /// <summary>
     /// The humanoid wears a visible marking of the slot's undergarment category, or a custom marking on that layer. A
-    /// custom body isn't drawn with the former, so there they count for nothing.
+    /// custom body is drawn with the former only if its player has it so; otherwise they count for nothing there.
     /// </summary>
     public static bool HasVisibleUndergarment(HumanoidAppearanceComponent? humanoid, UndergarmentSlot slot)
     {
         if (humanoid != null)
         {
             // Regular marking prototypes in the underwear category.
-            if (humanoid.BodyRig == null && humanoid.MarkingSet.TryGetCategory(UndergarmentSlots.CategoryOf(slot), out var markings))
+            if ((humanoid.BodyRig == null || humanoid.BodyRigUnderwear) && humanoid.MarkingSet.TryGetCategory(UndergarmentSlots.CategoryOf(slot), out var markings))
             {
                 foreach (var marking in markings)
                 {
@@ -180,8 +183,8 @@ public readonly record struct GenitalCoverage(
 
 /// <summary>Result of the coverage check for one slot.</summary>
 /// <param name="Present">An external organ occupies the slot.</param>
-/// <param name="Exposed">The organ is drawn and described.</param>
-/// <param name="Layer">The anchor set it draws against.</param>
+/// <param name="Exposed">The organ is described to others.</param>
+/// <param name="Layer">The anchor set it draws against, Hidden when it isn't drawn.</param>
 /// <param name="CoveredBy">Outermost clothing covering its region, when clothing counts.</param>
 /// <param name="CoveredByUndergarment">An undergarment covers its region under the reveal mode.</param>
 public readonly record struct GenitalExposure(

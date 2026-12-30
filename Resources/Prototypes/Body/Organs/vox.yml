@@ -55,6 +55,7 @@
         - ReagentId: GreyMatter
           Quantity: 5
   - type: BorgBrain
+  - type: WGStackMemory # WOLFGATE(RaceVox): keeps the last words its Vox heard
 
 - type: entity
   parent: OrganHumanLiver

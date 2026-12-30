@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._WG.Administration.Systems;
 using Content.Server._WG.BattleLoad;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.Drydock;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
@@ -17,6 +18,7 @@ using Content.Server.Worldgen.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Encounters;
+using Content.Shared._WG.Newbie;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Components;
@@ -62,11 +64,13 @@ public sealed partial class WGEncounterSystem : EntitySystem
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private NPCRetaliationSystem _retaliation = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private WGPirateRetrofitSystem _retrofit = default!;
     [Dependency] private WGBattleHeatSystem _battleHeat = default!;
+    [Dependency] private WGNewbieSystem _newbies = default!;
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
 
@@ -107,6 +111,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
         Subs.CVar(_config, EncountersCVars.CleanupLinger, value => _cleanupLinger = TimeSpan.FromSeconds(value), true);
         Subs.CVar(_config, EncountersCVars.CleanupGrace, value => _cleanupGrace = TimeSpan.FromSeconds(value), true);
         Subs.CVar(_config, EncountersCVars.CombatGrace, value => _combatGrace = TimeSpan.FromSeconds(value), true);
+        Subs.CVar(_config, EncountersCVars.WreckRange, value => _wreckRange = value, true);
         SubscribeLocalEvent<WGCrewAlertEvent>(OnCrewAlert);
         // Before the damage lands: Wolfmed routes a body's damage through its parts, and the body's own
         // DamageChangedEvent then has no origin.
@@ -362,10 +367,11 @@ public sealed partial class WGEncounterSystem : EntitySystem
     /// placement chose: orders can aim at the first and last, and a route calls at each in turn. Fails, leaving
     /// nothing behind, when a ship cannot be loaded or crewed or its orders are invalid. A simulated ship is only built
     /// when a player comes near; one that cannot be built then is lost, with whatever was made of it. Ships that fly by
-    /// tier take <paramref name="tier"/>, else the sector threat's, else tier 0.
+    /// tier take <paramref name="tier"/>, else the sector threat's, else tier 0. Orders aimed at the nearest player ship
+    /// go for <paramref name="prey"/> instead while it lasts.
     /// </summary>
     public bool TrySpawn(WGEncounterPrototype prototype, MapCoordinates origin, out EntityUid encounter, EntityUid? spawner = null,
-        IReadOnlyList<EntityUid>? stops = null, bool pinned = false, bool offBudget = false, int? tier = null)
+        IReadOnlyList<EntityUid>? stops = null, bool pinned = false, bool offBudget = false, int? tier = null, EntityUid? prey = null)
     {
         encounter = default;
         if (origin.MapId == MapId.Nullspace || prototype.Ships.Count == 0 || !_mapSystem.TryGetMap(origin.MapId, out var map))
@@ -380,7 +386,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
 
         // On the map itself: parented to a grid under the origin, it would go with that grid and orphan its ships.
         // Out of grid traversal too, or a ship loaded on top of it would pick it up as it flies off.
-        var uid = Spawn(null, new EntityCoordinates(map.Value, origin.Position));
+        var uid = SpawnAttachedTo(null, new EntityCoordinates(map.Value, origin.Position));
         Transform(uid).GridTraversal = false;
         var comp = AddComp<WGEncounterComponent>(uid);
         var designation = $"{(char) ('A' + _random.Next(26))}{(char) ('A' + _random.Next(26))}-{_random.Next(100, 1000)}";
@@ -412,6 +418,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
         comp.AnnouncementColor = prototype.AnnouncementColor;
         comp.Announcer = prototype.Announcer ?? prototype.Ships[0].Key;
         comp.StartRadius = prototype.StartRadius;
+        comp.Prey = prey;
         comp.Leash = prototype.Leash;
         if (stops != null)
             comp.Stops.AddRange(stops);
@@ -577,11 +584,19 @@ public sealed partial class WGEncounterSystem : EntitySystem
                 || !encounter.Ships.TryGetValue(ship.Key, out var state) || TerminatingOrDeleted(state.Grid))
                 continue;
 
-            if (NearestCrewedShip(state.Grid, MathF.Max(encounter.StartRadius * 2f, PlayerTargetRange)) == null)
+            if (PlayerPrey(encounter, state.Grid) == null)
                 return false;
         }
 
         return true;
+    }
+
+    /// <summary>The player ship an encounter's orders against the nearest player ship go for: its own prey while it lasts, else the nearest crewed one.</summary>
+    private EntityUid? PlayerPrey(WGEncounterComponent encounter, EntityUid grid)
+    {
+        return encounter.Prey is { } prey && !TerminatingOrDeleted(prey)
+            ? prey
+            : NearestCrewedShip(grid, MathF.Max(encounter.StartRadius * 2f, PlayerTargetRange));
     }
 
     /// <summary>Whether a living player is within a distance of any of the encounter's ships.</summary>
@@ -630,9 +645,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
             {
                 "@origin" => comp.Stops.Count > 0 ? GetNetEntity(comp.Stops[0]) : null,
                 "@destination" => comp.Stops.Count > 0 ? GetNetEntity(comp.Stops[^1]) : null,
-                PlayerTarget => NearestCrewedShip(grid, MathF.Max(comp.StartRadius * 2f, PlayerTargetRange)) is { } prey
-                    ? GetNetEntity(prey)
-                    : null,
+                PlayerTarget => PlayerPrey(comp, grid) is { } prey ? GetNetEntity(prey) : null,
                 { } key when comp.Ships.TryGetValue(key, out var other) => GetNetEntity(other.Grid),
                 _ => null,
             };
@@ -728,7 +741,9 @@ public sealed partial class WGEncounterSystem : EntitySystem
             ZoneLines = ship.ZoneLines,
             ZoneTargets = ship.ZoneTargets,
             KnownThreatsOnly = ship.KnownThreatsOnly,
+            SparesParked = ship.SparesParked,
             NpcTargetsOnly = ship.NpcTargetsOnly,
+            PlayerTargetsOnly = ship.PlayerTargetsOnly,
             Icon = ship.Icon,
             Hunt = ship.Hunt || ship.Extort != null || ship.Abduct != null,
             Extort = ship.Extort is { } extort ? NewExtort(extort) : null,
@@ -791,6 +806,65 @@ public sealed partial class WGEncounterSystem : EntitySystem
     private static string Capped(string text, int length)
     {
         return text.Length <= length ? text : text[..length];
+    }
+
+    /// <summary>The battlegroup a side's crews fly under: their own encounter's, or that of the one it is allied to.</summary>
+    private static string Battlegroup(Entity<WGEncounterComponent> encounter, string side)
+    {
+        return side.Length > 0
+            ? Capped($"enc{(encounter.Comp.AlliedTo ?? encounter.Owner).Id}-{side}", WGCrewLimits.MaxBattlegroup)
+            : string.Empty;
+    }
+
+    /// <summary>Has an encounter's ships fight beside another's: a side of one name in both is one battlegroup, so one formation.</summary>
+    public void Ally(Entity<WGEncounterComponent?> encounter, EntityUid with)
+    {
+        if (encounter.Owner == with || !Resolve(encounter, ref encounter.Comp, false) || !TryComp<WGEncounterComponent>(with, out var other))
+            return;
+
+        // Every alliance points at one encounter, so a chain of them stays one formation.
+        var root = other.AlliedTo ?? with;
+        if (root == encounter.Owner)
+            return;
+
+        encounter.Comp.AlliedTo = root;
+        // Crews already aboard change battlegroup where they stand, paused or not; a ship's crew still to come takes it
+        // as it is crewed. A side is the prototype's, as the crew's mission was planned: a ship written with none has no battlegroup.
+        var sides = new Dictionary<string, string>();
+        if (_prototypes.TryIndex(encounter.Comp.Prototype, out var prototype))
+        {
+            foreach (var ship in prototype.Ships)
+            {
+                if (encounter.Comp.Ships.TryGetValue(ship.Key, out var state))
+                    sides[state.Group] = Battlegroup((encounter.Owner, encounter.Comp), ship.Side);
+            }
+        }
+
+        var crews = AllEntityQuery<WGCrewComponent>();
+        while (crews.MoveNext(out var crew))
+        {
+            if (sides.TryGetValue(crew.Group, out var battlegroup))
+                crew.Battlegroup = battlegroup;
+        }
+
+        if (_building is { Mission: { } mission } building && building.Encounter.Owner == encounter.Owner)
+            mission.Battlegroup = Battlegroup(building.Encounter, building.Ship.Side);
+
+        // Encounters allied to this one follow it to its new ally.
+        var followers = new List<EntityUid>();
+        var allied = AllEntityQuery<WGEncounterComponent>();
+        while (allied.MoveNext(out var uid, out var comp))
+        {
+            if (comp.AlliedTo == encounter.Owner)
+                followers.Add(uid);
+        }
+
+        foreach (var follower in followers)
+        {
+            Ally(follower, root);
+        }
+
+        EntityManager.System<WGCrewEscortSystem>().Invalidate();
     }
 
     /// <summary>Marks an encounter as over. Its ships stay until players have left them, or jump out if it is transient.</summary>
@@ -991,7 +1065,8 @@ public sealed partial class WGEncounterSystem : EntitySystem
         _livingGroups.Clear();
         _livingAboard.Clear();
         _livingEngineers.Clear();
-        var crew = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        // Paused crew count: a ship in stasis still has its crew.
+        var crew = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (crew.MoveNext(out var uid, out var member, out var xform))
         {
             if (!_mobs.IsAlive(uid))
@@ -1122,11 +1197,13 @@ public sealed partial class WGEncounterSystem : EntitySystem
 
             // A persistent ship outlives its first stores: its engineer's crate is topped up, and with no engineer left,
             // or a plant he let burn dry, the plant is kept running as a fighter's is.
+            // In stasis the crate and plant are paused and not found, so a restock that falls due waits for it to wake.
             var persistent = encounter.Comp.Lifetime == WGEncounterLifetime.Persistent;
-            if ((ship.AutoRefuel || persistent && (!HasLivingEngineer(ship) || _work.PlantDry(ship.Grid)))
+            var awake = !_stasis.IsAsleep(ship.Grid);
+            if (awake && (ship.AutoRefuel || persistent && (!HasLivingEngineer(ship) || _work.PlantDry(ship.Grid)))
                 && !IsStranded(ship) && HasLivingCrew(ship))
                 _work.Refuel(ship.Grid);
-            else if (persistent && now >= ship.NextStock && !IsStranded(ship) && HasLivingCrew(ship))
+            else if (awake && persistent && now >= ship.NextStock && !IsStranded(ship) && HasLivingCrew(ship))
             {
                 ship.NextStock = now + StockInterval;
                 _work.RestockFuel(ship.Grid);
@@ -1189,7 +1266,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
         if (_crewIndexed)
             return _livingEngineers.Contains(ship.Group);
 
-        var engineers = EntityQueryEnumerator<WGCrewEngineerComponent, WGCrewComponent>();
+        var engineers = AllEntityQuery<WGCrewEngineerComponent, WGCrewComponent>();
         while (engineers.MoveNext(out var uid, out _, out var member))
         {
             if (member.Group == ship.Group && _mobs.IsAlive(uid))
@@ -1208,7 +1285,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
         if (_crewIndexed)
             return anywhere ? _livingGroups.Contains(ship.Group) : _livingAboard.Contains((ship.Group, ship.Grid));
 
-        var crew = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        var crew = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (crew.MoveNext(out var uid, out var member, out var xform))
         {
             if (member.Group == ship.Group && (anywhere || xform.GridUid == ship.Grid) && _mobs.IsAlive(uid))
@@ -1304,7 +1381,8 @@ public sealed partial class WGEncounterSystem : EntitySystem
         {
             sides.Add(ship.Side);
             // The crew hand the helm on when a pilot falls; a ship none can fly, or whose helm none reaches, ages out.
-            if (ship.HasOrders && !TerminatingOrDeleted(ship.Grid)
+            // One in stasis doesn't: nobody aboard can move, so the pilot may have been on the way to it.
+            if (ship.HasOrders && !TerminatingOrDeleted(ship.Grid) && !_stasis.IsAsleep(ship.Grid)
                 && Unpiloted(_objectives.QueueStatus(ship.Grid, ship.Group)))
                 ship.NoPilotSince ??= _timing.CurTime;
             else
@@ -1442,13 +1520,33 @@ public sealed partial class WGEncounterSystem : EntitySystem
     }
 
     /// <summary>
+    /// Whether a resolved encounter's ships have lingered long enough, counted from the last time players visited or
+    /// fought any of them: whoever is working through the wrecks one by one keeps the rest.
+    /// </summary>
+    private bool Overdue(WGEncounterComponent encounter)
+    {
+        if (encounter.ResolvedAt is not { } last)
+            return false;
+
+        foreach (var ship in encounter.Ships.Values)
+        {
+            if (ship.LastVisited is { } visited && visited > last)
+                last = visited;
+            if (ship.LastFought is { } fought && fought > last)
+                last = fought;
+        }
+
+        return _timing.CurTime - last >= _cleanupLinger;
+    }
+
+    /// <summary>
     /// Removes the ships of a resolved encounter that players have left alone, or that have lingered long enough
     /// with nobody aboard or docked, however near players are. False once none is left.
     /// </summary>
     private bool CleanUp(WGEncounterComponent encounter)
     {
         var now = _timing.CurTime;
-        var overdue = encounter.ResolvedAt is { } resolved && now - resolved >= _cleanupLinger;
+        var overdue = Overdue(encounter);
         var remaining = false;
         foreach (var ship in encounter.Ships.Values)
         {
@@ -1492,8 +1590,8 @@ public sealed partial class WGEncounterSystem : EntitySystem
             if (encounter.JumpAt is { } jump)
             {
                 // A ship jumps out only once nobody is aboard or docked with it: a trader waits for its customers, and
-                // no hull vanishes from under a player who is working on it.
-                if (now >= jump && !visited)
+                // no hull vanishes from under a player who is working on it, or as he pulls up to a wreck.
+                if (now >= jump && !visited && (overdue || !AwaitsSalvage(ship)))
                     RemoveShip(ship);
                 else
                     remaining = true;
@@ -1524,7 +1622,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
                 }
             }
 
-            if (near)
+            if (near || AwaitsSalvage(ship))
                 ship.Quiet = null;
             else
                 ship.Quiet ??= _timing.CurTime;

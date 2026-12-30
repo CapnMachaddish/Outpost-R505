@@ -58,6 +58,7 @@ public sealed partial class PlayerPanel : FancyWindow
 
             JobWhitelistsButton.OnPressed += _ => OnOpenJobWhitelists?.Invoke(TargetPlayer); // DeltaV: Job whitelists
             WGAddLoadoutButton(); // WOLFGATE(AHelpTickets): Provide loadout, as on the ticket panel
+            WGAddBankLedgerButton(); // WOLFGATE(BankLedger): staff open the player's bank ledger
     }
 
     public void SetUsername(string player)

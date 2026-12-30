@@ -1,7 +1,7 @@
 #nullable enable
+using System;
 using System.Numerics;
-using Content.Server.NPC.Components;
-using Content.Server.NPC.Systems;
+using Content.Server._WG.Numob;
 using Content.Shared.NPC.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -21,20 +21,19 @@ public sealed partial class WGCrewTest
         await Server.WaitAssertion(() =>
         {
             guard = ConvoyCrew(deck, "WGCrewDeckhand", "grudge", new Vector2(1.5f));
-            attacker = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(other, new Vector2(2.5f)));
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(other, new Vector2(2.5f)));
             Server.System<NpcFactionSystem>().ClearFactions(attacker);
-            var retaliation = SEntMan.GetComponent<NPCRetaliationComponent>(guard);
-            Assert.That(Server.System<NPCRetaliationSystem>().TryRetaliate((guard, retaliation), attacker), Is.True);
+            // A crewman's grudge is numob's (MobAggroSystem.Grudge); a short one stands in for one that ran its course.
+            var aggro = Server.System<MobAggroSystem>();
+            aggro.Grudge(guard, attacker, STiming.CurTime + TimeSpan.FromSeconds(0.1));
+            Assert.That(aggro.HasGrudge(guard, attacker), Is.True);
             Assert.That(Server.System<NpcFactionSystem>().GetHostiles(guard), Does.Contain(attacker));
-            var held = retaliation.AttackMemories;
-            held[attacker] = STiming.CurTime;
         });
         await RunTicks(Ticks(1));
         await Server.WaitAssertion(() =>
         {
-            var memories = SEntMan.GetComponent<NPCRetaliationComponent>(guard).AttackMemories;
-            Assert.That(memories.ContainsKey(attacker), Is.False, "The memory is pruned.");
-            Assert.That(Server.System<NpcFactionSystem>().GetHostiles(guard), Does.Not.Contain(attacker), "The grudge goes with it.");
+            Assert.That(Server.System<MobAggroSystem>().HasGrudge(guard, attacker), Is.False, "The grudge runs out.");
+            Assert.That(Server.System<NpcFactionSystem>().GetHostiles(guard), Does.Not.Contain(attacker), "The hostility goes with it.");
             SEntMan.DeleteEntity(attacker);
         });
     }

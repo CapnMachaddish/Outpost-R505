@@ -102,7 +102,7 @@ public sealed class SlimeLatchTest
                 Assert.That(entMan.HasComponent<BeingLatchedComponent>(wild), Is.False);
             });
 
-            monkey = entMan.SpawnEntity("MobMonkey", new EntityCoordinates(map.Grid, -0.5f, 0.5f));
+            monkey = entMan.SpawnAttachedTo("MobMonkey", new EntityCoordinates(map.Grid, -0.5f, 0.5f));
             Hold(monkey);
             Assert.That(latch.CanLatch(tamedEnt, monkey), Is.True, "A slime can't latch onto a monkey.");
             Assert.That(latch.NpcTryLatch(tamedEnt, monkey), Is.True, "An NPC slime didn't start latching onto a monkey.");

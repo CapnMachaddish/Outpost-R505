@@ -213,6 +213,10 @@ public sealed partial class SleepingSystem : EntitySystem
     /// </summary>
     private void OnDamageChanged(Entity<SleepingComponent> ent, ref DamageChangedEvent args)
     {
+        // WOLFGATE(Wolfmed): a client catching up on old damage woke a body the server still has asleep
+        if (_gameTiming.ApplyingState)
+            return;
+
         if (args.DamageDelta == null)
             return;
 

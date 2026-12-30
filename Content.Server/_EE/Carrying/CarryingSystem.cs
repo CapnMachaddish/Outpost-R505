@@ -61,6 +61,7 @@ namespace Content.Server.Carrying
         {
             base.Initialize();
             SubscribeLocalEvent<CarriableComponent, GetVerbsEvent<AlternativeVerb>>(AddCarryVerb);
+            SubscribeLocalEvent<Content.Shared._WG.BodyRig.BodyRigShapeComponent, GetVerbsEvent<AlternativeVerb>>(OfferAssistance); // WOLFGATE(CharacterSize): volunteer to support a lift
             SubscribeLocalEvent<CarryingComponent, GetVerbsEvent<InnateVerb>>(AddInsertCarriedVerb);
             SubscribeLocalEvent<CarryingComponent, VirtualItemDeletedEvent>(OnVirtualItemDeleted);
             SubscribeLocalEvent<CarryingComponent, BeforeThrowEvent>(OnThrow);
@@ -133,6 +134,10 @@ namespace Content.Server.Carrying
             if (!HasComp<CarriableComponent>(args.BlockingEntity))
                 return;
 
+            // WOLFGATE(CharacterSize): letting go of someone dragged by the other hand left the carried one inside the carrier
+            if (args.BlockingEntity != component.Carried)
+                return;
+
             DropCarried(uid, args.BlockingEntity);
         }
 
@@ -143,7 +148,8 @@ namespace Content.Server.Carrying
         private void OnThrow(EntityUid uid, CarryingComponent component, ref BeforeThrowEvent args)
         {
             if (!TryComp<VirtualItemComponent>(args.ItemUid, out var virtItem)
-                || !HasComp<CarriableComponent>(virtItem.BlockingEntity))
+                || !HasComp<CarriableComponent>(virtItem.BlockingEntity)
+                || virtItem.BlockingEntity != component.Carried) // WOLFGATE(CharacterSize): not whoever the other hand drags
                 return;
 
             args.ItemUid = virtItem.BlockingEntity;
@@ -242,6 +248,10 @@ namespace Content.Server.Carrying
                 || !CanCarry(args.Args.User, uid, component))
                 return;
 
+            // WOLFGATE(CharacterSize) START: a rescuer can leave during the pickup
+            if (!CanLift(args.Args.User, uid))
+                return;
+            // WOLFGATE END
             Carry(args.Args.User, uid);
             args.Handled = true;
         }
@@ -249,7 +259,10 @@ namespace Content.Server.Carrying
         {
             if (!TryComp<PhysicsComponent>(carrier, out var carrierPhysics)
                 || !TryComp<PhysicsComponent>(carried, out var carriedPhysics)
-                || carriedPhysics.Mass > carrierPhysics.Mass * 2f)
+                // WOLFGATE(CharacterSize) START: include powered suits and a second rescuer
+                // || carriedPhysics.Mass > carrierPhysics.Mass * 2f)
+                || !CanLift(carrier, carried, carrierPhysics, carriedPhysics))
+                // WOLFGATE END
             {
                 _popupSystem.PopupEntity(Loc.GetString("carry-too-heavy"), carried, carrier, Shared.Popups.PopupType.SmallCaution);
                 return;
@@ -300,8 +313,15 @@ namespace Content.Server.Carrying
             _transform.SetParent(carried, carrier);
 
             _virtualItemSystem.TrySpawnVirtualItemInHand(carried, carrier);
-            _virtualItemSystem.TrySpawnVirtualItemInHand(carried, carrier);
+            // WOLFGATE(CharacterSize) START: a much larger carrier uses one hand
+            if (HandsToCarry(carrier, carried) > 1)
+                _virtualItemSystem.TrySpawnVirtualItemInHand(carried, carrier);
+            // WOLFGATE END
             var carryingComp = EnsureComp<CarryingComponent>(carrier);
+            // WOLFGATE(CharacterSize) START: discard stale offers before establishing the pair
+            if (Helper(carrier, carried) == null)
+                RemComp<WGCarryAssistComponent>(carried);
+            // WOLFGATE END
             ApplyCarrySlowdown(carrier, carried);
             var carriedComp = EnsureComp<BeingCarriedComponent>(carried);
             EnsureComp<KnockedDownComponent>(carried);
@@ -333,6 +353,7 @@ namespace Content.Server.Carrying
             RemComp<CarryingComponent>(carrier); // get rid of this first so we don't recursively fire that event
             RemComp<CarryingSlowdownComponent>(carrier);
             RemComp<BeingCarriedComponent>(carried);
+            RemComp<WGCarryAssistComponent>(carried); // WOLFGATE(CharacterSize): end the assisted lift
             RemComp<KnockedDownComponent>(carried);
             _actionBlockerSystem.UpdateCanMove(carried);
             _virtualItemSystem.DeleteInHandsMatching(carrier, carried);
@@ -345,9 +366,14 @@ namespace Content.Server.Carrying
         private void ApplyCarrySlowdown(EntityUid carrier, EntityUid carried)
         {
             var massRatio = _contests.MassContest(carrier, carried, true);
+            // WOLFGATE(CharacterSize) START: two rescuers share the load
+            if (HasComp<WGCarryAssistComponent>(carried))
+                massRatio *= 2f;
+            // WOLFGATE END
             var massRatioSq = MathF.Pow(massRatio, 2);
             var modifier = 1 - 0.15f / massRatioSq;
             modifier = Math.Max(0.1f, modifier);
+            modifier *= WgOneArmSpeed(carrier, carried); // WOLFGATE(RaceOni): a carry on one arm by choice is slower
 
             var slowdownComp = EnsureComp<CarryingSlowdownComponent>(carrier);
             _slowdown.SetModifier(carrier, modifier, modifier, slowdownComp);
@@ -358,10 +384,13 @@ namespace Content.Server.Carrying
             if (!Resolve(carried, ref carriedComp, false)
                 || carriedComp.CancelToken != null
                 || !HasComp<MapGridComponent>(Transform(carrier).ParentUid)
+                || HasComp<CarryingComponent>(carrier) // WOLFGATE(CharacterSize): a one-handed carry leaves a hand free, but there is room for one patient
                 || HasComp<BeingCarriedComponent>(carrier)
                 || HasComp<BeingCarriedComponent>(carried)
+                || WgSlipped(carrier, carried) // WOLFGATE(RaceReptilian): a lizard that just dropped its tail to get out of these hands
+                || WgCantTakeDead(carrier, carried) // WOLFGATE(Xenonids): a xenonid can't drag the dead, so it can't carry them
                 || !TryComp<HandsComponent>(carrier, out var hands)
-                || hands.CountFreeHands() < carriedComp.FreeHandsRequired)
+                || hands.CountFreeHands() < HandsToCarry(carrier, carried, carriedComp)) // WOLFGATE(CharacterSize): a much larger carrier uses one hand
                 return false;
 
             return true;
@@ -375,6 +404,14 @@ namespace Content.Server.Carrying
                 var carrier = comp.Carrier;
                 if (carrier is not { Valid: true } || carried is not { Valid: true })
                     continue;
+
+                // WOLFGATE(CharacterSize) START: set the patient down when a helper steps away
+                if (TryComp<WGCarryAssistComponent>(carried, out var offer) && !CanHelp(offer.Helper, carrier))
+                {
+                    DropCarried(carrier, carried);
+                    continue;
+                }
+                // WOLFGATE END
 
                 // SOMETIMES - when an entity is inserted into disposals, or a cryosleep chamber - it can get re-parented without a proper reparent event
                 // when this happens, it needs to be dropped because it leads to weird behavior

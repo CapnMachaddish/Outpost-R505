@@ -26,7 +26,7 @@ public sealed partial class WGFlatpackFootprintComponent : Component
 }
 
 /// <summary>Refuses to unpack a <see cref="WGFlatpackFootprintComponent"/> flatpack unless its whole footprint is free.</summary>
-public sealed class WGFlatpackFootprintSystem : EntitySystem
+public sealed partial class WGFlatpackFootprintSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private AnchorableSystem _anchorable = default!;
@@ -51,7 +51,7 @@ public sealed class WGFlatpackFootprintSystem : EntitySystem
             || _container.IsEntityInContainer(ent)
             || flatpack.Entity is not { } contents
             || !_prototype.Resolve(contents, out var proto)
-            || !proto.TryGetComponent<FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
+            || !proto.TryComp<FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
         {
             return;
         }

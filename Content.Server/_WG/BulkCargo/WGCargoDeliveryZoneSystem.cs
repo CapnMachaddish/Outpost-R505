@@ -229,7 +229,7 @@ public sealed partial class WGCargoDeliveryZoneSystem : EntitySystem
 
     private void Rotate(EntityUid corner, Angle angle)
     {
-        if (!TerminatingOrDeleted(corner) && TryComp<TransformComponent>(corner, out var xform))
+        if (!TerminatingOrDeleted(corner) && TryComp(corner, out TransformComponent? xform))
             _transform.SetLocalRotation(corner, angle, xform);
     }
 
@@ -338,7 +338,7 @@ public sealed partial class WGCargoDeliveryZoneSystem : EntitySystem
 
         // One pulsing field entity carries the whole rectangle; the client draws it in a single pass.
         var centre = new Vector2i((zone.Min.X + zone.Max.X) / 2, (zone.Min.Y + zone.Max.Y) / 2);
-        var field = Spawn(ZoneField, _map.GridTileToLocal(zone.Grid, gridComp, centre));
+        var field = SpawnAttachedTo(ZoneField, _map.GridTileToLocal(zone.Grid, gridComp, centre));
         var fieldComp = EnsureComp<WGCargoZoneFieldComponent>(field);
         fieldComp.Min = zone.Min;
         fieldComp.Max = zone.Max;

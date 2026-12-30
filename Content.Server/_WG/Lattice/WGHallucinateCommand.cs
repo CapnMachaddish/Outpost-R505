@@ -8,7 +8,7 @@ namespace Content.Server._WG.Lattice;
 
 /// <summary>Shows one Drift hallucination to a player, for testing the effects or for events.</summary>
 [AdminCommand(AdminFlags.Fun)]
-public sealed class WGHallucinateCommand : LocalizedEntityCommands
+public sealed partial class WGHallucinateCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private WGDriftEffectsSystem _effects = default!;

@@ -131,9 +131,11 @@ public sealed partial class WGAsteroidCullSystem : EntitySystem
 
     private void OnPlayerStatus(object? sender, SessionStatusEventArgs args)
     {
-        if (args.NewStatus == SessionStatus.Disconnected)
-            _sent.Remove(args.Session);
-            _searched.Remove(args.Session);
+        if (args.NewStatus != SessionStatus.Disconnected)
+            return;
+
+        _sent.Remove(args.Session);
+        _searched.Remove(args.Session);
     }
 
     private void Clear()
@@ -271,7 +273,7 @@ public sealed partial class WGAsteroidCullSystem : EntitySystem
         if (_fieldByChunk.TryGetValue(chunk, out var existing) && !TerminatingOrDeleted(existing))
             return existing;
 
-        var field = Spawn(null, new EntityCoordinates(map, Vector2.Zero));
+        var field = SpawnAttachedTo(null, new EntityCoordinates(map, Vector2.Zero));
         _metaData.SetEntityName(field, Loc.GetString("wg-asteroid-field-name"));
         AddComp<WGAsteroidFieldComponent>(field);
         _pvs.AddForceSend(field);

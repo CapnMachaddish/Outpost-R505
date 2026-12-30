@@ -8,7 +8,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.ShipTiers;
 
 /// <summary>Per-player cooldowns on listings such as the free T0 voucher, so a free ship can't be printed endlessly.</summary>
-public sealed class WGListingCooldownSystem : EntitySystem
+public sealed partial class WGListingCooldownSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 

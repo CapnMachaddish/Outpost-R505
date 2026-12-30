@@ -4,6 +4,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Cargo.Systems;
 using Content.Server.Stack;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
 using Content.Shared.Database;
 using Content.Shared.Hands.EntitySystems;
@@ -15,6 +16,7 @@ using Content.Shared.Popups;
 using Content.Shared.Prototypes;
 using Content.Shared.SubFloor;
 using Content.Shared._Mono.Traits.Physical;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ShipCommand;
 using Content.Shared._WG.VehicleShop;
 using Content.Shared._WG.Vehicles.Base;
@@ -36,7 +38,7 @@ namespace Content.Server._WG.VehicleShop;
 /// Vehicle purchase terminals: a vehicle is paid for from the customer's bank and delivered onto the terminal's pad, and
 /// a vehicle standing on the pad is repaired, or bought back for a share of its value.
 /// </summary>
-public sealed class WGVehicleShopSystem : EntitySystem
+public sealed partial class WGVehicleShopSystem : EntitySystem
 {
     /// <summary>The key handed over with every vehicle bought.</summary>
     private static readonly EntProtoId VehicleKey = "RMCVehicleKey";
@@ -47,6 +49,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private VehicleLockSystem _locks = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -134,7 +137,15 @@ public sealed class WGVehicleShopSystem : EntitySystem
         }
 
         var price = _shipServices.Quote(ent, user, WGShipServiceKind.Vehicles, listing.Price, out var rule);
-        if (price > 0 && !_bank.TryBankWithdraw(user, price))
+        var paid = price <= 0;
+        if (!paid)
+        {
+            var bought = _proto.TryIndex(listing.Vehicle, out var vehicleProto) ? vehicleProto.Name : listing.Vehicle.Id;
+            using (_ledger.Reason(WGBankLedgerKind.Purchase, bought))
+                paid = _bank.TryBankWithdraw(user, price);
+        }
+
+        if (!paid)
         {
             _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-no-funds"), ent, user);
             UpdateUi(ent, user);
@@ -144,7 +155,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         _shipServices.Record(ent, user, WGShipServiceKind.Vehicles, listing.Vehicle.Id, listing.Price, price, rule);
         if (pad is not { } deliverTo)
         {
-            var item = Spawn(listing.Vehicle, Transform(user).Coordinates);
+            var item = SpawnAttachedTo(listing.Vehicle, Transform(user).Coordinates);
             _shipServices.MarkBargainGoods(item, listing.Price, price);
             _hands.PickupOrDrop(user, item);
             var handed = new WGVehicleShopPurchasedEvent(user, ent);
@@ -156,13 +167,13 @@ public sealed class WGVehicleShopSystem : EntitySystem
             return;
         }
 
-        var vehicle = Spawn(listing.Vehicle, Transform(deliverTo).Coordinates);
+        var vehicle = SpawnAttachedTo(listing.Vehicle, Transform(deliverTo).Coordinates);
         _shipServices.MarkBargainGoods(vehicle, listing.Price, price);
         _transform.SetLocalRotation(vehicle, Angle.Zero);
         MarkBuyer(vehicle, user, ent);
 
         // The buyer gets the vehicle's key; without one it can't be started.
-        var key = Spawn(VehicleKey, Transform(user).Coordinates);
+        var key = SpawnAttachedTo(VehicleKey, Transform(user).Coordinates);
         _locks.BindKey((key, EnsureComp<VehicleKeyComponent>(key)), _locks.EnsureVehicleKeyId(vehicle), vehicle);
         _hands.PickupOrDrop(user, key);
         var delivered = new WGVehicleShopPurchasedEvent(user, ent);
@@ -200,6 +211,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         QueueDel(vehicleUid);
 
         // An Ironman's account is frozen: the money comes out as cash.
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Sale, name);
         if (price > 0 && (HasComp<IronmanComponent>(user) || !_bank.TryBankDeposit(user, price)))
             _stack.Spawn(price, CashStack, Transform(ent).Coordinates);
 
@@ -228,6 +240,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         }
 
         var price = _shipServices.Quote(ent, user, WGShipServiceKind.Vehicles, basePrice, out var rule);
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-vehicle-repair"));
         if (price > 0 && !_bank.TryBankWithdraw(user, price))
         {
             _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-no-funds"), ent, user);
@@ -395,7 +408,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         Box2? bounds = null;
         foreach (var vehicle in vehicles)
         {
-            if (!_proto.Index(vehicle).TryGetComponent<Robust.Shared.Physics.FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
+            if (!_proto.Index(vehicle).TryComp<Robust.Shared.Physics.FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
                 continue;
 
             foreach (var fixture in fixtures.Fixtures.Values)
@@ -532,6 +545,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         QueueDel(vehicle);
 
         // An Ironman's account is frozen: the money comes out as cash.
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Sale, name);
         if (price > 0 && (HasComp<IronmanComponent>(user) || !_bank.TryBankDeposit(user, price)))
             _hands.PickupOrDrop(user, _stack.Spawn(price, CashStack, Transform(user).Coordinates));
 

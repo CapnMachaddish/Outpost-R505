@@ -30,7 +30,7 @@ public sealed class WGPlayerRestTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", start);
+            mob = entMan.SpawnAttachedTo("MobHuman", start);
             server.PlayerMan.SetAttachedEntity(session, mob);
         });
         await pair.RunTicksSync(60);
@@ -76,7 +76,7 @@ public sealed class WGPlayerRestTest
 
                 // Someone driving another mob passes their camera on to it.
                 Rest();
-                var other = entMan.SpawnEntity("MobHuman", start);
+                var other = entMan.SpawnAttachedTo("MobHuman", start);
                 mover.SetRelay(mob, other);
                 Assert.That(Resting(), Is.False, "A player relaying its movement was left at rest.");
                 entMan.DeleteEntity(other);

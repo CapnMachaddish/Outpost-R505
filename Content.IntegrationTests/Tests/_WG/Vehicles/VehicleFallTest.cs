@@ -265,7 +265,7 @@ public sealed class VehicleFallTest
         {
             foreach (var tile in tiles)
             {
-                server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(fall.LowerGrid, tile.X + 0.5f, tile.Y + 0.5f));
+                server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(fall.LowerGrid, tile.X + 0.5f, tile.Y + 0.5f));
             }
         });
         await server.WaitRunTicks(2);
@@ -501,7 +501,7 @@ public sealed class VehicleFallTest
         {
             await server.WaitPost(() =>
             {
-                passenger = entMan.SpawnEntity("MobHuman", new EntityCoordinates(fall.UpperGrid, doorway));
+                passenger = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(fall.UpperGrid, doorway));
             });
             await server.WaitRunTicks(2);
             await server.WaitPost(() => server.System<SharedInteractionSystem>().InteractionActivate(passenger, fall.Vehicle));
@@ -1007,7 +1007,7 @@ public sealed class VehicleFallTest
         {
             await server.WaitPost(() =>
             {
-                victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(fall.LowerGrid, 19.5f, 2.5f));
+                victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(fall.LowerGrid, 19.5f, 2.5f));
             });
             await server.WaitRunTicks(5);
 
@@ -1137,7 +1137,7 @@ public sealed class VehicleFallTest
 
         try
         {
-            await server.WaitPost(() => table = entMan.SpawnEntity("Table", new EntityCoordinates(fall.LowerGrid, 19.5f, 2.5f)));
+            await server.WaitPost(() => table = entMan.SpawnAttachedTo("Table", new EntityCoordinates(fall.LowerGrid, 19.5f, 2.5f)));
             await server.WaitRunTicks(5);
 
             await VehicleRigs.Seat(fall.Rig);
@@ -1192,7 +1192,7 @@ public sealed class VehicleFallTest
         {
             await server.WaitPost(() =>
             {
-                door = entMan.SpawnEntity("AirlockEngineeringLocked", new EntityCoordinates(fall.LowerGrid, 19.5f, 2.5f));
+                door = entMan.SpawnAttachedTo("AirlockEngineeringLocked", new EntityCoordinates(fall.LowerGrid, 19.5f, 2.5f));
                 server.System<SharedPowerReceiverSystem>().SetNeedsPower(door, false);
             });
             await server.WaitRunTicks(40);

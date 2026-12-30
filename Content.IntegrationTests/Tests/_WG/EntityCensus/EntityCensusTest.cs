@@ -39,11 +39,11 @@ public sealed class EntityCensusTest
             maps.SetTile(grid, made.Comp, Vector2i.Zero, map.Tile.Tile);
             for (var i = 0; i < 6; i++)
             {
-                spawned.Add(entMan.SpawnEntity(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
+                spawned.Add(entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
             }
 
             meta.SetEntityPaused(spawned[0], true);
-            var loose = entMan.SpawnEntity(Prototype, new MapCoordinates(500f, 500f, map.MapId));
+            var loose = entMan.Spawn(Prototype, new MapCoordinates(500f, 500f, map.MapId));
             spawned.Add(loose);
 
             var after = census.TakeNow();
@@ -67,9 +67,9 @@ public sealed class EntityCensusTest
         {
             entMan.DeleteEntity(spawned[1]);
             entMan.DeleteEntity(spawned[2]);
-            entMan.SpawnEntity(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f));
             // One that comes and goes between two counts still counts both ways.
-            entMan.DeleteEntity(entMan.SpawnEntity(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
+            entMan.DeleteEntity(entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
 
             var flow = census.TakeNow();
             Assert.Multiple(() =>
@@ -105,12 +105,12 @@ public sealed class EntityCensusTest
             maps.SetTile(ship.Owner, ship.Comp, Vector2i.Zero, map.Tile.Tile);
             entMan.AddComponent<ShuttleDeedComponent>(ship.Owner);
             entMan.AddComponent<StationMemberComponent>(ship.Owner);
-            entMan.SpawnEntity(Prototype, new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
 
             var station = maps.CreateGridEntity(map.MapId);
             maps.SetTile(station.Owner, station.Comp, Vector2i.Zero, map.Tile.Tile);
             entMan.AddComponent<StationMemberComponent>(station.Owner);
-            entMan.SpawnEntity(Prototype, new EntityCoordinates(station.Owner, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(station.Owner, 0.5f, 0.5f));
 
             var after = census.TakeNow();
             Assert.Multiple(() =>
@@ -132,7 +132,7 @@ public sealed class EntityCensusTest
                 "A deleted grid was counted under a bare (none).");
 
             // One that becomes what it is after it is made is named the same way in both tables of one count.
-            var mind = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var mind = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<MindComponent>(mind);
             var named = census.TakeNow();
             Assert.Multiple(() =>
@@ -143,7 +143,7 @@ public sealed class EntityCensusTest
             });
 
             // Made and deleted between counts: counted once each way, under one name.
-            var brief = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var brief = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<MindComponent>(brief);
             entMan.DeleteEntity(brief);
             var flow = census.TakeNow();
@@ -152,5 +152,56 @@ public sealed class EntityCensusTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The counts kept as entities come and go are what a walk over them finds.</summary>
+    [Test]
+    public async Task KeptCountsMatchAWalk()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var census = server.System<WGEntityCensusSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var grid = maps.CreateGridEntity(map.MapId);
+            maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
+            var kept = new List<EntityUid>();
+            for (var i = 0; i < 5; i++)
+            {
+                kept.Add(entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid.Owner, 0.5f, 0.5f)));
+            }
+
+            var mind = entMan.Spawn(null, MapCoordinates.Nullspace);
+            entMan.AddComponent<MindComponent>(mind);
+            entMan.DeleteEntity(kept[0]);
+            entMan.DeleteEntity(entMan.Spawn(null, MapCoordinates.Nullspace));
+            AssertMatches(entMan, census);
+
+            entMan.DeleteEntity(grid.Owner);
+            entMan.DeleteEntity(mind);
+            AssertMatches(entMan, census);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    // Those made without a prototype are named by what they have, so here they are only added up.
+    private static void AssertMatches(IEntityManager entMan, WGEntityCensusSystem census)
+    {
+        const string unnamed = "(none";
+        var walked = entMan.GetEntities()
+            .GroupBy(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID ?? unnamed)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var counts = census.TakeNow().Prototypes
+            .GroupBy(pair => pair.Key.StartsWith(unnamed) ? unnamed : pair.Key)
+            .ToDictionary(group => group.Key, group => group.Sum(pair => pair.Value));
+        var wrong = walked.Keys.Union(counts.Keys)
+            .Where(id => walked.GetValueOrDefault(id) != counts.GetValueOrDefault(id))
+            .Select(id => $"{id}: walked {walked.GetValueOrDefault(id)}, kept {counts.GetValueOrDefault(id)}");
+        Assert.That(wrong, Is.Empty);
     }
 }

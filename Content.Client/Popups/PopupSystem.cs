@@ -95,7 +95,7 @@ namespace Content.Client.Popups
                 ("count", existingLabel.Repeats));
         }
 
-        private void PopupMessage(string? message, PopupType type, EntityCoordinates coordinates, EntityUid? entity, bool recordReplay)
+        private void PopupMessage(string? message, PopupType type, EntityCoordinates coordinates, EntityUid? entity, bool recordReplay, bool wgInChat = false) // WOLFGATE(Pointing): wgInChat
         {
             if (message == null)
                 return;
@@ -113,7 +113,7 @@ namespace Content.Client.Popups
             }
 
             // WD EDIT START
-            if (_shouldLogInChat &&
+            if (_shouldLogInChat && !wgInChat && // WOLFGATE(Pointing): not a line the server writes to chat itself
                 _playerManager.LocalEntity != null &&
                 _examine.InRangeUnOccluded(_playerManager.LocalEntity.Value, coordinates, 10))
             {
@@ -311,7 +311,7 @@ namespace Content.Client.Popups
             var entity = GetEntity(ev.Uid);
 
             if (TryComp(entity, out TransformComponent? transform))
-                PopupMessage(ev.Message, ev.Type, transform.Coordinates, entity, false);
+                PopupMessage(ev.Message, ev.Type, transform.Coordinates, entity, false, ev.WgInChat); // WOLFGATE(Pointing)
         }
 
         private void OnRoundRestart(RoundRestartCleanupEvent ev)

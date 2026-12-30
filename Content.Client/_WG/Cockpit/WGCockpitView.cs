@@ -74,6 +74,8 @@ public sealed partial class WGCockpitView : Control
             if (_worldHidden)
                 viewport.Visible = true;
         });
+        viewport.Viewport.WgSharpWhenCropped = true;
+        _lease.Remember(() => viewport.Viewport.WgSharpWhenCropped = false);
         var communications = _lease.Take(chat, restoreVisibility: false);
         communications.VerticalExpand = true;
         if (chat is ResizableChatBox resizable)
@@ -130,6 +132,9 @@ public sealed partial class WGCockpitView : Control
         {
             var button = Button(key + "-short", true);
             button.AddStyleClass("WgCompact");
+            // Every optional page at once still fits the narrowest MFD in one row.
+            button.AddStyleClass("WgNarrow");
+            button.MinWidth = 0;
             button.ToolTip = Loc.GetString(key);
             button.Group = group;
             button.OnPressed += _ =>

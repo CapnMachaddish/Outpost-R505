@@ -75,6 +75,7 @@ front body and rest frames: lights out with a flickering halo, and a crooked, bl
 
 ### Client
 
+- [`Content.Client/_WG/BorgSkins/BorgSwitchableTypeSystem.Skins.cs`](../../../Content.Client/_WG/BorgSkins/BorgSwitchableTypeSystem.Skins.cs)
 - [`Content.Client/_WG/BorgSkins/WGBorgSkinAnimatedComponent.cs`](../../../Content.Client/_WG/BorgSkins/WGBorgSkinAnimatedComponent.cs)
 - [`Content.Client/_WG/BorgSkins/WGBorgSkinSystem.cs`](../../../Content.Client/_WG/BorgSkins/WGBorgSkinSystem.cs)
 

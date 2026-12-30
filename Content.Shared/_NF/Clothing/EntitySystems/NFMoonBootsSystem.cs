@@ -18,6 +18,7 @@ public sealed partial class SharedNFMoonBootsSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedGravitySystem _gravity = default!; // WOLFGATE: weightlessness is cached and only changes when refreshed
     [Dependency] private SharedItemSystem _item = default!;
 
     public override void Initialize()
@@ -59,6 +60,8 @@ public sealed partial class SharedNFMoonBootsSystem : EntitySystem
 
     public void UpdateMoonbootEffects(EntityUid user, Entity<NFMoonBootsComponent> ent, bool state)
     {
+        _gravity.RefreshWeightless(user); // WOLFGATE: the boots only took effect once something else refreshed it, such as changing grids
+
         if (state)
             _alerts.ShowAlert(user, ent.Comp.MoonBootsAlert);
         else

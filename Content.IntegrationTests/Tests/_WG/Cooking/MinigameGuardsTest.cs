@@ -96,8 +96,8 @@ public sealed class MinigameGuardsTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var coords = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var other = SEntMan.SpawnEntity("MobHuman", coords);
-            second = SEntMan.SpawnEntity("WGFoodOmelette", coords);
+            var other = SEntMan.SpawnAttachedTo("MobHuman", coords);
+            second = SEntMan.SpawnAttachedTo("WGFoodOmelette", coords);
             SEntMan.EventBus.RaiseLocalEvent(platterUid, new InteractUsingEvent(other, second, platterUid, coords));
         });
         Assert.That(comp.Dish, Is.EqualTo(first), "A second cook took the platter over.");
@@ -130,17 +130,17 @@ public sealed class CookingGuardsTest
             Assert.That(WGCookingSystem.Score(0.5f), Is.EqualTo(0.5f));
 
             var cooking = entMan.System<WGCookingSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Kneading with no score is kneading badly: the dough is worked, with no care added.
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
-            var dough = entMan.SpawnEntity("FoodDough", map.GridCoords);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
+            var dough = entMan.SpawnAttachedTo("FoodDough", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, dough, board, map.GridCoords));
             Assert.That(cooking.WorkItem((board, entMan.GetComponent<WGPrepBoardComponent>(board)), dough, cook, WGBoardWork.Knead, float.NaN), Is.True);
             Assert.That(cooking.CareOf(dough), Is.Zero);
 
             // Plating with no score is the clumsiest plate there is.
-            var dish = entMan.SpawnEntity("WGFoodOmelette", map.GridCoords);
+            var dish = entMan.SpawnAttachedTo("WGFoodOmelette", map.GridCoords);
             var meal = entMan.GetComponent<WGMealComponent>(dish);
             entMan.System<WGMealSystem>().Plate((dish, meal), cook, float.NaN);
             Assert.That(meal.Plated, Is.EqualTo(0.1f));
@@ -161,7 +161,7 @@ public sealed class CookingGuardsTest
 
         await server.WaitPost(() =>
         {
-            var pet = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var pet = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.RemoveComponent<HungerComponent>(pet);
             entMan.System<WGMealSystem>().Give(pet, new List<WGMealTrait> { WGMealTrait.Hearty }, 1f, 1f, false);
         });
@@ -182,11 +182,11 @@ public sealed class CookingGuardsTest
         {
             var containers = entMan.System<SharedContainerSystem>();
             var cooking = entMan.System<WGCookingSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var board = entMan.SpawnEntity("WGCuttingBoard", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var board = entMan.SpawnAttachedTo("WGCuttingBoard", map.GridCoords);
             foreach (var id in new[] { "ReagentContainerFlour", "DrinkMilkCarton", "FoodEgg" })
             {
-                var item = entMan.SpawnEntity(id, map.GridCoords);
+                var item = entMan.SpawnAttachedTo(id, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, item, board, map.GridCoords));
             }
 
@@ -231,7 +231,7 @@ public sealed class CookingGuardsTest
         // Someone else slides their own dough into the oven beside the chef's dish.
         EntityUid SlideIn()
         {
-            var dough = entMan.SpawnEntity("FoodDough", map.GridCoords);
+            var dough = entMan.SpawnAttachedTo("FoodDough", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(range, new InteractUsingEvent(other, dough, range, map.GridCoords));
             Assert.That(Oven(), Does.Contain(dough), "The oven didn't take a second cook's dough.");
             return dough;
@@ -239,17 +239,17 @@ public sealed class CookingGuardsTest
 
         await server.WaitPost(() =>
         {
-            range = entMan.SpawnEntity("KitchenElectricRange", map.GridCoords);
+            range = entMan.SpawnAttachedTo("KitchenElectricRange", map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(range, false);
-            chef = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            other = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            chef = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(ticks);
 
         // Given up before it has baked: his unbaked dish comes out, the other cook's dough stays in.
         await server.WaitAssertion(() =>
         {
-            var unbaked = cooking.BakeFrom(range, recipe, new[] { entMan.SpawnEntity("FoodDough", map.GridCoords) }, chef);
+            var unbaked = cooking.BakeFrom(range, recipe, new[] { entMan.SpawnAttachedTo("FoodDough", map.GridCoords) }, chef);
             Assert.That(unbaked, Is.Not.Null, "The lit, empty oven didn't take the chef's dish.");
             var theirs = SlideIn();
             cooking.TakeFromOven(range, chef, bakedOnly: true);
@@ -266,7 +266,7 @@ public sealed class CookingGuardsTest
         float seconds = 0;
         await server.WaitAssertion(() =>
         {
-            var unbaked = cooking.BakeFrom(range, recipe, new[] { entMan.SpawnEntity("FoodDough", map.GridCoords) }, chef);
+            var unbaked = cooking.BakeFrom(range, recipe, new[] { entMan.SpawnAttachedTo("FoodDough", map.GridCoords) }, chef);
             Assert.That(unbaked, Is.Not.Null);
             Assert.That(cooking.Tend((range, entMan.GetComponent<WGHearthComponent>(range)), chef, float.NaN), Is.True);
             seconds = cooking.BakeSeconds(range, recipe);

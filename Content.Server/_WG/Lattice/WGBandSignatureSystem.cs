@@ -16,7 +16,7 @@ namespace Content.Server._WG.Lattice;
 /// In Feedback the radio and the air give a person's own words back to them, a little wrong. (Detune's dulled sound is
 /// on the client, in <c>WGDriftSoundSystem</c>; the Coda has everything else.)
 /// </summary>
-public sealed class WGBandSignatureSystem : EntitySystem
+public sealed partial class WGBandSignatureSystem : EntitySystem
 {
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IGameTiming _timing = default!;

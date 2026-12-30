@@ -26,7 +26,7 @@ namespace Content.Server._WG.PlanetSignals;
 /// counted, and named only where a medical tracking implant gives them away. Things given away by
 /// <see cref="WGPlanetSignalRevealedComponent"/> are listed by name too.
 /// </summary>
-public sealed class WGPlanetSignalsSystem : EntitySystem
+public sealed partial class WGPlanetSignalsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private WGContractSystem _contracts = default!;
@@ -152,7 +152,7 @@ public sealed class WGPlanetSignalsSystem : EntitySystem
             var where = xform;
             if (xform.MapUid is { } inside && !_layers.ContainsKey(inside)
                 && TryComp<VehicleInteriorOccupantComponent>(mob, out var occupant)
-                && TryComp<TransformComponent>(occupant.Vehicle, out var vehicleXform))
+                && TryComp(occupant.Vehicle, out TransformComponent? vehicleXform))
                 where = vehicleXform;
 
             if (where.MapUid is not { } map || !_layers.TryGetValue(map, out var at))

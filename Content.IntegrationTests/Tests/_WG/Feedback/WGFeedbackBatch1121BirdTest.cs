@@ -26,11 +26,11 @@ public sealed class WGFeedbackBatch1121BirdTest
         await server.WaitAssertion(() =>
         {
             var storage = entMan.System<SharedEntityStorageSystem>();
-            var crate = entMan.SpawnEntity("CrateGenericSteel", map.GridCoords);
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
             storage.CloseStorage(crate);
             Assert.That(entMan.GetComponent<EntityStorageComponent>(crate).Open, Is.False);
 
-            var bird = entMan.SpawnEntity("WGMobBirdVerdaSongbird", map.GridCoords);
+            var bird = entMan.SpawnAttachedTo("WGMobBirdVerdaSongbird", map.GridCoords);
             entMan.System<MobStateSystem>().ChangeMobState(bird, MobState.Dead);
             Assert.That(storage.AddToContents(bird, crate), Is.True, "the dead songbird doesn't fit in a crate");
             Assert.That(entMan.GetComponent<EntityStorageComponent>(crate).Contents.Contains(bird), Is.True);

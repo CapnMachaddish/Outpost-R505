@@ -1,6 +1,8 @@
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Traders;
 using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._NF.Bank;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.IdReissue;
 using Content.Shared._WG.Traders;
 
@@ -83,6 +85,7 @@ public sealed partial class WGIdReissueSystem
             return _trader.TryTakeZoneCash(trader, customer, fee);
 
         var ironman = HasComp<IronmanComponent>(customer);
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-id-reissue"));
         if (!ironman && _bank.TryBankWithdraw(customer, fee))
             return true;
 

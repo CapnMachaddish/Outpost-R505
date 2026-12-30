@@ -35,16 +35,16 @@ public sealed class WolfmedAimScatterTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var shooter = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var shooter = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.GetComponent<TargetingComponent>(shooter).Target = TargetBodyPart.Head;
-            var gun = entities.SpawnEntity("WeaponPistolMk58", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
             entities.GetComponent<ProjectileComponent>(bullet).Weapon = gun;
-            var knife = entities.SpawnEntity("KitchenKnife", map.GridCoords);
+            var knife = entities.SpawnAttachedTo("KitchenKnife", map.GridCoords);
 
             // A roll that always beats the hit chance: the round strays, and the head's only neighbour is the torso.
             aim.ForcedRoll = 0.99f;
-            var strayed = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(6, 0)));
+            var strayed = entities.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(6, 0)));
             Hit(entities, strayed, shooter, bullet, "Piercing");
             Assert.Multiple(() =>
             {
@@ -53,13 +53,13 @@ public sealed class WolfmedAimScatterTest : WolfmedGameTest
             });
 
             // The same roll with a knife: melee is not scattered.
-            var stabbed = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0, 1)));
+            var stabbed = entities.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(0, 1)));
             Hit(entities, stabbed, shooter, knife, "Slash");
             Assert.That(Wounded(entities, stabbed, BodyPartType.Head), Is.True);
 
             // A roll under every chance: the bullet lands where it was aimed.
             aim.ForcedRoll = 0f;
-            var headshot = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(6, 2)));
+            var headshot = entities.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(6, 2)));
             Hit(entities, headshot, shooter, bullet, "Piercing");
             Assert.That(Wounded(entities, headshot, BodyPartType.Head), Is.True);
             aim.ForcedRoll = null;

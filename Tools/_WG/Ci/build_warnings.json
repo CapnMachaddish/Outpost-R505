@@ -1,0 +1,415 @@
+{
+  "Content.Client/_WG/AHelpTickets/AHelpTicketHistoryWindow.cs": {
+    "CS0618": 1,
+    "CS0672": 1
+  },
+  "Content.Client/_WG/AHelpTickets/AHelpTicketStatusLabel.cs": {
+    "CS0618": 1,
+    "CS0672": 1
+  },
+  "Content.Client/_WG/AHelpTickets/AHelpTicketsControl.xaml.cs": {
+    "CS0618": 1,
+    "CS0672": 1
+  },
+  "Content.Client/_WG/AHelpTickets/WGAHelpChatPanel.cs": {
+    "CS0618": 1,
+    "CS0672": 1
+  },
+  "Content.Client/_WG/AHelpTickets/WGPlayerAHelpUIHandler.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/AHelpTickets/WGTicketAHelpUIHandler.cs": {
+    "CS0618": 5
+  },
+  "Content.Client/_WG/AdminObserver/DragDropSystem.PostShaders.cs": {
+    "CS0618": 2
+  },
+  "Content.Client/_WG/AdminObserver/WGAvatarVisualsSystem.cs": {
+    "CS0618": 3
+  },
+  "Content.Client/_WG/Billiards/UI/BilliardsTableControl.cs": {
+    "CS0618": 1,
+    "CS0672": 1
+  },
+  "Content.Client/_WG/BodyRig/BodyRigSystem.Copies.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/BodyRig/BodyRigSystem.Severed.cs": {
+    "CS0618": 2
+  },
+  "Content.Client/_WG/BodyRig/BodyRigSystem.Wrap.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/BorgSkins/WGBorgSkinSystem.cs": {
+    "CS0612": 1
+  },
+  "Content.Client/_WG/BulkCargo/WGCargoBulkVendorBoundUserInterface.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/CharacterSize/CharacterSizeOverhead.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/ChatFormatting/WGStylePickerWindow.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/ChatInput/WGChatComposeWindow.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Cooking/WGRecipeEmbed.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/DoomArcade/Engine/CommandLineArgs.cs": {
+    "CS0162": 1
+  },
+  "Content.Client/_WG/ItemSwitch/ItemSwitchStatusControl.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Lattice/WGLatticeHallucinationSystem.cs": {
+    "CS0618": 7
+  },
+  "Content.Client/_WG/LogInvestigator/LogInvestigatorEui.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/LoreBook/WGLoreLinkTag.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/MarkingGlow/HumanoidAppearanceSystem.MarkingGlow.cs": {
+    "CS0618": 2
+  },
+  "Content.Client/_WG/Modsuits/RadialSelector/BaseRadialSelectorMenuBUI.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Modsuits/RadialSelector/RadialSelectorMenuBUI.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Modsuits/WaddleAnimationSystem.cs": {
+    "CS0618": 2
+  },
+  "Content.Client/_WG/Notifications/ChatUIController.Notifications.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Notifications/WGGhostRoleAlertSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Planets/Forecast/WGWeatherForecastWindow.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Remade/Betrayal/WGBetrayalFlickerSystem.cs": {
+    "CS0618": 5
+  },
+  "Content.Client/_WG/Remade/Dread/WGDreadGlimpseSystem.cs": {
+    "CS0618": 5
+  },
+  "Content.Client/_WG/Roofs/WGRoofOverlay.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/SpecialistKits/WGKitContents.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/StaffMentions/WGStaffMentionUIController.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Traits/UI/TraitsTab.xaml.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Vehicles/Audio/WGVehicleCabinAudioSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Vehicles/Ui/WGVehicleHudSystem.Controls.cs": {
+    "CS0618": 2
+  },
+  "Content.Client/_WG/Vehicles/Ui/WGVehicleHudSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Vehicles/Ui/WGVehicleRadarBoundUserInterface.cs": {
+    "CS0618": 1
+  },
+  "Content.Client/_WG/Waypoints/ShuttleNavControl.Waypoints.cs": {
+    "CS0618": 3
+  },
+  "Content.Client/_WG/WolfChem/Narcotics/WolfmedDiagnosticPanel.Conditions.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/AdminObserver/AvatarBodyTest.cs": {
+    "CS0618": 5
+  },
+  "Content.IntegrationTests/Tests/_WG/AdminObserver/AvatarPrototypeRulesTest.cs": {
+    "CS0618": 4
+  },
+  "Content.IntegrationTests/Tests/_WG/AdsIncursion/WGAdsHijackTest.cs": {
+    "CS0618": 20
+  },
+  "Content.IntegrationTests/Tests/_WG/Augments/AugmentRespawnTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/BioAugments/BioAugmentEditorTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/BioAugments/BioAugmentTest.cs": {
+    "CS0618": 9
+  },
+  "Content.IntegrationTests/Tests/_WG/BioAugments/ChemicalWithdrawalTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigExtremeBodiesTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigOddBodiesTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigStatsTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDeliveryQueueTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/BulkCargo/BulkDeliveryZoneTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/BulkCargo/BulkZoneProjectorTest.cs": {
+    "CS0618": 3
+  },
+  "Content.IntegrationTests/Tests/_WG/CharacterStudio/CharacterStudioTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/ChatTextSize/ChatTextSizeTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/CodaSites/CodaSiteSongTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/CodaSites/CodaSitesTest.cs": {
+    "CS0618": 7
+  },
+  "Content.IntegrationTests/Tests/_WG/CodaSites/FallowstoneTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Cooking/ChopMinigameTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Farming/ProcessorQueueTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Items.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Npc.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Ships.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_StorageUi.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/FieldOfDreams/FieldOfDreamsTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Fire/GroundFireTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/JudgeLine/WGEncounterTest.JudgeLine.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeArmouryTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeHexTest.cs": {
+    "CS0618": 6
+  },
+  "Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeStationTest.cs": {
+    "CS0618": 17
+  },
+  "Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeTrespassTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Leviathan/LeviathanTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/MilitaryVehicles/OrbitalDropTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Minigames/MinigameHostTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/NetTraffic/WGNetTrafficTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Ordnance/WGOrdnanceTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/PdaStorage/PdaAppRegistryTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/PlanetCargoHubs/CargoHubMapsTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/PlanetCargoHubs/PlanetCargoHubTest.cs": {
+    "CS0618": 3
+  },
+  "Content.IntegrationTests/Tests/_WG/PlanetComms/CommsOutpostTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetCampTest.cs": {
+    "CS0618": 9
+  },
+  "Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/PlanetPois/RoadsideSitesTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Planets/Biomes/CarcinomaPlantsTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Planets/Biomes/MerakLifeTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Planets/PlanetTileBreakTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Pyramid/PyramidTest.cs": {
+    "CS0618": 6
+  },
+  "Content.IntegrationTests/Tests/_WG/ReaverCampaign/WGReaverSeizedTest.cs": {
+    "CS0618": 7
+  },
+  "Content.IntegrationTests/Tests/_WG/Remade/OutbreakTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/Remade/SiegeTest.cs": {
+    "CS0618": 7
+  },
+  "Content.IntegrationTests/Tests/_WG/Remade/WGRemadeSliceTest.cs": {
+    "CS0618": 6
+  },
+  "Content.IntegrationTests/Tests/_WG/Rests/WGRestTest.cs": {
+    "CS0618": 3
+  },
+  "Content.IntegrationTests/Tests/_WG/SandMaw/SandMawTest.cs": {
+    "CS0618": 7
+  },
+  "Content.IntegrationTests/Tests/_WG/ShipAccess/ShipGridLockSplitTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldCostTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/ShipSquatters/ShipSquatterTest.cs": {
+    "CS0618": 2
+  },
+  "Content.IntegrationTests/Tests/_WG/SprayPainting/SprayPaintingTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Strangers/StrangerTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/TradeGoods/StationSupplyTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/VehicleShop/VehicleBeaconTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedMedicalLoopPassTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeHeartTest.cs": {
+    "CS0618": 1
+  },
+  "Content.IntegrationTests/Tests/_WG/Xenobiology/XenobiologyTest.cs": {
+    "CS0618": 2
+  },
+  "Content.Server/_WG/CodaSites/WGCodaGridSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/CodaSites/WGCodaSiteSystem.Depth.cs": {
+    "CS0618": 2
+  },
+  "Content.Server/_WG/CodaSites/WGCodaSiteSystem.Fallowstone.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/CodaSites/WGCodaSiteSystem.Lighthouse.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/CodaSites/WGCodaSiteSystem.Refine.cs": {
+    "CS0618": 2
+  },
+  "Content.Server/_WG/Fauna/FaunaPowerDrainSystem.cs": {
+    "CS0618": 2
+  },
+  "Content.Server/_WG/JoinQueue/JoinQueueManager.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/Lattice/WGLatticeSystem.Rejection.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/LockOn/WGLockOnSystem.Fire.cs": {
+    "CS0618": 2
+  },
+  "Content.Server/_WG/LogInvestigator/AdminLogManager.WGPositions.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/PdaStorage/DataDiskSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/PdaStorage/PdaStoreSystem.cs": {
+    "CS0618": 2
+  },
+  "Content.Server/_WG/PlanetExpeditions/SalvageSystem.WGPlanetExpeditions.cs": {
+    "CS0618": 5
+  },
+  "Content.Server/_WG/ShipMissiles/TargetDescriptorCapture.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/WolfChem/Narcotics/WGDeliverySystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/WolfChem/Narcotics/WGSecondhandSmokeSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/WolfChem/Purity/WGCreateGradedEntity.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/WolfChem/Purity/WGPurityTesterSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Server/_WG/WolfChem/Purity/WGPurityTintSystem.cs": {
+    "CS0618": 2
+  },
+  "Content.Server/_WG/WolfChem/Purity/WGSolutionPuritySystem.cs": {
+    "CS0618": 2
+  },
+  "Content.Shared/_WG/MappingMode/WGMappingObserverSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/RMCCore/Vents/SharedVentCrawlingSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Vehicles/Grid/GridVehicleMoveSystem.Collision.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Vehicles/Weapons/BulletBox/BulletBoxSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Xenonids/Burrow/SharedXenoBurrowSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Xenonids/Construction/Nest/XenoNestSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Xenonids/Destroy/SharedXenoDestroySystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Xenonids/Devour/XenoDevourSystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Xenonids/Fortify/XenoFortifySystem.cs": {
+    "CS0618": 1
+  },
+  "Content.Shared/_WG/Xenonids/Parasite/SharedXenoParasiteSystem.cs": {
+    "CS0618": 1
+  }
+}

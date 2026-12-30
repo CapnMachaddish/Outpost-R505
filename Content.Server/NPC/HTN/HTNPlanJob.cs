@@ -15,6 +15,15 @@ public sealed class HTNPlanJob : Job<HTNPlan>
     private readonly HTNTask _rootTask;
     private NPCBlackboard _blackboard;
 
+    // WOLFGATE(Numob) START: retain diagnostics and path failures on the planning attempt
+    internal Dictionary<(string Compound, int Branch), string>? WgRejections;
+    private string? _wgFailedCondition;
+    internal List<Content.Server._WG.Numob.MobPathFailure>? WgPathFailures;
+    internal Content.Server._WG.Numob.MobCommandFailure? WgCommandFailure;
+    // WOLFGATE END
+
+    internal bool WgCut; // WOLFGATE(Performance): planning stopped as no plan left to find could replace the running one
+
     private IPrototypeManager _protoManager;
 
     /// <summary>
@@ -33,6 +42,10 @@ public sealed class HTNPlanJob : Job<HTNPlan>
         _protoManager = protoManager;
         _rootTask = rootTask;
         _blackboard = blackboard;
+        // WOLFGATE(Numob) START: allocate diagnostics only when requested
+        if (blackboard.ContainsKey(Content.Server._WG.Numob.HTN.NumobBlackboard.Watch))
+            WgRejections = new();
+        // WOLFGATE END
         _branchTraversal = branchTraversal;
     }
 
@@ -83,7 +96,10 @@ public sealed class HTNPlanJob : Job<HTNPlan>
 
                         decompHistory.Push(new DecompositionState()
                         {
-                            Blackboard = _blackboard.ShallowClone(),
+                            // WOLFGATE(Numob) START: share unchanged planner state across nested branches
+                            // Blackboard = _blackboard.ShallowClone(),
+                            Blackboard = _blackboard.WgCheckpoint(),
+                            // WOLFGATE END
                             CompoundTask = compound,
                             BranchTraversal = btrIndex,
                             PrimitiveCount = primitiveCount,
@@ -91,6 +107,17 @@ public sealed class HTNPlanJob : Job<HTNPlan>
 
                         // TODO: Early out if existing plan is better and save lots of time.
                         // my brain is not working rn AAA
+
+                        // WOLFGATE(Numob) START: opt-in, stop planning once the plan is the running one again
+                        if (_branchTraversal != null
+                            && _blackboard.ContainsKey(Content.Server._WG.Numob.NumobSystem.PlanEarlyExitKey)
+                            && (WgSameBranch(decompHistory, _branchTraversal)
+                                || WgRanksBelow(decompHistory, _branchTraversal))) // WOLFGATE(Performance): every plan still to be found ranks lower too
+                        {
+                            WgCut = true; // WOLFGATE(Performance)
+                            return null;
+                        }
+                        // WOLFGATE END
 
                         primitiveCount = 0;
                         // Reset method traversal
@@ -109,6 +136,11 @@ public sealed class HTNPlanJob : Job<HTNPlan>
                     }
                     else
                     {
+                        // WOLFGATE(Numob) START: retain the rejected primitive before rolling back its branch
+                        if (WgRejections != null && decompHistory.TryPeek(out var failed))
+                            WgRejections[(failed.CompoundTask.Task, failed.BranchTraversal)] =
+                                _wgFailedCondition ?? primitive.Operator.GetType().Name;
+                        // WOLFGATE END
                         RestoreTolastDecomposedTask(decompHistory, tasksToProcess, appliedStates, finalPlan, ref primitiveCount, ref _blackboard, ref btrIndex);
                     }
 
@@ -129,12 +161,17 @@ public sealed class HTNPlanJob : Job<HTNPlan>
     private async Task<bool> PrimitiveConditionMet(HTNPrimitiveTask primitive, NPCBlackboard blackboard, List<Dictionary<string, object>?> appliedStates)
     {
         blackboard.ReadOnly = true;
+        _wgFailedCondition = null; // WOLFGATE(Numob): reset the diagnostic for this primitive
 
         foreach (var con in primitive.Preconditions)
         {
             if (con.IsMet(blackboard))
                 continue;
 
+            // WOLFGATE(Numob) START: remember the primitive condition without repeating it
+            if (WgRejections != null)
+                _wgFailedCondition = con.GetType().Name;
+            // WOLFGATE END
             return false;
         }
 
@@ -175,6 +212,10 @@ public sealed class HTNPlanJob : Job<HTNPlan>
                 if (con.IsMet(blackboard))
                     continue;
 
+                // WOLFGATE(Numob) START: remember the branch condition without repeating it
+                if (WgRejections != null)
+                    WgRejections[(compoundId.Task, mtrIndex)] = con.GetType().Name;
+                // WOLFGATE END
                 isValid = false;
                 break;
             }
@@ -225,6 +266,41 @@ public sealed class HTNPlanJob : Job<HTNPlan>
         blackboard = lastDecomp.Blackboard;
         tasksToProcess.Enqueue(lastDecomp.CompoundTask);
     }
+
+    // WOLFGATE(Numob) START: whether the branches taken so far are exactly the running plan's
+    private static bool WgSameBranch(Stack<DecompositionState> history, List<int> running)
+    {
+        if (history.Count != running.Count)
+            return false;
+
+        // The stack hands out the newest decomposition first.
+        var index = history.Count;
+        foreach (var state in history)
+        {
+            if (state.BranchTraversal != running[--index])
+                return false;
+        }
+
+        return true;
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Performance) START: whether the branches taken so far rank below the running plan's
+    // Backing out of a branch only ever moves on to a later one, so once this is true it stays true.
+    private static bool WgRanksBelow(Stack<DecompositionState> history, List<int> running)
+    {
+        // The stack hands out the newest decomposition first, so the last difference met is the one that decides.
+        var index = history.Count;
+        var below = false;
+        foreach (var state in history)
+        {
+            if (--index < running.Count && state.BranchTraversal != running[index])
+                below = state.BranchTraversal > running[index];
+        }
+
+        return below;
+    }
+    // WOLFGATE END
 
     /// <summary>
     /// Stores the state of an HTN Plan while planning it. This is so we can rollback if a particular branch is unsuitable.

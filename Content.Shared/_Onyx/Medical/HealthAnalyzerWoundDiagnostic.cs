@@ -82,6 +82,9 @@ public sealed class HealthAnalyzerWoundDiagnostics
 
     /// <summary>The patient has a tail, so the groin is a zone of its own.</summary>
     public bool Tailed;
+
+    /// <summary>The parts this body should have and doesn't, head to foot.</summary>
+    public List<Content.Shared._WG.LimbTargeting.WGMissingLimb> Missing = new();
     // WOLFGATE END
 
     // WOLFGATE(Wolfmed) START: W5, CONSC, BRAIN and M1a body-level readouts beside the parts.

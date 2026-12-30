@@ -296,6 +296,7 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
 
         _viewSubscriberSystem.AddViewSubscriber(camera, actor.PlayerSession);
         component.ActiveViewers.Add(player);
+        component.WGViewerSessions[player] = actor.PlayerSession; // WOLFGATE(LiveFixes)
 
         if (monitor != null)
         {
@@ -349,13 +350,17 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
         }
     }
 
-    public void RemoveActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, SurveillanceCameraComponent? component = null, ActorComponent? actor = null)
+    public void RemoveActiveViewer(EntityUid camera, EntityUid player, EntityUid? monitor = null, SurveillanceCameraComponent? component = null)
     {
         if (!Resolve(camera, ref component))
             return;
 
-        if (Resolve(player, ref actor))
-            _viewSubscriberSystem.RemoveViewSubscriber(camera, actor.PlayerSession);
+        // WOLFGATE(LiveFixes) START: a player who left the viewer's body took its actor along, and kept the camera's view
+        // if (Resolve(player, ref actor))
+        //     _viewSubscriberSystem.RemoveViewSubscriber(camera, actor.PlayerSession);
+        if (component.WGViewerSessions.Remove(player, out var session))
+            _viewSubscriberSystem.RemoveViewSubscriber(camera, session);
+        // WOLFGATE END
 
         component.ActiveViewers.Remove(player);
 

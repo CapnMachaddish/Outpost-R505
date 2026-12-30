@@ -119,7 +119,7 @@ public sealed class MoyoArtTest
             {
                 foreach (var id in parts)
                 {
-                    var part = entities.SpawnEntity(id, MapCoordinates.Nullspace);
+                    var part = entities.Spawn(id, MapCoordinates.Nullspace);
                     var sprite = entities.GetComponent<SpriteComponent>(part);
                     Assert.That(sprite.BaseRSI?.Path.ToString(), Does.EndWith("_WG/Moyo/Mobs/Species/moyo_parts.rsi"),
                         $"{id}: a Moyo part wears the Moyo art.");
@@ -161,7 +161,7 @@ public sealed class MoyoArtTest
             {
                 foreach (var id in organs)
                 {
-                    var organ = entities.SpawnEntity(id, MapCoordinates.Nullspace);
+                    var organ = entities.Spawn(id, MapCoordinates.Nullspace);
                     var sprite = entities.GetComponent<SpriteComponent>(organ);
                     var rsi = sprite.BaseRSI;
                     Assert.That(rsi?.Path.ToString(), Does.EndWith("_WG/Moyo/Mobs/Species/moyo_organs.rsi"),
@@ -214,7 +214,7 @@ public sealed class MoyoArtTest
             {
                 foreach (var (id, path) in art)
                 {
-                    var item = entities.SpawnEntity(id, MapCoordinates.Nullspace);
+                    var item = entities.Spawn(id, MapCoordinates.Nullspace);
                     var sprite = entities.GetComponent<SpriteComponent>(item);
                     var layers = sprite.AllLayers.ToList();
                     foreach (var layer in layers)

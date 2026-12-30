@@ -1,4 +1,5 @@
 using Content.Server._WG.ChatInput;
+using Content.Server._WG.ChatPortraits;
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
@@ -41,6 +42,7 @@ public sealed partial class SubtleSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGChatRefusalSystem _refusal = default!;
+    [Dependency] private WGChatPortraitSystem _portraits = default!;
 
     /// <summary>How far a subtle emote carries: the eight tiles around the sender.</summary>
     public const float Range = 1.5f;
@@ -64,7 +66,7 @@ public sealed partial class SubtleSystem : EntitySystem
     {
         if (args.User != args.Target
             || !TryComp<ActorComponent>(args.User, out var actor)
-            || !_actionBlocker.CanEmote(args.User))
+            || !CanSubtle(args.User))
             return;
 
         var session = actor.PlayerSession;
@@ -149,13 +151,14 @@ public sealed partial class SubtleSystem : EntitySystem
                 return false;
         }
 
-        if (!_actionBlocker.CanEmote(source))
+        if (!CanSubtle(source))
         {
             _popup.PopupEntity(Loc.GetString("wg-subtle-cannot-emote"), source, source);
             _refusal.Refuse(player);
             return false;
         }
 
+        using var style = _chat.WgBeginStyle(source, ref message, player);
         message = _chat.SanitizeMessageReplaceWords(message.Trim());
         message = FormattedMessage.RemoveMarkupPermissive(message);
         if (string.IsNullOrWhiteSpace(message))
@@ -166,25 +169,29 @@ public sealed partial class SubtleSystem : EntitySystem
 
         // Stripping markup un-escapes it, so what's left is escaped again before emphasis converts.
         // The wrap is italic.
-        message = ChatSystem.WgSafeSpeech(message, italic: true);
+        message = _chat.WgStyledSpeech(source, message, italic: true);
 
         // Emotes use the identity name, as it doesn't involve the voice.
         var identity = Identity.Entity(source, EntityManager);
         var name = FormattedMessage.EscapeText(Name(identity));
-        // The message is escaped with emphasis tags only, so it goes into the wrap as it is.
+        // The message is escaped with emphasis and colour tags only, so it goes into the wrap as it is.
         wrapped = Loc.GetString(ags ? "wg-ags-wrap-message" : "wg-subtle-wrap-message",
             ("entityName", name),
             ("entity", identity),
             ("message", message));
+        message = ChatSystem.WgUnstyled(message);
         return true;
     }
 
     private void Deliver(EntityUid source, string message, string wrapped, List<ICommonSession> recipients, ICommonSession? player, string kind)
     {
         var names = new List<string>();
+        var ownVoice = _chat.WgOwnVoice(source);
         foreach (var recipient in recipients)
         {
-            _chatManager.ChatMessageToOne(ChatChannel.Subtle, message, wrapped, source, false, recipient.Channel, author: player?.UserId);
+            var portrait = ownVoice && recipient.AttachedEntity is { } viewer ? _portraits.Show(source, viewer, recipient) : null;
+            _chatManager.ChatMessageToOne(ChatChannel.Subtle, message, wrapped, source, false, recipient.Channel, author: player?.UserId,
+                wgPortrait: portrait);
 
             if (recipient.AttachedEntity is { } listener && listener != source)
                 names.Add(ToPrettyString(listener).ToString());

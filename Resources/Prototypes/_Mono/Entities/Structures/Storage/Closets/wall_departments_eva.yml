@@ -9,7 +9,6 @@
     layers:
     - state: base
       map: ["enum.StorageVisualLayers.Base"]
-      color: "#75122e"
     - state: door
       map: ["enum.StorageVisualLayers.Door"]
       color: "#403642"
@@ -24,3 +23,9 @@
       map: ["enum.WeldableLayers.BaseWelded"]
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
+      shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded

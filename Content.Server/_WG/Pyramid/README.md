@@ -150,7 +150,7 @@ and the collapse. Its lore page is
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Pyramid/Pyramid.xml`](../../../Resources/ServerInfo/_WG/Pyramid/Pyramid.xml)
+- [`Resources/ServerInfo/_WG/Pyramid/Pyramid.md`](../../../Resources/ServerInfo/_WG/Pyramid/Pyramid.md)
 
 ### Tools
 

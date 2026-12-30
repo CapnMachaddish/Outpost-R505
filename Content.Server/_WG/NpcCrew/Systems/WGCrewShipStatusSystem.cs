@@ -1,4 +1,5 @@
 using Content.Server._Mono.FireControl;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -22,8 +23,10 @@ public sealed partial class WGCrewShipStatusSystem : EntitySystem
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
     [Dependency] private Content.Server.Shuttles.Systems.DockingSystem _docking = default!;
 
+    [Dependency] private Content.Server._WG.Drones.WGDroneTargetSystem _droneTargets = default!;
     private readonly HashSet<EntityUid> _boarded = new();
 
     /// <summary>How long a condition must hold without a break before it counts.</summary>
@@ -184,6 +187,12 @@ public sealed partial class WGCrewShipStatusSystem : EntitySystem
     private Reading Read(EntityUid grid)
     {
         var now = _timing.CurTime;
+
+        // Its guns, thrusters and crew are paused, which reads as disarmed and abandoned: keep what was seen awake, or
+        // intact if nothing was, so crews neither leave it as a prize nor fear it.
+        if (_stasis.IsInStasis(grid))
+            return _cache.TryGetValue(grid, out var kept) ? kept.Reading : default;
+
         if (_cache.TryGetValue(grid, out var cached) && now < cached.Until)
             return cached.Reading;
 
@@ -339,8 +348,8 @@ public sealed partial class WGCrewShipStatusSystem : EntitySystem
         _watch.UnionWith(_peakTiles.Keys);
         _watch.UnionWith(_armed);
         _watch.UnionWith(_crewed);
-        if (_watch.Count > 0)
-            SurveyThisTick();
+        SurveyThisTick();
+        _droneTargets.ObserveCrew(_crewedNow);
         foreach (var grid in _watch)
         {
             if (TerminatingOrDeleted(grid))
@@ -348,6 +357,10 @@ public sealed partial class WGCrewShipStatusSystem : EntitySystem
                 Forget(grid);
                 continue;
             }
+
+            // The survey can't see a ship in stasis, so its last reading stands.
+            if (_stasis.IsInStasis(grid))
+                continue;
 
             if (TryComp<ShuttleComponent>(grid, out var shuttle))
                 _cache[grid] = (now + CacheTime, Measure(grid, shuttle, _armedNow.Contains(grid), _crewedNow.Contains(grid),

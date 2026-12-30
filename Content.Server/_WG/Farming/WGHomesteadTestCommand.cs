@@ -21,9 +21,8 @@ namespace Content.Server._WG.Farming;
 
 /// <summary><c>wghomesteadtest [section] [surface]</c>: builds a test ground with every homestead feature on a fresh world.</summary>
 [AdminCommand(AdminFlags.Debug)]
-public sealed class WGHomesteadTestCommand : LocalizedEntityCommands
+public sealed partial class WGHomesteadTestCommand : LocalizedEntityCommands
 {
-    [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private BiomeSystem _biomes = default!;
     [Dependency] private WGBonfireFuelSystem _fire = default!;
@@ -123,7 +122,7 @@ public sealed class WGHomesteadTestCommand : LocalizedEntityCommands
 
     private EntityUid Put(EntityUid grid, Vector2 at, string id)
     {
-        var uid = EntityManager.SpawnEntity(id, new EntityCoordinates(grid, Origin + at + new Vector2(0.5f, 0.5f)));
+        var uid = EntityManager.SpawnAttachedTo(id, new EntityCoordinates(grid, Origin + at + new Vector2(0.5f, 0.5f)));
         if (EntityManager.HasComponent<ApcPowerReceiverComponent>(uid))
             _power.SetNeedsPower(uid, false);
         // A wood-burning hearth comes stocked and lit, as a powered one comes on.

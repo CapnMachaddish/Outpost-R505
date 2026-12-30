@@ -8,6 +8,7 @@ using Robust.Shared.Player;
 using System.Globalization;
 using Content.Shared.CCVar;
 using Content.Server._WG.ExamineCard; // WOLFGATE(ExamineCard)
+using Content.Server._WG.CustomItems; // WOLFGATE(CustomItems)
 
 namespace Content.Server._White.Examine
 {
@@ -19,6 +20,7 @@ namespace Content.Server._White.Examine
         [Dependency] private IChatManager _chatManager = default!;
         [Dependency] private INetConfigurationManager _netConfigManager = default!;
         [Dependency] private ExamineCardSystem _examineCard = default!; // WOLFGATE(ExamineCard)
+        [Dependency] private WGCustomItemSystem _customItems = default!; // WOLFGATE(CustomItems)
 
         public override void Initialize()
         {
@@ -39,6 +41,8 @@ namespace Content.Server._White.Examine
             if (!TryComp<ActorComponent>(args.Examiner, out var actorComponent)
                 || !args.IsInDetailsRange)
                 return;
+
+            _customItems.PushWorn(uid, args); // WOLFGATE(CustomItems): custom items show without the ID card too
 
             var showExamine = _netConfigManager.GetClientCVar(actorComponent.PlayerSession.Channel, CCVars.DetailedExamine);
 

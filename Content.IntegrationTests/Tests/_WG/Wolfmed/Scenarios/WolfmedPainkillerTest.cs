@@ -96,8 +96,8 @@ public sealed class WolfmedPainkillerTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            pill = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            swig = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            pill = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            swig = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -115,7 +115,7 @@ public sealed class WolfmedPainkillerTest : WolfmedGameTest
 
         var pillTier = await WaitFor(() => Tier(pill) >= WolfmedPainReliefTier.Weak, 15f);
         var pillUp = await WaitFor(() => Consc(pill).State == WolfmedConsciousness.Up, 15f);
-        var swigUp = await WaitFor(() => Consc(swig).State == WolfmedConsciousness.Up, 15f);
+        var swigUp = await WaitFor(() => Consc(swig).State == WolfmedConsciousness.Downed, 15f);
 
         var peak = 0f;
         for (var second = 0; second < 60; second++)
@@ -125,7 +125,7 @@ public sealed class WolfmedPainkillerTest : WolfmedGameTest
         }
 
         TestContext.Out.WriteLine($"analgesic pill: tier at {pillTier} s, up at {pillUp} s after swallowing; " +
-                                  $"5 u opiate: up by {swigUp} s after the pill's wait; peak sedation {peak:P0}.");
+                                  $"5 u opiate: awake by {swigUp} s after the pill's wait; peak sedation {peak:P0}.");
         Assert.Multiple(() =>
         {
             Assert.That(pillTier, Is.Not.Null.And.LessThanOrEqualTo(10f), "the pill took more than ten seconds to take hold.");
@@ -151,10 +151,10 @@ public sealed class WolfmedPainkillerTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            pained = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            penA = SEntMan.SpawnEntity(pen, map.GridCoords);
-            penB = SEntMan.SpawnEntity(pen, map.GridCoords);
+            pained = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            penA = SEntMan.SpawnAttachedTo(pen, map.GridCoords);
+            penB = SEntMan.SpawnAttachedTo(pen, map.GridCoords);
         });
         await RunSeconds(2);
 

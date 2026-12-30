@@ -38,7 +38,10 @@ public partial class ChatSystem
                     dict[lowerWord] = value.Add(emote);
 
                     var errMsg = $"Duplicate of emote word {lowerWord}";
-                    Log.Warning(errMsg);
+                    // WOLFGATE(LiveFixes) START: several emotes may share a word, and each body gets the one it can do
+                    // Log.Warning(errMsg);
+                    Log.Debug(errMsg);
+                    // WOLFGATE END
 
                     continue;
                 }
@@ -179,6 +182,9 @@ public partial class ChatSystem
         bool validEmote = false; // DeltaV - Multiple emotes for the same trigger
         foreach (var emote in emotes)
         {
+            if (!WgMayEmote(uid, emote)) // WOLFGATE(RaceHarpy): a voice that just made a learned sound rests first
+                continue;
+
             InvokeEmoteEvent(uid, emote);
             validEmote = true; // DeltaV
         }

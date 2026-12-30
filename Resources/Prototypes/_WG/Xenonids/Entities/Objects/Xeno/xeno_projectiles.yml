@@ -45,6 +45,9 @@
   name: spit
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
+    machinesOnly: true
+  - type: WGSpitSplash
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:
@@ -67,6 +70,8 @@
   id: XenoChargedSpitProjectile
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
+    machinesOnly: false
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:
@@ -158,6 +163,8 @@
   name: shotgun spit
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
+  - type: WGSpitSplash
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:
@@ -175,6 +182,7 @@
         Heat: 9
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+    areaAttack: true
   - type: ProjectileMaxRange
     max: 5
 
@@ -240,6 +248,8 @@
   name: glob of acid gas
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
+  - type: WGSpitSplash
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:
@@ -249,6 +259,10 @@
     lifetime: 10
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+    areaAttack: true
+    structureDamage:
+      types:
+        Heat: 35
   - type: SpawnOnTerminate
     spawn: RMCSmokeAcid
     popup: rmc-glob-land
@@ -356,6 +370,8 @@
   id: XenoAcidBallSpitProjectile
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
+    machinesOnly: false
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:
@@ -400,6 +416,8 @@
   id: XenoSpitProjectilePraetorianWarden
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
+    machinesOnly: false
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:

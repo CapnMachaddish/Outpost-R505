@@ -1,0 +1,17 @@
+wg-study-stars-gold = No ordinary star can make gold. This was thrown out when two dead stars struck each other.
+wg-study-stars-silver = Silver forms when a heavy star blows itself apart. Sailors on many worlds kept a coin of it for luck.
+wg-study-stars-iron = Iron is the last thing a star makes. Once its heart is full of it, the star falls in.
+wg-study-stars-uranium = Uranium keeps time. Surveyors read the age of a world from how much of it has turned to lead.
+wg-study-stars-diamond = This is the same stuff as soot. It was pressed deep inside a world and carried up fast, or it would have turned back.
+wg-study-stars-plasma = Every trade route in this arm was drawn from one plasma field to the next. The old charts mark them before they mark the worlds.
+wg-study-stars-coal = Coal was a forest once. Where you find it, something grew in the open air.
+wg-study-stars-salt = Salt like this is what a sea leaves when it dries. Something may have swum here.
+wg-study-stars-quartz = Quartz hums at one pitch when a current runs through it. Navigators set their clocks by that for a very long time.
+wg-study-stars-bluespace = Bluespace crystal bends the way from one place to another. The first crews who carried it wrote their logs out of order.
+wg-study-stars-asteroid = An asteroid is what is left over from making planets. Most of them have not changed since their sun lit.
+wg-study-stars-ice = Much of the water on warm worlds came from ice like this, carried in by comets.
+wg-study-stars-basalt = Basalt is lava that cooled in the open. The dark plains on most moons are made of it.
+wg-study-stars-singularity = Kyphrus went the same way, though nobody saw it happen. You are looking at the one kind of thing in the sky that keeps what it takes.
+wg-study-stars-solar = These drink best with the sun straight on them, so a crew keeps turning them after it. A hull in the way costs them light, and a roof takes all of it.
+wg-study-stars-scanner = This finds things by their mass, so a dark ship shows as well as a bright one. Charts were drawn by starlight before it.
+wg-study-stars-helm = Pilots still say port and starboard. The words come from wooden ships that steered with an oar over one side.

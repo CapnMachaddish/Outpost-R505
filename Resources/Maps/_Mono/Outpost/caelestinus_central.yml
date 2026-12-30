@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/02/2026 07:22:13
-  entityCount: 11274
+  entityCount: 11279
 maps:
 - 2838
 grids:
@@ -25855,7 +25855,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 12.5,5.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 3076
     components:
@@ -26604,7 +26604,7 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
-- proto: ComputerCriminalRecords
+- proto: WGComputerCriminalRecordsCentral
   entities:
   - uid: 2849
     components:
@@ -50095,6 +50095,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,12.5
+  - uid: 11278
+    components:
+    - type: Transform
+      parent: 1
+      pos: -19.5,46.5
 - proto: MachineElectrolysisUnit
   entities:
   - uid: 4516
@@ -50104,11 +50109,6 @@ entities:
       pos: -11.5,50.5
 - proto: MachineFrameDestroyed
   entities:
-  - uid: 6140
-    components:
-    - type: Transform
-      parent: 1
-      pos: 2.5,36.5
   - uid: 6141
     components:
     - type: Transform
@@ -61283,6 +61283,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.5,37.5
+  - uid: 11279
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,36.5
 - proto: ShardGlass
   entities:
   - uid: 7674
@@ -76292,6 +76297,21 @@ entities:
       pos: -40.46031,-25.05595
     - type: Physics
       canCollide: False
+- proto: WGBenchTerminal
+  entities:
+  - uid: 11300
+    components:
+    - type: Transform
+      parent: 1
+      pos: -9.5,16.5
+- proto: WGComputerEvidence
+  entities:
+  - uid: 11310
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -14.5,23.5
 - proto: WGComputerMilitaryCounter
   entities:
   - uid: 6481
@@ -76325,6 +76345,14 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
+- proto: WGConeDispenser
+  entities:
+  - uid: 11275
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -14.5,55.5
 - proto: WGContractBoard
   entities:
   - uid: 10901
@@ -76430,6 +76458,21 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.5872555,21.629293
+- proto: WGLobsterMemorialPlaque
+  entities:
+  - uid: 11277
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -23.5,33.5
+- proto: WGLobsterMemorialPlushie
+  entities:
+  - uid: 11276
+    components:
+    - type: Transform
+      parent: 1
+      pos: -23.5,36.4
 - proto: WGMeridianClothingAccessoryDogtag
   entities:
   - uid: 10945
@@ -78648,6 +78691,17 @@ entities:
     missingComponents:
     - InteractionPopup
     - MobCollision
+- proto: WGMedicalPodPad
+  entities:
+  - uid: 11400
+    components:
+    - type: Transform
+      parent: 1
+      pos: -25.5,35.5
+    - type: WGPodRecallPad
+      slots:
+      - 0,0
+      - -1,0
 - proto: WGVendingMachineLuvvits
   entities:
   - uid: 10892

@@ -8,7 +8,7 @@ namespace Content.Server._WG.Performance;
 /// Drops the crew manifest built this tick when a player attaches or leaves a body, or the round restarts, since the
 /// manifest lists players' bodies and those changes raise no station record event.
 /// </summary>
-public sealed class WGCrewManifestInvalidationSystem : EntitySystem
+public sealed partial class WGCrewManifestInvalidationSystem : EntitySystem
 {
     [Dependency] private CrewManifestSystem _manifest = default!;
 

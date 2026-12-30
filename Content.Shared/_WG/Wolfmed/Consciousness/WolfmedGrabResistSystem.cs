@@ -53,6 +53,7 @@ public sealed partial class WolfmedGrabResistSystem : EntitySystem
         }
 
         var seconds = _config.GetCVar(WolfmedCVars.GrabResistSeconds);
+        seconds *= EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().LoadRatio(ent, puller);
         var started = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager,
             ent,
             TimeSpan.FromSeconds(seconds),

@@ -66,6 +66,7 @@ prototypes in `_Mono` with `WOLFGATE(ArmorBalance)` markers.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/phaethon_dynasty.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/phaethon_dynasty.yml)
   - grammar pass.
   - sidegrade pass.
+  - Shuttle boosting to mirror the flightsuit
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/trauma.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/trauma.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml)
   - sidegrade pass.
@@ -76,6 +77,19 @@ prototypes in `_Mono` with `WOLFGATE(ArmorBalance)` markers.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/underground.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/underground.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml): grammar pass.
+- [`Resources/Prototypes/_Mono/Loadouts/PDV/outer.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/outer.yml): Adding PDV SCAF to loadouts, to replace the t2 suits that were removed.
+- [`Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml)
+  - As per Drift, removing t2 suits from loadouts.
+  - PDV now spawn with SCAF.
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/outer.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/outer.yml): Adding TSF1 as a loadout option.
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/role_loadouts_tsfmc.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/role_loadouts_tsfmc.yml): Brigmedic outer clothing group replaces regular tsf outer clothing group.
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml)
+  - As per Drift, removing t2 suits from loadouts.
+  - T1 suit in loadout.
+  - Making separate group for corpsman.
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Factions/equipment_tsf.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Factions/equipment_tsf.yml): Added recipes for the TSFMC flightsuit, to mirror the PDV cv53. These are not craftable by default, but can be added to a lathe via research.
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/tsfmc.yml): Added recipe for the TSFMC flightsuit, to mirror the PDV cv53. This is not craftable by default, but can be added to a lathe via research.
+- [`Resources/Prototypes/_Mono/Research/TSF/faction_tacsuits.yml`](../../../Resources/Prototypes/_Mono/Research/TSF/faction_tacsuits.yml): Added recipe for the TSFMC flightsuit, to mirror the PDV cv53. This is not craftable by default, but can be added to a lathe via research.
 - [`Resources/Prototypes/_Mono/Research/TSF/tsf_weapons.yml`](../../../Resources/Prototypes/_Mono/Research/TSF/tsf_weapons.yml): reverts Monolith#4845.
 - [`Resources/Prototypes/_Mono/Shipyard/PDV/layak.yml`](../../../Resources/Prototypes/_Mono/Shipyard/PDV/layak.yml): the rebalanced SCAF in its EVA locker appraises higher; keeps the ship above its contents.
 - [`Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml): reverts Monolith#4845.

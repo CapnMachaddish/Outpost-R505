@@ -13,7 +13,7 @@ namespace Content.Shared._WG.PixelShift;
 /// Shifts and tilts a mob's own sprite while a pixel shift key is held. <see cref="SharedMoverController"/> hands it
 /// the movement keys pressed meanwhile; a movement key pressed without one clears the shift.
 /// </summary>
-public sealed class WGPixelShiftSystem : EntitySystem
+public sealed partial class WGPixelShiftSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

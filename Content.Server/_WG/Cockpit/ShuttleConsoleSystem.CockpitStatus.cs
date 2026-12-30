@@ -40,6 +40,9 @@ public sealed partial class ShuttleConsoleSystem
         if (console is not { } uid || !TryComp<HTNComponent>(uid, out var htn) ||
             !TryComp<ShuttleConsoleComponent>(uid, out var helm))
             return null;
+        // Keeping station flies on its own steering, with no destination set.
+        if (HasComp<Content.Server._WG.RadarMenu.WGKeepStationComponent>(uid))
+            return HasComp<ShipSteererComponent>(uid);
         return htn.Enabled && HasComp<ActiveNPCComponent>(uid) &&
             TryComp<ShipSteererComponent>(uid, out var steering) && steering.Status == ShipSteeringStatus.Moving &&
             htn.Blackboard.TryGetValue<EntityCoordinates>(helm.AutopilotTargetKey, out var target, EntityManager) &&
@@ -59,8 +62,8 @@ public sealed partial class ShuttleConsoleSystem
         _wgCockpitStatusAccumulator = 0;
         var tick = _wgCockpitTiming.CurTick;
         var open = new HashSet<EntityUid>();
-        var query = EntityQueryEnumerator<ShuttleConsoleComponent>();
-        while (query.MoveNext(out var uid, out _))
+        var query = EntityQueryEnumerator<ActiveUserInterfaceComponent, ShuttleConsoleComponent>();
+        while (query.MoveNext(out var uid, out _, out _))
         {
             if (!_ui.IsUiOpen(uid, ShuttleConsoleUiKey.Key))
                 continue;

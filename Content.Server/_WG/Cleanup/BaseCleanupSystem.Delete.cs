@@ -8,4 +8,7 @@ public abstract partial class BaseCleanupSystem<TComp>
     {
         QueueDel(uid);
     }
+
+    /// <summary>Whether <c>mono.cleanup.log</c> writes a line for each entity this system deletes, not only their count.</summary>
+    protected virtual bool WGLogsEach => true;
 }

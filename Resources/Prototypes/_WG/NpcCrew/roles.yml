@@ -64,6 +64,12 @@
   order: 35
   components:
   - type: WGCrewEngineer
+  # The role's capabilities (numob's one skill list): repairs beside the deckhands.
+  - type: MobCapabilities
+    skills:
+      Repair: 1
+  # Puts out fires aboard (WGCrewFireSystem).
+  - type: WGCrewFireFighter
 
 # Mops up puddles and washes dirt off the floors across the ship, back at his post when it's clean. Now and then he
 # runs down a mouse or a roach that came out of the vents.
@@ -76,6 +82,9 @@
   title: wg-crew-role-janitor
   order: 45
   components:
+  - type: MobCapabilities
+    skills:
+      Cleaning: 1
   - type: WGCrewPestHunter
     pests:
     - MobMouse
@@ -92,3 +101,10 @@
   engagement: OnSight
   title: wg-crew-role-deckhand
   order: 40
+  components:
+  # Hauls cargo and repairs the ship (WGCrewWorkSystem).
+  - type: MobCapabilities
+    skills:
+      Maintenance: 1
+  # Puts out fires aboard (WGCrewFireSystem).
+  - type: WGCrewFireFighter

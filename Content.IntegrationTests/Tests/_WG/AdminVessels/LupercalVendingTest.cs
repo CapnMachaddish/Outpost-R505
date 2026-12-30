@@ -144,7 +144,7 @@ public sealed class LupercalVendingTest
     /// <summary>Spawns a vending machine that runs without power.</summary>
     private static EntityUid Spawn(Robust.UnitTesting.RobustIntegrationTest.ServerIntegrationInstance server, string id, EntityCoordinates coords)
     {
-        var uid = server.EntMan.SpawnEntity(id, coords);
+        var uid = server.EntMan.SpawnAttachedTo(id, coords);
         server.System<SharedPowerReceiverSystem>().SetNeedsPower(uid, false);
         server.EntMan.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
         return uid;

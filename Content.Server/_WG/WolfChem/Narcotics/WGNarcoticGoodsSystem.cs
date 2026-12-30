@@ -19,7 +19,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// with the <c>WGNarcotic</c> tag and the contraband, sale tax and stock marker of <c>WGNarcoticMarks</c>, and loses
 /// them once the drug is out. A blank stick that takes a copy is marked for good.
 /// </summary>
-public sealed class WGNarcoticGoodsSystem : EntitySystem
+public sealed partial class WGNarcoticGoodsSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
@@ -59,7 +59,7 @@ public sealed class WGNarcoticGoodsSystem : EntitySystem
         if (!HasComp<WGNarcoticMarkedComponent>(ent))
             return;
 
-        foreach (var (_, solution) in _solutions.EnumerateSolutions(ent))
+        foreach (var (_, solution) in _solutions.EnumerateSolutions(ent, wgMake: false)) // one left unmade holds no drug
         {
             if (HoldsNarcotics(solution.Comp.Solution))
                 return;
@@ -106,8 +106,9 @@ public sealed class WGNarcoticGoodsSystem : EntitySystem
     public double StreetValue(EntityUid uid)
     {
         var value = 0.0;
-        // A solution is an entity inside its holder; it is counted there, not again on its own.
-        foreach (var (_, solution) in _solutions.EnumerateSolutions(uid, includeSelf: false))
+        // A solution is an entity inside its holder; it is counted there, not again on its own. One left unmade holds no
+        // drug (LazySolutions), and making it here would make every solution aboard a ship being appraised.
+        foreach (var (_, solution) in _solutions.EnumerateSolutions(uid, includeSelf: false, wgMake: false))
         {
             value += StreetValue(solution.Comp.Solution);
         }

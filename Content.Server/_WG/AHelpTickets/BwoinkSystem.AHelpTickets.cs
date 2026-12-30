@@ -14,6 +14,12 @@ public sealed partial class BwoinkSystem
 {
     [Dependency] private AHelpTicketSystem _wgTickets = default!;
 
+    /// <summary>The longest message Discord takes.</summary>
+    private const int WGDiscordMessageLimit = 2000;
+
+    /// <summary>What <c>DiscordChatLink.SendAhelpMessage</c> adds around the author and text: "(Admin Only) `author`: ".</summary>
+    private const int WGDiscordLineOverhead = 20;
+
     /// <summary>Hands a line of an ahelp to the ticket system.</summary>
     private void WGTicketLine(BwoinkTextMessage message, NetUserId senderId, string senderName, bool fromWebhook)
     {
@@ -35,6 +41,12 @@ public sealed partial class BwoinkSystem
     /// </summary>
     private async Task WGRelayToThread(NetUserId user, string author, string text, bool adminOnly)
     {
+        // Without a channel nothing is sent, so skip the lookup, which fails for sessions with no hardware id.
+        if (!_discordChatLink.WGThreadsConfigured)
+            return;
+
+        text = WGFitDiscord(text, WGDiscordMessageLimit - WGDiscordCost(author) - WGDiscordLineOverhead);
+
         try
         {
             var round = _gameTicker.RoundId;
@@ -56,6 +68,41 @@ public sealed partial class BwoinkSystem
         {
             _sawmill.Error($"Relaying an ahelp line to Discord failed: {e}");
         }
+    }
+
+    /// <summary>
+    /// Cuts a line to what fits in one Discord message, ending it with an ellipsis. The Discord link escapes '&lt;' and
+    /// '/' with a backslash, so those count twice.
+    /// </summary>
+    public static string WGFitDiscord(string text, int room)
+    {
+        if (WGDiscordCost(text) <= room)
+            return text;
+
+        var used = 0;
+        var cut = 0;
+        for (; cut < text.Length; cut++)
+        {
+            var cost = text[cut] is '<' or '/' ? 2 : 1;
+            if (used + cost > room - 1)
+                break;
+
+            used += cost;
+        }
+
+        return $"{text[..cut]}…";
+    }
+
+    private static int WGDiscordCost(string text)
+    {
+        var cost = text.Length;
+        foreach (var c in text)
+        {
+            if (c is '<' or '/')
+                cost++;
+        }
+
+        return cost;
     }
 
     /// <summary>Sends an ahelp line as if the staffer had typed it, with the usual permission and rate checks.</summary>
@@ -129,6 +176,8 @@ public sealed partial class BwoinkSystem
             RaiseNetworkEvent(playerMsg, player.Channel);
 
         WgRecordHistory(channel, staffMsg, playerMsg);
+        // Mentor Help reads the player's lines after the last close only (LastPlayerAHelpText).
+        _wgResolvedLine[channel] = staffMsg;
         _sawmill.Info($"{staffName} closed ticket #{number} of {channel} as {state}");
     }
 

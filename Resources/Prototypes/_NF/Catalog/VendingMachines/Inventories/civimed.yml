@@ -12,9 +12,9 @@
     WGWolfmedSplint: 4294967295 # WOLFGATE(Wolfmed): V5: Infinite
     WGWolfmedAntisepticSpray: 4294967295 # WOLFGATE(Wolfmed): W5: Infinite
     WGWolfmedAnalgesicPill: 4294967295 # WOLFGATE(Wolfmed): CONSC: Infinite
-    WGWolfmedStimPen: 20 # WOLFGATE(Wolfmed): CONSC: limited, it is the emergency rung.
+    WGWolfmedStimPen: 2 # WOLFGATE(Wolfmed): CONSC: limited, it is the emergency rung.
     WGWolfmedAnalgesicPen: 4294967295 # WOLFGATE(Wolfmed): playtest 1: Infinite
-    WGWolfmedOpiatePen: 40 # WOLFGATE(Wolfmed): playtest 1: limited, it sedates.
+    WGWolfmedOpiatePen: 4 # WOLFGATE(Wolfmed): playtest 1: limited, it sedates.
     WGWolfmedNaloxonePen: 40 # WOLFGATE(Wolfmed): M2: OD14, reverses an overdose.
     Tourniquet: 4294967295 # WOLFGATE(Wolfmed): ITEMS: Infinite
     WGWolfmedSuture: 4294967295 # WOLFGATE(Wolfmed): playtest 5: Infinite, the plain suture.

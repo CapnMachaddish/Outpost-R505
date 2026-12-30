@@ -280,6 +280,7 @@
   - type: PlayerAccuracyModifier
     spreadMultiplier: 12
     maxSpreadAngle: 180
+    beforeGrip: true # WOLFGATE(Weapons): a chimera stays as bad with two-handed guns as it was
   - type: BonusMeleeDamage
     damageModifierSet:
       coefficients:

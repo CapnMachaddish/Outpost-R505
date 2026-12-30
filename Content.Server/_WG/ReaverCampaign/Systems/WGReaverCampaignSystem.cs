@@ -10,12 +10,14 @@ using Content.Server._WG.ReaverCampaign.Components;
 using Content.Server._WG.SectorControl;
 using Content.Server._WG.SectorControl.Systems;
 using Content.Server._WG.ShipPa;
+using Content.Server._WG.ShipTactics;
 using Content.Server._WG.TradeGoods;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Newbie;
 using Content.Shared._WG.ReaverCampaign;
 using Content.Shared._WG.SectorControl;
 using Content.Shared.GameTicking;
@@ -68,7 +70,9 @@ public sealed partial class WGReaverCampaignSystem : EntitySystem
     [Dependency] private WGSectorNoticeSystem _notices = default!;
     [Dependency] private WGCrewObjectiveSystem _objectives = default!;
     [Dependency] private WGCrewShipStatusSystem _status = default!;
+    [Dependency] private WGShipTacticsSystem _tactics = default!;
     [Dependency] private DockingSystem _docking = default!;
+    [Dependency] private WGNewbieSystem _newbies = default!;
 
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 

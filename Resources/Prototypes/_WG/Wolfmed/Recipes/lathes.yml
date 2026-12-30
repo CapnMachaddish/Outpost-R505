@@ -25,3 +25,21 @@
   id: WGMedkitSynthetic
   result: WGMedkitSynthetic
   name: lathe-recipe-WGMedkitSynthetic-name
+
+# The mask that connects to a gas tank, at the sterile mask's cost.
+- type: latheRecipe
+  parent: ClothingMaskSterile
+  id: WGClothingMaskBreathMedical
+  result: ClothingMaskBreathMedical
+
+# The board beside the ordinary biofabricator's.
+- type: latheRecipe
+  parent: BiofabricatorMachineCircuitboard
+  id: WGMedicalBiofabMachineBoard
+  result: MedicalBiofabMachineBoard
+
+# The bone knitter, at the searing tool's cost.
+- type: latheRecipe
+  parent: EnergyCautery
+  id: WGWolfmedBoneKnitter
+  result: WGWolfmedBoneKnitter

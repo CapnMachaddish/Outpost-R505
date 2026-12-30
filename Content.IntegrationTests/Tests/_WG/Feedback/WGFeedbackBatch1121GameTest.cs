@@ -40,8 +40,8 @@ public sealed class WGFeedbackBatch1121GameTest
         {
             var em = server.EntMan;
             var solutions = server.System<SharedSolutionContainerSystem>();
-            var from = em.SpawnEntity("Beaker", map.GridCoords);
-            var to = em.SpawnEntity("Beaker", map.GridCoords);
+            var from = em.SpawnAttachedTo("Beaker", map.GridCoords);
+            var to = em.SpawnAttachedTo("Beaker", map.GridCoords);
             Assert.That(solutions.TryGetSolution(from, "beaker", out var fromSoln), Is.True);
             Assert.That(solutions.TryGetSolution(to, "beaker", out var toSoln), Is.True);
             solutions.TryAddReagent(fromSoln!.Value, "Water", 5);
@@ -77,8 +77,8 @@ public sealed class WGFeedbackBatch1121GameTest
 
         await server.WaitPost(() =>
         {
-            mob = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
-            chair = server.EntMan.SpawnEntity("VehicleWheelchair", map.GridCoords);
+            mob = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            chair = server.EntMan.SpawnAttachedTo("VehicleWheelchair", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -127,16 +127,16 @@ public sealed class WGFeedbackBatch1121GameTest
             for (var x = -4; x < 5; x++)
             for (var y = -4; y < 5; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            vendor = server.EntMan.SpawnEntity("WGVendingMachineTraderHokkaido", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
-            server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(-0.5f, 0.5f)));
-            server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 1.5f)));
-            server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, -0.5f)));
+            vendor = server.EntMan.SpawnAttachedTo("WGVendingMachineTraderHokkaido", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(-0.5f, 0.5f)));
+            server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 1.5f)));
+            server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, -0.5f)));
         });
 
         // A crate where the vendor ejects one, every half second.
         for (var i = 0; i < 8; i++)
         {
-            await server.WaitPost(() => crates.Add(server.EntMan.SpawnEntity("TradeGoodLuxuries",
+            await server.WaitPost(() => crates.Add(server.EntMan.SpawnAttachedTo("TradeGoodLuxuries",
                 server.EntMan.GetComponent<TransformComponent>(vendor).Coordinates)));
             await pair.RunTicksSync(30);
         }
@@ -166,7 +166,7 @@ public sealed class WGFeedbackBatch1121GameTest
 
             // Physics never leaves a jammed crate at a set depth, so the paid-for rule a deep one is judged on is checked
             // directly, against an otherwise identical crate that wasn't traded.
-            var unpaid = server.EntMan.SpawnEntity("TradeGoodLuxuries", new EntityCoordinates(map.Grid.Owner, new Vector2(3.5f, 3.5f)));
+            var unpaid = server.EntMan.SpawnAttachedTo("TradeGoodLuxuries", new EntityCoordinates(map.Grid.Owner, new Vector2(3.5f, 3.5f)));
             server.EntMan.RemoveComponent<WGTradeOriginComponent>(unpaid);
             Assert.That(cleanup.WGCleansIfStuck(crates[0]), Is.False, "a trade crate deep in a wall would be deleted.");
             Assert.That(cleanup.WGCleansIfStuck(unpaid), Is.True,
@@ -206,10 +206,10 @@ public sealed class WGFeedbackBatch1121GameTest
                 for (var x = 0; x <= 4; x++)
                     maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), new Tile(plating));
                 foreach (var x in new[] { 2, 4 })
-                    em.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(x + 0.5f, 0.5f)));
+                    em.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(x + 0.5f, 0.5f)));
 
-                paid = em.SpawnEntity("TradeGoodLuxuries", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
-                unpaid = em.SpawnEntity("TradeGoodLuxuries", new EntityCoordinates(map.Grid.Owner, new Vector2(4.5f, 0.5f)));
+                paid = em.SpawnAttachedTo("TradeGoodLuxuries", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
+                unpaid = em.SpawnAttachedTo("TradeGoodLuxuries", new EntityCoordinates(map.Grid.Owner, new Vector2(4.5f, 0.5f)));
                 em.RemoveComponent<WGTradeOriginComponent>(unpaid);
                 foreach (var crate in new[] { paid, unpaid })
                 {

@@ -121,8 +121,8 @@ public sealed class ContractPlanetTest
 
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             ContractFlowTest.Station(server, map, new Vector2(6000f, 0f), "WGAsfLantern");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Surveyor");
             minds.TransferTo(mind.Owner, mob);
@@ -216,8 +216,8 @@ public sealed class ContractPlanetTest
 
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             ContractFlowTest.Station(server, map, new Vector2(6000f, 0f), "AnomalousLab");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Caver");
             minds.TransferTo(mind.Owner, mob);
@@ -246,6 +246,7 @@ public sealed class ContractPlanetTest
                 nests = Take(contracts, mob, board, "WGContractMarshalsCavernNests", crewCheck: false);
                 Assert.That(nests.CavernGrid, Is.EqualTo(cavern), "The cavern clear did not claim a chamber in the cavern.");
                 Assert.That(nests.PlanetSite, Is.Null, "The cavern clear claimed a surface site too.");
+                Assert.That(contracts.View(nests).Briefing, Does.Contain("The site is underground."));
                 var bounds = nests.SiteBounds!.Value;
                 var middle = (bounds.BottomLeft + bounds.TopRight) / 2;
                 Assert.That((middle - gate!.Origin).Length, Is.LessThanOrEqualTo(32f), "The chamber is not a short walk from the gate.");
@@ -280,6 +281,7 @@ public sealed class ContractPlanetTest
                 var survey = Take(contracts, mob, board, "WGContractDeepSurvey", crewCheck: false);
                 Assert.That(survey.PlanetGround, Is.EqualTo(ground));
                 Assert.That(survey.PlanetSite, Is.Not.Null, "The survey claimed no surface site.");
+                Assert.That(contracts.View(survey).Briefing, Does.Contain("The site is on the surface."));
                 var surveySite = survey.PlanetSite!.Value;
                 Complete.Invoke(contracts, new object[] { survey });
 
@@ -352,8 +354,8 @@ public sealed class ContractPlanetTest
                 var angle = i * System.MathF.Tau / homes.Length;
                 ContractFlowTest.Station(server, map, new Vector2(System.MathF.Cos(angle), System.MathF.Sin(angle)) * 6000f, homes[i]);
             }
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Settler");
             minds.TransferTo(mind.Owner, mob);
@@ -437,7 +439,14 @@ public sealed class ContractPlanetTest
             await server.WaitAssertion(() =>
             {
                 var breed = entMan.GetComponent<WGContractDenComponent>(bred);
-                Assert.That(breed.Brood, Has.Count.EqualTo(breed.Cap), "The den did not breed up to its cap.");
+                var turf = server.System<TurfSystem>();
+                var den = Tile(entMan, bred);
+                var beside = Enumerable.Range(0, 9).Where(i => i != 4).Select(i => den + new Vector2i(i % 3 - 1, i / 3 - 1))
+                    .Where(tile => !turf.IsTileBlocked(ground, tile, CollisionGroup.Impassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable));
+                var apart = (xforms.GetWorldPosition(mob) - xforms.GetWorldPosition(bred)).Length();
+                Assert.That(breed.Brood, Has.Count.EqualTo(breed.Cap), $"The den did not breed up to its cap. Contract {dens.Status}, "
+                    + $"den at {den} with clear tiles [{string.Join(" ", beside)}], next birth {breed.NextBirth}, now {server.Timing.CurTime}, "
+                    + $"player {entMan.GetComponent<Content.Shared.Mobs.Components.MobStateComponent>(mob).CurrentState} {apart:0.0} m away.");
                 var light = proto.EnumeratePrototypes<WGContractWorldFaunaPrototype>().Single(f => f.World == PlanetFixture.SurfaceProto).Light;
                 foreach (var born in breed.Brood)
                 {
@@ -496,7 +505,7 @@ public sealed class ContractPlanetTest
             await server.WaitAssertion(() =>
             {
                 var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
-                field = entMan.SpawnEntity("WGContractBoardPlanetside", new EntityCoordinates(ground, middle + new Vector2(0f, 30f)));
+                field = entMan.SpawnAttachedTo("WGContractBoardPlanetside", new EntityCoordinates(ground, middle + new Vector2(0f, 30f)));
                 var here = contracts.PostOffer("WGContractMarshalsPlanetDens")!;
                 var space = contracts.PostOffer("WGContractMarshalGunship");
                 var listed = contracts.State(mob, WGContractBoards.Planetside, at: field).Offers.Select(o => o.Id).ToList();
@@ -533,7 +542,7 @@ public sealed class ContractPlanetTest
                     Bounds = new Box2i(origin - new Vector2i(6, 6), origin + new Vector2i(6, 6)),
                     Expeditions = false,
                 });
-                var hub = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                var hub = entMan.Spawn(null, MapCoordinates.Nullspace);
                 var hubComp = entMan.AddComponent<Content.Server._WG.PlanetCargoHubs.WGPlanetCargoHubComponent>(hub);
                 hubComp.Ground = ground;
                 hubComp.Origin = origin;
@@ -629,7 +638,7 @@ public sealed class ContractPlanetTest
                 Assert.That(built, Has.Count.EqualTo(2), "The kits did not unfold into anchored machines on the site.");
                 Assert.That(built.Select(b => Tile(entMan, b)), Is.EquivalentTo(new[] { clearA, clearB }), "A kit unfolded on a blocked tile.");
                 var pricing = server.System<PricingSystem>();
-                var bought = entMan.SpawnEntity("Autolathe", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
+                var bought = entMan.Spawn("Autolathe", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
                 Assert.That(pricing.GetPrice(bought), Is.GreaterThan(0), "A bought autolathe should be worth something.");
                 entMan.DeleteEntity(bought);
                 foreach (var machine in built)
@@ -706,11 +715,16 @@ public sealed class ContractPlanetTest
 
                 xforms.SetCoordinates(beacon.Value, at);
                 var owed = contracts.Owed(holder);
-                var expected = WGContractSystem.CrewPool((int) System.Math.Round(lift.Reward * WGContractSystem.ExtractionPay),
-                    server.ResolveDependency<IPrototypeManager>().Index<WGContractPrototype>(lift.Prototype), 1);
+                var template = server.ResolveDependency<IPrototypeManager>().Index<WGContractPrototype>(lift.Prototype);
+                // Its bonus objectives are all met here: nobody died, and it is done well inside the time.
+                var bonus = template.Bonuses.Sum(b => b.Pay);
+                var expected = WGContractSystem.CrewPool((int) System.Math.Round(lift.Reward * WGContractSystem.ExtractionPay * (1f + bonus)),
+                    template, 1);
                 Assert.That(contracts.TryExtract(beacon.Value, mob), Is.True, "The beacon did not send the find up.");
                 Assert.That(lift.Status, Is.EqualTo(WGContractStatus.Completed), "Extracting the find did not complete the recovery.");
-                Assert.That(contracts.Owed(holder) - owed, Is.EqualTo(expected), "The extraction did not pay 85% of the fee.");
+                // A newcomer's first finished contract this shift pays more, if this is it.
+                Assert.That(contracts.Owed(holder) - owed, Is.EqualTo(expected).Or.EqualTo(expected + (int) System.MathF.Round(expected * server.ProtoMan.Index<WGContractStandingPrototype>("WGContractStanding").NewcomerPay)),
+                    "The extraction did not pay 85% of the fee, with its bonuses.");
             });
             await pair.RunTicksSync(5);
 
@@ -721,6 +735,7 @@ public sealed class ContractPlanetTest
                 commission = contracts.PostOffer("WGContractOutpostCommission")!;
                 Assert.That(commission, Is.Not.Null);
                 commission.TurnInGround = ground;
+                Assert.That(contracts.View(commission).Map?.World, Is.Not.Null, "The commission is not drawn at its outpost's world (report 2463).");
                 // An empty manifest, so the test is about where it is handed in, not what is packed.
                 commission.Goods.Clear();
                 Assert.That(contracts.ForceAccept(mob, commission.Id, board), Is.True);
@@ -937,7 +952,7 @@ public sealed class ContractPlanetTest
             if (!turfs.IsTileBlocked(ground, tile, CollisionGroup.Impassable, grid))
                 return true;
 
-            var anchored = maps.GetAnchoredEntitiesEnumerator(ground, grid, tile);
+            var anchored = maps.GetAnchoredEntities(ground, grid, tile);
             while (anchored.MoveNext(out var uid))
             {
                 if (entMan.HasComponent<DoorComponent>(uid))

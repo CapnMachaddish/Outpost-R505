@@ -1,0 +1,35 @@
+# The long howl: a Canine calls its pack across a ship or a stretch of planet.
+- type: wgFarCall
+  id: WGFarHowl
+  action: WGActionFarHowl
+  range: 80
+  wallLoss: 6
+  windUp: 2
+  emote: Howl
+  ready: wg-canine-howl-ready
+  heard: wg-canine-howl-heard
+  heardKin: wg-canine-howl-heard-kin
+  answerAlert: WGFarHowlAnswer
+  answerTime: 20
+  answered: wg-canine-howl-answered
+
+- type: entity
+  id: WGActionFarHowl
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 120
+    itemIconStyle: NoItem
+    icon:
+      sprite: _RMC14/Actions/xeno_emotes.rsi
+      state: roar
+    event: !type:WGFarCallActionEvent
+
+- type: alert
+  id: WGFarHowlAnswer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - sprite: _RMC14/Actions/xeno_emotes.rsi
+    state: roar
+  name: wg-canine-howl-alert-name
+  description: wg-canine-howl-alert-desc

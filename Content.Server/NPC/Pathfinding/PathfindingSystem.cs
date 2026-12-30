@@ -110,12 +110,15 @@ namespace Content.Server.NPC.Pathfinding
             };
 
             WgEvictIdleChunks(); // WOLFGATE(Planets): free planet navmesh nobody has been near, before anything walks it
+            WgBeginSlices(); // WOLFGATE(Performance): how many chunks this tick may build
             UpdateGrid(options);
             _stopwatch.Restart();
+            WgDeferSliced(); // WOLFGATE(Performance): requests waiting for a grid leave the tick's places to the others
             var amount = Math.Min(PathTickLimit, _pathRequests.Count);
             var results = ArrayPool<PathResult>.Shared.Rent(amount);
 
             WgHoldForGround(amount); // WOLFGATE(Planets): requests across unbuilt planet ground wait for it
+            WgHoldForSlices(amount); // WOLFGATE(Performance): requests on a grid still being built wait for it
 
             Parallel.For(0, amount, options, i =>
             {
@@ -462,14 +465,29 @@ namespace Content.Server.NPC.Pathfinding
         {
             var flags = PathFlags.None;
 
-            // WOLFGATE(NpcCrew) START: opt-in NPCs try their access before prying doors.
+            // WOLFGATE(Numob) START: opt-in NPCs try their access before prying doors.
             if (blackboard.TryGetValue<bool>("NavAccess", out var access, EntityManager) && access)
                 flags |= PathFlags.Access;
             // WOLFGATE END
 
-            // WOLFGATE(NpcCrew) START: opt-in NPCs shove loose crates off their path.
+            // WOLFGATE(Numob) START: opt-in NPCs shove loose crates off their path.
             if (blackboard.TryGetValue<bool>("NavShove", out var shove, EntityManager) && shove)
                 flags |= PathFlags.Shoving;
+            // WOLFGATE END
+
+            // WOLFGATE(Numob) START: opt-in NPCs route round hazards such as lava.
+            if (blackboard.TryGetValue<bool>(WgAvoidHazardsKey, out var avoid, EntityManager) && avoid)
+                flags |= PathFlags.AvoidHazards;
+            // WOLFGATE END
+
+            // WOLFGATE(Numob) START: opt-in NPCs that move in space path over open space.
+            if (blackboard.TryGetValue<bool>(WgSpaceKey, out var space, EntityManager) && space)
+                flags |= PathFlags.Space;
+            // WOLFGATE END
+
+            // WOLFGATE(Numob) START: opt-in NPCs treat a shut blast door as a wall.
+            if (blackboard.TryGetValue<bool>(WgSealedDoorsKey, out var sealedDoors, EntityManager) && sealedDoors)
+                flags |= PathFlags.SealedDoors;
             // WOLFGATE END
 
             if (blackboard.TryGetValue<bool>(NPCBlackboard.NavPry, out var pry, EntityManager) && pry)

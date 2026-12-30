@@ -79,7 +79,11 @@ public sealed partial class WGAvatarVisualsSystem : EntitySystem
             return;
 
         if (visuals.Replaced && TryComp<SpriteComponent>(uid, out var sprite))
+        {
+            // Clothing is only drawn once the sprite counts as its own again.
+            visuals.Replaced = false;
             CopyOwn((uid, sprite));
+        }
 
         RemComp<WGAvatarVisualsComponent>(uid);
     }
@@ -106,8 +110,8 @@ public sealed partial class WGAvatarVisualsSystem : EntitySystem
         }
         else if (visuals.Replaced)
         {
-            CopyOwn(ent);
             visuals.Replaced = false;
+            CopyOwn(ent);
         }
 
         if (look.Hologram)

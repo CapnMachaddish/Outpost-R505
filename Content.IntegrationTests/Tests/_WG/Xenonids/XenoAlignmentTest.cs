@@ -27,7 +27,7 @@ public sealed class XenoAlignmentTest
         await server.WaitPost(() =>
         {
             var minds = server.System<SharedMindSystem>();
-            var drone = em.SpawnEntity("CMXenoDrone", map.GridCoords);
+            var drone = em.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
             mind = minds.CreateMind(null, "Test Xeno").Owner;
             minds.TransferTo(mind, drone);
             // A ghost role adds its own roles right after the transfer.
@@ -56,7 +56,7 @@ public sealed class XenoAlignmentTest
 
         await server.WaitAssertion(() =>
         {
-            var wall = server.EntMan.SpawnEntity(null, map.GridCoords);
+            var wall = server.EntMan.SpawnAttachedTo(null, map.GridCoords);
             var reflect = server.System<RMCReflectSystem>();
             Assert.That(reflect.TryReflectDirection(wall, Angle.FromDegrees(60), 1f, new Vector2(1f, 0f), out var back), Is.True);
             Assert.That(back.X, Is.LessThan(-0.8f), "The beam goes back toward the shooter.");

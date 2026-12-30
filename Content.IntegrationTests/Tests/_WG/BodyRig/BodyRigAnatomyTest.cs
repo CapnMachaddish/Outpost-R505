@@ -365,7 +365,34 @@ public sealed class BodyRigAnatomyTest : InteractionTest
         }
     }
 
-    /// <summary>Underwear that a custom body isn't drawn with covers nothing.</summary>
+    /// <summary>A taur can move its bottoms to the hindquarters without refitting its uniform.</summary>
+    [Test]
+    public async Task ManualBottomsOnBarrel()
+    {
+        Assert.That(BodyRigRules.GarmentPart(_rig, BodyRigAnchorSlot.Bottoms), Is.EqualTo(_barrel));
+        var fit = new BodyRigAnchor { Slot = BodyRigAnchorSlot.Bottoms, Part = _barrel, Scale = 150 };
+        Array.Fill(fit.X, 4);
+        _rig.Anchors.Add(fit);
+        await Server.WaitPost(() =>
+        {
+            var body = SEntMan.GetComponent<HumanoidAppearanceComponent>(SPlayer);
+            body.BodyRigUnderwear = true;
+            body.MarkingSet.AddBack(MarkingCategories.UndergarmentBottom, new Marking("UndergarmentBottomBoxers", 1));
+        });
+        await Wear();
+        await Client.WaitAssertion(() =>
+        {
+            const string key = "UndergarmentBottomBoxers-boxers";
+            var layer = Find(key);
+            Assert.That(layer, Is.Not.Null);
+            Assert.That(layer.Visible, Is.True);
+            Assert.That(layer.Scale.X, Is.EqualTo(1.5f));
+            Assert.That(layer.Offset.X, Is.EqualTo(4f / 32));
+            Assert.That(Find($"{key}-displacement"), Is.Null);
+        });
+    }
+
+    /// <summary>Underwear covers a custom body only when its player has it drawn there.</summary>
     [Test]
     public async Task UndrawnUnderwearCoversNothing()
     {
@@ -376,8 +403,13 @@ public sealed class BodyRigAnatomyTest : InteractionTest
             Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(humanoid, UndergarmentSlot.Bottom), Is.True);
         });
         await Wear();
-        await Server.WaitAssertion(() => Assert.That(
-            GenitalCoverageSystem.HasVisibleUndergarment(SEntMan.GetComponent<HumanoidAppearanceComponent>(SPlayer), UndergarmentSlot.Bottom), Is.False));
+        await Server.WaitAssertion(() =>
+        {
+            var humanoid = SEntMan.GetComponent<HumanoidAppearanceComponent>(SPlayer);
+            Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(humanoid, UndergarmentSlot.Bottom), Is.False);
+            humanoid.BodyRigUnderwear = true;
+            Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(humanoid, UndergarmentSlot.Bottom), Is.True);
+        });
     }
 
     /// <summary>A flipped item is mirrored about its own middle and turned after.</summary>

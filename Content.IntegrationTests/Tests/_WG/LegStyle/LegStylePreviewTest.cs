@@ -39,9 +39,9 @@ public sealed class LegStylePreviewTest
 
         await client.WaitAssertion(() =>
         {
-            var doll = entities.SpawnEntity("MobHumanDummy", MapCoordinates.Nullspace);
+            var doll = entities.Spawn("MobHumanDummy", MapCoordinates.Nullspace);
             humanoids.LoadProfile(doll, digitigrade);
-            var suit = entities.SpawnEntity("ClothingUniformJumpsuitColorGrey", MapCoordinates.Nullspace);
+            var suit = entities.Spawn("ClothingUniformJumpsuitColorGrey", MapCoordinates.Nullspace);
             Assert.That(inventory.TryEquip(doll, suit, "jumpsuit", true, true), Is.True);
             AssertNoStrays(entities, doll, "dressed");
 

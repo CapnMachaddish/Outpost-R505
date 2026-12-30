@@ -1,0 +1,11 @@
+- type: entity
+  parent: MarkerBase
+  id: WGNumobAreaMarker
+  name: numob home area
+  description: Mobs whose home lies in the box round this marker share it as their home area.
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+    - state: ai
+  - type: MobAreaMarker

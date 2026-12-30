@@ -46,7 +46,7 @@ public sealed class SnowInteractionsTest
             var cover = server.System<WGGroundCoverSystem>();
             cover.SetDepth(map.Grid, near, Deep);
             cover.SetDepth(map.Grid, far, Deep);
-            plank = server.EntMan.SpawnEntity("MaterialWoodPlank1", new EntityCoordinates(map.Grid, new Vector2(-1.5f, -0.5f)));
+            plank = server.EntMan.SpawnAttachedTo("MaterialWoodPlank1", new EntityCoordinates(map.Grid, new Vector2(-1.5f, -0.5f)));
             server.System<FlammableSystem>().Ignite(plank, plank);
             Assert.That(server.EntMan.GetComponent<FlammableComponent>(plank).OnFire, "Precondition: the plank didn't catch.");
         });
@@ -177,7 +177,7 @@ public sealed class SnowInteractionsTest
                 cover.SetDepth(map.Grid, tile, Deep);
             }
 
-            vehicle = server.EntMan.SpawnEntity(null, new EntityCoordinates(map.Grid, Vector2.Zero));
+            vehicle = server.EntMan.SpawnAttachedTo(null, new EntityCoordinates(map.Grid, Vector2.Zero));
         });
 
         await server.WaitAssertion(() =>

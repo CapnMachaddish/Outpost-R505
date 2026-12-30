@@ -45,7 +45,7 @@ public sealed partial class PhotoSystem : EntitySystem
     /// <summary>Spawns a printed photo of a stored image.</summary>
     public EntityUid SpawnPhoto(PhotoGalleryEntry entry, EntityCoordinates coordinates)
     {
-        var uid = Spawn(PhotoPrototype, coordinates);
+        var uid = SpawnAttachedTo(PhotoPrototype, coordinates);
         var photo = Comp<PhotoComponent>(uid);
         photo.Hash = entry.Hash;
         photo.Width = entry.Width;

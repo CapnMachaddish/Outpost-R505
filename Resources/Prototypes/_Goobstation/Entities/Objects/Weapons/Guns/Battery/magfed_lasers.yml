@@ -4,6 +4,7 @@
   id: WeaponLaserCellSMG
   description: A high-tech laser SMG, compatible with specialized SMG power cells.
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): no SMG needs both hands, so all of them fire beside a shield
   - type: Item
     size: Large
   - type: Wieldable
@@ -146,6 +147,7 @@
     slots:
       gun_magazine:
         name: Magazine
+        startingItem: PowerCellIRRevolver # WOLFGATE(PlanetPois): temple loot, and nothing else in the game supplies its cell
         whitelist:
           tags:
           - MilitaryPowerCellRevolver

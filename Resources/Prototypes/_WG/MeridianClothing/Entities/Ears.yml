@@ -27,6 +27,7 @@
   parent: Clothing
   id: WGMeridianClothingEarsEarmuffs
   components:
+  - type: RMCEarProtection
   - type: Sprite
     sprite: _WG/MeridianClothing/Ears/earmuffs.rsi
     state: icon

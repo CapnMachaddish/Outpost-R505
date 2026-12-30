@@ -49,8 +49,8 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
 
             Hit(entities, body, TargetBodyPart.LeftArm, bullet, 5);
             Hit(entities, body, TargetBodyPart.RightArm, bullet, 25);
@@ -93,8 +93,8 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
 
             // 12 hits of 12 on the torso: under its 250 damage cap, and a run of twelve that never goes
             // through would be a 1 in 200 million roll.
@@ -127,9 +127,9 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var rules = entities.System<WolfmedWoundRuleSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var spear = entities.SpawnEntity("Spear", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var spear = entities.SpawnAttachedTo("Spear", map.GridCoords);
 
             Assert.That(rules.GetCause(attacker, spear, false), Is.EqualTo(WolfmedWoundCause.Melee));
             Assert.That(rules.GetCause(attacker, attacker, false), Is.EqualTo(WolfmedWoundCause.Unarmed));
@@ -161,10 +161,10 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var rules = entities.System<WolfmedWoundRuleSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var slug = entities.SpawnEntity("Magnum45", map.GridCoords); // Piercing 35, railgun-class.
-            var beam = entities.SpawnEntity("RedLaser", map.GridCoords); // Heat 18.
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var slug = entities.SpawnAttachedTo("Magnum45", map.GridCoords); // Piercing 35, railgun-class.
+            var beam = entities.SpawnAttachedTo("RedLaser", map.GridCoords); // Heat 18.
 
             Assert.Multiple(() =>
             {
@@ -205,7 +205,7 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
             var routing = entities.System<WoundDamageRoutingSystem>();
             var embedded = entities.System<WolfmedEmbeddedObjectSystem>();
 
-            var blasted = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var blasted = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(routing.TryApplyDistributedDamage(blasted, Spec("Piercing", 40), TargetBodyPart.All,
                 DamageDistribution.SplitEvenly, isExplosion: true));
 
@@ -218,8 +218,8 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
             });
 
             // A buckshot pellet declares Fragment on the prototype and matches the same rule.
-            var shot = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var pellet = entities.SpawnEntity("Pellet12_gauge", map.GridCoords);
+            var shot = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pellet = entities.SpawnAttachedTo("Pellet12_gauge", map.GridCoords);
             Hit(entities, shot, TargetBodyPart.RightLeg, pellet, 11);
 
             var leg = Part(entities, shot, BodyPartType.Leg, BodyPartSymmetry.Right);
@@ -247,8 +247,8 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
             var bleeding = entities.System<WoundBleedingSystem>();
             var removal = entities.System<WolfmedEmbeddedRemovalSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
             Hit(entities, body, TargetBodyPart.LeftArm, bullet, 25);
 
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
@@ -300,9 +300,9 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
             var pain = entities.System<PainSystem>();
             var removal = entities.System<WolfmedEmbeddedRemovalSystem>();
 
-            var knife = entities.SpawnEntity("KitchenKnife", map.GridCoords);
-            var hemostat = entities.SpawnEntity("Hemostat", map.GridCoords);
-            var wrench = entities.SpawnEntity("Wrench", map.GridCoords);
+            var knife = entities.SpawnAttachedTo("KitchenKnife", map.GridCoords);
+            var hemostat = entities.SpawnAttachedTo("Hemostat", map.GridCoords);
+            var wrench = entities.SpawnAttachedTo("Wrench", map.GridCoords);
             Assert.Multiple(() =>
             {
                 Assert.That(removal.TryGetTool(hemostat, out var cleanTool), Is.True);
@@ -312,8 +312,8 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
                 Assert.That(removal.TryGetTool(wrench, out _), Is.False, "a wrench is not sharp.");
             });
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
             Hit(entities, body, TargetBodyPart.LeftArm, bullet, 25);
 
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
@@ -352,8 +352,8 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
             var pain = entities.System<PainSystem>();
             var removal = entities.System<WolfmedEmbeddedRemovalSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
             Hit(entities, body, TargetBodyPart.LeftArm, bullet, 25);
 
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
@@ -399,8 +399,8 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var analyzer = entities.System<Content.Server.Medical.HealthAnalyzerSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
             Hit(entities, body, TargetBodyPart.LeftArm, bullet, 25);
 
             var diagnostics = analyzer.BuildWoundDiagnostics(body);
@@ -442,16 +442,16 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
             {
                 // The roll misses: a heavy round goes through.
                 rules.ForcedRoll = 0.99f;
-                var lucky = entities.SpawnEntity("MobHuman", map.GridCoords);
-                Hit(entities, lucky, TargetBodyPart.LeftArm, entities.SpawnEntity("BulletMinigun", map.GridCoords), 25);
+                var lucky = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+                Hit(entities, lucky, TargetBodyPart.LeftArm, entities.SpawnAttachedTo("BulletMinigun", map.GridCoords), 25);
                 var luckyArm = Part(entities, lucky, BodyPartType.Arm, BodyPartSymmetry.Left);
                 Assert.That(Prototypes(entities, wounds, luckyArm), Does.Contain("WGWolfmedGunshotWound"));
                 Assert.That(Prototypes(entities, wounds, luckyArm), Does.Not.Contain("WGWolfmedLodgedRoundWound"));
 
                 // The roll lands: it stays in.
                 rules.ForcedRoll = 0f;
-                var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-                Hit(entities, body, TargetBodyPart.LeftArm, entities.SpawnEntity("BulletMinigun", map.GridCoords), 25);
+                var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+                Hit(entities, body, TargetBodyPart.LeftArm, entities.SpawnAttachedTo("BulletMinigun", map.GridCoords), 25);
                 var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
                 var wound = FindWound(entities, wounds, arm, "WGWolfmedLodgedRoundWound");
                 var severity = entities.GetComponent<WoundComponent>(wound).Severity;
@@ -492,14 +492,14 @@ public sealed class WolfmedBallisticWoundTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var healing = entities.System<WoundHealingSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso, BodyPartSymmetry.None);
 
             // The wound alone, with no damage left on the part: the state a patient is in once the damage has been
             // treated and only the hole remains.
             Assert.That(wounds.CreateOrMergeWound(torso, "WGWolfmedGunshotWound", 100), Is.Not.Null);
 
-            var suture = entities.SpawnEntity("MedicatedSuture", map.GridCoords);
+            var suture = entities.SpawnAttachedTo("MedicatedSuture", map.GridCoords);
             var item = (suture, entities.GetComponent<Content.Server.Medical.Components.HealingComponent>(suture));
             var uses = 0;
             while (uses < 30 && healing.TryApplyHealing(body, torso, item, body, out _, out _))

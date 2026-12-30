@@ -54,7 +54,7 @@ public sealed class HemophageFeedingTest
         {
             biter = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
             sipper = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            donor = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            donor = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             entMan.System<WGBloodChemistrySystem>().Apply(donor, BloodChemistryKit.Haemocyanin);
         });
 
@@ -108,6 +108,51 @@ public sealed class HemophageFeedingTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A full bite carries a tenth of the donor's drink over, and none of what spreads the Chimera infection.</summary>
+    [Test]
+    public async Task BiteCarriesChemicalsTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var bloodstreams = entMan.System<BloodstreamSystem>();
+        var solutions = entMan.System<SharedSolutionContainerSystem>();
+        var map = await BloodChemistryKit.CreateMap(pair);
+
+        EntityUid biter = default, donor = default;
+        await server.WaitPost(() =>
+        {
+            biter = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
+            donor = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+        });
+
+        await pair.RunSeconds(2);
+
+        await server.WaitAssertion(() =>
+        {
+            FixedPoint2 Held(EntityUid uid, string reagent)
+            {
+                var name = entMan.GetComponent<BloodstreamComponent>(uid).ChemicalSolutionName;
+                Assert.That(solutions.TryGetSolution(uid, name, out _, out var chemicals), "The body has no chemical stream.");
+                return chemicals!.GetTotalPrototypeQuantity(reagent);
+            }
+
+            Assert.That(bloodstreams.TryAddToChemicals(donor, new Solution("Ethanol", 50)));
+            Assert.That(bloodstreams.TryAddToChemicals(donor, new Solution("NaturalLetoferol", 5)));
+            Assert.That(entMan.System<WGHemophageSystem>().TryFeed(biter, donor), Is.GreaterThan(FixedPoint2.Zero));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Held(biter, "Ethanol").Float(), Is.EqualTo(5f).Within(0.1f));
+                Assert.That(Held(donor, "Ethanol").Float(), Is.EqualTo(45f).Within(0.1f));
+                Assert.That(Held(biter, "NaturalLetoferol"), Is.EqualTo(FixedPoint2.Zero));
+                Assert.That(Held(donor, "NaturalLetoferol"), Is.EqualTo(FixedPoint2.New(5)));
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A second, different living-donor meal ends the first and takes back what the first granted.</summary>
     [Test]
     public async Task SecondMealReplacesFirstTest()
@@ -123,8 +168,8 @@ public sealed class HemophageFeedingTest
         await server.WaitPost(() =>
         {
             biter = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            copper = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
-            diona = entMan.SpawnEntity("MobDiona", map.GridCoords);
+            copper = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            diona = entMan.SpawnAttachedTo("MobDiona", map.GridCoords);
             entMan.System<WGBloodChemistrySystem>().Apply(copper, BloodChemistryKit.Haemocyanin);
         });
 
@@ -172,8 +217,8 @@ public sealed class HemophageFeedingTest
         {
             withMind = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
             withoutMind = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            minded = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
-            mindless = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            minded = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            mindless = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
 
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(null);
@@ -225,7 +270,7 @@ public sealed class HemophageFeedingTest
         await server.WaitPost(() =>
         {
             hemophage = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            monkey = entMan.SpawnEntity("MobMonkey", map.GridCoords);
+            monkey = entMan.SpawnAttachedTo("MobMonkey", map.GridCoords);
         });
 
         await pair.RunSeconds(2);
@@ -271,8 +316,8 @@ public sealed class HemophageFeedingTest
         await server.WaitPost(() =>
         {
             hemophage = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            hydraulic = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
-            deepBlue = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            hydraulic = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            deepBlue = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             var bloodstream = entMan.System<BloodstreamSystem>();
             bloodstream.ChangeBloodReagent(hydraulic, "WGWolfmedHydraulicFluid");
             bloodstream.ChangeBloodReagent(deepBlue, "WGDeepBlue");
@@ -428,7 +473,7 @@ internal static class HemophageKit
     /// <summary>A human given the Hemophagia trait; the tumor goes in a tick later, so run a second or two first.</summary>
     public static EntityUid Spawn(IEntityManager entMan, IPrototypeManager protoMan, EntityCoordinates coords)
     {
-        var uid = entMan.SpawnEntity(BloodChemistryKit.Human, coords);
+        var uid = entMan.SpawnAttachedTo(BloodChemistryKit.Human, coords);
         entMan.AddComponents(uid, protoMan.Index(Trait).Components, false);
         return uid;
     }

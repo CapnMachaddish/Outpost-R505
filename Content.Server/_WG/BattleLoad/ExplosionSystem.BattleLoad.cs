@@ -45,7 +45,8 @@ public sealed partial class ExplosionSystem
         float TileBreakScale,
         int MaxTileBreak,
         bool CanCreateVacuum,
-        EntityUid? Cause);
+        EntityUid? Cause,
+        EntityUid? Crew);
 
     /// <summary>
     /// Takes a bullet-sized explosion on a grid off the queue, to be applied at the start of the next update. No
@@ -70,7 +71,7 @@ public sealed partial class ExplosionSystem
 
         _wgBattleHeat.Record(_transformSystem.ToMapCoordinates(epicenter));
         _wgMicroQueue.Add(new WGMicroExplosion(epicenter, type, totalIntensity, maxTileIntensity, tileBreakScale,
-            maxTileBreak, canCreateVacuum, cause));
+            maxTileBreak, canCreateVacuum, cause, _wgCrewFire.CrewOf(cause)));
         return true;
     }
 
@@ -137,6 +138,15 @@ public sealed partial class ExplosionSystem
             blocked = centerData.BlockedDirections;
         }
 
+        var hits = 0;
+        for (var i = 0; i < WGMicroOffsets.Length; i++)
+        {
+            if ((i == 0 ? centerIntensity : ringIntensity) > 0f && (i == 0 || !blocked.IsFlagSet(WGMicroDirections[i])))
+                hits |= 1 << i;
+        }
+
+        var reach = new WGBlastReach(null, center, hits);
+
         _wgMicroProcessed.Clear();
         _wgMicroTiles.Clear();
         for (var i = 0; i < WGMicroOffsets.Length; i++)
@@ -162,7 +172,9 @@ public sealed partial class ExplosionSystem
                 micro.Proto.FireStacks,
                 micro.Proto.Temperature,
                 intensity,
-                micro.Cause);
+                micro.Cause,
+                reach,
+                micro.Crew);
 
             if (canDamageFloor)
                 DamageFloorTile(tileRef, intensity * micro.TileBreakScale, micro.MaxTileBreak, micro.CanCreateVacuum, _wgMicroTiles, micro.Proto);

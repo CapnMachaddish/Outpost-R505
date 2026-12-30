@@ -77,6 +77,10 @@ public sealed partial class LatheSupplySystem : EntitySystem
             LogImpact.Low,
             $"{ToPrettyString(args.Actor):player} changed a {_lathe.GetRecipeName(batch.Recipe)} batch from {batch.ItemsRequested} to {args.Amount} at {ToPrettyString(ent):lathe}");
 
+        // Somebody else adding to it makes the rest nobody's in particular.
+        if (args.Amount > batch.ItemsRequested && batch.Actor != GetNetEntity(args.Actor))
+            batch.Shared = true;
+
         if (args.Amount == batch.ItemsPrinted)
             ent.Comp.Queue.RemoveAt(batchIndex);
         else

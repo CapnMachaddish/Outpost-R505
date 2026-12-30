@@ -7,8 +7,10 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._Mono.Company;
+using Content.Server._WG.EmoteVoices; // WOLFGATE(EmoteVoices)
 using Content.Server._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Server._WG.Prototypes; // WOLFGATE(Prototypes)
+using Content.Server._WG.CustomItems; // WOLFGATE(CustomItems)
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Shared._Common.Consent; // WOLFGATE(Genitals)
@@ -24,6 +26,7 @@ using Content.Shared._WG.EmoteVoices; // WOLFGATE(EmoteVoices)
 using Content.Server._WG.Voice; // WOLFGATE(Voice)
 using Content.Shared._WG.Gags; // WOLFGATE(Gags)
 using Content.Shared._WG.CustomMarkings; // WOLFGATE(CustomMarkings)
+using Content.Shared._WG.Underwear; // WOLFGATE(Underwear)
 using Content.Shared._WG.MarkingGlow; // WOLFGATE(MarkingGlow)
 using Content.Shared._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Shared._WG.Genitals.Profile; // WOLFGATE(Genitals)
@@ -290,6 +293,8 @@ namespace Content.Server.Database
                             // WOLFGATE(Prototypes): rows saved before a loadout rename load under its current id.
                             Prototype = WGLegacyPrototypeIds.Resolve(WGLegacyPrototypeIds.Loadouts, profLoadout.LoadoutName),
                             WGGagsColors = WGGagsColors.Parse(profLoadout.GagsColors), // WOLFGATE(Gags)
+                            WGCustomName = WGCustomItemStorage.Name(profLoadout.GagsColors), // WOLFGATE(CustomItems): kept beside the colours
+                            WGCustomDescription = WGCustomItemStorage.Description(profLoadout.GagsColors), // WOLFGATE(CustomItems)
                         });
                     }
                 }
@@ -357,10 +362,21 @@ namespace Content.Server.Database
                 MismatchedParts = profile.MismatchedParts, // WOLFGATE(Species)
                 CustomMarkings = CustomMarkingRules.FromStored(profile.CustomMarkings), // WOLFGATE(CustomMarkings)
                 BodyRig = string.IsNullOrEmpty(profile.BodyRig) ? null : profile.BodyRig, // WOLFGATE(BodyRig)
+                BodyRigUnderwear = profile.BodyRigUnderwear, // WOLFGATE(BodyRig)
+                HiddenUnderwear = (UnderwearSlot) profile.HiddenUnderwear & UnderwearSlot.All, // WOLFGATE(Underwear): restore hidden slots
                 MarkingGlow = MarkingGlowRules.FromStored(profile.MarkingGlow), // WOLFGATE(MarkingGlow)
                 CyborgDescription = profile.CyborgDescription ?? string.Empty, // WOLFGATE(Cyborgs)
                 LegStance = (LegStance) profile.LegStance, // WOLFGATE(LegStyle)
+                Density = Content.Shared._WG.CharacterSize.WGBodyDensity.FromStored(markingsRaw), // WOLFGATE(CharacterSize)
+                Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.FromStored(markingsRaw), // WOLFGATE(RaceProtogen)
                 Biotype = (WGBiotype) profile.Biotype, // WOLFGATE(Biotype)
+                // WOLFGATE(BioAugments) START: load the character's bank separately from their tissue
+                BankedGoo = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Goo:", StringComparison.Ordinal))?[4..],
+                    out var doses) ? Math.Max(0, doses) : 0,
+                BankedIchor = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Ichor:", StringComparison.Ordinal))?[6..],
+                    out var ichor) ? ichor : 0,
+                // WOLFGATE END
+                BioAugments = profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Bio:", StringComparison.Ordinal)) ?? "", // WOLFGATE(BioAugments): read the reserved mutation entry
                 Augments = WGAugmentRules.FromStored(profile.Augments), // WOLFGATE(Augments)
                 AugmentImplants = WGAugmentRules.ImplantsFromStored(profile.Augments), // WOLFGATE(Augments)
                 AugmentUnlocks = WGAugmentRules.UnlocksFromStored(profile.AugmentUnlocks), // WOLFGATE(Augments)
@@ -368,10 +384,13 @@ namespace Content.Server.Database
                 BloodColor = WGBloodColourRules.FromStored(profile.BloodColor), // WOLFGATE(BloodColour)
                 BloodChemistry = WGBloodChemistryRules.FromStored(profile.BloodChemistry), // WOLFGATE(BloodChemistry)
                 ChatFont = WGChatFontRules.FromStored(profile.ChatFont), // WOLFGATE(ChatFont)
+                VoiceColor = profile.VoiceColor, // WOLFGATE(ChatFormatting)
                 CombatMusic = WGCombatMusicRules.FromStored(profile.CombatMusic), // WOLFGATE(CombatMusic)
                 TypingIndicator = WGTypingBubbleRules.FromStored(profile.TypingIndicator), // WOLFGATE(TypingBubble)
                 MessageSound = MessageSoundRules.FromStored(profile.MessageSound), // WOLFGATE(EmoteVoices)
                 SpeechVoice = SpeechVoiceJson.FromStored(profile.SpeechVoice), // WOLFGATE(Voice)
+                ExtraEmotes = EmoteVoiceJson.ExtrasFromStored(profile.SpeechVoice), // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
+                EmotePitch = EmoteVoiceJson.PitchFromStored(profile.SpeechVoice), // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
             };
         }
 
@@ -385,6 +404,14 @@ namespace Content.Server.Database
             {
                 markingStrings.Add(marking.ToString());
             }
+            // WOLFGATE(CharacterSize) START: the density goes with the markings, as an entry other builds skip
+            if (Content.Shared._WG.CharacterSize.WGBodyDensity.ToStored(humanoid.Density) is { } density)
+                markingStrings.Add(density);
+            // WOLFGATE END
+            // WOLFGATE(RaceProtogen) START: a visor the player made goes there too
+            if (Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.ToStored(humanoid.Visor) is { } visor)
+                markingStrings.Add(visor);
+            // WOLFGATE END
             var markings = JsonSerializer.SerializeToDocument(markingStrings);
 
             profile.CharacterName = humanoid.Name;
@@ -412,21 +439,33 @@ namespace Content.Server.Database
             profile.MismatchedParts = humanoid.MismatchedParts; // WOLFGATE(Species)
             profile.CustomMarkings = CustomMarkingRules.ToStored(humanoid.CustomMarkings); // WOLFGATE(CustomMarkings)
             profile.BodyRig = humanoid.BodyRig ?? ""; // WOLFGATE(BodyRig)
+            profile.BodyRigUnderwear = humanoid.BodyRigUnderwear; // WOLFGATE(BodyRig)
+            profile.HiddenUnderwear = (int) (humanoid.HiddenUnderwear & UnderwearSlot.All); // WOLFGATE(Underwear): save hidden slots
             profile.MarkingGlow = MarkingGlowRules.ToStored(humanoid.MarkingGlow); // WOLFGATE(MarkingGlow)
             profile.CyborgDescription = humanoid.CyborgDescription; // WOLFGATE(Cyborgs)
             profile.LegStance = (int) humanoid.LegStance; // WOLFGATE(LegStyle)
             profile.Biotype = (int) humanoid.Biotype; // WOLFGATE(Biotype)
             profile.Augments = WGAugmentRules.ToStored(humanoid.Augments, humanoid.AugmentImplants); // WOLFGATE(Augments)
+            // WOLFGATE(BioAugments) START: keep the reserve in the same transaction as cyberware
+            if (humanoid.BankedGoo > 0)
+                profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + $"Goo:{humanoid.BankedGoo}";
+            if (humanoid.BankedIchor > 0)
+                profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + $"Ichor:{humanoid.BankedIchor}";
+            if (humanoid.BioAugments.Length > 0)
+                profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + humanoid.BioAugments;
+            // WOLFGATE END
             profile.AugmentUnlocks = WGAugmentRules.ToStored(humanoid.AugmentUnlocks, humanoid.AugmentFound); // WOLFGATE(Augments)
             profile.BloodColor = WGBloodColourRules.ToStored(humanoid.BloodColor); // WOLFGATE(BloodColour)
             profile.BloodChemistry = WGBloodChemistryRules.ToStored(humanoid.BloodChemistry); // WOLFGATE(BloodChemistry)
             profile.ChatFont = WGChatFontRules.ToStored(humanoid.ChatFont); // WOLFGATE(ChatFont)
+            profile.VoiceColor = humanoid.VoiceColor; // WOLFGATE(ChatFormatting)
             profile.CombatMusic = WGCombatMusicRules.ToStored(humanoid.CombatMusic); // WOLFGATE(CombatMusic)
             profile.TypingIndicator = WGTypingBubbleRules.ToStored(humanoid.TypingIndicator); // WOLFGATE(TypingBubble)
             profile.ScreamVoice = EmoteVoiceRules.ToStored(humanoid.ScreamVoice); // WOLFGATE(EmoteVoices)
             profile.LaughVoice = EmoteVoiceRules.ToStored(humanoid.LaughVoice); // WOLFGATE(EmoteVoices)
             profile.MessageSound = MessageSoundRules.ToStored(humanoid.MessageSound); // WOLFGATE(EmoteVoices)
             profile.SpeechVoice = SpeechVoiceJson.ToStored(humanoid.SpeechVoice); // WOLFGATE(Voice)
+            profile.SpeechVoice = EmoteVoiceJson.AddTo(profile.SpeechVoice, humanoid.ExtraEmotes, humanoid.EmotePitch); // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
 
             // WOLFGATE(Genitals) START: anatomy JSON; an unreadable column is kept as it is until the player edits anatomy.
             if (!(existingRow && humanoid.Genitals.LoadFailed))
@@ -495,7 +534,7 @@ namespace Content.Server.Database
                         profileGroup.Loadouts.Add(new ProfileLoadout()
                         {
                             LoadoutName = loadout.Prototype,
-                            GagsColors = WGGagsColors.Format(loadout.WGGagsColors), // WOLFGATE(Gags)
+                            GagsColors = WGCustomItemStorage.Add(WGGagsColors.Format(loadout.WGGagsColors), loadout), // WOLFGATE(Gags)
                         });
                     }
 
@@ -2432,11 +2471,15 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 .Include(b => b.Items)
                 .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
 
+            // WOLFGATE(SafetyDepositBox) START: the caller deletes the box once this returns, so it throws if nothing is saved
             if (box == null)
-                return;
+                throw new InvalidOperationException($"Safety deposit box {boxId} has no record.");
 
-            // Clear existing items
-            db.DbContext.WayfarerSafetyDepositBoxItem.RemoveRange(box.Items);
+            if (box.LastWithdrawn == null)
+                throw new InvalidOperationException($"Safety deposit box {boxId} is already stored.");
+
+            // Rows a box still has while it is out are items that didn't load. They stay.
+            // WOLFGATE END
 
             // Add new items
             foreach (var entityData in entityDataList)
@@ -2495,6 +2538,67 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
             await db.DbContext.SaveChangesAsync(cancel);
         }
+
+        // WOLFGATE(SafetyDepositBox) START: a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
+        /// <summary>
+        /// Marks a stored box as withdrawn and deletes the given item rows in one step; its other rows stay. Changes
+        /// nothing and returns false if the box is out already or a row is gone.
+        /// </summary>
+        public async Task<bool> WithdrawSafetyDepositBoxItems(
+            Guid boxId,
+            List<int> itemIds,
+            int roundId,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            var box = await db.DbContext.WayfarerSafetyDepositBox
+                .Include(b => b.Items)
+                .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
+
+            if (box == null || box.LastWithdrawn != null)
+                return false;
+
+            var taken = box.Items.Where(i => itemIds.Contains(i.Id)).ToList();
+            if (taken.Count != itemIds.Count)
+                return false;
+
+            db.DbContext.WayfarerSafetyDepositBoxItem.RemoveRange(taken);
+            box.LastWithdrawn = DateTime.UtcNow;
+            box.LastWithdrawnRoundId = roundId;
+
+            await db.DbContext.SaveChangesAsync(cancel);
+            return true;
+        }
+
+        /// <summary>
+        /// Gives a box lost in an earlier round a new ID, so the lost one is no longer good, and marks it as withdrawn
+        /// in this round. Item rows it still has stay with it. Returns null if the box isn't lost.
+        /// </summary>
+        public async Task<WayfarerSafetyDepositBox?> ReissueSafetyDepositBox(
+            Guid boxId,
+            string ownerName,
+            int roundId,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            var box = await db.DbContext.WayfarerSafetyDepositBox
+                .FirstOrDefaultAsync(b => b.BoxId == boxId, cancel);
+
+            if (box?.LastWithdrawn == null || box.LastWithdrawnRoundId == null || box.LastWithdrawnRoundId == roundId)
+                return null;
+
+            box.BoxId = Guid.NewGuid();
+            box.OwnerName = ownerName;
+            box.PurchaseDate = DateTime.UtcNow;
+            box.LastWithdrawn = DateTime.UtcNow;
+            box.LastWithdrawnRoundId = roundId;
+
+            await db.DbContext.SaveChangesAsync(cancel);
+            return box;
+        }
+        // WOLFGATE END
 
         public async Task<int> DeleteStaleSafetyDepositBoxes(
             int daysStale,

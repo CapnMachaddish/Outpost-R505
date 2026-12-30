@@ -1,5 +1,7 @@
 using System.Numerics;
 using System.Text;
+using Content.Client._WG.ChatFormatting;
+using Content.Shared._WG.ChatFormatting;
 using Content.Shared._WG.NanoChat;
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
@@ -13,7 +15,7 @@ namespace Content.Client._WG.NanoChat;
 /// Wrapped text drawn glyph by glyph so each one can move or change colour: shaking, a travelling wave or a drifting
 /// rainbow. Reduced motion keeps the glyphs still and the rainbow fixed.
 /// </summary>
-public sealed class NanoChatEffectText : Control
+public sealed partial class NanoChatEffectText : Control
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -120,6 +122,12 @@ public sealed class NanoChatEffectText : Control
         var ascent = font.GetAscent(UIScale);
         var lineHeight = font.GetLineHeight(UIScale);
         var top = Headroom * UIScale;
+        var motion = _effect switch
+        {
+            NanoChatEffect.Shake => WGMotion.Shake,
+            NanoChatEffect.Wave => WGMotion.Wave,
+            _ => WGMotion.None,
+        };
 
         for (var line = 0; line < _lines.Count; line++)
         {
@@ -127,35 +135,12 @@ public sealed class NanoChatEffectText : Control
             var baseline = new Vector2(0, top + ascent + lineHeight * line);
             for (var i = start; i < start + length; i++)
             {
-                var offset = still ? Vector2.Zero : Offset(i, time) * UIScale;
+                var offset = still ? Vector2.Zero : WGTextMotion.Offset(motion, i, time) * UIScale;
                 var color = _effect == NanoChatEffect.Rainbow
-                    ? Color.FromHsv(new Vector4((time * 0.25f + i * 0.06f) % 1f, 0.55f, 1f, 1f))
+                    ? WGTextMotion.Rainbow(i, time)
                     : TextColor;
                 baseline.X += font.DrawChar(handle, _runes[i], baseline + offset, UIScale, color);
             }
         }
-    }
-
-    /// <summary>Where a glyph sits off its place at a time, in virtual pixels.</summary>
-    private Vector2 Offset(int index, float time)
-    {
-        switch (_effect)
-        {
-            case NanoChatEffect.Shake:
-                var step = (int) (time * 20);
-                return new Vector2(Noise(step * 7919 + index * 31), Noise(step * 104729 + index * 17)) * 1.5f;
-            case NanoChatEffect.Wave:
-                return new Vector2(0, MathF.Sin(time * 5f - index * 0.5f) * 2.5f);
-            default:
-                return Vector2.Zero;
-        }
-    }
-
-    /// <summary>A repeatable value from -1 to 1 for an integer.</summary>
-    private static float Noise(int n)
-    {
-        n = (n << 13) ^ n;
-        var hashed = (n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff;
-        return 1f - hashed / 1073741824f;
     }
 }

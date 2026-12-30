@@ -1,0 +1,90 @@
+# Four hands that pick things up and put them down. Every cyborg type with a tool module starts with it.
+- type: entity
+  id: WGBorgModuleGripper
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  name: gripper cyborg module
+  description: Four gripper hands for a cyborg. Two take loose items, one takes anything that stacks and one takes an ID card.
+  components:
+  - type: Sprite
+    layers:
+    - state: generic
+    - state: icon-grappling-gun
+  - type: DroppableBorgModule
+    moduleId: WGGripper
+    items:
+    # The two loose hands take the same things: keep their lists the same.
+    - id: PowerCellSmallPrinted
+      wgLabel: wg-borg-hand-loose
+      whitelist:
+        components:
+        - PowerCell
+        - BorgModule # to fit into itself or another cyborg
+        - SpawnItemsOnUse # presents, drone data recorders and other sealed loot
+        - RandomGift
+        - MechEquipment # carried to a mech; WGBorgMechGearSystem stops it being used by hand
+        - ShipHarpoon
+        - Cartridge # PDA cartridges
+        - ReactorPart # fuel rods and the reactor's other parts
+        - TetherInstaller # bolts down anchor eyes; rope and cable coils are stacks
+        - BulletBox # vehicle ammo boxes
+        - VehicleWheelItem
+        - WGVehicleRepairKit
+        - WGVehicleBeacon # delivers a bought vehicle
+        - GasTank
+        - AmeFuelContainer
+        - Flatpack
+        - ReagentTank # jerry cans
+        - NFShipyardVoucher # ship vouchers, for a shipyard console
+        - SafetyDepositBox
+        - HandLabeler # names a safety deposit box
+        - VehicleKey # keys from the vehicle shops; the janicart's and other older ones only have the tag
+        - WGHeavyVehicleLicence
+        tags:
+        - WGDrydockRepairVoucher
+        - VehicleKey
+    - id: JerryCan
+      wgLabel: wg-borg-hand-loose
+      whitelist:
+        components:
+        - PowerCell
+        - BorgModule
+        - SpawnItemsOnUse
+        - RandomGift
+        - MechEquipment
+        - ShipHarpoon
+        - Cartridge
+        - ReactorPart
+        - TetherInstaller
+        - BulletBox
+        - VehicleWheelItem
+        - WGVehicleRepairKit
+        - WGVehicleBeacon
+        - GasTank
+        - AmeFuelContainer
+        - Flatpack
+        - ReagentTank
+        - NFShipyardVoucher
+        - SafetyDepositBox
+        - HandLabeler
+        - VehicleKey
+        - WGHeavyVehicleLicence
+        tags:
+        - WGDrydockRepairVoucher
+        - VehicleKey
+    - id: SheetSteel1
+      wgLabel: wg-borg-hand-stacks
+      whitelist:
+        components:
+        - Stack
+    - id: WGBorgIdCard # buys a ship and unlocks its consoles
+      wgLabel: wg-borg-hand-id
+      whitelist:
+        components:
+        - IdCard
+  - type: BorgModuleIcon
+    icon: { sprite: Objects/Storage/boxes.rsi, state: box }
+
+- type: latheRecipe
+  parent: BaseBorgModuleRecipe
+  id: WGBorgModuleGripper
+  result: WGBorgModuleGripper

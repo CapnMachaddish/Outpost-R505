@@ -78,17 +78,20 @@ public sealed partial class WGLatticeProfilePrototype : IPrototype
     [DataField]
     public string? StationMap = "/Maps/_WG/Lattice/anchor_station.yml";
 
-    /// <summary>Hits from one ship before the station says it is under fire. It fights back only once its shield is down.</summary>
+    /// <summary>Hits from one ship before the station says it is under fire and fires on it.</summary>
     [DataField]
-    public float StrikeLimit = 10f;
+    public float StrikeLimit = 25f;
+
+    /// <summary>The same with its shield down, so a defender's stray shot isn't answered.</summary>
+    [DataField]
+    public float DownStrikeLimit = 4f;
 
     /// <summary>Seconds after which a ship's earlier hits are forgiven.</summary>
     [DataField]
     public float StrikeWindow = 60f;
 
     /// <summary>
-    /// Seconds a ship or person stays an attacker after its last hit; the station only shoots at it while the shield is down,
-    /// so only those actively attacking are fired on.
+    /// Seconds a ship or person stays an attacker after its last hit, so only those actively attacking are fired on.
     /// </summary>
     [DataField]
     public float HostileSeconds = 20f;
@@ -366,4 +369,8 @@ public sealed partial class WGLatticeBand
     /// <summary>Whether FTL drives work here, both to jump out and as a jump's destination.</summary>
     [DataField]
     public bool Ftl = true;
+
+    /// <summary>Whether ordinary encounters may be placed here. One written for a band (its <c>latticeBand</c>) ignores this.</summary>
+    [DataField]
+    public bool Encounters = true;
 }

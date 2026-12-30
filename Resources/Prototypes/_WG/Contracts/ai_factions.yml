@@ -1,0 +1,9 @@
+# A contractor's escort wing: hostile to the sector's hostile NPCs alone, and neutral to everyone else, players included.
+- type: npcFaction
+  id: WGFavourEscort
+  hostile:
+  - WGAds
+  - WGAshfallReavers
+  - SimpleHostile
+  - Xeno
+  - Zombie

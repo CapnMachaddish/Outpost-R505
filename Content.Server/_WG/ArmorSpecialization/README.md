@@ -182,15 +182,16 @@ in a fight and not only on paper. Each is one component on the suit, and each re
   - strong wildlife padding and haul frame.
   - fire rating and blast liner.
   - spall liner.
-  - auto-tourniquet, plasma reserve and steady hands.
-  - shock absorbers.
+  - trauma gel, plasma reserve and steady hands.
+  - shock absorbers, limb lock, spall liner, tendon guards.
   - concussion ward and plush lining.
   - servo assist and EMP hardening.
   - plasma reserve, steady hands and emergency stasis weave.
   - the description matches its insulation and EMP hardening.
   - insulation and EMP hardening.
-  - spall liner and concussion ward.
+  - spall liner, tendon guards, auto-tourniquet, blast liner and concussion ward.
   - plush lining and ore sense.
+  - auto-tourniquet, plasma reserve and steady hands.
   - ablative coat.
   - commander's weave.
   - limb lock.

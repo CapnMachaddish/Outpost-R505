@@ -40,7 +40,7 @@ public sealed class NanoChatTest
 
         await server.WaitAssertion(() =>
         {
-            var cards = Enumerable.Range(0, 40).Select(_ => entMan.SpawnEntity(IdCard, map.GridCoords)).ToList();
+            var cards = Enumerable.Range(0, 40).Select(_ => entMan.SpawnAttachedTo(IdCard, map.GridCoords)).ToList();
             var numbers = cards.Select(c => entMan.GetComponent<NanoChatCardComponent>(c).Number).ToList();
 
             Assert.That(numbers, Has.All.Not.Null);
@@ -73,10 +73,10 @@ public sealed class NanoChatTest
         EntityUid pdaB = default;
         await server.WaitPost(() =>
         {
-            telecom = entMan.SpawnEntity(Server, map.GridCoords);
+            telecom = entMan.SpawnAttachedTo(Server, map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(telecom, false);
-            pdaA = entMan.SpawnEntity(Pda, map.GridCoords);
-            pdaB = entMan.SpawnEntity(Pda, map.GridCoords);
+            pdaA = entMan.SpawnAttachedTo(Pda, map.GridCoords);
+            pdaB = entMan.SpawnAttachedTo(Pda, map.GridCoords);
         });
 
         // The power net updates twice a second.
@@ -140,14 +140,14 @@ public sealed class NanoChatTest
         var pdas = new EntityUid[3];
         await server.WaitPost(() =>
         {
-            var telecom = entMan.SpawnEntity(Server, map.GridCoords);
+            var telecom = entMan.SpawnAttachedTo(Server, map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(telecom, false);
             for (var i = 0; i < pdas.Length; i++)
             {
-                pdas[i] = entMan.SpawnEntity(Pda, map.GridCoords);
+                pdas[i] = entMan.SpawnAttachedTo(Pda, map.GridCoords);
             }
 
-            var ghost = entMan.SpawnEntity(GameTicker.ObserverPrototypeName, map.GridCoords);
+            var ghost = entMan.SpawnAttachedTo(GameTicker.ObserverPrototypeName, map.GridCoords);
             minds.WipeMind(session.ContentData()?.Mind);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, ghost);
 

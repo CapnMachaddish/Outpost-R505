@@ -7,7 +7,7 @@ using Content.Shared.FixedPoint;
 namespace Content.Server._WG.Cooking;
 
 /// <summary>Applies <see cref="WGMendOrgans"/> to Wolfmed organ health.</summary>
-public sealed class WGOrganMendSystem : EntitySystem
+public sealed partial class WGOrganMendSystem : EntitySystem
 {
     [Dependency] private OrganHealthSystem _organs = default!;
     [Dependency] private SharedBodySystem _body = default!;

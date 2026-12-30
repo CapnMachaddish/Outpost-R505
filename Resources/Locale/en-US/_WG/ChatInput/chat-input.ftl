@@ -1,4 +1,5 @@
 wg-chat-input-compose-tooltip = Open a bigger editor for long messages. Click again to close it.
+wg-chat-input-emoji-tooltip = Add an emoji. Emoji work in LOOC and OOC.
 wg-chat-input-help-tooltip = Prefixes, keys and formatting.
 wg-chat-input-filter-tooltip = Choose which channels this tab shows, and which words get a message highlighted.
 
@@ -15,6 +16,12 @@ wg-chat-help-text =
     |italic|  +bold+  ^small^
     { "" }[color=#a0a0a0]They stack: +bold with |italic| inside+ shows both. Put ~ before a symbol to type it as itself, like ~+.[/color]
 
+    { "" }[bold]Color and effects[/bold]
+    { "" }\[color=red][color=red]words[/color]\[/color]
+    { "" }\[gradient=#ff4040,#4080ff]words\[/gradient]
+    { "" }\[rainbow]words\[/rainbow]  \[shake]  \[wave]  \[scramble]
+    { "" }[color=#a0a0a0]Color names and hex codes work, and a gradient takes 2 to 8 of them. These work in speech, whispers, emotes, subtle emotes, on the radio and on paper, and the composer has buttons for them.[/color]
+
     { "" }[bold]Speaking in an emote[/bold]
     { "" }*leans in. "Over here." She waves.
     { "" }[color=#a0a0a0]Words in quotes are said aloud, in your language and accent. People who don't know the language hear them garbled.[/color]
@@ -28,12 +35,9 @@ wg-chat-compose-placeholder = Write your message here. Pick its channel at the t
 wg-chat-compose-hint = Ctrl+Enter sends. Closing keeps your draft.
 wg-chat-compose-to = To:
 wg-chat-compose-channel-tooltip = Where this message goes. It starts on the chat box's channel, and your radio channels are listed under Radio.
-wg-chat-compose-bold = Bold
-wg-chat-compose-bold-tooltip = Puts + around the selected text to make it bold. Press again to take it off. With nothing selected, adds a pair to type between.
-wg-chat-compose-italic = Italic
-wg-chat-compose-italic-tooltip = Puts | around the selected text to make it italic. Press again to take it off. With nothing selected, adds a pair to type between.
-wg-chat-compose-small = Small
-wg-chat-compose-small-tooltip = Puts ^ around the selected text to make it small. Press again to take it off. With nothing selected, adds a pair to type between.
+wg-chat-compose-bold-tooltip = Bold. Puts + around the selected text. Press again to take it off. With nothing selected, adds a pair to type between.
+wg-chat-compose-italic-tooltip = Italic. Puts | around the selected text. Press again to take it off. With nothing selected, adds a pair to type between.
+wg-chat-compose-small-tooltip = Small. Puts ^ around the selected text. Press again to take it off. With nothing selected, adds a pair to type between.
 wg-chat-compose-note-plain = { $channel } has no formatting, so + | and ^ show as typed.
 wg-chat-compose-note-folded = { $channel } messages are one line. New lines become spaces.
 wg-chat-compose-note-plain-folded = { $channel } has no formatting and its messages are one line. New lines become spaces.
@@ -48,12 +52,12 @@ wg-chat-selector-override = → { $name }
 wg-chat-selector-override-tooltip = The prefix you typed sends this message here instead of { $selected }.
 wg-chat-selector-remaining-tooltip = { $remaining } characters left on { $channel }.
 
-ui-options-wg-chat-show-remaining = Show characters left in the channel button
-ui-options-wg-chat-show-remaining-low = Below a fifth of the limit
-ui-options-wg-chat-show-remaining-always = Always while typing
-ui-options-wg-chat-show-remaining-never = Never, only the bar
-ui-options-wg-chat-escape-clears = Escape clears what you typed
-ui-options-wg-chat-ghost-hide-subtle = Hide Subtle emotes while a ghost
+ui-options-wg-chat-show-remaining = Show Characters Left in the Channel Button
+ui-options-wg-chat-show-remaining-low = Below a Fifth of the Limit
+ui-options-wg-chat-show-remaining-always = Always While Typing
+ui-options-wg-chat-show-remaining-never = Never, Only the Bar
+ui-options-wg-chat-escape-clears = Escape Clears What You Typed
+ui-options-wg-chat-ghost-hide-subtle = Hide Subtle Emotes While a Ghost
 ui-options-wg-chat-ghost-hide-subtle-tooltip = As a ghost or observer you won't see other players' Subtle emotes. AGS emotes are never shown to ghosts anyway.
 
 wg-chat-refused-channel = You can't send on { $channel } right now. Your message is still in the box.

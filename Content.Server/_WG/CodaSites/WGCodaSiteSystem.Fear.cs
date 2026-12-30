@@ -11,6 +11,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.CodaSites;
@@ -18,6 +19,8 @@ namespace Content.Server._WG.CodaSites;
 /// <summary>The fear sites: the Orchard's vines, the Graveyard Field's rocks, the Waiting Room's board and the Tower's replays.</summary>
 public sealed partial class WGCodaSiteSystem
 {
+    private static readonly ProtoId<Content.Shared.Radio.RadioChannelPrototype> FearChannel = "Common";
+
     private static readonly Regex Digits = new(@"\d", RegexOptions.Compiled);
 
     [Dependency] private Content.Server._EinsteinEngines.Language.LanguageSystem _language = default!;
@@ -89,7 +92,7 @@ public sealed partial class WGCodaSiteSystem
                 continue;
 
             var step = steps[0];
-            root.Vines.Add(Spawn(root.Vine, _map.GridTileToLocal(grid, gridComp, step)));
+            root.Vines.Add(SpawnAttachedTo(root.Vine, _map.GridTileToLocal(grid, gridComp, step)));
         }
     }
 
@@ -125,7 +128,7 @@ public sealed partial class WGCodaSiteSystem
                 continue;
 
             if (hanged.Comp.Rises.Count > 0)
-                Spawn(_random.Pick(hanged.Comp.Rises), Transform(hanged).Coordinates);
+                SpawnAttachedTo(_random.Pick(hanged.Comp.Rises), Transform(hanged).Coordinates);
             QueueDel(hanged);
         }
     }
@@ -154,6 +157,7 @@ public sealed partial class WGCodaSiteSystem
         if (ent.Comp.Index >= dead.Count)
             return;
 
+        TurnSong(Transform(ent).GridUid, 0.8f, TimeSpan.FromSeconds(30));
         var coords = Transform(ent).Coordinates;
         var nearest = Players()
             .Where(p => Transform(p.Mob).GridUid == Transform(ent).GridUid)
@@ -199,6 +203,7 @@ public sealed partial class WGCodaSiteSystem
             board.Number++;
             var (session, mob) = living[(board.Number - 1) % living.Count];
             board.Called.Add(session.UserId);
+            TurnSong(boardXform.GridUid, 0.8f, TimeSpan.FromSeconds(20));
             _driftMind.Add(mob, board.Drift, WGDriftFlavour.Unmooring);
             _popup.PopupEntity(Loc.GetString("wg-codasite-waiting-called", ("number", board.Number)), mob, session,
                 PopupType.LargeCaution);
@@ -300,7 +305,7 @@ public sealed partial class WGCodaSiteSystem
             if (clients.Count == 0)
                 return;
 
-            var channel = _proto.Index<Content.Shared.Radio.RadioChannelPrototype>("Common");
+            var channel = _proto.Index(FearChannel);
             var wrapped = Loc.GetString("chat-radio-message-wrap",
                 ("color", channel.Color),
                 ("fontType", "Default"),

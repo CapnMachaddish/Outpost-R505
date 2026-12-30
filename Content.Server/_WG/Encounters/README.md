@@ -8,9 +8,10 @@ completed, one side left, nothing left) and removes its ships once no player is 
 
 `WGEncounterSchedulerSystem` is the storyteller: it works to a `wgEncounterPreset` (budget, pace, mix), places
 round-start encounters once the stations exist, then starts weighted encounters that fit, in open space, beside a
-station or on a circuit of several. It is off until `wg.encounters.enabled` is set. `WGEncounterVoteSystem` has the
+station or on a circuit of several. Open space leaves out the Coda, whose band sets `encounters: false`; an encounter with a
+`latticeBand` goes to its band all the same. It is off until `wg.encounters.enabled` is set. `WGEncounterVoteSystem` has the
 lobby vote for the preset. `WGEncounterZoneSystem` warns player ships of another company off a ship's warning zone
-and has its crew fire on them inside its attack zone, until they leave the warning zone unless they fired back; the hail and the call to arms are made once for a side, by
+and has its crew fire on them inside its attack zone, until they leave the warning zone unless they fired back (with `sparesParked`, a ship lying still is only hailed until it fires); the hail and the call to arms are made once for a side, by
 whichever of its ships speaks first, however many hold the zone, and the radar draws one pair of rings round a side
 (its widest ranges plus the spread of its ships) rather than a ring per hull. Whose side a vessel is on is judged by
 conduct as well as colours: `WGEncounterRewardSystem` answers the crews' friendly-fire query, vouching for a vessel
@@ -102,7 +103,12 @@ their zones standing until cleanup, where every other resolved encounter's zones
 
 A resolved ship is never removed while players are aboard, while it is docked with a player-owned ship (one with a
 deed), or within `wg.encounters.cleanup_grace` (300 s) of the last time either was true, so stepping off a wreck to
-fetch tools doesn't lose it.
+fetch tools doesn't lose it. Otherwise it goes once no player has been within `wg.encounters.cleanup_range` (2500 m) for
+`wg.encounters.cleanup_delay` (300 s), or, however near players are, `wg.encounters.cleanup_linger` (1200 s) after the
+last visit to or fight with any ship of the encounter, so working through the wrecks one by one doesn't lose the rest.
+A beaten or derelict ship also stays while a player-owned ship, crewed or not, is within `wg.encounters.wreck_range`
+(500 m, 0 for never) of it, up to that same linger, even if its encounter is jumping out. One that can still fly leaves
+as usual.
 
 An encounter an admin starts, from the window or the command, is pinned unless told otherwise (the "Keep until ended"
 box, or `jump` on the command): it has no clock, takes no slot under the scheduler's cap, never jumps out, and its
@@ -178,6 +184,20 @@ or Scallywag, Veteran, four guards, 150000 toll, 90000 base). The admin window a
 extorter is doing (roaming, closing on a ship, hailing with the attempt, waiting for an answer, boarding) and what any
 warrant pays now.
 
+A ship's `traits` are numob traits its crew get after their profile's (NpcCrew's `WGCrewShipTraitsComponent`), such
+as a ship doctrine or a temper of its own (ShipTactics): the contract ace flies `WGShipDoctrineAce`, a warlord is
+pinned aggressive.
+
+A ship with `playerTargetsOnly` is there for players: its zones leave other encounters' ships alone and theirs leave
+it alone (`WGEncounterZoneSystem.WatchRivals`), except a foe-limited escort wing such as a favour's, which still
+fights one with its foes aboard; its hull carries NpcCrew's `WGCrewTruceComponent` until it is
+claimed, so no NPC crew's stray fire is an attack to it. A side of its own encounter written against it is still
+fought. Contract targets use it, so two contracts' quarry that drift together don't fight each other.
+`WGEncounterSystem.Ally(encounter, with)` has an encounter's ships fly under another's battlegroups, side for side
+(the sides written in its prototype), so the two are one formation: neither's zones or guns take the other for an
+intruder. An alliance with one that is itself allied joins its ally. A contract target's friends (an ambush with no
+`encounter` of its own) are allied to it this way.
+
 A ship with `zoneTargets: Interrogate` (the ADS) fires on nobody until asked: `WGEncounterInterrogationSystem`
 hails each crewed player ship in its warning zone from its helm and asks `{zoneLines}-hail-question` with YES and NO.
 YES puts the ship in `Declared` on every ship of the encounter, and the zone warns and fires on it as any intruder;
@@ -191,6 +211,13 @@ there. A trader whose crew are alerted declines every hail.
 A ship docked to a station (a station member without a deed) is in sanctuary (`DockedAtStation`): hunts, extorters,
 `@player` objectives, the Reaver raids and intercepts and the zones never pick it, and a hunter, extorter, raid or
 patrol already on it lets it go when it berths. A hull boarders stole from the Reavers has none (`.Stolen`).
+
+A new player's ship (`WGNewbieSystem.IsNewbieShip`, "(L)" on radar) is never boarded. Hunters, extorters and abductors
+pass it over, and Reaver boarders and the pirates after a Scion are not sent at it. One that gets the tag before anyone is
+aboard is let go: guards on their way over are called back, and the ship casts off if it has docked and looks for another.
+Once any of the crew has crossed (`Landed`), the tag changes nothing. An extorter threatens only boarding, so it makes no
+demand of a new player's ship either, and takes no toll from one. Guns, zones and `@player` objectives treat it like any
+other ship. An admin's Extort or Board order at one is refused.
 
 Boarders and extorters are stealth ships (`stealth: true`): their IFF label is off for good, so a scope shows an
 unknown contact, and their encounter never comes onto the sector markers unless an admin reveals it. Every hunting
@@ -222,7 +249,8 @@ or downed one of its crewmen in person (crews carry a `KillTrackerComponent`; ki
 split per attacking ship and then per head, a boarding party counting as one more ship, with a fifth for the players aboard any supporter grids, and returns how many
 were paid, and its optional `extraCredits` are further rewards of which only the faction credits are handed out, so one
 bounty can pay several navies, and its optional `helperMobs` collects everyone it was shared among; `GetHelpers` is
-the helper rule it shares with the Decided payout. The scheduler's `IsClearSpace` and `Stations` give placement checks, and
+the helper rule it shares with the Decided payout. The scheduler's `IsClearSpace` and `Stations` give placement checks (planets,
+vehicle interiors and the pockets behind rifts are never open space), and
 the broadcast by-ref `WGEncounterCollectMarkersEvent` (add markers of your own, as the ShipPa SOS does), `WGEncounterWeightEvent` (change a candidate's weight) and `WGEncounterStationsEvent` (drop stations
 from a map's list) let other modules shape what it picks and where.
 
@@ -283,6 +311,7 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterSystem.Radar.cs`](Systems/WGEncounterSystem.Radar.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterSystem.Simulation.cs`](Systems/WGEncounterSystem.Simulation.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterSystem.Stranded.cs`](Systems/WGEncounterSystem.Stranded.cs)
+- [`Content.Server/_WG/Encounters/Systems/WGEncounterSystem.Wrecks.cs`](Systems/WGEncounterSystem.Wrecks.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterTraderHailSystem.cs`](Systems/WGEncounterTraderHailSystem.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterVoteSystem.cs`](Systems/WGEncounterVoteSystem.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterZoneSystem.cs`](Systems/WGEncounterZoneSystem.cs)
@@ -318,6 +347,7 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterCodaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterCodaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Abduct.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Abduct.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.AdminOrders.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.AdminOrders.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.AuditLifecycle.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.AuditLifecycle.cs)
@@ -341,8 +371,11 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NewbieShips.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NewbieShips.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.ParkedShips.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.ParkedShips.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.PlayerTargetsOnly.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.PlayerTargetsOnly.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Reactor.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Reactor.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Retrofit.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Retrofit.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Sanctuary.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Sanctuary.cs)

@@ -26,7 +26,7 @@ public sealed partial class WGBilliardsCueRackComponent : Component
 /// Hands out cues from a table's rack and takes them back. Every piece of a multi-piece table reaches the rack of the
 /// piece holding the game.
 /// </summary>
-public sealed class WGBilliardsCueRackSystem : EntitySystem
+public sealed partial class WGBilliardsCueRackSystem : EntitySystem
 {
     [Dependency] private SharedBilliardsTableSystem _billiards = default!;
     [Dependency] private SharedHandsSystem _hands = default!;

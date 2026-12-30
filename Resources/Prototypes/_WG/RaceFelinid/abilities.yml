@@ -1,0 +1,45 @@
+- type: entity
+  id: WGActionCatnap
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 5
+    itemIconStyle: NoItem
+    icon:
+      sprite: Clothing/Head/Hats/pyjamasyndicatered.rsi
+      state: icon
+    iconColor: "#e8c890"
+    event: !type:WGCatnapActionEvent
+
+# Waiting by a mousehole, and something stirring in it.
+- type: alert
+  id: WGMouseholeWait
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/ear-listen.svg.192dpi.png
+  name: wg-felinid-mouse-wait-alert-name
+  description: wg-felinid-mouse-wait-alert-desc
+
+- type: alert
+  id: WGMouseholeGrab
+  clickEvent: !type:WGMouseGrabAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+  name: wg-felinid-mouse-grab-alert-name
+  description: wg-felinid-mouse-grab-alert-desc
+
+# A Felinid asks for a lap, and is asleep in it.
+- type: alert
+  id: WGLapAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+  name: wg-felinid-lap-ask-alert-name
+  description: wg-felinid-lap-ask-alert-desc
+
+- type: alert
+  id: WGLapCat
+  clickEvent: !type:WGLapEndAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+  name: wg-felinid-lap-cat-alert-name
+  description: wg-felinid-lap-cat-alert-desc

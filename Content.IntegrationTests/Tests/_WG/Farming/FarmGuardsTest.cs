@@ -21,8 +21,8 @@ public sealed class FarmGuardsTest
 
         await server.WaitAssertion(() =>
         {
-            var farmer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var hen = entMan.SpawnEntity("MobChicken", map.GridCoords);
+            var farmer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var hen = entMan.SpawnAttachedTo("MobChicken", map.GridCoords);
             var mood = entMan.EnsureComponent<WGAnimalMoodComponent>(hen);
             var before = mood.Mood;
 
@@ -63,10 +63,10 @@ public sealed class FarmGuardsTest
 
         EntityUid Queued(MapCoordinates at)
         {
-            var farmer = entMan.SpawnEntity("MobHuman", at);
-            var mayo = entMan.SpawnEntity("WGFarmMayoMachine", at);
+            var farmer = entMan.Spawn("MobHuman", at);
+            var mayo = entMan.Spawn("WGFarmMayoMachine", at);
             for (var i = 0; i < 3; i++)
-                entMan.EventBus.RaiseLocalEvent(mayo, new InteractUsingEvent(farmer, entMan.SpawnEntity("FoodEgg", at), mayo, entMan.GetComponent<TransformComponent>(mayo).Coordinates));
+                entMan.EventBus.RaiseLocalEvent(mayo, new InteractUsingEvent(farmer, entMan.Spawn("FoodEgg", at), mayo, entMan.GetComponent<TransformComponent>(mayo).Coordinates));
             Assert.That(entMan.GetComponent<WGProcessorComponent>(mayo).Queue, Has.Count.EqualTo(2));
             return mayo;
         }

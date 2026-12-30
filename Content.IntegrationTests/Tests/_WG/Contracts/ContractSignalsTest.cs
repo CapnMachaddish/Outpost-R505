@@ -85,8 +85,8 @@ public sealed class ContractSignalsTest
                 Assert.That(entMan.GetComponent<WGPlanetPoiComponent>(ground).NetworkReady, Is.True, "The world's sites were never placed.");
 
                 var central = ContractFlowTest.Station(server, stations, Vector2.Zero, "Frontier");
-                board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-                mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+                board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+                mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
                 var minds = entMan.System<SharedMindSystem>();
                 var mind = minds.CreateMind(pair.Player!.UserId, "Test Prospector");
                 minds.TransferTo(mind.Owner, mob);

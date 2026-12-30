@@ -59,9 +59,9 @@ public sealed class DrydockHailTest
         await server.WaitPost(() =>
         {
             DrydockTest.SetFloor(pair, map.Grid, 3);
-            console = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
+            console = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
             SetPowered(pair, console);
-            pilot = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            pilot = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, pilot);
         });
 

@@ -22,7 +22,7 @@ namespace Content.Server._WG.NanoChat;
 /// Gives NanoChat cards their numbers, keeps a character's number from round to round, tracks which PDA a card is in
 /// and scrambles a microwaved card. A spawned character's number joins its company's group. A cyborg's built-in PDA reads the ID card the cyborg was issued.
 /// </summary>
-public sealed class NanoChatSystem : SharedNanoChatSystem
+public sealed partial class NanoChatSystem : SharedNanoChatSystem
 {
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IRobustRandom _random = default!;

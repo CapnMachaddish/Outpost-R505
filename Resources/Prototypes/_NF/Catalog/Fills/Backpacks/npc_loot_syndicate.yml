@@ -73,9 +73,9 @@
   components:
   - type: SpawnItemsOnUse
     items:
-      - id: WeaponRevolverPythonAP
-      - id: SpeedLoader357_magnumAP
-      - id: SpeedLoader357_magnumAP
+      - id: WeaponRevolverPython
+      - id: SpeedLoader357_magnumFMJ
+      - id: SpeedLoader357_magnumFMJ
       - id: SpaceCash5000
       # Bonus Loot T3
       - id: SpaceCash1000

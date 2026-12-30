@@ -32,8 +32,8 @@ public sealed class InteractionSparkTest
 
         await server.WaitPost(() =>
         {
-            igniter = server.EntMan.SpawnEntity("Igniter", map.GridCoords);
-            welder = server.EntMan.SpawnEntity("Welder", map.GridCoords);
+            igniter = server.EntMan.SpawnAttachedTo("Igniter", map.GridCoords);
+            welder = server.EntMan.SpawnAttachedTo("Welder", map.GridCoords);
         });
 
         await pair.RunTicksSync(2);
@@ -52,7 +52,7 @@ public sealed class InteractionSparkTest
 
         // The bluespace flash sparks on spawn and is blacklisted from the portals it spawns on.
         EntityUid flash = default;
-        await server.WaitPost(() => flash = server.EntMan.SpawnEntity("EffectFlashBluespace", map.GridCoords));
+        await server.WaitPost(() => flash = server.EntMan.SpawnAttachedTo("EffectFlashBluespace", map.GridCoords));
         await pair.RunTicksSync(2);
         Assert.That(CountProto(server, "WGEffectSparksBluespace"), Is.GreaterThan(0), "the bluespace flash did not spark");
         Assert.That(server.EntMan.HasComponent<PortalBlacklistComponent>(flash), Is.True,
@@ -86,7 +86,7 @@ public sealed class InteractionSparkTest
         var map = await pair.CreateTestMap();
 
         EntityUid box = default;
-        await server.WaitPost(() => box = server.EntMan.SpawnEntity("WGTestSparkingBox", map.GridCoords));
+        await server.WaitPost(() => box = server.EntMan.SpawnAttachedTo("WGTestSparkingBox", map.GridCoords));
         await pair.RunTicksSync(10);
 
         var clientBox = client.EntMan.GetEntity(server.EntMan.GetNetEntity(box));

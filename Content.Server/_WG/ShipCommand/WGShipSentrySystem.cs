@@ -13,7 +13,7 @@ namespace Content.Server._WG.ShipCommand;
 /// attacker. Every couple of seconds each sentry lets go of targets that are down or have left the ship, and of
 /// trespassers its crew's boarding rule no longer marks hostile.
 /// </summary>
-public sealed class WGShipSentrySystem : EntitySystem
+public sealed partial class WGShipSentrySystem : EntitySystem
 {
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private MobStateSystem _mobs = default!;

@@ -111,7 +111,7 @@ public static class PlanetFixture
         return layers;
     }
 
-    /// <summary>Builds an Asclepiu stack owned by a sector body on its own map.</summary>
+    /// <summary>Builds an Asclepiu stack owned by a sector body on its own map, with no grid on that map.</summary>
     public static async Task<(List<EntityUid> Layers, EntityUid Body, EntityUid BodyMap)> BuildOwnedStack(TestPair pair)
     {
         var server = pair.Server;
@@ -123,7 +123,10 @@ public static class PlanetFixture
 
         await server.WaitPost(() =>
         {
-            body = entMan.SpawnEntity(PlanetBodyProto, new MapCoordinates(Vector2.Zero, map.MapId));
+            // The map's own grid would drift in the planet's well. After 30 s it is captured, and if the test ends while
+            // it is on the way, its hop has neither map left to land on.
+            entMan.DeleteEntity(map.Grid.Owner);
+            body = entMan.Spawn(PlanetBodyProto, new MapCoordinates(Vector2.Zero, map.MapId));
 
             // The production writer, so Sanctioned mirrors the surface prototype.
             ApplySurfaceTo(pair, body, SurfaceProto);
@@ -152,7 +155,7 @@ public static class PlanetFixture
 
         await server.WaitPost(() =>
         {
-            viewer = entMan.SpawnEntity(proto, new EntityCoordinates(map, pos));
+            viewer = entMan.SpawnAttachedTo(proto, new EntityCoordinates(map, pos));
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
         });
 
@@ -232,27 +235,35 @@ public static class PlanetFixture
     /// <summary>Width and height of the test hull, in tiles.</summary>
     private const int HullSize = 15;
 
-    /// <summary>Builds a 15x15 flyable test hull (console, gyro, FTL drive, cold gravgen, four thrusters) and lets it settle.</summary>
-    public static async Task<EntityUid> BuildHull(TestPair pair, MapId map, Vector2? offset = null)
+    /// <summary>
+    /// Builds a 15x15 flyable test hull (console, gyro, FTL drive, cold gravgen, four thrusters) and lets it settle.
+    /// <paramref name="firstTile"/> moves the tiles away from the grid's origin, as a mapped ship's often are.
+    /// </summary>
+    public static async Task<EntityUid> BuildHull(TestPair pair, MapId map, Vector2? offset = null, Vector2i firstTile = default)
     {
         var grid = EntityUid.Invalid;
 
         await pair.Server.WaitPost(() =>
         {
-            var hull = CreateHull(pair, map, offset ?? Vector2.Zero, HullSize, HullSize);
+            var hull = CreateHull(pair, map, offset ?? Vector2.Zero, HullSize, HullSize, firstTile);
 
-            SpawnOnHull(pair, hull, "ComputerShuttle", 2, 2);
-            SpawnOnHull(pair, hull, "DebugGyroscope", 7, 2);
+            void Spawn(string proto, int x, int y, double degrees = 0)
+            {
+                SpawnOnHull(pair, hull, proto, firstTile.X + x, firstTile.Y + y, degrees);
+            }
+
+            Spawn("ComputerShuttle", 2, 2);
+            Spawn("DebugGyroscope", 7, 2);
             // A hull has no FTL range without a powered drive.
-            SpawnOnHull(pair, hull, "MachineFTLDrive", 11, 2);
-            SpawnOnHull(pair, hull, GravgenProto, 7, 7);
-            SpawnOnHull(pair, hull, "AirlockShuttle", 0, 7, 270);
+            Spawn("MachineFTLDrive", 11, 2);
+            Spawn(GravgenProto, 7, 7);
+            Spawn("AirlockShuttle", 0, 7, 270);
 
             // Thruster facing picks the LinearThrust index: South 0, East 1, North 2, West 3.
-            SpawnOnHull(pair, hull, "DebugThruster", 1, 1);
-            SpawnOnHull(pair, hull, "DebugThruster", 13, 1, 90);
-            SpawnOnHull(pair, hull, "DebugThruster", 1, 13, 180);
-            SpawnOnHull(pair, hull, "DebugThruster", 13, 13, 270);
+            Spawn("DebugThruster", 1, 1);
+            Spawn("DebugThruster", 13, 1, 90);
+            Spawn("DebugThruster", 1, 13, 180);
+            Spawn("DebugThruster", 13, 13, 270);
 
             FinishHull(pair, hull);
             grid = hull;
@@ -292,7 +303,7 @@ public static class PlanetFixture
     }
 
     /// <summary>Creates a grid and floors it in one SetTiles call, because every tile change re-floods the CE connectors.</summary>
-    private static EntityUid CreateHull(TestPair pair, MapId map, Vector2 offset, int width, int height)
+    private static EntityUid CreateHull(TestPair pair, MapId map, Vector2 offset, int width, int height, Vector2i firstTile = default)
     {
         var server = pair.Server;
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
@@ -305,7 +316,7 @@ public static class PlanetFixture
         for (var x = 0; x < width; x++)
         for (var y = 0; y < height; y++)
         {
-            tiles.Add((new Vector2i(x, y), floor));
+            tiles.Add((firstTile + new Vector2i(x, y), floor));
         }
 
         server.System<SharedMapSystem>().SetTiles(grid.Owner, grid.Comp, tiles);
@@ -316,7 +327,7 @@ public static class PlanetFixture
     private static void SpawnOnHull(TestPair pair, EntityUid hull, string proto, int x, int y, double degrees = 0)
     {
         var server = pair.Server;
-        var uid = server.EntMan.SpawnEntity(proto, new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
+        var uid = server.EntMan.SpawnAttachedTo(proto, new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
 
         if (degrees != 0)
             server.System<SharedTransformSystem>().SetLocalRotation(uid, Angle.FromDegrees(degrees));
@@ -429,7 +440,7 @@ public static class PlanetFixture
 
             Assert.That(console, Is.Not.EqualTo(EntityUid.Invalid), "The hull has no shuttle console to pilot from.");
 
-            pilot = entMan.SpawnEntity(ViewerProto, new EntityCoordinates(hull, new Vector2(2.5f, 3.5f)));
+            pilot = entMan.SpawnAttachedTo(ViewerProto, new EntityCoordinates(hull, new Vector2(2.5f, 3.5f)));
             var pilotComp = entMan.EnsureComponent<PilotComponent>(pilot);
             pilotComp.Console = console;
             pilotComp.HeldButtons = button;
@@ -476,7 +487,7 @@ public static class PlanetFixture
         {
             for (var i = 0; i < count; i++)
             {
-                var uid = entMan.SpawnEntity("WGThrusterLanding", new EntityCoordinates(hull, new Vector2(1.5f + i, 1.5f)));
+                var uid = entMan.SpawnAttachedTo("WGThrusterLanding", new EntityCoordinates(hull, new Vector2(1.5f + i, 1.5f)));
 
                 // No cabling on a code-built hull.
                 receiver.SetNeedsPower(uid, false);

@@ -43,7 +43,7 @@ public sealed class PlanetGroundTakeoffTest
             Assert.That(levels.WgLiftoffHold(ground), Is.Not.Null, "liftoff had no reason to refuse the planet");
             Assert.That(server.System<ShuttleSystem>().CanFTL(ground, out _), Is.False, "the planet could FTL");
 
-            var console = entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
+            var console = entMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
             Assert.That(entMan.GetComponent<TransformComponent>(console).GridUid, Is.EqualTo(ground));
         });
 

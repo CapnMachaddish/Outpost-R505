@@ -45,8 +45,8 @@ public sealed class DeafSpeechTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            listener = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            speaker = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            listener = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            speaker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, listener);
             entMan.EnsureComponent<DeafComponent>(listener);
         });

@@ -32,7 +32,7 @@ namespace Content.Server._WG.NanoChat;
 /// hear that channel, as headsets do. Ghosts read delivered messages in chat unless they are sent subtle; admin
 /// ghosts read those too. Group chats (<see cref="NanoChatGroupSystem"/>) reach every member the same way.
 /// </summary>
-public sealed class NanoChatCartridgeSystem : EntitySystem
+public sealed partial class NanoChatCartridgeSystem : EntitySystem
 {
     [Dependency] private CartridgeLoaderSystem _loader = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
@@ -474,7 +474,8 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
         if (map == MapId.Nullspace)
             return false;
 
-        var servers = EntityQueryEnumerator<TelecomServerComponent, EncryptionKeyHolderComponent, ApcPowerReceiverComponent, TransformComponent>();
+        // One on a station in stasis still relays.
+        var servers = AllEntityQuery<TelecomServerComponent, EncryptionKeyHolderComponent, ApcPowerReceiverComponent, TransformComponent>();
         while (servers.MoveNext(out _, out var keys, out var power, out var xform))
         {
             if (xform.MapID == map && power.Powered && keys.Channels.Contains(channel))

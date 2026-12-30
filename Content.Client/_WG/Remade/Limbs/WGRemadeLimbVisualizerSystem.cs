@@ -14,9 +14,8 @@ public sealed partial class WGRemadeLimbVisualsComponent : Component
 }
 
 /// <summary>Hides the layers of severed limbs, and draws a dead mob as its remaining lying limbs or, failing that, its dead state.</summary>
-public sealed class WGRemadeLimbVisualizerSystem : EntitySystem
+public sealed partial class WGRemadeLimbVisualizerSystem : EntitySystem
 {
-    [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 

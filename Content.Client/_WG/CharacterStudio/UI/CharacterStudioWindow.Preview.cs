@@ -5,6 +5,8 @@ using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
 using Content.Shared._WG.GearMounts;
 using Content.Shared._WG.Modsuits.Components;
+using Content.Shared._WG.Underwear;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
@@ -244,6 +246,7 @@ public sealed partial class CharacterStudioWindow
 
         ForgetOldDrafts();
         _bakedArt = _committed;
+        OnBodyShown?.Invoke(); // WOLFGATE(RaceProtogen): the visor window shows the body too
         ShowPoses();
         UpdateStack();
         UpdateDrawing();
@@ -343,7 +346,7 @@ public sealed partial class CharacterStudioWindow
         var inventory = _entMan.System<InventorySystem>();
         foreach (var (slot, item) in _proto.Index(gear).Equipment)
         {
-            Equip(inventory, doll, _entMan.SpawnEntity(item, MapCoordinates.Nullspace), slot);
+            Equip(inventory, doll, _entMan.Spawn(item, MapCoordinates.Nullspace), slot);
         }
     }
 
@@ -384,7 +387,7 @@ public sealed partial class CharacterStudioWindow
                 continue;
 
             Strip(inventory, doll, slot);
-            var raised = _entMan.SpawnEntity(piece, MapCoordinates.Nullspace);
+            var raised = _entMan.Spawn(piece, MapCoordinates.Nullspace);
             // A modsuit's parts are drawn sealed, as they are in use.
             if (_entMan.HasComponent<ModPartComponent>(raised))
                 _entMan.System<SharedAppearanceSystem>().SetData(raised, ModSuitVisuals.Sealed, true);
@@ -437,13 +440,20 @@ public sealed partial class CharacterStudioWindow
                 continue;
 
             if (DraftOf(marking) is { } key)
-                worn.Add(new CustomMarking(key, marking.Placement));
+                worn.Add(new CustomMarking(key, marking.Placement, marking.Sides));
         }
 
         humanoid.CustomMarkings = worn;
         humanoid.BodyRig = _doc.Body == null ? null : _localKey;
+        if (_character != null)
+        {
+            humanoid.BodyRigUnderwear = _character.BodyRig == null || _character.BodyRigUnderwear;
+            _character.ApplyUnderwearDefaults(humanoid);
+        }
+
         humanoid.BodyRigPresent = ulong.MaxValue;
         _bodies.Refresh(doll);
+        DressVisor(doll); // WOLFGATE(RaceProtogen): the visor as it was changed beside the studio
         if (uid != _body)
             DressMounts(doll);
     }
@@ -468,7 +478,8 @@ public sealed partial class CharacterStudioWindow
 
         foreach (var mount in wanted)
         {
-            Equip(inventory, doll, _entMan.SpawnEntity(_proto.Index(mount.Type).Sample, MapCoordinates.Nullspace), mount.Slot);
+            if (_proto.Index(mount.Type).Sample is { } sample)
+                Equip(inventory, doll, _entMan.Spawn(sample, MapCoordinates.Nullspace), mount.Slot);
         }
     }
 
@@ -578,7 +589,7 @@ public sealed partial class CharacterStudioWindow
         }
         else
         {
-            var size = _cfg.GetCVar(BodyRigCVars.ShapeStats) ? BodyRigSize.Mass(Shows(body)) : 1f;
+            var size = _cfg.GetCVar(BodyRigCVars.ShapeStats) ? Measures(body).Mass : 1f;
             _summary.Text = Loc.GetString("wg-character-studio-summary",
                 ("size", Percent(size)),
                 ("parts", body.Parts.Count),
@@ -594,6 +605,7 @@ public sealed partial class CharacterStudioWindow
 
             _summary.ToolTip = _summary.Text;
             _taskList = StudioChecklist.Of(body, _bodies.Limits);
+            CheckGarments(body);
             var unknown = _entMan.System<WGGearMountSystem>().UnknownMount(body);
             if (unknown >= 0)
                 _taskList.Add(new StudioTask("wg-body-rig-error-mount", true, unknown));
@@ -624,6 +636,40 @@ public sealed partial class CharacterStudioWindow
         _tasksButton.Text = Loc.GetString("wg-character-studio-tasks-count", ("count", _taskList.Count));
         _tasksButton.ToolTip = Loc.GetString("wg-character-studio-tasks-tooltip");
         FillTasks();
+    }
+
+    /// <summary>Warns about selected designs without a matching clothing area. A bad fit never uncovers anatomy.</summary>
+    private void CheckGarments(BodyRigData body)
+    {
+        if (_character == null || _character.BodyRig != null && !_character.BodyRigUnderwear)
+            return;
+
+        foreach (var design in _character.Appearance.Markings)
+        {
+            if (!_proto.TryIndex<MarkingPrototype>(design.MarkingId, out var prototype))
+                continue;
+
+            var slot = UnderwearSlots.Of(prototype.MarkingCategory);
+            if (slot == UnderwearSlot.None || (_character.HiddenUnderwear & slot) != 0)
+                continue;
+
+            var anchor = slot switch
+            {
+                UnderwearSlot.Top => BodyRigAnchorSlot.Undershirt,
+                UnderwearSlot.Bottom => BodyRigAnchorSlot.Bottoms,
+                _ => BodyRigAnchorSlot.Socks,
+            };
+            if (body.GetAnchor(anchor) != null)
+                continue;
+
+            var map = BodyRigRules.WarpedIndex(slot == UnderwearSlot.Socks ? "shoes" : "jumpsuit");
+            var part = BodyRigRules.GarmentPart(body, anchor);
+            var fitted = slot == UnderwearSlot.Socks
+                ? body.Parts.Exists(p => BodyRigRules.Covers(map, p.Wears[map]))
+                : part >= 0 && part < body.Parts.Count && body.Parts[part].Wears[map] == BodyRigWear.Torso;
+            if (!fitted)
+                _taskList.Add(new StudioTask($"wg-underwear-check-{slot.ToString().ToLowerInvariant()}", false, Mode: StudioMode.Anchors, Anchor: anchor));
+        }
     }
 
     private static int Percent(float share)

@@ -71,7 +71,7 @@ public sealed partial class CustomMarkingCanvas : Control
     public int Facing;
 
     /// <summary>How many art pixels the canvas spans: those of <see cref="Art"/>, or of <see cref="ArtState"/>'s frames.</summary>
-    public int Size => Art?.Size ?? (ArtState is { } state ? state.GetFrame(RsiDirection.South, 0).Size.X : Frame);
+    public new int Size => Art?.Size ?? (ArtState is { } state ? state.GetFrame(RsiDirection.South, 0).Size.X : Frame);
 
     /// <summary>The doll whose layers are drawn as the body, if any.</summary>
     public EntityUid? Body;

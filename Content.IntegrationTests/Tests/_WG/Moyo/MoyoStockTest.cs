@@ -51,8 +51,8 @@ public sealed class MoyoStockTest : WolfmedGameTest
                 {
                     // A recolourable copy stands in for the piece it copies, and the other way round.
                     var kin = gear.Where(g => g == item || IsChild(g, item) || IsChild(item, g)).Select(g => g.ID).ToList();
-                    var vendor = item.TryGetComponent<MeleeWeaponComponent>(out _, _factory) ? Weaponry
-                        : item.TryGetComponent<PressureProtectionComponent>(out _, _factory) ? AstroVend
+                    var vendor = item.TryComp<MeleeWeaponComponent>(out _, _factory) ? Weaponry
+                        : item.TryComp<PressureProtectionComponent>(out _, _factory) ? AstroVend
                         : ClothesMate;
 
                     Assert.That(kin.Any(offered.Contains), $"{item.ID} can't be picked in character setup.");
@@ -105,11 +105,11 @@ public sealed class MoyoStockTest : WolfmedGameTest
     private List<EntityPrototype> Gear()
     {
         var worn = _prototypes.EnumeratePrototypes<EntityPrototype>()
-            .Where(p => !p.Abstract && p.TryGetComponent<ClothingComponent>(out var clothing, _factory) &&
+            .Where(p => !p.Abstract && p.TryComp<ClothingComponent>(out var clothing, _factory) &&
                         clothing.RsiPath?.StartsWith("_WG/Moyo/") == true)
             .ToList();
         var attached = worn
-            .SelectMany(p => p.TryGetComponent<ToggleableClothingComponent>(out var toggle, _factory)
+            .SelectMany(p => p.TryComp<ToggleableClothingComponent>(out var toggle, _factory)
                 ? toggle.ClothingPrototypes.Values.Select(c => c.Id)
                 : [])
             .ToHashSet();

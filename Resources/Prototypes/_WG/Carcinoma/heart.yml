@@ -1,0 +1,358 @@
+- type: wgCavernEncounter
+  id: WGProgenitorChamber
+  radius: 12
+  entries:
+  - ids: [ WGProgenitorHeart ]
+  - ids: [ WGCavernNerveCluster ]
+    min: 4
+    max: 6
+    minDistance: 9
+    distance: 11
+
+- type: reagent
+  id: WGProgenitorIchor
+  name: reagent-name-wg-progenitor-ichor
+  desc: reagent-desc-wg-progenitor-ichor
+  group: Biological
+  physicalDesc: reagent-physical-desc-gloopy
+  flavor: metallic
+  color: "#f6b933"
+  metabolisms: {}
+
+- type: entity
+  id: WGProgenitorHeart
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _WG/Carcinoma/progenitor.rsi
+    drawdepth: Objects
+    layers:
+    - state: heart
+      map: [ "heart" ]
+    - sprite: _WG/Carcinoma/bladder.rsi
+      state: bud1
+      offset: 0.40625,-0.46875
+      visible: false
+      map: [ "bladder" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WGRegrowingHarvestVisuals.Harvested:
+        heart:
+          True: { scale: "0.72,0.72", color: "#766079" }
+          False: { scale: "1,1", color: "#ffffff" }
+      enum.StorageFillVisuals.FillLevel:
+        bladder:
+          "0": { visible: false }
+          "1": { state: bud1, visible: true }
+          "2": { state: bud2, visible: true }
+          "3": { state: bud3, visible: true }
+          "4": { state: bud4, visible: true }
+          "5": { state: bud5, visible: true }
+  - type: PointLight
+    color: "#ff6037"
+    radius: 5
+    energy: 1.5
+  - type: AmbientSound
+    enabled: true
+    range: 18
+    volume: -4
+    sound:
+      path: /Audio/_WG/Wolfmed/heartbeat_loop.ogg
+  - type: WGProgenitorHeart
+    orders: [ WGContractHeartSpecimens, WGContractAvatarCrest ]
+    waves:
+    - yield: 25
+      guards:
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+    - yield: 60
+      guards:
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+      - WGHeartHemophage
+      - WGHeartHemophage
+    - yield: 95
+      guards:
+      - WGHeartConductor
+      - WGHeartHemophage
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+    - yield: 130
+      guards:
+      - WGHeartStalker
+      - WGHeartSpitter
+      - WGHeartStalker
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+      - WGHeartSpitter
+      - WGHeartHemophage
+    - yield: 175
+      guards:
+      - WGHeartOsteoclast
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartStalker
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartStalker
+      - WGHeartLeukocyte
+    - yield: 220
+      guards:
+      - WGHeartBroodmother
+      - WGHeartStalker
+      - WGHeartSpitter
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+      - WGHeartStalker
+      - WGHeartStalker
+      - WGHeartOsteoclast
+      - WGHeartLeukocyte
+    - yield: 285
+      guards:
+      - WGHeartConductor
+      - WGHeartStalker
+      - WGHeartOsteoclast
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartStalker
+      - WGHeartHemophage
+      - WGHeartSpitter
+      - WGHeartSpitter
+      - WGHeartOsteoclast
+      - WGHeartLeukocyte
+      - WGHeartLeukocyte
+    - yield: 350
+      guards:
+      - WGHeartOsteoclast
+      - WGHeartOsteoclast
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartStalker
+      - WGHeartSpitter
+      - WGHeartLeukocyte
+      - WGHeartHemophage
+      - WGHeartConductor
+      - WGHeartSpitter
+      - WGHeartStalker
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+      - WGHeartHemophage
+      - WGHeartSpitter
+      - WGHeartStalker
+    - yield: 425
+      guards:
+      - WGHeartAvatar
+      - WGHeartSpitter
+      - WGHeartStalker
+      - WGHeartHemophage
+      - WGHeartSpitter
+      - WGHeartLeukocyte
+      - WGHeartConductor
+      - WGHeartHemophage
+      - WGHeartOsteoclast
+      - WGHeartStalker
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+      - WGHeartOsteoclast
+      - WGHeartHemophage
+      - WGHeartSpitter
+    - yield: 500
+      guards:
+      - WGHeartBroodmother
+      - WGHeartStalker
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartOsteoclast
+      - WGHeartStalker
+      - WGHeartSpitter
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+      - WGHeartConductor
+      - WGHeartStalker
+      - WGHeartOsteoclast
+      - WGHeartHemophage
+      - WGHeartSpitter
+      - WGHeartSpitter
+      - WGHeartStalker
+      - WGHeartHemophage
+      - WGHeartLeukocyte
+
+- type: entity
+  id: WGIchorBladder
+  parent: BaseItem
+  components:
+  - type: WGIchorBladder
+  - type: Sprite
+    sprite: _WG/Carcinoma/bladder.rsi
+    layers:
+    - state: drained
+      map: [ "sac" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.StorageFillVisuals.FillLevel:
+        sac:
+          "0": { state: drained }
+          "1": { state: bladder }
+  - type: Item
+    size: Huge
+    sprite: _WG/Carcinoma/bladder.rsi
+  - type: SolutionContainerManager
+    solutions:
+      ichor:
+        maxVol: 500
+  - type: DrainableSolution
+    solution: ichor
+  - type: ExaminableSolution
+    solution: ichor
+  - type: SolutionItemStatus
+    solution: ichor
+  - type: AmbientSound
+    enabled: false
+    range: 3
+    volume: -14
+    sound:
+      path: /Audio/_WG/Wolfmed/heartbeat_loop.ogg
+
+- type: entity
+  id: WGHeartPustule
+  parent: WGCarcinomaPimple
+  components:
+  - type: WGReactiveFlora
+    armDelay: 1.75
+    burstRadius: 2.75
+    burstDamage:
+      types:
+        Slash: 32
+        Caustic: 24
+    burstSpawns: [ WGHeartRupture ]
+    armPopup: null
+    cloudDuration: 2
+    cloudSpread: 1
+
+- type: entity
+  id: WGHeartRupture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGHeartHullStrike
+    radius: 2.75
+    damage:
+      types:
+        Slash: 90
+        Caustic: 60
+  - type: VehicleDamageMultiplier
+    multiplier: 2
+  - type: TimedDespawn
+    lifetime: 0.1
+
+- type: entity
+  id: WGHeartAcidWarning
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _WG/Caverns/digestive_acid.rsi
+    drawdepth: HighFloorObjects
+    scale: 0.7,0.7
+    layers:
+    - state: full
+      shader: unshaded
+  - type: PointLight
+    color: "#b9ed34"
+    radius: 2
+    energy: 1.5
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: SpawnOnDespawn
+    prototype: WGHeartAcid
+
+- type: entity
+  id: WGHeartAcid
+  parent: WGCavernDigestiveAcid
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Puddles
+  - type: WGDigestiveAcid
+    damage:
+      types:
+        Caustic: 30
+    whitelist:
+      components: [ MobState, Mech, RMCVehicle, Vehicle ]
+  - type: WGHeartHullStrike
+    radius: 0.65
+    damage:
+      types:
+        Slash: 60
+        Caustic: 55
+  - type: VehicleDamageMultiplier
+    multiplier: 2
+  - type: TimedDespawn
+    lifetime: 8
+
+- type: entity
+  id: WGHeartTendrilWarning
+  parent: EffectGoliathTentacleSpawn
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: HighFloorObjects
+  - type: PointLight
+    color: "#ff456b"
+    radius: 2
+    energy: 1.5
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: SpawnOnDespawn
+    prototype: WGHeartTendril
+
+- type: entity
+  id: WGHeartTendril
+  parent: WGCarcinomaTendonVine
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Aliens/Asteroid/goliath.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: goliath_tentacle_wiggle
+      map: ["vine"]
+  - type: WGReactiveFlora
+    range: 1.25
+    checkInterval: 0.15
+    damage:
+      types:
+        Blunt: 18
+        Slash: 12
+  - type: WGHeartHullStrike
+    radius: 1.25
+    damage:
+      types:
+        Slash: 85
+        Caustic: 25
+  - type: VehicleDamageMultiplier
+    multiplier: 2
+  - type: TimedDespawn
+    lifetime: 6
+  - type: SpawnOnDespawn
+    prototype: EffectGoliathTentacleRetract

@@ -11,7 +11,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// Drunkenness that follows the alcohol in the blood: each metabolism tick holds the drunk timer at the units left
 /// times a strength, so a body sobers up as the alcohol clears instead of on a timer of its own.
 /// </summary>
-public sealed class WGAlcoholSystem : EntitySystem
+public sealed partial class WGAlcoholSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
@@ -54,5 +54,12 @@ public sealed class WGAlcoholSystem : EntitySystem
         _status.TryAddStatusEffect<DrunkComponent>(uid, SharedDrunkSystem.DrunkKey, TimeSpan.FromSeconds(seconds), true, status);
         if (slur)
             _status.TryAddStatusEffect<SlurredAccentComponent>(uid, SlurKey, SlurTime, true, status);
+    }
+
+    /// <summary>Ends drunkenness and its slur at once, as a chassis reboot does.</summary>
+    public void Sober(EntityUid uid)
+    {
+        _status.TryRemoveStatusEffect(uid, SharedDrunkSystem.DrunkKey);
+        _status.TryRemoveStatusEffect(uid, SlurKey);
     }
 }

@@ -158,7 +158,10 @@ public sealed partial class WGRoundSetupSystem
     /// <summary>How many crews flew under a company this round.</summary>
     public int CompanyCrewCount(int companyId) => _lobbies.Values.Count(lobby => lobby.Started && lobby.CompanyId == companyId);
 
-    /// <summary>Marks every company crew's ship for IFF and unmarks ships that left it.</summary>
+    /// <summary>
+    /// Marks every company crew's ship for IFF and unmarks ships that left it. A hangar ship belongs to its company, so it
+    /// keeps the mark after its crew disbands.
+    /// </summary>
     private void SyncCompanyShips()
     {
         var marked = new HashSet<EntityUid>();
@@ -183,7 +186,7 @@ public sealed partial class WGRoundSetupSystem
         }
         foreach (var grid in _companyShips.Where(grid => !marked.Contains(grid)))
         {
-            if (!TerminatingOrDeleted(grid))
+            if (!TerminatingOrDeleted(grid) && !HasComp<WGCompanyHangarShipComponent>(grid))
                 RemComp<WGCompanyShipComponent>(grid);
         }
         _companyShips.Clear();

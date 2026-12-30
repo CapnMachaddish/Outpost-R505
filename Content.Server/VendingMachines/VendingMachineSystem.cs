@@ -48,6 +48,7 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared._NF.Bank; // WOLFGATE(Currency)
 using Content.Shared._NF.Bank.Components; // Frontier
 using Content.Shared.Cargo;
 using Content.Shared.Damage;
@@ -501,6 +502,7 @@ namespace Content.Server.VendingMachines
                     // WOLFGATE: a free vend skips the cash payment, which logs a zero amount as invalid
                     paidFully = totalPrice > 0 && _cash.TryCashPayment(uid, totalPrice, out var _, true); // Mono - Attempt to pay with cash before credit
 
+                    using var ledgerReason = EntityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Purchase, Name(uid)); // WOLFGATE(BankLedger): the ledger names the vending machine
                     if (totalPrice > cashSlotBalance && !HasComp<IronmanComponent>(sender))
                         paidFully = _bankSystem.TryBankWithdraw(sender, totalPrice - cashSlotBalance); // Mono - if cash was not enough, pay the difference with credit
 
@@ -520,7 +522,8 @@ namespace Content.Server.VendingMachines
                     Dirty(uid, component);
 
                     _adminLogger.Add(LogType.Action, LogImpact.Low,
-                        $"{ToPrettyString(sender):user} bought from [vendingMachine:{ToPrettyString(uid!)}, product:{proto.Name}, cost:{totalPrice},  with ${cashSlotBalance} in the cash slot and ${bankBalance} in the bank.");
+                        // WOLFGATE(Currency): amounts carry the thaler sign
+                        $"{ToPrettyString(sender):user} bought from [vendingMachine:{ToPrettyString(uid!)}, product:{proto.Name}, cost:{totalPrice},  with {BankSystemExtensions.ToSpesoString(cashSlotBalance)} in the cash slot and {BankSystemExtensions.ToSpesoString(bankBalance)} in the bank.");
                     WgShipCommandRecord(uid, sender, proto, totalPrice); // WOLFGATE(ShipCommand): logged as service use aboard a commanded ship, a bargain held for the item
                     WgTradeRecordBuy(uid, sender, itemId); // WOLFGATE(TradeGoods): the crate counts against its buyer's luxury cap
                 }
@@ -709,9 +712,22 @@ namespace Content.Server.VendingMachines
             return component.Inventory.GetValueOrDefault(entryId);
         }
 
+        private float _wgElapsed; // WOLFGATE(Performance): time since the last walk, see Update
+        private int _wgTicks; // WOLFGATE(Performance)
+
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
+
+            // WOLFGATE(Performance) START: every third tick, with the time since the last
+            _wgElapsed += frameTime;
+            if (++_wgTicks < 3)
+                return;
+
+            frameTime = _wgElapsed;
+            _wgElapsed = 0f;
+            _wgTicks = 0;
+            // WOLFGATE END
 
             var query = EntityQueryEnumerator<VendingMachineComponent>();
             while (query.MoveNext(out var uid, out var comp))

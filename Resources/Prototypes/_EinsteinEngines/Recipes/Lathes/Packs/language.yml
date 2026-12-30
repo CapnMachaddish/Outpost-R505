@@ -20,6 +20,7 @@
   - NovaCygniClassicalTranslator
   - FelyaicTranslator
   - AzazibaTranslator # Mono end
+  - WGSkrellianTranslator # WOLFGATE(RaceSkrell): the Skrell's own language
 
 - type: latheRecipePack
   id: TranslatorImplanters
@@ -44,3 +45,4 @@
   - NovaCygniClassicalTranslatorImplanter
   - FelyaicTranslatorImplanter
   - AzazibaTranslatorImplanter # Mono end
+  - WGMachineTranslatorImplanter # WOLFGATE(Species): Encoded Audio for organics

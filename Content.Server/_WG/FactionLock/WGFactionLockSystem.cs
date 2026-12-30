@@ -22,7 +22,7 @@ namespace Content.Server._WG.FactionLock;
 /// <summary>
 /// Persists a character's locked faction on first non-civilian spawn and blocks switching to other non-civilian factions.
 /// </summary>
-public sealed class WGFactionLockSystem : EntitySystem
+public sealed partial class WGFactionLockSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private IPlayerManager _players = default!;
@@ -88,12 +88,14 @@ public sealed class WGFactionLockSystem : EntitySystem
     /// <summary>Returns whether a session's currently selected character is allowed to take <paramref name="jobId"/>.</summary>
     public bool IsJobAllowed(NetUserId user, string jobId)
     {
+        if (jobId is "Godfather" or "Fugitive")
+            return false;
         if (!_prototypes.TryIndex<JobPrototype>(jobId, out var job))
             return true;
         if (_preferences.GetPreferencesOrNull(user) is not { } prefs)
             return true;
         var locked = GetLock(user, prefs.SelectedCharacterIndex);
-        return WGFactionLockPolicy.IsAllowed(locked, job.AssignedCompany.Id);
+        return WGFactionLockPolicy.IsAllowed(locked, job);
     }
 
     /// <summary>Whether some job locks characters to <paramref name="faction"/>, so a lock to it can be honoured.</summary>
@@ -154,7 +156,11 @@ public sealed class WGFactionLockSystem : EntitySystem
             List<WGStoredCharacterFaction> stored = default!;
             await Retry(async () => stored = await _db.GetCharacterFactionLocksAsync(session.UserId.UserId, cancel));
             cancel.ThrowIfCancellationRequested();
-            var locks = stored.Where(e => e.Faction != null).ToDictionary(e => e.Slot, e => e.Faction!);
+            // Retire only old Underground locks, in the same queue as admin changes and spawns.
+            foreach (var legacy in stored.Where(e => e.Faction == "WGUnderground"))
+                await Retry(() => _db.SetCharacterFactionLockAsync(legacy.ProfileId, null, cancel));
+
+            var locks = stored.Where(e => e.Faction is not (null or "WGUnderground")).ToDictionary(e => e.Slot, e => e.Faction!);
             foreach (var ((_, slot), faction) in _unsaved.Where(entry => entry.Key.User == session.UserId).ToArray())
             {
                 locks[slot] = faction;
@@ -309,7 +315,7 @@ public sealed class WGFactionLockSystem : EntitySystem
             return;
         foreach (var job in _prototypes.EnumeratePrototypes<JobPrototype>())
         {
-            if (!WGFactionLockPolicy.IsAllowed(locked, job.AssignedCompany.Id))
+            if (!WGFactionLockPolicy.IsAllowed(locked, job))
                 ev.Jobs.Add(job.ID);
         }
     }

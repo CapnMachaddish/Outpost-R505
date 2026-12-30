@@ -35,7 +35,7 @@ public sealed class GunshotAudioThrottleTest
         {
             // Counted as sound entities, which a light sound does not make.
             server.CfgMan.SetCVar(WGLightSoundCVars.Enabled, false);
-            gunUid = entMan.SpawnEntity(proto, map.GridCoords);
+            gunUid = entMan.SpawnAttachedTo(proto, map.GridCoords);
             var gun = entMan.GetComponent<GunComponent>(gunUid);
             gun.SelectedMode = SelectiveFire.FullAuto;
             startShots = entMan.GetComponent<HitscanBatteryAmmoProviderComponent>(gunUid).Shots;

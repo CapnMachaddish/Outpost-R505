@@ -4,12 +4,14 @@ using System.Numerics;
 using Content.Client._WG.Modsuits;
 using Content.Client.Overlays;
 using Content.IntegrationTests.Tests._WG.EngineCompat;
+using Content.Server._HL.Silicons.Synths.Battery;
 using Content.Server.Cargo.Systems;
 using Content.Server.Damage.Systems;
 using Content.Server.Medical.Components;
 using Content.Server.Weapons.Melee;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._WG.ArmorSpecialization;
 using Content.Shared._WG.Modsuits;
 using Content.Shared._WG.Modsuits.Components;
@@ -88,11 +90,11 @@ public sealed class ModsuitModuleTest
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
 
-            human = entMan.SpawnEntity("MobHuman", coords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", coords);
-            module = entMan.SpawnEntity("ModsuitModuleStorageCompact", coords);
-            flashlight = entMan.SpawnEntity("ModsuitModuleFlashlight", coords);
-            jetpack = entMan.SpawnEntity("ModsuitModuleJetpack", coords);
+            human = entMan.Spawn("MobHuman", coords);
+            suit = entMan.Spawn("ClothingModsuitStandardPowerCell", coords);
+            module = entMan.Spawn("ModsuitModuleStorageCompact", coords);
+            flashlight = entMan.Spawn("ModsuitModuleFlashlight", coords);
+            jetpack = entMan.Spawn("ModsuitModuleJetpack", coords);
 
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true));
         });
@@ -192,7 +194,7 @@ public sealed class ModsuitModuleTest
             var maps = entMan.System<SharedMapSystem>();
             maps.CreateMap(out var mapId);
 
-            var suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", new MapCoordinates(0, 0, mapId));
+            var suit = entMan.Spawn("ClothingModsuitStandardPowerCell", new MapCoordinates(0, 0, mapId));
             var comp = entMan.GetComponent<ModSuitComponent>(suit);
 
             var battery = modSuit.GetBattery((suit, comp));
@@ -224,8 +226,8 @@ public sealed class ModsuitModuleTest
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
 
-            human = entMan.SpawnEntity("MobHuman", coords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", coords);
+            human = entMan.Spawn("MobHuman", coords);
+            suit = entMan.Spawn("ClothingModsuitStandardPowerCell", coords);
             var comp = entMan.GetComponent<ModSuitComponent>(suit);
             var core = modSuit.GetCore((suit, comp));
             Assert.That(core, Is.Not.Null, "the standard suit should ship with a core");
@@ -263,17 +265,17 @@ public sealed class ModsuitModuleTest
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
 
-            var core = entMan.SpawnEntity("ModsuitCoreStandard", coords);
-            var small = entMan.SpawnEntity("PowerCageSmall", coords);
+            var core = entMan.Spawn("ModsuitCoreStandard", coords);
+            var small = entMan.Spawn("PowerCageSmall", coords);
             Assert.That(itemSlots.TryInsert(core, "cell_slot", small, null), Is.True,
                 "a small power cage should fit a MODsuit core");
             Assert.That(itemSlots.TryEject(core, "cell_slot", null, out _), Is.True);
 
-            var medium = entMan.SpawnEntity("PowerCageMedium", coords);
+            var medium = entMan.Spawn("PowerCageMedium", coords);
             Assert.That(itemSlots.TryInsert(core, "cell_slot", medium, null), Is.False,
                 "a medium power cage gives a MODsuit core too much energy");
 
-            var high = entMan.SpawnEntity("PowerCageHigh", coords);
+            var high = entMan.Spawn("PowerCageHigh", coords);
             Assert.That(itemSlots.TryInsert(core, "cell_slot", high, null), Is.False,
                 "a high power cage gives a MODsuit core too much energy");
         });
@@ -302,8 +304,8 @@ public sealed class ModsuitModuleTest
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
 
-            human = entMan.SpawnEntity("MobHuman", coords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", coords);
+            human = entMan.Spawn("MobHuman", coords);
+            suit = entMan.Spawn("ClothingModsuitStandardPowerCell", coords);
 
             var suitComp = entMan.GetComponent<ModSuitComponent>(suit);
             var panel = entMan.GetComponent<WiresPanelComponent>(suit);
@@ -315,7 +317,7 @@ public sealed class ModsuitModuleTest
 
             foreach (var proto in new[] { "Wrench", "Screwdriver" })
             {
-                var item = entMan.SpawnEntity(proto, coords);
+                var item = entMan.Spawn(proto, coords);
                 items.Add(item);
                 Assert.That(storage.Insert(suit, item, out _, user: human, storageComp: suitStorage, playSound: false),
                     Is.True, $"{proto} should fit in the suit storage");
@@ -388,7 +390,7 @@ public sealed class ModsuitModuleTest
                          "ADTClothingModsuitBackClownPowerCell",
                      })
             {
-                var suit = entMan.SpawnEntity(id, coords);
+                var suit = entMan.Spawn(id, coords);
                 var comp = entMan.GetComponent<ModSuitComponent>(suit);
 
                 Assert.That(comp.Parts, Has.Count.EqualTo(4), $"{id} should name four suit parts");
@@ -449,12 +451,12 @@ public sealed class ModsuitModuleTest
                      })
             {
                 var proto = prototypes.Index<EntityPrototype>(id);
-                Assert.That(proto.TryGetComponent<SpriteComponent>(out _, factory), Is.True,
+                Assert.That(proto.TryComp<SpriteComponent>(out _, factory), Is.True,
                     $"{proto.ID} has no sprite");
                 var rsi = WGPrototypeRsi.BaseRsi(prototypes, cache, proto);
                 Assert.That(rsi, Is.Not.Null, $"{proto.ID} has no RSI");
 
-                if (proto.TryGetComponent<ModSuitSealedVisualsComponent>(out var sealedVisuals, factory))
+                if (proto.TryComp<ModSuitSealedVisualsComponent>(out var sealedVisuals, factory))
                 {
                     foreach (var layer in sealedVisuals!.ClothingVisuals.Values.SelectMany(l => l))
                     {
@@ -466,7 +468,7 @@ public sealed class ModsuitModuleTest
                     }
                 }
 
-                if (proto.TryGetComponent<ClothingComponent>(out var clothing, factory))
+                if (proto.TryComp<ClothingComponent>(out var clothing, factory))
                 {
                     foreach (var layer in clothing!.ClothingVisuals.Values.SelectMany(l => l))
                     {
@@ -507,7 +509,7 @@ public sealed class ModsuitModuleTest
 
                 Assert.That(proto.TryComp<ModModuleComponent>(out _, factory), Is.True,
                     $"{proto.ID} is a module prototype but has no ModModule component");
-                Assert.DoesNotThrow(() => entMan.SpawnEntity(proto.ID, coords),
+                Assert.DoesNotThrow(() => entMan.Spawn(proto.ID, coords),
                     $"{proto.ID} should initialise");
             }
         });
@@ -590,8 +592,8 @@ public sealed class ModsuitModuleTest
         EntityUid wearer = default, suit = default;
         await server.WaitPost(() =>
         {
-            wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(wearer, suit, "back", force: true), Is.True);
 
             var suitComp = entMan.GetComponent<ModSuitComponent>(suit);
@@ -599,7 +601,7 @@ public sealed class ModsuitModuleTest
             Assert.That(battery, Is.Not.Null);
             batteries.SetCharge(battery!.Value.Owner, 0f, battery.Value.Comp);
 
-            var charger = entMan.SpawnEntity("BorgCharger", map.GridCoords);
+            var charger = entMan.SpawnAttachedTo("BorgCharger", map.GridCoords);
             Assert.That(entMan.GetComponent<TransformComponent>(charger).Anchored, Is.True,
                 "the cyborg recharger should spawn anchored");
             var receiver = entMan.EnsureComponent<ApcPowerReceiverComponent>(charger);
@@ -624,6 +626,69 @@ public sealed class ModsuitModuleTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A synth with a full cell of its own still gets its worn suit charged, and only while inside.</summary>
+    [Test]
+    public async Task SynthSuitChargesInsideBorgCharger()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var batteries = entMan.System<BatterySystem>();
+        var containers = entMan.System<SharedContainerSystem>();
+        var inventory = entMan.System<InventorySystem>();
+        var modSuit = entMan.System<ModSuitSystem>();
+        var synthBattery = entMan.System<SynthBatterySystem>();
+
+        EntityUid synth = default, cell = default;
+        BaseContainer storage = null;
+        await server.WaitPost(() => synth = entMan.SpawnAttachedTo("MobSynth", map.GridCoords));
+
+        // SynthBatteryPowerSystem seats the starting cell on its once-a-second update.
+        await server.WaitRunTicks(90);
+
+        await server.WaitPost(() =>
+        {
+            entMan.GetComponent<SynthBatteryComponent>(synth).DrawRate = 0f;
+            Assert.That(synthBattery.TryGetBattery(synth, out var own), Is.True, "the synth has no cell");
+            batteries.SetCharge(own!.Value.Owner, own.Value.Comp.MaxCharge, own.Value.Comp);
+
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
+            Assert.That(inventory.TryEquip(synth, suit, "back", force: true), Is.True);
+            var battery = modSuit.GetBattery((suit, entMan.GetComponent<ModSuitComponent>(suit)));
+            Assert.That(battery, Is.Not.Null);
+            cell = battery!.Value.Owner;
+            batteries.SetCharge(cell, 0f, battery.Value.Comp);
+
+            var charger = entMan.SpawnAttachedTo("BorgCharger", map.GridCoords);
+            var receiver = entMan.EnsureComponent<ApcPowerReceiverComponent>(charger);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+
+            Assert.That(containers.TryGetContainer(charger, "entity_storage", out var found), Is.True);
+            storage = found;
+            Assert.That(containers.Insert(synth, storage!), Is.True);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(2f));
+
+        var charged = 0f;
+        await server.WaitAssertion(() =>
+        {
+            charged = entMan.GetComponent<BatteryComponent>(cell).CurrentCharge;
+            Assert.That(charged, Is.GreaterThan(1500f), "a full synth's suit did not charge in the cyborg recharger");
+            Assert.That(containers.Remove(synth, storage!), Is.True);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(1f));
+
+        await server.WaitAssertion(() =>
+            Assert.That(entMan.GetComponent<BatteryComponent>(cell).CurrentCharge, Is.LessThanOrEqualTo(charged),
+                "the suit went on charging outside the cyborg recharger"));
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A suit can start with some parts retracted, but modules only work while their part is deployed.</summary>
     [Test]
     public async Task SuitActivatesWithOnlyDeployedParts()
@@ -638,8 +703,8 @@ public sealed class ModsuitModuleTest
         EntityUid wearer = default, suit = default;
         await server.WaitPost(() =>
         {
-            wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitEngineerPowerCell", map.GridCoords);
+            wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitEngineerPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(wearer, suit, "back", force: true), Is.True);
         });
         await server.WaitRunTicks(5);
@@ -790,7 +855,7 @@ public sealed class ModsuitModuleTest
 
                 var theme = prototypes.Index(suit.Theme);
                 var expected = suit.StartingModules.Count + suit.InbuiltModules.Count + theme.InbuiltModules.Count;
-                var suitEntity = entMan.SpawnEntity(proto.ID, coords);
+                var suitEntity = entMan.Spawn(proto.ID, coords);
                 var comp = entMan.GetComponent<ModSuitComponent>(suitEntity);
                 Assert.That(comp.ModulesContainer.ContainedEntities.Count, Is.EqualTo(expected),
                     $"{proto.ID} installed {comp.ModulesContainer.ContainedEntities.Count} of {expected} modules");
@@ -842,8 +907,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            viewer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            shell = entMan.SpawnEntity("ModsuitShell", map.GridCoords);
+            viewer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            shell = entMan.SpawnAttachedTo("ModsuitShell", map.GridCoords);
         });
 
         await server.WaitAssertion(() =>
@@ -877,9 +942,9 @@ public sealed class ModsuitModuleTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, wearer);
-            suit = entMan.SpawnEntity("ClothingModsuitSyndicate", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitSyndicate", map.GridCoords);
             Assert.That(inventory.TryEquip(wearer, suit, "back", force: true), Is.True);
         });
         await server.WaitRunTicks(5);
@@ -940,8 +1005,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitParamedicPowerCell", map.GridCoords);
+            wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitParamedicPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(wearer, suit, "back", force: true), Is.True);
         });
         await server.WaitRunTicks(5);
@@ -980,7 +1045,7 @@ public sealed class ModsuitModuleTest
             Assert.That(melee!.Damage.GetTotal() < 0, Is.True,
                 "The gauntlets should heal on hit, not deal positive damage.");
 
-            var target = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var target = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<SharedCombatModeSystem>().SetInCombatMode(wearer, true);
             var damageable = entMan.System<DamageableSystem>();
             damageable.TryChangeDamage(target,
@@ -1020,9 +1085,9 @@ public sealed class ModsuitModuleTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var target = entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords);
-            var module = entMan.SpawnEntity("ModsuitModuleKinesis", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var target = entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
+            var module = entMan.SpawnAttachedTo("ModsuitModuleKinesis", map.GridCoords);
             var comp = entMan.GetComponent<ModKinesisModuleComponent>(module);
 
             Assert.That(kinesis.CanGrab((module, comp), user, target), Is.True,
@@ -1079,9 +1144,9 @@ public sealed class ModsuitModuleTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            var wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, wearer);
-            gun = entMan.GetNetEntity(entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords));
+            gun = entMan.GetNetEntity(entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords));
         });
         await pair.RunTicksSync(20);
 
@@ -1133,8 +1198,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true));
         });
 
@@ -1148,7 +1213,7 @@ public sealed class ModsuitModuleTest
             var comp = entMan.GetComponent<ModSuitComponent>(suit);
             EntityUid Install(string proto)
             {
-                var module = entMan.SpawnEntity(proto, map.GridCoords);
+                var module = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 Assert.That(modSuit.TryInstallModule((suit, comp), module, human), Is.True,
                     $"installing {proto} failed");
                 return module;
@@ -1166,7 +1231,7 @@ public sealed class ModsuitModuleTest
                 "the shooting assistant should create its cycle action");
             Assert.That(cycle!.AttachedEntity, Is.EqualTo(human), "the assistant action should belong to the wearer");
 
-            var stamper = entMan.SpawnEntity("ModsuitModuleStamper", map.GridCoords);
+            var stamper = entMan.SpawnAttachedTo("ModsuitModuleStamper", map.GridCoords);
             var selectorComp = entMan.GetComponent<ModDeviceSelectorComponent>(stamper);
             Assert.That(selectorComp.SelectActionEntity, Is.Not.Null, "the stamper should create its action on spawn");
             Assert.That(modSuit.TryInstallModule((suit, comp), stamper, human), Is.True, "installing the stamper failed");
@@ -1238,8 +1303,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true));
         });
         await server.WaitRunTicks(1);
@@ -1251,7 +1316,7 @@ public sealed class ModsuitModuleTest
             Assert.That(wires.TogglePanel(suit, panel, true, human));
 
             // The EMP pulse module carries a shield that works without the suit being sealed.
-            var shield = entMan.SpawnEntity("ModsuitModuleEmpPulse", map.GridCoords);
+            var shield = entMan.SpawnAttachedTo("ModsuitModuleEmpPulse", map.GridCoords);
             Assert.That(modSuit.TryInstallModule((suit, comp), shield, human), Is.True);
 
             var battery = modSuit.GetBattery((suit, comp));
@@ -1286,8 +1351,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true));
         });
         await server.WaitRunTicks(1);
@@ -1298,7 +1363,7 @@ public sealed class ModsuitModuleTest
             var panel = entMan.GetComponent<WiresPanelComponent>(suit);
             Assert.That(wires.TogglePanel(suit, panel, true, human));
 
-            var shield = entMan.SpawnEntity("ModsuitModuleEmpShieldAdvanced", map.GridCoords);
+            var shield = entMan.SpawnAttachedTo("ModsuitModuleEmpShieldAdvanced", map.GridCoords);
             Assert.That(modSuit.TryInstallModule((suit, comp), shield, human), Is.True);
             Assert.That(wires.TogglePanel(suit, panel, false, human));
 
@@ -1321,8 +1386,8 @@ public sealed class ModsuitModuleTest
                 "the advanced EMP module did not ward its wearer");
 
             var container = containers.EnsureContainer<Container>(human, "test-emp-ward");
-            var wardedBattery = entMan.SpawnEntity("PowerCellHigh", map.GridCoords);
-            var controlBattery = entMan.SpawnEntity("PowerCellHigh", map.GridCoords);
+            var wardedBattery = entMan.SpawnAttachedTo("PowerCellHigh", map.GridCoords);
+            var controlBattery = entMan.SpawnAttachedTo("PowerCellHigh", map.GridCoords);
             Assert.That(containers.Insert(wardedBattery, container), Is.True);
 
             var wardedCharge = modSuit.GetCharge((wardedBattery, entMan.GetComponent<BatteryComponent>(wardedBattery)));
@@ -1364,8 +1429,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true));
         });
         await server.WaitRunTicks(1);
@@ -1418,8 +1483,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitAssertion(() =>
         {
-            var core = entMan.SpawnEntity("ModsuitCoreStandard", map.GridCoords);
-            var cell = entMan.SpawnEntity("PowerCellSmall", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("ModsuitCoreStandard", map.GridCoords);
+            var cell = entMan.SpawnAttachedTo("PowerCellSmall", map.GridCoords);
 
             Assert.That(GetMaxCharge(entMan, cell), Is.EqualTo(360f).Within(0.1f));
             Assert.That(itemSlots.TryInsert(core, "cell_slot", cell, null), Is.True);
@@ -1431,7 +1496,7 @@ public sealed class ModsuitModuleTest
             Assert.That(GetMaxCharge(entMan, cell), Is.EqualTo(360f).Within(0.1f),
                 "the cell kept its MOD-sized capacity outside the core");
 
-            var high = entMan.SpawnEntity("PowerCellHigh", map.GridCoords);
+            var high = entMan.SpawnAttachedTo("PowerCellHigh", map.GridCoords);
             var highPrice = pricing.GetPrice(high);
             Assert.That(itemSlots.TryInsert(core, "cell_slot", high, null), Is.True);
             Assert.That(GetMaxCharge(entMan, high), Is.EqualTo(100_000f).Within(0.1f),
@@ -1439,7 +1504,7 @@ public sealed class ModsuitModuleTest
             Assert.That(pricing.GetPrice(high), Is.EqualTo(highPrice).Within(0.01),
                 "a core raised the sale price of the cell it scaled");
 
-            var stockCore = entMan.SpawnEntity("ModsuitCoreStandardHighCapacity", map.GridCoords);
+            var stockCore = entMan.SpawnAttachedTo("ModsuitCoreStandardHighCapacity", map.GridCoords);
             var stockSlots = entMan.GetComponent<ItemSlotsComponent>(stockCore);
             Assert.That(stockSlots.Slots["cell_slot"].Item, Is.Not.Null);
             Assert.That(GetMaxCharge(entMan, stockSlots.Slots["cell_slot"].Item!.Value),
@@ -1462,7 +1527,7 @@ public sealed class ModsuitModuleTest
         {
             void HasModule(string suitId, string moduleId)
             {
-                var suit = entMan.SpawnEntity(suitId, map.GridCoords);
+                var suit = entMan.SpawnAttachedTo(suitId, map.GridCoords);
                 var comp = entMan.GetComponent<ModSuitComponent>(suit);
                 var found = comp.ModulesContainer.ContainedEntities.Any(module =>
                     entMan.GetComponent<MetaDataComponent>(module).EntityPrototype?.ID == moduleId);
@@ -1471,7 +1536,7 @@ public sealed class ModsuitModuleTest
 
             void IsBuiltIn(string id)
             {
-                var module = entMan.SpawnEntity(id, map.GridCoords);
+                var module = entMan.SpawnAttachedTo(id, map.GridCoords);
                 var comp = entMan.GetComponent<ModModuleComponent>(module);
                 Assert.That(comp.Removable, Is.False, $"{id} should not be removable");
                 Assert.That(comp.Complexity, Is.Zero, $"{id} should not cost complexity");
@@ -1486,7 +1551,7 @@ public sealed class ModsuitModuleTest
 
             foreach (var suitId in new[] { "WGAsfClothingModsuitFieldPowerCell", "WGAsfClothingModsuitAegisPowerCell" })
             {
-                var suit = entMan.SpawnEntity(suitId, map.GridCoords);
+                var suit = entMan.SpawnAttachedTo(suitId, map.GridCoords);
                 Assert.That(entMan.HasComponent<MagbootsComponent>(entMan.GetComponent<ModSuitComponent>(suit).PartEntities["shoes"]),
                     Is.False, $"{suitId} has permanent voidboots on its boots");
             }
@@ -1513,8 +1578,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("WGAsfClothingModsuitAegisPowerCell", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("WGAsfClothingModsuitAegisPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true));
         });
         await server.WaitRunTicks(1);
@@ -1576,9 +1641,9 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
-            module = entMan.SpawnEntity("ModsuitModuleVoidBoots", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
+            module = entMan.SpawnAttachedTo("ModsuitModuleVoidBoots", map.GridCoords);
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true));
         });
         await server.WaitRunTicks(1);
@@ -1653,9 +1718,9 @@ public sealed class ModsuitModuleTest
 
         await server.WaitAssertion(() =>
         {
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var core = entMan.SpawnEntity("ModsuitCoreStandard", map.GridCoords);
-            cage = entMan.SpawnEntity("PowerCageSmall", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("ModsuitCoreStandard", map.GridCoords);
+            cage = entMan.SpawnAttachedTo("PowerCageSmall", map.GridCoords);
 
             Assert.That(hands.TryPickupAnyHand(human, cage), Is.True, "the power cage could not be held");
             Assert.That(interaction.InteractUsing(human, cage, core,
@@ -1680,13 +1745,13 @@ public sealed class ModsuitModuleTest
 
         await server.WaitAssertion(() =>
         {
-            var suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             var suitSlots = entMan.GetComponent<ItemSlotsComponent>(suit);
             var coreSlot = suitSlots.Slots["mod-core"];
             Assert.That(coreSlot.WhitelistFailPopup, Is.Not.Null, "the core slot has no rejection popup");
             Assert.That(loc.HasString(coreSlot.WhitelistFailPopup!.Value), Is.True);
 
-            var core = entMan.SpawnEntity("ModsuitCoreStandard", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("ModsuitCoreStandard", map.GridCoords);
             var coreSlots = entMan.GetComponent<ItemSlotsComponent>(core);
             var cellSlot = coreSlots.Slots["cell_slot"];
             Assert.That(cellSlot.WhitelistFailPopup, Is.Not.Null, "the cell slot has no rejection popup");
@@ -1741,21 +1806,21 @@ public sealed class ModsuitModuleTest
 
         await server.WaitAssertion(() =>
         {
-            var wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            var wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             var activated = new ModModuleActivatedEvent(suit, wearer);
 
-            var kinesis = entMan.SpawnEntity("ModsuitModuleKinesis", map.GridCoords);
+            var kinesis = entMan.SpawnAttachedTo("ModsuitModuleKinesis", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(kinesis, ref activated);
             Assert.That(entMan.HasComponent<ModKinesisUserComponent>(wearer), Is.True,
                 "The kinesis module did not register its user.");
 
-            var dampener = entMan.SpawnEntity("ModsuitModuleProjectileDampener", map.GridCoords);
+            var dampener = entMan.SpawnAttachedTo("ModsuitModuleProjectileDampener", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(dampener, ref activated);
             Assert.That(entMan.HasComponent<ModDampenerFieldComponent>(wearer), Is.True,
                 "The projectile dampener did not create its field.");
 
-            var assistant = entMan.SpawnEntity("ModsuitModuleShootingAssistant", map.GridCoords);
+            var assistant = entMan.SpawnAttachedTo("ModsuitModuleShootingAssistant", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(assistant, ref activated);
             Assert.That(entMan.HasComponent<ModShootingAssistantComponent>(wearer), Is.True,
                 "The shooting assistant did not attach to the wearer.");
@@ -1776,9 +1841,9 @@ public sealed class ModsuitModuleTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
-            var module = entMan.SpawnEntity("ModsuitModuleBalloonBlower", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
+            var module = entMan.SpawnAttachedTo("ModsuitModuleBalloonBlower", map.GridCoords);
 
             var used = new ModModuleUsedEvent(suit, user);
             entMan.EventBus.RaiseLocalEvent(module, ref used);
@@ -1804,7 +1869,7 @@ public sealed class ModsuitModuleTest
         await pair.Server.WaitAssertion(() =>
         {
             var proto = prototypes.Index<EntityPrototype>("ModsuitPepperSmokeEffect");
-            Assert.That(proto.TryGetComponent<SmokeOnTriggerComponent>(out var smoke, factory), Is.True);
+            Assert.That(proto.TryComp<SmokeOnTriggerComponent>(out var smoke, factory), Is.True);
             Assert.That(smoke!.Solution.Contents.Any(c => c.Reagent.Prototype == "TearGas"), Is.True,
                 "The pepper shoulders module should release TearGas.");
             Assert.That(smoke.Solution.Contents.Any(c => c.Reagent.Prototype == "CapsaicinOil"), Is.False,
@@ -1827,9 +1892,9 @@ public sealed class ModsuitModuleTest
 
         await server.WaitAssertion(() =>
         {
-            var suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
-            var first = entMan.SpawnEntity("ModsuitModuleJointTorsion", map.GridCoords);
-            var second = entMan.SpawnEntity("ModsuitModuleJointTorsion", map.GridCoords);
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
+            var first = entMan.SpawnAttachedTo("ModsuitModuleJointTorsion", map.GridCoords);
+            var second = entMan.SpawnAttachedTo("ModsuitModuleJointTorsion", map.GridCoords);
             var comp = entMan.GetComponent<ModSuitComponent>(suit);
 
             Assert.That(containers.Insert(first, comp.ModulesContainer), Is.True);
@@ -1857,8 +1922,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            gun = entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            gun = entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
             entMan.EnsureComponent<ModMagneticHarnessComponent>(mob);
 
             Assert.That(hands.TryPickupAnyHand(mob, gun), Is.True);
@@ -1895,8 +1960,8 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            gun = entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            gun = entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
 
             Assert.That(hands.TryPickupAnyHand(mob, gun), Is.True);
             Assert.That(entMan.GetComponent<GunComponent>(gun).Holder, Is.EqualTo(mob));
@@ -1919,7 +1984,7 @@ public sealed class ModsuitModuleTest
 
         await server.WaitPost(() =>
         {
-            var foam = entMan.SpawnEntity("AluminiumMetalFoam", map.GridCoords);
+            var foam = entMan.SpawnAttachedTo("AluminiumMetalFoam", map.GridCoords);
             entMan.EnsureComponent<TimedDespawnComponent>(foam).Lifetime = 0.1f;
         });
 
@@ -1945,7 +2010,7 @@ public sealed class ModsuitModuleTest
         EntityUid core = default;
         await server.WaitPost(() =>
         {
-            core = entMan.SpawnEntity("ModsuitCoreStandardMicroreactor", map.GridCoords);
+            core = entMan.SpawnAttachedTo("ModsuitCoreStandardMicroreactor", map.GridCoords);
             batteries.SetCharge(core, 0f);
         });
         await server.WaitRunTicks(pair.SecondsToTicks(3f));
@@ -2018,9 +2083,9 @@ public sealed class ModsuitModuleTest
         EntityUid suit = default;
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var hardsuit = entMan.SpawnEntity("ClothingOuterHardsuitSpatio", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var hardsuit = entMan.SpawnAttachedTo("ClothingOuterHardsuitSpatio", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             Assert.That(inventory.TryEquip(human, hardsuit, "outerClothing", silent: true, force: true), Is.True);
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true), Is.True);
         });
@@ -2054,7 +2119,7 @@ public sealed class ModsuitModuleTest
         EntityUid suit = default;
         await server.WaitPost(() =>
         {
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
         });
         await server.WaitRunTicks(1);
 
@@ -2064,10 +2129,10 @@ public sealed class ModsuitModuleTest
             var panel = entMan.GetComponent<WiresPanelComponent>(suit);
             Assert.That(wires.TogglePanel(suit, panel, true), Is.True);
 
-            var module = entMan.SpawnEntity("ModsuitModuleMagneticDeployment", map.GridCoords);
+            var module = entMan.SpawnAttachedTo("ModsuitModuleMagneticDeployment", map.GridCoords);
             Assert.That(modSuit.TryInstallModule((suit, comp), module, null), Is.True);
 
-            var springlock = entMan.SpawnEntity("ModsuitModuleSpringlock", map.GridCoords);
+            var springlock = entMan.SpawnAttachedTo("ModsuitModuleSpringlock", map.GridCoords);
             Assert.That(modSuit.TryInstallModule((suit, comp), springlock, null), Is.False,
                 "deployment speed modules should not stack");
 

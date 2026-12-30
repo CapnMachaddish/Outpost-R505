@@ -23,7 +23,7 @@ public static class WGChatChannelOrder
     {
         new[] { ChatSelectChannel.Local, ChatSelectChannel.Whisper, ChatSelectChannel.Emotes, ChatSelectChannel.Subtle },
         new[] { ChatSelectChannel.LOOC, ChatSelectChannel.SubtleOOC },
-        new[] { ChatSelectChannel.OOC, ChatSelectChannel.Dead, ChatSelectChannel.Admin, ChatSelectChannel.Event },
+        new[] { ChatSelectChannel.OOC, ChatSelectChannel.Dead, ChatSelectChannel.Admin, ChatSelectChannel.Event, ChatSelectChannel.Mentor },
     };
 
     /// <summary>The channels of the radio columns, after Radio's own: they reach people far away, as it does.</summary>

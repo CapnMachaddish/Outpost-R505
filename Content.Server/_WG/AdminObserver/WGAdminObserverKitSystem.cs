@@ -177,7 +177,7 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
         if (!_catalogue.Contains(id))
             return false;
 
-        var item = Spawn(id, Transform(ent).Coordinates);
+        var item = SpawnAttachedTo(id, Transform(ent).Coordinates);
         if (!Place(ent, item))
         {
             Del(item);
@@ -302,7 +302,7 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
 
         foreach (var (slot, node) in layout.Slots)
         {
-            var item = Spawn(node.Prototype, coords);
+            var item = SpawnAttachedTo(node.Prototype, coords);
             if (_inventory.TryEquip(uid, item, slot, silent: true, force: true))
             {
                 RestoreContents(item, node, coords, unplaced);
@@ -315,7 +315,7 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
 
         foreach (var (hand, node) in layout.Hands)
         {
-            var item = Spawn(node.Prototype, coords);
+            var item = SpawnAttachedTo(node.Prototype, coords);
             if (_hands.TryPickup(uid, item, hand, checkActionBlocker: false, animate: false))
             {
                 RestoreContents(item, node, coords, unplaced);
@@ -362,7 +362,7 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
                 continue;
             }
 
-            var item = Spawn(stored.Node.Prototype, coords);
+            var item = SpawnAttachedTo(stored.Node.Prototype, coords);
             if (_storage.InsertAt((container, storage), item, location, out _, playSound: false, stackAutomatically: false)
                 || _storage.Insert(container, item, out _, storageComp: storage, playSound: false, stackAutomatically: false))
             {

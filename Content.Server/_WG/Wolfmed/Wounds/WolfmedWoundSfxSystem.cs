@@ -1,4 +1,9 @@
+using Content.Server._WG.Liquids;
 using Content.Server._WG.Wolfmed.Gore;
+using Content.Server.Projectiles;
+using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Melee;
+using Content.Shared._WG.Liquids;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Gore;
@@ -30,6 +35,7 @@ public sealed partial class WolfmedWoundSfxSystem : EntitySystem
     /// <summary>The shipped profile. Retuning the feedback layer is an edit to that prototype.</summary>
     public const string DefaultProfile = "WGWolfmedSfxDefault";
 
+    [Dependency] private WGCoatingSystem _coats = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -48,6 +54,8 @@ public sealed partial class WolfmedWoundSfxSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<MeleeWeaponComponent, SharedProjectileSystem.RemoveEmbeddedProjectileEvent>(
+            OnWithdraw, before: new[] { typeof(ProjectileSystem) });
         SubscribeLocalEvent<WolfmedPartDamageEvent>(OnPartDamage);
         SubscribeLocalEvent<WolfmedWoundLifecycleEvent>(OnWoundLifecycle);
         SubscribeLocalEvent<WolfmedWoundLadderReplacingEvent>(OnLadderReplacing);
@@ -59,6 +67,25 @@ public sealed partial class WolfmedWoundSfxSystem : EntitySystem
     /// <summary>The shipped profile, or null when a server has deleted it.</summary>
     public WolfmedSfxProfilePrototype? Profile =>
         _prototypes.TryIndex<WolfmedSfxProfilePrototype>(DefaultProfile, out var profile) ? profile : null;
+
+    /// <summary>Read the host before the projectile system detaches the weapon and puts it in hand.</summary>
+    private void OnWithdraw(Entity<MeleeWeaponComponent> weapon, ref SharedProjectileSystem.RemoveEmbeddedProjectileEvent args)
+    {
+        if (args.Cancelled || !TryComp<EmbeddableProjectileComponent>(weapon, out var item) || item.DeleteOnRemove ||
+            item.EmbeddedIntoUid is not { } body || !HasComp<WoundHostComponent>(body) || TerminatingOrDeleted(body) ||
+            !_config.GetCVar(WolfmedCVars.HitDebris) || Profile is not { } profile || !profile.HitSplatter.Enabled ||
+            TotalBleeding(body) <= 0 || _gore.GetBloodColor(body) is not { } color)
+            return;
+
+        _coats.Stain(weapon, color, WGFinish.Blood, 0.24f);
+        var state = EnsureComp<WolfmedWoundSfxComponent>(body);
+        if (_timing.CurTime < state.NextDebris || !TryTakeBurstBudget(state, profile.HitSplatter))
+            return;
+
+        state.NextDebris = _timing.CurTime + profile.DebrisInterval;
+        var towardUser = -_gore.GetHitDirection(body, args.User, null);
+        _gore.TrySpawnSplatter(body, profile.HitSplatter, towardUser, profile.HitSplatter.MinBleedIncrease);
+    }
 
     private void OnPartDamage(ref WolfmedPartDamageEvent args)
     {
@@ -74,11 +101,19 @@ public sealed partial class WolfmedWoundSfxSystem : EntitySystem
         {
             state.BleedBefore = TotalBleeding(args.Body);
             _pendingBleed.Add(args.Body);
+            state.Slash = false;
         }
 
         state.LastHit = _timing.CurTime;
-        // Kept as a vector, not an entity: a projectile is usually gone by the time the wound lands (G1).
-        state.LastDirection = _gore.GetHitDirection(args.Body, args.Origin, args.Tool);
+        // Combine damage types on the same strike and keep the first attacker's attribution this tick.
+        if (state.Attacker != null && (state.Attacker != args.Origin || state.Weapon != args.Tool))
+            return;
+        state.Cause = args.Cause;
+        state.Attacker = args.Origin;
+        state.Weapon = args.Tool;
+        state.Slash |= args.DamageType.Id == "Slash";
+        var contact = (args.Cause & (WolfmedWoundCause.Melee | WolfmedWoundCause.Unarmed)) != 0;
+        state.LastDirection = _gore.GetHitDirection(args.Body, args.Origin, contact ? null : args.Tool);
     }
 
     /// <summary>
@@ -110,10 +145,9 @@ public sealed partial class WolfmedWoundSfxSystem : EntitySystem
 
         // The whole trigger: the hit made this body bleed more. Infection creep, clotting, treatment and
         // healing never reach here, because only a hit puts a body on the pending list at all.
-        if (gain < profile.HitSplatter.MinBleedIncrease)
-            return;
-
-        TrySpawnDebris(body, state, profile, true, gain);
+        if (gain >= profile.HitSplatter.MinBleedIncrease)
+            TrySpawnDebris(body, state, profile, true, gain);
+        state.Attacker = state.Weapon = null;
     }
 
     /// <summary>Bleeding severity summed over every wound on every part, in wound-severity units.</summary>
@@ -210,7 +244,7 @@ public sealed partial class WolfmedWoundSfxSystem : EntitySystem
     /// FIX1: the organic path also has to clear the burst budget, and the mist falls under it too, so a
     /// magazine emptied into a Vox is a few sprays rather than one effect per round.
     /// </remarks>
-    public EntityUid? TrySpawnDebris(
+    public bool TrySpawnDebris(
         EntityUid body,
         WolfmedWoundSfxComponent state,
         WolfmedSfxProfilePrototype profile,
@@ -221,15 +255,16 @@ public sealed partial class WolfmedWoundSfxSystem : EntitySystem
             _timing.CurTime < state.NextDebris ||
             profile.GetDebris(organic, severity) is not { } effect ||
             organic && !TryTakeBurstBudget(state, profile.HitSplatter))
-            return null;
+            return false;
 
         state.NextDebris = _timing.CurTime + profile.DebrisInterval;
 
         if (organic &&
-            _gore.TrySpawnSplatter(body, profile.HitSplatter, state.LastDirection, severity) is { } splatter)
-            return splatter;
+            _gore.TrySpawnSplatter(body, profile.HitSplatter, state.LastDirection, severity, state) != null)
+            return true;
 
-        return Spawn(effect, _transform.GetMapCoordinates(body));
+        Spawn(effect, _transform.GetMapCoordinates(body));
+        return true;
     }
 
     /// <summary>

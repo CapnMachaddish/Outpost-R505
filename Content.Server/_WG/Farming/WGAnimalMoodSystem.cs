@@ -26,7 +26,7 @@ public sealed partial class WGAnimalMoodComponent : Component
 }
 
 /// <summary>Mood for animals that lay eggs, give milk or grow wool.</summary>
-public sealed class WGAnimalMoodSystem : EntitySystem
+public sealed partial class WGAnimalMoodSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

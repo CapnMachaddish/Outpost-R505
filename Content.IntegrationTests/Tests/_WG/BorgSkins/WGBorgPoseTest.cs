@@ -27,7 +27,7 @@ public sealed class WGBorgPoseTest
 
         await server.WaitAssertion(() =>
         {
-            var borg = entMan.SpawnEntity(Borg, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
             Assert.That(entMan.HasComponent<WGBorgPoseComponent>(borg), Is.False, "A borg with no skin has poses.");
 
             var selected = new WGBorgSubtypeSelectedEvent(PosedSkin);

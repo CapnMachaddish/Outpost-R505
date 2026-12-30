@@ -7,7 +7,7 @@ namespace Content.Server._WG.AdminCooldowns;
 /// Tells upstream request handlers whether the requester is an active admin, who skips the cooldowns on player
 /// requests (announcements, faxes, news, bounty posts).
 /// </summary>
-public sealed class WGAdminCooldownSystem : EntitySystem
+public sealed partial class WGAdminCooldownSystem : EntitySystem
 {
     [Dependency] private IAdminManager _admin = default!;
 

@@ -31,6 +31,9 @@ public sealed partial class WGDrydockConsoleComponent : Component
     /// <summary>When the berth lights go out, or null while they are off. Runtime only.</summary>
     public TimeSpan? BerthLightsUntil;
 
+    /// <summary>When the console next answers a request to record a ship's fit. Runtime only.</summary>
+    public TimeSpan NextRecord;
+
     /// <summary>Last console state pushed to viewers, as a key. Runtime only.</summary>
     public string? LastPushed;
 

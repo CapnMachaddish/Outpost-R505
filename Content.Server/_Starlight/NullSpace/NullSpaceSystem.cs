@@ -216,6 +216,10 @@ public sealed partial class NullSpaceSystem : SharedNullSpaceSystem
 
     private void OnVirtualItemDeleted(EntityUid uid, NullSpaceComponent component, VirtualItemDeletedEvent args)
     {
+        // WOLFGATE(RaceShadekin): a body on its way out has no hands to fill
+        if (TerminatingOrDeleted(uid))
+            return;
+
         if (TryComp<HandsComponent>(uid, out var handsComponent))
         {
             foreach (var hand in _hands.EnumerateHands(uid, handsComponent))

@@ -17,7 +17,7 @@ public sealed partial class ShipShieldsSystem
         var attacker = WolfgateAttackSourceGrid(launchGrid) ?? WolfgateAttackSourceGrid(weapon) ?? WolfgateAttackSourceGrid(shooter);
         if (attacker is not { } attackerGrid || attackerGrid == shield.Shielded)
             return;
-        var ev = new WGShipShieldAttackedEvent(shield.Shielded, attackerGrid, shooter, weapon);
+        var ev = new WGShipShieldAttackedEvent(shield.Shielded, attackerGrid, shooter, weapon, damage);
         RaiseLocalEvent(shield.Shielded, ref ev, true);
     }
 

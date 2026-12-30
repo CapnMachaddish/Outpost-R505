@@ -19,8 +19,11 @@ public sealed class FountainOfLifeTest
 {
     private const string Vitae = "WGVitae";
 
-    /// <summary>Damage the vacuum may deal one body and not the other in the same window.</summary>
-    private static readonly FixedPoint2 AmbientSlack = FixedPoint2.New(3);
+    /// <summary>Damage the vacuum may deal one body and not the other in the same window: a pressure hit is 2 blunt, and they can be two hits apart.</summary>
+    private static readonly FixedPoint2 AmbientSlack = FixedPoint2.New(5);
+
+    /// <summary>The same for heat, of which the vacuum deals far less.</summary>
+    private static readonly FixedPoint2 AmbientHeatSlack = FixedPoint2.New(3);
 
     [Test]
     public async Task ADoseHealsEverythingButKeepsTheCuffsOn()
@@ -35,8 +38,8 @@ public sealed class FountainOfLifeTest
         EntityUid dosed = default, underdosed = default;
         await server.WaitAssertion(() =>
         {
-            dosed = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            underdosed = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            dosed = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            underdosed = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -50,7 +53,7 @@ public sealed class FountainOfLifeTest
                 damage.TryChangeDamage(mob, new DamageSpecifier(heat, 20), true);
             }
 
-            var cuffs = entMan.SpawnEntity("Handcuffs", map.GridCoords);
+            var cuffs = entMan.SpawnAttachedTo("Handcuffs", map.GridCoords);
             Assert.That(entMan.System<SharedCuffableSystem>().TryAddNewCuffs(dosed, dosed, cuffs), Is.True);
             Assert.That(blood.TryAddToChemicals(dosed, new Solution(Vitae, 10)), Is.True);
             Assert.That(blood.TryAddToChemicals(underdosed, new Solution(Vitae, 5)), Is.True);
@@ -68,7 +71,7 @@ public sealed class FountainOfLifeTest
                 var hurt = entMan.GetComponent<DamageableComponent>(underdosed).Damage.DamageDict;
                 Assert.That(healed.GetValueOrDefault("Blunt"), Is.LessThanOrEqualTo(hurt.GetValueOrDefault("Blunt") - 30 + AmbientSlack),
                     $"A full dose of vitae should heal everything: {string.Join(", ", healed)}");
-                Assert.That(healed.GetValueOrDefault("Heat"), Is.LessThanOrEqualTo(hurt.GetValueOrDefault("Heat") - 20 + AmbientSlack),
+                Assert.That(healed.GetValueOrDefault("Heat"), Is.LessThanOrEqualTo(hurt.GetValueOrDefault("Heat") - 20 + AmbientHeatSlack),
                     $"A full dose of vitae should heal everything: {string.Join(", ", healed)}");
                 Assert.That(entMan.GetComponent<CuffableComponent>(dosed).CuffedHandCount, Is.GreaterThan(0),
                     "Vitae must not free a prisoner.");
@@ -92,7 +95,7 @@ public sealed class FountainOfLifeTest
         EntityUid fountain = default;
         await server.WaitAssertion(() =>
         {
-            fountain = entMan.SpawnEntity("WGFountainOfLife", map.GridCoords);
+            fountain = entMan.SpawnAttachedTo("WGFountainOfLife", map.GridCoords);
             Assert.That(solutions.TryGetSolution(fountain, "fountain", out var soln, out var solution), Is.True);
             Assert.That(solution!.GetTotalPrototypeQuantity(Vitae), Is.EqualTo(FixedPoint2.New(30)));
             solutions.SplitSolution(soln!.Value, solution.Volume);

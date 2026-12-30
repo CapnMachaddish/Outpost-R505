@@ -14,7 +14,7 @@ namespace Content.Client._WG.Cockpit;
 public sealed partial class WGCockpitGunLockLamp : Control
 {
     /// <summary>The size the cockpit gives the lamp when there is room.</summary>
-    public static readonly Vector2 Size = new(240, 44);
+    public new static readonly Vector2 Size = new(240, 44);
 
     [Dependency] private IGameTiming _timing = default!;
     private readonly Func<(int Seconds, bool Held, int Vent)> _read;

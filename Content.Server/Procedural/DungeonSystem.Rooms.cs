@@ -197,6 +197,12 @@ public sealed partial class DungeonSystem
             if (!clearExisting && reservedTiles?.Contains(childPos.Floored()) == true)
                 continue;
 
+            // WOLFGATE(LiveFixes) START: a wall or grille over a tile the room leaves out has nothing to anchor to when the grid has none there
+            if (templateXform.Anchored &&
+                (!_maps.TryGetTileRef(gridUid, grid, childPos.Floored(), out var childTile) || childTile.Tile.IsEmpty))
+                continue;
+            // WOLFGATE END
+
             var childRot = templateXform.LocalRotation + finalRoomRotation;
             var protoId = _metaQuery.GetComponent(templateEnt).EntityPrototype?.ID;
 

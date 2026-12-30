@@ -718,6 +718,7 @@
     WGClothingUniformMoyoColdSuit: 2
     WGClothingNeckMoyoCoolingField: 2
     # WOLFGATE END
+    WGClothingNeckShadeHood: 2 # WOLFGATE(RaceShadekin): the hood Shadekin wear in bright light
 
   contrabandInventory:
     ClothingMaskNeckGaiter: 2

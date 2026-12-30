@@ -12,7 +12,7 @@ namespace Content.Server._WG.Settlers;
 /// Runs the Settlers of Colossus game on every board: opens the window, seats the players and applies their moves.
 /// Each viewer is sent the board with only their own hand in it.
 /// </summary>
-public sealed class SettlersSystem : EntitySystem
+public sealed partial class SettlersSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;

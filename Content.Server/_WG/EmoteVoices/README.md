@@ -14,6 +14,16 @@ Entry points: `EmoteVoicePrototype` (`emoteVoice`: emote, name, sound with optio
 `VocalSystem` loaded, so every emote sound path uses them and zombies and cluwnes still override them. Sex changes,
 cloning and polymorphs that keep the appearance keep the voices. A voice plays with its own params, never the species'.
 
+**Extra emotes and pitch.** The card also has three extra emote rows and an emote pitch slider. An extra emote is an
+`emoteVoice` whose emote is neither the scream nor the laugh (`extras.yml`: trill, chirp, purr and so on, all sounds
+some species already uses). It lets a character of any species use that emote, by typing it or from the emote menu, and
+gives it that sound; `SpeechComponent.AllowedEmotes` is networked so the menu can list it. The pitch goes over every
+vocal emote, the species' own included, and `EmoteVoiceSystem.AtPitch` puts it on the emotes other systems voice (the
+Wolfmed body sounds, a synthetic's machine sounds, a muffled mouth). A zombie's or cluwne's sounds ignore it. `EmoteVoiceRules.SanitizeExtras` and
+`SanitizePitch` run on the server with the rest of the profile's checks: known extras only, one per emote, at most
+three, and a pitch from 75% to 125%. Both are saved by `EmoteVoiceJson` as two more keys in the voice settings' JSON
+(`profile.speech_voice`), so there is no migration, and a profile without them has no extras at the usual pitch.
+
 The same card has a Message sound row: the chatter played when the character speaks (`SpeechComponent.SpeechSounds`).
 `MessageSoundPrototype` (`wgMessageSound`: name, speechSounds) lists every set a species uses plus HardLight's (Moth,
 Wawa, Gorilla, Sheleg); Moth uses HardLight's moth chatter as its species default. The profile load sets the pick, or
@@ -27,6 +37,7 @@ the species' own when there is none. `MessageSoundTest` fails when a playable sp
 ### Server
 
 - [`Content.Server/_WG/EmoteVoices/EmoteVoiceComponent.cs`](EmoteVoiceComponent.cs)
+- [`Content.Server/_WG/EmoteVoices/EmoteVoiceJson.cs`](EmoteVoiceJson.cs)
 - [`Content.Server/_WG/EmoteVoices/EmoteVoiceSystem.cs`](EmoteVoiceSystem.cs)
 - [`Content.Server/_WG/EmoteVoices/VocalSystem.EmoteVoices.cs`](VocalSystem.EmoteVoices.cs)
 
@@ -51,6 +62,7 @@ the species' own when there is none. `MessageSoundTest` fails when a playable sp
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/EmoteVoices/extras.yml`](../../../Resources/Prototypes/_WG/EmoteVoices/extras.yml)
 - [`Resources/Prototypes/_WG/EmoteVoices/laughs.yml`](../../../Resources/Prototypes/_WG/EmoteVoices/laughs.yml)
 - [`Resources/Prototypes/_WG/EmoteVoices/message_sounds.yml`](../../../Resources/Prototypes/_WG/EmoteVoices/message_sounds.yml)
 - [`Resources/Prototypes/_WG/EmoteVoices/screams.yml`](../../../Resources/Prototypes/_WG/EmoteVoices/screams.yml)
@@ -127,11 +139,15 @@ the species' own when there is none. `MessageSoundTest` fails when a playable sp
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - scream and laugh chosen in the creator; empty keeps the species' own.
   - the wgMessageSound prototype id, empty for the species' own.
-- [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs): the chosen voices follow the Mono data
+- [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
+  - the chosen voices follow the Mono data
+  - kept in the voice settings' JSON
+- [`Content.Server/Speech/EntitySystems/MumbleAccentSystem.cs`](../../Speech/EntitySystems/MumbleAccentSystem.cs): a muffled emote keeps the character's pitch
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)
   - the chosen voices follow the Mono data
   - copies keep the chosen voices
   - an unknown message sound becomes the species' own
+- [`Content.Shared/Speech/SpeechComponent.cs`](../../../Content.Shared/Speech/SpeechComponent.cs): networked, so the emote menu lists the extra emotes a character picked
 - [`Resources/Audio/_FarHorizons/Voice/`](../../../Resources/Audio/_FarHorizons/Voice/): Robotic voice packs for the scream and laugh picker, ported from HardLight (Far Horizons).
 - [`Resources/Prototypes/_HL/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/_HL/Voice/speech_emote_sounds.yml): Meridian weh
 - [`Resources/Prototypes/Entities/Mobs/Species/moth.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/moth.yml): HardLight's moth chatter as the species' message sound

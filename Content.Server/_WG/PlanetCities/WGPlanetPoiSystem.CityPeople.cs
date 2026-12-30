@@ -71,7 +71,7 @@ public sealed partial class WGPlanetPoiSystem
                 continue;
             foreach (var id in _entityTables.GetSpawns(residents.Spawns, _random))
             {
-                created.Add(Spawn(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) tile + new Vector2(0.5f))));
+                created.Add(SpawnAttachedTo(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) tile + new Vector2(0.5f))));
                 placed++;
             }
         }
@@ -145,7 +145,7 @@ public sealed partial class WGPlanetPoiSystem
         if (_maps.GetTileRef(grid.Owner, grid.Comp, tile).Tile.IsEmpty)
             return true;
 
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile);
+        var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (TryComp<PhysicsComponent>(uid, out var body) && body.Hard && body.CanCollide || HasComp<DoorComponent>(uid))

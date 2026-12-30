@@ -57,7 +57,7 @@ public sealed partial class WGAugmentSystem
         var body = partComp.Body;
         _extraction.Remove((part, partComp), autosurgeon);
 
-        var spent = Spawn(augment.Autosurgeon!.Value.Id,Transform(surgeon).Coordinates);
+        var spent = SpawnAttachedTo(augment.Autosurgeon!.Value.Id,Transform(surgeon).Coordinates);
         if (TryComp<AutoSurgeonComponent>(spent, out var spentComp))
         {
             spentComp.Used = true;

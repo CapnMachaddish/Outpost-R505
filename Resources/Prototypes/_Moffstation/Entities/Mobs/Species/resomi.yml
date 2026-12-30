@@ -13,6 +13,10 @@
     - TauCetiBasic
     - Scratch
    # Einstein Engines - End
+  # WOLFGATE(Avali) START: Resomi preen and shed feathers like Avali (#1407)
+  - type: Preenable
+    featherPrototype: AvaliFeather
+  # WOLFGATE END
   - type: Fixtures
     fixtures:
       fix1:
@@ -98,7 +102,8 @@
       242: 0.6
       196: 0.4
   - type: MovementSpeedModifier
-    weightlessAcceleration: 2.5 # Birb move fast in zero-g
+    # Birb move fast in zero-g
+    baseWeightlessAcceleration: 2.5 # WOLFGATE(Species): the value without base is overwritten at spawn
   - type: PseudoItem # Baggable; certified smol ops
     storedOffset: -10,0
     shape:

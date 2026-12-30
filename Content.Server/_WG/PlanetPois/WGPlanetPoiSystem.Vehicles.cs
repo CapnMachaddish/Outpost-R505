@@ -57,7 +57,7 @@ public sealed partial class WGPlanetPoiSystem
 
             foreach (var id in _entityTables.GetSpawns(vehicles.Spawns, _random))
             {
-                var vehicle = Spawn(id, new EntityCoordinates(ground, (Vector2) spot + new Vector2(0.5f)));
+                var vehicle = SpawnAttachedTo(id, new EntityCoordinates(ground, (Vector2) spot + new Vector2(0.5f)));
                 // Left with whatever was in the tank.
                 if (TryComp<WGVehicleEngineComponent>(vehicle, out var engine))
                 {
@@ -80,7 +80,7 @@ public sealed partial class WGPlanetPoiSystem
             for (var y = -VehicleClearance; y <= VehicleClearance; y++)
             {
                 var near = tile + new Vector2i(x, y);
-                if (_maps.GetTileRef(ground, grid, near).Tile.IsEmpty || _maps.GetAnchoredEntitiesEnumerator(ground, grid, near).MoveNext(out _))
+                if (_maps.GetTileRef(ground, grid, near).Tile.IsEmpty || _maps.GetAnchoredEntities(ground, grid, near).MoveNext(out _))
                     return false;
             }
             return true;
@@ -124,7 +124,7 @@ public sealed partial class WGPlanetPoiSystem
         if (seat is not { } at)
             return;
 
-        var squatter = Spawn(squatterId, at);
+        var squatter = SpawnAttachedTo(squatterId, at);
         _interiors.TrackInteriorOccupant(vehicle, squatter);
         var keys = EntityQueryEnumerator<VehicleKeyComponent, TransformComponent>();
         while (keys.MoveNext(out var key, out _, out var keyXform))

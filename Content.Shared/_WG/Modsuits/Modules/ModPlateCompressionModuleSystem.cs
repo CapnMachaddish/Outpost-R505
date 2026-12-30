@@ -27,7 +27,7 @@ public sealed partial class ModPlateCompressionModuleSystem : EntitySystem
         if (TerminatingOrDeleted(args.Suit)
             || !HasComp<ItemComponent>(args.Suit)
             || MetaData(args.Suit).EntityPrototype is not { } proto
-            || !proto.TryGetComponent<ItemComponent>(out var baseline, Factory))
+            || !proto.TryComp<ItemComponent>(out var baseline, Factory))
             return;
 
         _item.SetSize(args.Suit, baseline.Size);

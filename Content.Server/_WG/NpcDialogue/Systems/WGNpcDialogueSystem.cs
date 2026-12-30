@@ -552,6 +552,37 @@ public sealed partial class WGNpcDialogueSystem : EntitySystem
         return null;
     }
 
+    /// <summary>
+    /// A line by key with the caller's own arguments: the voice's own if it has one, else the common one, else null.
+    /// <paramref name="last"/> is the line picked before, so one of several variants is not said twice running.
+    /// </summary>
+    public string? VoiceLine(string? voice, string key, ref string? last, params (string, object)[] args)
+    {
+        foreach (var id in new[] { voice is { Length: > 0 } ? $"{voice}-{key}" : null, $"{Common}-{key}" })
+        {
+            if (id == null)
+                continue;
+
+            var count = Variants(id);
+            if (count == 0)
+                continue;
+
+            var picked = id;
+            if (count > 0)
+            {
+                var roll = _random.Next(1, count + 1);
+                if (count > 1 && last == $"{id}-{roll}")
+                    roll = roll % count + 1;
+                picked = $"{id}-{roll}";
+            }
+
+            last = picked;
+            return _loc.GetString(picked, args);
+        }
+
+        return null;
+    }
+
     /// <summary>How many numbered variants a line id has; -1 for a single unnumbered line, 0 for none.</summary>
     private int Variants(string id)
     {

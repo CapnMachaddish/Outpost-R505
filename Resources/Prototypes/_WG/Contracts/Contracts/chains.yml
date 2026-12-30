@@ -36,6 +36,8 @@
   minutes: 15
   weight: 0
   followUp: WGContractReconBlackBox
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -55,6 +57,8 @@
   reward: 20000, 24000
   minutes: 15
   weight: 0
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRecovery
     wrecks: []
     item: WGContractFlightRecorder
@@ -75,6 +79,8 @@
   minutes: 20
   weight: 0.8
   followUp: WGContractDeepSurveyCore
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractSurvey
     wrecks: []
     count: 1, 2
@@ -93,6 +99,8 @@
   reward: 34000, 40000
   minutes: 20
   weight: 0
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRecovery
     wrecks: []
     item: WGContractCavernRelicCore

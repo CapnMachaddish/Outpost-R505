@@ -1,0 +1,35 @@
+- type: entity
+  id: WGActionBloodBrace
+  parent: ActionXenoDefensiveShield
+  name: brace
+  description: Spend 150 plasma to shield yourself for five seconds.
+
+- type: entity
+  id: WGActionBloodDrain
+  parent: ActionXenoBase
+  name: blood drain
+  description: Drain a living host in your grasp to heal yourself.
+  components:
+  - type: EntityTargetAction
+    icon:
+      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
+      state: headbite
+    useDelay: 16
+    range: 1.6
+    canTargetSelf: false
+    event: !type:WGBloodDrainEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  id: WGActionMassacre
+  parent: ActionXenoBase
+  name: massacre
+  description: Consume up to three nearby dead hosts to give the hive burrowed larvae.
+  components:
+  - type: InstantAction
+    icon:
+      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
+      state: tail_attack_acid
+    useDelay: 60
+    event: !type:WGMassacreEvent
+  - type: ActionBlockIfResting

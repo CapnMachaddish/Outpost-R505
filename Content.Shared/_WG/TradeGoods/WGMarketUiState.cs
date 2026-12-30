@@ -53,9 +53,10 @@ public sealed class WGMarketStation
 /// <summary>
 /// One good's live sell or buy price at a station; <c>Reason</c> is already localized. <c>Stock</c> is what a vendor has
 /// left, or null if it never runs out. <c>Level</c> is how full the station's shelf is, or null outside the sector economy.
+/// <c>Wanted</c> is how many more crates a station takes to refill its shelf, or null where there is no such limit.
 /// </summary>
 [Serializable, NetSerializable]
-public readonly record struct WGMarketPrice(string Good, int Amount, float Factor, string Reason, float Tonnes, bool Highlight, int? Stock = null, float? Level = null);
+public readonly record struct WGMarketPrice(string Good, int Amount, float Factor, string Reason, float Tonnes, bool Highlight, int? Stock = null, float? Level = null, int? Wanted = null);
 
 /// <summary>A good across the sector: crates on hand and owed, made and used per hour, and the stations scarce of it.</summary>
 [Serializable, NetSerializable]

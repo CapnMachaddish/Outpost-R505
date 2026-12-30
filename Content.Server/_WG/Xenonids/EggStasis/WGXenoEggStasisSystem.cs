@@ -13,7 +13,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Xenonids.EggStasis;
 
 /// <summary>Seals dormant eggs into stasis cases, keeps them asleep on cell power and hatches them when it fails.</summary>
-public sealed class WGXenoEggStasisSystem : EntitySystem
+public sealed partial class WGXenoEggStasisSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PowerCellSystem _cell = default!;

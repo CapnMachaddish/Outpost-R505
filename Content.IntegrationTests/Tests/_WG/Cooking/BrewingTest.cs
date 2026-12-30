@@ -44,14 +44,14 @@ public sealed class BrewingTest
 
         await server.WaitAssertion(() =>
         {
-            cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            kettleHearth = entMan.SpawnEntity("KitchenElectricRange", map.GridCoords);
-            potHearth = entMan.SpawnEntity("KitchenElectricRange", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            kettleHearth = entMan.SpawnAttachedTo("KitchenElectricRange", map.GridCoords);
+            potHearth = entMan.SpawnAttachedTo("KitchenElectricRange", map.GridCoords);
             power.SetNeedsPower(kettleHearth, false);
             power.SetNeedsPower(potHearth, false);
 
-            kettle = entMan.SpawnEntity("WGCookKettle", map.GridCoords);
-            pot = entMan.SpawnEntity("WGCookPot", map.GridCoords);
+            kettle = entMan.SpawnAttachedTo("WGCookKettle", map.GridCoords);
+            pot = entMan.SpawnAttachedTo("WGCookPot", map.GridCoords);
             Assert.That(entMan.GetComponent<WGPotComponent>(kettle).Kettle, Is.True);
             Assert.That(entMan.GetComponent<WGPotComponent>(pot).Kettle, Is.False);
             foreach (var vessel in new[] { kettle, pot })
@@ -68,9 +68,9 @@ public sealed class BrewingTest
         await server.WaitAssertion(() =>
         {
             // Fresh tea leaves steep in the kettle; the pot won't take them.
-            Assert.That(Use(entMan.SpawnEntity("LeavesTea", map.GridCoords), kettle), Is.True);
+            Assert.That(Use(entMan.SpawnAttachedTo("LeavesTea", map.GridCoords), kettle), Is.True);
             Assert.That(entMan.GetComponent<WGPotComponent>(kettle).Jobs, Has.Count.EqualTo(1));
-            Use(entMan.SpawnEntity("LeavesTea", map.GridCoords), pot);
+            Use(entMan.SpawnAttachedTo("LeavesTea", map.GridCoords), pot);
             Assert.That(entMan.GetComponent<WGPotComponent>(pot).Jobs, Is.Empty, "A pot took tea leaves.");
 
             // Tea powder steeps in the kettle, and sits idle in the pot.
@@ -94,7 +94,7 @@ public sealed class BrewingTest
                 Assert.That(protos.HasIndex<ReactionPrototype>(reaction), Is.False, $"The {reaction} reaction still brews outside a kettle.");
 
             // A cup used on the hearth pours tea out of the kettle, before the water.
-            var cup = entMan.SpawnEntity("WGCookCup", map.GridCoords);
+            var cup = entMan.SpawnAttachedTo("WGCookCup", map.GridCoords);
             Assert.That(Use(cup, kettleHearth), Is.True);
             Assert.That(Holds(cup, "drink", "Water"), Is.EqualTo(FixedPoint2.Zero));
             Assert.That(Holds(cup, "drink", "WGTeaGreen") + Holds(cup, "drink", "WGTeaBlack"), Is.EqualTo(FixedPoint2.New(30)));
@@ -114,7 +114,7 @@ public sealed class BrewingTest
 
         await server.WaitAssertion(() =>
         {
-            var drinker = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var drinker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             meals.Give(drinker, new List<WGMealTrait> { WGMealTrait.Hearty }, 1f, 10f, popup: false);
 
             var coffee = new WGMealBuffEvent(drinker, new List<WGMealTrait> { WGMealTrait.Energising, WGMealTrait.WideAwake }, 0.8f, 6f, Cup: true);
@@ -153,8 +153,8 @@ public sealed class BrewingTest
 
         await server.WaitAssertion(() =>
         {
-            var first = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var second = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var first = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var second = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             void Sip(EntityUid who, WGMealTrait trait)
             {
@@ -177,7 +177,7 @@ public sealed class BrewingTest
             Assert.That(Comfort(first), Is.EqualTo(before + 0.4f).Within(0.01f));
 
             // Chamomile soothes from the first sip: comfort builds half as fast again.
-            var calm = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(20f, 0f)));
+            var calm = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(20f, 0f)));
             Sip(calm, WGMealTrait.Soothed);
             Sip(calm, WGMealTrait.Soothed);
             Assert.That(Comfort(calm), Is.EqualTo(0.6f + 0.6f).Within(0.01f));

@@ -149,6 +149,7 @@
   parent: BaseRock
   id: FloraRockSolid
   components:
+  - type: WGPerchSpot # WOLFGATE(RaceHarpy): a boulder a bird can land on
   - type: Sprite
     layers:
     - state: rocksolid01

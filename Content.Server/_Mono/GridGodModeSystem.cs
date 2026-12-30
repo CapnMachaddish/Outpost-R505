@@ -1,9 +1,8 @@
 using System.Linq;
-using Content.Server.Damage.Systems;
 using Content.Server.NPC.HTN;
 using Content.Server.Spreader;
+using Content.Server._WG.StationProtection; // WOLFGATE(StationProtection)
 using Content.Shared._Mono;
-using Content.Shared.Damage.Components;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
@@ -17,8 +16,19 @@ namespace Content.Server._Mono;
 public sealed partial class GridGodModeSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private GodmodeSystem _godmode = default!;
+    [Dependency] private WGStationProtectionSystem _wgProtection = default!; // WOLFGATE(StationProtection)
     [Dependency] private SharedMindSystem _mind = default!;
+
+    // WOLFGATE START: Central's cobwebs and wooden barricades can be cleared away
+    private static readonly HashSet<string> WgBreakable = new()
+    {
+        "Cobweb1",
+        "Cobweb2",
+        "Barricade",
+        "BarricadeBlock",
+        "BarricadeDirectional",
+    };
+    // WOLFGATE END
 
     public override void Initialize()
     {
@@ -73,6 +83,9 @@ public sealed partial class GridGodModeSystem : EntitySystem
         if (IsOrganic(entityUid) || HasComp<GhostComponent>(entityUid) || HasComp<KudzuComponent>(entityUid))
             return;
 
+        if (Prototype(entityUid) is { } proto && WgBreakable.Contains(proto.ID)) // WOLFGATE: those are left out of the protection
+            return;
+
         ApplyGodMode(gridUid, entityUid, component);
     }
 
@@ -86,7 +99,11 @@ public sealed partial class GridGodModeSystem : EntitySystem
             return;
 
         // Apply GodMode
-        _godmode.EnableGodmode(entityUid);
+        // WOLFGATE(StationProtection) START: a part is protected while it is on the station
+        // _godmode.EnableGodmode(entityUid);
+        if (!_wgProtection.GiveGodmode(entityUid))
+            return;
+        // WOLFGATE END
         component.ProtectedEntities.Add(entityUid);
     }
 
@@ -95,10 +112,13 @@ public sealed partial class GridGodModeSystem : EntitySystem
     /// </summary>
     private void RemoveGodMode(EntityUid entityUid)
     {
-        if (HasComp<GodmodeComponent>(entityUid))
-        {
-            _godmode.DisableGodmode(entityUid);
-        }
+        // WOLFGATE(StationProtection) START: only the godmode the station gave
+        // if (HasComp<GodmodeComponent>(entityUid))
+        // {
+        //     _godmode.DisableGodmode(entityUid);
+        // }
+        _wgProtection.TakeGodmode(entityUid);
+        // WOLFGATE END
     }
 
     /// <summary>

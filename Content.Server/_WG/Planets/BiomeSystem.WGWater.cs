@@ -1,3 +1,4 @@
+using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
 using Content.Shared.Parallax.Biomes;
 using Content.Shared.Parallax.Biomes.Layers;
@@ -27,7 +28,17 @@ public sealed partial class BiomeSystem
     {
         var layers = biome.Comp.Layers;
         var seed = biome.Comp.Seed;
-        var open = false;
+        if (!WgWaterCandidate(layers, seed, indices)
+            || !TryGetBiomeTile(indices, layers, seed, (Entity<MapGridComponent>?) null, out var tile))
+            return false;
+
+        return ((ContentTileDefinition) TileDefManager[tile.Value.TypeId]).WGLiquidDepth > 0 ||
+               TryGetEntity(indices, layers, tile.Value, seed, (Entity<MapGridComponent>?) null, out var entity) &&
+               WgIsWaterProto(entity);
+    }
+
+    private bool WgWaterCandidate(List<IBiomeLayer> layers, int seed, Vector2i indices)
+    {
         foreach (var path in WgWaterGates(layers))
         {
             var pass = true;
@@ -41,16 +52,10 @@ public sealed partial class BiomeSystem
             }
             if (!pass)
                 continue;
-            open = true;
-            break;
+            return true;
         }
 
-        // Most ground fails every gate, which spares the full lookup.
-        if (!open
-            || !TryGetBiomeTile(indices, layers, seed, (Entity<MapGridComponent>?) null, out var tile)
-            || !TryGetEntity(indices, layers, tile.Value, seed, (Entity<MapGridComponent>?) null, out var entity))
-            return false;
-        return WgIsWaterProto(entity);
+        return false;
     }
 
     /// <summary>Every chain of layer thresholds that leads to a layer able to grow water.</summary>
@@ -76,6 +81,7 @@ public sealed partial class BiomeSystem
             var gate = new WgWaterGate(layer.Noise, layer.Invert, layer.Threshold);
             switch (layer)
             {
+                case BiomeTileLayer tile when ProtoManager.Index(tile.Tile).WGLiquidDepth > 0:
                 case BiomeEntityLayer entities when entities.Entities.Exists(WgIsWaterProto):
                     paths.Add([..chain, gate]);
                     break;

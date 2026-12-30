@@ -1,4 +1,5 @@
 using Content.Shared._NF.Interaction.Components;
+using Content.Shared._WG.Cyborgs; // WOLFGATE(Cyborgs)
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -7,7 +8,10 @@ using Content.Shared.Item;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Physics; // WOLFGATE(Cyborgs)
+using Robust.Shared.Physics.Components; // WOLFGATE(Cyborgs)
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing; // WOLFGATE(Cyborgs)
 using Robust.Shared.Utility;
 
 namespace Content.Shared._NF.Interaction.Systems;
@@ -24,6 +28,8 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IGameTiming _timing = default!; // WOLFGATE(Cyborgs): for the state check below
+    [Dependency] private WGAiChipSystem _wgAiChip = default!; // WOLFGATE(Cyborgs)
 
     public readonly EntProtoId<HandPlaceholderComponent> Placeholder = "HandPlaceholder";
 
@@ -105,6 +111,11 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
 
     private void OnEntityRemovedFromContainer(Entity<HandPlaceholderRemoveableComponent> ent, ref EntGotRemovedFromContainerMessage args)
     {
+        // WOLFGATE(Cyborgs) START: the server's state says what the hand holds, so a client applying one swaps nothing
+        // Swapping while a deleted borg's items were detached gave the borg a new child mid-loop, which stopped the engine's deletions.
+        if (_timing.ApplyingState)
+            return;
+        // WOLFGATE END
         SwapPlaceholder(ent, args.Container);
     }
 
@@ -126,10 +137,24 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
     private void TryToPickUpTarget(Entity<HandPlaceholderComponent> ent, EntityUid target, EntityUid user)
     {
         // require items regardless of the whitelist
-        if (!HasComp<ItemComponent>(target) || _whitelist.IsWhitelistFail(ent.Comp.Whitelist, target))
+        // WOLFGATE(Cyborgs) START: as for any hand, what is stuck fast stays put, such as a harpoon in a hull before it is pried out
+        // if (!HasComp<ItemComponent>(target) || _whitelist.IsWhitelistFail(ent.Comp.Whitelist, target))
+        if (!TryComp<ItemComponent>(target, out var item) || _whitelist.IsWhitelistFail(ent.Comp.Whitelist, target))
+            return;
+
+        if (!item.PickupStatic && TryComp<PhysicsComponent>(target, out var physics) && physics.BodyType == BodyType.Static)
+            return;
+        // WOLFGATE END
+
+        // WOLFGATE(Cyborgs): a cyborg an AI drives can't take the device that would give the AI another body
+        if (_wgAiChip.Refuses(user, target))
             return;
 
         if (!TryComp<HandsComponent>(user, out var hands))
+            return;
+
+        // WOLFGATE(Cyborgs): two hands can take the same item, and taking it from the other hand crossed their placeholders
+        if (_hands.IsHolding(user, target, out _, hands))
             return;
 
         // Can't get the hand we're holding this with? Something's wrong, abort.  No empty hands.

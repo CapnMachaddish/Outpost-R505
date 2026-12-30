@@ -134,8 +134,8 @@ public sealed class MoyoLaminarBladeTest : InteractionTest
             loadout.SetWGGagsColors(group, BladeLoadout, new List<Color> { Picked });
 
             var inventory = SEntMan.System<InventorySystem>();
-            var mob = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
-            Assert.That(inventory.TryEquip(mob, SEntMan.SpawnEntity("ClothingBackpack", SEntMan.GetComponent<TransformComponent>(mob).Coordinates), "back", force: true));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            Assert.That(inventory.TryEquip(mob, SEntMan.SpawnAttachedTo("ClothingBackpack", SEntMan.GetComponent<TransformComponent>(mob).Coordinates), "back", force: true));
             SEntMan.System<SharedStationSpawningSystem>().EquipRoleLoadout(mob, loadout, role);
 
             Assert.That(inventory.TryGetSlotEntity(mob, "back", out var bag), "The mob lost its bag.");
@@ -143,6 +143,63 @@ public sealed class MoyoLaminarBladeTest : InteractionTest
                 .FirstOrDefault(e => SEntMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == Blade);
             Assert.That(packed, Is.Not.EqualTo(default(EntityUid)), "The loadout didn't pack the blade.");
             Assert.That(SEntMan.GetComponent<WGGagsComponent>(packed).Colors[0], Is.EqualTo(Picked), "The picked colour didn't reach the packed blade.");
+        });
+    }
+
+    /// <summary>
+    /// A modsuit with the compact storage module takes nothing as large as the blade (player report of 2026-12-14: it
+    /// spawned on the floor, and in its default violet). The blade goes to a hand instead; with both hands full it lies
+    /// at the wearer's feet. Either way it has the colour picked for it.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task LoadoutBladeWithAModsuitTest(bool handsFull)
+    {
+        EntityUid mob = default;
+        EntityUid blade = default;
+        await Server.WaitAssertion(() =>
+        {
+            var (group, role) = FindGroup();
+            var loadout = new RoleLoadout(role.ID);
+            loadout.SelectedLoadouts[group] = new List<Loadout> { new() { Prototype = BladeLoadout } };
+            loadout.SetWGGagsColors(group, BladeLoadout, new List<Color> { Picked });
+
+            var hands = SEntMan.System<SharedHandsSystem>();
+            var coords = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
+            mob = SEntMan.SpawnAttachedTo("MobHuman", coords);
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, SEntMan.SpawnAttachedTo("ClothingModsuitParamedicPowerCell", coords), "back", force: true),
+                "The modsuit doesn't go on the back.");
+            for (var i = 0; handsFull && i < 2; i++)
+            {
+                Assert.That(hands.TryPickupAnyHand(mob, SEntMan.SpawnAttachedTo("Machete", coords), checkActionBlocker: false, animate: false));
+            }
+
+            // Another blade in reach keeps its own colour.
+            var other = SEntMan.SpawnAttachedTo(Blade, coords);
+            SEntMan.System<SharedStationSpawningSystem>().EquipRoleLoadout(mob, loadout, role);
+
+            var query = SEntMan.EntityQueryEnumerator<WGGagsComponent, MetaDataComponent>();
+            while (query.MoveNext(out var uid, out _, out var meta))
+            {
+                if (meta.EntityPrototype?.ID == Blade && uid != other)
+                    blade = uid;
+            }
+
+            Assert.That(blade, Is.Not.EqualTo(default(EntityUid)), "The loadout didn't spawn the blade.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(hands.IsHolding(mob, blade), Is.EqualTo(!handsFull), "The blade isn't where it should be.");
+                Assert.That(SEntMan.GetComponent<WGGagsComponent>(blade).Colors[0], Is.EqualTo(Picked), "The picked colour didn't reach the blade.");
+                Assert.That(SEntMan.GetComponent<WGGagsComponent>(other).Colors[0], Is.EqualTo(Violet), "Another blade was recoloured.");
+            });
+        });
+
+        await RunTicks(5);
+        await Client.WaitAssertion(() =>
+        {
+            AssertGlow(ToClient(blade), Picked, "icon-glow-c1");
+            if (!handsFull)
+                AssertGlow(ToClient(mob), Picked, "inhand-left-glow-c1", "inhand-right-glow-c1");
         });
     }
 

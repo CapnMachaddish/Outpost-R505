@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Art direction by Happyowl93. Source in Tools/_WG/BioAugments/build_sprites.py",
+  "size": {
+    "x": 32,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "chamber"
+    },
+    {
+      "name": "liquid"
+    },
+    {
+      "name": "surface"
+    },
+    {
+      "name": "glass"
+    }
+  ]
+}

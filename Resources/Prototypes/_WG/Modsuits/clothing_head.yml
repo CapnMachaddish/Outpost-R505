@@ -31,6 +31,9 @@
   - type: Armor
     coverage:
     - Head
+  # Here and not in ModSealedComponents, which would reset the count at every sealing. It only works while sealed.
+  - type: ParasiteResistance
+    maxCount: 2
   - type: HideLayerClothing
     slots:
     - Hair

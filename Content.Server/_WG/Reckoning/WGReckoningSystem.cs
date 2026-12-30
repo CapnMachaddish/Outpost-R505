@@ -14,7 +14,7 @@ using Robust.Shared.Random;
 namespace Content.Server._WG.Reckoning;
 
 /// <summary>Gives each new arrival their side's year on the PDA, a dated line on the ID card, and its papers.</summary>
-public sealed class WGReckoningSystem : EntitySystem
+public sealed partial class WGReckoningSystem : EntitySystem
 {
     private const string IdSlot = "id";
     private const string BackSlot = "back";
@@ -99,7 +99,7 @@ public sealed class WGReckoningSystem : EntitySystem
         {
             foreach (var issued in reckoning.Issue)
             {
-                var item = Spawn(issued, Transform(mob).Coordinates);
+                var item = SpawnAttachedTo(issued, Transform(mob).Coordinates);
                 // A full pack gets nothing rather than papers on the floor.
                 if (!_storage.Insert(pack.Value, item, out _, storageComp: storage, playSound: false))
                     QueueDel(item);

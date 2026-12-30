@@ -26,7 +26,7 @@ public sealed class ProximityTriggerPauseTest
         TriggerOnProximityComponent trigger = default!;
         await server.WaitPost(() =>
         {
-            flasher = entMan.SpawnEntity(Flasher, map.GridCoords);
+            flasher = entMan.SpawnAttachedTo(Flasher, map.GridCoords);
             trigger = entMan.GetComponent<TriggerOnProximityComponent>(flasher);
         });
 
@@ -41,7 +41,7 @@ public sealed class ProximityTriggerPauseTest
         await server.WaitRunTicks(5);
         await server.WaitAssertion(() =>
         {
-            Assert.DoesNotThrow(() => stash.Wake(flasher));
+            Assert.DoesNotThrow(() => stash.WakeEntity(flasher));
             Assert.That(entMan.GetComponent<MetaDataComponent>(flasher).EntityPaused, Is.False);
             Assert.That(trigger.NextVisualUpdate, Is.GreaterThan(TimeSpan.FromDays(365)), "The update should still be far off.");
             entMan.DeleteEntity(flasher);

@@ -151,7 +151,8 @@ public sealed class ChassisMarkingsTest
 
     /// <summary>
     /// The mob's own sprite has a layer for every layer the species draws on, so none is added on top of the clothes,
-    /// and the doll and a body both draw every marking the species may pick, over a whole chassis.
+    /// and the doll and a body both draw every marking the species may pick, over a whole chassis but for the parts the
+    /// marking takes the place of, as a naga's tail does the legs.
     /// </summary>
     [Test]
     public async Task DrawnTest()
@@ -176,7 +177,7 @@ public sealed class ChassisMarkingsTest
 
                     foreach (var prototype in new[] { species.DollPrototype, species.Prototype })
                     {
-                        var fresh = entMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+                        var fresh = entMan.Spawn(prototype, MapCoordinates.Nullspace);
                         var freshSprite = entMan.GetComponent<SpriteComponent>(fresh);
                         foreach (var layer in layers)
                         {
@@ -188,15 +189,20 @@ public sealed class ChassisMarkingsTest
 
                         foreach (var marking in Pickable(species, markings, proto))
                         {
-                            var mob = entMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+                            var mob = entMan.Spawn(prototype, MapCoordinates.Nullspace);
                             humanoids.LoadProfile(mob, Wearing(species, marking));
                             var sprite = entMan.GetComponent<SpriteComponent>(mob);
 
                             var chassis = defaults.Where(m => marking.MarkingCategory != MarkingCategories.Chassis || m.BodyPart != marking.BodyPart);
-                            foreach (var key in LayerKeys(marking).Concat(chassis.SelectMany(LayerKeys)))
+                            foreach (var part in chassis.Prepend(marking))
                             {
-                                var drawn = sprites.LayerMapTryGet((mob, sprite), key, out var index, false) && sprite[index].Visible;
-                                Assert.That(drawn, Is.True, $"{prototype} wearing {marking.ID} ({marking.BodyPart}, {marking.MarkingCategory}): {key} is not drawn.");
+                                var shown = !marking.ReplacesLayers.Contains(part.BodyPart);
+                                foreach (var key in LayerKeys(part))
+                                {
+                                    var drawn = sprites.LayerMapTryGet((mob, sprite), key, out var index, false) && sprite[index].Visible;
+                                    Assert.That(drawn, Is.EqualTo(shown),
+                                        $"{prototype} wearing {marking.ID} ({marking.BodyPart}, {marking.MarkingCategory}): {key} is {(shown ? "not drawn" : "drawn where the marking takes its place")}.");
+                                }
                             }
 
                             entMan.DeleteEntity(mob);

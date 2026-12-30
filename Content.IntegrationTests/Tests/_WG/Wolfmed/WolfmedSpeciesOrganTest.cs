@@ -49,7 +49,7 @@ public sealed class WolfmedSpeciesOrganTest : WolfmedGameTest
             var misplaced = new List<string>();
             foreach (var species in SProtoMan.EnumeratePrototypes<SpeciesPrototype>())
             {
-                var mob = SEntMan.SpawnEntity(species.Prototype, map.GridCoords);
+                var mob = SEntMan.SpawnAttachedTo(species.Prototype, map.GridCoords);
                 if (!SEntMan.HasComponent<WoundHostComponent>(mob))
                 {
                     SEntMan.DeleteEntity(mob);
@@ -111,7 +111,7 @@ public sealed class WolfmedSpeciesOrganTest : WolfmedGameTest
             var refused = new List<string>();
             foreach (var species in SProtoMan.EnumeratePrototypes<SpeciesPrototype>())
             {
-                var mob = SEntMan.SpawnEntity(species.Prototype, map.GridCoords);
+                var mob = SEntMan.SpawnAttachedTo(species.Prototype, map.GridCoords);
                 if (SEntMan.HasComponent<WoundHostComponent>(mob))
                 {
                     foreach (var (organ, component) in body.GetBodyOrgans(mob))

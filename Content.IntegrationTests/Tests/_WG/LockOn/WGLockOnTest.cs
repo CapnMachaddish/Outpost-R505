@@ -39,10 +39,10 @@ public sealed class WGLockOnTest
 
         await server.WaitAssertion(() =>
         {
-            var console = em.SpawnEntity(null, map.GridCoords);
-            var secondConsole = em.SpawnEntity(null, map.GridCoords);
+            var console = em.SpawnAttachedTo(null, map.GridCoords);
+            var secondConsole = em.SpawnAttachedTo(null, map.GridCoords);
             var other = AddContact(maps, xform, map.MapId, map.Tile.Tile, new Vector2(50f, 50f));
-            var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(other, 0.5f, 0.5f));
+            var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(other, 0.5f, 0.5f));
             var point = xform.GetWorldPosition(em.GetComponent<TransformComponent>(wall));
 
             Assert.That(lockOn.RequestLock(console, console, Net(em, xform, map.MapId, point)), Is.True);
@@ -54,7 +54,7 @@ public sealed class WGLockOnTest
                 "The lock belongs to the ship, so every console reads the same one.");
 
             // A free entity on the clicked tile wins over the grid beneath it.
-            var free = em.SpawnEntity(null, new MapCoordinates(point, map.MapId));
+            var free = em.Spawn(null, new MapCoordinates(point, map.MapId));
             // Spawning at a map position that lies on a grid parents the entity to that grid; re-parent
             // to the map so it is a free entity on the clicked tile (GridUid null) rather than cargo.
             xform.SetParent(free, map.MapUid);
@@ -64,7 +64,7 @@ public sealed class WGLockOnTest
             // #2018: a sound playing in space is an entity named for its file, and locked as one.
             em.DeleteEntity(free);
             lockOn.ClearLock(ship);
-            var sound = em.SpawnEntity(null, new MapCoordinates(point, map.MapId));
+            var sound = em.Spawn(null, new MapCoordinates(point, map.MapId));
             xform.SetParent(sound, map.MapUid);
             em.AddComponent<AudioComponent>(sound);
             Assert.That(lockOn.RequestLock(console, console, Net(em, xform, map.MapId, point)), Is.True);
@@ -98,7 +98,7 @@ public sealed class WGLockOnTest
 
         await server.WaitAssertion(() =>
         {
-            var console = em.SpawnEntity(null, map.GridCoords);
+            var console = em.SpawnAttachedTo(null, map.GridCoords);
             var other = AddContact(maps, xform, map.MapId, map.Tile.Tile, new Vector2(50f, 50f));
             var net = Net(em, xform, map.MapId, xform.GetWorldPosition(em.GetComponent<TransformComponent>(other)));
 
@@ -162,13 +162,13 @@ public sealed class WGLockOnTest
 
         await server.WaitAssertion(() =>
         {
-            var console = em.SpawnEntity(null, map.GridCoords);
+            var console = em.SpawnAttachedTo(null, map.GridCoords);
             var other = AddContact(maps, xform, map.MapId, map.Tile.Tile, new Vector2(50f, 50f));
-            var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(other, 0.5f, 0.5f));
+            var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(other, 0.5f, 0.5f));
             var point = xform.GetWorldPosition(em.GetComponent<TransformComponent>(wall));
             Assert.That(lockOn.RequestLock(console, console, Net(em, xform, map.MapId, point)), Is.True);
 
-            var gun = em.SpawnEntity(null, map.GridCoords);
+            var gun = em.SpawnAttachedTo(null, map.GridCoords);
             em.AddComponent<GunComponent>(gun);
             var gunXform = em.GetComponent<TransformComponent>(gun);
             var gunComp = em.GetComponent<GunComponent>(gun);
@@ -176,7 +176,7 @@ public sealed class WGLockOnTest
             var shot = em.AddComponent<WGLockOnShotComponent>(gun);
             shot.Target = other;
 
-            var missile = em.SpawnEntity(null, map.GridCoords);
+            var missile = em.SpawnAttachedTo(null, map.GridCoords);
             em.AddComponent<TargetSeekingComponent>(missile);
             em.AddComponent<WGMissileFlightComponent>(missile);
 

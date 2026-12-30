@@ -9,6 +9,9 @@ namespace Content.Shared._WG.Gags;
 /// <summary>Sets the colours of recolourable items, including the ones a loadout spawns.</summary>
 public abstract partial class SharedWGGagsSystem : EntitySystem
 {
+    /// <summary>How far from the wearer a loadout item that nothing could hold may lie, in tiles.</summary>
+    private const float DropRange = 1.5f;
+
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -121,14 +124,16 @@ public abstract partial class SharedWGGagsSystem : EntitySystem
             return;
         }
 
-        // Packed into storage: the newest of its kind the wearer carries, which is the one just spawned.
+        // Packed into storage: the newest of its kind, which is the one just spawned. It may lie at the wearer's feet,
+        // when neither a storage nor a hand could take it.
+        var feet = _transform.GetMapCoordinates(wearer);
         EntityUid? packed = null;
         var query = EntityQueryEnumerator<WGGagsComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out _, out var meta))
         {
             if (meta.EntityPrototype?.ID == item.Id
                 && (packed == null || uid.Id > packed.Value.Id)
-                && _transform.ContainsEntity(wearer, uid))
+                && (_transform.ContainsEntity(wearer, uid) || _transform.GetMapCoordinates(uid).InRange(feet, DropRange)))
             {
                 packed = uid;
             }

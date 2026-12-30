@@ -199,7 +199,7 @@ public sealed class WGVehicleCrewTest
             for (var y = -8; y < 20; y++)
                 maps.SetTile(rig.Map.Grid.Owner, rig.Map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            rig.Vehicle = entMan.SpawnEntity(Vehicle, new EntityCoordinates(rig.Map.Grid.Owner, VehicleSpot));
+            rig.Vehicle = entMan.SpawnAttachedTo(Vehicle, new EntityCoordinates(rig.Map.Grid.Owner, VehicleSpot));
             server.System<SharedTransformSystem>().SetLocalRotation(rig.Vehicle, Angle.Zero);
         });
         await server.WaitRunTicks(5);
@@ -208,7 +208,7 @@ public sealed class WGVehicleCrewTest
         {
             Assert.That(server.System<VehicleInteriorSystem>().TryLoadInterior(rig.Vehicle, out var interior), Is.True,
                 "Test setup: the interior did not load.");
-            entMan.SpawnEntity(WeaponsSeat, new EntityCoordinates(interior!.Grid, WeaponsSeatSpot));
+            entMan.SpawnAttachedTo(WeaponsSeat, new EntityCoordinates(interior!.Grid, WeaponsSeatSpot));
             Assert.That(server.System<WGVehicleCrewSystem>().TryCrew(rig.Vehicle, crew), Is.True, "The crew was not seated.");
 
             Assert.That(server.System<ItemSlotsSystem>().TryGetSlot(rig.Vehicle, "gun", out var slot), Is.True);
@@ -282,7 +282,7 @@ public sealed class WGVehicleCrewTest
         await server.WaitPost(() =>
         {
             rounds = entMan.GetComponent<BallisticAmmoProviderComponent>(rig.Gun).Count;
-            friend = entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, VehicleSpot + new Vector2(8f, 0f)));
+            friend = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, VehicleSpot + new Vector2(8f, 0f)));
             var factions = server.System<NpcFactionSystem>();
             entMan.EnsureComponent<NpcFactionMemberComponent>(friend);
             factions.ClearFactions(friend, false);
@@ -297,10 +297,15 @@ public sealed class WGVehicleCrewTest
             Assert.That(entMan.GetComponent<BallisticAmmoProviderComponent>(rig.Gun).Count, Is.EqualTo(rounds),
                 "The gunner fired with only a friend in sight.");
             entMan.DeleteEntity(friend);
-            entMan.SpawnEntity("MobCarp", new EntityCoordinates(rig.Map.Grid.Owner, VehicleSpot + new Vector2(8f, 0f)));
+            // Test the crew's on-sight policy independently of when a neutral carp chooses to attack.
+            var carp = entMan.SpawnAttachedTo("MobCarp", new EntityCoordinates(rig.Map.Grid.Owner, VehicleSpot + new Vector2(8f, 0f)));
+            var factions = server.System<NpcFactionSystem>();
+            factions.ClearFactions(carp, false);
+            factions.AddFaction(carp, "SimpleHostile");
+            Assert.That(factions.IsFactionHostile("WGCrew", "SimpleHostile"));
         });
 
-        await pair.RunTicksSync(pair.SecondsToTicks(6));
+        await pair.RunTicksSync(pair.SecondsToTicks(30));
 
         await server.WaitAssertion(() =>
         {

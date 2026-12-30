@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261121-095513-04adf0d-tm740-tm700-63d88de8
   time: 11/23/2026 00:00:00
-  entityCount: 256
+  entityCount: 257
 maps: []
 grids:
 - 1
@@ -741,7 +741,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 13.5,14.5
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 118
     components:
@@ -881,6 +881,14 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 13.5,14.5
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 259
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 14.5,4.5
 - proto: FaxMachineShip
   entities:
   - uid: 38

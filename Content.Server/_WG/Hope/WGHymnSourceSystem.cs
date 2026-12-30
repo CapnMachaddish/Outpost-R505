@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Hope;
 
 /// <summary>Twice a second, tells every player which hymn source has them and how near it is.</summary>
-public sealed class WGHymnSourceSystem : EntitySystem
+public sealed partial class WGHymnSourceSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _players = default!;

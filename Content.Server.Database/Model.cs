@@ -73,7 +73,9 @@ namespace Content.Server.Database
         // WOLFGATE END
 
         public DbSet<WolfgateGameScore> WolfgateGameScore { get; set; } = null!; // WOLFGATE(GameHub): best level scores
+        public DbSet<WolfgateBankLedger> WolfgateBankLedger { get; set; } = null!; // WOLFGATE(BankLedger): each character's bank history
         public DbSet<WolfgateContractStanding> WolfgateContractStanding { get; set; } = null!; // WOLFGATE(Contracts): standing with contractors
+        public DbSet<WolfgateContractStory> WolfgateContractStory { get; set; } = null!; // WOLFGATE(Contracts): how far each character is through each story
         public DbSet<WolfgatePhoto> WolfgatePhoto { get; set; } = null!; // WOLFGATE(Photography): photo images by hash
         public DbSet<WolfgatePhotoAlbum> WolfgatePhotoAlbum { get; set; } = null!; // WOLFGATE(Photography): albums
         // WOLFGATE(Census) START: censuses from the SSymphony panel and the answers to them
@@ -83,13 +85,34 @@ namespace Content.Server.Database
         public DbSet<WolfgateShipCommandPreset> WolfgateShipCommandPreset { get; set; } = null!; // WOLFGATE(ShipCommand): players' ship presets
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
+        public DbSet<WolfgatePowderCreation> WolfgatePowderCreation { get; set; } = null!; // WOLFGATE(PowderToy): creations in the shared gallery
+        public DbSet<WolfgatePowderLike> WolfgatePowderLike { get; set; } = null!; // WOLFGATE(PowderToy): each player's +1s
         public DbSet<WolfgateCharacterFaction> WolfgateCharacterFaction { get; set; } = null!; // WOLFGATE(FactionLock): per-character faction lock
+        public DbSet<WolfgateChronicleEntry> WolfgateChronicleEntry { get; set; } = null!; // WOLFGATE(RaceSkrell): the pages of a Skrell's chronicle
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
+        // WOLFGATE(Mentors) START: the mentor roster and applications to join it
+        public DbSet<WolfgateMentor> WolfgateMentor { get; set; } = null!;
+        public DbSet<WolfgateMentorApplication> WolfgateMentorApplication { get; set; } = null!;
+        // WOLFGATE END
+        // WOLFGATE(MentorHelp) START: Mentor Help tickets, their messages and the canned answers
+        public DbSet<WolfgateMentorTicket> WolfgateMentorTicket { get; set; } = null!;
+        public DbSet<WolfgateMentorTicketMessage> WolfgateMentorTicketMessage { get; set; } = null!;
+        public DbSet<WolfgateMentorCanned> WolfgateMentorCanned { get; set; } = null!;
+        // WOLFGATE END
         // WOLFGATE(AHelpTickets) START: ahelp tickets and their messages, kept for good
         public DbSet<WolfgateAhelpTicket> WolfgateAhelpTicket { get; set; } = null!;
         public DbSet<WolfgateAhelpMessage> WolfgateAhelpMessage { get; set; } = null!;
         // WOLFGATE END
         public DbSet<WolfgatePlayerPosition> WolfgatePlayerPosition { get; set; } = null!; // WOLFGATE(LogInvestigator): where players were, for "who was nearby"
+        // WOLFGATE(Guidebook) START: players' guidebook settings, page totals, visits, ratings, page reports and suggested edits
+        public DbSet<WolfgateGuidebookPlayer> WolfgateGuidebookPlayer { get; set; } = null!;
+        public DbSet<WolfgateGuidebookPageStat> WolfgateGuidebookPageStat { get; set; } = null!;
+        public DbSet<WolfgateGuidebookSearchMiss> WolfgateGuidebookSearchMiss { get; set; } = null!;
+        public DbSet<WolfgateGuidebookRating> WolfgateGuidebookRating { get; set; } = null!;
+        public DbSet<WolfgateGuidebookRevision> WolfgateGuidebookRevision { get; set; } = null!;
+        public DbSet<WolfgateGuidebookVisit> WolfgateGuidebookVisit { get; set; } = null!;
+        public DbSet<WolfgateGuidebookReport> WolfgateGuidebookReport { get; set; } = null!;
+        // WOLFGATE END
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -559,6 +582,12 @@ namespace Content.Server.Database
                 .IsUnique();
             // WOLFGATE END
 
+            // WOLFGATE(Contracts) START: one place in each story per character
+            modelBuilder.Entity<WolfgateContractStory>()
+                .HasIndex(s => new { s.PlayerUserId, s.CharacterName, s.Story })
+                .IsUnique();
+            // WOLFGATE END
+
             // WOLFGATE(Companies) START: names and tags are unique; a character's membership goes with the character
             modelBuilder.Entity<WolfgateCompany>()
                 .HasIndex(c => c.Name)
@@ -573,6 +602,12 @@ namespace Content.Server.Database
                 .WithMany(c => c.Ranks)
                 .HasForeignKey(r => r.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateCompanyRank>()
+                .HasOne(r => r.ParentRank)
+                .WithMany()
+                .HasForeignKey(r => r.ParentRankId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<WolfgateCompanyMember>()
                 .HasOne(m => m.Company)
@@ -616,6 +651,47 @@ namespace Content.Server.Database
             modelBuilder.Entity<WolfgateCompanyApplication>()
                 .HasIndex(a => new { a.CompanyId, a.ProfileId })
                 .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(BankLedger) START: a character's bank history goes with the character, newest first
+            modelBuilder.Entity<WolfgateBankLedger>()
+                .HasOne(l => l.Profile)
+                .WithMany()
+                .HasForeignKey(l => l.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateBankLedger>()
+                .HasIndex(l => new { l.ProfileId, l.Time });
+            // WOLFGATE END
+
+            // WOLFGATE(RaceSkrell) START: a character's chronicle goes with the character, one page a round
+            modelBuilder.Entity<WolfgateChronicleEntry>()
+                .HasOne(e => e.Profile)
+                .WithMany()
+                .HasForeignKey(e => e.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateChronicleEntry>()
+                .HasIndex(e => new { e.ProfileId, e.RoundId })
+                .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(PowderToy) START: each creation once, and one +1 from a player, which goes with the creation
+            modelBuilder.Entity<WolfgatePowderCreation>()
+                .HasIndex(c => c.Hash)
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasKey(l => new { l.CreationId, l.UserId });
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasOne(l => l.Creation)
+                .WithMany(c => c.Likes)
+                .HasForeignKey(l => l.CreationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasIndex(l => l.UserId);
             // WOLFGATE END
 
             // WOLFGATE(FactionLock) START: a character's faction lock goes with the character
@@ -688,6 +764,39 @@ namespace Content.Server.Database
                 .IsUnique();
             // WOLFGATE END
 
+            // WOLFGATE(Mentors) START: defaults for rows the panel writes, applications listed by player
+            modelBuilder.Entity<WolfgateMentor>()
+                .Property(m => m.History)
+                .HasDefaultValue("[]");
+
+            modelBuilder.Entity<WolfgateMentor>()
+                .Property(m => m.StaffNotes)
+                .HasDefaultValue("");
+
+            modelBuilder.Entity<WolfgateMentorApplication>()
+                .HasIndex(a => a.UserId);
+            // WOLFGATE END
+
+            // WOLFGATE(MentorHelp) START: messages gone with their ticket, tickets searched by player, mentor and date
+            modelBuilder.Entity<WolfgateMentorTicketMessage>()
+                .HasOne(m => m.Ticket)
+                .WithMany(t => t.Messages)
+                .HasForeignKey(m => m.TicketId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateMentorTicketMessage>()
+                .HasIndex(m => m.SenderUserId);
+
+            modelBuilder.Entity<WolfgateMentorTicket>()
+                .HasIndex(t => t.PlayerUserId);
+
+            modelBuilder.Entity<WolfgateMentorTicket>()
+                .HasIndex(t => t.ClaimedBy);
+
+            modelBuilder.Entity<WolfgateMentorTicket>()
+                .HasIndex(t => t.OpenedAt);
+            // WOLFGATE END
+
             // WOLFGATE(AHelpTickets) START: tickets are listed by player and round; messages go with their ticket
             modelBuilder.Entity<WolfgateAhelpTicket>()
                 .HasIndex(t => new { t.PlayerUserId, t.OpenedAt });
@@ -708,6 +817,57 @@ namespace Content.Server.Database
             // WOLFGATE(LogInvestigator) START: position samples are read by round and time
             modelBuilder.Entity<WolfgatePlayerPosition>()
                 .HasIndex(p => new { p.RoundId, p.SampledAt });
+            // WOLFGATE END
+
+            // WOLFGATE(Guidebook) START: one row per player, per day and page, per day and term, and per player and page; visit and report lookups
+            modelBuilder.Entity<WolfgateGuidebookPlayer>()
+                .HasIndex(p => p.PlayerUserId)
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookPageStat>()
+                .HasIndex(s => new { s.Day, s.Page })
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookSearchMiss>()
+                .HasIndex(m => new { m.Day, m.Term })
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookRating>()
+                .HasIndex(r => new { r.PlayerUserId, r.Page })
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookRating>()
+                .HasIndex(r => r.Page);
+
+            // Edits are listed by status and page, and counted by author and time for the daily limit.
+            modelBuilder.Entity<WolfgateGuidebookRevision>()
+                .HasIndex(r => r.Status);
+
+            modelBuilder.Entity<WolfgateGuidebookRevision>()
+                .HasIndex(r => r.Page);
+
+            modelBuilder.Entity<WolfgateGuidebookRevision>()
+                .HasIndex(r => new { r.AuthorUserId, r.Created });
+
+            // Visits are listed by player and by page, and pruned by age.
+            modelBuilder.Entity<WolfgateGuidebookVisit>()
+                .HasIndex(v => v.PlayerUserId);
+
+            modelBuilder.Entity<WolfgateGuidebookVisit>()
+                .HasIndex(v => v.Page);
+
+            modelBuilder.Entity<WolfgateGuidebookVisit>()
+                .HasIndex(v => v.Opened);
+
+            // Reports are listed by status and age and by page, and counted by player and time for the daily limit.
+            modelBuilder.Entity<WolfgateGuidebookReport>()
+                .HasIndex(r => new { r.Status, r.Created });
+
+            modelBuilder.Entity<WolfgateGuidebookReport>()
+                .HasIndex(r => r.Page);
+
+            modelBuilder.Entity<WolfgateGuidebookReport>()
+                .HasIndex(r => new { r.PlayerUserId, r.Created });
             // WOLFGATE END
         }
 
@@ -794,6 +954,12 @@ namespace Content.Server.Database
         // WOLFGATE(BodyRig): hash of the character's custom body; empty for the species' own.
         [Column("body_rig"), MaxLength(64)] public string BodyRig { get; set; } = "";
 
+        // WOLFGATE(BodyRig): whether underwear markings are drawn over the custom body.
+        [Column("body_rig_underwear")] public bool BodyRigUnderwear { get; set; }
+
+        // WOLFGATE(Underwear): the slots hidden when the character loads
+        [Column("hidden_underwear")] public int HiddenUnderwear { get; set; }
+
         // WOLFGATE(MarkingGlow): the markings, eyes and hair made to glow, ;-separated; empty for none.
         [Column("marking_glow")] public string MarkingGlow { get; set; } = "";
 
@@ -819,6 +985,9 @@ namespace Content.Server.Database
 
         // WOLFGATE(ChatFont): the wgChatFont prototype id, empty for the default.
         [Column("chat_font")] public string ChatFont { get; set; } = "";
+
+        // WOLFGATE(ChatFormatting): the colours of the character's speech, hex with commas between, empty for none.
+        [Column("voice_color")] public string VoiceColor { get; set; } = "";
 
         // WOLFGATE(CombatMusic): the combat playlist, comma-separated wgCombatTrack ids, empty for the faction's own.
         [Column("combat_music")] public string CombatMusic { get; set; } = "";
@@ -1037,6 +1206,7 @@ namespace Content.Server.Database
         public string LoadoutName { get; set; } = string.Empty;
 
         // WOLFGATE(Gags): colours picked for the loadout's recolourable item, comma-separated hex; empty for its own.
+        // WOLFGATE(CustomItems): also holds the item's custom name and description, as entries a colour reader skips.
         public string GagsColors { get; set; } = string.Empty;
 
         /*
@@ -1100,6 +1270,8 @@ namespace Content.Server.Database
         public List<ServerRoleBan> AdminServerRoleBansLastEdited { get; set; } = null!;
         public List<RoleWhitelist> JobWhitelists { get; set; } = null!;
         public List<CompanyMember> CompanyMembers { get; set; } = null!; // Mono
+
+        public bool ChatStyleBlocked { get; set; } // WOLFGATE(ChatFormatting): staff stopped the player from styling their chat
     }
 
     [Table("whitelist")]
@@ -2244,7 +2416,7 @@ namespace Content.Server.Database
         public List<WolfgateCompanyMember> Members { get; set; } = null!;
     }
 
-    /// <summary>A rank in a company; lower order is higher rank.</summary>
+    /// <summary>A rank in a company, in a tree under the owner.</summary>
     public class WolfgateCompanyRank
     {
         [Key]
@@ -2253,6 +2425,11 @@ namespace Content.Server.Database
         public int CompanyId { get; set; }
         public WolfgateCompany Company { get; set; } = null!;
 
+        /// <summary>The rank this one answers to, which manages it; null for directly under the owner.</summary>
+        public int? ParentRankId { get; set; }
+        public WolfgateCompanyRank? ParentRank { get; set; }
+
+        /// <summary>Place in the company's list, which runs level by level from the owner; it sorts ranks and gives no authority.</summary>
         public int Order { get; set; }
 
         [Required, MaxLength(32)]
@@ -2331,6 +2508,31 @@ namespace Content.Server.Database
 
     // WOLFGATE END
 
+    // WOLFGATE(BankLedger) START: one movement of credits in or out of a character's bank account
+    public class WolfgateBankLedger
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public DateTime Time { get; set; }
+
+        /// <summary>WGBankLedgerKind.</summary>
+        public int Kind { get; set; }
+
+        /// <summary>Credits in (positive) or out (negative).</summary>
+        public long Amount { get; set; }
+
+        public long BalanceAfter { get; set; }
+
+        /// <summary>What it was for, such as a ship's or a part's name.</summary>
+        [Required, MaxLength(128)]
+        public string Note { get; set; } = "";
+    }
+    // WOLFGATE END
+
     // WOLFGATE(Contracts) START: a character's standing with one contractor of the contract board
     public class WolfgateContractStanding
     {
@@ -2349,6 +2551,34 @@ namespace Content.Server.Database
 
         /// <summary>The last round its drift toward neutral was applied in.</summary>
         public int LastRound { get; set; }
+
+        /// <summary>Favours the contractor owes the character, spent on the board.</summary>
+        public int Favours { get; set; }
+
+        /// <summary>The highest standing the character has held, so a rank reached again earns no second favour.</summary>
+        public int Peak { get; set; }
+
+        public DateTime Updated { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Contracts) START: how many chapters of one contract story a character has finished
+    /// <summary>One character's place in one contract story.</summary>
+    public class WolfgateContractStory
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        [Required, MaxLength(64)]
+        public string CharacterName { get; set; } = "";
+
+        [Required, MaxLength(64)]
+        public string Story { get; set; } = "";
+
+        /// <summary>Chapters finished, in order; the story is done when it equals the story's chapter count.</summary>
+        public int Chapters { get; set; }
 
         public DateTime Updated { get; set; }
     }
@@ -2417,6 +2647,29 @@ namespace Content.Server.Database
         public string Message { get; set; } = "";
 
         public DateTime CreatedAt { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(RaceSkrell) START: the book a Skrell keeps from round to round
+    /// <summary>One page of a character's chronicle, written in one round.</summary>
+    public class WolfgateChronicleEntry
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public int RoundId { get; set; }
+
+        public DateTime Time { get; set; }
+
+        [Required, MaxLength(400)]
+        public string Text { get; set; } = "";
+
+        /// <summary>The names people signed it with, one to a line.</summary>
+        [Required, MaxLength(700)]
+        public string Signatures { get; set; } = "";
     }
     // WOLFGATE END
 
@@ -2571,6 +2824,57 @@ namespace Content.Server.Database
     }
     // WOLFGATE END
 
+    // WOLFGATE(PowderToy) START: the shared gallery
+    /// <summary>A Powder Toy creation in the shared gallery.</summary>
+    public class WolfgatePowderCreation
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid AuthorUserId { get; set; }
+
+        /// <summary>The author's username when they shared it.</summary>
+        [Required, MaxLength(64)]
+        public string AuthorName { get; set; } = null!;
+
+        [Required, MaxLength(64)]
+        public string Title { get; set; } = null!;
+
+        [Required, MaxLength(256)]
+        public string Description { get; set; } = null!;
+
+        /// <summary>SHA-256 of the save, in lowercase hex.</summary>
+        [Required, MaxLength(64)]
+        public string Hash { get; set; } = null!;
+
+        public int Particles { get; set; }
+
+        [Required]
+        public byte[] Save { get; set; } = null!;
+
+        /// <summary>Red, green and blue bytes, deflated.</summary>
+        [Required]
+        public byte[] Thumbnail { get; set; } = null!;
+
+        public DateTime CreatedAt { get; set; }
+
+        /// <summary>Removed by a moderator: hidden, never sent and can't be shared again.</summary>
+        public bool Removed { get; set; }
+
+        public List<WolfgatePowderLike> Likes { get; set; } = null!;
+    }
+
+    /// <summary>A player's +1 on a creation.</summary>
+    public class WolfgatePowderLike
+    {
+        public int CreationId { get; set; }
+
+        public WolfgatePowderCreation Creation { get; set; } = null!;
+
+        public Guid UserId { get; set; }
+    }
+    // WOLFGATE END
+
     // WOLFGATE(Paintings) START: paintings scanned into the art catalogue
     /// <summary>A painting in the art catalogue, stored once under the hash of its pixels.</summary>
     public class WolfgatePainting
@@ -2619,6 +2923,172 @@ namespace Content.Server.Database
         public string Data { get; set; } = "";
 
         public DateTime Saved { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Mentors) START: the mentor roster and applications to join it
+    /// <summary>A player on the mentor roster, kept after they leave it so its history stays.</summary>
+    public class WolfgateMentor
+    {
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.None)]
+        public Guid UserId { get; set; }
+
+        /// <summary>"trainee", "mentor" or "senior".</summary>
+        [Required, MaxLength(16)]
+        public string Tier { get; set; } = "trainee";
+
+        /// <summary>"active", "inactive" or "suspended" on the roster; "revoked" or "resigned" off it.</summary>
+        [Required, MaxLength(16)]
+        public string State { get; set; } = "active";
+
+        /// <summary>How they were granted: "auto", "staff" or "panel".</summary>
+        [Required, MaxLength(16)]
+        public string Source { get; set; } = "staff";
+
+        public DateTime GrantedAt { get; set; }
+
+        /// <summary>The staff member or Senior who granted it; null for an automatic grant.</summary>
+        public Guid? GrantedBy { get; set; }
+
+        public DateTime LastActiveAt { get; set; }
+
+        public DateTime? PromotedAt { get; set; }
+
+        /// <summary>Changes as a JSON list of entries with when, who, what and why.</summary>
+        [Required]
+        public string History { get; set; } = "[]";
+
+        [Required]
+        public string StaffNotes { get; set; } = "";
+    }
+
+    /// <summary>A player's application to become a mentor.</summary>
+    public class WolfgateMentorApplication
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid UserId { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        /// <summary>Overall playtime when they applied.</summary>
+        public int PlaytimeMinutes { get; set; }
+
+        /// <summary>The form's answers as JSON, keyed by question id (Census format).</summary>
+        [Required]
+        public string Answers { get; set; } = "{}";
+
+        /// <summary>The record check at apply time as JSON: bans, notes and why it was or wasn't spotless.</summary>
+        [Required]
+        public string RecordSummary { get; set; } = "{}";
+
+        /// <summary>"pending", "approved", "auto_approved", "denied" or "withdrawn".</summary>
+        [Required, MaxLength(16)]
+        public string State { get; set; } = "pending";
+
+        public Guid? ReviewedBy { get; set; }
+
+        public DateTime? ReviewedAt { get; set; }
+
+        /// <summary>The reason given with a denial, shown to the player.</summary>
+        public string? Reason { get; set; }
+
+        /// <summary>When they may apply again after a denial.</summary>
+        public DateTime? ReapplyAfter { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(MentorHelp) START: Mentor Help tickets, their messages and the canned answers
+    /// <summary>A Mentor Help ticket: one player's question and how it ended.</summary>
+    public class WolfgateMentorTicket
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int? ServerId { get; set; }
+
+        public int? RoundId { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The name mentors saw: the character played, or the one selected in the lobby.</summary>
+        [Required, MaxLength(64)]
+        public string CharacterName { get; set; } = "";
+
+        [MaxLength(16)]
+        public string? Topic { get; set; }
+
+        /// <summary>Marked as about a secret role, so only mentors out of the round saw it.</summary>
+        public bool SecretRole { get; set; }
+
+        public bool Newbie { get; set; }
+
+        /// <summary>Opened by staff from an ahelp rather than by the player.</summary>
+        public bool FromAhelp { get; set; }
+
+        public DateTime OpenedAt { get; set; }
+
+        public DateTime? FirstAnswerAt { get; set; }
+
+        /// <summary>The mentor holding the claim; at close, the one credited with the resolve.</summary>
+        public Guid? ClaimedBy { get; set; }
+
+        public DateTime? ClosedAt { get; set; }
+
+        /// <summary>"resolved", "player", "idle", "round_end", "escalated" or "fallback".</summary>
+        [MaxLength(16)]
+        public string? CloseReason { get; set; }
+
+        /// <summary>1 for thumbs up, -1 for down, null when not rated.</summary>
+        public int? Rating { get; set; }
+
+        public string? RatingComment { get; set; }
+
+        public List<WolfgateMentorTicketMessage> Messages { get; set; } = null!;
+    }
+
+    /// <summary>One line in a ticket. Its text is cleared after the retention window; the row stays for the numbers.</summary>
+    public class WolfgateMentorTicketMessage
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int TicketId { get; set; }
+        public WolfgateMentorTicket Ticket { get; set; } = null!;
+
+        /// <summary>Null for system lines.</summary>
+        public Guid? SenderUserId { get; set; }
+
+        /// <summary>"player", "mentor", "staff", "system", or "note" for a take-over note only responders saw.</summary>
+        [Required, MaxLength(16)]
+        public string SenderRole { get; set; } = "player";
+
+        [Required]
+        public string Text { get; set; } = "";
+
+        public DateTime SentAt { get; set; }
+    }
+
+    /// <summary>A canned answer mentors can insert, kept by Senior Mentors and staff.</summary>
+    public class WolfgateMentorCanned
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required, MaxLength(64)]
+        public string Title { get; set; } = "";
+
+        [Required]
+        public string Text { get; set; } = "";
+
+        /// <summary>The guidebook entry it links to, if any.</summary>
+        [MaxLength(128)]
+        public string? GuideEntry { get; set; }
+
+        public Guid? UpdatedBy { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
     }
     // WOLFGATE END
 
@@ -2737,6 +3207,195 @@ namespace Content.Server.Database
         public float Y { get; set; }
 
         public bool Alive { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Guidebook) START: players' guidebook settings, page totals, visits, ratings, page reports and suggested edits
+    /// <summary>A player's guidebook settings: favourites, recent pages, pages read and the edit licence they agreed to.</summary>
+    public class WolfgateGuidebookPlayer
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The settings as JSON, written by the game.</summary>
+        [Required]
+        public string Data { get; set; } = "";
+
+        public DateTime Saved { get; set; }
+    }
+
+    /// <summary>One guidebook page's totals for one UTC day.</summary>
+    public class WolfgateGuidebookPageStat
+    {
+        [Key]
+        public int Id { get; set; }
+
+        /// <summary>Midnight UTC of the day counted.</summary>
+        public DateTime Day { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        public int Views { get; set; }
+
+        public int UniquePlayers { get; set; }
+
+        /// <summary>Time spent reading the page, summed over players.</summary>
+        public long Seconds { get; set; }
+    }
+
+    /// <summary>How often a search that found nothing was made on one UTC day.</summary>
+    public class WolfgateGuidebookSearchMiss
+    {
+        [Key]
+        public int Id { get; set; }
+
+        /// <summary>Midnight UTC of the day counted.</summary>
+        public DateTime Day { get; set; }
+
+        [Required, MaxLength(64)]
+        public string Term { get; set; } = "";
+
+        public int Count { get; set; }
+    }
+
+    /// <summary>A player's vote on whether a guidebook page helped, replaced when they vote again.</summary>
+    public class WolfgateGuidebookRating
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        /// <summary>The hash of the page text voted on, 16 hex digits; a vote on an older text no longer counts.</summary>
+        [Required, MaxLength(16)]
+        public string PageHash { get; set; } = "";
+
+        public bool Helpful { get; set; }
+
+        /// <summary>"outdated", "unclear", "missing" or "wrong" for an unhelpful vote that gave one, otherwise null.</summary>
+        [MaxLength(32)]
+        public string? Reason { get; set; }
+
+        public DateTime Time { get; set; }
+    }
+
+    /// <summary>A player's suggested edit to a guidebook page, with its review.</summary>
+    public class WolfgateGuidebookRevision
+    {
+        [Key]
+        public int Id { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        public Guid AuthorUserId { get; set; }
+
+        /// <summary>The author's account name when they sent it.</summary>
+        [Required, MaxLength(64)]
+        public string AuthorName { get; set; } = "";
+
+        /// <summary>The hash of the page text the edit started from.</summary>
+        [Required, MaxLength(64)]
+        public string BaseHash { get; set; } = "";
+
+        /// <summary>The whole new page markup.</summary>
+        [Required]
+        public string Text { get; set; } = "";
+
+        [Required, MaxLength(256)]
+        public string Summary { get; set; } = "";
+
+        /// <summary>"pending", "approved", "rejected", "superseded", "stale" or "merged".</summary>
+        [Required, MaxLength(16)]
+        public string Status { get; set; } = "pending";
+
+        public Guid? ReviewerUserId { get; set; }
+
+        [MaxLength(64)]
+        public string? ReviewerName { get; set; }
+
+        /// <summary>What the reviewer wrote to the author.</summary>
+        [MaxLength(512)]
+        public string? ReviewNote { get; set; }
+
+        public DateTime Created { get; set; }
+
+        public DateTime? Reviewed { get; set; }
+
+        /// <summary>True for the one revision of its page served to clients in place of the shipped text.</summary>
+        public bool Live { get; set; }
+    }
+
+    /// <summary>One look at a guidebook page by one player, deleted after the days the server keeps them.</summary>
+    public class WolfgateGuidebookVisit
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        /// <summary>When the page was opened, UTC.</summary>
+        public DateTime Opened { get; set; }
+
+        /// <summary>How long the page stayed open, capped at ten minutes.</summary>
+        public int Seconds { get; set; }
+    }
+
+    /// <summary>A player's report of a problem with a guidebook page, with how staff handled it.</summary>
+    public class WolfgateGuidebookReport
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        /// <summary>The slug of the section the report is about, or null for the whole page.</summary>
+        [MaxLength(128)]
+        public string? Heading { get; set; }
+
+        /// <summary>The hash of the page text the player read, 16 hex digits.</summary>
+        [Required, MaxLength(16)]
+        public string PageHash { get; set; } = "";
+
+        [Required, MaxLength(1000)]
+        public string Text { get; set; } = "";
+
+        /// <summary>"open", "resolved" or "dismissed".</summary>
+        [Required, MaxLength(16)]
+        public string Status { get; set; } = "open";
+
+        public DateTime Created { get; set; }
+
+        public Guid? HandledByUserId { get; set; }
+
+        [MaxLength(64)]
+        public string? HandledByName { get; set; }
+
+        public DateTime? HandledAt { get; set; }
+
+        /// <summary>What staff wrote back to the player.</summary>
+        [MaxLength(1000)]
+        public string? Reply { get; set; }
+
+        /// <summary>Whether the player has seen and dismissed the reply.</summary>
+        public bool ReplySeen { get; set; }
     }
     // WOLFGATE END
 }

@@ -20,7 +20,7 @@ namespace Content.Server._WG.NetTraffic;
 /// Keeps unguided ship shells off the network. Each is put on a layer no eye sees; the players near its flight get one
 /// message when it is fired, another if its course changes and one when it ends, and their clients draw it.
 /// </summary>
-public sealed class WGNetShellSystem : EntitySystem
+public sealed partial class WGNetShellSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;

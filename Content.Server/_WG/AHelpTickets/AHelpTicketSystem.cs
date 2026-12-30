@@ -437,7 +437,7 @@ public sealed partial class AHelpTicketSystem : EntitySystem
         {
             var (ticket, lines) = await _db.GetAhelpTicketTranscriptAsync(msg.Number);
             if (staff.Status == SessionStatus.InGame && _admins.HasAdminFlag(staff, AdminFlags.Adminhelp))
-                RaiseNetworkEvent(new AHelpTicketTranscriptMessage(ticket, lines), staff);
+                RaiseNetworkEvent(new AHelpTicketTranscriptMessage(msg.Number, ticket, lines), staff);
         }
         catch (Exception e)
         {

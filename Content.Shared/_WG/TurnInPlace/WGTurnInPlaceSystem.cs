@@ -6,7 +6,7 @@ using Robust.Shared.Player;
 namespace Content.Shared._WG.TurnInPlace;
 
 /// <summary>Tracks the held turn-in-place key; <see cref="SharedMoverController"/> reads it on movement input.</summary>
-public sealed class WGTurnInPlaceSystem : EntitySystem
+public sealed partial class WGTurnInPlaceSystem : EntitySystem
 {
     [Dependency] private SharedMoverController _mover = default!;
 

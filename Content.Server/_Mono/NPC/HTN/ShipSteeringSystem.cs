@@ -118,6 +118,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
             targetVel = targetBody.LinearVelocity;
         var relVel = linVel - targetVel;
 
+        // WOLFGATE(Shuttles): a helm sent to a point on another ship stops beside it instead of ramming it
+        ent.Comp.WGStandoff = WgStandoff(ent, (shipUid.Value, shipGrid), mapTarget, distance);
+
         // get the actual destination we will move to
         var (destMapPos, inRange) = ResolveDestination(ent.Comp, mapTarget, shipPos, shipNorthAngle, toTargetVec, distance, relVel, angVel);
 
@@ -197,9 +200,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         var maxArrivedAngVel = comp.MaxRotateRate ?? float.PositiveInfinity;
         var targetAngleOffset = Angle.FromDegrees(comp.TargetRotation);
 
-        var highRange = comp.Range + (comp.RangeTolerance ?? 0f);
+        var highRange = comp.Range + (comp.RangeTolerance ?? 0f) + comp.WGStandoff; // WOLFGATE(Shuttles): keep off the hull aimed at
         var lowRange = (comp.Range - comp.RangeTolerance) ?? 0f;
-        var midRange = (highRange + lowRange) / 2f;
+        var midRange = (highRange + lowRange + comp.WGStandoff) / 2f; // WOLFGATE(Shuttles): keep off the hull aimed at
 
         switch (comp.Mode)
         {
@@ -262,6 +265,10 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         ScanForObstacles(ref ctx, config, brakeCtx);
         var avoidanceRes = CalculateAvoidanceVector(ref ctx, config, brakeCtx, navVec);
         var avoidanceVec = avoidanceRes.AvoidVec;
+
+        // WOLFGATE(Shuttles): a helm's autopilot that can't get past what's in its way brakes and switches off; NPC pilots fly on
+        if (WgGivesUp(ref ctx, config, avoidanceRes))
+            return new ShuttleInput(Vector2.Zero, 0f, 1f);
 
         // use avoidance vector if available or proceed with thrust as normal
         var wasNav = navVec;
@@ -358,6 +365,8 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         foreach (var proj in _avoidProjs)
             if (!_phaseQuery.TryComp(proj, out var phase) || phase.SourceGrid != ctx.ShipUid)
                 _avoidPotentialEnts.Add((proj, false));
+
+        WgForgetDocked(ref ctx); // WOLFGATE(Shuttles): a helm's autopilot doesn't dodge what is docked to its own ship
         } // WOLFGATE(Performance): end of the area searches
 
         _avoidEnts.Clear();
@@ -373,9 +382,15 @@ public sealed partial class ShipSteeringSystem : EntitySystem
 
             var otherXform = Transform(ent);
             _gridQuery.TryComp(ent, out var obsGrid);
-            var aabb = _physics.GetWorldAABB(ent, body: obstacleBody, xform: otherXform);
-            var obsPos = aabb.Center;
-            var obsRadius = (obsGrid?.LocalAABB ?? aabb).Size.Length() * 0.5f;
+            // WOLFGATE(Performance) START: a hull's kept bounds say where it is; its world bounds walked every fixture each turn
+            // Those also reached to the grid's origin, which put the middle of a hull built far from it well off the hull.
+            // var aabb = _physics.GetWorldAABB(ent, body: obstacleBody, xform: otherXform);
+            // var obsPos = aabb.Center;
+            // var obsRadius = (obsGrid?.LocalAABB ?? aabb).Size.Length() * 0.5f;
+            var aabb = obsGrid?.LocalAABB ?? _physics.GetWorldAABB(ent, body: obstacleBody, xform: otherXform);
+            var obsPos = obsGrid == null ? aabb.Center : Vector2.Transform(aabb.Center, _transform.GetWorldMatrix(otherXform));
+            var obsRadius = aabb.Size.Length() * 0.5f;
+            // WOLFGATE END
 
             var threat = 0f;
             if (isGrid)
@@ -417,7 +432,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         if (_avoidEnts.Count == 0)
             return new(null, false);
 
-        var shipPos = ctx.ShipPos.Position;
+        // WOLFGATE(Shuttles): the circle sits on the middle of the hull, not on a grid origin that can lie well off it
+        // var shipPos = ctx.ShipPos.Position;
+        var shipPos = WgHullCentre(ctx.ShipUid, ctx.ShipGrid);
         var shipVel = ctx.ShipBody.LinearVelocity;
         // we have to take radius so that if we rotate it doesn't clip us into the obstacle
         var shipRadius = ctx.ShipGrid.LocalAABB.Size.Length() / 2f + config.EvasionBuffer;

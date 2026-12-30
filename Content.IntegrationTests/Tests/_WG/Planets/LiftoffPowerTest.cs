@@ -10,7 +10,6 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._WG.Planets;
-using Content.Shared.Interaction;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -19,7 +18,7 @@ using static Content.IntegrationTests.Tests._WG.Planets.PlanetFixture;
 
 namespace Content.IntegrationTests.Tests._WG.Planets;
 
-/// <summary>The liftoff power check after engines are toggled and moved by hand (report #1843).</summary>
+/// <summary>The flight panel's power readout after engines are switched and moved (report #1843), and liftoff on lift alone.</summary>
 [TestFixture]
 [TestOf(typeof(ThrusterSystem))]
 public sealed class LiftoffPowerTest
@@ -38,12 +37,15 @@ public sealed class LiftoffPowerTest
     private const int MovedFromX = 6;
     private const int MovedToX = 5;
 
+    // Past the APC cable's reach.
+    private const int DeadX = 13;
+
     // The console readout is swept once a second.
     private const float Refresh = 1.5f;
 
     /// <summary>
-    /// Toggling an engine off and on, then unanchoring it and anchoring it a tile over, leaves the liftoff power check
-    /// and its console readout reading the same as on an identical ship built with the engine already there.
+    /// Toggling an engine off and on, then unanchoring it and anchoring it a tile over, leaves the lift, the power
+    /// readout and the console reading the same as on an identical ship built with the engine already there.
     /// </summary>
     [Test]
     public async Task ToggledAndMovedEngineReadsLikeAFreshShip()
@@ -76,16 +78,16 @@ public sealed class LiftoffPowerTest
             await server.WaitAssertion(() =>
             {
                 load = em.GetComponent<ThrusterComponent>(engine).OriginalLoad;
-                Assert.That(load, Is.GreaterThan(0f), "A zero-load engine cannot test the power check.");
+                Assert.That(load, Is.GreaterThan(0f), "A zero-load engine cannot test the power readout.");
 
-                em.EventBus.RaiseLocalEvent(engine, new ActivateInWorldEvent(engine, engine, true));
+                server.System<ThrusterSystem>().WgSetThrusterEnabled(engine, false);
                 Assert.That(em.GetComponent<ThrusterComponent>(engine).Enabled, Is.False, "The engine did not toggle off.");
             });
             await RunWorldSeconds(pair, 1f);
 
             await server.WaitAssertion(() =>
             {
-                em.EventBus.RaiseLocalEvent(engine, new ActivateInWorldEvent(engine, engine, true));
+                server.System<ThrusterSystem>().WgSetThrusterEnabled(engine, true);
                 Assert.That(em.GetComponent<ThrusterComponent>(engine).Enabled, Is.True, "The engine did not toggle back on.");
             });
             await RunWorldSeconds(pair, 1f);
@@ -96,7 +98,7 @@ public sealed class LiftoffPowerTest
             await server.WaitAssertion(() =>
             {
                 zLevels.WgGetAtmospherePower(handled.Hull, out var demand, out _, out _);
-                Assert.That(demand, Is.EqualTo(load).Within(1f), "An unanchored engine must leave the power check.");
+                Assert.That(demand, Is.EqualTo(load).Within(1f), "An unanchored engine must leave the power readout.");
 
                 xforms.SetLocalPosition(engine, EdgeTile(MovedToX));
                 Assert.That(xforms.AnchorEntity(engine), Is.True, "The moved engine did not re-anchor.");
@@ -162,6 +164,63 @@ public sealed class LiftoffPowerTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>An engine out of the APC's reach leaves the ship short of power, but not of lift: it takes off and enters the air.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AnUnpoweredEngineStopsNeitherLiftoffNorEntry(bool fromOrbit)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var zLevels = server.System<CEZLevelsSystem>();
+
+        await EnableFeature(pair);
+        var layers = await BuildStandalone(pair);
+
+        try
+        {
+            await LayTiles(pair, layers[0], new Vector2i(-8, -8), new Vector2i(32, 24));
+            var ship = await BuildPoweredShip(pair, await MapIdOf(pair, fromOrbit ? layers[^1] : layers[0]), Vector2.Zero, MovedToX);
+            await server.WaitPost(() => em.SpawnAttachedTo("Thruster", new EntityCoordinates(ship.Hull, EdgeTile(DeadX))));
+            await WaitForSteadyPower(pair, ship.Engines);
+
+            await server.WaitAssertion(() =>
+            {
+                zLevels.WgGetAtmospherePower(ship.Hull, out _, out var deficit);
+                Assert.That(deficit, Is.True, "Precondition: the dead engine leaves the ship short of power.");
+                Assert.That(zLevels.WgTryGetLiftRatio(ship.Hull, out var ratio) && ratio >= CEZLevelsSystem.WGFullLiftRatio, Is.True,
+                    "Precondition: the running engines can lift the ship.");
+
+                if (fromOrbit)
+                    return;
+
+                Assert.That(zLevels.WgCanLiftoff(ship.Hull, out var reason), Is.True, $"Liftoff was refused: {reason}");
+                Assert.That(zLevels.WgHasSteadyLift(ship.Hull), Is.True);
+
+                // In a burst an overloaded grid's engines give full lift, but they stop again before the hull is up.
+                foreach (var engine in ship.Engines)
+                {
+                    em.EnsureComponent<WGAtmosphereThrusterComponent>(engine).PowerLimited = true;
+                }
+
+                Assert.That(zLevels.WgCanLiftoff(ship.Hull, out _), Is.False, "Liftoff counted engines that are about to rest.");
+                Assert.That(zLevels.WgHasSteadyLift(ship.Hull), Is.False, "The console would show a liftoff that is refused as ready.");
+            });
+
+            if (fromOrbit)
+            {
+                Assert.That(await EnterAtmosphere(pair, ship.Hull, confirmed: false, settle: 0f), Is.Null,
+                    "Orbit entry asked for a confirmation a ship with full lift doesn't need.");
+            }
+        }
+        finally
+        {
+            await Teardown(pair, layers);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A test hull with its ordinary engines replaced by two paid engines on one APC at the deck edge.</summary>
     private static async Task<(EntityUid Hull, List<EntityUid> Engines)> BuildPoweredShip(TestPair pair, MapId map, Vector2 offset, int engineX)
     {
@@ -176,12 +235,12 @@ public sealed class LiftoffPowerTest
         await server.WaitPost(() =>
         {
             var cable = new EntityCoordinates(hull, EdgeTile(CableX));
-            em.SpawnEntity("CableApcExtension", cable);
-            var apc = em.SpawnEntity("APCBasic", cable);
+            em.SpawnAttachedTo("CableApcExtension", cable);
+            var apc = em.SpawnAttachedTo("APCBasic", cable);
 
             foreach (var x in new[] { engineX, StayX })
             {
-                var uid = em.SpawnEntity("Thruster", new EntityCoordinates(hull, EdgeTile(x)));
+                var uid = em.SpawnAttachedTo("Thruster", new EntityCoordinates(hull, EdgeTile(x)));
                 server.System<ThrusterSystem>().WgSetRatedThrust(uid, EngineForce);
                 engines.Add(uid);
             }

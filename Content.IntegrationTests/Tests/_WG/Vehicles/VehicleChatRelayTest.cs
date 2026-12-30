@@ -25,11 +25,11 @@ public sealed class VehicleChatRelayTest
 
         await server.WaitAssertion(() =>
         {
-            var hull = entMan.SpawnEntity("WGVehicleTestChassis", new MapCoordinates(new Vector2(0.5f, 0.5f), outside.MapId));
-            var near = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(3.5f, 0.5f), outside.MapId));
-            var far = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(60.5f, 0.5f), outside.MapId));
+            var hull = entMan.Spawn("WGVehicleTestChassis", new MapCoordinates(new Vector2(0.5f, 0.5f), outside.MapId));
+            var near = entMan.Spawn(null, new MapCoordinates(new Vector2(3.5f, 0.5f), outside.MapId));
+            var far = entMan.Spawn(null, new MapCoordinates(new Vector2(60.5f, 0.5f), outside.MapId));
 
-            var crew = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(0.5f, 0.5f), cabin.MapId));
+            var crew = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(0.5f, 0.5f), cabin.MapId));
             entMan.EnsureComponent<VehicleWeaponsOperatorComponent>(crew).Vehicle = hull;
             server.PlayerMan.SetAttachedEntity(session, crew);
 

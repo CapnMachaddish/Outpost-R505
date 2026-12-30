@@ -10,7 +10,7 @@ namespace Content.Server._WG.Cyborgs;
 /// Gives a cyborg that spawned into a job its player's cyborg description, which examining it shows as the
 /// description of a humanoid is. A job cyborg spawns as its chassis, so the humanoid's own description never reaches it.
 /// </summary>
-public sealed class WGBorgDescriptionSystem : EntitySystem
+public sealed partial class WGBorgDescriptionSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
 

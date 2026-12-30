@@ -55,9 +55,9 @@ public sealed class ContractFlowTest
             hokkaido = Station(server, map, new Vector2(0f, 3000f), "Hokkaido");
             colony = Station(server, map, new Vector2(-600f, 0f), "TSFMCIndustry");
             lab = Station(server, map, new Vector2(0f, -4000f), "AnomalousLab");
-            board = entMan.SpawnEntity(Board, new EntityCoordinates(Largest(server, central), 4.5f, 4.5f));
+            board = entMan.SpawnAttachedTo(Board, new EntityCoordinates(Largest(server, central), 4.5f, 4.5f));
 
-            mob = entMan.SpawnEntity(Mob, new EntityCoordinates(Largest(server, central), 2.5f, 2.5f));
+            mob = entMan.SpawnAttachedTo(Mob, new EntityCoordinates(Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Contractor");
             minds.TransferTo(mind.Owner, mob);
@@ -88,7 +88,7 @@ public sealed class ContractFlowTest
         {
             var offer = contracts.PostOffer("WGContractSevDataInbound")!;
             // The test station's middle is (3, 3); this board is further from it than the main one, but nearer Sevastopol.
-            var arm = entMan.SpawnEntity(Board, new EntityCoordinates(Largest(server, central), 5.5f, 0.5f));
+            var arm = entMan.SpawnAttachedTo(Board, new EntityCoordinates(Largest(server, central), 5.5f, 0.5f));
             try
             {
                 xforms.SetCoordinates(mob, new EntityCoordinates(Largest(server, central), 5.5f, 1.5f));
@@ -104,15 +104,16 @@ public sealed class ContractFlowTest
         });
 
         // Courier: data cases from the board to Sevastopol.
+        WGContract courier = default!;
         await server.WaitAssertion(() =>
         {
-            var offer = contracts.PostOffer("WGContractSevDataInbound")!;
+            var offer = courier = contracts.PostOffer("WGContractSevDataInbound")!;
             Assert.That(offer.Destination, Is.EqualTo(sevastopol));
             Assert.That(offer.Reward, Is.GreaterThan(2000), "Pay per kilometre was not added.");
 
             // A table on the tile in front of the board: the cargo goes to the nearest clear floor instead, all on one tile.
             var grid = Largest(server, central);
-            entMan.SpawnEntity("Table", new EntityCoordinates(grid, 4.5f, 3.5f));
+            entMan.SpawnAttachedTo("Table", new EntityCoordinates(grid, 4.5f, 3.5f));
             Assert.That(contracts.TryAccept(mob, offer.Id, board), Is.Null);
             Assert.That(offer.Items, Has.Count.EqualTo(offer.Count));
             var maps = entMan.System<SharedMapSystem>();
@@ -129,17 +130,22 @@ public sealed class ContractFlowTest
             Assert.That(view.Location, Does.Contain(entMan.GetComponent<MetaDataComponent>(central).EntityName),
                 "The app did not name the station the cargo waits at.");
             Assert.That(view.Coordinates, Is.Not.Null, "The app did not point at cargo waiting at the board.");
+            Assert.That(contracts.State(mob).Active.Single(c => c.Id == offer.Id).Bearing, Is.Not.Null,
+                "The app did not say which way the waiting cargo lies.");
             foreach (var parcel in offer.Items)
             {
                 xforms.SetCoordinates(parcel, new EntityCoordinates(Largest(server, sevastopol), 1.5f, 1.5f));
             }
+
+            Assert.That(contracts.State(mob).Active.Single(c => c.Id == offer.Id).Bearing, Is.Null,
+                "The app still sent the crew to where the cargo was.");
         });
         await pair.RunTicksSync(90);
         await server.WaitAssertion(() =>
         {
             Assert.That(contracts.ActiveFor(holder), Is.Empty, "Delivered parcels did not complete the contract.");
             Assert.That(contracts.Owed(holder), Is.GreaterThan(0), "Pay with no bank to take it should be owed.");
-            Assert.That(contracts.Standing(holder, "WGContractorSevastopol"), Is.EqualTo(1));
+            Assert.That(contracts.Standing(holder, "WGContractorSevastopol"), Is.EqualTo(Earned(server, contracts, courier, 0)));
         });
 
         // Supply: an iron quota for Hokkaido. The parcel takes only what is still needed, is not taken short, and is
@@ -149,7 +155,7 @@ public sealed class ContractFlowTest
         await server.WaitAssertion(() =>
         {
             // MMC stocks Hokkaido's silo with what its supply runs bring in.
-            hokkaidoSilo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(Largest(server, hokkaido), 4.5f, 4.5f));
+            hokkaidoSilo = entMan.SpawnAttachedTo("MachineMaterialSilo", new EntityCoordinates(Largest(server, hokkaido), 4.5f, 4.5f));
             entMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(hokkaidoSilo);
             supply = contracts.PostOffer("WGContractMMCIronQuota")!;
             Assert.That(contracts.TryAccept(mob, supply.Id, board), Is.Null);
@@ -157,7 +163,7 @@ public sealed class ContractFlowTest
             Assert.That(entMan.HasComponent<WGContractParcelComponent>(parcel), Is.True, "Supply work should hand out a parcel.");
             entMan.System<SharedContainerSystem>().TryRemoveFromContainer(parcel);
             Fill(server, contracts, mob, parcel, "SteelOre1", supply.Goods.Single().Count - 1);
-            stowaway = entMan.SpawnEntity(Mob, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
+            stowaway = entMan.SpawnAttachedTo(Mob, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
             contracts.FillParcel(parcel, stowaway, mob);
             xforms.SetCoordinates(parcel, new EntityCoordinates(Largest(server, hokkaido), 1.5f, 1.5f));
         });
@@ -168,12 +174,12 @@ public sealed class ContractFlowTest
             Assert.That(contracts.Packed(supply, parcel).Single(), Is.EqualTo(supply.Goods.Single().Count - 1));
             Assert.That(entMan.GetComponent<TransformComponent>(stowaway).ParentUid, Is.Not.EqualTo(parcel), "A parcel took a mob.");
             // A stack bigger than what is missing: one unit goes in, the rest stays.
-            surplus = entMan.SpawnEntity("SteelOre1", entMan.GetComponent<TransformComponent>(parcel).Coordinates);
+            surplus = entMan.SpawnAttachedTo("SteelOre1", entMan.GetComponent<TransformComponent>(parcel).Coordinates);
             entMan.System<SharedStackSystem>().SetCount(surplus, 6);
             Assert.That(contracts.FillParcel(parcel, surplus, mob), Is.True);
             Assert.That(entMan.GetComponent<StackComponent>(surplus).Count, Is.EqualTo(5), "The parcel took more than it needed.");
             Assert.That(contracts.ActiveFor(holder), Is.Empty, "A full parcel on its station was not taken.");
-            Assert.That(contracts.Standing(holder, "WGContractorMMC"), Is.EqualTo(1));
+            Assert.That(contracts.Standing(holder, "WGContractorMMC"), Is.EqualTo(Earned(server, contracts, supply, 0)));
         });
         await pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
@@ -236,7 +242,7 @@ public sealed class ContractFlowTest
         var cratedBefore = 0;
         await server.WaitAssertion(() =>
         {
-            silo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(Largest(server, colony), 4.5f, 4.5f));
+            silo = entMan.SpawnAttachedTo("MachineMaterialSilo", new EntityCoordinates(Largest(server, colony), 4.5f, 4.5f));
             entMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(silo);
             cratedBefore = ReceivingCrated(server, colony);
 
@@ -268,30 +274,42 @@ public sealed class ContractFlowTest
         });
 
         // Recovery: a colony shuttle's recorder, out of a loaded wreck, back aboard the Stellar Blessing.
+        WGContract recovery = default!;
         await server.WaitAssertion(() =>
         {
-            var recovery = contracts.PostOffer("WGContractSBLostShuttle")!;
+            recovery = contracts.PostOffer("WGContractSBLostShuttle")!;
             Assert.That(contracts.TryAccept(mob, recovery.Id, board), Is.Null);
             Assert.That(recovery.WreckGrid, Is.Not.Null);
             var recorder = recovery.Items.Single();
             Assert.That(entMan.GetComponent<TransformComponent>(recorder).GridUid, Is.EqualTo(recovery.WreckGrid));
+
+            // The only find is not pointed out until the crew has searched long enough, and no more once it is off the site.
+            string? Bearing() => contracts.State(mob).Active.Single(c => c.Id == recovery.Id).Bearing;
+            Assert.That(Bearing(), Is.Null, "A lone find was pointed out before anyone searched for it.");
+            recovery.Searched = WGContractSystem.SearchTime;
+            Assert.That(Bearing(), Does.Contain("The last one is"), "A long search got no help.");
             xforms.SetCoordinates(recorder, new EntityCoordinates(Largest(server, colony), 1.5f, 1.5f));
+            Assert.That(Bearing(), Is.Null, "A find already taken off the site was still pointed at.");
         });
         await pair.RunTicksSync(90);
         await server.WaitAssertion(() =>
         {
             Assert.That(contracts.ActiveFor(holder), Is.Empty, "A recovered recorder did not complete the contract.");
-            Assert.That(contracts.Standing(holder, "WGContractorStellarBlessing"), Is.EqualTo(1));
+            Assert.That(contracts.Standing(holder, "WGContractorStellarBlessing"), Is.EqualTo(Earned(server, contracts, recovery, 0)));
         });
 
-        // Lost cargo fails, and costs the standing it earned.
+        // Lost cargo fails, and costs more standing than the run earned.
         await server.WaitAssertion(() =>
         {
-            var courier = contracts.PostOffer("WGContractSevDataInbound")!;
-            Assert.That(contracts.TryAccept(mob, courier.Id, board), Is.Null);
-            entMan.DeleteEntity(courier.Items[0]);
+            var before = contracts.Standing(holder, "WGContractorSevastopol");
+            var lost = contracts.PostOffer("WGContractSevDataInbound")!;
+            Assert.That(contracts.TryAccept(mob, lost.Id, board), Is.Null);
+            entMan.DeleteEntity(lost.Items[0]);
             Assert.That(contracts.ActiveFor(holder), Is.Empty, "Destroyed cargo did not fail the contract.");
-            Assert.That(contracts.Standing(holder, "WGContractorSevastopol"), Is.EqualTo(0));
+            var loss = server.ProtoMan.Index<WGContractStandingPrototype>("WGContractStanding").Loss;
+            Assert.That(contracts.Standing(holder, "WGContractorSevastopol"), Is.EqualTo(before - loss));
+            Assert.That(contracts.State(mob).Standing.Single(s => s.Contractor == "Sevastopol Data Storage").Ledger.First().Points, Is.EqualTo(-loss),
+                "The failure was not listed on the contractor's card.");
             Assert.That(contracts.State(mob).History.First().Status, Is.EqualTo(WGContractStatus.Failed));
         });
 
@@ -299,6 +317,8 @@ public sealed class ContractFlowTest
         await server.WaitAssertion(() =>
         {
             var lithium = contracts.PostOffer("WGContractMMCLithium")!;
+            Assert.That(contracts.Locked(holder, lithium), Is.Not.Null, "A tier 3 contract was open to an Applicant.");
+            contracts.GrantStanding(holder, "WGContractorMMC", 250);
             Assert.That(contracts.Locked(holder, lithium), Is.Null, "A tier 3 contract was shut to a Junior contractor.");
             var secure = contracts.PostOffer("WGContractSevSecureTransfer")!;
             Assert.That(contracts.Locked(holder, secure), Is.Not.Null, "A tier 3 contract was open to an Applicant.");
@@ -336,7 +356,7 @@ public sealed class ContractFlowTest
             // One scanner per anomaly: a scanner remembers only its last scan.
             foreach (var anomaly in survey.Anomalies)
             {
-                var scanner = entMan.SpawnEntity("AnomalyScanner", entMan.GetComponent<TransformComponent>(anomaly).Coordinates);
+                var scanner = entMan.SpawnAttachedTo("AnomalyScanner", entMan.GetComponent<TransformComponent>(anomaly).Coordinates);
                 entMan.System<AnomalySystem>().UpdateScannerWithNewAnomaly(scanner, anomaly);
             }
         });
@@ -355,8 +375,8 @@ public sealed class ContractFlowTest
             Assert.That(contracts.TryAccept(mob, tow.Id, board), Is.Not.Null, "A tow was taken without a tow kit.");
             var hands = entMan.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>();
             var at = entMan.GetComponent<TransformComponent>(mob).Coordinates;
-            hands.PickupOrDrop(mob, entMan.SpawnEntity("WGRopeTowCableCoil", at));
-            hands.PickupOrDrop(mob, entMan.SpawnEntity("WGTetherInstaller", at));
+            hands.PickupOrDrop(mob, entMan.SpawnAttachedTo("WGRopeTowCableCoil", at));
+            hands.PickupOrDrop(mob, entMan.SpawnAttachedTo("WGTetherInstaller", at));
             Assert.That(contracts.TryAccept(mob, tow.Id, board), Is.Null);
             Assert.That(tow.WreckGrid, Is.Not.Null);
             Assert.That(contracts.TowGap(tow), Is.GreaterThan(1000f));
@@ -400,6 +420,13 @@ public sealed class ContractFlowTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>The standing a finished contract earned a character who held a standing before it.</summary>
+    private static int Earned(RobustIntegrationTest.ServerIntegrationInstance server, WGContractSystem contracts, WGContract contract, int before)
+    {
+        var tier = server.ProtoMan.Index(contract.Prototype).Tier;
+        return contracts.Gain(tier, contracts.RankOf(before), contract.BonusesMet.Count, out _);
+    }
+
     /// <summary>A contract site is never put within <see cref="WGContractSystem.PlayerClearance"/> of a player out in the band.</summary>
     [Test]
     public async Task SitesKeepClearOfPlayers()
@@ -410,13 +437,14 @@ public sealed class ContractFlowTest
         var entMan = server.EntMan;
         var contracts = entMan.System<WGContractSystem>();
         var pickSite = typeof(WGContractSystem).GetMethod("PickSite",
-            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null,
+            new[] { typeof(EntityUid), typeof(float), typeof(float), typeof(float), typeof(bool) }, null)!;
 
         await server.WaitAssertion(() =>
         {
             var central = Station(server, map, Vector2.Zero, "Frontier");
             var bystander = new Vector2(3750f, 0f);
-            var mob = entMan.SpawnEntity(Mob, new MapCoordinates(bystander, map.MapId));
+            var mob = entMan.Spawn(Mob, new MapCoordinates(bystander, map.MapId));
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Bystander").Owner, mob);
             Assert.That(entMan.HasComponent<Robust.Shared.Player.ActorComponent>(mob), Is.True);
@@ -460,7 +488,7 @@ public sealed class ContractFlowTest
         var entMan = server.EntMan;
         while (count > 0)
         {
-            var stack = entMan.SpawnEntity(single, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
+            var stack = entMan.SpawnAttachedTo(single, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
             var size = System.Math.Min(30, count);
             entMan.System<SharedStackSystem>().SetCount(stack, size);
             Assert.That(contracts.FillParcel(parcel, stack, user), Is.True);
@@ -489,4 +517,5 @@ public sealed class ContractFlowTest
     {
         return server.EntMan.System<StationSystem>().GetLargestGrid(station)!.Value;
     }
+
 }

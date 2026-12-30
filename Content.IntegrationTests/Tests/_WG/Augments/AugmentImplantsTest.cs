@@ -90,8 +90,8 @@ public sealed class AugmentImplantsTest
             Assert.That(WGAugmentRules.ValidateImplants("Human", cyber, oneHand, noTraits, proto, factory).Select(i => i.Augment.Id),
                 Is.EquivalentTo(new[] { "WGAugmentRightSmartlink" }));
 
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var plain = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var plain = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoids.LoadProfile(mob,
                 HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(cyber).WithAugmentImplants(Implants));
 
@@ -159,7 +159,7 @@ public sealed class AugmentImplantsTest
 
             // In the linked hand a gun kicks less, its spread grows slower and settles sooner, and its rounds fly faster;
             // its tightest and widest spread stay its own.
-            var gun = entities.SpawnEntity("WeaponPistolMk58", map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
             var gunComp = entities.GetComponent<GunComponent>(gun);
             Assert.That(hands.TryPickup(plain, gun, HandOf(plain, HandLocation.Right).Name, checkActionBlocker: false));
             var increase = gunComp.AngleIncreaseModified.Theta;
@@ -265,8 +265,8 @@ public sealed class AugmentImplantsTest
             Assert.That(WGAugmentRules.ValidateImplants("Oni", flesh, Revived, noTraits, proto, factory), Does.Not.Contain(Revived[0]));
             Assert.That(WGAugmentRules.ValidateImplants("Harpy", flesh, Revived, noTraits, proto, factory), Does.Not.Contain(Revived[2]));
 
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var plain = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var plain = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoids.LoadProfile(mob, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugmentImplants(Revived));
             Assert.That(augments.ReadImplants(mob), Is.EquivalentTo(Revived), "The implants put in don't read back.");
 
@@ -288,7 +288,7 @@ public sealed class AugmentImplantsTest
             Assert.That(PainGain(mob), Is.EqualTo(PainGain(plain) * editor.PainMultiplier).Within(1e-4));
 
             // A mine under the sole doesn't go off.
-            var mine = entities.SpawnEntity("LandMineExplosive", MapCoordinates.Nullspace);
+            var mine = entities.Spawn("LandMineExplosive", MapCoordinates.Nullspace);
             bool Trips(EntityUid body)
             {
                 var ev = new StepTriggerAttemptEvent { Source = mine, Tripper = body };

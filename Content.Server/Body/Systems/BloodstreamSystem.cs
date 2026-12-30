@@ -72,11 +72,13 @@ public sealed partial class BloodstreamSystem : EntitySystem
     private void OnMapInit(Entity<BloodstreamComponent> ent, ref MapInitEvent args)
     {
         ent.Comp.NextUpdate = _gameTiming.CurTime + ent.Comp.UpdateInterval;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     private void OnUnpaused(Entity<BloodstreamComponent> ent, ref EntityUnpausedEvent args)
     {
         ent.Comp.NextUpdate += args.PausedTime;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     private void OnReactionAttempt(Entity<BloodstreamComponent> entity, ref ReactionAttemptEvent args)
@@ -128,13 +130,19 @@ public sealed partial class BloodstreamSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<BloodstreamComponent>();
-        while (query.MoveNext(out var uid, out var bloodstream))
+        // WOLFGATE(Performance) START: only the due ones are visited, their next update already moved on
+        // var query = EntityQueryEnumerator<BloodstreamComponent>();
+        // while (query.MoveNext(out var uid, out var bloodstream))
+        foreach (var (uid, bloodstream) in _wgQueue.TakeDue(_gameTiming.CurTime, EntityManager))
         {
-            if (_gameTiming.CurTime < bloodstream.NextUpdate)
+            // if (_gameTiming.CurTime < bloodstream.NextUpdate)
+            //     continue;
+            //
+            // bloodstream.NextUpdate += bloodstream.UpdateInterval;
+            if (bloodstream.LifeStage > ComponentLifeStage.Running)
                 continue;
 
-            bloodstream.NextUpdate += bloodstream.UpdateInterval;
+            // WOLFGATE END
             if (_wgDormancy.BodySleeps(uid)) continue; // WOLFGATE(Dormancy): an NPC body no player is near on a planet skips its upkeep
 
             if (!_solutionContainerSystem.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var bloodSolution))
@@ -145,9 +153,16 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (bloodSolution.Volume < bloodSolution.MaxVolume && !_mobStateSystem.IsDead(uid)
                 && !HasComp<Content.Shared._WG.MeridianTraits.Hemophage.WGHemophageComponent>(uid))
             {
-                // WOLFGATE(Wolfmed): M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
-                TryModifyBloodLevel(uid, bloodstream.BloodRefreshAmount * _wolfmedLife.BloodRegenFactor(uid), bloodstream);
-                _wgBloodChemistry.NaturalRegen(uid, bloodstream); // WOLFGATE(BloodChemistry): the body's chemistry adds its natural route
+                // WOLFGATE(RaceDiona) START: a Diona's sap doesn't come back by itself in winter
+                var wgMend = new Content.Shared._WG.Wolfmed.Body.WGNaturalMendAttemptEvent();
+                RaiseLocalEvent(uid, ref wgMend);
+                if (!wgMend.Cancelled)
+                {
+                    // WOLFGATE(Wolfmed): M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
+                    TryModifyBloodLevel(uid, bloodstream.BloodRefreshAmount * _wolfmedLife.BloodRegenFactor(uid), bloodstream);
+                    _wgBloodChemistry.NaturalRegen(uid, bloodstream); // WOLFGATE(BloodChemistry): the body's chemistry adds its natural route
+                }
+                // WOLFGATE END
             }
 
             // Removes blood from the bloodstream based on bleed amount (bleed rate)
@@ -214,6 +229,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
     private void OnComponentInit(Entity<BloodstreamComponent> entity, ref ComponentInit args)
     {
+        _wgQueue.Enqueue(entity); // WOLFGATE(Performance): entities loaded already map-initialised get no MapInitEvent
         if (!_solutionContainerSystem.EnsureSolution(entity.Owner,
                 entity.Comp.ChemicalSolutionName,
                 out var chemicalSolution) ||
@@ -423,6 +439,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // since we also wanna handle moving it to the temporary solution
         // and then spilling it if necessary.
         var newSol = _solutionContainerSystem.SplitSolution(component.BloodSolution.Value, -amount);
+        // WOLFGATE(BioAugments) START: charge the reserve for actual bleeding
+        var lost = new Content.Server._WG.BioAugments.WGBloodLostEvent(newSol.Volume);
+        RaiseLocalEvent(uid, ref lost);
+        // WOLFGATE END
 
         if (!_solutionContainerSystem.ResolveSolution(uid, component.BloodTemporarySolutionName, ref component.TemporarySolution, out var tempSolution))
             return true;

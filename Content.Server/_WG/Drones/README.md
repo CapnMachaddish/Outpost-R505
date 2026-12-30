@@ -3,6 +3,11 @@
 Wolfgate changes to the Crescent drone control (`_Crescent/DroneControl`): drones linked to a drone control
 console, such as the Fujian's, that fly and fight on its Move and Target orders.
 
+Wild Monolith drones skip player vessels, and the wrecks contracts send crews to, after 30 seconds without crew, active
+control or outgoing ship fire.
+WGDroneTargetSystem uses the NPC crew survey (including docked crews) and checks both target selection and
+ongoing flight and gunnery orders. EVA targets and NPC encounters retain their usual rules.
+
 Friendly fire. A drone's guns fire through `ShipTargetingSystem.FireWeapons`; a marked hook there asks
 `WGDroneFireGuardSystem.HoldsFire` before each shot. A gun fired by an entity with `DroneControlComponent` holds fire
 while the line to its aim point crosses a grid of its own side: the grid of any drone control console the drone is
@@ -21,19 +26,39 @@ the carrier's console commands it, fouled by a same-faction hull and clear again
 
 ### Server
 
+- [`Content.Server/_WG/Drones/DroneControlSystem.Park.cs`](DroneControlSystem.Park.cs)
 - [`Content.Server/_WG/Drones/ShipTargetingSystem.Drones.cs`](ShipTargetingSystem.Drones.cs)
 - [`Content.Server/_WG/Drones/WGDroneFireGuardSystem.cs`](WGDroneFireGuardSystem.cs)
+- [`Content.Server/_WG/Drones/WGDroneParkSystem.cs`](WGDroneParkSystem.cs)
+- [`Content.Server/_WG/Drones/WGDroneTargetSystem.cs`](WGDroneTargetSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/Drones/SharedGunSystem.Drones.cs`](../../../Content.Shared/_WG/Drones/SharedGunSystem.Drones.cs)
+- [`Content.Shared/_WG/Drones/WGDroneParkMessage.cs`](../../../Content.Shared/_WG/Drones/WGDroneParkMessage.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Drones/WGDroneFireGuardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drones/WGDroneFireGuardTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drones/WGDroneParkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drones/WGDroneParkTest.cs)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/Drones/drones.ftl`](../../../Resources/Locale/en-US/_WG/Drones/drones.ftl)
 
 ## Non-modular edits
 
+- [`Content.Client/_Crescent/DroneControl/DroneConsoleBUI.cs`](../../../Content.Client/_Crescent/DroneControl/DroneConsoleBUI.cs): the Park key
+- [`Content.Client/_Crescent/DroneControl/DroneConsoleWindow.xaml`](../../../Content.Client/_Crescent/DroneControl/DroneConsoleWindow.xaml): parks the selected drones so a ship can dock with them
+- [`Content.Client/_Crescent/DroneControl/DroneConsoleWindow.xaml.cs`](../../../Content.Client/_Crescent/DroneControl/DroneConsoleWindow.xaml.cs): the Park key
+- [`Content.Server/_Crescent/DroneControl/DroneControlSystem.cs`](../../_Crescent/DroneControl/DroneControlSystem.cs)
+  - the Park order
+  - a Park order carries no target
+- [`Content.Server/_Mono/NPC/HTN/Operators/ShipFireGunsOperator.cs`](../../_Mono/NPC/HTN/Operators/ShipFireGunsOperator.cs): abandon a stale target
+- [`Content.Server/_Mono/NPC/HTN/Operators/ShipMoveToOperator.cs`](../../_Mono/NPC/HTN/Operators/ShipMoveToOperator.cs): abandon a stale target
 - [`Content.Server/_Mono/NPC/HTN/ShipTargetingSystem.cs`](../../_Mono/NPC/HTN/ShipTargetingSystem.cs): a drone holds fire while its carrier or a friendly ship is in the line
+- [`Content.Server/NPC/Systems/NPCUtilitySystem.cs`](../../NPC/Systems/NPCUtilitySystem.cs)
+  - spare unattended player ships
+  - wild drones skip empty ships
 
 <!-- WOLFGATE-GENERATED END -->

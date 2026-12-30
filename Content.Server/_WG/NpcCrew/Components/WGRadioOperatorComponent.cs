@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.NpcCrew.Components;
 
 /// <summary>
-/// A crewman who reports what happens to his ship on the radio: docking, jumps, attacks, boarders, the captain or
+/// A crewman who reports what happens to its ship on the radio: docking, jumps, attacks, boarders, the captain or
 /// pilot going down and the all-clear. Worked by <c>WGRadioOperatorSystem</c>; no HTN of its own.
 /// </summary>
 [RegisterComponent]

@@ -1,6 +1,6 @@
 # Blackanvil Chop-Shop: an illegal drydock on Anvilhold's layout. Its berths only break ships, and print 80% of the
-# ship's shipyard value in thalers by the console as its tiles come off. Breaking a registered ship or a lawful NPC ship posts
-# a warrant on the breaker. See the Drydock README.
+# ship's shipyard value in thalers by the console as its tiles come off, or 40% of what its voucher's materials are worth.
+# Breaking a registered ship or a lawful NPC ship posts a warrant on the breaker. See the Drydock README.
 
 - type: entity
   parent: WGComputerDrydock
@@ -8,6 +8,9 @@
   name: chop-shop console
   description: A drydock console with its registry uplink cut. It only breaks ships, and pays for what comes off them.
   components:
+  # No AI works here, and there is no wire to let one in.
+  - type: StationAiWhitelist
+    enabled: false
   - type: Sprite
     sprite: _NF/Structures/Machines/computers.rsi
     layers:
@@ -34,6 +37,7 @@
       RawScrap: 200
   - type: WGDrydockChopShop
     valueShare: 0.8
+    voucherShare: 0.4
     warrantReward: 15000
     outlawFactions:
     - PirateNF

@@ -21,8 +21,8 @@ public sealed class CrashEquipmentTest
         {
             var em = pair.Server.EntMan;
             var inventory = pair.Server.System<InventorySystem>();
-            var body = em.SpawnEntity(species, map.GridCoords);
-            var coat = em.SpawnEntity("ClothingOuterCoatLab", map.GridCoords);
+            var body = em.SpawnAttachedTo(species, map.GridCoords);
+            var coat = em.SpawnAttachedTo("ClothingOuterCoatLab", map.GridCoords);
             Assert.That(inventory.TryEquip(body, coat, "outerClothing", silent: true, force: true), Is.True);
             pair.Server.System<WGCrashScenarioSystem>().GiveEmergencyEquipment(body);
             Assert.That(inventory.TryGetSlotEntity(body, "outerClothing", out var suit), Is.True);

@@ -1,3 +1,4 @@
+using Content.Shared._WG.Guidebook.Markdown;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Content.Shared._WG.Modsuits.Components;
@@ -144,8 +145,7 @@ public sealed class ModsuitModulesContentTest
             Assert.That(prototypes.TryIndex(Guide, out var entry), Is.True,
                 "the MODsuit guidebook page should exist");
 
-            using var file = resources.ContentFileReadText(entry!.Text);
-            var text = file.ReadToEnd();
+            var text = WGGuidePageSource.Read(resources, entry!.Text);
             Assert.That(text, Does.Contain("<Document>"), "the MODsuit guidebook page should be a document");
 
             foreach (Match match in Embed.Matches(text))

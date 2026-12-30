@@ -124,6 +124,9 @@ namespace Content.Shared.Stacks
             if (string.IsNullOrEmpty(recipientStack.StackTypeId) || !recipientStack.StackTypeId.Equals(donorStack.StackTypeId))
                 return false;
 
+            if (WgKeptApart(donor, recipient)) // WOLFGATE(RaceSynth): what a Synth printed never mixes with what can be sold
+                return false;
+
             transferred = Math.Min(donorStack.Count, GetAvailableSpace(recipientStack));
             // WOLFGATE(ShipCommand) START: a bargain's discount moves with the items it covers
             var wgMerge = new Content.Shared._WG.ShipCommand.WGStackMergeEvent(recipient, transferred, donorStack.Count);
@@ -358,6 +361,9 @@ namespace Content.Shared.Stacks
                 return false;
 
             if (insertStack.StackTypeId != targetStack.StackTypeId)
+                return false;
+
+            if (WgKeptApart(insertEnt, targetEnt)) // WOLFGATE(RaceSynth): what a Synth printed never mixes with what can be sold
                 return false;
 
             var available = GetAvailableSpace(targetStack);

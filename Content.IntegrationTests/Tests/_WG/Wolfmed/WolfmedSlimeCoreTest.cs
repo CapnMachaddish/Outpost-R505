@@ -58,8 +58,8 @@ public sealed class WolfmedSlimeCoreTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            slime = SEntMan.SpawnEntity("MobSlimePerson", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            slime = SEntMan.SpawnAttachedTo("MobSlimePerson", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -141,7 +141,7 @@ public sealed class WolfmedSlimeCoreTest : WolfmedGameTest
         var s = new WolfmedScenario(SEntMan);
         EntityUid slime = default;
 
-        await Server.WaitPost(() => slime = SEntMan.SpawnEntity("MobSlimePerson", map.GridCoords));
+        await Server.WaitPost(() => slime = SEntMan.SpawnAttachedTo("MobSlimePerson", map.GridCoords));
         await RunSeconds(1);
 
         await Server.WaitAssertion(() =>

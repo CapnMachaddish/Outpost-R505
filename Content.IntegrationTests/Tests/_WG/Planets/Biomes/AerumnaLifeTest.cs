@@ -194,7 +194,7 @@ public sealed class AerumnaLifeTest
                 foreach (var animal in spawnable)
                 {
                     Assert.That(animal, Does.Not.StartWith("MobXeno").And.Not.StartWith("WGXeno"), $"{id} spawns a xeno outside the hive.");
-                    var uid = entMan.SpawnEntity(animal, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                    var uid = entMan.SpawnAttachedTo(animal, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                     Assert.That(entMan.HasComponent<MobStateComponent>(uid), Is.True, $"{animal} is not a mob.");
                 }
             }
@@ -213,8 +213,8 @@ public sealed class AerumnaLifeTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
-            var crab = entMan.SpawnEntity("WGMobGravityCrab", coords);
-            var iron = entMan.SpawnEntity("MobIronCrabNF", coords);
+            var crab = entMan.SpawnAttachedTo("WGMobGravityCrab", coords);
+            var iron = entMan.SpawnAttachedTo("MobIronCrabNF", coords);
             var crabSpeed = entMan.GetComponent<MovementSpeedModifierComponent>(crab);
             var ironSpeed = entMan.GetComponent<MovementSpeedModifierComponent>(iron);
             Assert.That(crabSpeed.BaseSprintSpeed, Is.LessThan(ironSpeed.BaseSprintSpeed));
@@ -249,7 +249,7 @@ public sealed class AerumnaLifeTest
                 ("WGAerumnaMindFogMushroom", "WGAerumnaMindFogCap"),
             })
             {
-                var uid = entMan.SpawnEntity(plant, coords);
+                var uid = entMan.SpawnAttachedTo(plant, coords);
                 var ent = (uid, entMan.GetComponent<WGRegrowingHarvestComponent>(uid));
                 Assert.That(Count(produce), Is.EqualTo(0));
                 harvest.Harvest(ent, null);
@@ -259,7 +259,7 @@ public sealed class AerumnaLifeTest
 
             foreach (var light in new[] { "WGAerumnaGlowcap", "WGAerumnaSapPod" })
             {
-                var item = entMan.SpawnEntity(light, coords);
+                var item = entMan.SpawnAttachedTo(light, coords);
                 Assert.That(entMan.HasComponent<Content.Shared.Item.ItemComponent>(item), Is.True, $"{light} can't be carried.");
                 var pointLight = entMan.GetComponent<PointLightComponent>(item);
                 Assert.That(pointLight.Enabled, Is.True, $"{light} gives no light.");
@@ -267,7 +267,7 @@ public sealed class AerumnaLifeTest
 
             FixedPoint2 Reagent(string produce, string reagent)
             {
-                var item = entMan.SpawnEntity(produce, coords);
+                var item = entMan.SpawnAttachedTo(produce, coords);
                 Assert.That(solutions.TryGetSolution(item, "food", out _, out var food), Is.True);
                 return food!.GetTotalPrototypeQuantity(reagent);
             }
@@ -287,9 +287,9 @@ public sealed class AerumnaLifeTest
         var mobs = new EntityUid[distances.Length];
         await server.WaitPost(() =>
         {
-            plantUid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            plantUid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             for (var i = 0; i < distances.Length; i++)
-                mobs[i] = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
+                mobs[i] = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
         });
         return (plantUid, mobs);
     }

@@ -4,14 +4,22 @@ namespace Content.Shared._WG.RoundSetup;
 
 /// <summary>Factions supported by crew deployment; existing jobs remain the source of identity and equipment.</summary>
 [Serializable, NetSerializable]
-public enum WGCrewFaction : byte { None, TSF, PDV, VG, USSP, Underground }
+public enum WGCrewFaction : byte
+{
+    None, TSF, PDV, VG, USSP,
+    // 5 was the Underground's in saved setups.
+    MMC = 6, ASF, Contractors, Caelestinus,
+}
 
 /// <summary>Explicit command tiers, independent of job allocation weights and custom titles.</summary>
 public static class WGFactionCrewPolicy
 {
     /// <summary>Every faction a crew can deploy as, in menu order.</summary>
     public static readonly WGCrewFaction[] All =
-        { WGCrewFaction.TSF, WGCrewFaction.PDV, WGCrewFaction.VG, WGCrewFaction.USSP, WGCrewFaction.Underground };
+    {
+        WGCrewFaction.TSF, WGCrewFaction.PDV, WGCrewFaction.VG, WGCrewFaction.USSP,
+        WGCrewFaction.MMC, WGCrewFaction.ASF, WGCrewFaction.Contractors, WGCrewFaction.Caelestinus,
+    };
 
     /// <summary>Regular ranks and specialist postings supported by faction crews.</summary>
     public static readonly string[] TsfJobs = { "Cadet", "Deputy", "Brigmedic", "TsfEngineer", "NFDetective",
@@ -22,8 +30,14 @@ public static class WGFactionCrewPolicy
     public static readonly string[] VgJobs = { "VGInfanteer", "VGLieutenant", "VGCommander" };
     /// <summary>USSP ranks.</summary>
     public static readonly string[] UsspJobs = { "USSPRifleman", "USSPSergeant", "USSPCommissar" };
-    /// <summary>Underground ranks.</summary>
-    public static readonly string[] UndergroundJobs = { "Fugitive", "Godfather" };
+    /// <summary>Mieyo Manufacturing Concern staff.</summary>
+    public static readonly string[] MmcJobs = { "MMCEmployee", "MMCSecurity", "MMCLiason" };
+    /// <summary>Astraeus Star Federation postings.</summary>
+    public static readonly string[] AsfJobs = { "WGAsfColonist", "WGAsfFieldResearcher", "WGAsfEnforcer", "WGAsfEnvoy" };
+    /// <summary>The TSF's civilian contractors.</summary>
+    public static readonly string[] ContractorJobs = { "TsfCivilian" };
+    /// <summary>Caelestinus staff: service, medical, judges and the representative.</summary>
+    public static readonly string[] CaelestinusJobs = { "CCServiceWorker", "NFJanitor", "MdMedic", "SecurityGuard", "DirectorOfCare", "StationRepresentative" };
 
     /// <summary>Only explicitly supported jobs can establish a faction or recruitment ceiling.</summary>
     public static int Rank(WGCrewFaction faction, string? job) => (faction, job) switch
@@ -43,8 +57,14 @@ public static class WGFactionCrewPolicy
         (WGCrewFaction.USSP, "USSPRifleman") => 1,
         (WGCrewFaction.USSP, "USSPSergeant") => 2,
         (WGCrewFaction.USSP, "USSPCommissar") => 3,
-        (WGCrewFaction.Underground, "Fugitive") => 1,
-        (WGCrewFaction.Underground, "Godfather") => 2,
+        (WGCrewFaction.MMC, "MMCEmployee" or "MMCSecurity") => 1,
+        (WGCrewFaction.MMC, "MMCLiason") => 2,
+        (WGCrewFaction.ASF, "WGAsfColonist" or "WGAsfFieldResearcher" or "WGAsfEnforcer") => 1,
+        (WGCrewFaction.ASF, "WGAsfEnvoy") => 2,
+        (WGCrewFaction.Contractors, "TsfCivilian") => 1,
+        (WGCrewFaction.Caelestinus, "CCServiceWorker" or "NFJanitor" or "MdMedic") => 1,
+        (WGCrewFaction.Caelestinus, "SecurityGuard" or "DirectorOfCare") => 2,
+        (WGCrewFaction.Caelestinus, "StationRepresentative") => 3,
         _ => -1,
     };
 
@@ -59,7 +79,10 @@ public static class WGFactionCrewPolicy
         WGCrewFaction.PDV => PdvJobs,
         WGCrewFaction.VG => VgJobs,
         WGCrewFaction.USSP => UsspJobs,
-        WGCrewFaction.Underground => UndergroundJobs,
+        WGCrewFaction.MMC => MmcJobs,
+        WGCrewFaction.ASF => AsfJobs,
+        WGCrewFaction.Contractors => ContractorJobs,
+        WGCrewFaction.Caelestinus => CaelestinusJobs,
         _ => Array.Empty<string>(),
     };
 
@@ -70,18 +93,24 @@ public static class WGFactionCrewPolicy
         WGCrewFaction.PDV => "PDV",
         WGCrewFaction.VG => "TheViperGroup",
         WGCrewFaction.USSP => "USSP",
-        WGCrewFaction.Underground => "WGUnderground",
+        WGCrewFaction.MMC => "MMC",
+        WGCrewFaction.ASF => "WGAsf",
+        WGCrewFaction.Contractors => "TSFCivilian",
+        WGCrewFaction.Caelestinus => "Colonial",
         _ => null,
     };
 
-    /// <summary>The command job whose slot marks a station as the faction's base, even when it is occupied.</summary>
+    /// <summary>The job, a command one where there is one, whose slot marks a station as the faction's base, even when it is occupied.</summary>
     public static string? CommandJob(WGCrewFaction faction) => faction switch
     {
         WGCrewFaction.TSF => "Sheriff",
         WGCrewFaction.PDV => "PirateCaptain",
         WGCrewFaction.VG => "VGCommander",
         WGCrewFaction.USSP => "USSPCommissar",
-        WGCrewFaction.Underground => "Godfather",
+        WGCrewFaction.MMC => "MMCLiason",
+        WGCrewFaction.ASF => "WGAsfEnvoy",
+        WGCrewFaction.Contractors => "TsfCivilian",
+        WGCrewFaction.Caelestinus => "StationRepresentative",
         _ => null,
     };
 }

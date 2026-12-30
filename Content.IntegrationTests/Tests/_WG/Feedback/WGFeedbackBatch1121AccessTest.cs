@@ -26,13 +26,13 @@ public sealed class WGFeedbackBatch1121AccessTest
 
         await server.WaitAssertion(() =>
         {
-            var remote = entMan.SpawnEntity("DoorRemoteNfsd", MapCoordinates.Nullspace);
+            var remote = entMan.Spawn("DoorRemoteNfsd", MapCoordinates.Nullspace);
             var access = entMan.GetComponent<AccessComponent>(remote);
             var tags = new HashSet<ProtoId<AccessLevelPrototype>>(access.Tags);
             foreach (var group in access.Groups)
                 tags.UnionWith(protos.Index(group).Tags);
 
-            var board = entMan.SpawnEntity("DoorElectronicsTsfmc", MapCoordinates.Nullspace);
+            var board = entMan.Spawn("DoorElectronicsTsfmc", MapCoordinates.Nullspace);
             var comp = entMan.GetComponent<AccessReaderComponent>(board);
             Assert.That(reader.IsAllowed(tags, new List<StationRecordKey>(), board, comp), Is.True);
 

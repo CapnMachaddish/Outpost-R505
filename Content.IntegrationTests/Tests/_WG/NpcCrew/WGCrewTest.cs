@@ -112,10 +112,14 @@ public sealed partial class WGCrewTest : InteractionTest
         // A deck with gravity near the test player (NPCs sleep with no player within 32 tiles), the deckhand at its
         // centre, spawned the way the planner and the command do it: with a post, so guard duty keeps him near it.
         var deck = await CreateDeck(new Vector2(6f, 0f), 9, gravity: true);
+        // A hostile he finds no path to is forgotten, so the deck's navmesh comes first.
+        await RunTicks(Ticks(1));
         EntityUid crew = default;
         await Server.WaitPost(() =>
         {
             crew = crewSystem.SpawnCrewman(WGCrewRoles.Deckhand, new EntityCoordinates(deck, new Vector2(4.5f, 4.5f)), "test")!.Value;
+            // Idle, he turns at random and may have the hostile behind him all along.
+            SEntMan.GetComponent<Content.Server._WG.Numob.MobSensesComponent>(crew).VisionAngle = 360f;
         });
         await RunTicks(5);
 
@@ -145,7 +149,7 @@ public sealed partial class WGCrewTest : InteractionTest
 
         bool Holstered(EntityUid uid)
         {
-            return inventory.TryGetSlotEntity(uid, "pocket1", out var pocket) && SEntMan.HasComponent<GunComponent>(pocket.Value);
+            return inventory.TryGetSlotEntity(uid, "pocket2", out var pocket) && SEntMan.HasComponent<GunComponent>(pocket.Value);
         }
     }
 
@@ -532,7 +536,10 @@ public sealed partial class WGCrewTest : InteractionTest
             Assert.That(Sent(radio), Has.Count.EqualTo(before), $"A dead radio officer says nothing: {Describe(Sent(radio))}"));
     }
 
-    /// <summary>Shared alerts stay on one ship and group, skip officers, and restore awareness after sixty quiet seconds.</summary>
+    /// <summary>
+    /// A crew is alerted while its numob senses know a hostile aboard: the alert stays on one ship and group, skips
+    /// officers, gives nobody hostility or vision, and ends after sixty quiet seconds.
+    /// </summary>
     [TestCase("")]
     [TestCase("crew")]
     public async Task CrewAlertScopeAndDecay(string group)
@@ -541,6 +548,7 @@ public sealed partial class WGCrewTest : InteractionTest
         var alerts = Server.System<WGCrewAlertSystem>();
         var factions = Server.System<NpcFactionSystem>();
         var npc = Server.System<NPCSystem>();
+        var senses = Server.System<Content.Server._WG.Numob.MobSensesSystem>();
         var deck = await CreateDeck(new Vector2(6f, 0f), 15, gravity: true);
         var otherDeck = await CreateDeck(new Vector2(6f, 20f), 3, gravity: true);
         var observer = Server.System<CrewAlertObserver>();
@@ -562,27 +570,29 @@ public sealed partial class WGCrewTest : InteractionTest
             hostile = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, new Vector2(6.5f, 6.5f)));
             Server.System<SharedTransformSystem>().SetCoordinates(source, new EntityCoordinates(deck, new Vector2(4.5f, 4.5f)));
             factions.AggroEntity(source, hostile);
-            Board(source).SetValue("Target", hostile);
+            // Asleep, none of them senses; the spotter's numob memory is set by hand.
+            senses.Report(source, hostile, keepUntil: STiming.CurTime + TimeSpan.FromSeconds(600));
         });
         await RunTicks(90);
         await Server.WaitAssertion(() =>
         {
             Assert.That(alerts.IsAlerted(deck, group), Is.True);
             Assert.That(observer.Started, Is.EqualTo(started + 1));
-            Assert.That(factions.GetHostiles(receiver), Does.Contain(hostile));
-            Assert.That(Board(receiver).GetValue<float>("VisionRadius"), Is.GreaterThan(20f));
-            Assert.That(Board(receiver).GetValue<float>("AggroVisionRadius"), Is.GreaterThan(20f));
-            foreach (var excluded in new[] { officer, otherGroup, otherShip, optedOut })
-            {
-                Assert.That(factions.GetHostiles(excluded), Does.Not.Contain(hostile));
-                Assert.That(Board(excluded).ContainsKey("AggroVisionRadius"), Is.False);
-            }
+            Assert.That(alerts.IsSharedHostile(deck, group, hostile), Is.True, "Queries read what the crew's numob knows.");
+            Assert.That(alerts.IsSharedHostile(deck, "different", hostile), Is.False);
+            Assert.That(alerts.IsAlerted(otherDeck, group), Is.False);
+            Assert.That(factions.GetHostiles(receiver), Does.Not.Contain(hostile), "The alert gives no hostility.");
+            Assert.That(Board(receiver).GetValue<float>("VisionRadius"), Is.EqualTo(7f), "The alert leaves vision alone.");
+            Assert.That(Board(receiver).GetValue<float>("AggroVisionRadius"), Is.EqualTo(8f));
+            Assert.That(senses.GetKnown(receiver, hostile), Is.Null, "Sharing what the crew saw is numob's squad's, not the alert's.");
         });
 
         await Server.WaitPost(() =>
         {
-            Board(source).Remove<EntityUid>("Target");
-            Board(officer).SetValue("Target", hostile);
+            senses.Forget(source, hostile);
+            // An officer is no part of the crew's alert, whatever he knows.
+            senses.Report(officer, hostile, keepUntil: STiming.CurTime + TimeSpan.FromSeconds(600));
+            senses.Report(optedOut, hostile, keepUntil: STiming.CurTime + TimeSpan.FromSeconds(600));
         });
         await RunTicks(120);
         await Server.WaitAssertion(() => Assert.That(alerts.IsAlerted(deck, group), Is.True,
@@ -593,10 +603,7 @@ public sealed partial class WGCrewTest : InteractionTest
             Assert.That(alerts.IsAlerted(deck, group), Is.False);
             Assert.That(observer.Started, Is.EqualTo(started + 1), "Repeated polling must not duplicate the alert.");
             Assert.That(observer.Cleared, Is.EqualTo(cleared + 1));
-            Assert.That(factions.GetHostiles(receiver), Does.Not.Contain(hostile));
             Assert.That(factions.GetHostiles(source), Does.Contain(hostile), "Pre-existing hostility survives alert cleanup.");
-            Assert.That(Board(receiver).GetValue<float>("VisionRadius"), Is.EqualTo(7f));
-            Assert.That(Board(receiver).GetValue<float>("AggroVisionRadius"), Is.EqualTo(8f));
             Assert.That(Board(source).ContainsKey("VisionRadius"), Is.False,
                 "Default vision must remain a default, not become a permanent local override.");
         });
@@ -605,7 +612,7 @@ public sealed partial class WGCrewTest : InteractionTest
         {
             var uid = crewSystem.SpawnCrewman(role, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)), name)!.Value;
             var htn = SEntMan.GetComponent<HTNComponent>(uid);
-            htn.SleepPlayerCheckRangeOverride = 0f;
+            htn.SleepPlayerCheckRangeOverride = NPCSystem.ManualSleepRange;
             SEntMan.GetComponent<WGCrewComponent>(uid).KeepActive = false;
             npc.SleepNPC(uid, htn);
             return uid;
@@ -613,7 +620,10 @@ public sealed partial class WGCrewTest : InteractionTest
         Content.Server.NPC.NPCBlackboard Board(EntityUid uid) => SEntMan.GetComponent<HTNComponent>(uid).Blackboard;
     }
 
-    /// <summary>A remote deckhand joins a spotted fight, while leaving the crew restores its previous awareness.</summary>
+    /// <summary>
+    /// A remote deckhand joins a spotted fight through numob (squad memory and radio), and leaving the crew keeps only
+    /// his own grudges; nothing the alert did needs undoing.
+    /// </summary>
     [TestCase(false, false)]
     [TestCase(true, false)]
     [TestCase(false, true)]
@@ -638,12 +648,15 @@ public sealed partial class WGCrewTest : InteractionTest
                 receiver = crewSystem.SpawnCrewman(WGCrewRoles.Deckhand,
                     new EntityCoordinates(deck, new Vector2(18.5f, 2.5f)), "crew")!.Value;
                 hostile = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, new Vector2(5.5f, 2.5f)));
+                // He has to spot it himself, but idle he strolls and turns at random and may have it behind him all along.
+                SEntMan.GetComponent<Content.Server._WG.Numob.MobSensesComponent>(source).VisionAngle = 360f;
             });
             // While the spotter fights the hostile in sight nobody else sets out; once he is down the hunt is open.
             await WaitUntil(() => alerts.IsAlerted(deck, "crew"), 300, () => $"The spotter should raise the alert. {Describe(source)}");
             await Server.WaitPost(() => Server.System<Content.Shared.Mobs.Systems.MobStateSystem>()
                 .ChangeMobState(source, Content.Shared.Mobs.MobState.Dead));
-            await WaitUntil(() => alerts.IsAlerted(deck, "crew") && factions.GetHostiles(receiver).Contains(hostile)
+            var senses = Server.System<Content.Server._WG.Numob.MobSensesSystem>();
+            await WaitUntil(() => alerts.IsAlerted(deck, "crew") && senses.GetKnown(receiver, hostile) != null
                                    && hands.TryGetActiveItem(receiver, out var held)
                                    && SEntMan.HasComponent<GunComponent>(held.Value),
                 300, () => $"The remote crewman should join the alerted fight. {Describe(receiver)}");
@@ -667,8 +680,8 @@ public sealed partial class WGCrewTest : InteractionTest
             await RunTicks(90);
             await Server.WaitAssertion(() =>
             {
-                Assert.That(factions.GetHostiles(receiver).Contains(hostile), Is.EqualTo(retaliated),
-                    "Cleanup preserves personal retaliation but removes hostility owned by the alert.");
+                if (retaliated)
+                    Assert.That(factions.GetHostiles(receiver), Does.Contain(hostile), "Personal retaliation outlasts leaving the crew.");
                 var board = SEntMan.GetComponent<HTNComponent>(receiver).Blackboard;
                 Assert.That(board.ContainsKey("VisionRadius"), Is.False);
                 Assert.That(board.ContainsKey("AggroVisionRadius"), Is.False);
@@ -762,6 +775,8 @@ public sealed partial class WGCrewTest : InteractionTest
         EntityUid grid = default;
         await Server.WaitPost(() =>
         {
+            // The test decks have no fixtures. Give them daylight so crew can see boarders.
+            map.SetAmbientLight(MapData.MapId, Color.White);
             var created = mapManager.CreateGridEntity(MapData.MapId);
             grid = created.Owner;
             var plating = new Tile(tileDefs["Plating"].TileId);
@@ -810,11 +825,22 @@ public sealed partial class WGCrewTest : InteractionTest
         var sb = new StringBuilder();
         sb.Append($"awake={npc.IsAwake(crew, htn)} ");
         sb.Append($"plan={(htn.Plan == null ? "none" : htn.Plan.CurrentOperator.GetType().Name)} ");
+        sb.Append($"branch={string.Join(",", htn.Plan?.BranchTraversalRecord ?? new List<int>())} ");
+        sb.Append($"pos={SEntMan.GetComponent<TransformComponent>(crew).LocalPosition} ");
+        if (SEntMan.TryGetComponent<Content.Server._WG.Numob.MobSensesComponent>(crew, out var senses))
+        {
+            sb.Append($"sensed={senses.Hostile} seen={senses.HostileVisible} ");
+            // Which way he looks, and when he noticed each hostile or how near he is to it, as one behind him goes unseen.
+            sb.Append($"facing={Server.System<SharedTransformSystem>().GetWorldRotation(crew).Degrees:0} ");
+            sb.Append($"known=[{string.Join(",", senses.Known.Select(k => $"{k.Uid}:{(STiming.CurTime - k.NoticedAt).TotalSeconds:0.0}s ago"))}] ");
+            sb.Append($"noticing=[{string.Join(",", senses.Awareness.Select(a => $"{a.Key}:{a.Value:0.00}"))}] ");
+        }
+
         sb.Append($"target={(htn.Blackboard.TryGetValue<EntityUid>("Target", out var target, SEntMan) ? target.ToString() : "none")} ");
         sb.Append($"hostiles={factions.GetNearbyHostiles(crew, 10f).Count()} ");
         sb.Append($"held={(hands.TryGetActiveItem(crew, out var held) ? SEntMan.ToPrettyString(held.Value).ToString() : "nothing")} ");
-        var weapon = SEntMan.GetComponent<WGCrewWeaponComponent>(crew);
-        sb.Append($"drawn={weapon.Drawn} slot={weapon.HolsterSlot ?? "-"} ");
+        if (SEntMan.TryGetComponent<Content.Server._WG.Numob.MobInventoryComponent>(crew, out var inventory))
+            sb.Append($"drawn={inventory.Drawn} slot={inventory.HolsterSlot ?? "-"} ");
 
         var member = SEntMan.GetComponent<NpcFactionMemberComponent>(crew);
         sb.Append($"factions=[{string.Join(",", member.Factions)}] hostileTo=[{string.Join(",", member.HostileFactions)}] ");

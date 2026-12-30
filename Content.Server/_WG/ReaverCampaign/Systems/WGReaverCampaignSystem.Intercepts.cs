@@ -165,7 +165,7 @@ public sealed partial class WGReaverCampaignSystem
         return true;
     }
 
-    /// <summary>Ends each intercept whose target is disabled or gone, has been out of held space or out of reach for twenty seconds, or has drawn a sortie pack too far from its stronghold.</summary>
+    /// <summary>Ends each intercept whose target is disabled, gone or lost to its crew, has been out of held space or out of reach for twenty seconds, or has drawn a sortie pack or a patrol called back too far from its stronghold.</summary>
     private void TendIntercepts(WGReaverCampaignComponent state)
     {
         if (CampaignFor(state) is not { } campaign)
@@ -181,8 +181,9 @@ public sealed partial class WGReaverCampaignSystem
                 || TerminatingOrDeleted(lead.Grid))
                 continue;
 
-            // A target that berthed at a station is out of reach, unless it is a hull stolen from the campaign.
-            if (TerminatingOrDeleted(target) || Transform(target).MapID != map || _status.IsDisabled(target)
+            // A target that berthed at a station is out of reach, unless it is a hull stolen from the campaign. A crew
+            // whose target cloaked has struck the attack from its orders.
+            if (TerminatingOrDeleted(target) || !HasAttack(patrol, target) || Transform(target).MapID != map || _status.IsDisabled(target)
                 || !comp.Recovering && _encounters.DockedAtStation(target))
             {
                 EndIntercept(patrol);
@@ -197,7 +198,7 @@ public sealed partial class WGReaverCampaignSystem
                 continue;
             }
 
-            if (comp.Sortie && StrongholdLead(comp.Stronghold) is { } hub
+            if ((comp.Sortie || comp.Recalled) && DefendedHub(comp) is { } hub
                 && Vector2.Distance(_transform.GetWorldPosition(lead.Grid), _transform.GetWorldPosition(hub)) > SortieLeash)
             {
                 EndIntercept(patrol);
@@ -220,6 +221,13 @@ public sealed partial class WGReaverCampaignSystem
         }
     }
 
+    /// <summary>Whether a patrol's lead still has the attack on a target among its orders.</summary>
+    private bool HasAttack(Entity<WGReaverPatrolComponent, WGEncounterComponent> patrol, EntityUid target)
+    {
+        var net = GetNetEntity(target);
+        return LeadQueue(patrol) is { } orders && orders.Any(order => order.Kind == WGCrewObjectiveKind.Attack && order.Target == net);
+    }
+
     /// <summary>Gives an intercepting patrol back the rest of its route and home, and puts its target on cooldown.</summary>
     private void EndIntercept(Entity<WGReaverPatrolComponent, WGEncounterComponent> patrol)
     {
@@ -227,7 +235,10 @@ public sealed partial class WGReaverCampaignSystem
         if (comp.Intercepting is not { } target)
             return;
 
-        _encounters.SetOrders(uid, comp.Lead, RouteOrders(comp, comp.Resume));
+        // One that was called back to its hub goes back to circling it.
+        _encounters.SetOrders(uid, comp.Lead, comp.Recalled && DefendedHub(comp) is { } hub
+            ? RecallOrders(_transform.GetWorldPosition(hub), hub)
+            : RouteOrders(comp, comp.Resume));
         Log.Info($"Reaver patrol {ToPrettyString(uid)} gives up intercepting {ToPrettyString(target)}.");
         DropIntercept(comp);
     }

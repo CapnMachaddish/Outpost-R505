@@ -1,9 +1,11 @@
 #nullable enable
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._Mono.VendingMachine;
 using Content.Server._NF.Bank;
 using Content.Server._WG.ScratchTickets;
 using Content.Server._WG.Traders;
+using Content.Server.Cargo.Systems;
 using Content.Shared.Cargo.Components;
 using Content.Server.Power.Components;
 using Content.Server.Preferences.Managers;
@@ -52,7 +54,7 @@ public sealed class WGScratchTicketTest
 
             for (var i = 0; i < Tickets.Length; i++)
             {
-                var uid = entMan.SpawnEntity(Tickets[i], map.GridCoords);
+                var uid = entMan.SpawnAttachedTo(Tickets[i], map.GridCoords);
                 var ticket = entMan.GetComponent<WGScratchTicketComponent>(uid);
                 var total = ticket.LoseWeight + ticket.Symbols.Sum(symbol => symbol.Weight);
                 var chance = ticket.Symbols.Sum(symbol => symbol.Weight) / total;
@@ -88,7 +90,7 @@ public sealed class WGScratchTicketTest
         {
             for (var i = 0; i < 300; i++)
             {
-                var ticket = entMan.GetComponent<WGScratchTicketComponent>(entMan.SpawnEntity(Tickets[i % Tickets.Length], map.GridCoords));
+                var ticket = entMan.GetComponent<WGScratchTicketComponent>(entMan.SpawnAttachedTo(Tickets[i % Tickets.Length], map.GridCoords));
                 var winner = WGScratchTicketRules.Winner(ticket.Format, ticket.Cells);
 
                 Assert.Multiple(() =>
@@ -112,7 +114,7 @@ public sealed class WGScratchTicketTest
         var map = await pair.CreateTestMap();
         var seller = EntityUid.Invalid;
 
-        await server.WaitPost(() => seller = entMan.SpawnEntity("WGScratchTicketSeller", map.GridCoords));
+        await server.WaitPost(() => seller = entMan.SpawnAttachedTo("WGScratchTicketSeller", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -150,8 +152,8 @@ public sealed class WGScratchTicketTest
 
         await server.WaitPost(() =>
         {
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            pile = entMan.SpawnEntity(TicketProto + "20", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pile = entMan.SpawnAttachedTo(TicketProto + "20", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(body, pile, checkActionBlocker: false));
             Assert.That(entMan.System<SharedInteractionSystem>().UseInHandInteraction(body, pile, checkCanUse: false, checkCanInteract: false));
         });
@@ -167,6 +169,49 @@ public sealed class WGScratchTicketTest
 
             entMan.System<WGScratchTicketSystem>().Reveal((pulled[0], entMan.GetComponent<WGScratchTicketComponent>(pulled[0])), body);
             Assert.That(entMan.HasComponent<StackComponent>(pulled[0]), Is.False, "A scratched ticket can go back in a pile.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A ticket sells for the same once it is opened, and one sold where it was bought fetches half, alone or in a pile.
+    /// </summary>
+    [Test]
+    public async Task TicketsKeepTheirResalePrice()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var pricing = entMan.System<PricingSystem>();
+        var tickets = entMan.System<WGScratchTicketSystem>();
+        var bought = entMan.System<VendingMachinePurchaseSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var proto in Tickets)
+            {
+                var pile = entMan.SpawnAttachedTo(proto + "20", map.GridCoords);
+                var ticket = entMan.SpawnAttachedTo(proto, map.GridCoords);
+                var grid = entMan.GetComponent<TransformComponent>(ticket).GridUid!.Value;
+                var each = entMan.GetComponent<StackPriceComponent>(ticket).Price;
+
+                Assert.That(each, Is.GreaterThan(0));
+                Assert.That(pricing.GetPrice(pile), Is.EqualTo(each * 20).Within(0.01), $"{proto} sells for the wrong price in a pile.");
+                Assert.That(pricing.GetPrice(ticket), Is.EqualTo(each).Within(0.01));
+
+                bought.MarkAsPurchased(pile, pile, 0);
+                bought.MarkAsPurchased(ticket, ticket, 0);
+                Assert.That(pricing.GetPriceWithVendingDiscount(pile, grid), Is.EqualTo(each * 10).Within(0.01), $"A pile of {proto} sells for full price where it was bought.");
+                Assert.That(pricing.GetPriceWithVendingDiscount(ticket, grid), Is.EqualTo(each / 2).Within(0.01));
+                Assert.That(pricing.GetPriceWithVendingDiscount(pile, EntityUid.Invalid), Is.EqualTo(each * 20).Within(0.01));
+
+                tickets.Reveal((ticket, entMan.GetComponent<WGScratchTicketComponent>(ticket)), null);
+                Assert.That(entMan.HasComponent<StackComponent>(ticket), Is.False);
+                Assert.That(pricing.GetPrice(ticket), Is.EqualTo(each).Within(0.01), $"An opened {proto} lost its price.");
+                Assert.That(pricing.GetPriceWithVendingDiscount(ticket, grid), Is.EqualTo(each / 2).Within(0.01));
+            }
         });
 
         await pair.CleanReturnAsync();
@@ -192,9 +237,9 @@ public sealed class WGScratchTicketTest
         await server.WaitPost(() =>
         {
             var mindSys = entMan.System<SharedMindSystem>();
-            atm = entMan.SpawnEntity("ComputerBankATM", map.GridCoords);
+            atm = entMan.SpawnAttachedTo("ComputerBankATM", map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(atm, false);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(player.UserId).Owner, body);
             entMan.EnsureComponent<BankAccountComponent>(body);
 
@@ -203,9 +248,9 @@ public sealed class WGScratchTicketTest
             setBank = prefs.SetProfile(player.UserId, current.SelectedCharacterIndex, profile.WithBankBalance(Balance));
             entMan.System<BankSystem>().RefreshBalance(body);
 
-            loser = entMan.SpawnEntity(TicketProto, map.GridCoords);
+            loser = entMan.SpawnAttachedTo(TicketProto, map.GridCoords);
             entMan.GetComponent<WGScratchTicketComponent>(loser).Prize = 0;
-            winner = entMan.SpawnEntity(TicketProto, map.GridCoords);
+            winner = entMan.SpawnAttachedTo(TicketProto, map.GridCoords);
             entMan.GetComponent<WGScratchTicketComponent>(winner).Prize = 1000;
         });
         await setBank;
@@ -249,7 +294,7 @@ public sealed class WGScratchTicketTest
         var withdrawOnly = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            withdrawOnly = entMan.SpawnEntity("ComputerWithdrawBankATM", map.GridCoords);
+            withdrawOnly = entMan.SpawnAttachedTo("ComputerWithdrawBankATM", map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(withdrawOnly, false);
         });
         await PoolManager.WaitUntil(server, () => entMan.GetComponent<ApcPowerReceiverComponent>(withdrawOnly).Powered);

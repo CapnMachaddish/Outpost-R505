@@ -68,6 +68,7 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
         if (HasComp<MapComponent>(uid) // if we're a planetmap ignore
             || HasComp<MapGridComponent>(parent) // do not delete anything on planetmaps either
             || _immuneQuery.HasComp(uid)
+            || WGClaimed(uid) // WOLFGATE(Cleanup): a banner keeps its grid, as the guidebook says
             || _duration == WGNever // WOLFGATE(Cleanup): a wait that never ends
             || !(scale > 0f) // WOLFGATE(Cleanup): no tiles or a negative tile cvar would divide the timer step by zero or run it backwards
             || !state.IgnoreIFF && TryComp<IFFComponent>(uid, out var iff) && (iff.Flags & IFFFlags.HideLabel) == 0 // delete only if IFF off

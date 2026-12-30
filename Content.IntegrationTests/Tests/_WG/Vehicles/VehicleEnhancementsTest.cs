@@ -25,7 +25,7 @@ public sealed class VehicleEnhancementsTest
         var rig = await VehicleRigs.Build(pair, minX: -20,
             proto: freeSteering ? "WGVehicleTestSteeredChassis" : "WGVehicleTestChassis", facingRight: true);
         await pair.Server.WaitPost(() =>
-            pair.Server.EntMan.SpawnEntity("WGVehicleTestChassis", new EntityCoordinates(rig.Grid, 4f, 2.5f)));
+            pair.Server.EntMan.SpawnAttachedTo("WGVehicleTestChassis", new EntityCoordinates(rig.Grid, 4f, 2.5f)));
         await VehicleRigs.Seat(rig);
         await pair.Server.WaitPost(() => VehicleRigs.Hold(rig, freeSteering ? MoveButtons.Down : MoveButtons.Left));
         await pair.Server.WaitRunTicks(120);
@@ -51,7 +51,7 @@ public sealed class VehicleEnhancementsTest
             var engine = em.AddComponent<WGVehicleEngineComponent>(rig.Vehicle);
             engine.Electrics = true;
             engine.BatteryCharge = 10000f;
-            device = em.SpawnEntity(null, rig.Map.GridCoords);
+            device = em.SpawnAttachedTo(null, rig.Map.GridCoords);
             em.AddComponent<ApcPowerReceiverComponent>(device).Load = 1000f;
         });
         await pair.Server.WaitRunTicks(60);
@@ -90,7 +90,7 @@ public sealed class VehicleEnhancementsTest
         var rig = await VehicleRigs.Build(pair,
             proto: freeSteering ? "WGVehicleTestSteeredChassis" : "WGVehicleTestChassis", facingRight: true);
         var target = EntityUid.Invalid;
-        await pair.Server.WaitPost(() => target = pair.Server.EntMan.SpawnEntity("WGVehicleTestSteeredChassis",
+        await pair.Server.WaitPost(() => target = pair.Server.EntMan.SpawnAttachedTo("WGVehicleTestSteeredChassis",
             new EntityCoordinates(rig.Grid, 6f, 3f)));
         await VehicleRigs.Seat(rig);
         await pair.Server.WaitPost(() => VehicleRigs.Hold(rig, freeSteering ? MoveButtons.Up : MoveButtons.Right));
@@ -113,14 +113,14 @@ public sealed class VehicleEnhancementsTest
         {
             var em = pair.Server.EntMan;
             var locks = pair.Server.System<VehicleLockSystem>();
-            var key = em.SpawnEntity("RMCVehicleKey", rig.Map.GridCoords);
+            var key = em.SpawnAttachedTo("RMCVehicleKey", rig.Map.GridCoords);
             var keyComponent = em.GetComponent<VehicleKeyComponent>(key);
             locks.TryUseKeyOnVehicle((key, keyComponent), rig.Vehicle, rig.Driver);
             var vehicleLock = em.GetComponent<VehicleLockComponent>(rig.Vehicle);
             Assert.That(keyComponent.KeyId, Is.EqualTo(vehicleLock.KeyId).And.Not.Null);
             locks.TryUseKeyOnVehicle((key, keyComponent), rig.Vehicle, rig.Driver);
             Assert.That(vehicleLock.Locked, Is.True);
-            var wrongKey = em.SpawnEntity("RMCVehicleKey", rig.Map.GridCoords);
+            var wrongKey = em.SpawnAttachedTo("RMCVehicleKey", rig.Map.GridCoords);
             var wrongComponent = em.GetComponent<VehicleKeyComponent>(wrongKey);
             locks.TryUseKeyOnVehicle((wrongKey, wrongComponent), rig.Vehicle, rig.Driver);
             Assert.That(wrongComponent.KeyId, Is.Null, "A new key claimed a locked vehicle.");

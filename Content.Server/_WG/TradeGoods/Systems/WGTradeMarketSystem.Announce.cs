@@ -80,10 +80,11 @@ public sealed partial class WGTradeMarketSystem
     public void TellCompanies(IReadOnlyCollection<ProtoId<CompanyPrototype>> companies, string message)
     {
         var filter = Filter.Empty();
-        var players = EntityQueryEnumerator<ActorComponent, CompanyComponent>();
-        while (players.MoveNext(out _, out var actor, out var company))
+        var players = EntityQueryEnumerator<ActorComponent>();
+        var contracts = EntityManager.System<Contracts.WGContractSystem>();
+        while (players.MoveNext(out var mob, out var actor))
         {
-            if (companies.Contains(company.CompanyName))
+            if (contracts.KnowsHollow(mob) || TryComp<CompanyComponent>(mob, out var company) && companies.Contains(company.CompanyName))
                 filter.AddPlayer(actor.PlayerSession);
         }
 
@@ -105,7 +106,7 @@ public sealed partial class WGTradeMarketSystem
         if (!_map.TryGetMap(_ticker.DefaultMap, out var mapUid) || mapUid is not { } uid)
             return null;
 
-        var exchange = Spawn(null, new EntityCoordinates(uid, Vector2.Zero));
+        var exchange = SpawnAttachedTo(null, new EntityCoordinates(uid, Vector2.Zero));
         Transform(exchange).GridTraversal = false;
         _meta.SetEntityName(exchange, Loc.GetString("wg-trade-exchange"));
         EnsureComp<TelecomExemptComponent>(exchange);

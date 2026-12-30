@@ -33,7 +33,7 @@ public sealed class PdaStoreTest
         EntityUid bystander = default;
         await server.WaitPost(() =>
         {
-            pda = entMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            pda = entMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
             store = cartridges.GetInstalled(pda)
                 .First(uid => entMan.HasComponent<PdaStoreCartridgeComponent>(uid));
             cartridges.ActivateProgram(pda, store);
@@ -58,7 +58,7 @@ public sealed class PdaStoreTest
 
             // Insert unrelated disposable media; a download must not consume it.
             var slots = entMan.System<ItemSlotsSystem>();
-            bystander = entMan.SpawnEntity("NotekeeperCartridge", MapCoordinates.Nullspace);
+            bystander = entMan.Spawn("NotekeeperCartridge", MapCoordinates.Nullspace);
             Assert.That(slots.TryInsert(pda, CartridgeLoaderComponent.CartridgeSlotId, bystander, null), Is.True);
         });
 
@@ -105,7 +105,7 @@ public sealed class PdaStoreTest
             var slots = entMan.System<ItemSlotsSystem>();
             Assert.That(slots.TryEject(pda, CartridgeLoaderComponent.CartridgeSlotId, null, out _), Is.True);
 
-            var media = entMan.SpawnEntity("NetProbeCartridge", MapCoordinates.Nullspace);
+            var media = entMan.Spawn("NetProbeCartridge", MapCoordinates.Nullspace);
             entMan.GetComponent<CartridgeComponent>(media).AutoInstall = false;
             Assert.That(slots.TryInsert(pda, CartridgeLoaderComponent.CartridgeSlotId, media, null), Is.True);
             Assert.That(IsInstalled(entMan, cartridges, pda, "NetProbeCartridge"), Is.False,
@@ -137,7 +137,7 @@ public sealed class PdaStoreTest
         EntityUid store = default;
         await server.WaitPost(() =>
         {
-            pda = entMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            pda = entMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
             store = cartridges.GetInstalled(pda)
                 .First(uid => entMan.HasComponent<PdaStoreCartridgeComponent>(uid));
             cartridges.ActivateProgram(pda, store);

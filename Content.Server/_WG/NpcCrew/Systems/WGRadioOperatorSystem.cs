@@ -2,6 +2,7 @@ using Content.Server._WG.NpcDialogue.Systems;
 using System.Globalization;
 using System.Linq;
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.Numob;
 using Content.Server.Chat.Systems;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Shuttles.Components;
@@ -49,7 +50,7 @@ public readonly record struct WGRadioTransmission(
 /// <summary>
 /// Radio officers report what happens to their ship: routine traffic on the local channel, attacks and losses on the
 /// alert channel. Driven by ship and crew events plus a once-a-second look for boarders, so it works while the
-/// officer's HTN sleeps. He transmits as himself and only while he is up, so downing him ends the broadcasts.
+/// officer's HTN sleeps. It transmits as itself and only while it is up, so downing it ends the broadcasts.
 /// </summary>
 public sealed partial class WGRadioOperatorSystem : EntitySystem
 {
@@ -139,8 +140,7 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
             {
                 if (Transform(hostile).GridUid != grid
                     || !_security.IsBoardingCandidate(hostile)
-                    || !(EntityManager.System<WGCrewWeaponSystem>().CanSee(op, hostile)
-                         || EntityManager.System<WGCrewCommsSystem>().Knows(op, hostile))
+                    || !(EntityManager.System<WGCrewWeaponSystem>().CanSee(op, hostile) || Knows(op, hostile))
                     || InCrew(hostile, GroupOf(op), HomeGridOf(op)))
                 {
                     continue;
@@ -181,14 +181,16 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
     private void OnCrewDamaged(Entity<WGCrewComponent> ent, ref BeforeDamageChangedEvent args)
     {
         var (uid, component) = ent;
-        if (args.Cancelled || !args.Damage.AnyPositive() || args.Origin is not { } source || source == uid)
+        // A shot can land after the gun that fired it is gone.
+        if (args.Cancelled || !args.Damage.AnyPositive() || args.Origin is not { } source || source == uid
+            || TerminatingOrDeleted(source))
             return;
 
         // A beam names the gun as its origin; the contact is whoever holds it.
         var crewSystem = EntityManager.System<WGCrewSystem>();
-        var origin = crewSystem.Wielder(source);
-        // A shot can land after the gun that fired it is gone; a blow the ship forgives is nobody's business.
-        if (origin == uid || TerminatingOrDeleted(origin) || crewSystem.Forgives(uid, origin))
+        var origin = EntityManager.System<NumobSystem>().Attacker(source);
+        // A blow the ship forgives is nobody's business.
+        if (origin == uid || crewSystem.Forgives(uid, origin))
             return;
 
         var home = HomeGridOf(uid);
@@ -196,7 +198,7 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
             return;
 
         // A ship's gun, or its shot, is nobody aboard: the fire is from the vessel it stands on, and anything of
-        // the crew's own ship that hurts him is an accident and no attack.
+        // the crew's own ship that hurts it is an accident and no attack.
         if (!HasComp<Content.Shared.Mobs.Components.MobStateComponent>(origin))
         {
             if (Transform(origin).GridUid is not { } vessel || vessel == home
@@ -260,7 +262,7 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
         {
             if (GroupOf(op) == args.Group && (EntityManager.System<WGCrewAlertSystem>().IsVessel(args.Hostiles[0])
                 || EntityManager.System<WGCrewWeaponSystem>().CanSee(op, args.Hostiles[0])
-                || EntityManager.System<WGCrewCommsSystem>().Knows(op, args.Hostiles[0])))
+                || Knows(op, args.Hostiles[0])))
                 HostileAct(op, args.Hostiles[0]);
         }
     }
@@ -377,11 +379,11 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
     {
         foreach (var op in OperatorsOn(args.Grid))
         {
-            if (GroupOf(op) != args.Group || !args.Docking
+            if (GroupOf(op) != args.Group || !args.Docking && op.Owner != args.Witness
                 && !EntityManager.System<WGCrewWeaponSystem>().CanSee(op, args.Visitor)
-                && !EntityManager.System<WGCrewCommsSystem>().Knows(op, args.Visitor))
+                && !Knows(op, args.Visitor))
                 continue;
-            // One warning a visitor: the crew turning on him later is not said again on the air.
+            // One warning a visitor: the crew turning on it later is not said again on the air.
             var warned = op.Comp.Warned;
             if ((!warned.TryGetValue(args.Visitor, out var until) || _timing.CurTime >= until)
                 && TrySend(op, args.Docking ? WGRadioLine.DockWarning : WGRadioLine.BoardWarning,
@@ -425,6 +427,10 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
         {
             vessel = _loc.GetString("wg-crew-radio-mayday-vessel", ("hostile", hostileName));
         }
+
+        // The battlegroup's other ships hear of the attacker on their own intercoms.
+        if (TryComp<WGCrewComponent>(ent, out var crew))
+            EntityManager.System<WGCrewCommsSystem>().RelayToBattlegroup((ent, crew), hostile);
 
         var position = _transform.GetWorldPosition(grid);
         ent.Comp.MaydaySent = TrySend(ent,
@@ -546,6 +552,9 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
     /// <summary>
     /// Whether the entity belongs to the crew of this home grid and group.
     /// </summary>
+    /// <summary>Whether a recent report on the crew radio told the officer of the hostile, as before numob.</summary>
+    private bool Knows(EntityUid op, EntityUid hostile) => EntityManager.System<WGCrewCommsSystem>().Knows(op, hostile);
+
     private bool InCrew(EntityUid uid, string group, EntityUid? homeGrid)
     {
         return TryComp<WGCrewComponent>(uid, out var crew)
@@ -553,7 +562,7 @@ public sealed partial class WGRadioOperatorSystem : EntitySystem
                && (crew.Post?.EntityId ?? Transform(uid).GridUid) == homeGrid;
     }
 
-    /// <summary>The grid a crewman belongs to: the one his post is on, else the one he stands on.</summary>
+    /// <summary>The grid a crewman belongs to: the one its post is on, else the one it stands on.</summary>
     private EntityUid? HomeGridOf(EntityUid uid)
     {
         return TryComp<WGCrewComponent>(uid, out var crew) && crew.Post is { } post

@@ -3,6 +3,7 @@ using Content.Server.Power.Components;
 using Content.Server.Radio;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Planets;
+using Content.Shared._WG.Vehicles.Core;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
 using Content.Shared.Item;
@@ -239,9 +240,18 @@ public sealed partial class WGPlanetCommsSystem : EntitySystem
         RaiseLocalEvent(new WGPlanetCommsRestoredEvent(network.GroundMap, actor));
     }
 
-    /// <summary>The planet network a map belongs to, or null for any map that is not a planet layer.</summary>
+    /// <summary>The planet network an entity is on, or null off a planet.</summary>
+    public EntityUid? WorldOf(EntityUid uid) => NetworkOf(Transform(uid).MapUid);
+
+    /// <summary>
+    /// The planet network a map belongs to, or null for any map that is not a planet layer. A vehicle's cabin belongs
+    /// to the world its hull is on.
+    /// </summary>
     private EntityUid? NetworkOf(EntityUid? map)
     {
+        if (TryComp<VehicleInteriorLinkComponent>(map, out var cabin) && !TerminatingOrDeleted(cabin.Vehicle))
+            map = Transform(cabin.Vehicle).MapUid;
+
         if (map is not { } mapUid || !TryComp<WGPlanetLayerComponent>(mapUid, out var layer) || layer.Network is not { } net)
             return null;
 

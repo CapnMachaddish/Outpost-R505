@@ -1,10 +1,12 @@
+using Content.Shared._WG.CharacterSize;
 using Content.Shared.Body.Part;
+using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._WG.BodyRig;
 
-/// <summary>What the shape of a custom body changes about its wearer: what it is hit in, weighs and can wear.</summary>
+/// <summary>Fitted measurements and equipment restrictions for a scaled or custom body.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class BodyRigShapeComponent : Component
 {
@@ -12,9 +14,22 @@ public sealed partial class BodyRigShapeComponent : Component
     [ViewVariables, AutoNetworkedField]
     public SlotFlags Closed;
 
-    /// <summary>Its size to a human's, in steps. What its wearer needs, carries and withstands goes by it.</summary>
+    /// <summary>Measurements shared by movement, metabolism and equipment systems.</summary>
     [ViewVariables, AutoNetworkedField]
-    public float Size = 1f;
+    public CharacterSizeMetrics Metrics = CharacterSizeMetrics.Standard;
+
+    /// <summary>Threshold before fitting, so later flat bonuses stay independent of body size.</summary>
+    public float? BaseStamina;
+
+    /// <summary>Trauma threshold, blood volume and limb toughness multiplier from a wider target than the species'.</summary>
+    [ViewVariables]
+    public float Toughness = 1f;
+
+    /// <summary>Blood volume before fitting.</summary>
+    public FixedPoint2? BaseBlood;
+
+    /// <summary>Last hunger and thirst band the movement speed was refreshed for.</summary>
+    public int AppetiteBand;
 
     /// <summary>What the radius of its species' fixture was multiplied by; never more than 1, so it fits through doors.</summary>
     [ViewVariables]

@@ -132,7 +132,7 @@ public sealed class WGVehicleCrewDrivingTest
         {
             var grid = server.EntMan.GetComponent<TransformComponent>(vehicle).GridUid!.Value;
             for (var y = -6; y <= 6; y++)
-                server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 22.5f, y + 0.5f));
+                server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 22.5f, y + 0.5f));
         });
         await DriveTo(pair, vehicle, goal, 60f);
 

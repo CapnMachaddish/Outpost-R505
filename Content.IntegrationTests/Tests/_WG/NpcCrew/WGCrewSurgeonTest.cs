@@ -24,6 +24,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Traits.Assorted;
 using Content.Shared._WG.Wolfmed.Autodoc;
 using Robust.Shared.GameObjects;
@@ -82,7 +83,7 @@ public sealed class WGCrewSurgeonTest
         {
             var slots = entMan.System<ItemSlotsSystem>();
             var solutions = entMan.System<SharedSolutionContainerSystem>();
-            var uid = entMan.SpawnEntity("WGTestSurgeonAutodoc", scene.Tiles[1]);
+            var uid = entMan.SpawnAttachedTo("WGTestSurgeonAutodoc", scene.Tiles[1]);
             Entity<AutodocComponent> pod = (uid, entMan.GetComponent<AutodocComponent>(uid));
 
             var bottle = slots.GetItemOrNull(uid, "autodoc_beaker1")!.Value;
@@ -91,7 +92,7 @@ public sealed class WGCrewSurgeonTest
             var opiate = stockContents.Contents[0].Reagent;
             solutions.RemoveReagent(stock!.Value, opiate, full / 2);
 
-            var jug = entMan.SpawnEntity("Beaker", scene.Tiles[1]);
+            var jug = entMan.SpawnAttachedTo("Beaker", scene.Tiles[1]);
             Assert.That(solutions.TryGetDrainableSolution(jug, out var foreign, out var foreignContents), Is.True);
             solutions.TryAddReagent(foreign!.Value, new ReagentId("Omnizine", null), FixedPoint2.New(1), out _);
             Assert.That(slots.TryInsert(uid, "autodoc_beaker3", jug, null), Is.True);
@@ -140,7 +141,6 @@ public sealed class WGCrewSurgeonTest
     private static async Task Work(Scene scene, Func<bool> done, int seconds, Func<string>? trace = null)
     {
         var server = scene.Pair.Server;
-        var medics = server.EntMan.System<WGCrewMedicSystem>();
         for (var i = 0; i < seconds; i++)
         {
             var finished = false;
@@ -150,7 +150,7 @@ public sealed class WGCrewSurgeonTest
                 if (trace != null)
                     TestContext.Out.WriteLine($"{i}: {trace()}");
                 if (!finished)
-                    medics.Perform(scene.Surgeon);
+                    WGCrewTree.Step(server.EntMan, scene.Surgeon, "WGCrewMedicCompound");
             });
             if (finished)
                 return;
@@ -169,10 +169,10 @@ public sealed class WGCrewSurgeonTest
         Entity<AutodocComponent> pod = new(EntityUid.Invalid, null!);
         await scene.Pair.Server.WaitPost(() =>
         {
-            bed = entMan.SpawnEntity("MedicalBed", scene.Tiles[1]);
-            var podUid = entMan.SpawnEntity("WGTestSurgeonAutodoc", scene.Tiles[2]);
+            bed = entMan.SpawnAttachedTo("MedicalBed", scene.Tiles[1]);
+            var podUid = entMan.SpawnAttachedTo("WGTestSurgeonAutodoc", scene.Tiles[2]);
             pod = (podUid, entMan.GetComponent<AutodocComponent>(podUid));
-            patient = entMan.SpawnEntity("MobHuman", scene.Tiles[1]);
+            patient = entMan.SpawnAttachedTo("MobHuman", scene.Tiles[1]);
             var liver = body.GetBodyOrgans(patient).First(o => entMan.HasComponent<LiverComponent>(o.Id)).Id;
             Assert.That(body.RemoveOrgan(liver), Is.True, "Precondition: the liver comes out.");
             entMan.DeleteEntity(liver);
@@ -225,10 +225,10 @@ public sealed class WGCrewSurgeonTest
         EntityUid patient = default, bed = default, table = default;
         await scene.Pair.Server.WaitPost(() =>
         {
-            bed = entMan.SpawnEntity("MedicalBed", scene.Tiles[1]);
-            table = entMan.SpawnEntity("OperatingTable", scene.Tiles[2]);
-            patient = entMan.SpawnEntity("MobHuman", scene.Tiles[1]);
-            var suit = entMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", scene.Tiles[1]);
+            bed = entMan.SpawnAttachedTo("MedicalBed", scene.Tiles[1]);
+            table = entMan.SpawnAttachedTo("OperatingTable", scene.Tiles[2]);
+            patient = entMan.SpawnAttachedTo("MobHuman", scene.Tiles[1]);
+            var suit = entMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", scene.Tiles[1]);
             Assert.That(entMan.System<InventorySystem>().TryEquip(patient, suit, "jumpsuit", silent: true, force: true), Is.True);
             var liver = body.GetBodyOrgans(patient).First(o => entMan.HasComponent<LiverComponent>(o.Id)).Id;
             Assert.That(body.RemoveOrgan(liver), Is.True, "Precondition: the liver comes out.");
@@ -286,11 +286,11 @@ public sealed class WGCrewSurgeonTest
         var body = entMan.System<SharedBodySystem>();
         await scene.Pair.Server.WaitAssertion(() =>
         {
-            var bed = entMan.SpawnEntity("MedicalBed", scene.Tiles[1]);
-            var table = entMan.SpawnEntity("OperatingTable", scene.Tiles[3]);
-            var podUid = entMan.SpawnEntity("WGTestSurgeonAutodoc", scene.Tiles[2]);
+            var bed = entMan.SpawnAttachedTo("MedicalBed", scene.Tiles[1]);
+            var table = entMan.SpawnAttachedTo("OperatingTable", scene.Tiles[3]);
+            var podUid = entMan.SpawnAttachedTo("WGTestSurgeonAutodoc", scene.Tiles[2]);
             var pod = new Entity<AutodocComponent>(podUid, entMan.GetComponent<AutodocComponent>(podUid));
-            var patient = entMan.SpawnEntity("MobHuman", scene.Tiles[1]);
+            var patient = entMan.SpawnAttachedTo("MobHuman", scene.Tiles[1]);
             var liver = body.GetBodyOrgans(patient).First(o => entMan.HasComponent<LiverComponent>(o.Id)).Id;
             Assert.That(body.RemoveOrgan(liver), Is.True);
             entMan.DeleteEntity(liver);
@@ -300,7 +300,7 @@ public sealed class WGCrewSurgeonTest
             Assert.That(chosenPod, Is.EqualTo(podUid));
             Assert.That(medics.NeedsTable(scene.Surgeon, patient, out _), Is.False, "So the table isn't for this one.");
 
-            var other = entMan.SpawnEntity("MobHuman", scene.Tiles[2]);
+            var other = entMan.SpawnAttachedTo("MobHuman", scene.Tiles[2]);
             Assert.That(autodoc.TryInsert(pod, other), Is.True, "Precondition: someone else is in the pod.");
             Assert.That(medics.NeedsOperation(scene.Surgeon, patient, out _), Is.False, "The pod is busy.");
             Assert.That(medics.NeedsTable(scene.Surgeon, patient, out var chosenTable), Is.True, "So he takes the table.");
@@ -322,8 +322,8 @@ public sealed class WGCrewSurgeonTest
         EntityUid dbUid = default, podUid = default;
         await server.WaitPost(() =>
         {
-            dbUid = entMan.SpawnEntity("WGTestSurgeonDatabase", scene.Tiles[1]);
-            podUid = entMan.SpawnEntity("WGTestSurgeonCloningPod", scene.Tiles[2]);
+            dbUid = entMan.SpawnAttachedTo("WGTestSurgeonDatabase", scene.Tiles[1]);
+            podUid = entMan.SpawnAttachedTo("WGTestSurgeonCloningPod", scene.Tiles[2]);
         });
 
         // The machines' power receivers settle on the next ticks.
@@ -336,7 +336,7 @@ public sealed class WGCrewSurgeonTest
             entMan.System<MaterialStorageSystem>().TryChangeMaterialAmount(podUid, pod.RequiredMaterial, 10000);
 
             var session = server.PlayerMan.Sessions.First();
-            var patient = entMan.SpawnEntity("MobHuman", scene.Tiles[3]);
+            var patient = entMan.SpawnAttachedTo("MobHuman", scene.Tiles[3]);
             var mind = mindSys.CreateMind(session.UserId, "Tester");
             mindSys.TransferTo(mind, patient, mind: mind.Comp);
             mindSys.SetUserId(mind, session.UserId, mind.Comp);
@@ -355,6 +355,17 @@ public sealed class WGCrewSurgeonTest
             entMan.EnsureComponent<UnrevivableComponent>(patient);
             entMan.System<MobStateSystem>().ChangeMobState(patient, MobState.Dead);
             var crew = entMan.GetComponent<WGCrewComponent>(scene.Surgeon);
+
+            // On file from before, an enemy of the crew is not brought back.
+            var factions = entMan.System<NpcFactionSystem>();
+            factions.ClearFactions(scene.Surgeon.Owner);
+            factions.AddFaction(scene.Surgeon.Owner, "PirateNF");
+            scene.Surgeon.Comp.NextCloneCheck = TimeSpan.Zero;
+            medics.TickCloning(scene.Surgeon, crew);
+            Assert.That(pod.BodyContainer.ContainedEntity, Is.Null, "The surgeon cloned his crew's enemy.");
+            factions.ClearFactions(scene.Surgeon.Owner);
+            factions.AddFaction(scene.Surgeon.Owner, "WGCrew");
+
             scene.Surgeon.Comp.NextCloneCheck = TimeSpan.Zero;
             medics.TickCloning(scene.Surgeon, crew);
 

@@ -138,6 +138,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         // handled in ExplosionSystemAirtight.cs
         SubscribeLocalEvent<AirtightComponent, DamageChangedEvent>(OnAirtightDamaged);
         SubscribeCvars();
+        InitializeWallCover(); // WOLFGATE(Explosion)
         InitAirtightMap();
         InitVisuals();
 
@@ -304,7 +305,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
     /// <summary>
     ///     Queue an explosions, centered on some entity.
     /// </summary>
-    public void QueueExplosion(EntityUid uid,
+    // WOLFGATE(LiveFixes) START: overrides the shared stub, which did nothing when shared code called it
+    // public void QueueExplosion(EntityUid uid,
+    public override void QueueExplosion(EntityUid uid,
+    // WOLFGATE END
         string typeId,
         float totalIntensity,
         float slope,
@@ -411,11 +415,16 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         WGRecordExplosion(epicenter); // WOLFGATE(BattleLoad): counts towards battle heat
 
+        var wgCrew = _wgCrewFire.CrewOf(cause); // WOLFGATE(NpcCrew): whose allies the blast spares
         // try to combine explosions on the same tile if they are the same type
         foreach (var queued in _queuedExplosions)
         {
             // ignore different types or those on different maps
             if (queued.Proto.ID != type.ID)
+                continue;
+
+            // WOLFGATE(NpcCrew): blasts that spare different ships stay apart
+            if (queued.WgCrew != wgCrew)
                 continue;
 
             var dst = queued.Proto.MaxCombineDistance;
@@ -442,8 +451,9 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             CanCreateVacuum = canCreateVacuum,
             // WOLFGATE(Planets) START: carries the silent flag into the queued explosion.
             Cause = cause,
-            Silent = silent
+            Silent = silent,
             // WOLFGATE END
+            WgCrew = wgCrew, // WOLFGATE(NpcCrew): whose allies the blast spares
         };
         _explosionQueue.Enqueue(boom);
         _queuedExplosions.Add(boom);
@@ -561,7 +571,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             visualEnt,
             queued.Cause,
             _map,
-            _damageableSystem);
+            _damageableSystem)
+        {
+            WgCrew = queued.WgCrew, // WOLFGATE(NpcCrew): whose allies the blast spares
+        };
     }
 
     private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity)

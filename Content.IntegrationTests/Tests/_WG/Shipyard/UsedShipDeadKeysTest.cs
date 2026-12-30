@@ -34,20 +34,20 @@ public sealed class UsedShipDeadKeysTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
             var coords = new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f));
 
-            var offHullA = entMan.SpawnEntity(null, new EntityCoordinates(map.MapUid, new Vector2(1000f, 1000f)));
-            var offHullB = entMan.SpawnEntity(null, new EntityCoordinates(map.MapUid, new Vector2(1000f, 1000f)));
+            var offHullA = entMan.SpawnAttachedTo(null, new EntityCoordinates(map.MapUid, new Vector2(1000f, 1000f)));
+            var offHullB = entMan.SpawnAttachedTo(null, new EntityCoordinates(map.MapUid, new Vector2(1000f, 1000f)));
 
-            var backpack = entMan.SpawnEntity("ClothingBackpack", coords);
+            var backpack = entMan.SpawnAttachedTo("ClothingBackpack", coords);
             var stored = entMan.GetComponent<StorageComponent>(backpack).StoredItems;
             stored[offHullA] = default;
             stored[offHullB] = default;
 
-            var button = entMan.SpawnEntity("SignalButton", coords);
+            var button = entMan.SpawnAttachedTo("SignalButton", coords);
             var ports = entMan.GetComponent<DeviceLinkSourceComponent>(button).LinkedPorts;
             ports[offHullA] = new();
             ports[offHullB] = new();
 
-            var suit = entMan.SpawnEntity("ClothingOuterHardsuitEVA", coords);
+            var suit = entMan.SpawnAttachedTo("ClothingOuterHardsuitEVA", coords);
             var pieces = entMan.EnsureComponent<ToggleableClothingComponent>(suit).ClothingUids;
             pieces[offHullA] = "head";
             pieces[offHullB] = "head";

@@ -94,13 +94,13 @@ public sealed partial class ThermoregulatorComponent : Component, IHeatContainer
     /// <summary>
     /// Heating power in watts.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField] // WOLFGATE(WolfChem): parts change it, and the client predicts the temperature
     public float HeatingPower = 200f;
 
     /// <summary>
     /// Cooling power in watts.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField] // WOLFGATE(WolfChem): parts change it, and the client predicts the temperature
     public float CoolingPower = 60f;
 }
 

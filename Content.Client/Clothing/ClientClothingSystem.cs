@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.DisplacementMap;
 using Content.Client.Inventory;
+using Content.Client._WG.AdminObserver; // WOLFGATE(AdminObserver)
 using Content.Client._WG.LegStyle; // WOLFGATE(LegStyle)
 using Content.Client._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Client._WG.ClothingLayer; // WOLFGATE(ClothingLayer)
@@ -260,6 +261,11 @@ public sealed partial class ClientClothingSystem : ClothingSystem
 
         if (!_inventorySystem.TryGetSlot(equipee, slot, out var slotDef, inventory))
             return;
+
+        // WOLFGATE(AdminObserver) START: an avatar's copied sprite holds the worn layers of the body it shows, under the same keys
+        if (TryComp(equipee, out WGAvatarVisualsComponent? avatar) && avatar.Replaced)
+            return;
+        // WOLFGATE END
 
         // Remove old layers. We could also just set them to invisible, but as items may add arbitrary layers, this
         // may eventually bloat the player with lots of invisible layers.

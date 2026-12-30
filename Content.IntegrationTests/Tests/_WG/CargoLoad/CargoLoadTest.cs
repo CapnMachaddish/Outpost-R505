@@ -58,10 +58,10 @@ public sealed class CargoLoadTest
             physics.SetBodyType(ship, BodyType.Dynamic);
             for (var i = 0; i < 4; i++)
             {
-                entMan.SpawnEntity(BulkCrate, new EntityCoordinates(ship, 1.5f + i, 1.5f));
+                entMan.SpawnAttachedTo(BulkCrate, new EntityCoordinates(ship, 1.5f + i, 1.5f));
             }
 
-            crate = entMan.SpawnEntity(LightCrate, new EntityCoordinates(ship, 1.5f, 3.5f));
+            crate = entMan.SpawnAttachedTo(LightCrate, new EntityCoordinates(ship, 1.5f, 3.5f));
         });
 
         await pair.RunTicksSync(90);
@@ -93,7 +93,7 @@ public sealed class CargoLoadTest
             Assert.That(cargo.GetCargoSet(ship), Is.EquivalentTo(new[] { ship }));
 
             // A stack weighs per unit: a full stack of sheets weighs its count times the per-sheet weight.
-            var sheets = entMan.SpawnEntity("SheetSteel", new EntityCoordinates(ship, 5.5f, 5.5f));
+            var sheets = entMan.SpawnAttachedTo("SheetSteel", new EntityCoordinates(ship, 5.5f, 5.5f));
             var count = entMan.GetComponent<StackComponent>(sheets).Count;
             var perUnit = entMan.GetComponent<WGCargoMassComponent>(sheets).PerUnit;
             Assert.That(perUnit, Is.GreaterThan(0f), "Steel sheets should carry a per-sheet weight.");
@@ -133,7 +133,7 @@ public sealed class CargoLoadTest
 
             ship = grid.Owner;
             physics.SetBodyType(ship, BodyType.Dynamic);
-            silo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(ship, 2.5f, 2.5f));
+            silo = entMan.SpawnAttachedTo("MachineMaterialSilo", new EntityCoordinates(ship, 2.5f, 2.5f));
             Assert.That(storage.TryChangeMaterialAmount(silo, "Steel", 10000), Is.True);
         });
 

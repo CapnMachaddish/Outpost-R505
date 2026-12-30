@@ -1,3 +1,4 @@
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN.Preconditions;
 
@@ -6,6 +7,7 @@ namespace Content.Server._WG.Fauna;
 /// <summary>
 /// Met while the mob's <see cref="FaunaInflateComponent"/> inflation matches <see cref="Inflated"/>.
 /// </summary>
+[NumobRequires(typeof(FaunaInflateComponent))]
 public sealed partial class FaunaInflatedPrecondition : HTNPrecondition
 {
     [Dependency] private IEntityManager _entManager = default!;

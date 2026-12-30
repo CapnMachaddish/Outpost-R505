@@ -5,6 +5,7 @@ using Content.Server.Ame.EntitySystems;
 using Content.Server.Materials;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Power.Generator;
 using Content.Server.Stack;
 using Content.Server.Storage.Components;
@@ -18,12 +19,14 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Materials;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Power.Components;
 using Content.Shared.Power.Generator;
 using Content.Shared.Stacks;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using System.Linq;
 using System.Numerics;
 
 namespace Content.Server._WG.NpcCrew.Systems;
@@ -38,6 +41,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 public sealed partial class WGCrewWorkSystem
 {
     [Dependency] private GeneratorSystem _generators = default!;
+    [Dependency] private BatterySystem _battery = default!;
     [Dependency] private NuclearReactorSystem _reactors = default!;
     [Dependency] private ReactorPartSystem _parts = default!;
     [Dependency] private NodeContainerSystem _nodes = default!;
@@ -122,7 +126,6 @@ public sealed partial class WGCrewWorkSystem
 
         _nextTend = _timing.CurTime + TendInterval;
         ChargeLoops();
-        var shelter = EntityManager.System<WGCrewShelterSystem>();
         var watched = new HashSet<EntityUid>();
         var query = EntityQueryEnumerator<WGCrewEngineerComponent, WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var crew, out var xform))
@@ -131,11 +134,11 @@ public sealed partial class WGCrewWorkSystem
                 || xform.GridUid is not { } grid || (crew.Post?.EntityId ?? grid) != grid)
                 continue;
 
-            // From his post the engineer keeps an eye on the reactor gauges whatever else he is at.
+            // From its post the engineer keeps an eye on the reactor gauges whatever else it is at.
             if (watched.Add(grid))
                 WatchReactors(grid);
 
-            if (_jobs.ContainsKey(uid) || _weapons.HasLiveThreat(uid) || shelter.IsSheltering(uid))
+            if (_jobs.ContainsKey(uid) || _weapons.HasLiveThreat(uid) || _mobJobs.Unsettled(uid))
                 continue;
 
             if (!FindPlantWork(grid, uid, out var machine, out var fuel))
@@ -143,11 +146,11 @@ public sealed partial class WGCrewWorkSystem
 
             // With fuel to fetch the job starts at the stores; a plant that only wants switching on is walked to at once.
             var home = crew.Post ?? xform.Coordinates;
-            _jobs[uid] = new Job(grid, crew.Group, WGCrewObjectiveKind.Resupply, fuel ?? machine, home, null, _timing.CurTime)
+            Assign(uid, new Job(grid, crew.Group, WGCrewObjectiveKind.Resupply, fuel ?? machine, home, null, _timing.CurTime)
             {
                 Deliver = machine,
                 Returning = fuel == null,
-            };
+            });
         }
     }
 
@@ -159,11 +162,11 @@ public sealed partial class WGCrewWorkSystem
         var generators = EntityQueryEnumerator<FuelGeneratorComponent, TransformComponent>();
         while (generators.MoveNext(out var uid, out var generator, out var xform))
         {
-            if (xform.GridUid != grid || !xform.Anchored || Tended(uid))
+            if (xform.GridUid != grid || !xform.Anchored || Tended(uid) || _mobJobs.Avoids(engineer, uid))
                 continue;
 
             var left = _generators.GetFuel(uid);
-            if (left < LowFuel && FindFuel(grid, uid, engineer) is { } item)
+            if (left < LowFuel && Fuel(engineer, uid) is { } item)
             {
                 machine = uid;
                 fuel = item;
@@ -180,11 +183,11 @@ public sealed partial class WGCrewWorkSystem
         var reactors = EntityQueryEnumerator<AmeControllerComponent, TransformComponent>();
         while (reactors.MoveNext(out var uid, out var controller, out var xform))
         {
-            if (xform.GridUid != grid || !xform.Anchored || Tended(uid))
+            if (xform.GridUid != grid || !xform.Anchored || Tended(uid) || _mobJobs.Avoids(engineer, uid))
                 continue;
 
             var charge = Antimatter(controller);
-            if (charge < LowAntimatter && FindJar(grid, engineer) is { } fresh)
+            if (charge < LowAntimatter && Fuel(engineer, uid) is { } fresh)
             {
                 machine = uid;
                 fuel = fresh;
@@ -201,10 +204,10 @@ public sealed partial class WGCrewWorkSystem
         var fission = EntityQueryEnumerator<NuclearReactorComponent, TransformComponent>();
         while (fission.MoveNext(out var uid, out var reactor, out var xform))
         {
-            if (xform.GridUid != grid || !xform.Anchored || reactor.Melted || Tended(uid))
+            if (xform.GridUid != grid || !xform.Anchored || reactor.Melted || Tended(uid) || _mobJobs.Avoids(engineer, uid))
                 continue;
 
-            if (WantsFuel(reactor, out _) && FindRod(grid, engineer) is { } rod)
+            if (WantsFuel(reactor, out _) && Fuel(engineer, uid) is { } rod)
             {
                 machine = uid;
                 fuel = rod;
@@ -220,7 +223,7 @@ public sealed partial class WGCrewWorkSystem
         return controller.FuelSlot.Item is { } jar && TryComp<AmeFuelContainerComponent>(jar, out var contents) ? contents.FuelAmount : 0;
     }
 
-    /// <summary>Whether an engineer is already on his way to a machine.</summary>
+    /// <summary>Whether an engineer is already on its way to a machine.</summary>
     private bool Tended(EntityUid machine)
     {
         foreach (var job in _jobs.Values)
@@ -232,51 +235,23 @@ public sealed partial class WGCrewWorkSystem
         return false;
     }
 
-    /// <summary>Fuel aboard that a generator burns: a stack of its material, or a can of its reagent.</summary>
-    private EntityUid? FindFuel(EntityUid grid, EntityUid generator, EntityUid engineer)
+    /// <summary>
+    /// Fuel aboard for the machine, by the need layer: the nearest thing it burns or takes, carried, loose, in a locker or
+    /// bag, that is worth taking and nobody else is fetching.
+    /// </summary>
+    private EntityUid? Fuel(EntityUid engineer, EntityUid machine)
     {
-        if (TryComp<SolidFuelGeneratorAdapterComponent>(generator, out var solid))
-        {
-            // Walk the stacks, not everything made of a material.
-            var stacks = EntityQueryEnumerator<StackComponent, PhysicalCompositionComponent, TransformComponent>();
-            while (stacks.MoveNext(out var uid, out _, out var composition, out var xform))
-            {
-                if (xform.GridUid == grid && composition.MaterialComposition.ContainsKey(solid.FuelMaterial) && Loose(uid, engineer))
-                    return uid;
-            }
-
-            return null;
-        }
-
-        if (!TryComp<ChemicalFuelGeneratorAdapterComponent>(generator, out var chemical))
-            return null;
-
-        var cans = EntityQueryEnumerator<DrainableSolutionComponent, TransformComponent>();
-        while (cans.MoveNext(out var uid, out _, out var xform))
-        {
-            if (xform.GridUid != grid || !Loose(uid, engineer) || !_solutions.TryGetDrainableSolution(uid, out _, out var solution))
-                continue;
-
-            foreach (var reagent in chemical.Reagents.Keys)
-            {
-                if (solution.GetTotalPrototypeQuantity(reagent.Id) > 0)
-                    return uid;
-            }
-        }
-
-        return null;
+        return _needs.TryMeet(engineer, RefuelNeed, machine, out var met, skip: item => !Spare(item, engineer))
+            ? met.Item
+            : null;
     }
 
-    private EntityUid? FindJar(EntityUid grid, EntityUid engineer)
+    /// <summary>Whether fuel is free to take and worth it: not a nearly empty AME jar or a spent rod.</summary>
+    private bool Spare(EntityUid item, EntityUid engineer)
     {
-        var jars = EntityQueryEnumerator<AmeFuelContainerComponent, TransformComponent>();
-        while (jars.MoveNext(out var uid, out var jar, out var xform))
-        {
-            if (xform.GridUid == grid && jar.FuelAmount >= LowAntimatter && Loose(uid, engineer))
-                return uid;
-        }
-
-        return null;
+        return Loose(item, engineer)
+               && (!TryComp<AmeFuelContainerComponent>(item, out var jar) || jar.FuelAmount >= LowAntimatter)
+               && (!TryComp<ReactorPartComponent>(item, out var part) || !Spent(part));
     }
 
     /// <summary>Whether an item is there for the taking: lying about or in a crate, not in a machine or somebody else's hands.</summary>
@@ -294,13 +269,13 @@ public sealed partial class WGCrewWorkSystem
     }
 
     /// <summary>
-    /// The engineer at the machine: feeds it what he carries, swapping out the reactor's spent jar first, then starts it.
+    /// The engineer at the machine: feeds it what it carries, swapping out the reactor's spent jar first, then starts it.
     /// </summary>
     private bool Tend(EntityUid mob, Job job, EntityUid machine)
     {
         if (TerminatingOrDeleted(machine))
         {
-            _jobs.Remove(mob);
+            EndJob(mob, job);
             return true;
         }
 
@@ -317,7 +292,7 @@ public sealed partial class WGCrewWorkSystem
             {
                 if (!Load((machine, reactor), job.Target))
                     _hands.TryDrop(mob, job.Target);
-                _jobs.Remove(mob);
+                EndJob(mob, job);
                 return true;
             }
 
@@ -334,7 +309,7 @@ public sealed partial class WGCrewWorkSystem
         }
 
         Start(machine, mob);
-        _jobs.Remove(mob);
+        EndJob(mob, job);
         return true;
     }
 
@@ -392,7 +367,7 @@ public sealed partial class WGCrewWorkSystem
                     _ame.SetInjecting(machine, false, null, controller);
                 if (controller.FuelSlot.Item is { } spent && _slots.TryEject(machine, controller.FuelSlot, null, out _))
                     QueueDel(spent);
-                var jar = Spawn(Jar, Transform(machine).Coordinates);
+                var jar = SpawnAttachedTo(Jar, Transform(machine).Coordinates);
                 if (!_slots.TryInsert(machine, controller.FuelSlot, jar, null))
                     QueueDel(jar);
             }
@@ -425,13 +400,17 @@ public sealed partial class WGCrewWorkSystem
         }
     }
 
-    /// <summary>Whether any of a ship's plant has burned dry: a generator out of fuel, or an antimatter engine with an empty jar or none.</summary>
+    /// <summary>
+    /// Whether any of a ship's plant has burned dry: a generator out of fuel, an antimatter engine with an empty jar or
+    /// none, or a fission reactor with no live rod left.
+    /// </summary>
     public bool PlantDry(EntityUid grid)
     {
         foreach (var machine in Plant(grid))
         {
             if (HasComp<FuelGeneratorComponent>(machine) && _generators.GetFuel(machine) <= 0f
-                || TryComp<AmeControllerComponent>(machine, out var controller) && Antimatter(controller) <= 0)
+                || TryComp<AmeControllerComponent>(machine, out var controller) && Antimatter(controller) <= 0
+                || TryComp<NuclearReactorComponent>(machine, out var reactor) && !reactor.Melted && !Fuelled(reactor))
                 return true;
         }
 
@@ -554,7 +533,7 @@ public sealed partial class WGCrewWorkSystem
 
             if (controller.FuelSlot.Item == null)
             {
-                var jar = Spawn(Jar, xform.Coordinates);
+                var jar = SpawnAttachedTo(Jar, xform.Coordinates);
                 if (!_slots.TryInsert(uid, controller.FuelSlot, jar, null))
                     QueueDel(jar);
             }
@@ -574,7 +553,7 @@ public sealed partial class WGCrewWorkSystem
         if (tiles.Count == 0)
             return false;
 
-        var crate = Spawn(StoresCrate, tiles[0]);
+        var crate = SpawnAttachedTo(StoresCrate, tiles[0]);
         var stocked = 0;
         foreach (var machine in Plant(grid))
         {
@@ -585,7 +564,7 @@ public sealed partial class WGCrewWorkSystem
 
                 for (var i = 0; i < stores; i++)
                 {
-                    var stack = Spawn(stackId, tiles[0]);
+                    var stack = SpawnAttachedTo(stackId, tiles[0]);
                     _stacks.SetCount(stack, StackSize);
                     Stow(stack, crate);
                     stocked++;
@@ -593,14 +572,14 @@ public sealed partial class WGCrewWorkSystem
             }
             else if (HasComp<ChemicalFuelGeneratorAdapterComponent>(machine))
             {
-                Stow(Spawn(WeldingFuelCan, tiles[0]), crate);
+                Stow(SpawnAttachedTo(WeldingFuelCan, tiles[0]), crate);
                 stocked++;
             }
             else if (HasComp<AmeControllerComponent>(machine))
             {
                 for (var i = 0; i < stores; i++)
                 {
-                    Stow(Spawn(Jar, tiles[0]), crate);
+                    Stow(SpawnAttachedTo(Jar, tiles[0]), crate);
                     stocked++;
                 }
             }
@@ -609,7 +588,7 @@ public sealed partial class WGCrewWorkSystem
                 // One fresh rod for every fuel slot: a full change of core.
                 for (var i = 0; i < FuelSlots(reactor).Count; i++)
                 {
-                    Stow(Spawn(FuelRod, tiles[0]), crate);
+                    Stow(SpawnAttachedTo(FuelRod, tiles[0]), crate);
                     stocked++;
                 }
             }
@@ -646,13 +625,19 @@ public sealed partial class WGCrewWorkSystem
         var contents = Comp<EntityStorageComponent>(stores).Contents.ContainedEntities;
         var machines = new Dictionary<EntProtoId, int>();
         var jars = 0;
+        var cans = 0;
+        var rods = 0;
         foreach (var machine in Plant(grid))
         {
             if (TryComp<SolidFuelGeneratorAdapterComponent>(machine, out var solid)
                 && _prototypes.TryIndex<MaterialPrototype>(solid.FuelMaterial, out var material) && material.StackEntity is { } stackId)
                 machines[stackId] = machines.GetValueOrDefault(stackId) + 1;
+            else if (HasComp<ChemicalFuelGeneratorAdapterComponent>(machine))
+                cans++;
             else if (HasComp<AmeControllerComponent>(machine))
                 jars++;
+            else if (TryComp<NuclearReactorComponent>(machine, out var reactor))
+                rods += FuelSlots(reactor).Count;
         }
 
         var added = false;
@@ -668,7 +653,7 @@ public sealed partial class WGCrewWorkSystem
             var missing = Math.Max(0, StoresPerMachine * count - have);
             for (var i = 0; i < missing; i++)
             {
-                var stack = Spawn(stackId, Transform(stores).Coordinates);
+                var stack = SpawnAttachedTo(stackId, Transform(stores).Coordinates);
                 _stacks.SetCount(stack, StackSize);
                 Stow(stack, stores);
                 added = true;
@@ -687,12 +672,90 @@ public sealed partial class WGCrewWorkSystem
             var missing = Math.Max(0, StoresPerMachine * jars - have);
             for (var i = 0; i < missing; i++)
             {
-                Stow(Spawn(Jar, Transform(stores).Coordinates), stores);
+                Stow(SpawnAttachedTo(Jar, Transform(stores).Coordinates), stores);
+                added = true;
+            }
+        }
+
+        // A can for each chemical generator and a full change of core for each reactor, as first stowed.
+        if (cans > 0)
+        {
+            var have = contents.Count(item => MetaData(item).EntityPrototype?.ID == WeldingFuelCan.Id);
+            for (var i = have; i < cans; i++)
+            {
+                Stow(SpawnAttachedTo(WeldingFuelCan, Transform(stores).Coordinates), stores);
+                added = true;
+            }
+        }
+
+        if (rods > 0)
+        {
+            var have = contents.Count(item => TryComp<ReactorPartComponent>(item, out var part)
+                && part.HasRodType(ReactorPartComponent.RodTypes.FuelRod) && !Spent(part));
+            for (var i = have; i < rods; i++)
+            {
+                Stow(SpawnAttachedTo(FuelRod, Transform(stores).Coordinates), stores);
                 added = true;
             }
         }
 
         return added;
+    }
+
+    /// <summary>
+    /// Empties a ship's plant and batteries, for tests of a crew bringing her power back: generators burned dry,
+    /// antimatter jars emptied, fuel rods pulled and scrapped, every anchored battery flat. Returns how many of each.
+    /// </summary>
+    public (int Machines, int Batteries) Drain(EntityUid grid)
+    {
+        var machines = 0;
+        foreach (var machine in Plant(grid))
+        {
+            if (TryComp<SolidFuelGeneratorAdapterComponent>(machine, out var solid))
+            {
+                var amount = _materials.GetMaterialAmount(machine, solid.FuelMaterial);
+                if (amount > 0)
+                    _materials.TryChangeMaterialAmount(machine, solid.FuelMaterial, -amount);
+            }
+            else if (TryComp<ChemicalFuelGeneratorAdapterComponent>(machine, out var chemical)
+                     && _solutions.ResolveSolution(machine, chemical.SolutionName, ref chemical.Solution, out _))
+            {
+                _solutions.RemoveAllSolution(chemical.Solution.Value);
+            }
+            else if (TryComp<AmeControllerComponent>(machine, out var controller))
+            {
+                if (controller.FuelSlot.Item is { } jar && TryComp<AmeFuelContainerComponent>(jar, out var fuel))
+                {
+                    fuel.FuelAmount = 0;
+                    Dirty(jar, fuel);
+                }
+            }
+            else if (TryComp<NuclearReactorComponent>(machine, out var reactor))
+            {
+                foreach (var slot in FuelSlots(reactor))
+                {
+                    if (_reactors.TryUnloadPart((machine, reactor), slot) is { } rod)
+                        QueueDel(rod);
+                }
+            }
+            else
+                continue;
+
+            machines++;
+        }
+
+        var batteries = 0;
+        var query = EntityQueryEnumerator<BatteryComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var battery, out var xform))
+        {
+            if (xform.GridUid != grid || !xform.Anchored)
+                continue;
+
+            _battery.SetCharge(uid, 0f, battery);
+            batteries++;
+        }
+
+        return (machines, batteries);
     }
 
     /// <summary>Puts an item in the stores crate; one that won't go in is left beside it.</summary>
@@ -797,19 +860,6 @@ public sealed partial class WGCrewWorkSystem
         return pipe is { } uid && _nodes.TryGetNode(uid, name, out PipeNode? node) && node.Air.TotalMoles >= DryLoop;
     }
 
-    /// <summary>A fresh fuel rod aboard, for the taking.</summary>
-    private EntityUid? FindRod(EntityUid grid, EntityUid engineer)
-    {
-        var rods = EntityQueryEnumerator<ReactorPartComponent, TransformComponent>();
-        while (rods.MoveNext(out var uid, out var part, out var xform))
-        {
-            if (xform.GridUid == grid && part.HasRodType(ReactorPartComponent.RodTypes.FuelRod) && !Spent(part) && Loose(uid, engineer))
-                return uid;
-        }
-
-        return null;
-    }
-
     /// <summary>Puts a fresh rod into the first fuel slot that wants one, the spent rod coming out onto the deck first.</summary>
     private bool Load(Entity<NuclearReactorComponent> reactor, EntityUid rod)
     {
@@ -833,7 +883,7 @@ public sealed partial class WGCrewWorkSystem
                 QueueDel(spent);
             }
 
-            var fresh = Spawn(FuelRod, Transform(reactor).Coordinates);
+            var fresh = SpawnAttachedTo(FuelRod, Transform(reactor).Coordinates);
             if (_reactors.TryLoadPart(reactor, slot, fresh))
                 continue;
 
@@ -887,7 +937,7 @@ public sealed partial class WGCrewWorkSystem
         _atmos.Merge(air, nitrogen);
     }
 
-    /// <summary>Has every living posted engineer trim the turbines of his ship.</summary>
+    /// <summary>Has every living posted engineer trim the turbines of its ship.</summary>
     private void TrimTurbines()
     {
         var trimmed = new HashSet<EntityUid>();

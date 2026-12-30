@@ -1,0 +1,25 @@
+# An IPC offers a line on one of its radio channels.
+- type: alert
+  id: WGIpcPatchOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/tower-broadcast.svg.192dpi.png
+  name: wg-ipc-patch-alert-name
+  description: wg-ipc-patch-alert-desc
+
+# Hangs over an IPC while its line is open.
+- type: entity
+  id: WGIpcOnAirSign
+  name: on air sign
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    offset: 0, 0.9
+    scale: 0.6, 0.6
+    layers:
+    - texture: /Textures/_WG/FontAwesome/Solid/tower-broadcast.svg.192dpi.png
+      color: "#ff5a5a"
+      shader: unshaded

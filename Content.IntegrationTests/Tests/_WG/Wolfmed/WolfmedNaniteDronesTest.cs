@@ -34,7 +34,7 @@ public sealed class WolfmedNaniteDronesTest
         {
             // Vacuum damage outpaces the drones' 0.3 a second and reopens the breach.
             em.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var body = em.SpawnEntity("MobIPC", map.GridCoords);
+            var body = em.SpawnAttachedTo("MobIPC", map.GridCoords);
             torso = em.System<SharedBodySystem>().GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
             breach = em.System<WoundSystem>().CreateOrMergeWound(torso, "WGWolfmedBreachWound", 5)!.Value;
@@ -68,7 +68,7 @@ public sealed class WolfmedNaniteDronesTest
         await server.WaitAssertion(() =>
         {
             em.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            body = em.SpawnEntity("MobIPC", map.GridCoords);
+            body = em.SpawnAttachedTo("MobIPC", map.GridCoords);
             var heat = new DamageSpecifier(server.ProtoMan.Index<DamageTypePrototype>("Heat"), dealt);
             em.System<DamageableSystem>().TryChangeDamage(body, heat, true);
             Assert.That(em.GetComponent<DamageableComponent>(body).Damage.DamageDict["Heat"], Is.EqualTo(dealt));

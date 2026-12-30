@@ -1,9 +1,10 @@
 # Drydock
 
-Anvilhold Drydock is a POI station (`WGDrydock`, `Resources/Maps/_WG/Drydock/drydock.yml`) that repairs and refits
-ships parked in its four berths, North, East, South and West. A pilot either pulls up to a berth console or hails the
+Anvilhold Drydock, whose docks take visiting ships though it can't be piloted (`WGVisitorDocks`), is a POI station
+(`WGDrydock`, `Resources/Maps/_WG/Drydock/drydock.yml`) that repairs and refits
+ships parked in its five berths: North, South, Small North, Small South and the EVA dock's. A pilot either pulls up to a berth console or hails the
 dockmaster from their helm (Hailing module) and books a berth. A ship sold with a mobile drydock console also works as one, paying in
-materials instead of credits. A `WGDrydockRepairVoucher` on the payer, in hand, a worn slot or a cyborg's put-away tool module, pays for one whole
+materials instead of credits. A `WGDrydockRepairVoucher` on the payer, in hand, a worn slot or a cyborg's put-away gripper module, pays for one whole
 repair at a console that takes credits; it is used up when the work starts and handed back if the job aborts
 (`WGDrydockSystem.Vouchers.cs`). `IssueShipVouchers` (used by Reaver bounties) binds one to each helping ship, which it
 alone can repair, and skips a ship that still holds an unused one. A helper's ship is the deeded ship their player
@@ -13,6 +14,14 @@ Entry points: `WGDrydockSystem` (berths, quotes, payment; `.Job.cs` for jobs and
 service, bookings and guides, `.Materials.cs` for material bills), `WGShipRefitSystem` and `WGPartRefitSystem` (refit
 tiers), and the client `WGDrydockCraneVisualSystem` (crane animation and rig) and `WGDrydockConsoleWindow` (the
 console deck).
+
+A repair credit card (`WGDrydockRepairCredit`, `WGRepairCreditComponent`, `WGDrydockSystem.Credit.cs`) holds thalers of
+repairs to one ship, which a finished ship combat contract gives in place of its cash (Contracts module). A whole-repair
+voucher is used before it. A repair takes what it costs off every card the payer carries for that ship and the rest from
+their bank, and what is left stays on the card. Work skipped or cut short gives back each share where it came from: the
+cash to the bank, the credit to a card. It isn't a voucher, so a card without a value and a ship is worth nothing; a copy
+saved apart from its ship has no ship. Deposit boxes refuse it. Booking a repair counts the vouchers and credit the caller
+carries.
 
 ## Berths and cranes
 
@@ -24,8 +33,8 @@ come in until the centre of its bounds is in the area.
 
 Cranes come in three sizes, `WGDrydockCrane` (36-tile arm), `WGDrydockCraneLarge` (60) and `WGDrydockCraneHuge` (80,
 the station's), each with a `Mirrored` variant. They are 2x2 HV machines whose speed scales with the power they get.
-Below 25% a crane stalls, and starting work needs every crane at half power. A job whose cranes stay stalled for
-`powerAbortTime` (60 s) aborts and refunds its unfinished work.
+Below 25% a crane stalls. A job starts on the cranes that have at least half their power and leaves the others parked; it
+needs one. A job whose cranes all stay stalled for `powerAbortTime` (60 s) aborts and refunds its unfinished work.
 
 Each arm lane is scanned every 2 s, gap included. A solid entity there (walls, windows, machines; not cables, pipes
 or decals) blocks the crane: it takes no work, and stalls its slot if it blocks mid-job. The boom also stops short of
@@ -36,6 +45,12 @@ a solid entity on its row, so items beyond it are out of reach.
 The dockmaster, Hammer Ironstrike (`WGDrydockDockmaster`, a dwarf with HailResponder), mans
 `WGComputerDrydockTraffic` and answers hails. His booking window is a per-caller hail service (`WGDrydockOperator`),
 which can sit on a console instead, as on the Lupercal's dockmaster's desk, so it stays when he is gone.
+A booking and a job keep the character who pays, not only the body, since an AI core can change hands and a player can
+go on as someone else: with another player or character in the body a booking lapses, and a refund goes to the character
+who paid. A refund is lost if that character is gone, its player is offline or deposits are off. While the bank is saving
+a V.NET payment of that player it takes no deposit, so the refund waits and is tried again every second. The job's
+closing message counts only what is paid, and names what waits or is lost.
+
 A booking takes the smallest free berth that fits the ship, for 5 minutes, and gives the ship a guide frame and
 approach lights (`WGDrydockGuideComponent`, drawn by `WGDrydockGuideOverlay`). Work starts once the ship has held
 still in the berth for 2 s and is paid then; a booking that lapses or is cancelled costs nothing. Walk-in consoles
@@ -43,7 +58,10 @@ sell work on the ship in their berth directly, and their berth lights button sho
 `BerthLightsTime` seconds.
 
 A job restores missing hull tiles and entities and heals damage, from the ship's repair snapshot
-(`ShipRepairDataComponent`). Cranes take the nearest item and skip any they can't reach within 10 s, refunding it. At
+(`ShipRepairDataComponent`). A machine of the ship's own lying unbolted on its floor is moved back to its place with all
+it holds and bolted down, for the labor alone (`WGDrydockSystem.Loose.cs`); damage on it is healed in the same
+job, once it is back in its place. One being pulled, carried, in a container or with someone strapped to it is left. One
+that is gone or can't be put back by the time its crane is done is refunded, not rebuilt. Cranes take the nearest item and skip any they can't reach within 10 s, refunding it. At
 full power a repair takes at most 6 minutes (`maxDuration`) and a refit 2 (`maxRefitDuration`), crane deploy and
 travel included; longer work is sped up to fit, and lost power adds the time it costs. When a job ends, the console
 announces it at the console and to a payer elsewhere; it can also use a radio channel (`noticeChannel`), which no
@@ -67,6 +85,27 @@ do; IRE shielding's cost is an edge on its own graph. Healing
 costs the rebuild price times the share of health lost. Work is capped at 50% of the ship's shipyard price
 (`VesselComponent`), or 40% of its full rebuild price for ships not bought at one. A fee of 2.5% of that value (at least 1,500 cr) comes on top and is never refunded.
 
+## Recording a fit
+
+A repair rebuilds what the ship's snapshot holds, which is the ship as it was bought. Record current fit, at a berth
+console or terminal that takes credits, takes the snapshot again as the ship stands (`WGDrydockSystem.Record.cs`). The
+ship has to be berthed, still and undamaged, and a ship with a deed has to be recorded by whoever carries it or is
+registered as the owner (`WGShipAccessSystem.IsOwner`), not by a namesake. The first press quotes
+the price and lists what would change; a second within 30 s pays it, if the price is still the same.
+
+Rebuilding is much cheaper than buying: the ship repair tool rebuilds a 30,000 thlr gun for about 100 charges, a repair
+is capped at half the ship's price, and a part with no listed price costs 60. So an added part pays its cover price
+when it is recorded, and that buys one rebuild (`WgOnce` on its snapshot entry), after which it is off the record until
+it is recorded again. The rebuilt part keeps its place (`WGPaidRebuildComponent`), so parts of the ship it overlaps can
+still be rebuilt. The cover price (`CoverPrice`) is 60 thlr plus the largest of twice its listed price, its
+construction materials in full and its dearest flatpack, vending price included. An ore magnet comes to 10,060 and a
+Parasol to 30,060. Parts already on the record stay on it for nothing, and moving or turning one costs only the fee to record. An added tile costs
+the tile price, and only flooring the ship's record already has, or plating, is taken. On top comes the repair fee.
+Commanded ships' price rules don't apply.
+
+Vending machines, filled storage and parts with nothing to price them by, such as fission reactors and gravity
+generators, can't be covered. Cable can, at 60.
+
 ## Refits
 
 A ship owns refits (`WGShipRefitsComponent`, saved with it): a tier of a refit line (`wgShipRefit`, `refits.yml`) and
@@ -83,13 +122,31 @@ three times the power, so a fully converted ship hovers on the power it already 
 parts, so it stacks with the thruster line. A single-tier line can name its tier with `mark` (the keys' "to Mk II")
 and `lamp` (the lamp's numeral).
 
-The durasteel plating line is `WGHullPlatingRefit` (`WGHullPlatingRefitSystem`): one tier that replaces every
+Three lines are `WGHullPlatingRefit` (`WGHullPlatingRefitSystem`), each one tier that replaces walls in place: Reinforced
+walls (solid to reinforced, 1,000 cr a wall, so its plasteel can't be had cheaper than from cargo), Plastitanium walls (reinforced to plastitanium, 900) and Durasteel plating.
+A plating line can be bought for the whole ship or for its front, back, left or right as seen from the helm
+(`WGRefitSideOrder`, `WGDrydockSystem.Sides.cs`): the hull is cut corner to corner, so each wall is on one side, and a
+side costs what its walls cost. The order travels as a refit id, `<line>@<side>`. A ship doesn't own a plating line
+(`WGShipRefitEffect.Owned`): the line reads the walls as they stand, so sides can be bought one after another and
+repairs never plate a wall on their own.
+
+Durasteel plating replaces every
 plastitanium wall in place with its durasteel wall (ShipArmor module), at 1,000 cr per wall, or 15 plasteel and 5
 plastitanium units per wall at a mobile drydock (about 20 plastitanium sheets for a Luda). It is the only way to get durasteel. Each swap is recorded in the
 ship's repair snapshot, so the ship repair tool and drydock repairs rebuild durasteel, with no refit charge.
 
-A refit buys the next tier any unit falls short of, for every unit of the line, and is recorded once its job finishes
-with nothing skipped. A repair then brings each owned line back to tier, rebuilt machines included: units the ship paid
+Any other refit buys the next tier any unit falls short of, for every unit of the line, and is recorded once its job
+finishes. If the cranes skipped something, the ship owns the highest tier every unit reaches, never less than it owned
+before.
+
+Clicking a mark lamp on the console picks a higher tier instead: the cost line and the key follow the pick, and the job
+takes every unit straight to it, paying each tier's step on the way. At a mobile drydock, a stock part of the picked tier
+taken from the parts silo covers its unit's materials for every step. A pick is dropped when another ship takes the berth.
+The console state lists each buyable tier's price, bill and parts (`WGDrydockUpgradeEntry.Steps`), and for a plating line
+each tier's walls, price and bill by side (`WGDrydockRefitStep.Sides`). The upgrade message and a booking carry the tier
+beside the refit id or side order, 0 meaning the next.
+
+A repair brings each owned line back to tier, rebuilt machines included: units the ship paid
 for cost `refitRepairShare` (20%) of their tiers, and units past that coverage, such as machines added later, pay in
 full. Refit costs sit outside the repair cap. The ship repair tool rebuilds machines stock.
 
@@ -149,7 +206,9 @@ hands out no stripped boards, parts or guns.
 
 A faction's ship (its `CompanyComponent`, from the voucher or the buyer's ID) can't be broken by a member of that
 faction, at a chop shop or a mobile drydock, so a faction can't strip its own hulls for their plastitanium
-(`FactionBreakRefusal`). Other factions and factionless breakers can break it, as with any captured ship.
+(`FactionBreakRefusal`). Its navy, civilian arm and high command count as one faction (`WGCompanyFamily`). The player a
+voucher ship is registered to can't break it either, whatever their company. Other factions and factionless breakers can
+break it, as with any captured ship.
 
 Breaking lawful property puts a warrant (`warrantReward`, 15,000) on the breaker, posted on the bounty board's warrant
 list (`WGShipbreakerWarrantSystem`). Lawful property is a ship registered to another player (`ShipOwnershipComponent`; an unregistered deed goes by
@@ -189,7 +248,13 @@ lists everything the parts silos hold and the chemicals in the chemical silos; n
 repair quote, the salvage preview and each refit's cost) list one row per material, red where the cranes hold too
 little.
 
+Bolting down a mobile crane or console links it to the only unlinked partner on the same ship
+(`WGDrydockAutoLinkSystem`). With no such partner, or more than one, it waits for a multitool, which always works.
+
 ### Hull breaking
+
+Over the salvage bill the console says whose ship it is (a player, a player company, a faction by name or nobody) and
+when a player was last aboard, noted every 5 seconds while someone is (`WGDrydockSystem.Visits.cs`).
 
 A mobile console also breaks up the ship in its berth for materials (`WGDrydockSystem.Break.cs`), behind a confirm on
 its Break hull key. Anything but a station can be broken: outposts and POIs (station members with no `ShuttleDeed` whose
@@ -208,7 +273,8 @@ The hull is peeled tile by tile from its edges inward: each crane takes the near
 side and whose loss leaves the hull in one piece, so the grid never splits. Tiles out of reach are skipped, and only
 tiles that are the last link between parts out of reach are left with them. A hull being broken only has to overlap
 the berth, since peeling moves its centre. A crane strips everything anchored on the tile, 0.45 s per repairable entity plus 0.1 s for the tile,
-divided by crane speed and capped at 10 minutes (`maxBreakDuration`), so a Caracara is about 3 crane-minutes of work. People and loose things drift off as their tiles
+divided by crane speed and capped at 10 minutes (`maxBreakDuration`), so a Caracara is about 3 crane-minutes of work. Signs, wall lockers and buttons
+hung on the tile go with it, and a wall locker's contents drift off. People and loose things drift off as their tiles
 go, mobs are taken out of stripped containers, and anything still aboard is set adrift before the last tile, which
 takes the grid with it.
 
@@ -220,7 +286,8 @@ A stripped machine's board and parts, and a computer's board, go to the crane's 
 floor beside the crane when the silo doesn't take them; its board's sheets are paid in the yield. Guns on hardpoints
 come off whole as a `WGSalvagedFlatpack`, put
 in the parts silo or left at the crane the same way. It unpacks at half the damage that would destroy the gun and sells
-for a quarter of its price.
+for a quarter of its price. The unpacked gun carries a `WGBargainComponent` for the rest, so it resells for no more than
+its flatpack would have; repairs still go by its full price.
 
 The hull keeps its repair snapshot, so a repair can rebuild what was broken. An encounter leaves a hull alone for 5
 minutes after its last broken tile (`WGHulkComponent`).
@@ -253,6 +320,28 @@ usual prices, and each viewer is sent their own (`WGDrydockQuoteMessage`); a ter
 window are built per viewer and carry theirs in the state (`WGDrydockConsoleState.Quote`). A chop shop values a ship
 bought at a bargain less its discount, as a shipyard does.
 
+A ship bought with a voucher breaks for `voucherShare` (40%) of what its voucher's materials are worth, if that is less
+than its usual share, whoever breaks it (`WGDrydockSystem.VoucherShips.cs`). A voucher good for several ships counts a
+share of its cost for each, the cheapest printed voucher for the ship counts, and a ship no lathe prints a voucher for
+pays nothing. The share stays under half, because a faction can move plastitanium into its stock by buying and reselling
+it at a loss of half its value. A mobile drydock pays in materials from the parts themselves and has no such rule.
+
+A ship that breaks up has one payout between its hull and its pieces, divided by their tiles at each split
+(`WGChopShareComponent`, `WGDrydockSystem.ChopShares.cs`). Tiles shot off a hull don't lower its pay, and a piece that is
+destroyed or joined back on gives its share back to the hull, as does every piece once a drydock finishes repairing the
+hull. Pieces of a voucher ship, and of a hull a chop shop has started on, get none of it, and the hull keeps it all. Two
+berths breaking one hull print out of the same payout.
+
+What chop shops paid for a ship or its pieces comes off what a shipyard pays for the rest of it (`WGLessBroken`), and a
+sold ship's pieces have nothing left to claim. A ship off a used lot breaks for its share of the lot's price at most
+(`WGChopShareComponent.LotPrice`), whatever it was bought with before.
+
+A console that charges materials also shows a credit estimate for the same repair ("Repair estimate") and for each
+refit tier ("Refit estimate"), as a reference (#1291). The figure is what Anvilhold would charge, but the UI doesn't
+name it. `WGDrydockSystem.Anvilhold.cs` prices the work with an Anvilhold berth
+console's own settings (a credits console on the unbreakable drydock station) and the yard's live service price, and
+keeps each ship's quote for 10 s while its damage stays the same. With no Anvilhold in the sector the line is hidden.
+
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -262,39 +351,54 @@ bought at a bargain less its discount, as a shipyard does.
 
 - [`Content.Server/_WG/Drydock/WGBluespaceEventGridComponent.cs`](WGBluespaceEventGridComponent.cs)
 - [`Content.Server/_WG/Drydock/WGBreakableEventGridsComponent.cs`](WGBreakableEventGridsComponent.cs)
+- [`Content.Server/_WG/Drydock/WGChopShareComponent.cs`](WGChopShareComponent.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockAutoLinkSystem.cs`](WGDrydockAutoLinkSystem.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBerth.cs`](WGDrydockBerth.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBookingComponent.cs`](WGDrydockBookingComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockChopShopComponent.cs`](WGDrydockChopShopComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockCraneUpgradesComponent.cs`](WGDrydockCraneUpgradesComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockJobComponent.cs`](WGDrydockJobComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockRepairVoucherComponent.cs`](WGDrydockRepairVoucherComponent.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Anvilhold.cs`](WGDrydockSystem.Anvilhold.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.BerthLights.cs`](WGDrydockSystem.BerthLights.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Blockers.cs`](WGDrydockSystem.Blockers.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Booking.cs`](WGDrydockSystem.Booking.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Break.cs`](WGDrydockSystem.Break.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.ChopShares.cs`](WGDrydockSystem.ChopShares.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.ChopShop.cs`](WGDrydockSystem.ChopShop.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Construction.cs`](WGDrydockSystem.Construction.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Credit.cs`](WGDrydockSystem.Credit.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.cs`](WGDrydockSystem.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Job.cs`](WGDrydockSystem.Job.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Linking.cs`](WGDrydockSystem.Linking.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Loose.cs`](WGDrydockSystem.Loose.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Materials.cs`](WGDrydockSystem.Materials.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Modules.cs`](WGDrydockSystem.Modules.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Payer.cs`](WGDrydockSystem.Payer.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Record.cs`](WGDrydockSystem.Record.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Refits.cs`](WGDrydockSystem.Refits.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Sides.cs`](WGDrydockSystem.Sides.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Supplies.cs`](WGDrydockSystem.Supplies.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Terminal.cs`](WGDrydockSystem.Terminal.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Upgrades.cs`](WGDrydockSystem.Upgrades.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Visits.cs`](WGDrydockSystem.Visits.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Vouchers.cs`](WGDrydockSystem.Vouchers.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.VoucherShips.cs`](WGDrydockSystem.VoucherShips.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.WallMounts.cs`](WGDrydockSystem.WallMounts.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockUnbreakableComponent.cs`](WGDrydockUnbreakableComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockWorkItem.cs`](WGDrydockWorkItem.cs)
 - [`Content.Server/_WG/Drydock/WGHulkComponent.cs`](WGHulkComponent.cs)
 - [`Content.Server/_WG/Drydock/WGHullPlatingRefitSystem.cs`](WGHullPlatingRefitSystem.cs)
 - [`Content.Server/_WG/Drydock/WGLandingThrusterRefitSystem.cs`](WGLandingThrusterRefitSystem.cs)
 - [`Content.Server/_WG/Drydock/WGPartRefitSystem.cs`](WGPartRefitSystem.cs)
+- [`Content.Server/_WG/Drydock/WGRepairCreditComponent.cs`](WGRepairCreditComponent.cs)
 - [`Content.Server/_WG/Drydock/WGSalvagedHardwareComponent.cs`](WGSalvagedHardwareComponent.cs)
 - [`Content.Server/_WG/Drydock/WGShipbreakerWarrantComponent.cs`](WGShipbreakerWarrantComponent.cs)
 - [`Content.Server/_WG/Drydock/WGShipbreakerWarrantSystem.cs`](WGShipbreakerWarrantSystem.cs)
 - [`Content.Server/_WG/Drydock/WGShipRefitsComponent.cs`](WGShipRefitsComponent.cs)
 - [`Content.Server/_WG/Drydock/WGShipRefitSystem.cs`](WGShipRefitSystem.cs)
+- [`Content.Server/_WG/Drydock/WGShipVisitedComponent.cs`](WGShipVisitedComponent.cs)
+- [`Content.Server/_WG/Drydock/WGVisitorDocksComponent.cs`](WGVisitorDocksComponent.cs)
 
 ### Shared
 
@@ -314,6 +418,7 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Content.Shared/_WG/Drydock/WGHullPlatingRefit.cs`](../../../Content.Shared/_WG/Drydock/WGHullPlatingRefit.cs)
 - [`Content.Shared/_WG/Drydock/WGLandingThrusterRefit.cs`](../../../Content.Shared/_WG/Drydock/WGLandingThrusterRefit.cs)
 - [`Content.Shared/_WG/Drydock/WGPartRatingRefit.cs`](../../../Content.Shared/_WG/Drydock/WGPartRatingRefit.cs)
+- [`Content.Shared/_WG/Drydock/WGRefitSide.cs`](../../../Content.Shared/_WG/Drydock/WGRefitSide.cs)
 - [`Content.Shared/_WG/Drydock/WGShipRefitEffect.cs`](../../../Content.Shared/_WG/Drydock/WGShipRefitEffect.cs)
 - [`Content.Shared/_WG/Drydock/WGShipRefitPrototype.cs`](../../../Content.Shared/_WG/Drydock/WGShipRefitPrototype.cs)
 
@@ -322,6 +427,7 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Content.Client/_WG/Drydock/WGDrydockBerthPlot.cs`](../../../Content.Client/_WG/Drydock/WGDrydockBerthPlot.cs)
 - [`Content.Client/_WG/Drydock/WGDrydockConsoleBoundUserInterface.cs`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleBoundUserInterface.cs)
 - [`Content.Client/_WG/Drydock/WGDrydockConsoleWindow.Modules.cs`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleWindow.Modules.cs)
+- [`Content.Client/_WG/Drydock/WGDrydockConsoleWindow.Sides.cs`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleWindow.Sides.cs)
 - [`Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml)
 - [`Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml.cs`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml.cs)
 - [`Content.Client/_WG/Drydock/WGDrydockCraneVisualSystem.cs`](../../../Content.Client/_WG/Drydock/WGDrydockCraneVisualSystem.cs)
@@ -340,14 +446,23 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockAutoLinkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockAutoLinkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBreakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBreakTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockClientTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockClientTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockSiloTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockSiloTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockUpgradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockUpgradeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/RecordFitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/RecordFitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/RepairCreditTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/RepairCreditTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/ShipbreakerWarrantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/ShipbreakerWarrantTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockConsoleWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockConsoleWindowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockTerminalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockTerminalTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/WGSalvagedFlatpackPriceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGSalvagedFlatpackPriceTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/Drydock/WGRefitSideTest.cs`](../../../Content.Tests/_WG/Drydock/WGRefitSideTest.cs)
 
 ### Prototypes
 
@@ -375,6 +490,8 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Resources/Locale/en-US/_WG/Drydock/drydock-crane.ftl`](../../../Resources/Locale/en-US/_WG/Drydock/drydock-crane.ftl)
 - [`Resources/Locale/en-US/_WG/Drydock/drydock-dockmaster.ftl`](../../../Resources/Locale/en-US/_WG/Drydock/drydock-dockmaster.ftl)
 - [`Resources/Locale/en-US/_WG/Drydock/drydock-terminal.ftl`](../../../Resources/Locale/en-US/_WG/Drydock/drydock-terminal.ftl)
+- [`Resources/Locale/en-US/_WG/Drydock/hull-steps.ftl`](../../../Resources/Locale/en-US/_WG/Drydock/hull-steps.ftl)
+- [`Resources/Locale/en-US/_WG/Drydock/repair-credit.ftl`](../../../Resources/Locale/en-US/_WG/Drydock/repair-credit.ftl)
 
 ### Textures
 
@@ -394,10 +511,13 @@ bought at a bargain less its discount, as a shipyard does.
   - an entity deleted while tinted has no sprite to restore
   - gives an entity back its own colour, once
 - [`Content.Server/_Crescent/Hardpoint/HardpointSystem.cs`](../../_Crescent/Hardpoint/HardpointSystem.cs): a queued grid with no fire control (a station, debris) returned instead of skipping,
+- [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): less what a chop shop paid for parts of the ship
 - [`Content.Server/_NF/StationEvents/Events/BluespaceErrorRule.cs`](../../_NF/StationEvents/Events/BluespaceErrorRule.cs)
   - scrap derelict events stay breakable
   - drydocks refuse to break event grids and their pieces
+- [`Content.Server/Shuttles/Systems/DockingSystem.cs`](../../Shuttles/Systems/DockingSystem.cs): the drydocks can't be piloted, but take visitors
 - [`Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs`](../../../Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs): a destroyed gun leaves a dead entry behind, which blocked rebuilt guns
+- [`Content.Shared/_Mono/ShipRepair/SharedShipRepairSystem.cs`](../../../Content.Shared/_Mono/ShipRepair/SharedShipRepairSystem.cs): a price quote takes a snapshot it doesn't keep
 - [`Content.Shared/Construction/SharedFlatpackSystem.cs`](../../../Content.Shared/Construction/SharedFlatpackSystem.cs): salvaged hardware unpacks damaged
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml): single use, so a drydock repair undercuts printing another card
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml): a drydock or repair tool rebuilds a destroyed LAPC like any APC

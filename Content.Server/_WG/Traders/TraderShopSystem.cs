@@ -1,5 +1,8 @@
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ShipCommand;
+using System.Linq;
 using System.Text;
 using Content.Server._Mono.VendingMachine;
 using Content.Server._NF.Bank;
@@ -36,6 +39,13 @@ public sealed partial class TraderShopSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private VendingMachinePurchaseSystem _purchase = default!;
     [Dependency] private WGShipServiceSystem _shipServices = default!;
+    [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
+
+    /// <summary>The least time between basket quotes for one customer at one shop.</summary>
+    private static readonly TimeSpan QuoteCooldown = TimeSpan.FromSeconds(0.2);
+
+    /// <summary>When each customer may next be quoted at each shop, and the latest ask waiting for that.</summary>
+    private readonly Dictionary<(EntityUid Shop, EntityUid Customer), (TimeSpan Next, TraderShopQuoteMessage? Waiting)> _quotes = new();
 
     [Dependency] private Robust.Shared.Random.IRobustRandom _random = default!;
 
@@ -50,6 +60,7 @@ public sealed partial class TraderShopSystem : EntitySystem
 
         SubscribeLocalEvent<TraderShopComponent, TraderActionEvent>(OnAction);
         SubscribeLocalEvent<TraderShopComponent, TraderShopCheckoutMessage>(OnCheckout);
+        SubscribeLocalEvent<TraderShopComponent, TraderShopQuoteMessage>(OnQuote);
         SubscribeLocalEvent<TraderShopComponent, Content.Shared.Mobs.MobStateChangedEvent>(OnMobState);
     }
 
@@ -76,7 +87,7 @@ public sealed partial class TraderShopSystem : EntitySystem
         if (left.Count == 0)
             return;
 
-        var crate = Spawn(ent.Comp.LootCrate, Transform(ent).Coordinates);
+        var crate = SpawnAttachedTo(ent.Comp.LootCrate, Transform(ent).Coordinates);
         for (var i = 0; i < ent.Comp.LootItems && left.Count > 0; i++)
         {
             SpawnInContainerOrDrop(_random.PickAndTake(left), crate, "entity_storage");
@@ -116,6 +127,35 @@ public sealed partial class TraderShopSystem : EntitySystem
         UpdateShopState(ent, traderEnt, args.Actor);
     }
 
+    private void OnQuote(Entity<TraderShopComponent> ent, ref TraderShopQuoteMessage args)
+    {
+        if (!TryComp<TraderComponent>(ent, out var trader) || trader.Customer != args.Actor)
+            return;
+
+        // Each quote prices the whole basket: asks that come too soon wait, and only the latest is answered.
+        var key = (ent.Owner, args.Actor);
+        var now = _timing.CurTime;
+        if (_quotes.TryGetValue(key, out var quote) && now < quote.Next)
+        {
+            _quotes[key] = (quote.Next, args);
+            return;
+        }
+
+        if (_quotes.Count > 256)
+            _quotes.Clear();
+
+        _quotes[key] = (now + QuoteCooldown, null);
+        AnswerQuote(ent, args.Actor, args);
+    }
+
+    private void AnswerQuote(Entity<TraderShopComponent> ent, EntityUid customer, TraderShopQuoteMessage ask)
+    {
+        var total = TryPriceBasket(ent, ask.Items, out _, out var basePrice)
+            ? _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, basePrice, out _, ask.Items.Keys)
+            : -1;
+        _ui.ServerSendUiMessage(ent.Owner, TraderUiKey.Shop, new TraderShopQuoteResultMessage(total, ask.Ask), customer);
+    }
+
     #region Checkout
 
     /// <summary>
@@ -129,19 +169,28 @@ public sealed partial class TraderShopSystem : EntitySystem
         if (!TryPriceBasket(ent, wanted, out var lines, out var basePrice))
             return false;
 
-        // On a commanded ship each line costs what its price rules make of one of it, as the catalogue shows it, so the
-        // basket costs the sum of what was shown; goods are marked and taxed at the price they were sold for.
-        string? rule = null;
+        // The basket is quoted as one purchase so a chit's cap holds across lines; each line gets its share.
+        var whole = _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, basePrice, out var rule, wanted.Keys);
         var sold = new List<TraderShopLine>(lines.Count);
-        var total = 0;
+        var lineTotals = new List<int>(lines.Count);
+        var listed = 0;
         foreach (var line in lines)
         {
-            var unit = _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, line.Price, out var lineRule);
-            rule ??= lineRule;
+            // Units round down, so the goods together never resell for more than the quote paid.
+            var unit = basePrice > 0 ? (int) Math.Floor((double) line.Price * whole / basePrice) : line.Price;
             sold.Add(line with { Price = unit });
-            total += unit * line.Count;
+            var lineTotal = basePrice > 0 ? (int) Math.Floor((double) line.Price * line.Count * whole / basePrice) : line.Price * line.Count;
+            lineTotals.Add(lineTotal);
+            listed += lineTotal;
         }
 
+        // The receipt's last line takes the rounding, so its lines add up to the charge.
+        if (lineTotals.Count > 0)
+            lineTotals[^1] += whole - listed;
+
+        var total = whole;
+
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Name(trader));
         if (!_trader.TryTakePayment(trader, customer, total, out var tendered, out var change))
             return false;
 
@@ -160,7 +209,7 @@ public sealed partial class TraderShopSystem : EntitySystem
                 // off; on the desk it sticks in the table. With no clear floor it goes out in a parcel.
                 var spot = default(EntityCoordinates);
                 var onFloor = bulky && TryFindFloorSpot(trader, customer, floorTaken, out spot);
-                var item = Spawn(line.Item, onFloor ? spot : _trader.GetOutputCoordinates(trader));
+                var item = SpawnAttachedTo(line.Item, onFloor ? spot : _trader.GetOutputCoordinates(trader));
                 _purchase.MarkAsPurchased(item, ent.Owner, line.Price);
                 _shipServices.MarkBargainGoods(item, lines[index].Price, line.Price);
                 if (!onFloor)
@@ -180,10 +229,10 @@ public sealed partial class TraderShopSystem : EntitySystem
                 PayTaxes(vend, share);
         }
 
-        var receipt = PrintReceipt(trader, customer, sold, total, tendered, change);
+        var receipt = PrintReceipt(trader, customer, sold, lineTotals, total, tendered, change);
         Package(ent, trader, goods, receipt);
 
-        _shipServices.Record(ent.Owner, customer, WGShipServiceKind.Counter, Loc.GetString("wg-ship-service-shop", ("items", handed)), basePrice, total, rule);
+        _shipServices.Record(ent.Owner, customer, WGShipServiceKind.Counter, Loc.GetString("wg-ship-service-shop", ("items", handed)), basePrice, total, rule, wanted.Keys);
         _trader.SayAndShow(trader, Loc.GetString("trader-shop-thanks"));
         return true;
     }
@@ -249,7 +298,7 @@ public sealed partial class TraderShopSystem : EntitySystem
         {
             if (current == null || packed >= current.Value.Comp.Capacity)
             {
-                var uid = Spawn(ent.Comp.Parcel, _trader.GetOutputCoordinates(trader));
+                var uid = SpawnAttachedTo(ent.Comp.Parcel, _trader.GetOutputCoordinates(trader));
                 if (!TryComp<TraderParcelComponent>(uid, out var parcel))
                     return;
 
@@ -431,7 +480,7 @@ public sealed partial class TraderShopSystem : EntitySystem
 
         var catalogue = new List<TraderShopEntry>();
         foreach (var entry in GetStock(ent))
-            catalogue.Add(new TraderShopEntry(entry.Item, _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, entry.Price), ent.Comp.Limited?.GetValueOrDefault(entry.Item) ?? -1));
+            catalogue.Add(new TraderShopEntry(entry.Item, _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, entry.Price, out _, [entry.Item]), ent.Comp.Limited?.GetValueOrDefault(entry.Item) ?? -1));
 
         _ui.SetUiState(ent.Owner, TraderUiKey.Shop,
             new TraderShopState(catalogue, cash, idName, balance));
@@ -440,6 +489,7 @@ public sealed partial class TraderShopSystem : EntitySystem
     private EntityUid PrintReceipt(Entity<TraderComponent> trader,
         EntityUid customer,
         List<TraderShopLine> lines,
+        List<int> lineTotals,
         int total,
         int tendered,
         int change)
@@ -451,12 +501,12 @@ public sealed partial class TraderShopSystem : EntitySystem
             ("customer", Name(customer)),
             ("time", _gameTicker.RoundDuration().ToString("hh\\:mm\\:ss"))));
 
-        foreach (var line in lines)
+        for (var i = 0; i < lines.Count; i++)
         {
             body.AppendLine(Loc.GetString("trader-shop-receipt-line",
-                ("count", line.Count),
-                ("item", GetItemName(line.Item)),
-                ("price", BankSystemExtensions.ToSpesoString(line.Price * line.Count))));
+                ("count", lines[i].Count),
+                ("item", GetItemName(lines[i].Item)),
+                ("price", BankSystemExtensions.ToSpesoString(lineTotals[i]))));
         }
 
         body.AppendLine(Loc.GetString("trader-shop-receipt-total",
@@ -470,6 +520,25 @@ public sealed partial class TraderShopSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        if (_quotes.Count > 0)
+        {
+            var now = _timing.CurTime;
+            foreach (var (key, quote) in _quotes.ToList())
+            {
+                if (now < quote.Next)
+                    continue;
+
+                _quotes.Remove(key);
+                if (quote.Waiting is { } ask && TryComp<TraderShopComponent>(key.Shop, out var shop)
+                    && TryComp<TraderComponent>(key.Shop, out var trader) && trader.Customer == key.Customer
+                    && _ui.IsUiOpen(key.Shop, TraderUiKey.Shop, key.Customer))
+                {
+                    _quotes[key] = (now + QuoteCooldown, null);
+                    AnswerQuote((key.Shop, shop), key.Customer, ask);
+                }
+            }
+        }
 
         _refreshAccumulator += frameTime;
         if (_refreshAccumulator < 1f)

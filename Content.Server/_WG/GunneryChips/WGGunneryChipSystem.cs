@@ -28,7 +28,7 @@ public sealed partial class WGGunneryChipsComponent : Component
 }
 
 /// <summary>Fits gunnery chips into servers: use one on the server, up to <see cref="MaxChips"/> each, for good.</summary>
-public sealed class WGGunneryChipSystem : EntitySystem
+public sealed partial class WGGunneryChipSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;

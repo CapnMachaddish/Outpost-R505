@@ -67,6 +67,14 @@ public static class CustomMarkingPng
             : CustomMarkingRules.FrameSize;
     }
 
+    /// <summary>Whether the PNG is a sheet for the large canvas, which only a character with a body of that size can use.</summary>
+    public static bool NeedsLargeBody(byte[] png, int canvas)
+    {
+        return canvas < CustomMarkingRules.LargeFrameSize
+               && CanvasOf(png) == CustomMarkingRules.LargeFrameSize
+               && HasArtSize(png, CustomMarkingRules.LargeFrameSize);
+    }
+
     /// <summary>Reads a PNG saved in another colour space at full depth and brings its pixels to sRGB.</summary>
     private static CustomMarkingArt? ReadConverted(byte[] png, CustomMarkingColorSpace space, int canvas)
     {

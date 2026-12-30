@@ -10,6 +10,29 @@ namespace Content.Shared._WG.MeleeCombat;
 [ByRefEvent]
 public record struct WGMeleeStatEvent(WGMeleeStat Stat, EntityUid User, EntityUid? Weapon, float Value);
 
+/// <summary>
+/// Raised on an NPC before it raises a reflex guard against <see cref="Attacker"/>. Cancel it to let another system
+/// answer the blow.
+/// </summary>
+[ByRefEvent]
+public record struct WGNpcGuardAttemptEvent(EntityUid Attacker, bool Heavy, bool Cancelled = false);
+
+/// <summary>Raised on a body as a blow gets past every defence, before its damage.</summary>
+[ByRefEvent]
+public readonly record struct WGMeleeLandedEvent(EntityUid Attacker, EntityUid Weapon, bool Heavy, WGMeleeModePrototype Mode);
+
+/// <summary>Raised on a body whose own held guard stopped a blow and paid for it.</summary>
+[ByRefEvent]
+public readonly record struct WGMeleeGuardedEvent(EntityUid Attacker, EntityUid Weapon, bool Heavy, WGMeleeModePrototype Mode);
+
+/// <summary>Raised on a body that parried a light blow.</summary>
+[ByRefEvent]
+public readonly record struct WGMeleeParriedEvent(EntityUid Attacker, EntityUid Weapon);
+
+/// <summary>Raised on a body as its finished heavy blow swings, whatever it goes on to hit.</summary>
+[ByRefEvent]
+public readonly record struct WGMeleeHeavyReleasedEvent(EntityUid Weapon, WGMeleeModePrototype Mode);
+
 /// <summary>Sent by a client to start winding up a heavy blow with a weapon.</summary>
 [Serializable, NetSerializable]
 public sealed class WGHeavyWindupStartEvent(NetEntity weapon) : EntityEventArgs

@@ -79,7 +79,7 @@ public sealed class PlanetWarrantTest
         {
             EnsureBoard(server);
             for (var i = 0; i < 4; i++)
-                server.EntMan.SpawnEntity("MobMouse", map.GridCoords);
+                server.EntMan.SpawnAttachedTo("MobMouse", map.GridCoords);
 
             Assert.That(warrants.PostWarrants(map.MapUid, TestWorld), Is.EqualTo(2), "The world posts up to its cap.");
             Assert.That(warrants.PostWarrants(map.MapUid, TestWorld), Is.Zero, "A world at its cap posts nothing more.");
@@ -124,7 +124,7 @@ public sealed class PlanetWarrantTest
         {
             await server.WaitAssertion(() =>
             {
-                target = server.EntMan.SpawnEntity("MobMouse", map.GridCoords);
+                target = server.EntMan.SpawnAttachedTo("MobMouse", map.GridCoords);
                 Assert.That(warrants.TryPostWarrant(target, TestTarget, map.MapUid), Is.True);
                 var contract = server.EntMan.GetComponent<WGPlanetWarrantTargetComponent>(target).Contract;
                 Assert.That(contract, Is.Not.Null, "The warrant is on the board.");
@@ -180,13 +180,13 @@ public sealed class PlanetWarrantTest
         {
             await server.WaitAssertion(() =>
             {
-                var target = server.EntMan.SpawnEntity("MobMouse", map.GridCoords);
+                var target = server.EntMan.SpawnAttachedTo("MobMouse", map.GridCoords);
                 Assert.That(warrants.TryPostWarrant(target, TestTarget, map.MapUid), Is.True);
                 var contract = server.EntMan.GetComponent<WGPlanetWarrantTargetComponent>(target).Contract;
                 Assert.That(contract, Is.Not.Null);
 
                 // Someone nobody plays kills it, right beside the player.
-                var killer = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+                var killer = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 Kill(server, target, killer);
 
                 Assert.That(Balance(server, bystander), Is.Zero, "Standing near the kill pays nothing.");
@@ -231,9 +231,9 @@ public sealed class PlanetWarrantTest
             await PlanetFixture.LayTiles(pair, ground, new Vector2i(-2, -2), new Vector2i(6, 4));
             await server.WaitAssertion(() =>
             {
-                target = entMan.SpawnEntity("MobMouse", new EntityCoordinates(ground, 3.5f, 1.5f));
+                target = entMan.SpawnAttachedTo("MobMouse", new EntityCoordinates(ground, 3.5f, 1.5f));
                 Assert.That(warrants.TryPostWarrant(target, TestTarget, ground), Is.True);
-                wreck = entMan.SpawnEntity("WGMassTransceiverBroken", new EntityCoordinates(ground, 0.5f, 0.5f));
+                wreck = entMan.SpawnAttachedTo("WGMassTransceiverBroken", new EntityCoordinates(ground, 0.5f, 0.5f));
 
                 lobbies[CrewId] = Crew((repairer.Session.UserId, repairer.Body), (mate.Session.UserId, mate.Body));
                 try
@@ -333,7 +333,7 @@ public sealed class PlanetWarrantTest
             for (var i = 0; i < count; i++)
             {
                 ticker.PlayerJoinGame(sessions[i], silent: true);
-                var body = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(i, 0)));
+                var body = em.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(i, 0)));
                 em.EnsureComponent<BankAccountComponent>(body);
                 minds.TransferTo(minds.CreateMind(sessions[i].UserId, $"Warrant Tester {i}"), body);
                 players.Add(new Tester(sessions[i], body, slots[i]));
@@ -367,7 +367,7 @@ public sealed class PlanetWarrantTest
     private static void EnsureBoard(RobustIntegrationTest.ServerIntegrationInstance server)
     {
         if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-            server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace));
+            server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.Spawn(null, MapCoordinates.Nullspace));
     }
 
     /// <summary>Beats a mob to death, each blow dealt by <paramref name="killer"/>.</summary>

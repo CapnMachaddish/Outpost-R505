@@ -68,7 +68,7 @@ public sealed class MessKitAndCraftingTest
             foreach (var product in protos.EnumeratePrototypes<Content.Shared.Cargo.Prototypes.CargoProductPrototype>())
             {
                 if (protos.TryIndex<EntityPrototype>(product.Product, out var crate)
-                    && crate.TryGetComponent<Content.Shared.Storage.Components.StorageFillComponent>(out var fill, factory))
+                    && crate.TryComp<Content.Shared.Storage.Components.StorageFillComponent>(out var fill, factory))
                     sold.UnionWith(fill.Contents.Select(c => c.PrototypeId?.ToString() ?? string.Empty));
             }
 
@@ -99,7 +99,7 @@ public sealed class MessKitAndCraftingTest
             Assert.That(without, Is.Empty, $"Loadouts without the mess kit: {string.Join(", ", without)}");
 
             // The kit holds its stove, and the stove burns once set on the ground, not while packed.
-            var kit = entMan.SpawnEntity("WGMessKit", map.GridCoords);
+            var kit = entMan.SpawnAttachedTo("WGMessKit", map.GridCoords);
             var stove = entMan.System<SharedContainerSystem>().GetContainer(kit, "storagebase").ContainedEntities
                 .First(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "WGCampStove");
             var cooking = entMan.System<WGCookingSystem>();
@@ -107,8 +107,8 @@ public sealed class MessKitAndCraftingTest
             entMan.System<SharedContainerSystem>().TryRemoveFromContainer(stove);
             Assert.That(cooking.Lit(stove), Is.True, "The stove set down doesn't burn.");
 
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var pan = entMan.SpawnEntity("WGCookPan", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pan = entMan.SpawnAttachedTo("WGCookPan", map.GridCoords);
             var put = new InteractUsingEvent(cook, pan, stove, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(stove, put);
             Assert.That(put.Handled, Is.True, "The pan didn't go on the camp stove.");
@@ -117,7 +117,7 @@ public sealed class MessKitAndCraftingTest
             var board = entMan.System<SharedContainerSystem>().GetContainer(kit, "storagebase").ContainedEntities
                 .First(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "WGCuttingBoard");
             entMan.System<SharedContainerSystem>().TryRemoveFromContainer(board);
-            var potato = entMan.SpawnEntity("FoodPotato", map.GridCoords);
+            var potato = entMan.SpawnAttachedTo("FoodPotato", map.GridCoords);
             var lay = new InteractUsingEvent(cook, potato, board, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(board, lay);
             Assert.That(entMan.System<SharedContainerSystem>().GetContainer(board, WGPrepBoardComponent.Contents).ContainedEntities, Does.Contain(potato));

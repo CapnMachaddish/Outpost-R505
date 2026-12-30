@@ -49,7 +49,7 @@ public sealed partial class ModArmorModuleSystem : EntitySystem
             || TerminatingOrDeleted(part)
             || !TryComp<ArmorComponent>(part, out var armor)
             || MetaData(part).EntityPrototype is not { } proto
-            || !proto.TryGetComponent<ArmorComponent>(out var baseline, Factory))
+            || !proto.TryComp<ArmorComponent>(out var baseline, Factory))
             return;
 
         var modifiers = new DamageModifierSet

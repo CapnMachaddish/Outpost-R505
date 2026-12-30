@@ -185,7 +185,7 @@ public sealed partial class WGCargoBulkOrderSystem
     {
         var settings = Bulk(order.Vendor);
         var coords = _map.GridTileToLocal(order.ZoneGrid, gridComp, tile);
-        var crate = Spawn(order.Goods[order.Delivered], coords);
+        var crate = SpawnAttachedTo(order.Goods[order.Delivered], coords);
 
         // The shelf already lost this crate when the order was paid for. The marker must exist before
         // MarkAsPurchased adds VendingMachinePurchaseComponent: its ComponentStartup hook (OnPurchased) only skips the
@@ -193,7 +193,7 @@ public sealed partial class WGCargoBulkOrderSystem
         EnsureComp<WGBulkPurchasedComponent>(crate);
         _purchase.MarkAsPurchased(crate, order.Vendor, order.Prices[order.Delivered]);
 
-        Spawn(settings.TeleportEffect, coords);
+        SpawnAttachedTo(settings.TeleportEffect, coords);
         _audio.PlayPvs(settings.TeleportSound, coords, AudioParams.Default.WithVolume(ArrivalVolume));
 
         // One crate per interval per vendor, not per order. The gate advances only when a crate actually lands.
@@ -291,20 +291,23 @@ public sealed partial class WGCargoBulkOrderSystem
         var refund = order.Refund;
         var paid = refund <= 0 || refundPaid;
         if (!paid && !TerminatingOrDeleted(order.Buyer))
-            paid = _bank.TryBankDeposit(order.Buyer, refund, tax: false);
+        {
+            using (RefundReason())
+                paid = _bank.TryBankDeposit(order.Buyer, refund, tax: false);
+        }
 
         if (!paid && refund > 0)
         {
             _unpaidRefunds[order.BuyerId] = _unpaidRefunds.GetValueOrDefault(order.BuyerId) + refund;
             _admin.Add(LogType.Action, LogImpact.Medium,
-                $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates undelivered; {refund} spesos owed to {order.BuyerName}");
+                $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates undelivered; {refund} thalers owed to {order.BuyerName}");
             _orders.Remove(order.Id);
             return;
         }
 
         _orders.Remove(order.Id);
         _admin.Add(LogType.Action, LogImpact.Medium,
-            $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates refunded ({refund} spesos)");
+            $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates refunded ({refund} thalers)");
     }
 
     /// <summary>Pays refunds whose buyer body was gone or whose bank refused at the time, at most once per interval.</summary>
@@ -324,6 +327,7 @@ public sealed partial class WGCargoBulkOrderSystem
                 || TerminatingOrDeleted(body))
                 continue;
 
+            using var ledgerReason = RefundReason();
             if (_bank.TryBankDeposit(body, _unpaidRefunds[user], tax: false))
                 _unpaidRefunds.Remove(user);
         }

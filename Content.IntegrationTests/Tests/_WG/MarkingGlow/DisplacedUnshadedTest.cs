@@ -33,7 +33,7 @@ public sealed class DisplacedUnshadedTest : InteractionTest
             var mob = ToServer(target);
             SEntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob,
                 HumanoidCharacterProfile.DefaultWithSpecies("Human").WithSex(Sex.Male).WithLegStance(stance));
-            var suit = SEntMan.SpawnEntity(Suit, SEntMan.GetCoordinates(TargetCoords));
+            var suit = SEntMan.SpawnAttachedTo(Suit, SEntMan.GetCoordinates(TargetCoords));
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, suit, "jumpsuit", force: true), Is.True);
         });
         await RunTicks(5);

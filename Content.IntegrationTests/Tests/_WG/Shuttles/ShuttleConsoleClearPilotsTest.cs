@@ -17,9 +17,9 @@ public sealed class ShuttleConsoleClearPilotsTest
 
         await pair.Server.WaitAssertion(() =>
         {
-            var console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             var helm = em.GetComponent<ShuttleConsoleComponent>(console);
-            var stranger = em.SpawnEntity(null, map.GridCoords);
+            var stranger = em.SpawnAttachedTo(null, map.GridCoords);
             helm.SubscribedPilots.Add(stranger);
             helm.SubscribedPilots.Add(console);
 

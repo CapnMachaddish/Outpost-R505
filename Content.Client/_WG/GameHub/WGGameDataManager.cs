@@ -45,6 +45,9 @@ public sealed partial class WGGameDataManager
     /// <summary>Asks the server what the current data for a game is.</summary>
     public void RequestManifest(string game)
     {
+        if (!NeedsData(game))
+            return;
+
         _net.ClientSendMessage(new MsgWGGameData { Kind = WGGameDataMessage.ManifestRequest, Game = game });
     }
 
@@ -68,7 +71,10 @@ public sealed partial class WGGameDataManager
         }
     }
 
-    public WGGameDataStatus GetStatus(string game) => GetEntry(game).Status;
+    public WGGameDataStatus GetStatus(string game) => NeedsData(game) ? GetEntry(game).Status : WGGameDataStatus.Ready;
+
+    /// <summary>Whether a game has anything to download.</summary>
+    private bool NeedsData(string game) => !_protos.TryIndex<WGGamePrototype>(game, out var proto) || proto.DataPath != null;
 
     public (long Received, long Total) GetProgress(string game)
     {
@@ -122,13 +128,15 @@ public sealed partial class WGGameDataManager
 
     private ResPath DataPath(string game)
     {
-        return Folder / _protos.Index<WGGamePrototype>(game).DataFile;
+        // The engine only lets a client save certain file types.
+        return Folder / string.Concat(_protos.Index<WGGamePrototype>(game).DataFile, ".dat");
     }
 
     private bool HasVersion(string game, long size, string version)
     {
         var data = _resources.UserData;
         var path = DataPath(game);
+        MoveOldDownload(game, path);
         if (!data.Exists(path) || !data.TryReadAllText(VersionPath(path), out var stored))
             return false;
 
@@ -136,7 +144,22 @@ public sealed partial class WGGameDataManager
         return file.Length == size && stored == version;
     }
 
-    private static ResPath VersionPath(ResPath data) => data.WithName(string.Concat(data.Filename, ".version"));
+    /// <summary>Keeps a download saved under the name used before the engine limited file types.</summary>
+    private void MoveOldDownload(string game, ResPath path)
+    {
+        var data = _resources.UserData;
+        var old = Folder / _protos.Index<WGGamePrototype>(game).DataFile;
+        var oldVersion = old.WithName(string.Concat(old.Filename, ".version"));
+        if (data.Exists(path) || !data.Exists(old) || !data.TryReadAllText(oldVersion, out var version))
+            return;
+
+        // The version goes first, so a move cut short is picked up again next time.
+        data.WriteAllText(VersionPath(path), version);
+        data.Rename(old, path);
+        data.Delete(oldVersion);
+    }
+
+    private static ResPath VersionPath(ResPath data) => data.WithName(string.Concat(data.Filename, ".txt"));
 
     private async void OnTransfer(TransferReceivedEvent ev)
     {
@@ -169,7 +192,7 @@ public sealed partial class WGGameDataManager
             var target = DataPath(game);
             entry.Total = size;
 
-            var part = target.WithName(string.Concat(target.Filename, ".part"));
+            var part = target.WithName(string.Concat(target.Filename, ".tmp"));
             await using (var file = _resources.UserData.OpenWrite(part))
             {
                 var chunk = new byte[81920];

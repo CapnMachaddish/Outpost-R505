@@ -32,9 +32,9 @@ public sealed class GhostOrbitGroupingTest
 
         await server.WaitAssertion(() =>
         {
-            var federal = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var federal = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.EnsureComponent<CompanyComponent>(federal).CompanyName = "TSFCivilian";
-            var nobody = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var nobody = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var targets = orbit.BuildTargets(EntityUid.Invalid, isAdmin: true);
             var fed = targets.Single(t => t.Entity == entities.GetNetEntity(federal));
@@ -65,7 +65,7 @@ public sealed class GhostOrbitGroupingTest
             bool Listed(EntityUid uid) => orbit.BuildTargets(EntityUid.Invalid, isAdmin: true)
                 .Any(t => t.Entity == entities.GetNetEntity(uid) && t.Category == GhostOrbitCategory.Interest);
 
-            var nuke = entities.SpawnEntity("NuclearBomb", map.GridCoords);
+            var nuke = entities.SpawnAttachedTo("NuclearBomb", map.GridCoords);
             Assert.That(Listed(nuke), Is.False, "A nuke sitting idle is not listed.");
             var nukes = entities.System<NukeSystem>();
             nukes.ArmBomb(nuke);
@@ -73,15 +73,15 @@ public sealed class GhostOrbitGroupingTest
             Assert.That(Listed(nuke), Is.True, "An armed nuke is.");
             nukes.DisarmBomb(nuke);
 
-            var disk = entities.SpawnEntity("NukeDisk", map.GridCoords);
+            var disk = entities.SpawnAttachedTo("NukeDisk", map.GridCoords);
             Assert.That(Listed(disk), Is.True, "A disk lying loose is listed.");
 
-            var crate = entities.SpawnEntity("CrateGenericSteel", map.GridCoords);
+            var crate = entities.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
             Assert.That(entities.System<EntityStorageSystem>().Insert(disk, crate), Is.True);
             Assert.That(Listed(disk), Is.False, "A disk stowed away is not.");
 
             entities.System<EntityStorageSystem>().Remove(disk, crate);
-            var carrier = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var carrier = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(carrier, disk), Is.True);
             Assert.That(Listed(disk), Is.True, "A disk someone carries is listed.");
         });

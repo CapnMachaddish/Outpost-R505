@@ -11,14 +11,17 @@ jobs:
     name: Run Benchmarks
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4.2.2
+    - uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
       with:
         submodules: 'recursive'
     - name: Get Engine version
       run: |
         cd RobustToolbox
         git fetch --depth=1
-        echo "::set-output name=out::$(git rev-parse HEAD)"
+        # WOLFGATE(Ci) START: GitHub drops the set-output command; outputs go in a file
+        # echo "::set-output name=out::$(git rev-parse HEAD)"
+        echo "out=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        # WOLFGATE END
       id: engine_version
     - name: Run script on centcomm
       uses: appleboy/ssh-action@master

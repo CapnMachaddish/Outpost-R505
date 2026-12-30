@@ -54,6 +54,7 @@
     - state: acid2-weak
   - type: TimedDespawn
     lifetime: 0.6
+  - type: WGAcidContact
   - type: DamageOnCollide
     acidic: true
     acidComboDuration: 40

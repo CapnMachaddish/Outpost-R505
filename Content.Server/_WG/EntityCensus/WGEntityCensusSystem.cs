@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.AsteroidMining;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Shared._NF.Shipyard.Components;
@@ -24,6 +25,10 @@ public sealed class WGEntityCensusCVars
     /// <summary>Milliseconds a tick may spend counting.</summary>
     public static readonly CVarDef<float> BudgetMs =
         CVarDef.Create("wg.census.budget_ms", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>Seconds between censuses while someone is looking at them. Each walks every entity there is.</summary>
+    public static readonly CVarDef<float> WatchInterval =
+        CVarDef.Create("wg.census.watch_interval", 120f, CVar.SERVERONLY);
 
     /// <summary>Metres from a player within which a grid is not idle.</summary>
     public static readonly CVarDef<float> IdleRange =
@@ -52,6 +57,8 @@ public sealed class WGCensus
     public int Contained;
     public readonly int[] Kinds = new int[(int) WGCensusKind.Count];
     public readonly int[] Paused = new int[(int) WGCensusKind.Count];
+
+    /// <summary>Entities by prototype, taken from <see cref="WGPrototypeFlow.Counts"/> when the count finished.</summary>
     public readonly Dictionary<string, int> Prototypes = new();
 
     /// <summary>Deleted per prototype between the census before and this one.</summary>
@@ -63,6 +70,10 @@ public sealed class WGCensus
     /// <summary>Seconds the spawn and delete counts cover.</summary>
     public double Span;
 
+    /// <summary>Grids in stasis, and the entities that sit on them.</summary>
+    public int StasisGrids;
+    public int StasisEntities;
+
     public readonly Dictionary<EntityUid, int> GridCounts = new();
     public readonly Dictionary<EntityUid, WGCensusKind> GridKinds = new();
 
@@ -70,14 +81,18 @@ public sealed class WGCensus
     public readonly int[,] Idle = new int[WGIdleGridSystem.Minutes.Length, (int) WGCensusKind.Count];
 
     public readonly List<(string Name, WGCensusKind Kind, int Count)> Grids = new();
+
+    public readonly Dictionary<MapId, int> MapCounts = new();
+    public readonly List<(string Name, int Count)> Maps = new();
 }
 
 /// <summary>
-/// Counts every entity a few at a time: where it is (station, player ship, NPC ship, asteroid, planet, loose in
-/// space), its prototype, and how many of each prototype came and went since the last count. The answer goes to
-/// gauges, the log and <c>wg_entcensus</c>.
+/// Counts every entity a few at a time by where it is (station, player ship, NPC ship, asteroid, planet, loose in
+/// space). What there is of each prototype is kept as it changes, in <see cref="Flow"/>, and each count takes it from
+/// there, with how many of each came and went since the last count. The answer goes to gauges, the log and
+/// <c>wg_entcensus</c>.
 /// </summary>
-public sealed class WGEntityCensusSystem : EntitySystem
+public sealed partial class WGEntityCensusSystem : EntitySystem
 {
     /// <summary>Prototypes and grids kept in gauges and the log.</summary>
     private const int Top = 40;
@@ -123,11 +138,30 @@ public sealed class WGEntityCensusSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private WGIdleGridSystem _idle = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
 
     private EntityQuery<MetaDataComponent> _metaQuery;
     private EntityQuery<TransformComponent> _xformQuery;
 
     private readonly System.Diagnostics.Stopwatch _watch = new();
+
+    /// <summary>What the count in progress has of one grid.</summary>
+    private sealed class GridTally
+    {
+        public WGCensusKind Kind;
+        public int Count;
+        public bool Asleep;
+        public bool Slept;
+    }
+
+    private readonly Dictionary<EntityUid, GridTally> _grids = new();
+
+    /// <summary>The grid and map of the entity counted before. What was spawned together is mostly walked together.</summary>
+    private EntityUid _lastGrid;
+    private GridTally? _lastTally;
+    private MapId _lastMap;
+    private int _onLastMap;
     private readonly HashSet<string> _prototypeLabels = new();
     private readonly HashSet<string> _spawnLabels = new();
     private Dictionary<string, int> _deleted = new();
@@ -139,10 +173,19 @@ public sealed class WGEntityCensusSystem : EntitySystem
     private int _cursor;
     private TimeSpan _next;
     private float _interval;
+    private float _watchInterval;
     private float _budget;
+    private TimeSpan _watchedUntil;
+    private TimeSpan _nextMark;
+
+    /// <summary>Whether the count in progress is one of the regular ones, which are logged.</summary>
+    private bool _regular;
 
     /// <summary>The last finished census.</summary>
     public WGCensus? Last { get; private set; }
+
+    /// <summary>Live entities by prototype, up to date every tick, and what came and went in the last minute.</summary>
+    public WGPrototypeFlow Flow { get; } = new();
 
     public override void Initialize()
     {
@@ -152,11 +195,13 @@ public sealed class WGEntityCensusSystem : EntitySystem
         _xformQuery = GetEntityQuery<TransformComponent>();
 
         Subs.CVar(_cfg, WGEntityCensusCVars.Interval, value => _interval = value, true);
+        Subs.CVar(_cfg, WGEntityCensusCVars.WatchInterval, value => _watchInterval = value, true);
         Subs.CVar(_cfg, WGEntityCensusCVars.BudgetMs, value => _budget = value, true);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         EntityManager.EntityDeleted += OnEntityDeleted;
         EntityManager.EntityInitialized += OnEntityAdded;
         EntityManager.EntityAdded += OnEntityAllocated;
+        EntityManager.AfterEntityFlush += OnFlushed;
         _countedSince = _timing.CurTime;
     }
 
@@ -166,12 +211,29 @@ public sealed class WGEntityCensusSystem : EntitySystem
         EntityManager.EntityDeleted -= OnEntityDeleted;
         EntityManager.EntityInitialized -= OnEntityAdded;
         EntityManager.EntityAdded -= OnEntityAllocated;
+        EntityManager.AfterEntityFlush -= OnFlushed;
+    }
+
+    /// <summary>Keeps counting often for the next half minute, as someone is looking.</summary>
+    public void Watch()
+    {
+        _watchedUntil = _timing.CurTime + TimeSpan.FromSeconds(30);
+    }
+
+    /// <summary>Every entity is gone, the ones deleted after the round restart was announced included.</summary>
+    private void OnFlushed()
+    {
+        _unnamed.Clear();
+        _pending.Clear();
+        _uncounted.Clear();
+        Flow.Clear();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _building = null;
         _snapshot.Clear();
+        _grids.Clear();
         _deleted.Clear();
         _spawned.Clear();
         _unnamed.Clear();
@@ -195,7 +257,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
         _uncounted.Remove(ent.Owner);
         if (ent.Comp.EntityPrototype is { } prototype)
         {
-            _spawned[prototype.ID] = _spawned.GetValueOrDefault(prototype.ID) + 1;
+            CountMade(prototype.ID);
             return;
         }
 
@@ -203,6 +265,12 @@ public sealed class WGEntityCensusSystem : EntitySystem
         // named for now by what it has, in case it is deleted first, and again when it is counted.
         NameOf(ent.Owner, ent.Comp);
         _pending.Add(ent.Owner);
+    }
+
+    private void CountMade(string id)
+    {
+        _spawned[id] = _spawned.GetValueOrDefault(id) + 1;
+        Flow.Made(id);
     }
 
     /// <summary>
@@ -220,7 +288,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
                 id = NameOf(uid, meta);
             }
 
-            _spawned[id] = _spawned.GetValueOrDefault(id) + 1;
+            CountMade(id);
         }
 
         _pending.Clear();
@@ -237,8 +305,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
                 continue;
 
             _counted.Add(uid);
-            var name = NameOf(uid, made);
-            _spawned[name] = _spawned.GetValueOrDefault(name) + 1;
+            CountMade(NameOf(uid, made));
         }
 
         foreach (var uid in _counted)
@@ -258,7 +325,9 @@ public sealed class WGEntityCensusSystem : EntitySystem
 
         // Made and deleted without ever being counted as made: it counts both ways, under the same name.
         if (_uncounted.Remove(ent.Owner) | _pending.Remove(ent.Owner))
-            _spawned[id] = _spawned.GetValueOrDefault(id) + 1;
+            CountMade(id);
+
+        Flow.Gone(id);
     }
 
     /// <summary>
@@ -274,7 +343,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
             return known;
 
         _names.Clear();
-        foreach (var component in EntityManager.GetComponents(uid))
+        foreach (var component in AllComps(uid))
         {
             var name = _factory.GetComponentName(component.GetType());
             if (!Plumbing.Contains(name))
@@ -311,14 +380,26 @@ public sealed class WGEntityCensusSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        if (_building == null)
+        if (_timing.CurTime >= _nextMark)
         {
-            if (_interval <= 0f || _timing.CurTime < _next)
-                return;
-
-            Begin();
+            _nextMark = _timing.CurTime + TimeSpan.FromMinutes(1);
+            Flow.Mark();
         }
 
+        if (_building == null)
+        {
+            if (_interval <= 0f)
+                return;
+
+            var regular = _timing.CurTime >= _next;
+            if (!regular && !DueForWatcher())
+                return;
+
+            Begin(regular);
+        }
+
+        // A grid may have gone to sleep, or away, since the last tick.
+        _lastTally = null;
         _watch.Restart();
         while (_cursor < _snapshot.Count)
         {
@@ -335,10 +416,17 @@ public sealed class WGEntityCensusSystem : EntitySystem
         Finish();
     }
 
+    private bool DueForWatcher()
+    {
+        return _timing.CurTime < _watchedUntil
+               && Last is { } last
+               && _timing.CurTime >= last.Taken + TimeSpan.FromSeconds(_watchInterval);
+    }
+
     /// <summary>Counts everything this tick, however long it takes.</summary>
     public WGCensus TakeNow()
     {
-        Begin();
+        Begin(true);
         foreach (var uid in _snapshot)
         {
             Count(_building!, uid);
@@ -347,12 +435,16 @@ public sealed class WGEntityCensusSystem : EntitySystem
         return Finish();
     }
 
-    private void Begin()
+    private void Begin(bool regular)
     {
+        _regular = regular;
         ResolvePending();
         _snapshot.Clear();
         _snapshot.AddRange(EntityManager.GetEntities());
         _cursor = 0;
+        _grids.Clear();
+        _lastTally = null;
+        _onLastMap = 0;
         _building = new WGCensus { Taken = _timing.CurTime };
     }
 
@@ -363,7 +455,34 @@ public sealed class WGEntityCensusSystem : EntitySystem
             || !_xformQuery.TryComp(uid, out var xform))
             return;
 
-        var kind = KindOf(census, xform);
+        WGCensusKind kind;
+        if (xform.GridUid is { } grid)
+        {
+            var tally = _lastTally;
+            if (tally == null || _lastGrid != grid)
+            {
+                tally = TallyOf(census, grid);
+                _lastTally = tally;
+                _lastGrid = grid;
+            }
+
+            tally.Count++;
+            kind = tally.Kind;
+            if (tally.Asleep && grid != uid)
+                census.StasisEntities++;
+        }
+        else
+        {
+            kind = xform.MapID == MapId.Nullspace ? WGCensusKind.Nullspace : WGCensusKind.Space;
+        }
+
+        if (xform.MapID != _lastMap)
+        {
+            CloseMap(census);
+            _lastMap = xform.MapID;
+        }
+
+        _onLastMap++;
         census.Total++;
         census.Kinds[(int) kind]++;
         if (meta.EntityPaused)
@@ -371,37 +490,46 @@ public sealed class WGEntityCensusSystem : EntitySystem
 
         if ((meta.Flags & MetaDataFlags.InContainer) != 0)
             census.Contained++;
-
-        var id = NameOf(uid, meta);
-        census.Prototypes[id] = census.Prototypes.GetValueOrDefault(id) + 1;
     }
 
-    private WGCensusKind KindOf(WGCensus census, TransformComponent xform)
+    /// <summary>Files the entities counted in a row on one map.</summary>
+    private void CloseMap(WGCensus census)
     {
-        if (xform.GridUid is not { } grid)
-            return xform.MapID == MapId.Nullspace ? WGCensusKind.Nullspace : WGCensusKind.Space;
+        if (_onLastMap > 0)
+            census.MapCounts[_lastMap] = census.MapCounts.GetValueOrDefault(_lastMap) + _onLastMap;
 
-        census.GridCounts[grid] = census.GridCounts.GetValueOrDefault(grid) + 1;
-        if (census.GridKinds.TryGetValue(grid, out var known))
-            return known;
+        _onLastMap = 0;
+    }
 
+    /// <summary>A grid's tally, with whether it is in stasis now, as a count spans ticks; each sleeping grid is counted once.</summary>
+    private GridTally TallyOf(WGCensus census, EntityUid grid)
+    {
+        if (!_grids.TryGetValue(grid, out var tally))
+            _grids[grid] = tally = new GridTally { Kind = KindOf(grid) };
+
+        tally.Asleep = _stasis.IsInStasis(grid);
+        if (tally.Asleep && !tally.Slept)
+        {
+            tally.Slept = true;
+            census.StasisGrids++;
+        }
+
+        return tally;
+    }
+
+    private WGCensusKind KindOf(EntityUid grid)
+    {
         // A bought ship is its own station for late joins, so its deed is asked before its station membership.
-        WGCensusKind kind;
         if (HasComp<MapComponent>(grid) || HasComp<MapGridComponent>(Transform(grid).ParentUid))
-            kind = WGCensusKind.Planet;
-        else if (HasComp<WGEncounterGridComponent>(grid) || HasComp<WGCrewShipProfileComponent>(grid))
-            kind = WGCensusKind.NpcShip;
-        else if (HasComp<ShuttleDeedComponent>(grid))
-            kind = WGCensusKind.PlayerShip;
-        else if (HasComp<StationMemberComponent>(grid))
-            kind = WGCensusKind.Station;
-        else if (HasComp<WGAsteroidGridComponent>(grid))
-            kind = WGCensusKind.Asteroid;
-        else
-            kind = WGCensusKind.OtherGrid;
+            return WGCensusKind.Planet;
+        if (HasComp<WGEncounterGridComponent>(grid) || HasComp<WGCrewShipProfileComponent>(grid))
+            return WGCensusKind.NpcShip;
+        if (HasComp<ShuttleDeedComponent>(grid))
+            return WGCensusKind.PlayerShip;
+        if (HasComp<StationMemberComponent>(grid))
+            return WGCensusKind.Station;
 
-        census.GridKinds[grid] = kind;
-        return kind;
+        return HasComp<WGAsteroidGridComponent>(grid) ? WGCensusKind.Asteroid : WGCensusKind.OtherGrid;
     }
 
     private WGCensus Finish()
@@ -410,7 +538,33 @@ public sealed class WGEntityCensusSystem : EntitySystem
         _building = null;
         NamePending();
         _snapshot.Clear();
-        _next = _timing.CurTime + TimeSpan.FromSeconds(_interval);
+        if (_regular)
+            _next = _timing.CurTime + TimeSpan.FromSeconds(_interval);
+
+        CloseMap(census);
+        foreach (var (grid, tally) in _grids)
+        {
+            census.GridCounts[grid] = tally.Count;
+            census.GridKinds[grid] = tally.Kind;
+        }
+
+        _grids.Clear();
+        _lastTally = null;
+
+        // Every prototype is counted as its entities come and go, so the walk needn't look at them.
+        foreach (var (id, count) in Flow.Counts)
+        {
+            if (count > 0)
+                census.Prototypes[id] = count;
+        }
+
+        foreach (var (map, count) in census.MapCounts.OrderByDescending(pair => pair.Value).Take(Top / 2))
+        {
+            var name = _maps.TryGetMap(map, out var uid) && _metaQuery.TryComp(uid, out var mapMeta)
+                ? mapMeta.EntityName
+                : string.Empty;
+            census.Maps.Add(($"{map} {name}".Trim(), count));
+        }
 
         foreach (var (grid, count) in census.GridCounts.OrderByDescending(pair => pair.Value).Take(Top))
         {
@@ -432,12 +586,12 @@ public sealed class WGEntityCensusSystem : EntitySystem
         _countedSince = _timing.CurTime;
 
         Last = census;
-        Publish(census);
-        _idle.Report(census);
+        Publish(census, _regular);
+        _idle.Report(census, _regular);
         return census;
     }
 
-    private void Publish(WGCensus census)
+    private void Publish(WGCensus census, bool log)
     {
         for (var i = 0; i < (int) WGCensusKind.Count; i++)
         {
@@ -449,9 +603,12 @@ public sealed class WGEntityCensusSystem : EntitySystem
         SetTop(PrototypeGauge, _prototypeLabels, census.Prototypes, 1.0);
         SetTop(SpawnGauge, _spawnLabels, census.Spawned, census.Span > 0 ? 60.0 / census.Span : 0.0);
 
+        if (!log)
+            return;
+
         var kinds = string.Join(", ", Enumerable.Range(0, (int) WGCensusKind.Count)
             .Select(i => $"{(WGCensusKind) i} {census.Kinds[i]} ({census.Paused[i]} paused)"));
-        Log.Info($"Entity census: {census.Total} entities, {census.Contained} in containers. {kinds}.");
+        Log.Info($"Entity census: {census.Total} entities, {census.Contained} in containers. {kinds}. Stasis: {census.StasisGrids} grids, {census.StasisEntities} entities.");
         if (census.Spawned.Count > 0)
         {
             var spawned = string.Join(", ", census.Spawned.OrderByDescending(pair => pair.Value).Take(15)

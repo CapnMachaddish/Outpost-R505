@@ -25,6 +25,12 @@ breather box. The tail is the default but can be
 taken off, as for every species. The body is matched to the human female's (a male Moyo's head and torso to the human
 male's), so a Moyo wears every undergarment a human can and takes the default anatomy preset.
 
+Four things help new players and the people around them. **Sense** also reads the Moyo's own water, heat and deep-blue,
+with the time left, and the body speaks up when a suit that will cook it goes on (**Feel** below). Anyone can water and
+cool a Moyo by pouring or spraying water on its bare membrane (**Just add water**). A Moyo right-clicks itself to pick
+one of five moods for its lights (**Mood of the lights**). The free Shelf-Born trait makes ordinary hardsuits and
+running safe, and takes the void, battery charging and regrowth away (**Shelf-Born**).
+
 The body is the Moyo's own art, copied from the art project's game-ready masters. `Mobs/Species/moyo_parts.rsi`
 holds the ten greyscale parts on the human female outline without ears (so every jumpsuit, the `jumpsuit-female`
 displacement map and the held-item positions fit as they do a human) and the `full` icon; the game tints the parts
@@ -130,7 +136,7 @@ Three additions of 2026-12-09:
   the helmet's shell follows the suit's trim and its lights the suit's lights once those are recoloured.
 - **The laminar cartel blade** (`Entities/Objects/Weapons/laminar_blade.yml`, `WGMoyoLaminarBlade`; the art project's
   sword handover of 2026-12-09, after Nemonian's `LMR_CBlade`). The machete's numbers (Slash 32, `DisarmMalus`, back or
-  suit storage), wieldable with no wield bonus, so it is a sidegrade. Its glow is a greyscale `-glow-c1` partner of
+  suit storage), and 7 more slash when held in two hands. Its glow is a greyscale `-glow-c1` partner of
   every state, drawn unshaded and recoloured as `WGGags` colour 1 (`#a855f7` by default); the Gags module's
   `WGGlowPartnerLayers` adds the partners in hand and on the back, and loadout colours now reach an item packed into
   storage. Its melee marks take the glow (`WGMeleeTintFromGags`) and a slash leaves a crescent echo
@@ -388,8 +394,8 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   reagent at the rate of the last of the organ's groups that handles it, the Poison group's 0.1 u a second here as
   for iron in a human heart, so a unit of copper lasts ten seconds and makes 4 u of deep-blue. Kiki 2026-12-01: copper
   at 0.4, and no replacement blood type. **A dead Moyo** takes the pack and the drip, neither of which asks whether
-  the body lives; it metabolises nothing, so injected deep-blue and copper are used up for nothing in it, as any
-  chemical is in any dead body (Kiki 2026-12-01: leave it). A blood pack hung on a drip still gives a Moyo nothing;
+  the body lives; injected deep-blue and copper are used up for nothing in it (Kiki 2026-12-01: leave it), though
+  copper refills an arachnid's corpse: `WGMoyoDeepBlueRefill` with an `amount` skips a dead body. A blood pack hung on a drip still gives a Moyo nothing;
   the drip opens one and holds it. The pack's icon is the medical set's blue blood pack until the art project draws
   one; held, it shows the art project's teal in-hands (`Objects/Medical/deep_blue_pack.rsi`, `heldPrefix:
   deep-blue`), not the ointment tube every healing item inherits. Rejuvenation refills through the system.
@@ -437,6 +443,34 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   records no user, so it is everyone close), each live Moyo within three tiles rolls 5 % plus 3 for every node
   already open plus 5 for every level of the node's depth, 60 at most, for a flare: three seconds paralysed and
   20 kJ into the body, about seven kelvin, past the burn line; the vent takes it back out for water.
+- **Feel** (`WGMoyoFeelSystem`, `WGMoyoFeelComponent`, `WGMoyoHeatForecast`). The Sense action also reads the body
+  itself, a line each:
+  - Water: the time until Parched, from what `ThirstSystem` takes in each band of thirst plus what the other systems
+    spend now: the seal (`WGSealedMembraneSystem.GetDrain`), the vent's steam, running, knitting and the open core. In a
+    suit whose water flows it names no time, since the tank decides it.
+  - Heat: the skin, the burn line and the time until one reaches the other. `WGMoyoHeatForecast` steps the regulator,
+    the air, the vent and any cooling a second at a time, as their systems run, with the shares of heat read off what the
+    body wears now. It looks 15 minutes ahead. Change one of those systems and change its step here; `MoyoFeelTest` puts
+    a Moyo in a hardsuit and waits for it to burn when told.
+  - Deep-blue, in percent.
+  Times are "about", to the half minute, and hold for what the body does at that moment: a Moyo that starts to run
+  spends more. Half a second after something is put on the body judges it, and a suit that lets out less than half its
+  heat and will burn it gets a large popup with the time, or one that says it is cooking now if the skin is past the
+  burn line already. It says so once until that suit comes off, so opening the
+  helmet doesn't repeat it, and not at all while the antennae are stilled. The abyssal hardsuit lets the heat out, and a
+  cold suit with water under a hardsuit carries it off, so neither is spoken of.
+- **Just add water** (`WGMoyoDouseSystem`, `WGMoyoDouseComponent`). Water that lands on the body (`WGSurfaceTouchEvent`)
+  gives 4 thirst a unit, half of a drink's 8, up to the Okay line, and takes 1 kJ of skin heat a unit, down to
+  1 K over normal, with an overheated core pulled after it. A full splash is 20 units: 80 thirst and about 7 K. Water
+  hotter than that line cools nothing. A suit and helmet that both hold pressure keep it out, vacuum boils it off, and a
+  dead body gains nothing.
+  Where the water comes from: a splash, a swung bucket and a spray bottle or extinguisher take their dose out of the
+  container. A shower takes it out of its tank but touches with twice what it sprayed, and a vapour touches everyone it
+  passes, so the membrane takes in 40 units at once and 2 a second after that (`mostUnits`, `unitsPerSecond`). Rain and
+  clean pools and seas never raise a touch. Dirty ones do, every 2 s and never used up, so the system passes over a
+  touch raised while `WGSeaSpillSystem.Sampling` is set. A dose of any size poured on a wading Moyo counts: the weakest
+  bottle sprays one unit. Smoke and foam aren't used up by who they touch either. They react without a
+  `WGSurfaceTouchEvent`, which is what this system listens to. Puddles only touch who slips, and a Moyo doesn't.
 - **Open Core** (`WGMoyoCoreChargeSystem`, `WGMoyoCoreChargeComponent`, action `WGActionMoyoCharge`, a toggle). While
   on, once a second, whatever the active hand holds that has a battery (a cell, or a device with a cell slot or a
   battery of its own, guns included) gains up to 15 charge times the throttle; each unit leaves 600 J in the body
@@ -479,6 +513,29 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   inside a container. Bystanders see it whether or not they can read the words, so light-speech in the dark gives the
   speaker away. `ChatSystem` is not edited for it. The macrochondria's light and the night-vision tint stay cyan (Kiki:
   internals stay the same).
+- **Mood of the lights** (`WGMoyoMoodGlowComponent`, `WGMoyoMoodPattern`, `WGMoyoMoodLight` and `WGMoyoMoodSystem` in Shared,
+  `WGMoyoMoodGlowSystem` on the server, `WGMoyoMoodGlowVisualsSystem` on the client). A Moyo right-clicks itself and
+  picks one of five moods, or Steady, from the Glow mood menu: no button on the action bar. The server keeps and sends
+  only the choice. Each client sets the torch's energy every frame (`WGMoyoMoodLight`), so a pulse costs no traffic.
+  Pulses are at least 0.6 s apart in every pattern. A mood can change once a second, and however often it does the
+  client waits for a fast pulse to finish and then fades to the new mood for a second before its pulses start, so a
+  switch can't bring two pulses closer together either. Darken Bright Flashes (`wg.dark_flash`) leaves 30 % of each pulse. The mood shows, in light and on
+  examine, only while the torch is on and the Moyo is alive. A cloaked Moyo's torch is not drawn at all, mood or none.
+  The markings' own glow doesn't pulse.
+- **Shelf-Born** (`Traits/shelf_born.yml`, `WGMoyoShelfBornComponent`, `WGMoyoShelfBornSystem`). A free trait for Moyo
+  only, for people trying the race. The trait adds one component, and its startup changes the body:
+  - Lost: `WGSealedMembrane` and `PressureImmunity`, so vacuum hurts as it hurts a human (0.5 Blunt and 0.1 Heat before
+    scaling, where the mob's own `Barotrauma` has 0.15 Blunt) and the skin freezes; the abyss's
+    cold resistance, for a human's damage line (260 K), damage (0.1 Cold) and slowdown, which Wolfmed's hypothermia
+    lines, the warmth warnings and the Sense bands follow; `WGMoyoCoreCharge` with its action;
+    and every slot `WGMoyoRegrowth` grows. That component stays with no slots, since it also gives a hollow head its
+    eyes and markings and seals a stump. Without the membrane the abyssal and cold suits' water feed does nothing.
+  - Gained: no `WGMoyoExertion`, so running is free, and 2000 J/s of metabolic heat in place of 3000. In a
+    sealed suit the regulator is all that sheds heat, 2900 J/s at most. That leaves a full Moyo 100 J/s that cooks it,
+    and a Shelf-Born one nothing. Examining a hardsuit no longer says it will cook the wearer.
+  The rest of the race stays, its weakness to blades, bullets and lasers included. The component goes over to a clone,
+  whose fresh body loses the same parts. It isn't offered to a synthetic body, and no other trait works on the parts it
+  takes: Platelet Factories stays closed to every Moyo, as the membrane still knits.
 - **Survival kit** (`Entities/Objects/Survival/survival_kit.yml`, `Loadouts/survival.yml`). A Moyo was in neither
   breather list and spawned with no survival box. `WGBoxSurvivalMoyo`, the abyssal survival kit, is the Mono box with
   the air swapped for what a Moyo runs out of: two water bottles, one Deep-Blue pack, a plasma ration
@@ -521,6 +578,23 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - Sprites for the sidebar abilities are placeholders still.
 
 ## Verification
+
+`MoyoFeelTest` puts a Moyo in a basic hardsuit and checks that it burns within half a minute of the time it was told,
+that the suit is spoken of once while it is on and again once it is put on anew, that stilled antennae and the abyssal
+hardsuit keep it quiet, that a Moyo burning already is told so, and that water in the void lasts as long as the body says.
+
+`MoyoDouseTest` pours water on a Moyo and checks the half worth, the Okay line, the cooling line, the 40 units, and that
+a sealed suit, vacuum and death stop it. Water smoke and a dirty pool give nothing, and the smallest puff of spray in
+that pool does.
+
+`MoyoMoodGlowTest` samples every pattern for a minute and fails on two pulses within half a second, and does the
+same for every three moods switched as fast as allowed and faster. It checks that Darken Bright Flashes softens them, that the mood needs lit lights and no cloak to show, that it stays, that it can't be
+changed twice in a moment or while down, and that a mood set on
+the server dims, blinks and hides that Moyo's torch on a client.
+
+`MoyoShelfBornTest` applies the trait as a spawn does, to a Moyo and to a human, who doesn't get it; checks that the
+parts are gone, that cold and pressure do to it what they do to a human, and that a clone is the same; and keeps a Shelf-Born Moyo in a basic hardsuit for two minutes in air and
+one in vacuum, unharmed, and bare in vacuum, where it is hurt and freezes.
 
 `MoyoFabricatorTest` checks that the biofabricator has a recipe for every organ of the Moyo body prototype but the
 deep-core, that everything it grows for a Moyo is Moyo tissue, that the grown macrochondria holds no plasma, that a
@@ -582,7 +656,10 @@ orange antenna tips and one with near-black tips and checks the torch's colour, 
 Moyan (no pulse), in light (one pulse in the torch's colour, a second message held back by the cooldown, gone within a
 second) and whispers in light (the small pulse); on a client doll it checks every layer of the antennae and tail, and of a rhinophore and tail variant: only the tips are
 unshaded, and the whole of both once the Glow switch is on. It also loads lure rhinophores with orange tips and checks
-the torch, and that every marking the torch reads has its tips as layer 1. `MoyoOutfitsTest` checks that the ClothesMate
+the torch, and that every marking the torch reads has its tips as layer 1. `MoyoLightSpeechTest` joins a client to a
+Moyo spawned as a player and checks that it knows speech in light on the server and in its language menu, reads
+another Moyo's light, and sees its own by `^lux` and with the language picked; it also has a Moyo speak and whisper in
+every language with a chat wrap of its own and builds the speech bubble for each. `MoyoOutfitsTest` checks that the ClothesMate
 sells each outfit, that each has a name, a description, its slot, an icon and four worn facings, and that the cloak
 worn on the neck puts its hood up. `MoyoSurvivalKitTest` spawns a Moyo and a human as a Passenger and as
 a Contractor, the plain and the hidden survival group, and checks the Moyo carries one kit packed as listed and the
@@ -619,10 +696,16 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Content.Server/_WG/Moyo/WGMoyoDeepBluePackComponent.cs`](WGMoyoDeepBluePackComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoDeepBlueRefill.cs`](WGMoyoDeepBlueRefill.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoDeepBlueSystem.cs`](WGMoyoDeepBlueSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoDouseComponent.cs`](WGMoyoDouseComponent.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoDouseSystem.cs`](WGMoyoDouseSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoExertionComponent.cs`](WGMoyoExertionComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoExertionSystem.cs`](WGMoyoExertionSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoFeelComponent.cs`](WGMoyoFeelComponent.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoFeelSystem.cs`](WGMoyoFeelSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoGlowComponent.cs`](WGMoyoGlowComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoGlowSystem.cs`](WGMoyoGlowSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoHeatForecast.cs`](WGMoyoHeatForecast.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoMoodGlowSystem.cs`](WGMoyoMoodGlowSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoOrganVisualsSystem.cs`](WGMoyoOrganVisualsSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoPurgeComponent.cs`](WGMoyoPurgeComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoPurgeSystem.cs`](WGMoyoPurgeSystem.cs)
@@ -634,6 +717,8 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Content.Server/_WG/Moyo/WGMoyoRejectionSystem.cs`](WGMoyoRejectionSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoSensesComponent.cs`](WGMoyoSensesComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoSensesSystem.cs`](WGMoyoSensesSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoShelfBornComponent.cs`](WGMoyoShelfBornComponent.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoShelfBornSystem.cs`](WGMoyoShelfBornSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoTasteComponent.cs`](WGMoyoTasteComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoTasteSystem.cs`](WGMoyoTasteSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoVentSystem.cs`](WGMoyoVentSystem.cs)
@@ -644,9 +729,14 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 
 ### Shared
 
+- [`Content.Shared/_WG/Moyo/SharedTemperatureSystem.Moyo.cs`](../../../Content.Shared/_WG/Moyo/SharedTemperatureSystem.Moyo.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoCoolingFieldComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoCoolingFieldComponent.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoEvents.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoEvents.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoMacrochondriaComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMacrochondriaComponent.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodGlowComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodGlowComponent.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodLight.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodLight.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodPattern.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodPattern.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodSystem.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodSystem.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoOrganVisuals.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoOrganVisuals.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoTissueComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoTissueComponent.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoVentComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoVentComponent.cs)
@@ -656,23 +746,29 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 ### Client
 
 - [`Content.Client/_WG/Moyo/WGMoyoCoolingFieldVisualsSystem.cs`](../../../Content.Client/_WG/Moyo/WGMoyoCoolingFieldVisualsSystem.cs)
+- [`Content.Client/_WG/Moyo/WGMoyoMoodGlowVisualsSystem.cs`](../../../Content.Client/_WG/Moyo/WGMoyoMoodGlowVisualsSystem.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoArtTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoArtTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoCloningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoCloningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoDigitigradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoDigitigradeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoDouseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoDouseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFabricatorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFabricatorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFeelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFeelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoHeatGearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoHeatGearTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoLightSpeechTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoLightSpeechTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMoodGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMoodGlowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoShelfBornTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoShelfBornTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs)
@@ -716,6 +812,7 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Resources/Prototypes/_WG/Moyo/Stacks/stacks.yml`](../../../Resources/Prototypes/_WG/Moyo/Stacks/stacks.yml)
 - [`Resources/Prototypes/_WG/Moyo/Surgery/surgeries.yml`](../../../Resources/Prototypes/_WG/Moyo/Surgery/surgeries.yml)
 - [`Resources/Prototypes/_WG/Moyo/tags.yml`](../../../Resources/Prototypes/_WG/Moyo/tags.yml)
+- [`Resources/Prototypes/_WG/Moyo/Traits/shelf_born.yml`](../../../Resources/Prototypes/_WG/Moyo/Traits/shelf_born.yml)
 - [`Resources/Prototypes/_WG/Moyo/Wounds/look.yml`](../../../Resources/Prototypes/_WG/Moyo/Wounds/look.yml)
 - [`Resources/Prototypes/_WG/Moyo/Wounds/treatment_procedures.yml`](../../../Resources/Prototypes/_WG/Moyo/Wounds/treatment_procedures.yml)
 - [`Resources/Prototypes/_WG/Moyo/Wounds/wounds.yml`](../../../Resources/Prototypes/_WG/Moyo/Wounds/wounds.yml)
@@ -768,8 +865,8 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml)
-- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml)
+- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.md`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.md)
+- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.md`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.md)
 
 ### Tools
 

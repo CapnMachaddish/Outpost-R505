@@ -70,6 +70,9 @@ public sealed partial class MarketSystem
         foreach (var material in profile.MaterialGoods)
         {
             var good = material.Id;
+            if (lag.Kept.TryGetValue(good, out var kept))
+                lag.Kept[good] = kept * (1.0 - share);
+
             if (ent.Comp.MarketDataList.FirstOrDefault(entry => entry.Prototype == good) is not { } stock)
                 continue;
 
@@ -202,12 +205,32 @@ public sealed partial class MarketSystem
     }
 
     /// <summary>A material's single-unit prototype, or null for a stack that doesn't trade through station stock.</summary>
-    private string? WgGood(StackComponent stack)
+    public string? WgGood(StackComponent stack)
     {
         if (!_prototypeManager.TryIndex<StackPrototype>(stack.StackTypeId, out var proto))
             return null;
 
         return _tradeMarket.Profile(null).MaterialGoods.Contains(proto.Spawn) ? proto.Spawn.Id : null;
+    }
+
+    /// <summary>
+    /// Takes units a faction keeps out of a sale off its station's shelf. Pallets go on paying as if they were still on it,
+    /// or a big sale split into small lots would fetch more than one sold at once.
+    /// </summary>
+    public void WgKeepSold(EntityUid station, string good, int units)
+    {
+        if (units <= 0 || !TryComp<CargoMarketDataComponent>(station, out var market))
+            return;
+
+        if (market.MarketDataList.FirstOrDefault(entry => entry.Prototype == good) is { } stock)
+            market.MarketDataList.Upsert(good, -Math.Min(units, stock.Quantity), stock.Price);
+
+        // Only the goods on the curve are paid by how much a station holds.
+        if (!_tradeMarket.Profile(null).MaterialGoods.Contains(good))
+            return;
+
+        var lag = EnsureComp<WGMaterialPriceLagComponent>(station);
+        lag.Kept[good] = lag.Kept.GetValueOrDefault(good) + units;
     }
 
     /// <summary>What one unit of a material appraises at.</summary>
@@ -219,7 +242,7 @@ public sealed partial class MarketSystem
     private string? WgStackId(string good)
     {
         return _prototypeManager.TryIndex<EntityPrototype>(good, out var proto)
-               && proto.TryGetComponent<StackComponent>(out var stack, EntityManager.ComponentFactory)
+               && proto.TryComp<StackComponent>(out var stack, EntityManager.ComponentFactory)
             ? stack.StackTypeId
             : null;
     }
@@ -265,13 +288,20 @@ public sealed partial class MarketSystem
         return Math.Max(supply - lag.Pending.Where(pending => pending.Good == good).Sum(pending => pending.Change), 0);
     }
 
-    /// <summary>The stock a pallet pays by: a sale lowers its pay at once, but stock bought away only raises it after the delay.</summary>
-    private int WgPalletSupply(Entity<CargoMarketDataComponent> market, List<List<MarketData>> carts, string good)
+    /// <summary>
+    /// The stock a pallet pays by: a sale lowers its pay at once, but stock bought away only raises it after the delay. What
+    /// a faction kept out of its sales counts too.
+    /// </summary>
+    private double WgPalletSupply(Entity<CargoMarketDataComponent> market, List<List<MarketData>> carts, string good)
     {
-        return Math.Max(WgSupply(market.Comp, carts, good), WgPricedSupply(market, carts, good));
+        var kept = EnsureComp<WGMaterialPriceLagComponent>(market).Kept.GetValueOrDefault(good);
+        return Math.Max(WgSupply(market.Comp, carts, good), WgPricedSupply(market, carts, good)) + kept;
     }
 
-    /// <summary>Tops up some materials, by default those stations open with, by a share of the target, never past it. Returns whether it added any.</summary>
+    /// <summary>
+    /// Tops up some materials, by default those stations open with, by a share of the target, never past it. What a faction
+    /// kept out of its sales counts as held, or every stop would push down what the pallets pay. Returns whether it added any.
+    /// </summary>
     public bool WgRestock(EntityUid grid, float share, List<EntProtoId>? goods = null)
     {
         if (_station.GetOwningStation(grid) is not { } station || !TryComp<CargoMarketDataComponent>(station, out var market))
@@ -287,7 +317,8 @@ public sealed partial class MarketSystem
                 continue;
 
             var target = profile.MaterialStockTarget / unit;
-            var amount = (int) Math.Min(target * share, target - WgSupply(market, carts, good));
+            var held = WgSupply(market, carts, good) + EnsureComp<WGMaterialPriceLagComponent>(station).Kept.GetValueOrDefault(good);
+            var amount = (int) Math.Min(target * share, target - held);
             if (amount <= 0)
                 continue;
 
@@ -302,7 +333,7 @@ public sealed partial class MarketSystem
     }
 
     /// <summary>
-    /// An industry works some spesos' worth of materials out of a station's stock, the first listed first, and returns the
+    /// An industry works some thalers' worth of materials out of a station's stock, the first listed first, and returns the
     /// share it found. It isn't a trade, so it moves prices at once.
     /// </summary>
     public float WgDraw(EntityUid grid, List<EntProtoId> materials, float value)

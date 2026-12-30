@@ -10,10 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     # Hey there fork dev! If you like to include your own contributors in this then you can probably just change this to your own repo
     # Do this in dump_github_contributors.ps1 too into your own repo
-    if: github.repository == 'Monolith-Station/Monolith' # Mono: space-wizards/space-station-14 > Monolith-Station/Monolith
+    if: github.repository == 'VanguardControl/Wolfgate' # WOLFGATE(Ci): was Monolith-Station/Monolith
+    # WOLFGATE(Ci): the pull request step pushes a branch and opens a pull request with the built-in token
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
         with:
           ref: main
 
@@ -21,7 +25,10 @@ jobs:
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-        run: Tools/dump_github_contributors.ps1 > Resources/Credits/GitHub.txt
+        # WOLFGATE(Ci): the script reads the current list, so it writes a temporary file first
+        run: |
+          Tools/dump_github_contributors.ps1 > "$env:RUNNER_TEMP/GitHub.txt"
+          Move-Item -Force "$env:RUNNER_TEMP/GitHub.txt" Resources/Credits/GitHub.txt
 
       # TODO
       #- name: Get this week's Patreons
@@ -46,10 +53,10 @@ jobs:
         run: echo "NOW=$(date +'%Y-%m-%dT%H-%M-%S')" >> $GITHUB_ENV
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v5
+        uses: peter-evans/create-pull-request@v8 # WOLFGATE(Ci): v5 runs on a Node version GitHub dropped
         with:
           commit-message: Update Credits
           title: Update Credits
           body: This is an automated Pull Request. This PR updates the github contributors in the credits section.
-          author: monolith8319 <195513600+monolith8319@users.noreply.github.com>
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> # WOLFGATE(Ci): was Monolith's bot account
           branch: automated/credits-${{env.NOW}}

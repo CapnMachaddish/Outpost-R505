@@ -87,7 +87,7 @@
   spawn: true
   minBounty: 45000
   maxBounty: 55000
-  standing: 2
+  standing: 200
   category: Other
 
 - type: wgPlanetWarrantTarget
@@ -98,7 +98,7 @@
   entities: [ WGAerumnaLeviathan ]
   minBounty: 60000
   maxBounty: 75000
-  standing: 2
+  standing: 200
   category: Other
 
 - type: wgPlanetWarrantTarget
@@ -110,7 +110,7 @@
   spawn: true
   minBounty: 45000
   maxBounty: 60000
-  standing: 2
+  standing: 200
   category: Other
 
 - type: wgPlanetWarrantTarget
@@ -122,7 +122,7 @@
   spawn: true
   minBounty: 55000
   maxBounty: 70000
-  standing: 2
+  standing: 200
   category: Other
 
 - type: wgPlanetWarrantTarget
@@ -134,7 +134,7 @@
   spawn: true
   minBounty: 55000
   maxBounty: 75000
-  standing: 2
+  standing: 200
   category: Other
 
 # --- Carcinoma: its toughest native, the chimera horror (600 crit, 720 dead; claws that turn their victims) ---
@@ -148,5 +148,5 @@
   spawn: true
   minBounty: 100000
   maxBounty: 180000
-  standing: 2
+  standing: 200
   category: Other

@@ -102,11 +102,11 @@ public sealed class WolfmedBobSoundsTest : WolfmedGameTest
             var sounds = entities.System<WolfmedBodySoundSystem>();
             var chat = entities.System<ChatSystem>();
 
-            var male = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var female = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var male = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var female = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.System<SharedHumanoidAppearanceSystem>().SetSex(female, Sex.Female);
             entities.System<SharedHumanoidAppearanceSystem>().SetSex(male, Sex.Male);
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -175,11 +175,11 @@ public sealed class WolfmedBobSoundsTest : WolfmedGameTest
             });
 
             var organic = entities.System<WolfmedOrganicSoundSystem>();
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var wall = entities.SpawnEntity("WallSolid", map.GridCoords);
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var weapon = entities.SpawnEntity("Crowbar", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var wall = entities.SpawnAttachedTo("WallSolid", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var weapon = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
             var soundless = new MeleeWeaponComponent();
 
             Assert.Multiple(() =>
@@ -216,8 +216,8 @@ public sealed class WolfmedBobSoundsTest : WolfmedGameTest
             var fractures = entities.System<WoundFractureSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var humanArm = Part(entities, human, BodyPartType.Arm, BodyPartSymmetry.Left);
             var ipcArm = Part(entities, ipc, BodyPartType.Arm, BodyPartSymmetry.Left);
 
@@ -269,9 +269,9 @@ public sealed class WolfmedBobSoundsTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             start = server.Timing.CurTime;
 
-            light = entities.SpawnEntity("MobHuman", map.GridCoords);
-            heavy = entities.SpawnEntity("MobHuman", map.GridCoords);
-            ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            light = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            heavy = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             // SlashWound bleeds from severity 9.
             Assert.That(wounds.CreateOrMergeWound(Part(entities, light, BodyPartType.Arm, BodyPartSymmetry.Left),

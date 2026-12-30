@@ -17,4 +17,8 @@ public sealed partial class NavMapComponent
     /// </summary>
     [ViewVariables]
     public GameTick WGRemovedTrimmedTo;
+
+    /// <summary>Server: the last tick any chunk changed, so a delta for a beacon or a region skips looking through them all.</summary>
+    [ViewVariables]
+    public GameTick WGLastChunkUpdate;
 }

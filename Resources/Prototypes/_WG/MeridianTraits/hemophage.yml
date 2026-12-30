@@ -85,13 +85,12 @@
     sprite: Mobs/Species/Human/organs.rsi
     heldPrefix: heart
 
-# Wolfgate bodies have no tongue slot; the trait gives the head one for this. Once corrupted it grants Drain Victim.
+# Most Wolfgate bodies have no tongue slot; the trait gives the head one for this. Once corrupted it grants Drain
+# Victim. Its slot id comes from OrganHumanTongue: the engine asserts on a child that repeats an inherited one.
 - type: entity
   id: WGOrganHemophageTongue
   parent: OrganHumanTongue
   components:
-  - type: Organ
-    slotId: tongue
   - type: Sprite
     sprite: _WG/MeridianTraits/hemophage_organs.rsi
     state: tongue

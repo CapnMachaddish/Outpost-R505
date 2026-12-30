@@ -39,7 +39,7 @@ public sealed class IdleGridTest
             entMan.AddComponent<ShuttleDeedComponent>(ship);
             for (var i = 0; i < 3; i++)
             {
-                entMan.SpawnEntity(Prototype, new EntityCoordinates(ship, 0.5f, 0.5f));
+                entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(ship, 0.5f, 0.5f));
             }
 
             Assert.That(census.TakeNow().Idle[0, Ship], Is.Zero, "A grid just made isn't idle.");
@@ -55,7 +55,7 @@ public sealed class IdleGridTest
             idle.SetAttended(ship, timing.CurTime - TimeSpan.FromMinutes(16));
             Assert.That(census.TakeNow().Idle[1, Ship], Is.EqualTo(4));
 
-            var body = entMan.SpawnEntity("MobMouse", new MapCoordinates(50f, 0f, map.MapId));
+            var body = entMan.Spawn("MobMouse", new MapCoordinates(50f, 0f, map.MapId));
             server.PlayerMan.SetAttachedEntity(session, body);
         });
 

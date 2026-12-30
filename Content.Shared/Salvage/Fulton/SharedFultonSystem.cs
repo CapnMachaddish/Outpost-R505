@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Foldable;
+using Content.Shared.Humanoid; // WOLFGATE(Fultons)
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
@@ -135,17 +136,27 @@ public static readonly EntProtoId EffectProto = "FultonEffect";
             return;
         }
 
+        // WOLFGATE(Fultons) START: only helpless people go up, and the refusals went to the fulton rather than its user
+        if (WgRefusal(args.Target.Value) is { } refusal)
+        {
+            _popup.PopupClient(Loc.GetString(refusal), args.Target.Value, args.User);
+            return;
+        }
+
         if (!CanApplyFulton(args.Target.Value, component))
         {
-            _popup.PopupClient(Loc.GetString("fulton-invalid"), uid, uid);
+            // _popup.PopupClient(Loc.GetString("fulton-invalid"), uid, uid);
+            _popup.PopupClient(Loc.GetString("fulton-invalid"), args.Target.Value, args.User);
             return;
         }
 
         if (HasComp<FultonedComponent>(args.Target))
         {
-            _popup.PopupClient(Loc.GetString("fulton-fultoned"), uid, uid);
+            // _popup.PopupClient(Loc.GetString("fulton-fultoned"), uid, uid);
+            _popup.PopupClient(Loc.GetString("fulton-fultoned"), args.Target.Value, args.User);
             return;
         }
+        // WOLFGATE END
 
         args.Handled = true;
 
@@ -177,8 +188,12 @@ public static readonly EntProtoId EffectProto = "FultonEffect";
         if (!CanFulton(targetUid))
             return false;
 
-        if (_whitelistSystem.IsWhitelistFailOrNull(component.Whitelist, targetUid))
+        // WOLFGATE(Fultons) START: people aren't on the whitelist; WgRefusal says which of them can be lifted
+        // if (_whitelistSystem.IsWhitelistFailOrNull(component.Whitelist, targetUid))
+        if (!HasComp<HumanoidAppearanceComponent>(targetUid)
+            && _whitelistSystem.IsWhitelistFailOrNull(component.Whitelist, targetUid))
             return false;
+        // WOLFGATE END
 
         // mono start
             if (TryComp<FultonBeaconComponent>(component.Beacon, out var beacon) &&

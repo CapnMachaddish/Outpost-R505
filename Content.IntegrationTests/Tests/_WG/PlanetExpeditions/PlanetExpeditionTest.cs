@@ -129,17 +129,17 @@ public sealed class PlanetExpeditionTest
                 maps.SetTile(ship.Owner, ship.Comp, new Vector2i(x, 0), new Tile(tileDefs["FloorSteel"].TileId));
             }
 
-            console = entMan.SpawnEntity("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+            console = entMan.SpawnAttachedTo("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
             station = stations.InitializeNewStation(proto.Index<GameMapPrototype>(MapProto).Stations["Station"], new[] { ship.Owner }, MapProto);
 
             // The contract board, and the homes of contractors with planetside surveys and recoveries for a crew of one.
             var central = ContractFlowTest.Station(server, testMap, new Vector2(0f, 0f), "Frontier");
             ContractFlowTest.Station(server, testMap, new Vector2(6000f, 0f), "AnomalousLab");
-            entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
 
             // The crew's hand waits at the board, away from the ship and the world.
             elsewhere = new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f);
-            mob = entMan.SpawnEntity("MobHuman", elsewhere);
+            mob = entMan.SpawnAttachedTo("MobHuman", elsewhere);
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Expedition Hand");
             minds.TransferTo(mind.Owner, mob);
@@ -188,7 +188,7 @@ public sealed class PlanetExpeditionTest
                 }
 
                 var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
-                leftover = entMan.SpawnEntity("MobMouse", new EntityCoordinates(ground, middle));
+                leftover = entMan.SpawnAttachedTo("MobMouse", new EntityCoordinates(ground, middle));
                 site.Leftovers.Add(leftover);
 
                 entMan.EventBus.RaiseLocalEvent(console, new ClaimSalvageMessage { Index = offer.Index });
@@ -304,11 +304,13 @@ public sealed class PlanetExpeditionTest
                     Assert.That(site.Cleared, Is.True, "The site is not marked cleared.");
                     Assert.That(site.ExpeditionClaim, Is.Null);
                     Assert.That(held.Where(chunk => biomes.WgIsHeld(ground, chunk)), Is.Empty, "The mission's end did not let go of its chunks.");
-                    Assert.That(contracts.Standing(holder, ClearContractor) - standing, Is.EqualTo(1), "Clearing the site gave the crew aboard no standing.");
+                    Assert.That(contracts.Standing(holder, ClearContractor) - standing, Is.EqualTo(100), "Clearing the site gave the crew aboard no standing.");
                 });
 
-                // Every clear off Carcinoma posts work on the site for the crew that cleared it.
-                var followUp = contracts.All.SingleOrDefault(c => c.ReservedFor == holder.User && c.Status == WGContractStatus.Offered);
+                // Every clear off Carcinoma posts work on the site for the crew that cleared it. Story chapters are kept
+                // for the player too, and test stories load into every test, so they are left out.
+                var followUp = contracts.All.SingleOrDefault(c => c.ReservedFor == holder.User && c.Story == null
+                                                                  && c.Status == WGContractStatus.Offered);
                 Assert.That(followUp, Is.Not.Null, "Clearing the site posted no follow-up for its crew.");
                 Assert.Multiple(() =>
                 {
@@ -329,7 +331,12 @@ public sealed class PlanetExpeditionTest
             await server.WaitPost(() =>
             {
                 var data = entMan.GetComponent<SalvageExpeditionDataComponent>(station);
-                Assert.That(data.Missions.Values.All(mission => mission.WgSite == null), Is.True, "The cleared site was offered again.");
+                Assert.Multiple(() =>
+                {
+                    Assert.That(data.Missions, Is.Empty, "With the one site cleared, the console should offer nothing, not a generated map.");
+                    Assert.That(data.NextOffer - server.Timing.CurTime, Is.InRange(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(3)),
+                        "The console should look for a free site again in a few minutes.");
+                });
             });
 
             // A player on foot near the site is crew; one off the ship and away from the site is not.
@@ -364,7 +371,7 @@ public sealed class PlanetExpeditionTest
                     added++;
                 }
 
-                otherWorld = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                otherWorld = entMan.Spawn(null, MapCoordinates.Nullspace);
                 var other = entMan.AddComponent<WGPlanetPoiComponent>(otherWorld);
                 other.NetworkReady = true;
                 for (var i = 0; i < 8; i++)

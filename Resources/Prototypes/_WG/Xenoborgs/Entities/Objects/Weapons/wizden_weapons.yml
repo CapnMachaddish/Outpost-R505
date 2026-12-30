@@ -153,6 +153,7 @@
   name: XB GML-78 # Xenoborg Guided Missile Launcher 78
   description: A guided missile launcher. Its missiles chase whatever the linked range finder last painted.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     sprite: _WG/Xenoborgs/Objects/Weapons/Guns/Launchers/xenoborg_guided_missile_launcher.rsi
     layers:

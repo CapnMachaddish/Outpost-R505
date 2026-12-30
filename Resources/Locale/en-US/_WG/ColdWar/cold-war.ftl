@@ -19,3 +19,7 @@ wg-escalation-warning-hot = Attention! The Caelestinus Accord is breaking down. 
 } this war can no longer be called off.
 wg-escalation-broken = Attention! The Caelestinus Accord has broken. The war level stays HOT for the rest of the shift.
 wg-escalation-declarator-locked = The Accord has broken. It cannot be restored this shift.
+
+cmd-wgpeaceshields-desc = Sets when Halcyon's and Helios's shields can't be shot down: auto (while the war level is COLD), hold (always) or release (never). It goes back to auto each round.
+cmd-wgpeaceshields-help = Usage: wgpeaceshields [auto|hold|release]
+cmd-wgpeaceshields-now = The bases' shields are set to {$mode}.

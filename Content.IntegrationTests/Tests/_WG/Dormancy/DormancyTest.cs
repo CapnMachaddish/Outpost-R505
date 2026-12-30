@@ -52,11 +52,11 @@ public sealed class DormancyTest
             await LayTiles(pair, ground, new Vector2i(-4, -4), new Vector2i(12, 4));
             await server.WaitPost(() =>
             {
-                near = entMan.SpawnEntity(null, new EntityCoordinates(ground, new Vector2(10f, 0.5f)));
-                far = entMan.SpawnEntity(null, new EntityCoordinates(ground, new Vector2(400f, 0.5f)));
-                station = entMan.SpawnEntity(null, offPlanet.GridCoords);
+                near = entMan.SpawnAttachedTo(null, new EntityCoordinates(ground, new Vector2(10f, 0.5f)));
+                far = entMan.SpawnAttachedTo(null, new EntityCoordinates(ground, new Vector2(400f, 0.5f)));
+                station = entMan.SpawnAttachedTo(null, offPlanet.GridCoords);
                 if (layers.Count > 1 && entMan.GetComponent<CEZMapComponent>(ground).MapAbove is { } above)
-                    below = entMan.SpawnEntity(null, new EntityCoordinates(above, new Vector2(10f, 0.5f)));
+                    below = entMan.SpawnAttachedTo(null, new EntityCoordinates(above, new Vector2(10f, 0.5f)));
 
                 Assert.Multiple(() =>
                 {
@@ -108,8 +108,8 @@ public sealed class DormancyTest
             await LayTiles(pair, ground, new Vector2i(-8, -8), new Vector2i(8, 8));
             await server.WaitPost(() =>
             {
-                plant = entMan.SpawnEntity("WGVerdaPlantBramble", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
-                mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ground, new Vector2(1.5f, 0.5f)));
+                plant = entMan.SpawnAttachedTo("WGVerdaPlantBramble", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
+                mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, new Vector2(1.5f, 0.5f)));
             });
 
             await RunWorldSeconds(pair, 3f);
@@ -165,6 +165,9 @@ public sealed class DormancyTest
             await server.WaitAssertion(() =>
             {
                 start = xforms.GetWorldPosition(vehicle);
+                var driver = entMan.GetComponent<WGVehicleCrewComponent>(vehicle).Driver!.Value;
+                Assert.That(entMan.HasComponent<Content.Shared.NPC.ActiveNPCComponent>(driver), Is.False,
+                    "The driver's personal AI woke up while the vehicle was dormant.");
                 Assert.That(Vector2.Distance(start, new Vector2(2.5f, 0.5f)), Is.LessThan(1f), "The vehicle drove off with nobody near.");
             });
 
@@ -290,15 +293,15 @@ public sealed class DormancyTest
         {
             foreach (var id in new[] { "FloorWaterEntity", "MonoFloorWaterEntity", "WGBloodRiver", "WGBloodOcean" })
             {
-                var water = entMan.SpawnEntity(id, map.GridCoords);
+                var water = entMan.SpawnAttachedTo(id, map.GridCoords);
                 spawned.Add(water);
                 Assert.That(entMan.HasComponent<SolutionRegenerationComponent>(water), Is.False, $"{id} still regenerates.");
                 Assert.That(solutions.TryGetSolution(water, "pool", out _, out var pool), Is.True, $"{id} has no pool.");
                 Assert.That(pool!.Volume.Float(), Is.GreaterThan(9_000_000f), $"{id}'s pool isn't endless.");
             }
 
-            var wild = entMan.SpawnEntity("WGXenoWeedsWild", map.GridCoords);
-            var hive = entMan.SpawnEntity("XenoWeeds", map.GridCoords);
+            var wild = entMan.SpawnAttachedTo("WGXenoWeedsWild", map.GridCoords);
+            var hive = entMan.SpawnAttachedTo("XenoWeeds", map.GridCoords);
             spawned.Add(wild);
             spawned.Add(hive);
             Assert.That(entMan.HasComponent<XenoWeedsSpreadingComponent>(wild), Is.False, "Wild weeds carry a spreading timer.");

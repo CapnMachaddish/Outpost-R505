@@ -75,6 +75,10 @@
       - Book
       - Pen
       - Handcuffs
+      # WOLFGATE(Feedback) START: litter with no materials to give back
+      - Document
+      - SignalFlareLauncher # flare guns
+      # WOLFGATE END
     blacklist:
       components:
       - Material

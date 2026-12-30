@@ -37,6 +37,7 @@
     - SqueakishTranslator
     - NovaCygniClassicalTranslator
     - FelyaicTranslator
+    - WGSkrellianTranslator # WOLFGATE(RaceSkrell): the Skrell's own language
 
 - type: entity
   parent: TechDiskBase
@@ -89,6 +90,7 @@
     - NewKinPidginTranslatorImplanter # Vox
     - AzazibaTranslator
     - AzazibaTranslatorImplanter
+    - WGMachineTranslatorImplanter # WOLFGATE(Species): Encoded Audio for organics
     - ScratchTranslatorImplanter
     - SqueakishTranslatorImplanter
     - NovaCygniClassicalTranslatorImplanter
@@ -97,3 +99,4 @@
     - SqueakishTranslator
     - NovaCygniClassicalTranslator
     - FelyaicTranslator
+    - WGSkrellianTranslator # WOLFGATE(RaceSkrell): the Skrell's own language

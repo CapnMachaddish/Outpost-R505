@@ -1,0 +1,62 @@
+  # Chimeras and Letoferol
+
+Chimeras are the result of a bioweapon chemical known as **[color=#a84387]Letoferol[/color]**.
+
+  <Box>
+    <GuideEntityEmbed Entity="SyringeLetoferol"/>
+    <GuideEntityEmbed Entity="MobLetoferolHorror"/>
+  </Box>
+
+There are 2 types of Letoferol:
+ - There is *[color=#ebba34]natural Letoferol[/color]*, which is the pure form made in Chimeras. It is their bloodstream, and it is injected with their spike and melee attacks.
+ - However, to get your infection in the first place, there is of course the base lab-grown *[color=#a84387]Letoferol[/color]*, which is a weaker kind, but still dangerous.
+
+  <GuideReagentEmbed Reagent="Letoferol"/>
+  <GuideReagentEmbed Reagent="NaturalLetoferol"/>
+
+  <Box>
+    <GuideEntityEmbed Entity="ChimeraFleshKudzu"/>
+  </Box>
+
+Natural Letoferol will spread biomass on tiles it's exposed to. This can make killing a Chimera a difficult task, as this biomass will spread and slowdown non-Chimeras on it.
+ - To avoid the spread of biomass, options that don't involve bleeding are suggested (such as chemicals, acid or fire).
+
+Both types of Letoferol will not turn people into Chimera outside of critical condition. 
+  
+## Mesotaxinide and Mesophenerol
+
+  There are 2 cures for a Chimera infection, the advanced [color=#437ca8]**Mesotaxinide**[/color], and the much simpler, but less effective [color=#4ca832]**Mesophenerol**[/color].
+   - Mesotaxinide will do extreme damage on contact with Chimeras, so a spray or nozzle with the substance is the absolute best option for killing Chimeras.
+   - To create Mesotaxinide, you can use [color=#a85832]protoletoferol[/color] from putting [color=#ebba34]natural Letoferol[/color] or normal [color=#a84387]Letoferol[/color] in a electrolysis machine.
+   - Protoletoferol is mostly harmless, and its only use is for Mesotaxinide.
+
+  <GuideReagentEmbed Reagent="Mesotaxinide"/>
+  <GuideReagentEmbed Reagent="Mesophenerol"/>
+  <GuideReagentEmbed Reagent="ProtoLetoferol"/>
+
+## Ruling, Goals, and Abilities
+
+  As a Chimera, your goal is simply to infect as many as possible, at any cost.
+
+  - To help you with this task, you can access a hivemind with the **"+"** prefix before your chat messages.
+  - Chimeras are also capable of complex interactions, including **[color=#40648f]surgery[/color]**, **[color=cyan]flying ships[/color]**, and even using **[color=orange]gunnery consoles[/color]**.
+  - However, you will have severely reduced accuracy with ranged weapons even if you can hold and use them.
+  - Your [color=yellow]bone spike[/color] ability will fire a spread of 7 letoferol-tipped bone spikes. It may not be enough to infect, but it'll still do decent damage to your opponents from the effects of Natural Letoferol in a bloodstream.
+  - Chimeras also have a few slots for storage, and have access to an internal 5x5 storage.
+  - Unarmed slashing will inject 2.5u of Natural Letoferol to someone. You can do a lot of difficult to heal, lasting damage if you can stack enough Letoferal inside someone, and turn them if they fall into critical condition with enough still inside. However, both of the above cures also purge Letoferal from inside the bloodstream.
+
+  **[color=red]Chimeras are still affected by [faction base rules](MonolithRuleConflictFourPortStriking) and [safezone rules](MonolithRuleRoleplaySevenSafeZones)[/color]**
+
+## Organs
+
+  Most of a Chimera's abilities are in its [color=yellow]organs[/color].
+
+  <Box>
+    <GuideEntityEmbed Entity="OrganChimeraHeart"/>
+    <GuideEntityEmbed Entity="OrganChimeraLungs"/>
+    <GuideEntityEmbed Entity="OrganChimeraStomach"/>
+    <GuideEntityEmbed Entity="OrganChimeraLiver"/>
+  </Box>
+
+  These organs are impossible to surgically remove as they disintegrate into traces of Letoferol upon being touched.
+

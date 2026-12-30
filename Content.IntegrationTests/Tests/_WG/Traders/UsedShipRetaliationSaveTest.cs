@@ -42,16 +42,16 @@ public sealed class UsedShipRetaliationSaveTest
         {
             var grid = maps.CreateGridEntity(map.MapId);
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
-            var npc = entMan.SpawnEntity("WGRetaliationSaveDummy", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+            var npc = entMan.SpawnAttachedTo("WGRetaliationSaveDummy", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
 
             var memories = entMan.GetComponent<NPCRetaliationComponent>(npc).AttackMemories;
             // Attackers that were deleted, and one that is a mob the map loader will not write out.
-            var dead1 = entMan.SpawnEntity(null, map.MapCoords);
-            var dead2 = entMan.SpawnEntity(null, map.MapCoords);
+            var dead1 = entMan.Spawn(null, map.MapCoords);
+            var dead2 = entMan.Spawn(null, map.MapCoords);
             memories[dead1] = TimeSpan.FromMinutes(5);
             memories[dead2] = TimeSpan.FromMinutes(5);
-            memories[entMan.SpawnEntity("WGRetaliationSaveAttacker", map.MapCoords)] = TimeSpan.FromMinutes(5);
-            memories[entMan.SpawnEntity("WGRetaliationSaveAttacker", map.MapCoords)] = TimeSpan.FromMinutes(5);
+            memories[entMan.Spawn("WGRetaliationSaveAttacker", map.MapCoords)] = TimeSpan.FromMinutes(5);
+            memories[entMan.Spawn("WGRetaliationSaveAttacker", map.MapCoords)] = TimeSpan.FromMinutes(5);
             entMan.DeleteEntity(dead1);
             entMan.DeleteEntity(dead2);
 

@@ -180,6 +180,10 @@ public abstract partial class SharedMindSystem : EntitySystem
             args.PushMarkup($"[color=mediumpurple]{Loc.GetString("comp-mind-examined-catatonic", ("ent", uid))}[/color]");
         else if (!hasActiveSession)
             args.PushMarkup($"[color=yellow]{Loc.GetString("comp-mind-examined-ssd", ("ent", uid))}[/color]");
+
+        // WOLFGATE(SsdIndicator): roughly how long a living SSD body has been away (#1321)
+        if (!dead && hasUserId != null && !hasActiveSession)
+            WgExamineSsdTime(uid, args);
     }
 
     /// <summary>

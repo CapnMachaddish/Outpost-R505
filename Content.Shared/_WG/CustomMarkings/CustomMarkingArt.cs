@@ -522,6 +522,67 @@ public sealed class CustomMarkingArt
         return moved;
     }
 
+    /// <summary>Whether two drawings can be one: on the same canvas, and in time where both are animated.</summary>
+    public bool CanMerge(CustomMarkingArt other)
+    {
+        return Size == other.Size
+               && (Frames == 1 || other.Frames == 1
+                   || PingPongs == other.PingPongs && _frameTimes.AsSpan().SequenceEqual(other._frameTimes));
+    }
+
+    /// <summary>
+    /// This art with other art that <see cref="CanMerge"/> drawn over it: what either erases is erased, and what shows
+    /// keeps its glow. A still one is in every frame of an animated one.
+    /// </summary>
+    public CustomMarkingArt Under(CustomMarkingArt over)
+    {
+        var merged = (over.Frames > 1 ? over : this).Clone();
+        CustomMarkingErase.Add(merged.Erase, Erase);
+        CustomMarkingErase.Add(merged.Erase, over.Erase);
+        for (var frame = 0; frame < merged.Frames; frame++)
+        {
+            var (low, high) = (Math.Min(frame, Frames - 1), Math.Min(frame, over.Frames - 1));
+            for (var facing = 0; facing < Facings; facing++)
+            {
+                for (var y = 0; y < Size; y++)
+                {
+                    for (var x = 0; x < Size; x++)
+                    {
+                        var below = GetPixel(low, facing, x, y);
+                        var above = over.GetPixel(high, facing, x, y);
+                        merged.SetPixel(frame, facing, x, y, Blend(below, above));
+                        merged.SetGlow(frame, facing, x, y, above.A >= SolidAlpha || below.A == 0
+                            ? over.IsGlowing(high, facing, x, y)
+                            : IsGlowing(low, facing, x, y));
+                    }
+                }
+            }
+        }
+
+        return merged;
+    }
+
+    /// <summary>A pixel drawn over another, both straight-alpha.</summary>
+    private static Rgba32 Blend(Rgba32 below, Rgba32 above)
+    {
+        if (above.A == byte.MaxValue || below.A == 0)
+            return above;
+
+        if (above.A == 0)
+            return below;
+
+        var top = above.A / (float) byte.MaxValue;
+        var rest = below.A / (float) byte.MaxValue * (1 - top);
+        var alpha = top + rest;
+        return new Rgba32(Channel(above.R, below.R), Channel(above.G, below.G), Channel(above.B, below.B),
+            (byte) MathF.Round(alpha * byte.MaxValue));
+
+        byte Channel(byte over, byte under)
+        {
+            return (byte) Math.Clamp(MathF.Round((over * top + under * rest) / alpha), byte.MinValue, byte.MaxValue);
+        }
+    }
+
     /// <summary>How long a frame shows, in milliseconds.</summary>
     public int GetFrameTime(int frame)
     {

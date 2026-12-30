@@ -6975,7 +6975,6 @@ entities:
   - uid: 1025
     components:
     - type: Transform
-      anchored: False
       rot: -1.5707963267948966 rad
       pos: 2.5,-5.5
       parent: 1
@@ -6984,8 +6983,6 @@ entities:
       - 8
       - 4
       - 1003
-    - type: Physics
-      bodyType: Dynamic
   - uid: 1026
     components:
     - type: Transform

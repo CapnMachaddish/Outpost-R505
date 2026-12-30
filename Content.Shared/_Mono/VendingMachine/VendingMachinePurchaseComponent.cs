@@ -13,7 +13,8 @@ public sealed partial class VendingMachinePurchaseComponent : Component
     /// The grid ID where this entity was purchased from a vending machine.
     /// Used to determine if the same-grid discount should apply.
     /// </summary>
-    [DataField] // WOLFGATE(Performance): not networked, the client never reads it and the grid can be deleted first
+    // WOLFGATE(LiveFixes): not saved, the grid is never in the save with the item; the price below still is
+    [ViewVariables] // WOLFGATE(Performance): not networked, the client never reads it and the grid can be deleted first
     public EntityUid PurchaseGrid;
 
     /// <summary>

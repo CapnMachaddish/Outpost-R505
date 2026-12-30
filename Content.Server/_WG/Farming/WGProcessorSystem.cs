@@ -101,7 +101,7 @@ public sealed partial class WGProcessQueued
 }
 
 /// <summary>Runs processing machines: an item used on one starts a batch of the first recipe that takes it.</summary>
-public sealed class WGProcessorSystem : EntitySystem
+public sealed partial class WGProcessorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -357,7 +357,7 @@ public sealed class WGProcessorSystem : EntitySystem
 
         var at = Transform(ent).Coordinates;
         foreach (var id in ent.Comp.LoadedIds)
-            Spawn(id, at);
+            SpawnAttachedTo(id, at);
         foreach (var queued in ent.Comp.Queue)
         {
             GiveBack(ent, queued);
@@ -367,7 +367,7 @@ public sealed class WGProcessorSystem : EntitySystem
             if (ent.Comp.Stock.GetValueOrDefault(needs.Id) < ent.Comp.StockCap)
                 ent.Comp.Stock[needs.Id] = ent.Comp.Stock.GetValueOrDefault(needs.Id) + 1;
             else
-                Spawn(needs, at);
+                SpawnAttachedTo(needs, at);
         }
         ent.Comp.Queue.Clear();
         ent.Comp.Loading = null;
@@ -517,7 +517,7 @@ public sealed class WGProcessorSystem : EntitySystem
                 continue;
             }
 
-            var made = Spawn(pick.Id, Transform(ent).Coordinates);
+            var made = SpawnAttachedTo(pick.Id, Transform(ent).Coordinates);
             if (quality != WGCropQuality.Normal)
                 EnsureComp<WGProduceQualityComponent>(made).Quality = quality;
         }
@@ -556,7 +556,7 @@ public sealed class WGProcessorSystem : EntitySystem
             return;
         }
 
-        var back = Spawn(queued.Item, Transform(ent).Coordinates);
+        var back = SpawnAttachedTo(queued.Item, Transform(ent).Coordinates);
         if (queued.Quality != WGCropQuality.Normal)
             EnsureComp<WGProduceQualityComponent>(back).Quality = queued.Quality;
     }

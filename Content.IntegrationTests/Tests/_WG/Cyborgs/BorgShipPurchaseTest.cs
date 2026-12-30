@@ -31,14 +31,14 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests._WG.Cyborgs;
 
 /// <summary>
-/// A cyborg buys a ship with the ID card its tool module issues, and can take the deeded card back.
+/// A cyborg buys a ship with the ID card its gripper module issues, and can take the deeded card back.
 /// </summary>
 [TestFixture]
 public sealed class BorgShipPurchaseTest
 {
     private const string Borg = "BorgChassisEngineer";
     private const string Cell = "PowerCellHigh";
-    private const string Tool = "BorgModuleTool";
+    private const string Gripper = "WGBorgModuleGripper";
     private const string Card = "WGBorgIdCard";
     private const string Console = "ComputerShipyard";
     private const string Vessel = "Guppy";
@@ -83,10 +83,10 @@ public sealed class BorgShipPurchaseTest
             entMan.EnsureComponent<StationSectorServiceHostComponent>(station);
             entMan.System<StationSystem>().AddGridToStation(station, gridUid);
 
-            console = entMan.SpawnEntity(Console, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            borg = entMan.SpawnEntity(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            console = entMan.SpawnAttachedTo(Console, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            borg = entMan.SpawnAttachedTo(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
 
-            var cell = entMan.SpawnEntity(Cell, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            var cell = entMan.SpawnAttachedTo(Cell, new EntityCoordinates(gridUid, 1.5f, 0.5f));
             containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true);
 
             // The account is read through the player's preferences, so the cyborg needs a real session.
@@ -104,10 +104,10 @@ public sealed class BorgShipPurchaseTest
             var modules = entMan.GetComponent<BorgChassisComponent>(borg).ModuleContainer.ContainedEntities;
             borgs.InstallAllModules(borg);
             borgs.UnselectModule(borg);
-            borgs.SelectModule(borg, modules.Single(m => Proto(m) == Tool));
+            borgs.SelectModule(borg, modules.Single(m => Proto(m) == Gripper));
 
             var card = hands.EnumerateHeld(borg).SingleOrDefault(held => Proto(held) == Card);
-            Assert.That(card.IsValid(), "The tool module issued no ID card.");
+            Assert.That(card.IsValid(), "The gripper module issued no ID card.");
 
             var account = entMan.GetComponent<BankAccountComponent>(borg);
             if (account.Balance < vessel.Price)
@@ -182,11 +182,11 @@ public sealed class BorgShipPurchaseTest
 
             entMan.EnsureComponent<StationSectorServiceHostComponent>(entMan.Spawn());
 
-            trader = entMan.SpawnEntity(Dealer, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            entMan.SpawnEntity(Table, new EntityCoordinates(gridUid, 0.5f, -0.5f));
-            borg = entMan.SpawnEntity(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            trader = entMan.SpawnAttachedTo(Dealer, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Table, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            borg = entMan.SpawnAttachedTo(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
 
-            var cell = entMan.SpawnEntity(Cell, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            var cell = entMan.SpawnAttachedTo(Cell, new EntityCoordinates(gridUid, 1.5f, 0.5f));
             containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true);
 
             minds.WipeMind(session.ContentData()?.Mind);
@@ -201,10 +201,10 @@ public sealed class BorgShipPurchaseTest
             var modules = entMan.GetComponent<BorgChassisComponent>(borg).ModuleContainer.ContainedEntities;
             borgs.InstallAllModules(borg);
             borgs.UnselectModule(borg);
-            borgs.SelectModule(borg, modules.Single(m => Proto(m) == Tool));
+            borgs.SelectModule(borg, modules.Single(m => Proto(m) == Gripper));
 
             card = hands.EnumerateHeld(borg).SingleOrDefault(held => Proto(held) == Card);
-            Assert.That(card.IsValid(), "The tool module issued no ID card.");
+            Assert.That(card.IsValid(), "The gripper module issued no ID card.");
 
             Assert.That(hands.TryDrop(borg, card), "The cyborg could not let go of its card.");
             entMan.System<SharedTransformSystem>().SetCoordinates(card, new EntityCoordinates(gridUid, 0.5f, -0.5f));

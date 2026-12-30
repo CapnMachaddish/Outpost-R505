@@ -67,6 +67,7 @@ public sealed partial class MarketUiFragment : BoxContainer
     private readonly BoxContainer _sector;
 
     private WGMarketUiState? _state;
+    private WGMarketUiState? _publicState;
 
     private readonly EntityUid _loader;
     /// <summary>Null outside a running game, such as a UI test with no entity systems.</summary>
@@ -199,6 +200,7 @@ public sealed partial class MarketUiFragment : BoxContainer
     /// </summary>
     public void UpdatePublicState(WGMarketUiState state)
     {
+        _publicState = state;
         if (!state.Private)
         {
             _market?.Forget(_loader);
@@ -222,7 +224,21 @@ public sealed partial class MarketUiFragment : BoxContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (_privateVersion < 0 || _market?.Private(_loader) is not { } full || full.Version == _privateVersion)
+        if (_privateVersion < 0 || _publicState == null)
+            return;
+
+        // A handoff can leave this window open while the new holder receives private updates.
+        if (_market?.Private(_loader) is not { } full)
+        {
+            if (_privateVersion > 0)
+            {
+                _privateVersion = 0;
+                UpdateState(_publicState);
+            }
+            return;
+        }
+
+        if (full.Version == _privateVersion)
             return;
 
         _privateVersion = full.Version;
@@ -406,6 +422,9 @@ public sealed partial class MarketUiFragment : BoxContainer
 
         if (price.Stock is { } stock)
             row.AddChild(Dimmed(Loc.GetString("wg-market-price-stock", ("stock", stock)), 48));
+
+        if (price.Wanted is { } wanted)
+            row.AddChild(Dimmed(Loc.GetString("wg-market-price-wanted", ("count", wanted)), 60));
 
         row.AddChild(Dimmed(Loc.GetString("wg-market-price-weight", ("tonnes", price.Tonnes),
             ("perTonne", price.Tonnes > 0 ? (int) (price.Amount / price.Tonnes) : 0)), 78));

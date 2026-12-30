@@ -1,3 +1,6 @@
+# WOLFGATE(Branding) START: Monolith's changelog is kept as history; only admins see its tab
+AdminOnly: true
+# WOLFGATE END
 Entries:
 - author: Ark
   changes:

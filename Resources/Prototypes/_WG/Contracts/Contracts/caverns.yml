@@ -14,6 +14,8 @@
   weight: 0.9
   minCrew: 2
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -36,6 +38,8 @@
   weight: 0.5
   minCrew: 3
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -57,6 +61,8 @@
   minutes: 70
   weight: 0.8
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRecovery
     wrecks: []
     item: WGContractCavernRelicCore
@@ -77,6 +83,8 @@
   minutes: 70
   weight: 1.0
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRecovery
     wrecks: []
     item: WGContractCavernBlackBox

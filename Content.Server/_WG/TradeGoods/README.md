@@ -1,5 +1,7 @@
 # TradeGoods
 
+Drag a loose trade crate onto a turn-in chute to sell it, including as a borg. The chute applies the same checks and prices as a hand delivery.
+
 The trade-crate economy, modelled on Starsector: stations use and make goods, surplus is owed to whoever is short, freighters
 deliver it, and prices at every chute and vendor follow how full a station's shelf is, with sector events on top and a reason
 players can see. [`DESIGN.md`](../../../Docs/_WG/TradeGoods/DESIGN.md) sets out the model and its numbers. Industries
@@ -12,12 +14,13 @@ for the holder alone: traders who won't deal with them and what the war pays the
 helm's business (CargoLoad). Every PDA gets the app: `WGMarketCartridgeSystem` appends it to each PDA's preinstalled
 programs at startup, since most PDA prototypes replace the base list. Only open copies refresh, every 5 s. Hitting a
 trade crate with the app open names the station paying most for that crate now (`BestSale`), skipping chutes that
-would refuse it; a hidden market is named only to an underground company's members. Its Prices
+would refuse it; hidden markets are named only to underground companies and to Vagrants and Mercenaries with a contact. Its Prices
 tab groups stations by faction (`marketFactions`, matched by chute). Hidden markets (`hiddenChutes`: PDV Helios and the
-Underground fence) go to a separate Underground tab, and only holders of an `undergroundCompanies` company (PDV and the
-Underground's godfathers and fugitives) are sent them, along with alerts naming them. UI state reaches every client near a PDA, so for those holders the networked state is a public stand-in and the
+Underground fence) go to a separate Underground tab, and members of `undergroundCompanies` and Vagrants and Mercenaries introduced at the Filthy Grail
+are sent them, along with alerts naming them, as is anyone holding a
+`WGUndergroundLookComponent` that hasn't run out (a contractor's favour grants one through `GrantUndergroundLook`). UI state reaches every client near a PDA, so for those holders the networked state is a public stand-in and the
 full state goes to the viewers alone (`WGMarketPrivateStateEvent`, kept by the client `WGMarketSystem`). The Sector Exchange speaks on the cargo channel (`Supply`), heard on a headset with the cargo key; lines
-naming a hidden market go only to the underground companies (`WGTradeMarketSystem.Announce`), and a low sale's "best now"
+naming a hidden market go only to those with market access (`WGTradeMarketSystem.Announce`), and a low sale's "best now"
 hint never names one.
 A chute offered something it doesn't buy says so instead of only buzzing.
 `stations.yml` adds the chutes and vendors Monolith's maps lack: chutes at MMC Hokkaido and Anvilhold Drydock, and
@@ -112,25 +115,37 @@ stock. Materials aboard a ship count toward its cargo value (`WGTradeMaterialCar
 raiders. Crates built from materials use about 90% of their vendor price in them; crates built from reagents, parts
 or cloth only have a heavier steel shell, and fissile fuel is unchanged.
 
+Faction stock (`WGFactionStockSystem`, #636): at a station a contractor with `companies` calls home, `factionStockShare` (half)
+of the `materialGoods` sold at the pallets goes to the faction instead of the shelf. It is a count per material on the
+station (`WGFactionStockComponent`), ore counted as what it smelts into (`factionStockOres`), and it never becomes
+material. Only what a ship voucher printed by one of the station's lathes is made of is kept; the rest stays on the shelf.
+A lathe on the station that starts a voucher spends the count first and its own stock for the rest (`Draw`), and its
+readiness, queue and tooltip count it (`WgMaterialAmount`). Nothing refunds a started print, so none of it can come back
+as sheets. A recipe qualifies only if its voucher has no price, is on the sale blacklist and has no material makeup
+(`IsShipVoucher`). Examining the station's material silo lists the stock. Pallets pay as if the kept half were still on the
+shelf (`WGMaterialPriceLagComponent.Kept`), so sellers are paid the same and a sale split into small lots gains nothing.
+Freight tops the shelf up to the target less what is kept, for the same reason. Plastitanium and composite are kept too
+(`factionStockGoods`). They stay off the curve, so their pay is the same at any stock.
+
 Contraband (`WGTradeContrabandSystem`, `contrabandGoods`): the smuggling crate is sold by the Underground's fence vendor
 (`WGVendingMachineFence`) and bought well by every open chute, after the usual
 haul, at a fixed street price: sales never glut it, no event raises what chutes pay for it and buying it never makes
-the vendor dearer. It doubles its price (15,000 to buy, 30,000 to sell) for a seller with no heat on them: a sale adds
-the crate's street price to the seller's heat, the one narcotics use (WolfChem `WGNarcoticHeatSystem`), the chute pays a
-hot seller less (`wg-trade-reason-heat`, shown in their quotes only), Caelestinus Security, the TSF and the PDV get
-its tip-off, which never names anyone, and a seller who sells past the hot line gets its warrant, which pays whoever brings them down.
-Each sale also drops `contrabandTelecrystals`
-telecrystals at the chute, the black market's steady source of them. It shows on radar from other grids like the PDV supply crates. It is Frontier contraband, so security can seize it at their contraband pallet for
+the vendor dearer. The vendor's bulk screen takes up to `contrabandOrderLimit` (5) crates an order at that price and delivers
+them like any other cart. A crate costs 25,000 and sells for 55,000 before heat. The heat penalty bottoms out at 38,500.
+Each sale adds 250,000 heat to the seller. Customs can report the recorded carrier's class from the first crate.
+Three quick sales put a fresh seller at 750,000 heat, above the default 650,000 warrant threshold.
+The chute pays `contrabandTelecrystals` (3 TC) plus two if the seller was already hot with
+a live Customs warrant. It shows on radar from other grids like the PDV supply crates. It is Frontier contraband, so security can seize it at their contraband pallet for
 faction credits. Hidden markets don't buy it. While the Reaver campaign runs, every few crates sold at open chutes fund the Reavers (ReaverCampaign `.Funding`).
 
 Only the drop buys it (`WGTradeContrabandSystem.Drop`): one open station whose chute lists contraband, never a
 wandering merchant, hidden market or blockaded station. Every other open chute refuses a smuggling crate with a popup.
 The drop moves every `contrabandDropInterval` (30 minutes, and never to the same station twice running when there is
-another), or at once if its station is gone. The underground companies are told where it went in chat and see it, with
+another), or at once if its station is gone. Players with market access are told where it went in chat and see it, with
 its countdown, in the Market app's alerts and as its own card at the top of the Underground tab
 (`WGMarketCartridgeSystem.DropCard`); a Market app hint on a smuggling crate names the drop only to them. The open
 station cards on the Prices tab leave contraband out while there is a drop, so lawful players see no price for it.
-Security is tipped off on `contrabandAlertChannel` `contrabandDropLeak` (10 minutes) after each move. A
+Security is tipped off on `contrabandAlertChannel` `contrabandDropLeak` (5 minutes) after each move. A
 `contrabandDropInterval` of zero lets every open chute buy contraband, and the Prices tab lists it again. The drop only moves in round; `Rotate`, `Leak` and `TickDrop` are public for tests.
 
 Priority deliveries (consignments in code, `WGTradeSpecialCrateSystem`): a crate appears at one station's chute, bound
@@ -170,6 +185,10 @@ Faucet bound: a station's demand for a good is what it uses and exports, a few c
 curve to the good's floor and has to move on. A sale dents a price by about 1% a crate above target. Fertilizer's floor of 1000 is
 still well over the roughly 260 in materials it costs to print.
 
+The component bag, `WGComponentBag`, is a recoloured construction bag that holds trade components (`EconomyGood`) but
+not matter bins, which hold reagents. It is sold, printed and offered as a contractor loadout wherever the construction
+bag is, at the same price (#33, #962).
+
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -180,12 +199,16 @@ still well over the roughly 260 in materials it costs to print.
 - [`Content.Server/_WG/TradeGoods/CargoSystem.Materials.cs`](CargoSystem.Materials.cs)
 - [`Content.Server/_WG/TradeGoods/Commands/WGTradeCommand.cs`](Commands/WGTradeCommand.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGContrabandDropExemptComponent.cs`](Components/WGContrabandDropExemptComponent.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGFactionStockComponent.cs`](Components/WGFactionStockComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGSpecialCrateComponents.cs`](Components/WGSpecialCrateComponents.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGTradeBuyerCapBonusComponent.cs`](Components/WGTradeBuyerCapBonusComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGTradeMarketComponent.cs`](Components/WGTradeMarketComponent.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGUndergroundLookComponent.cs`](Components/WGUndergroundLookComponent.cs)
 - [`Content.Server/_WG/TradeGoods/DispenserSystem.TradeGoods.cs`](DispenserSystem.TradeGoods.cs)
 - [`Content.Server/_WG/TradeGoods/MarketSystem.Materials.cs`](MarketSystem.Materials.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGChainRadiationExamineSystem.cs`](Systems/WGChainRadiationExamineSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGCrateMaterialStorageSystem.cs`](Systems/WGCrateMaterialStorageSystem.cs)
+- [`Content.Server/_WG/TradeGoods/Systems/WGFactionStockSystem.cs`](Systems/WGFactionStockSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGMarketCartridgeSystem.cs`](Systems/WGMarketCartridgeSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeContrabandSystem.cs`](Systems/WGTradeContrabandSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeContrabandSystem.Drop.cs`](Systems/WGTradeContrabandSystem.Drop.cs)
@@ -212,6 +235,7 @@ still well over the roughly 260 in materials it costs to print.
 ### Shared
 
 - [`Content.Shared/_WG/TradeGoods/WGMarketUiState.cs`](../../../Content.Shared/_WG/TradeGoods/WGMarketUiState.cs)
+- [`Content.Shared/_WG/TradeGoods/WGTradeChuteDropSystem.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeChuteDropSystem.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeCrateMarketComponent.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeCrateMarketComponent.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeMarketPrototype.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeMarketPrototype.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeOriginComponent.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeOriginComponent.cs)
@@ -226,9 +250,11 @@ still well over the roughly 260 in materials it costs to print.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/TradeGoods/ComponentBagMagnetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/ComponentBagMagnetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/TradeGoods/FactionStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/FactionStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketAppTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketAppTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketBestSaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketBestSaleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketPdaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketPdaTest.cs)
@@ -254,6 +280,7 @@ still well over the roughly 260 in materials it costs to print.
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/TradeGoods/component_bag.yml`](../../../Resources/Prototypes/_WG/TradeGoods/component_bag.yml)
 - [`Resources/Prototypes/_WG/TradeGoods/economy.yml`](../../../Resources/Prototypes/_WG/TradeGoods/economy.yml)
 - [`Resources/Prototypes/_WG/TradeGoods/entities.yml`](../../../Resources/Prototypes/_WG/TradeGoods/entities.yml)
 - [`Resources/Prototypes/_WG/TradeGoods/market.yml`](../../../Resources/Prototypes/_WG/TradeGoods/market.yml)
@@ -276,6 +303,7 @@ still well over the roughly 260 in materials it costs to print.
 
 ## Non-modular edits
 
+- [`Content.Client/Lathe/UI/LatheMenu.xaml.cs`](../../../Content.Client/Lathe/UI/LatheMenu.xaml.cs): a faction's stock counts toward its ship vouchers
 - [`Content.Client/VendingMachines/UI/VendingMachineMenu.xaml.cs`](../../../Content.Client/VendingMachines/UI/VendingMachineMenu.xaml.cs): trade vendors show the station's live price
 - [`Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs`](../../../Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs): the menu reads the vendor's live trade-good prices
 - [`Content.Server/_Crescent/Dispenser/DispenserSystem.cs`](../../_Crescent/Dispenser/DispenserSystem.cs)
@@ -289,10 +317,20 @@ still well over the roughly 260 in materials it costs to print.
   - every kind of depot spawns once before any repeats, as each sells goods the other doesn't
   - stations take their economy role from their POI
 - [`Content.Server/Cargo/Systems/CargoSystem.Shuttle.cs`](../../Cargo/Systems/CargoSystem.Shuttle.cs): materials pay what the station's stock makes them worth
+- [`Content.Server/Lathe/LatheSystem.cs`](../../Lathe/LatheSystem.cs)
+  - what the faction's stock paid of this print
+  - a faction's stock pays for its ship vouchers first
+  - the other lathes on the station show what is left of the stock
 - [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs)
   - one buyer takes only so many luxury crates
   - trade vendors charge the station's live price
   - the crate counts against its buyer's luxury cap
+- [`Content.Shared/Lathe/SharedLatheSystem.cs`](../../../Content.Shared/Lathe/SharedLatheSystem.cs): a faction's stock counts toward its ship vouchers
+- [`Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs`](../../../Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs)
+  - see below
+  - a blacklisted item ended the scan
+  - an item with no room is passed over; it ended the scan, so nothing smaller went in
+  - back to continue; MaxEntitiesToInsert limits the tries
 - [`Resources/Locale/en-US/paper/paper-misc.ftl`](../../../Resources/Locale/en-US/paper/paper-misc.ftl)
   - the alt depot manifest lists the chemical supplies it makes medical supplies from
   - the CC manifest lists the merged Caelestinus chute table
@@ -332,9 +370,14 @@ still well over the roughly 260 in materials it costs to print.
   - was 600; crates cost real material
   - was 50; crates cost real material
   - was 800; crates cost real material
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/engivend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/engivend.yml): the component bag is sold beside the construction bag (#33)
 - [`Resources/Prototypes/_NF/Entities/Stations/base.yml`](../../../Resources/Prototypes/_NF/Entities/Stations/base.yml): trade crates are materials to lathes, not console stock
 - [`Resources/Prototypes/_NF/Entities/Structures/Specific/TradingCrates/crates.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Specific/TradingCrates/crates.yml): the pallet price follows the selling station's demand
+- [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): offered beside the construction bag (#33)
 - [`Resources/Prototypes/_NF/PointsOfInterest/depots.yml`](../../../Resources/Prototypes/_NF/PointsOfInterest/depots.yml): was StandardFrontierOutpost; pallets price materials by station stock
 - [`Resources/Prototypes/_NF/Recipes/Lathes/chemistry.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/chemistry.yml): medipens use medical stock from medical crates
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml): printed beside the construction bag (#33)
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/salvage_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/salvage_techfab.yml): printed beside the construction bag (#33)
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/engivend.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/engivend.yml): the component bag is sold beside the construction bag (#33)
 
 <!-- WOLFGATE-GENERATED END -->

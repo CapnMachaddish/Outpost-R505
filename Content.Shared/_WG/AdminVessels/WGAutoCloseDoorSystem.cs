@@ -5,7 +5,7 @@ using Content.Shared.Doors.Systems;
 namespace Content.Shared._WG.AdminVessels;
 
 /// <summary>Queues the close of a <see cref="WGAutoCloseDoorComponent"/> door each time it opens.</summary>
-public sealed class WGAutoCloseDoorSystem : EntitySystem
+public sealed partial class WGAutoCloseDoorSystem : EntitySystem
 {
     [Dependency] private SharedDoorSystem _doors = default!;
 

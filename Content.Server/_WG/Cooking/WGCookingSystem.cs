@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Server._WG.Bonfires;
 using Content.Server._WG.Farming;
+using Content.Server._WG.RaceDiona;
+using Content.Server._WG.RaceFelionoid.Pride;
 using Content.Server.Construction;
 using Content.Server.Construction.Components;
 using Content.Server.Nutrition.Components;
@@ -8,6 +10,7 @@ using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._WG.Cooking;
 using Content.Shared._WG.Farming;
+using Content.Shared._WG.RaceSlime;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
@@ -48,6 +51,8 @@ public sealed partial class WGCookingSystem : EntitySystem
     [Dependency] private ConstructionSystem _construction = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private WGBonfireFuelSystem _fire = default!;
+    [Dependency] private WGFruitSystem _fruit = default!;
+    [Dependency] private WGPrideMealSystem _pride = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
@@ -245,7 +250,8 @@ public sealed partial class WGCookingSystem : EntitySystem
     {
         return (CookRecipe(item, WGCookMethod.Bake) != null || HasComp<FoodComponent>(item) || HasComp<WGRawDishComponent>(item)
                 || HeatResult(hearth, item, WGCookMethod.Bake) != null)
-            && CanCook(hearth, item);
+            && CanCook(hearth, item)
+            && _cloth.Refusal(item) == null;
     }
 
     /// <summary>Keeps what the oven can't cook out of it, however it is put in, such as by an automation arm.</summary>
@@ -296,9 +302,17 @@ public sealed partial class WGCookingSystem : EntitySystem
             return;
         }
 
+        // Clothes with something in them, armor and sealed suits stay off the heat.
+        if (HasComp<FoodComponent>(used) && _cloth.Refusal(used) is { } refusal)
+        {
+            args.Handled = true;
+            _popup.PopupEntity(Loc.GetString(refusal, ("item", used)), ent, args.User);
+            return;
+        }
+
         // A pan on the hob takes what can be fried; a pot takes what can be stewed.
         if (onHob is { } cookware && TryComp<WGPanComponent>(cookware, out var pan)
-            && (CookRecipe(used, WGCookMethod.Fry) != null || IsFryable(used) || HeatResult(ent, used, WGCookMethod.Fry) != null))
+            && (HearthRecipe(used, WGCookMethod.Fry) != null || IsFryable(used) || HeatResult(ent, used, WGCookMethod.Fry) != null))
         {
             args.Handled = true;
             if (AddToPan((cookware, pan), used, args.User))
@@ -320,6 +334,12 @@ public sealed partial class WGCookingSystem : EntitySystem
         {
             args.Handled = true;
             Ladle(ladled, (used, transfer), args.User);
+            return;
+        }
+
+        if (onHob is { } refusing && TryComp<WGPotComponent>(refusing, out var refusingPot) && RefuseIngredient((refusing, refusingPot), used, args.User))
+        {
+            args.Handled = true;
             return;
         }
 
@@ -462,7 +482,10 @@ public sealed partial class WGCookingSystem : EntitySystem
         {
             args.Handled = true;
             Ladle(ent, (args.Used, transfer), args.User);
+            return;
         }
+
+        args.Handled = RefuseIngredient(ent, args.Used, args.User);
     }
 
     /// <summary>Puts an ingredient into a boiling pot or kettle to stew or steep; false if the pot didn't take it.</summary>
@@ -516,12 +539,35 @@ public sealed partial class WGCookingSystem : EntitySystem
     /// <summary>Whether an item is an ingredient of a stew of several, whatever it makes alone.</summary>
     private bool StewsWithOthers(EntityUid item)
     {
+        return StewsWithOthers(item, out _);
+    }
+
+    /// <summary>The same, with what to tell the cook about an ingredient that the pot won't take as it is.</summary>
+    private bool StewsWithOthers(EntityUid item, out string? reason)
+    {
+        reason = null;
         _comboIds ??= _proto.EnumeratePrototypes<WGStewRecipePrototype>()
             .SelectMany(r => r.Combine)
             .SelectMany(i => i.Ids)
             .Select(i => i.Id)
             .ToHashSet();
-        return MetaData(item).EntityPrototype?.ID is { } id && _comboIds.Contains(id) || ComboTags().Any(t => _tags.HasTag(item, t));
+        if (!(MetaData(item).EntityPrototype?.ID is { } id && _comboIds.Contains(id)) && !ComboTags().Any(t => _tags.HasTag(item, t)))
+            return false;
+
+        var ev = new WGStewIngredientEvent(item);
+        RaiseLocalEvent(ref ev);
+        reason = ev.Reason;
+        return !ev.Cancelled;
+    }
+
+    /// <summary>Tells a cook why the pot won't have an ingredient. False if it has no reason to give.</summary>
+    private bool RefuseIngredient(Entity<WGPotComponent> pot, EntityUid item, EntityUid user)
+    {
+        if (pot.Comp.Kettle || StewsWithOthers(item, out var reason) || reason == null)
+            return false;
+
+        _popup.PopupEntity(Loc.GetString(reason, ("item", item)), Shown(pot), user);
+        return true;
     }
 
     /// <summary>Combines stewing ingredients into the biggest multi-ingredient stew they make.</summary>
@@ -915,8 +961,11 @@ public sealed partial class WGCookingSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Uses up a kitchen recipe's ingredients: the picked solids whole, and its reagents, from picked vessels first.</summary>
-    private void Consume(EntityUid board, IReadOnlyList<EntityUid> items, FoodRecipePrototype recipe, HashSet<EntityUid> solids)
+    /// <summary>
+    /// Uses up a kitchen recipe's ingredients: the picked solids whole, and its reagents, from picked vessels first. Returns the
+    /// kill that anything it used was cut from, if any.
+    /// </summary>
+    private WGPrideCutComponent? Consume(EntityUid board, IReadOnlyList<EntityUid> items, FoodRecipePrototype recipe, HashSet<EntityUid> solids)
     {
         var drained = new HashSet<EntityUid>();
         foreach (var (reagent, amount) in recipe.IngredientsReagents)
@@ -939,6 +988,8 @@ public sealed partial class WGCookingSystem : EntitySystem
             }
         }
 
+        var kill = _pride.MarkAmong(solids.Concat(drained));
+
         // Food drained dry for a reagent is used up: an egg gives its egg and leaves its shell.
         foreach (var item in drained)
         {
@@ -952,6 +1003,7 @@ public sealed partial class WGCookingSystem : EntitySystem
 
         foreach (var item in solids)
             Del(item);
+        return kill;
     }
 
     /// <summary>Heats one item: it turns into its recipe's result when done, then smokes, then burns.</summary>
@@ -959,6 +1011,10 @@ public sealed partial class WGCookingSystem : EntitySystem
     {
         // Already burned; it can't burn again, or it would warn the cook every minute.
         if (MetaData(food).EntityPrototype?.ID == BurnedMess)
+            return;
+
+        // Something was put in a garment already on the heat: it takes no more, or what is in it would burn with it.
+        if (_cloth.Refusal(food) != null)
             return;
 
         var state = EnsureComp<WGHeatingComponent>(food);
@@ -991,11 +1047,12 @@ public sealed partial class WGCookingSystem : EntitySystem
             Tended(dish, care);
             for (var i = 1; i < kitchen.ResultCount; i++)
             {
-                var extra = container != null ? SpawnCooked(kitchen.Result, container) : Spawn(kitchen.Result, Transform(dish).Coordinates);
+                var extra = container != null ? SpawnCooked(kitchen.Result, container) : SpawnAttachedTo(kitchen.Result, Transform(dish).Coordinates);
                 if (CompOrNull<WGBakedForComponent>(dish)?.Cook is { } cook)
                     EnsureComp<WGBakedForComponent>(extra).Cook = cook;
                 EnsureComp<WGHeatingComponent>(extra).Done = true;
                 SetQuality(extra, rawQuality);
+                _pride.Carry(dish, extra);
                 Tended(extra, care);
             }
 
@@ -1003,7 +1060,7 @@ public sealed partial class WGCookingSystem : EntitySystem
             return;
         }
 
-        if (!state.Done && CookRecipe(food, method) is { } recipe)
+        if (!state.Done && HearthRecipe(food, method) is { } recipe)
         {
             if (state.Heat < recipe.Seconds)
                 return;
@@ -1030,9 +1087,10 @@ public sealed partial class WGCookingSystem : EntitySystem
             Tended(made, care);
             for (var i = 1; i < heated.Count; i++)
             {
-                var extra = container != null ? SpawnCooked(heated.Result, container) : Spawn(heated.Result, Transform(made).Coordinates);
+                var extra = container != null ? SpawnCooked(heated.Result, container) : SpawnAttachedTo(heated.Result, Transform(made).Coordinates);
                 EnsureComp<WGHeatingComponent>(extra).Done = HeatResult(hearth, extra, method) == null;
                 SetQuality(extra, quality);
+                _pride.Carry(made, extra);
                 Tended(extra, care);
             }
 
@@ -1094,15 +1152,17 @@ public sealed partial class WGCookingSystem : EntitySystem
     {
         var quality = keepQuality ? CompOrNull<WGProduceQualityComponent>(item)?.Quality : null;
         var cook = CompOrNull<WGBakedForComponent>(item)?.Cook;
+        var kill = CompOrNull<WGPrideCutComponent>(item);
         var made = ReplaceEntity(item, result);
         SetQuality(made, quality);
+        _pride.Mark(made, kill);
         if (cook is { } by)
             EnsureComp<WGBakedForComponent>(made).Cook = by;
         return made;
     }
 
     /// <summary>Gives an item a quality, if better than normal.</summary>
-    private void SetQuality(EntityUid item, WGCropQuality? quality)
+    public void SetQuality(EntityUid item, WGCropQuality? quality)
     {
         if (quality is { } q && q != WGCropQuality.Normal)
             EnsureComp<WGProduceQualityComponent>(item).Quality = q;
@@ -1154,7 +1214,7 @@ public sealed partial class WGCookingSystem : EntitySystem
         }
         else
         {
-            made = Spawn(result, Transform(item).Coordinates);
+            made = SpawnAttachedTo(result, Transform(item).Coordinates);
             Del(item);
         }
 
@@ -1284,6 +1344,10 @@ public sealed partial class WGCookingSystem : EntitySystem
     public List<(EntProtoId Result, int Count)> ChopOptions(EntityUid item)
     {
         var options = new List<(EntProtoId Result, int Count)>();
+        // Pieces of jellied food wouldn't say who made it.
+        if (HasComp<WGJelliedComponent>(item))
+            return options;
+
         if (ChopRecipe(item) is { } recipe)
             options.Add((recipe.Result, recipe.Count));
         if (TryComp<SliceableFoodComponent>(item, out var slice) && slice.Slice is { } piece && options.All(o => o.Result != piece))
@@ -1318,7 +1382,10 @@ public sealed partial class WGCookingSystem : EntitySystem
         var count = score >= 0.5f ? pieces : Math.Max(1, pieces - 1);
         var name = Name(item);
         var quality = CompOrNull<WGProduceQualityComponent>(item)?.Quality;
-        var bonus = option == 0 ? ChopRecipe(item) : null;
+        // Slices of fruit a Diona bore are worth as little as the fruit.
+        var borne = HasComp<WGBorneFruitComponent>(item);
+        var bonus = option == 0 && !borne ? ChopRecipe(item) : null;
+        var kill = CompOrNull<WGPrideCutComponent>(item);
         // The pieces share what is left in the item, as slicing does: a half-eaten or poisoned item gives the same.
         Solution? left = null;
         var trash = new List<EntProtoId>();
@@ -1336,6 +1403,9 @@ public sealed partial class WGCookingSystem : EntitySystem
         {
             var piece = SpawnInContainerOrDrop(result, board, WGPrepBoardComponent.Contents);
             SetQuality(piece, quality);
+            if (borne)
+                _fruit.MarkBorne(piece);
+            _pride.Mark(piece, kill);
             if (left != null)
                 FillPiece(piece, left.SplitSolution(share));
         }
@@ -1590,11 +1660,13 @@ public sealed partial class WGCookingSystem : EntitySystem
                 continue;
 
             var quality = Average(used);
+            var kill = _pride.MarkAmong(used);
             var care = used.Count == 0 ? 0f : used.Max(CareOf);
             foreach (var item in used)
                 Del(item);
             var dish = SpawnInContainerOrDrop(recipe.Result, board, WGPrepBoardComponent.Contents);
             SetQuality(dish, quality);
+            _pride.Mark(dish, kill);
             // The care that went into an ingredient (kneaded dough, rolled pastry) goes on into the dish.
             AddCare(dish, care);
             return dish;
@@ -1611,7 +1683,7 @@ public sealed partial class WGCookingSystem : EntitySystem
 
         var dishQuality = Average(solids);
         var dishCare = solids.Count == 0 ? 0f : solids.Max(CareOf);
-        Consume(board, items, kitchen, solids);
+        var dishKill = Consume(board, items, kitchen, solids);
         if ((kitchen.RecipeType & (int) MicrowaveRecipeType.Assembler) != 0)
         {
             EntityUid? first = null;
@@ -1619,6 +1691,7 @@ public sealed partial class WGCookingSystem : EntitySystem
             {
                 var made = SpawnInContainerOrDrop(kitchen.Result, board, WGPrepBoardComponent.Contents);
                 SetQuality(made, dishQuality);
+                _pride.Mark(made, dishKill);
                 // Ready as it is: the care that went into its ingredients shows now.
                 Tended(made, dishCare);
                 first ??= made;
@@ -1629,6 +1702,7 @@ public sealed partial class WGCookingSystem : EntitySystem
 
         var unbaked = SpawnRawDish(kitchen, board, WGPrepBoardComponent.Contents, dishQuality);
         AddCare(unbaked, dishCare);
+        _pride.Mark(unbaked, dishKill);
         return unbaked;
     }
 

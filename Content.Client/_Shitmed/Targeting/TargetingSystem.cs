@@ -24,6 +24,7 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
         SubscribeLocalEvent<TargetingComponent, ComponentStartup>(OnTargetingStartup);
         SubscribeLocalEvent<TargetingComponent, ComponentShutdown>(OnTargetingShutdown);
         SubscribeNetworkEvent<TargetIntegrityChangeEvent>(OnTargetIntegrityChange);
+        SubscribeLocalEvent<TargetingComponent, AfterAutoHandleStateEvent>(OnTargetingState); // WOLFGATE(LimbTargeting): the limb status comes with the state
 
         CommandBinds.Builder
         .Bind(ContentKeyFunctions.TargetHead,
@@ -52,7 +53,8 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
     private void HandlePlayerAttached(EntityUid uid, TargetingComponent component, LocalPlayerAttachedEvent args)
     {
         TargetingStartup?.Invoke(component);
-        PartStatusStartup?.Invoke(component);
+        if (component.TakesLimbHits) // WOLFGATE(LimbTargeting): a cyborg aims and has no limbs to show
+            PartStatusStartup?.Invoke(component);
     }
 
     private void HandlePlayerDetached(EntityUid uid, TargetingComponent component, LocalPlayerDetachedEvent args)
@@ -67,7 +69,8 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
             return;
 
         TargetingStartup?.Invoke(component);
-        PartStatusStartup?.Invoke(component);
+        if (component.TakesLimbHits) // WOLFGATE(LimbTargeting): a cyborg aims and has no limbs to show
+            PartStatusStartup?.Invoke(component);
     }
 
     private void OnTargetingShutdown(EntityUid uid, TargetingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
@@ -89,6 +92,14 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
 
         PartStatusUpdate?.Invoke(component);
     }
+
+    // WOLFGATE(LimbTargeting) START: redraws the status doll once the server's limb status is in
+    private void OnTargetingState(Entity<TargetingComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (_playerManager.LocalEntity == ent.Owner)
+            PartStatusUpdate?.Invoke(ent.Comp);
+    }
+    // WOLFGATE END
 
     private void HandleTargetChange(ICommonSession? session, TargetBodyPart target)
     {

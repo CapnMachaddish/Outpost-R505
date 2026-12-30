@@ -30,7 +30,7 @@
     size: Normal
   - type: WGXenoEggStasis
   - type: StaticPrice
-    price: 15000
+    price: 22500
   - type: Damageable
     damageContainer: Inorganic
   - type: Destructible

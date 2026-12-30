@@ -1,0 +1,45 @@
+# A plumbed sink. It fills itself a unit a second, so a new one starts empty.
+- type: constructionGraph
+  id: WGSink
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: sink
+      completed:
+      - !type:SnapToGrid
+      steps:
+      - material: Steel
+        amount: 4
+        doAfter: 3
+
+  - node: sink
+    entity: SinkEmpty
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 4
+      - !type:DeleteEntity
+      steps:
+      - tool: Anchoring
+        doAfter: 3
+
+- type: construction
+  name: sink
+  id: WGSink
+  graph: WGSink
+  startNode: start
+  targetNode: sink
+  category: construction-category-furniture
+  description: A sink plumbed into the hull. Fills itself slowly with water.
+  icon:
+    sprite: Structures/Furniture/sink.rsi
+    state: sink_stem
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  canRotate: true
+  conditions:
+  - !type:TileNotBlocked

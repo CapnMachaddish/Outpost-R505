@@ -1,4 +1,4 @@
-wg-chat-font-label = Chat font
+wg-chat-font-label = Chat Font
 wg-chat-font-tooltip = The font your character's speech is shown in, in chat and in speech bubbles. A language with its own script still uses that.
 wg-chat-font-preview = The quick brown fox jumps over the lazy dog.
 wg-chat-font-default = Default

@@ -61,8 +61,9 @@ public sealed partial class XenoBombardSystem : EntitySystem
         var doAfter = new DoAfterArgs(EntityManager, ent, ent.Comp.Delay, ev, ent, args.Action) { BreakOnMove = true };
         if (_doAfter.TryStartDoAfter(doAfter))
         {
-            // WOLFGATE: DoAfterArgs has no RootEntity here, so the xeno is rooted for the delay instead
-            _slow.TryRoot(ent, ent.Comp.Delay);
+            // WOLFGATE: an NPC is rooted so its own steering doesn't break the cast; a player can walk to cancel it.
+            if (!HasComp<ActorComponent>(ent))
+                _slow.TryRoot(ent, ent.Comp.Delay);
             _rmcActions.DisableSharedCooldownEvents(args.Action.Owner, ent);
 
             var selfMsg = Loc.GetString("rmc-glob-start-self");

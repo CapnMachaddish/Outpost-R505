@@ -85,7 +85,7 @@ public sealed partial class WGEncounterTest
         if (Server.System<SectorServiceSystem>().GetServiceEntity().IsValid())
             return null;
 
-        return SEntMan.SpawnEntity("WGTestSectorHost", MapCoordinates.Nullspace);
+        return SEntMan.Spawn("WGTestSectorHost", MapCoordinates.Nullspace);
     }
 
     private EntityUid SpawnBountyEncounter(string id, Vector2 at)
@@ -191,7 +191,7 @@ public sealed partial class WGEncounterTest
         await RunTicks(10);
     }
 
-    /// <summary>Spesos added to a live warrant raise the same board entry's reward in place.</summary>
+    /// <summary>Thalers added to a live warrant raise the same board entry's reward in place.</summary>
     [Test]
     public async Task AddingToTheWarrantUpdatesTheEntryInPlace()
     {
@@ -490,6 +490,32 @@ public sealed partial class WGEncounterTest
             var net = SEntMan.GetNetEntity(ship);
             var row = Server.System<WGCrewObjectiveSystem>().Snapshot().Single(crew => crew.Grid == net && crew.Group == state.Group);
             Assert.That(row.Objectives, Is.Not.Empty);
+            Server.System<WGEncounterSystem>().End(encounter);
+            if (board is { } host)
+                SEntMan.DeleteEntity(host);
+        });
+        await RunTicks(10);
+    }
+
+    /// <summary>A ship that flees stays with the players hired to guard it (reports 2587 and 2595).</summary>
+    [Test]
+    public async Task FleeingShipStaysWithItsGuards()
+    {
+        EntityUid? board = null, grid = null;
+        EntityUid encounter = default;
+        await Server.WaitAssertion(() =>
+        {
+            board = EnsureBoard();
+            encounter = SpawnBountyEncounter("WGTestBountyCaptain", new Vector2(-36000, 72000));
+            var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
+            comp.Guards.Add(ServerSession.UserId);
+            grid = PutPlayerOnGrid(SEntMan.GetComponent<TransformComponent>(comp.Ships["runner"].Grid).LocalPosition + new Vector2(800f, 0f));
+        });
+        await RunTicks(200);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["runner"].Fleeing, Is.False);
+            SendPlayerHome(grid);
             Server.System<WGEncounterSystem>().End(encounter);
             if (board is { } host)
                 SEntMan.DeleteEntity(host);

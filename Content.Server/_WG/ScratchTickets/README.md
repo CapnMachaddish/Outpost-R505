@@ -37,6 +37,7 @@ wins than the tier below and a bigger top prize.
 
 ### Server
 
+- [`Content.Server/_WG/ScratchTickets/PricingSystem.ScratchTickets.cs`](PricingSystem.ScratchTickets.cs)
 - [`Content.Server/_WG/ScratchTickets/WGScratchTicketSystem.cs`](WGScratchTicketSystem.cs)
 
 ### Shared
@@ -56,6 +57,7 @@ wins than the tier below and a bigger top prize.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/ScratchTickets/ReclaimLitterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ScratchTickets/ReclaimLitterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ScratchTickets/WGScratchTicketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ScratchTickets/WGScratchTicketTest.cs)
 
 ### Unit tests
@@ -79,6 +81,7 @@ wins than the tier below and a bigger top prize.
 
 ## Non-modular edits
 
+- [`Content.Server/Cargo/Systems/PricingSystem.cs`](../../Cargo/Systems/PricingSystem.cs): tickets resell at half price where they were bought, in a pile too
 - [`Resources/Maps/_Mono/Outpost/caelestinus_central.yml`](../../../Resources/Maps/_Mono/Outpost/caelestinus_central.yml): Scratches-to-Win, the scratch ticket seller, stands at the card table in the bar lounge.
 - [`Resources/Prototypes/_Mono/Catalogs/Fills/Lockers/salvmaint_locker.yml`](../../../Resources/Prototypes/_Mono/Catalogs/Fills/Lockers/salvmaint_locker.yml)
   - lost lottery tickets turn up in maintenance

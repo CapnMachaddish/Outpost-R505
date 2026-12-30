@@ -169,7 +169,7 @@ public sealed class AvatarRestTest
         {
             var factory = client.ResolveDependency<IComponentFactory>();
             var sprites = client.System<SpriteSystem>();
-            var copy = client.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var copy = client.EntMan.Spawn(null, MapCoordinates.Nullspace);
             var copySprite = client.EntMan.AddComponent<SpriteComponent>(copy);
             var found = 0;
             Assert.Multiple(() =>

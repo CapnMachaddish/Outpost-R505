@@ -399,6 +399,18 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (toCoordinates == null)
             return;
 
+        // WOLFGATE(LiveFixes) START: what the gun was aimed at can be deleted mid-burst, which ends the burst
+        if (!toCoordinates.Value.IsValid(EntityManager))
+        {
+            gun.ShootCoordinates = null;
+            gun.Target = null;
+            gun.BurstActivated = false;
+            gun.BurstShotsCount = 0;
+            gun.ShotCounter = 0;
+            return;
+        }
+        // WOLFGATE END
+
         var curTime = Timing.CurTime;
 
         // check if anything wants to prevent shooting
@@ -734,7 +746,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (cartridge.DeleteOnSpawn) // Mono - No need to update appearance if cartridge is getting deleted anyways
             return;
 
-        if (despawn && cartridge.AutoTimedDespawn != 0) // WOLFGATE(Wolfmed): playtest 1: not for a casing left in a revolver's cylinder
+        // WOLFGATE(Weapons): only a spent casing goes; live rounds tipped out of a revolver used to go too
+        if (spent && despawn && cartridge.AutoTimedDespawn != 0) // WOLFGATE(Wolfmed): playtest 1: not for a casing left in a revolver's cylinder
             EnsureComp<TimedDespawnComponent>(uid).Lifetime = cartridge.AutoTimedDespawn;
         // End mono
 
@@ -854,6 +867,10 @@ public abstract partial class SharedGunSystem : EntitySystem
 
     public void RefreshModifiers(Entity<GunComponent?> gun, EntityUid? User = null) // GoobStation change - User for NoWieldNeeded
     {
+        // WOLFGATE(Weapons): unequipping during deletion must not add attachment components back to a terminating entity
+        if (TerminatingOrDeleted(gun.Owner))
+            return;
+
         if (!Resolve(gun, ref gun.Comp))
             return;
 
@@ -881,6 +898,17 @@ public abstract partial class SharedGunSystem : EntitySystem
         // End DeltaV additions
 
         RaiseLocalEvent(gun, ref ev);
+
+        // WOLFGATE(Weapons) START: the holder's own aim counts after the grip and the attachments
+        if (comp.Holder is { } wgHolder)
+        {
+            var wgSpread = new Content.Shared._WG.Weapons.WGHeldGunSpreadEvent((gun, comp), ev.MinAngle, ev.MaxAngle, ev.AngleIncrease);
+            RaiseLocalEvent(wgHolder, ref wgSpread);
+            ev.MinAngle = wgSpread.MinAngle;
+            ev.MaxAngle = wgSpread.MaxAngle;
+            ev.AngleIncrease = wgSpread.AngleIncrease;
+        }
+        // WOLFGATE END
 
         if (comp.SoundGunshotModified != ev.SoundGunshot)
         {

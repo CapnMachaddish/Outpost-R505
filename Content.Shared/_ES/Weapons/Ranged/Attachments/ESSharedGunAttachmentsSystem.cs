@@ -253,6 +253,8 @@ public abstract partial class ESSharedGunAttachmentsSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
         var target = args.Gun.Owner;
+        if (TerminatingOrDeleted(target)) // WOLFGATE(Weapons): a gun deleted in someone's hand refreshes on the way out and can't take components
+            return;
         EntityManager.AddComponents(target, component.Components);
     }
 

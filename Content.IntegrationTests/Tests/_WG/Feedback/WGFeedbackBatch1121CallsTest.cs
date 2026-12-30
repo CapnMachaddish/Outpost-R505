@@ -30,7 +30,7 @@ public sealed class WGFeedbackBatch1121CallsTest
 
         await server.WaitAssertion(() =>
         {
-            var writer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var writer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var written = WGWrittenTextEvent.Apply(entMan, writer, "They call it the Coda. coda, CODA.");
             Assert.That(written.ToLowerInvariant(), Does.Not.Contain("coda"), "the word was written whole");
             Assert.That(written, Does.StartWith("They call it the "), "the rest of the text is untouched");
@@ -38,14 +38,14 @@ public sealed class WGFeedbackBatch1121CallsTest
                 "only the word itself breaks off");
 
             // Paper takes what the hand managed, not what was typed.
-            var paper = entMan.SpawnEntity("Paper", map.GridCoords);
+            var paper = entMan.SpawnAttachedTo("Paper", map.GridCoords);
             var message = new PaperComponent.PaperInputTextMessage("The Coda ends it.") { Actor = writer };
             entMan.EventBus.RaiseLocalEvent(paper, message);
             var content = entMan.GetComponent<PaperComponent>(paper).Content;
             Assert.That(content, Does.EndWith(" ends it."));
             Assert.That(content.ToLowerInvariant(), Does.Not.Contain("coda"));
 
-            var choir = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var choir = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.AddComponent<WGChoirMemberComponent>(choir);
             Assert.That(WGWrittenTextEvent.Apply(entMan, choir, "the Coda"), Is.EqualTo("the Coda"));
 

@@ -30,7 +30,7 @@ public sealed class NanoChatGroup
 /// next member takes it over when the owner does. A company group holds every card whose character is in the company,
 /// checked every few seconds. Members are numbers, so whoever holds a member's card reads the group.
 /// </summary>
-public sealed class NanoChatGroupSystem : EntitySystem
+public sealed partial class NanoChatGroupSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private NanoChatCartridgeSystem _cartridge = default!;

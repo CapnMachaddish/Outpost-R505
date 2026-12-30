@@ -101,3 +101,6 @@
   - type: ShipyardSellCondition
     blockSale: true
     reason: shipyard-console-dangerous-materials
+  # WOLFGATE(Xenonids): a xeno's acid can't melt a nuke
+  - type: Corrodible
+    isCorrodible: false

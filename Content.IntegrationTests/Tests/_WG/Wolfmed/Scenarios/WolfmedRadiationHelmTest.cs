@@ -34,13 +34,13 @@ public sealed class WolfmedRadiationHelmTest : WolfmedGameTest
             s.KeepGrid(map.Grid);
             var consoles = SEntMan.System<ShuttleConsoleSystem>();
             // Tile centres: an anchored console snaps to one (engine v294+), and the helm has to sit within reach.
-            pilot = SEntMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
-            helm = SEntMan.SpawnEntity("ComputerShuttle", map.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
+            pilot = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            helm = SEntMan.SpawnAttachedTo("ComputerShuttle", map.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
             SEntMan.EnsureComponent<PilotComponent>(pilot);
             consoles.AddPilot(helm, pilot, SEntMan.GetComponent<ShuttleConsoleComponent>(helm));
 
-            bleeder = SEntMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 3.5f)));
-            otherHelm = SEntMan.SpawnEntity("ComputerShuttle", map.GridCoords.Offset(new Vector2(1.5f, 3.5f)));
+            bleeder = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 3.5f)));
+            otherHelm = SEntMan.SpawnAttachedTo("ComputerShuttle", map.GridCoords.Offset(new Vector2(1.5f, 3.5f)));
             SEntMan.EnsureComponent<PilotComponent>(bleeder);
             consoles.AddPilot(otherHelm, bleeder, SEntMan.GetComponent<ShuttleConsoleComponent>(otherHelm));
         });

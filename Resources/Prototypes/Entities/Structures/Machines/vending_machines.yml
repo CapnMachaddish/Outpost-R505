@@ -5,6 +5,7 @@
   description: Just add capitalism!
   abstract: true
   components:
+  - type: WGPerchSpot # WOLFGATE(Perch): a cat or a bird can sit on top
   - type: ActionGrant
     actions:
     - ActionVendingThrow
@@ -108,10 +109,10 @@
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
   # Frontier: vending machine modifications
   - type: MarketModifier
     mod: 10
@@ -150,6 +151,8 @@
   name: condiment station
   description: Slather these thick gooey substances on your food for a full flavor effect.
   components:
+  - type: WGPerchSpot # WOLFGATE(Perch): a small box on a table, too low to sit on
+    raise: 0
   - type: VendingMachine
     pack: CondimentInventory
     offState: off
@@ -897,6 +900,9 @@
   name: NanoMed Plus
   description: It's a medical drug dispenser. Natural chemicals only!
   components:
+  # WOLFGATE(Numob): a medical store hurt NPCs fetch healing items from
+  - type: MobPlace
+    kinds: [ WGPlaceMedical ]
   - type: VendingMachine
     pack: NanoMedPlusInventory
     offState: off
@@ -1521,6 +1527,9 @@
   name: NanoMed
   description: "It's a wall-mounted medical equipment dispenser. Natural chemicals only!"
   components:
+  # WOLFGATE(Numob): a medical store hurt NPCs fetch healing items from
+  - type: MobPlace
+    kinds: [ WGPlaceMedical ]
   - type: VendingMachine
     pack: NanoMedInventory
     offState: off

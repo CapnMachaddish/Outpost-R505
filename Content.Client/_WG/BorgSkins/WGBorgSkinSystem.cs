@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.Silicons.Borgs;
 using Content.Shared._WG.BorgSkins;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Mobs;
@@ -22,6 +23,7 @@ public sealed partial class WGBorgSkinSystem : EntitySystem
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private AnimationPlayerSystem _animation = default!;
+    [Dependency] private BorgSwitchableTypeSystem _types = default!;
 
     private const string WreckState = "wreck";
     private const string TippedState = "tipped";
@@ -56,6 +58,7 @@ public sealed partial class WGBorgSkinSystem : EntitySystem
 
     private void OnHandleState(Entity<BorgSwitchableSubtypeComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        _types.WgRefresh(ent);
         ApplySkin(ent);
     }
 

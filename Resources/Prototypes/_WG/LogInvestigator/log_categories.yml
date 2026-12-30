@@ -150,6 +150,7 @@
   - Identity
   - WGPhoto
   - WGPainting
+  - WGPowderToy
 
 - type: wgLogCategory
   id: WGLogRound
@@ -174,6 +175,8 @@
   types:
   - AdminMessage
   - AdminCommands
+  - WGMentor
+  - WGMentorHelp
 
 - type: wgLogCategory
   id: WGLogWolfgate

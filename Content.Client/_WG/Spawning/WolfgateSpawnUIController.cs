@@ -13,9 +13,9 @@ namespace Content.Client._WG.Spawning;
 /// behaviour is kept identical to the engine controller so admin muscle memory still works.
 /// </summary>
 [UsedImplicitly]
-public sealed partial class WolfgateSpawnUIController : UIController
+public sealed partial class WolfgateSpawnUIController : UIController, IOnSystemChanged<PlacementSystem>
 {
-    [Dependency] private IPlacementManager _placement = default!;
+    [UISystemDependency] private readonly PlacementSystem _placement = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
     private WolfgateSpawnWindow? _window;
@@ -28,9 +28,19 @@ public sealed partial class WolfgateSpawnUIController : UIController
     {
         base.Initialize();
 
-        _placement.DirectionChanged += OnDirectionChanged;
-        _placement.PlacementChanged += OnPlacementChanged;
         _proto.PrototypesReloaded += _ => _window?.Reload();
+    }
+
+    public void OnSystemLoaded(PlacementSystem system)
+    {
+        system.DirectionChanged += OnDirectionChanged;
+        system.PlacementChanged += OnPlacementChanged;
+    }
+
+    public void OnSystemUnloaded(PlacementSystem system)
+    {
+        system.DirectionChanged -= OnDirectionChanged;
+        system.PlacementChanged -= OnPlacementChanged;
     }
 
     /// <summary>Opens the spawn window with the search focused, or closes it if open.</summary>
@@ -100,7 +110,7 @@ public sealed partial class WolfgateSpawnUIController : UIController
         {
             _placement.BeginPlacing(new PlacementInformation
             {
-                PlacementOption = mode != IPlacementManager.DefaultModeName ? mode : prototype.PlacementMode,
+                PlacementOption = mode != PlacementSystem.DefaultModeName ? mode : prototype.PlacementMode,
                 EntityType = prototype.ID,
                 Range = 2,
                 IsTile = false,

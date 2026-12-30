@@ -3,6 +3,7 @@ using System.Numerics; // Mono
 using System.Text;
 using System.Threading;
 using Content.Server.Administration.Managers;
+using Content.Server._WG.Numob.HTN; // WOLFGATE(Numob)
 using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -38,6 +39,7 @@ public sealed partial class HTNSystem : EntitySystem
     private readonly JobQueue _planQueue = new(0.004);
 
     private readonly HashSet<ICommonSession> _subscribers = new();
+    private readonly List<(EntityUid Uid, HTNComponent Comp)> _wgActive = new(); // WOLFGATE(Numob): the NPCs of this update
 
     // Hierarchical Task Network
     public override void Initialize()
@@ -193,20 +195,25 @@ public sealed partial class HTNSystem : EntitySystem
     public void UpdateNPC(ref int count, int maxUpdates, float frameTime)
     {
         _planQueue.Process();
+        // WOLFGATE(Numob) START: a task can turn something into an NPC, which breaks a running query, so walk a copy.
+        _wgActive.Clear();
         var query = EntityQueryEnumerator<ActiveNPCComponent, HTNComponent>();
-
-        // Move ahead "count" entries in the query.
-        // This is to ensure that if we didn't process all the npcs the first time,
-        // we get to the remaining ones instead of iterating over the beginning again.
-        for (var i = 0; i < count; i++)
+        while (query.MoveNext(out var active, out _, out var htn))
         {
-            query.MoveNext(out _, out _);
+            _wgActive.Add((active, htn));
         }
+        // WOLFGATE END
 
         // the amount of updates we've processed during this iteration.
         var updates = 0;
-        while (query.MoveNext(out var uid, out _, out var comp))
+        // WOLFGATE(Numob) START: start at "count", so that NPCs left over from the last update come first.
+        for (var index = count; index < _wgActive.Count; index++)
         {
+            var (uid, comp) = _wgActive[index];
+            if (comp.Deleted || !HasComp<ActiveNPCComponent>(uid))
+                continue;
+            // WOLFGATE END
+
             // If we're over our max count or it's not MapInit then ignore the NPC.
             if (updates >= maxUpdates)
             {
@@ -221,14 +228,10 @@ public sealed partial class HTNSystem : EntitySystem
             {
                 if (comp.PlanningJob.Exception != null)
                 {
-                    // WOLFGATE(Traders) START: log and drop this NPC's brain instead of rethrowing, which ended the loop for every NPC.
+                    // WOLFGATE(Numob) START: log once and back off instead of rethrowing, which ended the loop for every NPC.
                     // Log.Fatal($"Received exception on planning job for {uid}!");
-                    Log.Error($"Received exception on planning job for {ToPrettyString(uid)}, removing its HTN: {comp.PlanningJob.Exception}");
-                    _npc.SleepNPC(uid);
                     // var exc = comp.PlanningJob.Exception;
-                    comp.PlanningJob = null;
-                    comp.PlanningToken = null;
-                    RemComp<HTNComponent>(uid);
+                    WgPlanFailed(uid, comp, comp.PlanningJob.Exception);
                     // throw exc;
                     continue;
                     // WOLFGATE END
@@ -248,6 +251,11 @@ public sealed partial class HTNSystem : EntitySystem
 
                     for (var i = 0; i < oldMtr.Count; i++)
                     {
+                        // WOLFGATE(Numob) START: sibling branches in different subtrees have unrelated priorities
+                        if (i < mtr.Count && oldMtr[i] < mtr[i]
+                            && CompOrNull<Content.Server._WG.Numob.NumobComponent>(uid)?.Live == true)
+                            break;
+                        // WOLFGATE END
                         if (i < mtr.Count && oldMtr[i] > mtr[i])
                         {
                             newPlanBetter = true;
@@ -256,6 +264,19 @@ public sealed partial class HTNSystem : EntitySystem
                     }
                 }
 
+                // WOLFGATE(Numob) START: higher priority jobs may share an identical branch
+                if (!newPlanBetter && comp.Plan != null && comp.PlanningJob.Result is { } proposed
+                    && comp.Blackboard.ContainsKey(NumobBlackboard.JobGoal))
+                    newPlanBetter = EntityManager.System<Content.Server._WG.Numob.MobJobSystem>().Outranks(uid, comp.Plan, proposed);
+                // WOLFGATE END
+
+                // WOLFGATE(Performance) START: the plan this job stopped short for has ended since, so plan again at once
+                if (comp.Plan == null && comp.PlanningJob.WgCut)
+                {
+                    comp.PlanAccumulator = 0f;
+                }
+                else
+                // WOLFGATE END
                 if (comp.Plan == null || newPlanBetter)
                 {
                     comp.CheckServices = false;
@@ -267,6 +288,18 @@ public sealed partial class HTNSystem : EntitySystem
                     }
 
                     comp.Plan = comp.PlanningJob.Result;
+                    // WOLFGATE(Numob) START: publish only accepted diagnostics and assignment failures
+                    if (comp.PlanningJob.WgCommandFailure is { } failedOrder)
+                        EntityManager.System<Content.Server._WG.Numob.MobCommandSystem>().CommitFailure(uid, failedOrder);
+                    if (comp.PlanningJob.WgPathFailures is { } failures)
+                        EntityManager.System<Content.Server._WG.Numob.MobJobSystem>().CommitFailures(uid, failures);
+                    if (comp.PlanningJob.WgRejections is { } rejected)
+                        EntityManager.System<Content.Server._WG.Numob.NumobDebugSystem>().Planned(uid, rejected);
+                    if (comp.Plan == null)
+                        WgTraceEmpty(uid, comp.PlanningJob);
+                    else
+                        _wgNumob.TracePlanAccepted(uid);
+                    // WOLFGATE END
 
                     // Startup the first task and anything else we need to do.
                     if (comp.Plan != null)
@@ -283,7 +316,10 @@ public sealed partial class HTNSystem : EntitySystem
                         {
                             text.AppendLine($"BTR: {string.Join(", ", comp.Plan.BranchTraversalRecord)}");
                             text.AppendLine($"tasks:");
-                            var root = comp.RootTask;
+                            // WOLFGATE(Numob) START: show the captive's current tree in the planner overlay
+                            // var root = comp.RootTask;
+                            var root = _wgNumob.PlanRoot(comp);
+                            // WOLFGATE END
                             var btr = new List<int>();
                             var level = -1;
                             AppendDebugText(root, text, comp.Plan.BranchTraversalRecord, btr, ref level);
@@ -306,10 +342,18 @@ public sealed partial class HTNSystem : EntitySystem
                 comp.PlanningToken = null;
             }
 
+            // WOLFGATE(Numob) START: a numob in low energy steps its plan less often
+            if (!_wgNumob.Thinks(uid, frameTime, out var wgStep))
+            {
+                count++;
+                continue;
+            }
+            // WOLFGATE END
+
             // WOLFGATE(Traders) START: one broken NPC must not take the whole update loop down with it.
             try
             {
-                Update(comp, frameTime);
+                Update(comp, wgStep); // WOLFGATE(Numob): the time since its last step
             }
             catch (Exception e)
             {
@@ -434,11 +478,26 @@ public sealed partial class HTNSystem : EntitySystem
                     break;
                 case HTNOperatorStatus.Failed:
                     ShutdownTask(currentOperator, blackboard, status);
-                    ShutdownPlan(component);
+                    // WOLFGATE(Numob) START: tells plan shutdown a step failed, as opposed to a better plan or a forced replan cutting it off
+                    blackboard.SetValue(NumobBlackboard.PlanFailed, true);
+                    blackboard.SetValue(NumobBlackboard.FailedPlan, component.Plan!);
+                    try
+                    {
+                        ShutdownPlan(component);
+                    }
+                    finally
+                    {
+                        blackboard.Remove<bool>(NumobBlackboard.PlanFailed);
+                    }
+                    // WOLFGATE END
                     break;
                 // Operator completed so go to the next one.
                 case HTNOperatorStatus.Finished:
                     ShutdownTask(currentOperator, blackboard, status);
+                    // WOLFGATE(Numob) START: a task whose shutdown ended the plan has none to advance
+                    if (component.Plan == null)
+                        break;
+                    // WOLFGATE END
                     component.Plan.Index++;
 
                     // Plan finished!
@@ -539,8 +598,12 @@ public sealed partial class HTNSystem : EntitySystem
         var job = new HTNPlanJob(
             0.003, // WOLFGATE(Performance): was 0.02; keeps one planning slice under the 0.004 queue budget
             _prototypeManager,
-            component.RootTask,
+            // WOLFGATE(Numob) START: limit a fully restrained mob to movement and waiting
+            // component.RootTask,
+            _wgNumob.PlanRoot(component),
+            // WOLFGATE END
             component.Blackboard.ShallowClone(), branchTraversal, cancelToken.Token);
+        WgTraceRequest(component, job); // WOLFGATE(Numob): collect turned-down branches for the numob trace
 
         _planQueue.EnqueueJob(job);
         component.PlanningJob = job;

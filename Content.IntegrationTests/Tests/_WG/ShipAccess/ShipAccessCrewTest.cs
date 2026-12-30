@@ -26,8 +26,8 @@ public sealed class ShipAccessCrewTest
             var credentials = em.System<WGShipAccessSystem>();
             var readers = em.System<AccessReaderSystem>();
             var hands = em.System<SharedHandsSystem>();
-            var door = em.SpawnEntity("AirlockShuttle", map.GridCoords);
-            var secure = em.SpawnEntity("LockableButtonArmory", map.GridCoords);
+            var door = em.SpawnAttachedTo("AirlockShuttle", map.GridCoords);
+            var secure = em.SpawnAttachedTo("LockableButtonArmory", map.GridCoords);
             var (owner, deed) = ShipAccessTest.SpawnPersonWithCard(em, hands, map, "Owner", 1);
             var (crew, card) = ShipAccessTest.SpawnPersonWithCard(em, hands, map, "Crew member", 2);
             var (guest, _) = ShipAccessTest.SpawnPersonWithCard(em, hands, map, "Guest", 3);
@@ -90,8 +90,8 @@ public sealed class ShipAccessCrewTest
             var (owner, deed) = ShipAccessTest.SpawnPersonWithCard(em, hands, map, "Owner", 1);
             var (stranger, _) = ShipAccessTest.SpawnPersonWithCard(em, hands, map, "Stranger", 2);
             ShipAccessTest.GiveDeed(em, deed, map.Grid.Owner);
-            var console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var door = em.SpawnEntity("AirlockShuttle", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var door = em.SpawnAttachedTo("AirlockShuttle", map.GridCoords);
             var ship = new Entity<WGShipAccessComponent>(map.Grid.Owner, em.EnsureComponent<WGShipAccessComponent>(map.Grid.Owner));
             void Send(BoundUserInterfaceMessage message, EntityUid actor)
             {

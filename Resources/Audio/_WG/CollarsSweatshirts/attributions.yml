@@ -1,0 +1,4 @@
+- files: ["jingle1.ogg", "jingle2.ogg", "jingle3.ogg", "jingle4.ogg"]
+  license: "Custom"
+  copyright: "Unknown source. Added by pull request 1214 with no author or license given."
+  source: "NA"

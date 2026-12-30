@@ -77,7 +77,7 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            body = SEntMan.SpawnEntity(mobId, map.GridCoords);
+            body = SEntMan.SpawnAttachedTo(mobId, map.GridCoords);
             SEntMan.System<BlindableSystem>().AdjustEyeDamage((body, null), 6);
             var eyes = Eyes(body);
             Assert.That(eyes.Comp.Health, Is.LessThan(eyes.Comp.MaxHealth), "eye damage does not show on the eyes organ.");
@@ -91,8 +91,8 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
             Assert.That(SEntMan.GetComponent<WolfmedSyntheticHudComponent>(body).Faults.Select(f => f.Line),
                 Does.Contain("wolfmed-synthetic-line-optics"), "the readout does not say the optics are damaged.");
 
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var glass = SEntMan.SpawnEntity("SheetGlass", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var glass = SEntMan.SpawnAttachedTo("SheetGlass", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, glass), Is.True);
             var interact = new AfterInteractEvent(user, glass, body, map.GridCoords, true);
             SEntMan.EventBus.RaiseLocalEvent(glass, interact);
@@ -120,8 +120,8 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<BlindableSystem>().AdjustEyeDamage((body, null), 4);
             var head = Part(body, BodyPartType.Head);
             var surgery = SEntMan.System<SurgerySystem>();
@@ -144,8 +144,8 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity(mobId, map.GridCoords);
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo(mobId, map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var uid in new[] { body, user })
             {
                 SEntMan.RemoveComponent<BarotraumaComponent>(uid);
@@ -157,7 +157,7 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
             Assert.That(SEntMan.System<WoundDamageRoutingSystem>()
                 .TryApplyPartDamage(body, leg, damage, ignoreResistances: true), Is.True);
 
-            var welder = SEntMan.SpawnEntity("Welder", map.GridCoords);
+            var welder = SEntMan.SpawnAttachedTo("Welder", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, welder), Is.True);
             Assert.That(SEntMan.System<ItemToggleSystem>().TryActivate(welder, user), Is.True);
             SEntMan.GetComponent<TargetingComponent>(user).Target = TargetBodyPart.LeftLeg;
@@ -183,8 +183,8 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var leg = Part(body, BodyPartType.Leg);
             var wounds = SEntMan.System<WoundSystem>();
             Assert.That(wounds.CreateOrMergeWound(leg, "WGWolfmedServoDamageWound", FixedPoint2.New(20)), Is.Not.Null);
@@ -199,7 +199,7 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
                 Assert.That(surgery.WolfmedSurgeryValid(body, leg, "WGSurgeryReplaceServo"), Is.True);
             });
 
-            var coil = SEntMan.SpawnEntity("CableApcStack", map.GridCoords);
+            var coil = SEntMan.SpawnAttachedTo("CableApcStack", map.GridCoords);
             RunStep(surgery, user, body, leg, new List<EntityUid> { coil }, "WGSurgeryStepReplaceServo");
             Assert.That(wounds.GetWounds(leg).Select(w => w.Comp.Prototype.Id), Has.None.EqualTo("WGWolfmedServoDamageWound"),
                 "the servo is still damaged.");
@@ -214,8 +214,8 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            var coil = SEntMan.SpawnEntity("CableApcStack", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var coil = SEntMan.SpawnAttachedTo("CableApcStack", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(body, coil, checkActionBlocker: false));
             Assert.That(SEntMan.System<StandingStateSystem>().Down(body, dropHeldItems: false), Is.True);
 
@@ -237,7 +237,7 @@ public sealed class WolfmedSynthRepairTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso);
             var shock = new DamageSpecifier(SProtoMan.Index<DamageTypePrototype>(ShockProto), 30);
             Assert.That(SEntMan.System<WoundDamageRoutingSystem>()

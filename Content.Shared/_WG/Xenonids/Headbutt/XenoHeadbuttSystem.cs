@@ -73,15 +73,18 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
         if (attempt.Cancelled)
             return;
 
+        var origin = _transform.GetMapCoordinates(xeno);
+        var target = _transform.GetMapCoordinates(args.Target);
+        var diff = target.Position - origin.Position;
+        if (origin.MapId != target.MapId || diff == Vector2.Zero)
+            return;
+
         if (!_rmcActions.TryUseAction(args))
             return;
 
         _rmcPulling.TryStopAllPullsFromAndOn(xeno);
 
         args.Handled = true;
-        var origin = _transform.GetMapCoordinates(xeno);
-        var target = _transform.GetMapCoordinates(args.Target);
-        var diff = target.Position - origin.Position;
         diff = diff.Normalized() * xeno.Comp.Range;
 
         xeno.Comp.Charge = diff;

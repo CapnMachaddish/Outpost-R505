@@ -57,10 +57,10 @@
   - type: LanguageKnowledge # Einstein Engines - Language
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
   - type: RetroMonitorView # Mono
 
 - type: entity
@@ -108,6 +108,7 @@
     - type: Organ
       slotId: posbrain
     - type: Brain
+    - type: WGSynthCore # WOLFGATE(RaceSynth): runs programs in an IPC, or in a Protogen with a synthetic body
     - type: BlockMovement
     - type: Examiner
     - type: BorgBrain
@@ -154,8 +155,8 @@
     - type: LanguageKnowledge # Einstein Engines - Language
       speaks:
       - TauCetiBasic # Added since posi brains should be able to talk to roboticists/scientists.
-      - RobotTalk
+      - Machine
       understands:
       - TauCetiBasic # Added since posi brains should be able to understand TauCetiBasic (they can in a chassis)
-      - RobotTalk
+      - Machine
     - type: RetroMonitorView # Mono

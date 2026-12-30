@@ -40,7 +40,7 @@ public sealed class WGWallRegionTest
             Assert.That(contacts, Is.Empty, "Precondition: no wall under the hull yet.");
 
             // Same tick as the scan, so only the anchor hook, not the refresh timer, can pick it up.
-            var wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
+            var wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
             Assert.That(entMan.GetComponent<TransformComponent>(wall).Anchored, Is.True);
 
             zLevels.GetWallContacts(hull, contacts);
@@ -71,7 +71,7 @@ public sealed class WGWallRegionTest
             var contacts = new List<CESharedZLevelsSystem.CEWallContact>();
 
             // Anchored soft first, as a barrier anchors before it hardens.
-            var wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
+            var wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
             var fixtures = entMan.GetComponent<FixturesComponent>(wall);
             foreach (var fixture in fixtures.Fixtures.Values.ToList())
             {
@@ -113,7 +113,7 @@ public sealed class WGWallRegionTest
             var zLevels = server.System<CEZLevelsSystem>();
             var contacts = new List<CESharedZLevelsSystem.CEWallContact>();
 
-            var airlock = entMan.SpawnEntity("Airlock", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
+            var airlock = entMan.SpawnAttachedTo("Airlock", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
             Assert.That(entMan.GetComponent<TransformComponent>(airlock).Anchored, Is.True);
 
             zLevels.GetWallContacts(hull, contacts);

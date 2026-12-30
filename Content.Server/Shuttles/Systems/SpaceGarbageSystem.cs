@@ -24,8 +24,13 @@ public sealed class SpaceGarbageSystem : EntitySystem
         if (args.OtherBody.BodyType != BodyType.Static)
             return;
 
-        var ourXform = _xformQuery.GetComponent(uid);
-        var otherXform = _xformQuery.GetComponent(args.OtherEntity);
+        // WOLFGATE(LiveFixes) START: an earlier handler of the same collision may have deleted either one
+        // var ourXform = _xformQuery.GetComponent(uid);
+        // var otherXform = _xformQuery.GetComponent(args.OtherEntity);
+        if (!_xformQuery.TryGetComponent(uid, out var ourXform) ||
+            !_xformQuery.TryGetComponent(args.OtherEntity, out var otherXform))
+            return;
+        // WOLFGATE END
 
         if (ourXform.GridUid == otherXform.GridUid)
             return;

@@ -57,6 +57,9 @@ public sealed class WGFactionLockTest
             {
                 server.CfgMan.SetCVar(CCVars.AutoVoteEnabled, false);
                 server.CfgMan.SetCVar(CCVars.GameRoleTimers, false);
+                Assert.That(locks.IsJobAllowed(player.UserId, "Godfather"), Is.False);
+                Assert.That(locks.IsJobAllowed(player.UserId, "Fugitive"), Is.False);
+                Assert.That(locks.IsLockableFaction("WGUnderground"), Is.False);
                 server.CfgMan.SetCVar(WGFactionLockCVars.Record, true);
                 foreach (var vote in server.ResolveDependency<IVoteManager>().ActiveVotes.ToArray())
                     vote.Cancel();
@@ -65,6 +68,9 @@ public sealed class WGFactionLockTest
             for (var i = 0; i < 300 && !companies.Loaded; i++)
                 await pair.RunTicksSync(1);
             await locks.Flush();
+
+            // The client asks for its company on joining, and a second request right after that is dropped.
+            await pair.RunTicksSync(pair.SecondsToTicks(0.3f));
 
             // Put the character in a player company first so we can also verify suspension on faction spawn.
             await server.WaitPost(() => companies.HandleRequest(new WGCompanyRequest(WGCompanyAction.Create)
@@ -111,6 +117,10 @@ public sealed class WGFactionLockTest
                 AssertJobAllowed(server, player, "Contractor", true);
                 AssertJobAllowed(server, player, "MMCEmployee", false);
                 AssertJobAllowed(server, player, "MdMedic", true);
+                AssertJobAllowed(server, player, "SecurityGuard", true);
+                AssertJobAllowed(server, player, "CCServiceWorker", true);
+                AssertJobAllowed(server, player, "StationRepresentative", false);
+                AssertJobAllowed(server, player, "DirectorOfCare", false);
 
                 AssertJobAllowed(server, player, "Pirate", false);
                 AssertJobAllowed(server, player, "VGInfanteer", false);
@@ -129,6 +139,7 @@ public sealed class WGFactionLockTest
                 Assert.That(disallowed.Contains("Contractor"), Is.False);
                 Assert.That(disallowed.Contains("MMCEmployee"), Is.True);
                 Assert.That(disallowed.Contains("Cadet"), Is.False);
+                Assert.That(disallowed.Contains("StationRepresentative"), Is.True);
             });
 
             await pair.Client.WaitAssertion(() =>

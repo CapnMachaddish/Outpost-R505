@@ -2,8 +2,8 @@
 
 Safety deposit boxes, ported from Wayfarer and inherited through upstream Monolith (#4424). A console sells small,
 medium and large boxes paid from the player's bank accounts, keeps a deposited box between rounds and hands it back
-on withdrawal. A lost box can be reclaimed: its record is dropped and a new empty box spawned. Items that have been
-in a box say so on examine.
+on withdrawal. A lost box can be reclaimed: its record gets a new ID and a new empty box is spawned. Items that have
+been in a box say so on examine.
 
 Entry points: `SafetyDepositBoxSystem` (purchase, deposit, withdraw, reclaim), `SafetyDepositConsoleComponent` and
 `SafetyDepositBoxComponent`, `SafetyDepositStoredSystem` (examine text), and `SafetyDepositConsoleWindow`.
@@ -15,12 +15,22 @@ The C# under `Content.Server/_WG/SafetyDepositBox`, `Content.Client/_WG/SafetyDe
 carry no markers; check them on an upstream merge:
 
 - `SafetyDepositBoxSystem.cs`: hard-coded popups converted to Fluent.
+- If an item or its contents fail to serialize, the deposit stops before the box moves or the database changes.
+  The console names the affected item so the player can remove it and retry.
 - `SafetyDepositConsoleWindow.xaml.cs`: the unnamed box label uses `safety-deposit-console-box-unnamed`.
 - The locale moved from `Resources/Locale/en-US/_WG/` into `Resources/Locale/en-US/_WG/SafetyDepositBox/`, and the
   prototype, the `SafetyDepositBox` tag and the textures moved from the `_WG` roots into `SafetyDepositBox` module
   folders.
-- `SafetyDepositBoxSystem.cs`: in `WithdrawBoxAsync`, a stored item that fails to load is logged and skipped
-  (`continue`) where upstream returned, which left the box in the world with its items still in the database.
+- A stored item that fails to load keeps its database row unchanged, and the rest of the box comes out
+  (`SafetyDepositBoxSystem.Loading.cs`). The log has the item's data, box and row, and the player is told how many
+  items stayed stored. Blank rows, which nothing can come out of, are kept and logged but not counted in that message.
+  So a box that is out may still have rows; a deposit adds to them, a reclaim moves them to the new box, and the next
+  withdrawal tries them again.
+- `WithdrawBoxAsync` fills the box first and holds it in null space until `WithdrawSafetyDepositBoxItems` has deleted
+  the rows that loaded and marked the box as out, in one save. If that fails, the box is deleted and the database still
+  has everything. A box already out gives up nothing, a stored box takes no second deposit
+  (`DepositSafetyDepositBoxItems` throws and the player gets the box back), and `_pendingBoxes` allows one operation on
+  a box at a time.
 - `SafetyDepositBoxSystem.cs`: in `WithdrawBoxAsync`, a stored item the box no longer takes (blacklist, size) goes to
   `DropRefusedItem` where upstream deleted it, and the popup comes from `WithdrawPopup`, which counts those items.
 - `SafetyDepositBoxSystem.Refused.cs` is Wolfgate's own: `DropRefusedItem` puts a refused item down at the box, and
@@ -49,12 +59,22 @@ carry no markers; check them on an upstream merge:
   `reagentLimits` groups (medicine) past what it spawns with up to a total across the box, and other reagents only up
   to what its prototype spawns with.
   Living things, minds, plant analyzers, seeds, emags, body parts, organs and machine parts in raw form (boards,
-  electronics, reactor parts, mech equipment, cyborg modules, vehicle hardpoints) joined the blacklist or the
+  electronics, reactor parts, mech equipment, vehicle hardpoints) joined the blacklist or the
   restricted list.
+- Cyborg modules are `restricted`, and each is classed by name: civilian ones in the `safety-deposit-allowed-borg-modules`
+  allowance, by exact prototype, and weapon, munitions, military and faction ones in the
+  `safety-deposit-refused-borg-modules` group. No other allowance lets a module in, so an unclassed one is refused, and
+  `EveryModuleIsClassedTest` fails until it is in one of the two. A module is stored whole. Its tools have to be ones its
+  prototype lists, and each hand empty or holding the unused item it came with (`IsModuleAsIssued`): taking something out
+  of a hand would leave the module to be topped up later. The reagents in its tools count as the module's own, and what is in
+  its bags is held to the same rules as in any other bag. Stacks, empty hands and spent tools come back as they were stored.
 - `SafetyDepositAllowListSystem.FindRefused`, called by `EjectNestedRefused` on deposit, holds everything in the box,
   however deep, to the blacklist, the allow list and the limits, and hands back what fails. Stored items count first,
   so what goes over a limit comes out of the bags. A hardsuit's helmet is exempt, as it belongs to the suit. Inserting
   counts the same way, against what the box already holds.
+- A client doesn't run the insert check while it applies server state: the server has already decided, and what is in the
+  box may have arrived without its solutions' contents. For the same reason `SharedStorageSystem` doesn't throw an item
+  out of a bag it finds no room in then; its place comes with the storage's state. `SafetyDepositStateTest` covers both.
 - `SafetyDepositBoxSystem.Layout.cs` is Wolfgate's own. On deposit each item is saved with its place in the grid
   (`SafetyDepositSlotComponent`, removed again once saved); on withdrawal `PutBackStoredItems` puts each back in that
   place, then anything without one largest first. Upstream filled the box first-fit in saved order, so small items
@@ -73,7 +93,10 @@ carry no markers; check them on an upstream merge:
 
 - [`Content.Server/_WG/SafetyDepositBox/BankSystem.Refresh.cs`](BankSystem.Refresh.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.cs`](SafetyDepositBoxSystem.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Devices.cs`](SafetyDepositBoxSystem.Devices.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Hands.cs`](SafetyDepositBoxSystem.Hands.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Layout.cs`](SafetyDepositBoxSystem.Layout.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Loading.cs`](SafetyDepositBoxSystem.Loading.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Refused.cs`](SafetyDepositBoxSystem.Refused.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Timers.cs`](SafetyDepositBoxSystem.Timers.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositSlotComponent.cs`](SafetyDepositSlotComponent.cs)
@@ -88,6 +111,7 @@ carry no markers; check them on an upstream merge:
 - [`Content.Shared/_WG/SafetyDepositBox/Components/SafetyDepositStoredComponent.cs`](../../../Content.Shared/_WG/SafetyDepositBox/Components/SafetyDepositStoredComponent.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/Events/SafetyDepositMessages.cs`](../../../Content.Shared/_WG/SafetyDepositBox/Events/SafetyDepositMessages.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.cs)
+- [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.Modules.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.Modules.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositStoredSystem.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositStoredSystem.cs)
 
 ### Client
@@ -102,9 +126,13 @@ carry no markers; check them on an upstream merge:
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositAllowListTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositAllowListTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBorgModuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBorgModuleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxDamoclesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxDamoclesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositStateTest.cs)
 
 ### Prototypes
 
@@ -124,11 +152,19 @@ carry no markers; check them on an upstream merge:
 
 ## Non-modular edits
 
+- [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
+  - the caller deletes the box once this returns, so it throws if nothing is saved
+  - a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
+- [`Content.Server/Database/ServerDbManager.cs`](../../Database/ServerDbManager.cs): a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
+- [`Content.Server/Power/EntitySystems/BatterySystem.cs`](../../Power/EntitySystems/BatterySystem.cs)
+  - a stored item keeps the clock of the round it was saved in, so a wait longer than its own pause is stale
+  - a wait longer than the item's own pause is from an old round's clock, so it is replaced
+- [`Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs`](../../../Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs)
+  - on a client a new solution can be in its slot before its state is applied
+  - was Comp\<SolutionComponent>(solutionId), which threw
+- [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs): the server already placed it, and its position comes with the storage's state
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): the Godfather's exclusive sidearm can't be banked
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml): was Ginormous; a hardsuit fits a medium or large deposit box
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): the default 4x4 Huge shape, so the suit fits a deposit box like the rest
-- [`Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.xml`](../../../Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.xml)
-  - boxes hold three times as much; medium and large take suits and armour
-  - what a box refuses is read from the box prototype, not hand-listed
 
 <!-- WOLFGATE-GENERATED END -->

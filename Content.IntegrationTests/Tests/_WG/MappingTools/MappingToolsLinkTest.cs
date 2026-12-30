@@ -48,7 +48,7 @@ public sealed class MappingToolsLinkTest
 
     private static EntityUid SpawnAt(IEntityManager entMan, string prototype, EntityUid grid, int x, int y)
     {
-        return entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
+        return entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
     }
 
     private static HashSet<(string, string)> Links(IEntityManager entMan, EntityUid source, EntityUid sink)
@@ -94,7 +94,7 @@ public sealed class MappingToolsLinkTest
             var foreignGrid = MakeGrid(entMan, mapSys, tileDefs, foreignMap);
             foreignButton = SpawnAt(entMan, "SignalButton", foreignGrid, 1, 1);
             foreignDoor = SpawnAt(entMan, "Airlock", foreignGrid, 3, 1);
-            lost = entMan.SpawnEntity("Airlock", MapCoordinates.Nullspace);
+            lost = entMan.Spawn("Airlock", MapCoordinates.Nullspace);
 
             var doorPorts = entMan.GetComponent<DeviceLinkSinkComponent>(door).Ports;
             defaults = deviceLink.GetDefaults(deviceLink.GetSourcePorts(button))
@@ -330,7 +330,7 @@ public sealed class MappingToolsLinkTest
 
         await server.WaitAssertion(() =>
         {
-            door = entMan.SpawnEntity("Airlock", testMap.GridCoords);
+            door = entMan.SpawnAttachedTo("Airlock", testMap.GridCoords);
             tools.SetAccess(pair.Player!, new MappingToolsAccessEvent(
                 new List<NetEntity> { entMan.GetNetEntity(door) }, new List<string> { Engineering }));
             Assert.That(entMan.HasComponent<WGMappingAccessFillComponent>(door), Is.True);

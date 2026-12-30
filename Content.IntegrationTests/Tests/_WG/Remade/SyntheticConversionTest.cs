@@ -51,7 +51,7 @@ public sealed class SyntheticConversionTest
     private static EntityUid Spawn(IEntityManager entMan, string kind, EntityCoordinates coords)
     {
         if (kind != SyntheticHuman)
-            return entMan.SpawnEntity(kind, coords);
+            return entMan.SpawnAttachedTo(kind, coords);
 
         var profile = HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic);
         return entMan.System<StationSpawningSystem>().SpawnPlayerMob(coords, job: null, profile, station: null);

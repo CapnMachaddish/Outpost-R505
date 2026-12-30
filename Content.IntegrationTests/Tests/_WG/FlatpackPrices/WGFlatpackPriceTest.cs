@@ -30,11 +30,11 @@ public sealed class WGFlatpackPriceTest
             foreach (var proto in protoMan.EnumeratePrototypes<EntityPrototype>())
             {
                 if (proto.Abstract
-                    || !proto.TryGetComponent<FlatpackComponent>(out var flatpack, factory)
+                    || !proto.TryComp<FlatpackComponent>(out var flatpack, factory)
                     || flatpack.Entity is not { } built
                     || !protoMan.TryIndex(built, out var turret)
                     || !turret.HasComp<GunComponent>(factory)
-                    || !turret.TryGetComponent<StaticPriceComponent>(out var turretPrice, factory))
+                    || !turret.TryComp<StaticPriceComponent>(out var turretPrice, factory))
                     continue;
 
                 checkedPacks.Add(proto.ID);
@@ -45,9 +45,9 @@ public sealed class WGFlatpackPriceTest
             Assert.That(checkedPacks, Is.Not.Empty, "No turret flatpack was found to check.");
 
             // A real one too, as cargo sells them, not their prototype.
-            var pack = entMan.SpawnEntity(checkedPacks[0], map.GridCoords);
+            var pack = entMan.SpawnAttachedTo(checkedPacks[0], map.GridCoords);
             var builtId = entMan.GetComponent<FlatpackComponent>(pack).Entity!.Value;
-            var expected = protoMan.Index(builtId).TryGetComponent<StaticPriceComponent>(out var price, factory) ? price.Price : 0;
+            var expected = protoMan.Index(builtId).TryComp<StaticPriceComponent>(out var price, factory) ? price.Price : 0;
             Assert.That(pricing.GetPrice(pack), Is.EqualTo(expected), $"A spawned {checkedPacks[0]} sells for less than its turret.");
         });
 

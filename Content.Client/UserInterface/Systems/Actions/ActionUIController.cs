@@ -650,6 +650,23 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (args.Function != EngineKeyFunctions.UIClick && args.Function != EngineKeyFunctions.Use)
             return;
 
+        // WOLFGATE START: a click that isn't a drag uses the action, as on the hotbar
+        if (!_menuDragHelper.IsDragging && _menuDragHelper.Dragged == dragged)
+        {
+            _menuDragHelper.EndDrag();
+            args.Handle();
+            if (_actionsSystem == null || dragged.ActionId is not { } actionId ||
+                !_actionsSystem.TryGetActionData(actionId, out var clicked))
+                return;
+
+            if (clicked is BaseTargetActionComponent target)
+                ToggleTargeting(actionId, target);
+            else
+                _actionsSystem.TriggerAction(actionId, clicked);
+            return;
+        }
+        // WOLFGATE END
+
         DragAction();
         args.Handle();
     }

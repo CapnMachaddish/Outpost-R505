@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client._WG.Shuttles.Systems; // WOLFGATE(Shuttles)
+using Content.Client.Overlays; // WOLFGATE(Wolfmed)
 using Content.Shared.DoAfter;
 using Content.Client.UserInterface.Systems;
 using Robust.Client.GameObjects;
@@ -82,6 +83,7 @@ public sealed class DoAfterOverlay : Overlay
 
         var bounds = args.WorldAABB.Enlarged(5f);
         var localEnt = _player.LocalSession?.AttachedEntity;
+        IoCManager.Resolve<IOverlayManager>().TryGetOverlay<EntityHealthBarOverlay>(out var healthBars); // WOLFGATE(Wolfmed)
 
         var metaQuery = _entManager.GetEntityQuery<MetaDataComponent>();
         var enumerator = _entManager.AllEntityQueryEnumerator<ActiveDoAfterComponent, DoAfterComponent, SpriteComponent, TransformComponent>();
@@ -150,6 +152,8 @@ public sealed class DoAfterOverlay : Overlay
                 // var yFinished = spriteBounds.Height / 2f + 0.05f;
                 var yFinished = _wgBodies.TopOf((uid, sprite)) + 0.05f;
                 // WOLFGATE END
+                if (healthBars?.BarTop(uid, sprite) is { } barTop) // WOLFGATE(Wolfmed): the bar goes over the health bar, not under it
+                    yFinished = Math.Max(yFinished, barTop + 1f / EyeManager.PixelsPerMeter);
                 var yStart = yFinished / 6f;
                 var yOffset = MathHelper.Lerp(yStart, yFinished, Easings.OutSine((float)Math.Clamp(elapsed / MaxYPosTime, 0.0, 1.0)));
 

@@ -1,16 +1,17 @@
 ## Character creator
 
-wg-body-rig-creator-button-none = Custom body...
-wg-body-rig-creator-button-worn = Custom body (worn)...
+wg-body-rig-creator-button-none = Custom Body...
+wg-body-rig-creator-button-worn = Custom Body (Worn)...
 wg-body-rig-creator-tooltip = Open the character studio. You can change the shape of your body there. The species still sets the voice, the diet and the biology.
-wg-body-rig-creator-markings = Your character has a custom body, so changes here show only for hair and facial hair. The other markings it had when it was made are now parts of the body: removing one here does not remove it from the body. To remove one, open the custom body, select its part and remove the part. To show another marking, use Add a species marking there. Where the species has no art of its own for a limb, its markings were drawn into the limb itself: erase them on the limb, as removing that part removes the limb.
+wg-body-rig-creator-underwear = Use standard garments on this body
+wg-body-rig-creator-underwear-tooltip = Applies to all three slots. If an older body has underwear painted into its parts, remove that artwork in the studio first.
+wg-body-rig-creator-markings = This custom body keeps hair, facial hair and underwear separate. Edit other species markings as parts in Character Studio. For older bodies, remove any underwear painted into the body before enabling standard garments.
 
 ## Body stats
 
-wg-body-rig-stats = Body stats
+wg-body-rig-stats = Body Stats
 wg-body-rig-stats-tooltip = Show what this body changes in the game.
 wg-body-rig-stats-note = A comparison with the human body. Green is better, red is worse. Point at a line to read more.
-wg-body-rig-stats-species = Your character has the body of its species, which changes nothing. Make a custom body to see its stats.
 wg-body-rig-stats-none = This body has the same stats as the human body.
 wg-body-rig-stats-loading = Loading...
 wg-body-rig-stats-missing = The server does not have this body.
@@ -20,16 +21,16 @@ wg-body-rig-stats-limbs = Limbs: damage before loss
 
 wg-body-rig-stat-target = Target size
 wg-body-rig-stat-target-value = { $number }%
-wg-body-rig-stat-target-tooltip = The radius of the area in which shots and swings hit you, compared with your species. It depends on the number of pixels drawn. You go through doors and reach as your species does.
+wg-body-rig-stat-target-tooltip = The radius of the area in which shots and swings hit you, compared with your species. It depends on the visible pixels and the width and height sliders. Your reach stays the same.
 wg-body-rig-stat-weight = Weight
 wg-body-rig-stat-weight-value = { $number }%
 wg-body-rig-stat-weight-tooltip = { $number }% of the weight of your species.
-wg-body-rig-stat-food = Food, water and jetpack fuel
+wg-body-rig-stat-food = Food and water
 wg-body-rig-stat-food-value = { $number }%
 wg-body-rig-stat-food-tooltip = You use { $number }% of what a human uses.
-wg-body-rig-stat-air = Air from the tank
+wg-body-rig-stat-air = Tank air and jetpack fuel
 wg-body-rig-stat-air-value = { $number }%
-wg-body-rig-stat-air-tooltip = You use { $number }% of the air that a human uses. A small body uses the same quantity as a human.
+wg-body-rig-stat-air-tooltip = You use { $number }% of the air and jetpack fuel that a human uses. A small body uses the same amount of air as a human.
 wg-body-rig-stat-burden = Slowdown from gear
 wg-body-rig-stat-burden-value = { $number }%
 wg-body-rig-stat-burden-tooltip = Clothing and held items that slow a human slow you by { $number }% of that.
@@ -77,9 +78,9 @@ wg-body-rig-stat-no-armband = Armband
 wg-body-rig-stat-no-armband-value = cannot wear
 wg-body-rig-stat-no-armband-tooltip = You cannot wear an armband on a side without an arm.
 
-wg-body-rig-stat-limb-share = All limbs
-wg-body-rig-stat-limb-share-value = { $number }%
-wg-body-rig-stat-limb-share-tooltip = All the limbs of a body together take no more damage than the limbs of a human. Your limbs are more or larger, so each takes { $number }% of what it would. The limbs below include this.
+wg-body-rig-stat-limb-share = Arms and legs
+wg-body-rig-stat-limb-share-value = { $number }%, included
+wg-body-rig-stat-limb-share-tooltip = The numbers below already include this. Arms, hands, legs and feet share the toughness of the limbs of a human. Yours are more or larger, so each takes { $number }% of what it would. Tails and body segments do not share it, but a tail made of legs does.
 wg-body-rig-stat-limb = { $name }
 wg-body-rig-stat-limb-value = { $number }%
 wg-body-rig-stat-limb-tooltip = It takes { $number }% of the damage that this limb of a human takes before it comes off. Its size to aim at is { $extra }%.
@@ -114,7 +115,7 @@ wg-body-rig-error-loop = Parts cannot attach to each other in a loop.
 wg-body-rig-error-torso = A body must have one torso.
 wg-body-rig-error-torso-part = You cannot save a torso as a part. Save the full body.
 wg-body-rig-error-head = A body can have only one head.
-wg-body-rig-error-holders = A maximum of { $holders } parts can hold items.
+wg-body-rig-error-holders = A maximum of { $holders } parts can hold items, pockets included.
 wg-body-rig-error-segments = A maximum of { $segments } parts can be body segments.
 wg-body-rig-error-movers = A maximum of { $movers } parts can support the body.
 wg-body-rig-error-budget = The body costs too many points. A body can cost a maximum of { $budget } points.

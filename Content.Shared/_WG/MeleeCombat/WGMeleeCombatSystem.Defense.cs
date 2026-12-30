@@ -1,4 +1,7 @@
+using Content.Shared._WG.RaceOni.Kata;
+using Content.Shared._WG.RaceOni.TwoPalms;
 using Content.Shared.Damage.Components;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Melee;
@@ -29,7 +32,11 @@ public sealed partial class WGMeleeCombatSystem
             return;
         }
 
-        TryRaiseGuard((uid, combatant));
+        // Two palms may catch the blow instead (RaceOni).
+        var tap = new WGGuardTapEvent();
+        RaiseLocalEvent(uid, ref tap);
+        if (!tap.Handled)
+            TryRaiseGuard((uid, combatant));
     }
 
     /// <summary>
@@ -39,7 +46,7 @@ public sealed partial class WGMeleeCombatSystem
     public bool TryRaiseGuard(Entity<WGMeleeCombatantComponent> ent, bool parry = true)
     {
         var (uid, combatant) = ent;
-        if (combatant.Guarding || combatant.WindupWeapon != null || !CanGuard(uid) || IsExposed(uid))
+        if (combatant.Guarding || combatant.WindupWeapon != null || HasComp<WGPalmLockComponent>(uid) || !CanGuard(uid) || IsExposed(uid))
             return false;
 
         var now = _timing.CurTime;
@@ -124,9 +131,14 @@ public sealed partial class WGMeleeCombatSystem
     {
         var damage = BodyDamage(weapon, attacker, melee);
         var mode = CurrentMode(attacker, weapon);
+        RememberBlow(attacker, target);
 
         if (!TryComp<WGMeleeCombatantComponent>(target, out var defender))
         {
+            if (NoGrip(attacker, target, mode, heavy) || TryCover(attacker, target, weapon, mode, damage, heavy)
+                || KataTakesBlow(attacker, target, weapon, heavy))
+                return true;
+
             Land(attacker, target, weapon, null, mode, damage, heavy);
             return false;
         }
@@ -143,6 +155,7 @@ public sealed partial class WGMeleeCombatSystem
                 _stamina.TakeStaminaDamage(target, -Stat(target, defense, WGMeleeStat.DodgeEvadeRefund), visual: false);
             }
 
+            _kata.Clear(attacker);
             // An evasion shows as the dodge's afterimage, so it strikes no sparks.
             _popup.PopupPredicted(Loc.GetString("wg-melee-evaded", ("target", target)), target, attacker,
                 PopupType.Small);
@@ -169,14 +182,17 @@ public sealed partial class WGMeleeCombatSystem
 
         if (!defender.Guarding || IsExposed(target) || !Faces(target, attacker, arc))
         {
+            if (NoGrip(attacker, target, mode, heavy) || TryCover(attacker, target, weapon, mode, damage, heavy)
+                || KataTakesBlow(attacker, target, weapon, heavy))
+                return true;
+
             Land(attacker, target, weapon, defender, mode, damage, heavy);
             return false;
         }
 
-        var vulnerable = IsVulnerable(target);
         var riposte = TryComp<WGMeleeCombatantComponent>(attacker, out var striker) && Riposting(striker);
         var deflect = false;
-        if (!vulnerable && !riposte && now < defender.ParryWindowEnd)
+        if (!IsVulnerable(target) && !riposte && now < defender.ParryWindowEnd)
         {
             if (!heavy)
             {
@@ -188,21 +204,11 @@ public sealed partial class WGMeleeCombatSystem
             deflect = mode.Deflectable;
         }
 
-        // A fighter's light blow costs the guard a share of what it cost to swing, before any chain surcharge, so holding
-        // guard outlasts mashing and a parry wins outright. Heavy blows, and blows from bodies that pay nothing to swing,
-        // cost by damage.
-        var cost = heavy || !HasComp<WGMeleeCombatantComponent>(attacker)
-            ? damage * Stat(target, defense, WGMeleeStat.GuardStaminaRatio)
-            : LightCost(attacker, weapon) * Stat(target, defense, WGMeleeStat.LightGuardShare);
-        cost *= mode.GuardDrainMultiplier;
-        if (defense == target || HasComp<GunComponent>(defense))
-            cost *= Stat(target, defense, WGMeleeStat.UnarmedGuardMultiplier);
-        if (vulnerable)
-            cost *= 2f;
-        if (deflect)
-            cost *= Stat(target, defense, WGMeleeStat.DeflectGuardCost);
-        else if (heavy)
-            cost *= Stat(target, defense, WGMeleeStat.HeavyGuardDrain);
+        var cost = GuardCost(attacker, weapon, target, defense, mode, damage, heavy, deflect);
+
+        // The same swing already took its price for someone this guard covers (RaceOni).
+        if (!deflect && AlreadyPaid(target, attacker))
+            cost = 0f;
 
         // A timed deflection always holds; its cost only winds the defender.
         if (deflect)
@@ -212,22 +218,68 @@ public sealed partial class WGMeleeCombatSystem
             return true;
         }
 
-        if (!TryComp<StaminaComponent>(target, out var stamina) ||
-            _stamina.TryTakeStamina(target, cost, stamina, attacker, weapon))
+        if (HoldGuard(attacker, weapon, (target, defender), defense, cost))
         {
-            _audio.PlayPredicted(GuardSound, target, attacker);
-            Effect(WGMeleeEffect.Guarded, target, attacker, weapon, attacker);
+            var guarded = new WGMeleeGuardedEvent(attacker, weapon, heavy, mode);
+            RaiseLocalEvent(target, ref guarded);
             return true;
         }
 
-        // The guard gives way: the blow lands and leaves the body open.
-        Effect(WGMeleeEffect.GuardBroken, target, attacker, weapon, attacker, Facing(target));
-        SetGuarding((target, defender), false);
-        Expose(target, defense, Seconds(target, defense, WGMeleeStat.GuardBreakTime));
-        _popup.PopupPredicted(Loc.GetString("wg-melee-guard-broken-self"),
-            Loc.GetString("wg-melee-guard-broken", ("target", target)), target, attacker, PopupType.MediumCaution);
+        // The guard gave way: the blow lands and leaves the body open.
         Land(attacker, target, weapon, defender, mode, damage, heavy);
         return false;
+    }
+
+    /// <summary>
+    /// What stopping a blow costs a guard. A fighter's light blow costs it a share of what it cost to swing, before any
+    /// chain surcharge, so holding guard outlasts mashing and a parry wins outright. Heavy blows, and blows from bodies
+    /// that pay nothing to swing, cost by damage.
+    /// </summary>
+    private float GuardCost(EntityUid attacker, EntityUid weapon, EntityUid defender, EntityUid defense,
+        WGMeleeModePrototype mode, float damage, bool heavy, bool deflect)
+    {
+        var cost = heavy || !HasComp<WGMeleeCombatantComponent>(attacker)
+            ? damage * Stat(defender, defense, WGMeleeStat.GuardStaminaRatio)
+            : LightCost(attacker, weapon) * Stat(defender, defense, WGMeleeStat.LightGuardShare);
+        // Light punches are the same in every school (RaceOni).
+        if (heavy || !mode.BareHanded)
+            cost *= mode.GuardDrainMultiplier;
+        if (defense == defender || HasComp<GunComponent>(defense))
+            cost *= Stat(defender, defense, WGMeleeStat.UnarmedGuardMultiplier);
+        if (IsVulnerable(defender))
+            cost *= 2f;
+        if (deflect)
+            cost *= Stat(defender, defense, WGMeleeStat.DeflectGuardCost);
+        else if (heavy)
+            cost *= Stat(defender, defense, WGMeleeStat.HeavyGuardDrain);
+
+        return cost;
+    }
+
+    /// <summary>Has a held guard pay for a blow. Returns false when it can't: the guard breaks and its holder is left open.</summary>
+    private bool HoldGuard(EntityUid attacker, EntityUid weapon, Entity<WGMeleeCombatantComponent> defender, EntityUid defense, float cost)
+    {
+        if (cost <= 0f || !TryComp<StaminaComponent>(defender, out var stamina) ||
+            _stamina.TryTakeStamina(defender, cost, stamina, attacker, weapon))
+        {
+            MarkPaid(defender, attacker);
+            _audio.PlayPredicted(GuardSound, defender, attacker);
+            Effect(WGMeleeEffect.Guarded, defender, attacker, weapon, attacker);
+            return true;
+        }
+
+        Effect(WGMeleeEffect.GuardBroken, defender, attacker, weapon, attacker, Facing(defender));
+        SetGuarding(defender, false);
+        Expose(defender, defense, Seconds(defender, defense, WGMeleeStat.GuardBreakTime));
+        _popup.PopupPredicted(Loc.GetString("wg-melee-guard-broken-self"),
+            Loc.GetString("wg-melee-guard-broken", ("target", defender.Owner)), defender, attacker, PopupType.MediumCaution);
+        return false;
+    }
+
+    /// <summary>Whether a throwing blow finds nothing to hold: its target isn't in the attacker's grip. Such a blow does nothing.</summary>
+    private bool NoGrip(EntityUid attacker, EntityUid target, WGMeleeModePrototype mode, bool heavy)
+    {
+        return heavy && mode.ThrowDistance > 0f && HasComp<MobStateComponent>(target) && Held(attacker) != target;
     }
 
     /// <summary>
@@ -261,15 +313,51 @@ public sealed partial class WGMeleeCombatSystem
         _stamina.TakeStaminaDamage(target, amount, visual: false, source: source, with: with);
     }
 
-    /// <summary>A blow that lands breaks an early windup, staggers by its mode and flinches a gunner's aim.</summary>
+    /// <summary>
+    /// Holds a gunner's fire for a moment after a melee blow. Called with the damage it dealt through armour: a blow
+    /// under <see cref="WGMeleeStat.GunFlinchMinDamage"/> is too weak to, so a crowd's punches can't keep a gun silent.
+    /// </summary>
+    public void StaggerGunner(EntityUid attacker, EntityUid target, EntityUid weapon, bool heavy, float dealt)
+    {
+        if (attacker == target || dealt < Stat(attacker, weapon, WGMeleeStat.GunFlinchMinDamage))
+            return;
+
+        var held = HeldWeapon(target);
+        if (held == target || !HasComp<GunComponent>(held))
+            return;
+
+        var flinch = Stat(attacker, weapon, heavy ? WGMeleeStat.GunHeavyFlinchTime : WGMeleeStat.GunLightFlinchTime);
+        if (CurrentMode(attacker, weapon).StaggerStamina > 0f)
+            flinch *= 1.35f;
+        if (!HasComp<WieldableComponent>(held))
+            flinch *= 0.5f;
+
+        if (flinch <= 0f)
+            return;
+
+        var status = Status(target);
+        var until = _timing.CurTime + TimeSpan.FromSeconds(flinch);
+        if (until <= status.ShootStaggerUntil)
+            return;
+
+        status.ShootStaggerUntil = until;
+        Dirty(target, status);
+    }
+
+    /// <summary>A blow that lands breaks an early windup, staggers by its mode and kicks a gunner's aim.</summary>
     private void Land(EntityUid attacker, EntityUid target, EntityUid weapon, WGMeleeCombatantComponent? defender,
         WGMeleeModePrototype mode, float damage, bool heavy)
     {
         if (!heavy && TryComp<WGMeleeCombatantComponent>(attacker, out var striker))
             striker.LightLanded = true;
 
+        var landed = new WGMeleeLandedEvent(attacker, weapon, heavy, mode);
+        RaiseLocalEvent(target, ref landed);
+        KataBlow(attacker, target, weapon, heavy);
+
         // Past the commit point the heavy keeps coming: the blow still hurts, but only an early read stops it.
-        if (defender is { WindupWeapon: { } windup } && !Committed(target, defender, windup))
+        // So does one with a breath behind it (RaceOni).
+        if (defender is { WindupWeapon: { } windup } && !Committed(target, defender, windup) && !_breath.IsSteady(target))
         {
             EndWindup((target, defender));
             Wind(target, Stat(target, windup, WGMeleeStat.InterruptStamina), attacker, weapon);
@@ -282,28 +370,11 @@ public sealed partial class WGMeleeCombatSystem
             Wind(target, mode.StaggerStamina * damage, attacker, weapon);
         }
 
-        // Landing a melee blow on someone holding a gun briefly staggers their shooting and kicks their aim.
+        // Landing a melee blow on someone holding a gun kicks their aim. StaggerGunner holds their fire, once it's known
+        // what the blow dealt.
         if (attacker != target && HeldWeapon(target) is { } held && held != target &&
             TryComp<GunComponent>(held, out var gun))
         {
-            var flinch = Stat(attacker, weapon,
-                heavy ? WGMeleeStat.GunHeavyFlinchTime : WGMeleeStat.GunLightFlinchTime);
-            if (mode.StaggerStamina > 0f)
-                flinch *= 1.35f;
-            if (!HasComp<WieldableComponent>(held))
-                flinch *= 0.5f;
-
-            if (flinch > 0f)
-            {
-                var status = Status(target);
-                var until = _timing.CurTime + TimeSpan.FromSeconds(flinch);
-                if (until > status.ShootStaggerUntil)
-                {
-                    status.ShootStaggerUntil = until;
-                    Dirty(target, status);
-                }
-            }
-
             var kick = heavy ? 18f : 8f;
             gun.CurrentAngle = Angle.FromDegrees(Math.Min(gun.CurrentAngle.Degrees + kick, gun.MaxAngleModified.Degrees));
             DirtyField(held, gun, nameof(GunComponent.CurrentAngle));
@@ -322,6 +393,10 @@ public sealed partial class WGMeleeCombatSystem
         _stamina.TakeStaminaDamage(defender, -(Stat(defender, defense, WGMeleeStat.ParryStaminaRefund) +
                                                Stat(defender, defense, WGMeleeStat.GuardRaiseCost)), visual: false);
         TurnAside(attacker, weapon, defender, defense, WGMeleeEffect.Parried, "wg-melee-parried");
+        _kata.Clear(attacker);
+        _kata.Step(defender, WGKataStep.Parry, attacker);
+        var parried = new WGMeleeParriedEvent(attacker, weapon);
+        RaiseLocalEvent(defender, ref parried);
     }
 
     /// <summary>

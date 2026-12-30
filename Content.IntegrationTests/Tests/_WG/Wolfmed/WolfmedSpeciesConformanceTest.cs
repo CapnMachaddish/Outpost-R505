@@ -72,7 +72,7 @@ public sealed class WolfmedSpeciesConformanceTest : WolfmedGameTest
             // The species' mob with a profile of that biotype loaded on it, as a station spawn or a clone gets one.
             EntityUid SpawnAs(SpeciesPrototype species, WGBiotype biotype)
             {
-                var spawned = SEntMan.SpawnEntity(species.Prototype, map.GridCoords);
+                var spawned = SEntMan.SpawnAttachedTo(species.Prototype, map.GridCoords);
                 humanoids.LoadProfile(spawned, HumanoidCharacterProfile.RandomWithSpecies(species.ID).WithBiotype(biotype));
                 return spawned;
             }

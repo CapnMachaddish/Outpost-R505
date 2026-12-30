@@ -101,6 +101,8 @@ public sealed partial class ShuttleSystem
         Subs.CVar(_cfg, MonoCVars.ImpactSweepDelay, val => _sweepDelay = float.IsFinite(val) ? Math.Clamp(val, 0f, 3600f) : 0f, true); // WOLFGATE(Cleanup): a delay that isn't a number threw in every impact
         Subs.CVar(_cfg, MonoCVars.ImpactSweepRadius, val => _sweepRadius = val, true);
 
+        InitializeWallShield(); // WOLFGATE(ShipCombat): standing walls shield what is behind them
+
         _platingMass = _protoManager.Index(_platingId).Mass;
     }
 
@@ -243,11 +245,13 @@ public sealed partial class ShuttleSystem
             // toUsEnergy *= shieldFactor;
             // toOtherEnergy *= shieldFactor;
             // // Mono Edit end
-            toUsEnergy = AbsorbWolfgateHullCollision(args.OurEntity, worldPoint, toUsEnergy);
-            toOtherEnergy = AbsorbWolfgateHullCollision(args.OtherEntity, worldPoint, toOtherEnergy);
+            toUsEnergy = AbsorbWolfgateHullCollision(args.OurEntity, worldPoint, toUsEnergy, ourVelocity, otherVelocity, worldNormal, jungleDiff);
+            toOtherEnergy = AbsorbWolfgateHullCollision(args.OtherEntity, worldPoint, toOtherEnergy, otherVelocity, ourVelocity, worldNormal, jungleDiff);
             // WOLFGATE END
 
+            _wgPush = otherVelocity - ourVelocity; // WOLFGATE(ShipCombat): which way each hull is hit, whether or not it is slowed
             DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);
+            _wgPush = ourVelocity - otherVelocity; // WOLFGATE(ShipCombat)
             DoGridImpact((args.OtherEntity, otherGrid, otherXform, otherBody), args.OtherFixture, inelasticVel, otherVelocity, otherTile, otherTiles, toOtherEnergy);
         }
 
@@ -317,15 +321,24 @@ public sealed partial class ShuttleSystem
             if (movedByPressureQuery.TryComp(ent, out var moved) && !moved.Enabled)
                 continue;
 
-            if (direction.LengthSquared() > minsq)
+            // WOLFGATE(CharacterSize) START: scale the jolt for each unrestrained passenger
+            // if (direction.LengthSquared() > minsq)
+            var jolt = direction;
+            if (TryComp<Content.Shared._WG.BodyRig.BodyRigShapeComponent>(ent.Owner, out var shape)
+                && EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MovementEnabled)
+                jolt *= shape.Metrics.Agility;
+            if (WgHoldsOn(ent, jolt.LengthSquared() > minsq)) // WOLFGATE(RaceOni): an Oni with a grip on the deck keeps their group in place
+                continue;
+            if (jolt.LengthSquared() > minsq)
+            // WOLFGATE END
             {
                 _stuns.TryKnockdown(ent.Owner, knockdownTime, true);
-                var wgThrow = WgCapImpactThrow(direction, ent.Comp); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
+                var wgThrow = WgCapImpactThrow(jolt, ent.Comp); // WOLFGATE(CharacterSize): cap the adjusted jolt
                 _throwing.TryThrow(ent, wgThrow, ent.Comp, Transform(ent), _projQuery, wgThrow.Length(), playSound: false); // WOLFGATE(ThrowSweep)
             }
             else
             {
-                _physics.ApplyLinearImpulse(ent, direction * ent.Comp.Mass, body: ent.Comp);
+                _physics.ApplyLinearImpulse(ent, jolt * ent.Comp.Mass, body: ent.Comp); // WOLFGATE(CharacterSize): apply the same response below the knockdown threshold
             }
         }
     }
@@ -401,6 +414,8 @@ public sealed partial class ShuttleSystem
             tilesToProcess.Add(new ImpactTileData(tileRef.GridIndices, tileEnergy, distanceFactor));
         }
 
+        WgShieldImpact(uid, tilesToProcess, centerTile, dir); // WOLFGATE(ShipCombat): outward from the contact, so a wall is settled before what it shields
+
         // Process tiles sequentially for safety
         var brokenTiles = new List<(Vector2i, Tile)>();
         var sparkTiles = new List<Vector2i>();
@@ -439,6 +454,7 @@ public sealed partial class ShuttleSystem
         for (var i = startIndex; i < endIndex; i++)
         {
             var tileData = tilesToProcess[i];
+            tileData.Energy *= WgWallShare(tileData.Tile); // WOLFGATE(ShipCombat): a share gets past a standing wall
 
             bool canBreakTile = true;
 
@@ -475,9 +491,13 @@ public sealed partial class ShuttleSystem
                     && (physics.CollisionLayer & (int)CollisionGroup.Impassable) != 0)
                 {
                     canBreakTile = false;
+                    WgStandingWall(tileData.Tile, localEnt, physics); // WOLFGATE(ShipCombat)
                 }
                 else
                 {
+                    WgStandingDoor(tileData.Tile, localEnt, physics); // WOLFGATE(ShipCombat): a closed airlock covers as a wall does
+                    if (WgHoldsOn(localEnt, true)) // WOLFGATE(RaceOni): hurt by the crash, but not thrown
+                        continue;
                     var direction = WgCapImpactThrow(throwDirection * tileData.DistanceFactor, physics); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
                     _throwing.TryThrow(localEnt, direction, physics, localEnt.Comp, _projQuery, direction.Length(), playSound: false);
                 }

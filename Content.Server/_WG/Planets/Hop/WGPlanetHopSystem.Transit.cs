@@ -235,7 +235,8 @@ public sealed partial class WGPlanetHopSystem
             RemComp<WGPlanetHopComponent>(hull);
         }
 
-        if (!keepMap && hop.HoldMap is { } holdMap && TryComp<MapComponent>(holdMap, out var hold))
+        // The hull may be going because its hold map is, as at a round's end.
+        if (!keepMap && hop.HoldMap is { } holdMap && !TerminatingOrDeleted(holdMap) && TryComp<MapComponent>(holdMap, out var hold))
             _maps.DeleteMap(hold.MapId);
 
         hop.HoldMap = null;

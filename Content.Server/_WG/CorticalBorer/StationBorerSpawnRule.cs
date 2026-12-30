@@ -29,7 +29,7 @@ public sealed class StationBorerSpawnRule : StationEventSystem<StationBorerSpawn
         var count = Math.Min(component.Count.Next(RobustRandom), vents.Count);
         for (var i = 0; i < count; i++)
         {
-            Spawn(component.Spawn, vents[i]);
+            SpawnAttachedTo(component.Spawn, vents[i]);
         }
     }
 

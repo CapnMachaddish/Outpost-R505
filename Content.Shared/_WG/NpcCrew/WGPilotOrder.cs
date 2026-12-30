@@ -1,6 +1,6 @@
 namespace Content.Shared._WG.NpcCrew;
 
-/// <summary>What a crew pilot does with the ship once it has the helm.</summary>
+/// <summary>What a crew pilot does with the ship once it has the shuttle console.</summary>
 public enum WGPilotOrder : byte
 {
     /// <summary>Stop the ship and keep station where it is.</summary>

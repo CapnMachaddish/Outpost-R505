@@ -5,6 +5,7 @@ using Content.Server.Database;
 using Content.Server._WG.RoundSetup;
 using Content.Shared.Mobs.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.Prototypes;
 using Content.Shared._WG.RoundSetup;
@@ -143,7 +144,7 @@ public sealed partial class WGCompanySystem
             .Select(vessel => new WGCompanyLicenceOffer(vessel.Item1, vessel.Name, WGCompanyPolicy.LicencePrice(vessel.Price))).ToArray();
     }
 
-    private string? BuyLicence(Company company, Member owner, string? vessel, out string? success)
+    private string? BuyLicence(Company company, Member buyer, string? vessel, out string? success)
     {
         success = null;
         if (company.Licences.Count >= WGCompanyPolicy.MaximumLicences)
@@ -154,7 +155,7 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-licence";
         if (company.Frozen)
             return "wg-company-error-frozen";
-        if (!Transact(company, WGCompanyLedgerKind.LicenceBuy, -offer.Price, owner.Profile, owner.Name, offer.Name))
+        if (!Transact(company, WGCompanyLedgerKind.LicenceBuy, -offer.Price, buyer.Profile, buyer.Name, offer.Name))
             return "wg-company-error-balance";
         var licence = new Licence { Vessel = vessel };
         company.Licences.Add(licence);
@@ -223,9 +224,13 @@ public sealed partial class WGCompanySystem
             return false;
         error = "wg-company-error-launch-fee";
         var name = _preferences.GetPreferencesOrNull(host.UserId)?.SelectedCharacter is HumanoidCharacterProfile profile ? profile.Name : host.Name;
-        if (fee > 0 && (_preferences.GetPreferencesOrNull(host.UserId) is not { } prefs || prefs.SelectedCharacter is not HumanoidCharacterProfile payer ||
-                        !_bank.TryBankWithdraw(host, prefs, payer, fee, out _)))
-            return false;
+        if (fee > 0)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Company, company.Name);
+            if (_preferences.GetPreferencesOrNull(host.UserId) is not { } prefs || prefs.SelectedCharacter is not HumanoidCharacterProfile payer ||
+                !_bank.TryBankWithdraw(host, prefs, payer, fee, out _))
+                return false;
+        }
         Transact(company, WGCompanyLedgerKind.RegistryFee, -registry, null, name, vessel);
         if (fee > 0)
             Transact(company, WGCompanyLedgerKind.LaunchFee, fee, null, name, vessel);
@@ -244,7 +249,10 @@ public sealed partial class WGCompanySystem
         if (charge.Fee > 0 && Transact(company, WGCompanyLedgerKind.LaunchFee, -charge.Fee, null, "Refund", "launch failed", ignoreFrozen: true) &&
             _players.TryGetSessionById(charge.Host, out var host) && _preferences.GetPreferencesOrNull(host.UserId) is { } prefs &&
             prefs.SelectedCharacter is HumanoidCharacterProfile payer)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Company, company.Name);
             _bank.TryBankDeposit(host, prefs, payer, charge.Fee, out _);
+        }
         _reserved[licenceId] = charge.Host;
         Touch(company);
     }

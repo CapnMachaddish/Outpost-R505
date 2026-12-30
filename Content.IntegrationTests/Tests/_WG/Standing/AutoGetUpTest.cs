@@ -77,8 +77,8 @@ public sealed class AutoGetUpTest : GameTest
         {
             var session = ServerSession!;
             minds.WipeMind(session.ContentData()?.Mind);
-            own = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            playerless = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            own = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            playerless = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, own);
         });
         await RunTicksSync(30);
@@ -137,7 +137,7 @@ public sealed class AutoGetUpTest : GameTest
         {
             var session = ServerSession!;
             minds.WipeMind(session.ContentData()?.Mind);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mind = minds.CreateMind(session.UserId).Owner;
         });
         await RunTicksSync(30);
@@ -177,8 +177,8 @@ public sealed class AutoGetUpTest : GameTest
         EntityUid body = default, bed = default;
         await Server.WaitPost(() =>
         {
-            bed = SEntMan.SpawnEntity("MedicalBed", map.GridCoords);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            bed = SEntMan.SpawnAttachedTo("MedicalBed", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1f);
         await Server.WaitAssertion(() =>

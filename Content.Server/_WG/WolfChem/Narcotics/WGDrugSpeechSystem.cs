@@ -14,7 +14,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// around (Chorus's top tier scrambles them outright). In the character's voice, each family shifts syllable speed,
 /// pitch, intonation, waver and wobble by phase. An overdose pushes both further.
 /// </summary>
-public sealed class WGDrugSpeechSystem : EntitySystem
+public sealed partial class WGDrugSpeechSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private WGIntoxicationSystem _intoxication = default!;
@@ -43,6 +43,8 @@ public sealed class WGDrugSpeechSystem : EntitySystem
 
     private static readonly Dictionary<(WGDrugFamily, WGDrugPhase), VoiceShift> Voices = new()
     {
+        [(WGDrugFamily.Alcohol, WGDrugPhase.Heavy)] = new(Pitch: 0.96f, Speed: 1.06f),
+        [(WGDrugFamily.Alcohol, WGDrugPhase.Overdose)] = new(Pitch: 0.91f, Speed: 1.12f, Tremolo: 0.16f),
         [(WGDrugFamily.Stimulant, WGDrugPhase.Light)] = new(Speed: 0.85f),
         [(WGDrugFamily.Stimulant, WGDrugPhase.Heavy)] = new(Speed: 0.7f, Pitch: 1.04f),
         [(WGDrugFamily.Stimulant, WGDrugPhase.Overdose)] = new(Speed: 0.55f, Pitch: 1.08f, Variance: 0.1f),

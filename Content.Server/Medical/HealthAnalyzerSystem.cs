@@ -41,6 +41,11 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
     [Dependency] private TransformSystem _transformSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
 
+    // WOLFGATE(Performance) START: analyzers scanning somebody, found again by a walk every few ticks
+    private const uint WGScanWalkTicks = 10;
+    private readonly List<EntityUid> _wgScanning = new();
+    // WOLFGATE END
+
     public override void Initialize()
     {
         SubscribeLocalEvent<HealthAnalyzerComponent, AfterInteractEvent>(OnAfterInteract);
@@ -58,9 +63,28 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        var analyzerQuery = EntityQueryEnumerator<HealthAnalyzerComponent, TransformComponent>();
-        while (analyzerQuery.MoveNext(out var uid, out var component, out var transform))
+        // WOLFGATE(Performance) START: starting a scan sends its first report itself, so a new one can wait for the walk
+        // var analyzerQuery = EntityQueryEnumerator<HealthAnalyzerComponent, TransformComponent>();
+        // while (analyzerQuery.MoveNext(out var uid, out var component, out var transform))
+        if (_timing.CurTick.Value % WGScanWalkTicks == 0)
         {
+            _wgScanning.Clear();
+            var analyzerQuery = EntityQueryEnumerator<HealthAnalyzerComponent>();
+            while (analyzerQuery.MoveNext(out var analyzer, out var found))
+            {
+                if (found.ScannedEntity != null)
+                    _wgScanning.Add(analyzer);
+            }
+        }
+
+        foreach (var uid in _wgScanning)
+        {
+            if (TerminatingOrDeleted(uid) || Paused(uid) || !TryComp(uid, out HealthAnalyzerComponent? component))
+                continue;
+
+            var transform = Transform(uid);
+            // WOLFGATE END
+
             //Update rate limited to 1 second
             if (component.NextUpdate > _timing.CurTime)
                 continue;
@@ -132,7 +156,12 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             _audio.PlayPvs(uid.Comp.ScanningEndSound, uid);
 
         OpenUserInterface(args.User, uid);
-        BeginAnalyzingEntity(uid, args.Target.Value);
+        // WOLFGATE(RaceDiona) START: three nymphs in a coat are read as the nymph on top
+        var wgScan = new Content.Server._WG.RaceDiona.WGScanTargetEvent(args.Target.Value);
+        RaiseLocalEvent(args.Target.Value, ref wgScan);
+        BeginAnalyzingEntity(uid, wgScan.Target);
+        // WOLFGATE END
+        _wgPregnancy.Scan(args.User, args.Target.Value); // WOLFGATE(Intimacy): privately report authorized pregnancy scans
         args.Handled = true;
     }
 
@@ -266,7 +295,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
 
         // Shitmed Change Start
         Dictionary<TargetBodyPart, TargetIntegrity>? body = null;
-        if (HasComp<TargetingComponent>(target))
+        if (_bodySystem.TakesLimbHits(target)) // WOLFGATE(LimbTargeting): a cyborg aims at limbs and has none to show
             body = _bodySystem.GetBodyPartStatus(target);
         // Shitmed Change End
 
@@ -290,6 +319,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             BuildWoundDiagnostics(target), BuildOrganInfo(target), BuildChemicalInfo(target, bloodstream), BuildVitalDamage(target) // WOLFGATE(Wolfmed): HOOK 23
         ) { Conditions = _wgConditions.Build(target), // WOLFGATE(WolfChem): drug levels, held effects and dependence
             Augments = _wgAugments.ReadInstalled(target), // WOLFGATE(Augments): the cyberware in the body
+            BioAugments = _wgAugments.ReadMutations(target), // WOLFGATE(BioAugments): include mutation stages in the scan
             BloodChemistry = WGScanBloodChemistry(target), // WOLFGATE(BloodChemistry): the body's blood chemistry
             HemophageReserve = WGScanHemophageReserve(target) }); // WOLFGATE(MeridianTraits): a hemophage's tumor and reserve
     }

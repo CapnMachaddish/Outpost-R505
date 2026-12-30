@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._WG.CustomItems;
 using Content.Client._WG.Gags;
 using Content.Client._WG.Stylesheets;
 using Content.Client.Stylesheets;
@@ -11,7 +12,8 @@ namespace Content.Client._WG.Loadouts;
 
 /// <summary>
 /// Column to the right of the tile grid. It lists what the open group holds, one card per pick with its price, a
-/// button to drop it, why it can't be paid for and, for a recolourable item, its colours. Only picking changes it.
+/// button to drop it, why it can't be paid for, for a recolourable item its colours, and the item's own name and
+/// description fields. Only picking changes it.
 /// </summary>
 public sealed class LoadoutSelectedPanel : PanelContainer
 {
@@ -34,6 +36,12 @@ public sealed class LoadoutSelectedPanel : PanelContainer
 
     /// <summary>A pick's colours and its item's defaults, or null when its item isn't recolourable.</summary>
     public Func<LoadoutEntry, (List<Color> Current, List<Color> Defaults)?>? ColorsOf;
+
+    /// <summary>Raised when the name or description of a pick's item changes; null for one left empty.</summary>
+    public event Action<LoadoutEntry, string?, string?>? OnTextChanged;
+
+    /// <summary>What a pick's item is and what was written on it, or null when it takes no text.</summary>
+    public Func<LoadoutEntry, (string Item, string? Name, string? Description)?>? TextOf;
 
     public LoadoutSelectedPanel(LoadoutIconCache icons)
     {
@@ -174,9 +182,9 @@ public sealed class LoadoutSelectedPanel : PanelContainer
 
         if (!reason.IsEmpty)
         {
-            var text = new RichTextLabel { HorizontalExpand = true };
-            text.SetMessage(reason);
-            body.AddChild(text);
+            var why = new RichTextLabel { HorizontalExpand = true };
+            why.SetMessage(reason);
+            body.AddChild(why);
         }
 
         if (ColorsOf?.Invoke(entry) is { } colors)
@@ -188,11 +196,18 @@ public sealed class LoadoutSelectedPanel : PanelContainer
             body.AddChild(row);
         }
 
+        if (TextOf?.Invoke(entry) is { } text)
+        {
+            var fields = new WGCustomItemFields(text.Item, text.Name, text.Description);
+            fields.OnTextChanged += (written, description) => OnTextChanged?.Invoke(entry, written, description);
+            body.AddChild(fields);
+        }
+
         return new PanelContainer
         {
             HorizontalExpand = true,
             MouseFilter = MouseFilterMode.Pass,
-            ToolTip = entry.Name,
+            ToolTip = LoadoutTile.Describe(entry),
             StyleClasses = { StyleWolfgate.StyleClassLoadoutPick },
             Children = { body },
         };

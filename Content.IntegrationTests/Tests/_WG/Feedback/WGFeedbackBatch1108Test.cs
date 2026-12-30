@@ -74,7 +74,7 @@ public sealed class WGFeedbackBatch1108Test
             em.EnsureComponent<WGPlanetLayerComponent>(shipMap);
             var ship = maps.CreateGridEntity(shipMapId);
             maps.SetTile(ship.Owner, ship.Comp, Vector2i.Zero, new Tile(tileDefs["FloorSteel"].TileId));
-            console = em.SpawnEntity("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+            console = em.SpawnAttachedTo("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
             station = em.System<StationSystem>().InitializeNewStation(proto.Index<GameMapPrototype>(ExpeditionMap).Stations["Station"], new[] { ship.Owner }, ExpeditionMap);
         });
 
@@ -104,7 +104,7 @@ public sealed class WGFeedbackBatch1108Test
         await server.WaitAssertion(() =>
         {
             var voucher = protos.Index<EntityPrototype>("WGShipVoucherJudge");
-            Assert.That(voucher.TryGetComponent<ShipyardVoucherComponent>(out var comp, server.EntMan.ComponentFactory), Is.True);
+            Assert.That(voucher.TryComp<ShipyardVoucherComponent>(out var comp, server.EntMan.ComponentFactory), Is.True);
             Assert.That(comp!.CompanyName, Is.EqualTo("Colonial"));
             Assert.That(protos.HasIndex<CompanyPrototype>(comp.CompanyName!), Is.True);
         });
@@ -126,15 +126,15 @@ public sealed class WGFeedbackBatch1108Test
 
         await server.WaitAssertion(() =>
         {
-            var user = em.SpawnEntity("MobHuman", map.GridCoords);
-            reclaimer = em.SpawnEntity("MaterialReclaimer", map.GridCoords);
+            var user = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            reclaimer = em.SpawnAttachedTo("MaterialReclaimer", map.GridCoords);
             var comp = em.GetComponent<MaterialReclaimerComponent>(reclaimer);
 #pragma warning disable RA0002 // no power net here; the reclaimer only takes items while powered
             comp.Powered = true;
             comp.Enabled = true;
 #pragma warning restore RA0002
 
-            screwdriver = em.SpawnEntity("Screwdriver", map.GridCoords);
+            screwdriver = em.SpawnAttachedTo("Screwdriver", map.GridCoords);
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, screwdriver), Is.True);
             em.EventBus.RaiseLocalEvent(reclaimer, new InteractUsingEvent(user, screwdriver, reclaimer, map.GridCoords));
         });
@@ -163,7 +163,7 @@ public sealed class WGFeedbackBatch1108Test
 
         await server.WaitAssertion(() =>
         {
-            var gun = em.SpawnEntity("WeaponTurretAC-35", map.GridCoords);
+            var gun = em.SpawnAttachedTo("WeaponTurretAC-35", map.GridCoords);
             Assert.That(em.System<AmmoLoaderSystem>().TryGetTurretAmmoState(gun, out var loaded, out var count, out var capacity, out _), Is.True);
             Assert.Multiple(() =>
             {
@@ -198,11 +198,11 @@ public sealed class WGFeedbackBatch1108Test
         var passenger = EntityUid.Invalid;
         await server.WaitAssertion(() =>
         {
-            var grounded = em.SpawnEntity("MobAvali", new EntityCoordinates(orbit, 0, 0));
+            var grounded = em.SpawnAttachedTo("MobAvali", new EntityCoordinates(orbit, 0, 0));
             Assert.That(flight.TryActivateFlight(grounded), Is.False, "The Avali took off in vacuum.");
 
-            walker = em.SpawnEntity("MobAvali", map.GridCoords);
-            passenger = em.SpawnEntity("MobAvali", map.GridCoords);
+            walker = em.SpawnAttachedTo("MobAvali", map.GridCoords);
+            passenger = em.SpawnAttachedTo("MobAvali", map.GridCoords);
             Assert.That(flight.TryActivateFlight(walker), Is.True);
             Assert.That(flight.TryActivateFlight(passenger), Is.True);
             transform.SetCoordinates(walker, new EntityCoordinates(orbit, 2, 2));
@@ -235,9 +235,9 @@ public sealed class WGFeedbackBatch1108Test
         var firstEnd = TimeSpan.Zero;
         await server.WaitPost(() =>
         {
-            server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity("MobHuman", map.GridCoords));
-            var watched = em.SpawnEntity(null, map.GridCoords);
-            rule = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnAttachedTo("MobHuman", map.GridCoords));
+            var watched = em.SpawnAttachedTo(null, map.GridCoords);
+            rule = em.Spawn(null, MapCoordinates.Nullspace);
             var ev = em.AddComponent<StationEventComponent>(rule);
             ev.Duration = TimeSpan.FromSeconds(16);
             firstEnd = server.Timing.CurTime + TimeSpan.FromSeconds(1);
@@ -279,8 +279,8 @@ public sealed class WGFeedbackBatch1108Test
 
         await server.WaitAssertion(() =>
         {
-            var lathe = em.SpawnEntity("Autolathe", map.GridCoords);
-            var kit = em.SpawnEntity("LatheUpgradeKitHyper", map.GridCoords);
+            var lathe = em.SpawnAttachedTo("Autolathe", map.GridCoords);
+            var kit = em.SpawnAttachedTo("LatheUpgradeKitHyper", map.GridCoords);
             em.System<WGKitRefundSystem>().RecordKit(lathe, kit);
             em.DeleteEntity(kit);
 

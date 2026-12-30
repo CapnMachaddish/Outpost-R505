@@ -81,9 +81,23 @@ namespace Content.Server.Bed
                         || HasComp<SiliconComponent>(healedEntity)) // Goobstation
                         continue;
 
-                    var damage = bedComponent.Damage;
+                    // WOLFGATE(RaceDiona) START: a Diona in winter doesn't mend in a bed
+                    var wgMend = new Content.Shared._WG.Wolfmed.Body.WGNaturalMendAttemptEvent();
+                    RaiseLocalEvent(healedEntity, ref wgMend);
+                    if (wgMend.Cancelled)
+                        continue;
+                    // WOLFGATE END
 
-                    if (HasComp<SleepingComponent>(healedEntity))
+                    var damage = bedComponent.Damage;
+                    // WOLFGATE(CharacterSize) START: cramped indoor beds give tall occupants less rest
+                    var rest = EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().RestFactor(healedEntity, uid);
+                    if (rest < 1f)
+                        damage *= rest;
+                    // WOLFGATE END
+
+                    // WOLFGATE(RaceProtogen): a Protogen that leaves its sensors awake gives up the sleep bonus
+                    // if (HasComp<SleepingComponent>(healedEntity))
+                    if (HasComp<SleepingComponent>(healedEntity) && !HasComp<Content.Server._WG.RaceProtogen.Watch.WGKeepingWatchComponent>(healedEntity))
                         damage *= bedComponent.SleepMultiplier;
 
                     _damageableSystem.TryChangeDamage(healedEntity, damage, true, origin: uid);

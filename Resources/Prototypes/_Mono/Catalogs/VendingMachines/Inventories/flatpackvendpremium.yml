@@ -32,6 +32,7 @@
     JukeboxFlatpack: 4294967295 # Infinite - Mono
     AtmosDeviceFanDirectionalFlatpack: 4294967295 # Infinite - Mono
     MaterialSiloFlatpack: 4294967295 # Infinite - Mono
+    SpaceHeaterFlatpack: 4294967295 # WOLFGATE(Feedback): heating for ships with cold-blooded crew
     ComputerCrewMonitoringFlatpack: 4294967295 # Infinite
     TelecomServerFlatpack: 4294967295 # Infinite
     PowerCellRechargerFlatpack: 4294967295 # Infinite
@@ -44,10 +45,13 @@
     ComputerResearchAndDevelopmentFlatpack: 4294967295 # Mono: infinite
     FTLDriveFlatpack: 4294967295 # Infinite
     WGVendingMachineLuvvitsFlatpack: 4294967295 # WOLFGATE(BritishFood): the pie vendor is bought here, as tg's imported vendors are by cargo
+    WGVendingMachineAvaliPantryFlatpack: 4294967295 # WOLFGATE(AvaliCuisine): the Avali pantry vendor is bought here too
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
     # WOLFGATE(Billiards) START: billiards tables are furniture, and Marcus Delgado sells this list
     WGBilliardsTableFlatpack: 4294967295 # Infinite
     WGBilliardsTableLargeFlatpack: 4294967295 # Infinite
     # WOLFGATE END
+    WGNestKitFlatpack: 4294967295 # WOLFGATE(RaceVox): a room of Vox air in one box
+    WGFlatpackLargeAPC: 4294967295 # WOLFGATE(Power): the LAPC substation is sold ready to unpack (#1640)
     AmmoLoaderSmallFlatpack: 4294967295 # Infinite
     AmmoLoaderFlatpack: 4294967295 # Infinite

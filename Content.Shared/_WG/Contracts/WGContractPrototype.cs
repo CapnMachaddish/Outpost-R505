@@ -1,5 +1,8 @@
 using Content.Shared._Mono.Company;
+using Content.Shared._WG.ShipCommand;
 using Content.Shared._WG.Encounters;
+using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
@@ -53,9 +56,25 @@ public sealed partial class WGContractorPrototype : IPrototype
     [DataField]
     public bool StockSilo;
 
-    /// <summary>Standing points it drifts toward neutral each round a character plays, good or bad.</summary>
+    /// <summary>Standing points a character's bad standing recovers toward neutral each round they play; good standing does not fade.</summary>
     [DataField]
-    public int Drift = 1;
+    public int Drift = 100;
+
+    /// <summary>Services at its home station whose prices its ranks change: a discount, a surcharge, or refusal.</summary>
+    [DataField]
+    public List<WGShipServiceKind> HomeServices = new();
+
+    /// <summary>Services its ranks are given a discount on wherever they are sold.</summary>
+    [DataField]
+    public List<WGShipServiceKind> TradeServices = new();
+
+    /// <summary>Whether its station turns away a rank that refuses service; if not, that rank pays its surcharge instead.</summary>
+    [DataField]
+    public bool Refuses = true;
+
+    /// <summary>Hulls its shipyards sell only to those with this much standing with it, by vessel id.</summary>
+    [DataField]
+    public Dictionary<string, int> Hulls = new();
 }
 
 public static class WGContractBoards
@@ -126,13 +145,49 @@ public sealed partial class WGContractPrototype : IPrototype
     [DataField]
     public Dictionary<ProtoId<WGContractorPrototype>, int> Harms = new();
 
+    /// <summary>Optional extras listed on the offer, each paying its share more when met.</summary>
+    [DataField]
+    public List<WGContractBonus> Bonuses = new();
+
+    /// <summary>Complications, one of which may be rolled in secret when it is taken.</summary>
+    [DataField]
+    public List<WGContractTwist> Twists = new();
+
+    /// <summary>Someone who would take the delivery instead, for more pay and at a cost in the client's standing.</summary>
+    [DataField]
+    public WGContractRivalBuyer? Rival;
+
+    /// <summary>A target found by sightings that narrow over time, instead of a waypoint from the start.</summary>
+    [DataField]
+    public WGContractClues? Clues;
+
     /// <summary>Faction credits handed to the holder on completing it, on top of the pay.</summary>
     [DataField]
     public int Credits;
 
+    /// <summary>Heat for each crew member on a completed illicit job, in street value.</summary>
+    [DataField]
+    public int Heat;
+
+    /// <summary>Public response posted only while this private operation is live.</summary>
+    [DataField]
+    public ProtoId<WGContractPrototype>? Response;
+
+    /// <summary>Client that cuts ties with identified participants.</summary>
+    [DataField]
+    public ProtoId<WGContractorPrototype>? Victim;
+
     /// <summary>The stacked entity <see cref="Credits"/> are paid in.</summary>
     [DataField]
     public EntProtoId? CreditEntity;
+
+    /// <summary>One physical prize for the holder, independent of crew size.</summary>
+    [DataField]
+    public EntProtoId? Prize;
+
+    /// <summary>Whether finishing it leaves the contractor owing each of the crew a favour, for work that pays little.</summary>
+    [DataField]
+    public bool Favour;
 
     /// <summary>Items the taker must be carrying to accept it, such as a tow kit.</summary>
     [DataField]
@@ -190,6 +245,12 @@ public enum WGContractCategory : byte
 
     /// <summary>Surface work. Reserved: no objective uses it yet.</summary>
     Planetary,
+
+    /// <summary>Odd jobs done on foot aboard the station the board stands on.</summary>
+    Errand,
+
+    /// <summary>Story chapters. No template uses it: the board lists every chapter under it as well as its own category.</summary>
+    Story,
 }
 
 /// <summary>Where a contract sends its holder, for the board's location line.</summary>
@@ -211,6 +272,23 @@ public abstract partial class WGContractObjective
     public WGContractPlanet? Planet;
 }
 
+/// <summary>Contest a live operation on its original target, without spawning another encounter.</summary>
+public sealed partial class WGContractResponse : WGContractObjective
+{
+}
+
+/// <summary>Sell manifest-sealed NPC freight to the fence at the Filthy Grail.</summary>
+public sealed partial class WGContractFence : WGContractObjective
+{
+    /// <summary>Only freight from a specific shipment already under way qualifies.</summary>
+    [DataField]
+    public bool Diversion;
+
+    /// <summary>Number of distinct sealed crates required.</summary>
+    [DataField]
+    public int Count = 1;
+}
+
 public enum WGContractEnd : byte
 {
     /// <summary>The contractor's own station.</summary>
@@ -226,6 +304,10 @@ public enum WGContractEnd : byte
 /// <summary>Carry sealed packages from one end to the other.</summary>
 public sealed partial class WGContractCourier : WGContractObjective
 {
+    /// <summary>A living player outside the job must take the parcel in hand at the destination.</summary>
+    [DataField]
+    public bool HandDelivery;
+
     [DataField(required: true)]
     public EntProtoId Package;
 
@@ -295,8 +377,20 @@ public sealed partial class WGContractGoods
     [DataField]
     public EntProtoId? Entity;
 
+    /// <summary>Require this specific item, excluding variants and equivalent flatpacks.</summary>
+    [DataField]
+    public bool Exact;
+
     [DataField]
     public ProtoId<TagPrototype>? Tag;
+
+    /// <summary>Solution to check for a consumable item on the manifest.</summary>
+    [DataField]
+    public string? Solution;
+
+    /// <summary>Minimum amount of each reagent the item must still contain.</summary>
+    [DataField]
+    public Dictionary<ProtoId<ReagentPrototype>, FixedPoint2>? Reagents;
 
     /// <summary>Any entity with this component, by its registered name, such as AnomalyCore.</summary>
     [DataField]
@@ -326,14 +420,18 @@ public sealed partial class WGContractBounty : WGContractObjective
 
     /// <summary>Range from the contractor's station the target is placed at.</summary>
     [DataField]
-    public float MinDistance = 3000f;
+    public float MinDistance = 6000f;
 
     [DataField]
-    public float MaxDistance = 5000f;
+    public float MaxDistance = 10000f;
 
     /// <summary>How far the target must be from every station, the contractor's included.</summary>
     [DataField]
     public float StationClearance = 2500f;
+
+    /// <summary>How far outside the Lattice's ring of primary anchors the target is placed, so a fight never crowds it.</summary>
+    [DataField]
+    public float LatticeClearance = 3500f;
 }
 
 /// <summary>Find a wreck and bring back an item from it.</summary>

@@ -46,7 +46,9 @@ public sealed partial class SafetyDepositBoxSystem
 
     private void HandBack(EntityUid player, EntityUid boxEntity, EntityUid item)
     {
-        _hands.PickupOrDrop(player, item);
+        if (!_placeholders.WgTryPickup(player, item))
+            _hands.PickupOrDrop(player, item);
+
         _adminLogger.Add(LogType.Action, LogImpact.Low,
             $"{ToPrettyString(player):actor} got {ToPrettyString(item):entity} back from safety deposit box {ToPrettyString(boxEntity)}");
     }
@@ -67,12 +69,27 @@ public sealed partial class SafetyDepositBoxSystem
     }
 
     /// <summary>
-    /// The popup for a finished withdrawal, which says how many items were left at the box.
+    /// The popup for a finished deposit, which says how many items were handed back. One popup, as two at once are drawn
+    /// over each other and neither can be read.
     /// </summary>
-    private string WithdrawPopup(int refused)
+    private string DepositPopup(int refused)
     {
         return refused == 0
+            ? Loc.GetString("safety-deposit-console-deposit-success")
+            : Loc.GetString("safety-deposit-console-deposit-nested-refused", ("count", refused));
+    }
+
+    /// <summary>
+    /// The popup for a finished withdrawal, which says how many items were left at the box and how many stayed stored.
+    /// </summary>
+    private string WithdrawPopup(int refused, int failed)
+    {
+        var text = refused == 0
             ? Loc.GetString("safety-deposit-console-withdraw-success")
             : Loc.GetString("safety-deposit-console-withdraw-refused", ("count", refused));
+
+        return failed == 0
+            ? text
+            : $"{text} {Loc.GetString("safety-deposit-console-withdraw-failed", ("count", failed))}";
     }
 }

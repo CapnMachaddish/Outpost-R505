@@ -11,7 +11,7 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.Performance;
 
 /// <summary>Sends light sounds to the players in range of their source.</summary>
-public sealed class WGLightSoundSystem : SharedWGLightSoundSystem
+public sealed partial class WGLightSoundSystem : SharedWGLightSoundSystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

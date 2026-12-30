@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Shared._WG.Guidebook.Markdown;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
@@ -39,7 +40,7 @@ public sealed class WGFeedbackBatch1125Test : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
-            var beaker = SEntMan.SpawnEntity("LargeBeaker", map.GridCoords);
+            var beaker = SEntMan.SpawnAttachedTo("LargeBeaker", map.GridCoords);
             Assert.That(solutions.TryGetSolution(beaker, "beaker", out var soln, out var contents));
             solutions.TryAddReagent(soln!.Value, "Fentanyl", FixedPoint2.New(5));
             solutions.TryAddReagent(soln.Value, "Tricordrazine", FixedPoint2.New(1));
@@ -74,8 +75,8 @@ public sealed class WGFeedbackBatch1125Test : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            moth = SEntMan.SpawnEntity("MobMoth", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moth = SEntMan.SpawnAttachedTo("MobMoth", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var body in new[] { moth, human })
             {
                 var stomach = SEntMan.System<SharedBodySystem>().GetBodyOrganEntityComps<StomachComponent>(body).First().Owner;
@@ -112,8 +113,8 @@ public sealed class WGFeedbackBatch1125Test : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var life = SEntMan.System<WolfmedLifeSystem>();
-            var avali = SEntMan.SpawnEntity("MobAvali", map.GridCoords);
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var avali = SEntMan.SpawnAttachedTo("MobAvali", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(life.StartArrest(avali, "test"), Is.True);
             Assert.That(life.StartArrest(human, "test"), Is.True);
 
@@ -144,8 +145,8 @@ public sealed class WGFeedbackBatch1125Test : WolfmedGameTest
     {
         await Server.WaitAssertion(() =>
         {
-            var page = Server.ResolveDependency<IResourceManager>()
-                .ContentFileReadText(new ResPath("/ServerInfo/_WG/Bench/Guidebook/CommonWrit.xml")).ReadToEnd();
+            var page = WGGuidePageSource.Read(Server.ResolveDependency<IResourceManager>(),
+                new ResPath("/ServerInfo/_WG/Bench/Guidebook/CommonWrit.md"));
             var loc = Server.ResolveDependency<ILocalizationManager>();
             Assert.Multiple(() =>
             {

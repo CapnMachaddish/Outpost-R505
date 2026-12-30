@@ -125,6 +125,26 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
         }
     }
 
+    /// <summary>Brute and burn damage that the target's remaining healing ticks won't cover.</summary>
+    private FixedPoint2 UncoveredWounds(EntityUid target)
+    {
+        if (!TryComp(target, out DamageableComponent? damage))
+            return FixedPoint2.Zero;
+
+        var wounds = damage.DamagePerGroup.GetValueOrDefault(BruteGroup)
+            + damage.DamagePerGroup.GetValueOrDefault(BurnGroup);
+        if (TryComp(target, out XenoBeingHealedComponent? healing))
+        {
+            foreach (var stack in healing.HealStacks)
+            {
+                if (stack.Charges > 0)
+                    wounds -= stack.HealAmount * stack.Charges + stack.LastTickExtra;
+            }
+        }
+
+        return wounds;
+    }
+
     private void OnXenoApplySalveAction(Entity<XenoComponent> ent, ref XenoApplySalveActionEvent args)
     {
         var target = args.Target;
@@ -149,8 +169,9 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
         if (_xeno.IsOnFire(target))
             failureMessageId = "rmc-xeno-apply-salve-target-on-fire-failure";
 
-        if (TryComp(target, out DamageableComponent? damageComp) && damageComp.TotalDamage == 0)
-            failureMessageId = "rmc-xeno-apply-salve-target-full-health-failure";
+        var wounds = UncoveredWounds(target);
+        if (wounds <= 0)
+            failureMessageId ??= "rmc-xeno-apply-salve-no-wounds";
 
         if (failureMessageId != null)
         {
@@ -174,7 +195,8 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
             healedHealerOrSmallXeno = true;
         }
 
-        if (!_xenoPlasma.TryRemovePlasmaPopup(ent.Owner, (totalHealAmount * args.PlasmaCostModifier)))
+        totalHealAmount = FixedPoint2.Min(totalHealAmount, wounds);
+        if (!_xenoPlasma.TryRemovePlasmaPopup(ent.Owner, totalHealAmount * args.PlasmaCostModifier))
         {
             return;
         }
@@ -202,6 +224,7 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
             TimeBetweenHeals = args.TimeBetweenHeals,
         };
         healStack.HealAmount = totalHealAmount / healStack.Charges;
+        healStack.LastTickExtra = totalHealAmount - healStack.HealAmount * healStack.Charges;
         healStack.NextHealAt = _timing.CurTime + healStack.TimeBetweenHeals;
         heal.HealStacks.Add(healStack);
         heal.ParallizeHealing = true;
@@ -219,7 +242,7 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
 
         if (!healedHealerOrSmallXeno && TryComp(ent, out XenoEnergyComponent? xenoEnergyComp) && !_xenoEnergy.HasEnergy((ent, xenoEnergyComp), xenoEnergyComp.Max))
         {
-            _xenoEnergy.AddEnergy((ent, xenoEnergyComp), (int)damageTaken, false);
+            _xenoEnergy.AddEnergy((ent, xenoEnergyComp), (int)totalHealAmount, false);
             if (_xenoEnergy.HasEnergy((ent, xenoEnergyComp), xenoEnergyComp.Max))
             {
                 _popup.PopupClient(Loc.GetString("rmc-xeno-sacrifice-heal-will-respawn"), ent, PopupType.Large);
@@ -429,7 +452,8 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
 
                 Dirty(uid, heal);
 
-                Heal(uid, healStack.HealAmount);
+                var amount = healStack.Charges == 1 ? healStack.HealAmount + healStack.LastTickExtra : healStack.HealAmount;
+                Heal(uid, amount);
 
                 healStack.NextHealAt = time + healStack.TimeBetweenHeals;
                 healStack.Charges = healStack.Charges - 1;

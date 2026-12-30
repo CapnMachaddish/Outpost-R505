@@ -9,6 +9,10 @@
   - type: SurgerySpeedModifier # Mono
   - type: Stripping # Mono
   - type: SurgeryTarget # Mono
+  # WOLFGATE(Cyborgs) START: cyborgs aim at limbs to attack and to treat; hits on them are still taken whole
+  - type: Targeting
+    takesLimbHits: false
+  # WOLFGATE END
   - type: Sanitized # Mono
   # WOLFGATE(Lattice) START: status icons draw on cyborgs, so a Choir cyborg shows the Choir's mark
   # No fixed bounds: icons and the health bar follow each skin's sprite, so a large one (the Wyvern) isn't shrunk.
@@ -124,6 +128,7 @@
     examineWhileLocked: false
     keysExtractionMethod: Cutting
     keysUnlocked: false
+    wgBuiltInChannels: [ Trinary ] # WOLFGATE(Trinary): the machines' channel
   - type: WGBorgRadioKeys
   # WOLFGATE END
   - type: CollectiveMind
@@ -169,7 +174,7 @@
   - type: Climbing
   # WOLFGATE END
   # WOLFGATE(Cyborgs) START: a built-in PDA with a vagrant's apps, opened from an action
-  # Its slots stay locked: the apps read the cyborg's issued ID card wherever it carries it.
+  # The slots here stay locked: the apps read the cyborg's issued ID card wherever it carries it.
   - type: Pda
     idSlot:
       locked: true
@@ -195,8 +200,9 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    # Open to the cyborg itself only (WGBorgCartridgeSlotSystem). It has no free hand to swap a cartridge into.
     cartridgeSlot:
-      locked: true
+      swap: false
       priority: -1
       name: device-pda-slot-component-slot-name-cartridge
       whitelist:
@@ -348,6 +354,7 @@
         - borg_module
         - cell_slot
         - key_slots # WOLFGATE(Cyborgs): installed keys drop when the chassis is destroyed
+        - Cartridge-Slot # WOLFGATE(Cyborgs): so does a PDA cartridge
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   #- type: HandheldLight # Mono - Light removal PR: Borg Adjustments
@@ -395,10 +402,10 @@
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
   - type: ProtectedFromStepTriggers
   - type: DamageOnInteractProtection
     damageProtection:

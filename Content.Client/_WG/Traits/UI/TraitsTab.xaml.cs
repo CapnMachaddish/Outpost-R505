@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._WG.AdultContent;
 using Content.Client._WG.Newbie;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Shared._WG.Traits;
@@ -26,6 +27,7 @@ public sealed partial class TraitsTab : BoxContainer
 {
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IEntityManager _entities = default!;
     [Dependency] private JobRequirementsManager _requirements = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private ILocalizationManager _loc = default!;
@@ -155,7 +157,7 @@ public sealed partial class TraitsTab : BoxContainer
     {
         _pendingRebuild = false;
         _updating = true;
-        CategoriesContainer.DisposeAllChildren();
+        CategoriesContainer.RemoveAllChildren();
         _categories.Clear();
         _entries.Clear();
         _selected.Clear();
@@ -174,6 +176,9 @@ public sealed partial class TraitsTab : BoxContainer
         var groups = new Dictionary<string, List<TraitPrototype>>();
         foreach (var trait in _prototype.EnumeratePrototypes<TraitPrototype>().OrderBy(t => Loc.GetString(t.Name)))
         {
+            if (trait.Retired || !WGAdultLists.Listed(trait, _entities))
+                continue;
+
             var categoryId = trait.Category ?? TraitCategoryPrototype.Default;
             if (trait.Category != null && !_prototype.HasIndex<TraitCategoryPrototype>(categoryId))
                 continue;
@@ -237,7 +242,7 @@ public sealed partial class TraitsTab : BoxContainer
         {
             foreach (var other in trait.MutuallyExclusiveTraits)
             {
-                if (other == trait.ID || !_prototype.HasIndex(other))
+                if (other == trait.ID || trait.Retired || !_prototype.TryIndex(other, out var otherTrait) || otherTrait.Retired)
                     continue;
 
                 AddConflict(trait.ID, other);

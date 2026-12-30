@@ -2,34 +2,47 @@
   id: NewPlayer
   name: guide-entry-newplayer
   priority: -3 # Frontier: 0<-3
-  text: "/ServerInfo/Guidebook/NewPlayer/NewPlayer.xml"
+  text: "/ServerInfo/Guidebook/NewPlayer/NewPlayer.md" # WOLFGATE(Guidebook): Markdown page
   children:
+  # WOLFGATE(Guidebook) START: the beginner guide and Monolith basics lead New Player
+  - BeginnerGuide
+  - NF14
+  # WOLFGATE END
   - Controls
-  - CharacterCreation
-  - StartingGear # Frontier
-  - BeginnerGuide # Mono
+  # WOLFGATE(Guidebook) START: New Player holds the first-day pages; character pages sit in Your character
+  # - CharacterCreation
+  # - StartingGear # Frontier
+  # - BeginnerGuide # Mono
+  - Survival
+  - WGMentorHelpGuide # WOLFGATE(MentorHelp): getting help, Mentor Help and the Mentor Code of Conduct
+  - WGFactionsGuide
+  - WGLoreBookGuide
+  # WOLFGATE END
 
 - type: guideEntry
   id: Controls
   name: guide-entry-controls
-  text: "/ServerInfo/Guidebook/NewPlayer/Controls/Controls.xml"
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
+  text: "/ServerInfo/Guidebook/NewPlayer/Controls/Controls.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Radio
 
 - type: guideEntry
   id: Radio
   name: guide-entry-radio
-  text: "/ServerInfo/Guidebook/NewPlayer/Controls/Radio.xml"
+  text: "/ServerInfo/Guidebook/NewPlayer/Controls/Radio.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: CharacterCreation
   name: guide-entry-charactercreation
-  text: "/ServerInfo/Guidebook/NewPlayer/CharacterCreation.xml"
-  children:
-  - YourFirstCharacter
-  - Species
+  text: "/ServerInfo/Guidebook/NewPlayer/CharacterCreation.md" # WOLFGATE(Guidebook): Markdown page
+  # WOLFGATE(Guidebook) START: these pages sit beside it in the Your character section
+  # children:
+  # - YourFirstCharacter
+  # - Species
+  # WOLFGATE END
 
 - type: guideEntry
   id: YourFirstCharacter
   name: guide-entry-yourfirstcharacter
-  text: "/ServerInfo/Guidebook/NewPlayer/YourFirstCharacter.xml"
+  text: "/ServerInfo/Guidebook/NewPlayer/YourFirstCharacter.md" # WOLFGATE(Guidebook): Markdown page

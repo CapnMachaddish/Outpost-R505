@@ -26,7 +26,7 @@ public sealed class WGNetDispatchCVars
 /// inside it, an input by its key function. Exports <c>wg_net_dispatch_seconds{type}</c> and logs slow messages with
 /// their sender.
 /// </summary>
-public sealed class WGNetDispatchWatchSystem : EntitySystem
+public sealed partial class WGNetDispatchWatchSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

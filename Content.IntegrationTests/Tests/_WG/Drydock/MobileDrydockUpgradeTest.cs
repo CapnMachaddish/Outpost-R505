@@ -43,7 +43,7 @@ public sealed class MobileDrydockUpgradeTest
 
             containers.Remove(part, machine.PartContainer);
             em.DeleteEntity(part);
-            containers.Insert(em.SpawnEntity(replacement, coords), machine.PartContainer);
+            containers.Insert(em.SpawnAttachedTo(replacement, coords), machine.PartContainer);
         }
 
         em.System<ConstructionSystem>().RefreshParts(uid, machine);

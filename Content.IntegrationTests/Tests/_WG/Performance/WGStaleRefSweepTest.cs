@@ -1,6 +1,9 @@
 #nullable enable
+using Content.Shared._NF.Interaction.Components;
 using Content.Shared._WG.EnergyShield;
 using Content.Shared._WG.Performance;
+using Content.Shared._WG.Xenonids.Leap;
+using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Teleportation.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Timing;
@@ -22,13 +25,23 @@ public sealed class WGStaleRefSweepTest
 
         await server.WaitAssertion(() =>
         {
-            var holder = entMan.SpawnEntity("Crowbar", map.GridCoords);
-            var gone = entMan.SpawnEntity("Crowbar", map.GridCoords);
+            var holder = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
+            var gone = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
 
             entMan.EnsureComponent<PortalTimeoutComponent>(holder).EnteredPortal = gone;
             var lockout = entMan.EnsureComponent<WGEnergyShieldLockoutComponent>(holder);
             lockout.Source = gone;
             lockout.Until = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMinutes(1);
+
+            var leap = entMan.EnsureComponent<XenoLeapComponent>(holder);
+            var parasite = entMan.SpawnAttachedTo("CMXenoParasite", map.GridCoords);
+            var parasiteComp = entMan.GetComponent<XenoParasiteComponent>(parasite);
+            var removeable = entMan.EnsureComponent<HandPlaceholderRemoveableComponent>(holder);
+#pragma warning disable RA0002
+            leap.LastHit = gone;
+            parasiteComp.InfectedVictim = gone;
+            removeable.Placeholder = gone;
+#pragma warning restore RA0002
 
             entMan.DeleteEntity(gone);
             entMan.System<WGStaleRefSweepSystem>().SweepNow();
@@ -37,6 +50,11 @@ public sealed class WGStaleRefSweepTest
             Assert.That(lockout.Source.IsValid(), Is.False, "A deleted emitter is forgotten.");
             Assert.That(entMan.HasComponent<WGEnergyShieldLockoutComponent>(holder), "A lockout still running stays.");
 
+            Assert.That(leap.LastHit, Is.Null, "A deleted leap target is forgotten.");
+            Assert.That(parasiteComp.InfectedVictim, Is.Null, "A deleted host is forgotten.");
+            Assert.That(removeable.Placeholder, Is.EqualTo(EntityUid.Invalid), "A deleted hand placeholder is forgotten.");
+
+            entMan.DeleteEntity(parasite);
             entMan.DeleteEntity(holder);
         });
 

@@ -9,7 +9,12 @@ Players can hide their own tag with "Show my newbie tag" in Options > Extra (`wg
 cvar). A hidden tag means the newbie rules don't cover them. The tag clears by itself once they pass the threshold.
 Admins still see the ⏲ mark in the ahelp list, which uses the separate `admin.new_player_threshold`.
 
-The rules that go with the tag are Conflict Rule 6 (`WGRuleConflictSixNewPlayers`), linked from the Monolith ruleset.
+The rules that go with the tag are Conflict Rule 6 (`WGRuleConflictSixNewPlayers`), linked from the Monolith ruleset. Other
+players may hail, rob or disable a tagged ship but not board it uninvited, destroy it or kill its crew. NPC crews keep to
+the boarding part: no pirate, extorter, abductor or Reaver boarder picks a tagged ship, and one on its way lets go of a
+ship that gets the tag before anyone is aboard. Once they are aboard, a new tag doesn't end the raid. They still shoot at
+tagged ships. The `Encounters` README has the details.
+
 A trait with `newbieBlocked: true` (Heretic, which makes its holder a kill target) is hidden in a tagged player's
 character editor and skipped by `TraitSystem` when they spawn.
 
@@ -21,7 +26,7 @@ second popup telling them to join a crew before buying a ship. It can't be turne
 Entry points: the server `WGNewbieTagSystem` adds and removes `WGNewbieComponent` (bodies) and
 `WGNewbieShipComponent` (ships) when a player attaches and every two seconds after that. Bodies detached from a
 player lose the tag, while ships keep theirs while the owner is offline. The shared `WGNewbieSystem` writes the
-examine line and `TagShipName`, which the IFF label and `HailingSystem` call. The server `WGNewbieWelcomeSystem` sends
+examine line and `TagShipName`, which the IFF label and `HailingSystem` call, and answers `IsNewbieShip` for the NPC crews. The server `WGNewbieWelcomeSystem` sends
 `WGNewbieWelcomeEvent` and the client one of the same name opens the popups. The client `WGNewbieIconSystem` draws
 the icon. `Tools/_WG/Newbie/gen_newbie_icon.py` draws the plate.
 
@@ -75,7 +80,7 @@ the icon. `Tools/_WG/Newbie/gen_newbie_icon.py` draws the plate.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.xml`](../../../Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.xml)
+- [`Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.md`](../../../Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.md)
 
 ### Tools
 
@@ -91,6 +96,5 @@ the icon. `Tools/_WG/Newbie/gen_newbie_icon.py` draws the plate.
 - [`Content.Shared/Shuttles/Systems/SharedShuttleSystem.IFF.cs`](../../../Content.Shared/Shuttles/Systems/SharedShuttleSystem.IFF.cs): tag a new player's ship
 - [`Resources/Prototypes/_Mono/Guidebook/rules.yml`](../../../Resources/Prototypes/_Mono/Guidebook/rules.yml)
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): it makes them a kill target, which the newbie rules forbid
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml): the new player rule
 
 <!-- WOLFGATE-GENERATED END -->

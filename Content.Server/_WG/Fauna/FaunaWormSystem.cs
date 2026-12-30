@@ -120,7 +120,7 @@ public sealed partial class FaunaWormSystem : EntitySystem
         var coords = Transform(ent).Coordinates;
         for (var i = 0; i < ent.Comp.SegmentCount; i++)
         {
-            var segment = Spawn(ent.Comp.SegmentPrototype, coords);
+            var segment = SpawnAttachedTo(ent.Comp.SegmentPrototype, coords);
             EnsureComp<FaunaWormSegmentComponent>(segment).Head = ent;
             ent.Comp.Segments.Add(segment);
         }

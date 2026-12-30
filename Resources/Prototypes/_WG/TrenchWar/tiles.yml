@@ -1,0 +1,142 @@
+# Vallum's ground. Mud slows whoever crosses it (top speed is acceleration over friction), so the duckboards of a
+# trench are the fast way anywhere. Rain falls on all of it but the dugouts.
+
+- type: tile
+  id: WGFloorVallumMud
+  name: tiles-wg-vallum-mud
+  sprite: /Textures/_WG/TrenchWar/Tiles/mud.png
+  variants: 4
+  placementVariants: [1, 1, 1, 1]
+  baseTurf: WGFloorVallumMud
+  isSubfloor: true
+  indestructible: true
+  weather: true
+  deconstructTools: []
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  mobAcceleration: 0.75
+
+# Deep mud: a third slower again.
+- type: tile
+  id: WGFloorVallumMire
+  name: tiles-wg-vallum-mire
+  sprite: /Textures/_WG/TrenchWar/Tiles/mire.png
+  variants: 4
+  placementVariants: [1, 1, 1, 1]
+  # Its ragged margin lies over the ground beside it, so it comes in pools and not in squares.
+  edgeSpritePriority: 1
+  edgeSprites:
+    SouthEast: /Textures/_WG/TrenchWar/Tiles/mire_corner.png
+    NorthEast: /Textures/_WG/TrenchWar/Tiles/mire_corner.png
+    NorthWest: /Textures/_WG/TrenchWar/Tiles/mire_corner.png
+    SouthWest: /Textures/_WG/TrenchWar/Tiles/mire_corner.png
+    South: /Textures/_WG/TrenchWar/Tiles/mire_edge.png
+    East: /Textures/_WG/TrenchWar/Tiles/mire_edge.png
+    North: /Textures/_WG/TrenchWar/Tiles/mire_edge.png
+    West: /Textures/_WG/TrenchWar/Tiles/mire_edge.png
+  baseTurf: WGFloorVallumMud
+  isSubfloor: true
+  indestructible: true
+  weather: true
+  deconstructTools: []
+  footstepSounds:
+    collection: FootstepWater
+  heatCapacity: 10000
+  mobAcceleration: 0.5
+
+# A shell hole full of water: waist deep and slowest of all.
+- type: tile
+  id: WGFloorVallumFlooded
+  name: tiles-wg-vallum-flooded
+  sprite: /Textures/_WG/TrenchWar/Tiles/flooded.png
+  variants: 4
+  placementVariants: [1, 1, 1, 1]
+  # Its ragged margin lies over the ground beside it, so it comes in pools and not in squares.
+  edgeSpritePriority: 2
+  edgeSprites:
+    SouthEast: /Textures/_WG/TrenchWar/Tiles/flooded_corner.png
+    NorthEast: /Textures/_WG/TrenchWar/Tiles/flooded_corner.png
+    NorthWest: /Textures/_WG/TrenchWar/Tiles/flooded_corner.png
+    SouthWest: /Textures/_WG/TrenchWar/Tiles/flooded_corner.png
+    South: /Textures/_WG/TrenchWar/Tiles/flooded_edge.png
+    East: /Textures/_WG/TrenchWar/Tiles/flooded_edge.png
+    North: /Textures/_WG/TrenchWar/Tiles/flooded_edge.png
+    West: /Textures/_WG/TrenchWar/Tiles/flooded_edge.png
+  baseTurf: WGFloorVallumMud
+  isSubfloor: true
+  indestructible: true
+  weather: true
+  deconstructTools: []
+  footstepSounds:
+    collection: FootstepWater
+  barestepSounds:
+    collection: FootstepWater
+  heatCapacity: 10000
+  mobAcceleration: 0.4
+  fallDamageMultiplier: 0
+  fallStunMultiplier: 0.1
+  entityShader: MonoSubmerged
+  reagent: Water
+
+# Mud that the biome grows a wire belt on: the plan lays it, so the belts follow the trenches.
+- type: tile
+  id: WGFloorVallumWireMud
+  parent: WGFloorVallumMud
+  name: tiles-wg-vallum-mud
+
+# The floor of a trench.
+- type: tile
+  id: WGFloorTrenchDuckboard
+  name: tiles-wg-trench-duckboard
+  sprite: /Textures/_WG/TrenchWar/Tiles/duckboard.png
+  variants: 4
+  placementVariants: [1, 1, 1, 1]
+  baseTurf: WGFloorVallumMud
+  isSubfloor: true
+  indestructible: true
+  weather: true
+  deconstructTools: []
+  footstepSounds:
+    collection: FootstepWood
+  heatCapacity: 10000
+
+# The floor of a dugout, dry under its roof.
+- type: tile
+  id: WGFloorTrenchDugout
+  name: tiles-wg-trench-dugout
+  sprite: /Textures/_WG/TrenchWar/Tiles/dugout.png
+  variants: 2
+  placementVariants: [1, 1]
+  baseTurf: WGFloorVallumMud
+  isSubfloor: true
+  indestructible: true
+  weather: false
+  deconstructTools: []
+  footstepSounds:
+    collection: FootstepWood
+  heatCapacity: 10000
+
+# The spoil a trench's bank stands on. The biome grows the bank on every tile of it, so the banks load, unload and
+# come back with the ground like its rocks and trees.
+- type: tile
+  id: WGFloorTrenchBank
+  name: tiles-wg-trench-bank
+  sprite: /Textures/_WG/TrenchWar/Tiles/parapet.png
+  variants: 2
+  placementVariants: [1, 1]
+  baseTurf: WGFloorVallumMud
+  isSubfloor: true
+  indestructible: true
+  weather: true
+  deconstructTools: []
+  footstepSounds:
+    collection: FootstepAsteroid
+  heatCapacity: 10000
+  mobAcceleration: 0.75
+
+# The same spoil where the bank is sandbags: a fire bay, shot over from behind.
+- type: tile
+  id: WGFloorTrenchBags
+  parent: WGFloorTrenchBank
+  name: tiles-wg-trench-bank

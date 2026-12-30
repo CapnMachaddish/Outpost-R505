@@ -87,7 +87,18 @@ public sealed class LupercalContentTest
         });
 
         // Long enough for the two-second lane scan, the power network, and the air to find any hole in the hull.
-        await pair.RunTicksSync(ticks * 30);
+        // Measure the hull with the pad airlocks shut. A roaming crewman can open one during the pressure check.
+        var npcEnabled = Content.Shared.CCVar.CCVars.NPCEnabled;
+        var wasEnabled = server.CfgMan.GetCVar(npcEnabled);
+        await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, false));
+        try
+        {
+            await pair.RunTicksSync(ticks * 30);
+        }
+        finally
+        {
+            await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, wasEnabled));
+        }
 
         await server.WaitAssertion(() =>
         {
@@ -381,7 +392,7 @@ public sealed class LupercalContentTest
             }
 
             // (v0.28) Nor does an emag work for anyone below the staff list.
-            var emag = em.SpawnEntity("Emag", em.GetComponent<TransformComponent>(door).Coordinates);
+            var emag = em.SpawnAttachedTo("Emag", em.GetComponent<TransformComponent>(door).Coordinates);
             var visitorEmag = new WGEmagAttemptEvent(visitor, door);
             em.EventBus.RaiseEvent(EventSource.Local, ref visitorEmag);
             var stafferEmag = new WGEmagAttemptEvent(staffer, door);
@@ -443,8 +454,8 @@ public sealed class LupercalContentTest
             var command = em.EnsureComponent<WGShipCommandComponent>(map.Grid.Owner);
             command.OwnerServedFree = command.AdminsServedFree = false;
             services.SetRule((map.Grid.Owner, command), new WGShipPriceRule { Name = "half", Services = WGShipServiceKind.Vehicles, Multiplier = 0.5f }, null);
-            terminal = em.SpawnEntity("WGComputerVehicleShopExpeditionary", new EntityCoordinates(map.Grid.Owner, 3.5f, 3.5f));
-            em.SpawnEntity("WGVehicleDeliveryPad", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
+            terminal = em.SpawnAttachedTo("WGComputerVehicleShopExpeditionary", new EntityCoordinates(map.Grid.Owner, 3.5f, 3.5f));
+            em.SpawnAttachedTo("WGVehicleDeliveryPad", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
             payer = DrydockTest.CreatePayer(pair, map.MapId);
             server.System<BankSystem>().TryBankDeposit(payer, price * 2, tax: false);
         });

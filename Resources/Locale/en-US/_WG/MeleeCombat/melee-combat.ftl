@@ -9,6 +9,7 @@ wg-melee-parried = { CAPITALIZE(THE($target)) } parries { THE($attacker) }!
 wg-melee-deflected = { CAPITALIZE(THE($target)) } deflects { THE($attacker) }'s heavy attack!
 wg-melee-clash = { CAPITALIZE(THE($attacker)) } and { THE($target) } clash!
 wg-melee-clash-won = { CAPITALIZE(THE($winner)) } wins the clash against { THE($loser) }!
+wg-melee-no-grip = You have nobody in your grip.
 wg-melee-feint-cooldown = You cannot feint again yet.
 wg-melee-feint-committed = Your attack is committed. You cannot feint now.
 wg-melee-feinted = { CAPITALIZE(THE($target)) } reacts to a feint from { THE($user) }!
@@ -40,10 +41,10 @@ wg-melee-mode-blunt-desc = Each hit also causes stamina damage. Causes concussio
 wg-melee-mode-sunder = Sunder
 wg-melee-mode-sunder-desc = Heavy attacks go through armor and drain guards fast. A guard cannot deflect them. Light attacks do not change.
 
-ui-options-header-wg-melee = Melee combat
+ui-options-header-wg-melee = Melee Combat
 ui-options-function-wg-melee-guard = Guard (hold to guard, tap to parry, tap during a windup to feint)
-ui-options-function-wg-melee-dodge = Dodge (while you move)
-ui-options-function-wg-melee-cycle-mode = Change attack mode
+ui-options-function-wg-melee-dodge = Dodge (While You Move)
+ui-options-function-wg-melee-cycle-mode = Change Attack Mode
 
 guide-entry-wg-melee-combat = Melee Combat
 

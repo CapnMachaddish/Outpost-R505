@@ -1,45 +1,47 @@
-# Brains for the cavern people (WGCavernWalkerSystem writes their keys). A spot to walk or run to comes first, then
-# someone to follow, then idling about.
+# Brains for the cavern people. Each tree carries numob's command subtrees, so MobCommandSystem commands them, numob
+# or not: the surveyor's follow and walk off (WGCavernSurveyorSystem) and the trapped miner's walk off
+# (WGTrappedMinerSystem) are commands on WGCavernWalkerCompound. The raider is numob's (the CavernRaiders family).
+
+# Follow orders or idle nearby.
 - type: htnCompound
   id: WGCavernWalkerCompound
   branches:
-  - preconditions:
-    - !type:KeyExistsPrecondition
-      key: WGCavernMoveTarget
-    tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:MoveToOperator
-        pathfindInPlanning: false
-        targetKey: WGCavernMoveTarget
-  - preconditions:
-    - !type:KeyExistsPrecondition
-      key: FollowTarget
-    tasks:
+  - tasks:
     - !type:HTNCompoundTask
-      task: FollowCompound
+      task: WGNumobStandDownCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobMoveNoFightCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobCommandGoalCompound
   - tasks:
     - !type:HTNCompoundTask
       task: IdleCompound
 
-# A tunnel raider fights like any armed humanoid until WGCavernRaiderSystem sends him running or WGNpcIntentSystem has him hold someone up.
+# Handle threats, demands and retreats in the tunnels.
 - type: htnCompound
   id: WGCavernRaiderCompound
   branches:
-  - preconditions:
-    - !type:KeyExistsPrecondition
-      key: WGCavernMoveTarget
-    tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:MoveToOperator
-        pathfindInPlanning: false
-        targetKey: WGCavernMoveTarget
-  # Holding someone up (WGNpcIntentSystem): stand and wait for the answer.
-  - preconditions:
-    - !type:KeyExistsPrecondition
-      key: WGIntentHold
-    tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:WGIntentHoldOperator
+  # Hazards, then a command that stands him down or sends him somewhere without a fight.
   - tasks:
     - !type:HTNCompoundTask
-      task: SimpleHumanoidHostileCompound
+      task: WGNumobOpeningCompound
+  # Badly hurt: he runs from the danger until he rallies.
+  - preconditions:
+    - !type:MobMoralePrecondition
+      state: Flee
+    tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobFleeCompound
+  # An engagement WGNpcIntentSystem is running: a hold-up or warning, taking from the downed, walking off.
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGIntentCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobFightCompound
+  # A command's move or hold once nobody is to be fought, then numob's quiet: search, return, guard and idle.
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobClosingCompound

@@ -1,0 +1,116 @@
+# Dishes a hearth makes of clothes (WGClothCourseSystem). They have no price and no bounty tag, so cheap clothes can't be
+# cooked into money. Cooked cloth feeds a moth and nobody else. Plain fiber would feed a vox a little.
+- type: reagent
+  id: WGCookedCloth
+  name: reagent-name-wg-cooked-cloth
+  desc: reagent-desc-wg-cooked-cloth
+  physicalDesc: reagent-physical-desc-fibrous
+  flavor: fiber
+  color: "#A39684"
+  metabolisms:
+    Food:
+      effects:
+      - !type:SatiateHunger
+        conditions:
+        - !type:OrganType
+          type: Moth
+
+- type: entity
+  parent: FoodBase
+  id: WGBaseClothDish
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Nyanotrasen/Objects/Consumable/Food/moth.rsi
+  - type: FlavorProfile
+    flavors:
+    - cotton
+    - fiber
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGCookedCloth
+          Quantity: 20
+  - type: StaticPrice
+    price: 0
+  - type: WGClothDish
+
+- type: entity
+  parent: WGBaseClothDish
+  id: WGFoodCoatRoast
+  name: coat roast
+  description: A thick coat, cooked down until the padding falls apart. It sits in the belly like a second lining.
+  components:
+  - type: Sprite
+    state: cottonsoup
+    color: "#F2C9A0"
+  - type: WGMeal
+    traits: [ Warming ]
+    strength: 1.0
+    minutes: 10
+
+- type: entity
+  parent: WGBaseClothDish
+  id: WGFoodShirtsleeveSalad
+  name: shirtsleeve salad
+  description: Thin summer cloth, wilted for a moment over the heat and torn into leaves. Cool all the way down.
+  components:
+  - type: Sprite
+    state: cottonsalad
+    color: "#C4EAF2"
+  - type: WGMeal
+    traits: [ Cooling ]
+    strength: 1.0
+    minutes: 10
+
+- type: entity
+  parent: WGBaseClothDish
+  id: WGFoodWorkwearStew
+  name: workwear stew
+  description: A day's clothes, stewed with the seams in. There is a lot of chewing in it.
+  components:
+  - type: Sprite
+    state: cottonsoup
+  - type: WGMeal
+    traits: [ Hearty ]
+    strength: 1.0
+    minutes: 10
+
+- type: wgClothCourse
+  id: WGClothCourseCool
+  dish: WGFoodShirtsleeveSalad
+  order: 3
+  garments:
+  - WGClothingUniformMoyoColdSuit
+  - ClothingUniformJumpsuitHawaiBlack
+  - ClothingUniformJumpsuitHawaiBlue
+  - ClothingUniformJumpsuitHawaiRed
+  - ClothingUniformJumpsuitHawaiYellow
+  - ClothingUniformRandomShorts
+  - ClothingUniformRandomPunkTanktop
+  - ClothingUniformRandomPunkTanktopShorts
+  - ClothingUniformRandomPunkCroptopShorts
+  - UniformShortsRed
+  - UniformShortsRedWithTop
+  - WGMeridianClothingUnderCostumeButtondownShorts
+  - WGMeridianClothingUnderDressSundress
+  - WGMeridianClothingUnderShorts
+  - WGMeridianClothingUnderShortsJeanshorts
+  - WGMeridianClothingUnderShortsNovaShortershorts
+  - WGMeridianClothingUnderShortsNovaShortsRipped
+  - WGMeridianClothingUnderTachawaiian
+  - WGMeridianClothingUnderTachawaiianBlue
+  - WGMeridianClothingUnderTachawaiianGreen
+  - WGMeridianClothingUnderTachawaiianPurple
+
+- type: wgClothCourse
+  id: WGClothCourseWarm
+  dish: WGFoodCoatRoast
+  order: 2
+  insulation: 0.5
+
+- type: wgClothCourse
+  id: WGClothCourseWork
+  dish: WGFoodWorkwearStew

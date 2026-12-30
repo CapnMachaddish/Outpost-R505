@@ -278,7 +278,7 @@ public sealed partial class WGReaverCampaignSystem
     /// <summary>A patrol's orders rebuilt from what it was doing: its recall, else its chase and the rest of its route, else home.</summary>
     private List<WGCrewObjective> FallbackOrders(WGReaverPatrolComponent comp)
     {
-        if (comp.Recalled && StrongholdLead(comp.Stronghold) is { } hub)
+        if (comp.Recalled && DefendedHub(comp) is { } hub)
             return RecallOrders(_transform.GetWorldPosition(hub), hub);
 
         var orders = new List<WGCrewObjective>();
@@ -330,7 +330,7 @@ public sealed partial class WGReaverCampaignSystem
         var (uid, comp, _) = patrol;
         comp.OutsideSince = null;
         List<WGCrewObjective> orders;
-        if (comp.Recalled && StrongholdLead(comp.Stronghold) is { } hub)
+        if (comp.Recalled && DefendedHub(comp) is { } hub)
             orders = RecallOrders(_transform.GetWorldPosition(hub), hub);
         else
             orders = RouteOrders(comp, comp.Intercepting != null ? comp.Resume.ToList() : RemainingRoute(patrol));
@@ -351,6 +351,9 @@ public sealed partial class WGReaverCampaignSystem
             ? lead.Grid
             : null;
     }
+
+    /// <summary>The lead hull of the stronghold a patrol defends: the one it was called back to, else the one that sent it.</summary>
+    private EntityUid? DefendedHub(WGReaverPatrolComponent patrol) => StrongholdLead(patrol.RecalledTo ?? patrol.Stronghold);
 
     /// <summary>The orders that bring a patrol back to a stronghold's lead and circle it.</summary>
     private List<WGCrewObjective> RecallOrders(Vector2 at, EntityUid hub)
@@ -383,6 +386,7 @@ public sealed partial class WGReaverCampaignSystem
                 continue;
 
             patrol.Comp1.Recalled = true;
+            patrol.Comp1.RecalledTo = uid;
             DropIntercept(patrol.Comp1);
             called++;
             Log.Info($"Reaver patrol {ToPrettyString(patrol.Owner)} recalled to stronghold {ToPrettyString(uid)}.");

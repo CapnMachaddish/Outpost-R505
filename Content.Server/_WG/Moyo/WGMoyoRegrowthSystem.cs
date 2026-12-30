@@ -187,7 +187,7 @@ public sealed partial class WGMoyoRegrowthSystem : EntitySystem
     private void Finish(Entity<WGMoyoRegrowthComponent> ent, EntityUid parent, string slot, EntProtoId prototype, string partName)
     {
         var body = ent.Owner;
-        var part = Spawn(prototype, Transform(body).Coordinates);
+        var part = SpawnAttachedTo(prototype, Transform(body).Coordinates);
         _finishing = true;
         var attached = TryComp(part, out BodyPartComponent? component) &&
                        _body.TryCreatePartSlotAndAttach(parent, slot, part, component.PartType, child: component);

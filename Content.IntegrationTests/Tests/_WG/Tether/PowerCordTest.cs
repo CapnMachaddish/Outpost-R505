@@ -70,22 +70,22 @@ public sealed class PowerCordTest
             entities.DeleteEntity(map.Grid);
             (gridA, gridB) = CreatePair(entities, maps, map.MapId);
             // A cable run under each hull's machine, reaching the tile its clamp sits on.
-            entities.SpawnEntity("CableHV", Tile(gridA, 1, 1));
-            entities.SpawnEntity("CableHV", Tile(gridA, 2, 1));
-            entities.SpawnEntity("CableHV", Tile(gridB, 0, 1));
-            entities.SpawnEntity("CableHV", Tile(gridB, 1, 1));
+            entities.SpawnAttachedTo("CableHV", Tile(gridA, 1, 1));
+            entities.SpawnAttachedTo("CableHV", Tile(gridA, 2, 1));
+            entities.SpawnAttachedTo("CableHV", Tile(gridB, 0, 1));
+            entities.SpawnAttachedTo("CableHV", Tile(gridB, 1, 1));
 
             var supplier = entities.GetComponent<PowerSupplierComponent>(
-                entities.SpawnEntity("WGTestCordGenerator", Tile(gridA, 1, 1)));
+                entities.SpawnAttachedTo("WGTestCordGenerator", Tile(gridA, 1, 1)));
             supplier.MaxSupply = Load * 4f;
             supplier.SupplyRampTolerance = Load * 4f;
 
             consumer = entities.GetComponent<PowerConsumerComponent>(
-                entities.SpawnEntity("WGTestCordConsumer", Tile(gridB, 1, 1)));
+                entities.SpawnAttachedTo("WGTestCordConsumer", Tile(gridB, 1, 1)));
             consumer.DrawRate = Load;
 
-            clampA = entities.SpawnEntity("WGPowerCordClampHV", Tile(gridA, 2, 1));
-            clampB = entities.SpawnEntity("WGPowerCordClampHV", Tile(gridB, 0, 1));
+            clampA = entities.SpawnAttachedTo("WGPowerCordClampHV", Tile(gridA, 2, 1));
+            clampB = entities.SpawnAttachedTo("WGPowerCordClampHV", Tile(gridB, 0, 1));
         });
 
         await server.WaitRunTicks(SettleTicks);
@@ -146,10 +146,10 @@ public sealed class PowerCordTest
         {
             entities.DeleteEntity(map.Grid);
             var (gridA, gridB) = CreatePair(entities, maps, map.MapId);
-            var cableA = entities.SpawnEntity("CableHV", Tile(gridA, 2, 1));
-            var cableB = entities.SpawnEntity("CableHV", Tile(gridB, 0, 1));
-            var user = entities.SpawnEntity(null, Tile(gridA, 1, 1));
-            var coil = entities.SpawnEntity("WGPowerCordCoilHV", Tile(gridA, 1, 1));
+            var cableA = entities.SpawnAttachedTo("CableHV", Tile(gridA, 2, 1));
+            var cableB = entities.SpawnAttachedTo("CableHV", Tile(gridB, 0, 1));
+            var user = entities.SpawnAttachedTo(null, Tile(gridA, 1, 1));
+            var coil = entities.SpawnAttachedTo("WGPowerCordCoilHV", Tile(gridA, 1, 1));
 
             // Both clicks happen inside one tick, so the carried end cannot be dropped in between.
             Interact(entities, user, coil, cableA);
@@ -187,9 +187,9 @@ public sealed class PowerCordTest
         {
             entities.DeleteEntity(map.Grid);
             var (gridA, gridB) = CreatePair(entities, maps, map.MapId);
-            var cable = entities.SpawnEntity("CableHV", Tile(gridA, 2, 1));
-            var user = entities.SpawnEntity(null, Tile(gridA, 1, 1));
-            var coil = entities.SpawnEntity("WGPowerCordCoilMV", Tile(gridA, 1, 1));
+            var cable = entities.SpawnAttachedTo("CableHV", Tile(gridA, 2, 1));
+            var user = entities.SpawnAttachedTo(null, Tile(gridA, 1, 1));
+            var coil = entities.SpawnAttachedTo("WGPowerCordCoilMV", Tile(gridA, 1, 1));
 
             Interact(entities, user, coil, cable);
             Assert.Multiple(() =>
@@ -199,13 +199,13 @@ public sealed class PowerCordTest
             });
 
             // The same cord is equally refused by a clamp of another voltage.
-            var clamp = entities.SpawnEntity("WGPowerCordClampHV", Tile(gridA, 2, 1));
+            var clamp = entities.SpawnAttachedTo("WGPowerCordClampHV", Tile(gridA, 2, 1));
             Interact(entities, user, coil, clamp);
             Assert.That(entities.HasComponent<RopeCarrierComponent>(user), Is.False,
                 "A clamp only takes its own cord.");
 
             // ... and a clamp refuses plain rope.
-            var rope = entities.SpawnEntity("WGRopeCoilDebug", Tile(gridA, 1, 1));
+            var rope = entities.SpawnAttachedTo("WGRopeCoilDebug", Tile(gridA, 1, 1));
             Interact(entities, user, rope, clamp);
             Assert.That(entities.HasComponent<RopeCarrierComponent>(user), Is.False,
                 "Plain rope does not belong on a power clamp.");
@@ -232,9 +232,9 @@ public sealed class PowerCordTest
         {
             entities.DeleteEntity(map.Grid);
             (gridA, gridB) = CreatePair(entities, maps, map.MapId);
-            var cable = entities.SpawnEntity("CableHV", Tile(gridA, 2, 1));
-            var user = entities.SpawnEntity(null, Tile(gridA, 1, 1));
-            var coil = entities.SpawnEntity("WGPowerCordCoilHV", Tile(gridA, 1, 1));
+            var cable = entities.SpawnAttachedTo("CableHV", Tile(gridA, 2, 1));
+            var user = entities.SpawnAttachedTo(null, Tile(gridA, 1, 1));
+            var coil = entities.SpawnAttachedTo("WGPowerCordCoilHV", Tile(gridA, 1, 1));
 
             Interact(entities, user, coil, cable);
             Assert.That(CountClamps(entities), Is.EqualTo(1), "The first click bolts a clamp down.");

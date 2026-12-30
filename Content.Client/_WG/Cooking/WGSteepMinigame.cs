@@ -24,7 +24,7 @@ public sealed class WGSteepMinigame : WGMinigame
     private const float Beat = 1.05f;
 
     /// <summary>How far off the beat a dunk still counts, in seconds; dead on is a full dunk.</summary>
-    private const float Window = 0.3f;
+    private new const float Window = 0.3f;
 
     /// <summary>The colour the brew comes to when steeped well.</summary>
     public Color Brew = Color.FromHex("#8A4A1E");

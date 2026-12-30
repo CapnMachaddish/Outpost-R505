@@ -10,6 +10,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Rejuvenate;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared._WG.Wolfmed.Compat; // WOLFGATE(Wolfmed): Onyx's TryUpdateParalyzeDuration is a compat extension here.
 using Content.Shared.Traits.Assorted;
 using Robust.Shared.Network;
@@ -33,7 +34,8 @@ public sealed partial class PainSystem : EntitySystem
     // WOLFGATE(Wolfmed): M1a: the shock's threshold, re-arm and adrenaline length are CVars now
     // (WolfmedBodyPainSystem), and adrenaline no longer multiplies pain by 0.7 (OD5).
     private static readonly TimeSpan PainShockStunTime = TimeSpan.FromSeconds(2f);
-    private float _recoveryAccumulator;
+    // private float _recoveryAccumulator;
+    private readonly WGTickBuckets _wgDue = new(); // WOLFGATE(Performance): each body and part takes its second on its own tick
 
     public override void Initialize()
     {
@@ -130,19 +132,49 @@ public sealed partial class PainSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
-        _recoveryAccumulator += frameTime;
-        if (_recoveryAccumulator < 1f)
-            return;
+        // WOLFGATE(Performance) START: one walk a second files everything that hurts; the three steps run in order per entity
+        // _recoveryAccumulator += frameTime;
+        // if (_recoveryAccumulator < 1f)
+        //     return;
+        //
+        // var elapsed = _recoveryAccumulator;
+        // _recoveryAccumulator = 0f;
+        //
+        // var suppressionQuery = EntityQueryEnumerator<PainComponent>();
+        // while (suppressionQuery.MoveNext(out var suppressionUid, out var suppressionPain))
+        //     DecayPainSuppression((suppressionUid, suppressionPain), elapsed);
+        //
+        // var bodyQuery = EntityQueryEnumerator<PainComponent, MobStateComponent, PainShockTargetComponent>();
+        // while (bodyQuery.MoveNext(out var bodyUid, out var bodyPain, out var mobState, out var shockTarget))
+        var period = WGTickSpread.Period(_timing, 1f);
+        if (_wgDue.Begin(_timing.CurTick, period))
+        {
+            var query = EntityQueryEnumerator<PainComponent>();
+            while (query.MoveNext(out var filed, out _))
+            {
+                _wgDue.Add(filed);
+            }
+        }
 
-        var elapsed = _recoveryAccumulator;
-        _recoveryAccumulator = 0f;
+        var elapsed = period / (float) _timing.TickRate;
+        foreach (var uid in _wgDue.Due)
+        {
+            if (TerminatingOrDeleted(uid) || Paused(uid) || !TryComp(uid, out PainComponent? pain))
+                continue;
 
-        var suppressionQuery = EntityQueryEnumerator<PainComponent>();
-        while (suppressionQuery.MoveNext(out var suppressionUid, out var suppressionPain))
-            DecayPainSuppression((suppressionUid, suppressionPain), elapsed);
+            DecayPainSuppression((uid, pain), elapsed);
+            WGUpdateShock((uid, pain));
+            if (TryComp(uid, out BodyPartComponent? part))
+                RecoverPain((uid, pain), elapsed, part);
+        }
+    }
 
-        var bodyQuery = EntityQueryEnumerator<PainComponent, MobStateComponent, PainShockTargetComponent>();
-        while (bodyQuery.MoveNext(out var bodyUid, out var bodyPain, out var mobState, out var shockTarget))
+    /// <summary>Ends a body's adrenaline when it is up, and starts or re-arms its pain shock.</summary>
+    private void WGUpdateShock(Entity<PainComponent> body)
+    {
+        var (bodyUid, bodyPain) = body;
+        if (TryComp(bodyUid, out PainShockTargetComponent? shockTarget) && TryComp(bodyUid, out MobStateComponent? mobState))
+        // WOLFGATE END
         {
             if (shockTarget.AdrenalineEnds is { } adrenalineEnds && _timing.CurTime >= adrenalineEnds)
             {
@@ -154,12 +186,14 @@ public sealed partial class PainSystem : EntitySystem
             UpdatePainShock((bodyUid, bodyPain), mobState, shockTarget);
         }
 
-        var recoveryQuery = EntityQueryEnumerator<PainComponent>();
-        while (recoveryQuery.MoveNext(out var partUid, out var partPain))
-        {
-            if (TryComp(partUid, out BodyPartComponent? part))
-                RecoverPain((partUid, partPain), elapsed, part);
-        }
+        // WOLFGATE(Performance) START: done in Update, one entity at a time
+        // var recoveryQuery = EntityQueryEnumerator<PainComponent>();
+        // while (recoveryQuery.MoveNext(out var partUid, out var partPain))
+        // {
+        //     if (TryComp(partUid, out BodyPartComponent? part))
+        //         RecoverPain((partUid, partPain), elapsed, part);
+        // }
+        // WOLFGATE END
     }
 
     public FixedPoint2 GetPain(Entity<PainComponent?> entity)

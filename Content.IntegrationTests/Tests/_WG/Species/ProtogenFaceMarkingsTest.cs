@@ -74,7 +74,7 @@ public sealed class ProtogenFaceMarkingsTest
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Protogen");
             profile = profile.WithCharacterAppearance(profile.Appearance.WithMarkings(worn));
 
-            var mob = entMan.SpawnEntity("MobProtogen", MapCoordinates.Nullspace);
+            var mob = entMan.Spawn("MobProtogen", MapCoordinates.Nullspace);
             humanoids.LoadProfile(mob, profile);
             var sprite = entMan.GetComponent<SpriteComponent>(mob);
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(mob);

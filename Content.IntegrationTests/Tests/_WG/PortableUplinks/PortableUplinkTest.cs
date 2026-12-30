@@ -22,8 +22,8 @@ public sealed class PortableUplinkTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var uplink = entities.SpawnEntity(uplinkId, map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var uplink = entities.SpawnAttachedTo(uplinkId, map.GridCoords);
             bool Opens()
             {
                 var ev = new ActivatableUIOpenAttemptEvent(user);
@@ -41,10 +41,10 @@ public sealed class PortableUplinkTest
             Assert.That(Opens(), Is.False, "It opens with no station on the grid.");
             Assert.That(TakesCurrency(), Is.False);
 
-            var other = entities.SpawnEntity(otherStation, map.GridCoords);
+            var other = entities.SpawnAttachedTo(otherStation, map.GridCoords);
             Assert.That(Opens(), Is.False, "It opens beside another faction's station.");
 
-            var own = entities.SpawnEntity(ownStation, map.GridCoords);
+            var own = entities.SpawnAttachedTo(ownStation, map.GridCoords);
             Assert.That(Opens(), "It stays shut beside its own station.");
             Assert.That(TakesCurrency());
 

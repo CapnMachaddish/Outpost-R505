@@ -362,7 +362,12 @@ public abstract partial class SharedVehicleSystem : EntitySystem
 
         foreach (var buckledEntity in strap.BuckledEntities)
         {
-            var buckleXform = Transform(buckledEntity);
+            // WOLFGATE START: a client can have a strap whose rider it was never sent
+            // var buckleXform = Transform(buckledEntity);
+            if (!TryComp(buckledEntity, out TransformComponent? buckleXform))
+                continue;
+            // WOLFGATE END
+
             _transform.SetLocalPositionNoLerp(buckleXform, strap.BuckleOffset);
         }
     }

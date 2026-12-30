@@ -2,6 +2,7 @@ using System;
 using System.Text.Json.Nodes;
 using System.Threading;
 using Content.Server.GameTicking;
+using Content.Server.Maps;
 using Content.Shared.GameTicking;
 using Content.Shared.Symphony;
 using Robust.Server.ServerStatus;
@@ -22,6 +23,14 @@ public sealed partial class SymphonyStatusSystem : EntitySystem
     [Dependency] private IStatusHost _statusHost = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private IGameMapManager _maps = default!;
+
+    // The hub drops a server whose /status is over 2 KiB, so the test merge list takes only what the rest leaves.
+    private const int MaxStatusBytes = 2048;
+    // Room for this system's other fields, and for the game ticker's when its handler has yet to run. The ticker's
+    // map and preset names have no set length, so they are measured on top.
+    private const int OwnFieldsReserve = 160;
+    private const int TickerFieldsReserve = 250;
 
     // The round duration in ticks as of the last game tick, or -1 outside a round. Written on the main thread, read by
     // the status host's, hence Interlocked. The server stops ticking while it is paused with nobody on, and the
@@ -57,11 +66,23 @@ public sealed partial class SymphonyStatusSystem : EntitySystem
         Interlocked.Exchange(ref _roundTicks, ticks);
     }
 
-    // Raised off the main thread. Constants, a list fixed at startup and the sampled clock are what is safe to read.
+    /// <summary>Bytes left in the reply for the test merge list, given what is in it so far and the names the ticker may yet add.</summary>
+    public static int TestMergeBudget(JsonNode json, string? map, string? preset)
+    {
+        var reserve = OwnFieldsReserve;
+        if (json["round_id"] == null)
+            reserve += TickerFieldsReserve + SymphonyTestMerges.Size(new JsonArray(map, preset));
+        return MaxStatusBytes - SymphonyTestMerges.Size(json) - reserve;
+    }
+
+    // Raised off the main thread. Constants, a list fixed at startup, the sampled clock and what the game ticker's own
+    // handler reads are what is safe to read.
     private void OnStatusRequest(JsonNode json)
     {
         json["symphony_module"] = SharedSymphony.ModuleVersion;
-        json["symphony_test_merges"] = SymphonyTestMerges.StatusJson();
+        var preset = _ticker.CurrentPreset ?? _ticker.Preset;
+        var budget = TestMergeBudget(json, _maps.GetSelectedMap()?.MapName, preset == null ? null : Loc.GetString(preset.ModeTitle));
+        json["symphony_test_merges"] = SymphonyTestMerges.StatusJson(budget);
         var ticks = Interlocked.Read(ref _roundTicks);
         json["symphony_round_duration"] = ticks < 0 ? -1 : TimeSpan.FromTicks(ticks).TotalSeconds;
         json["symphony_paused"] = _timing.Paused;

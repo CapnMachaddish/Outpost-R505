@@ -29,7 +29,7 @@ public sealed class WGCrewSuitHelmetTest
         await server.WaitAssertion(() =>
         {
             maps.CreateMap(out var mapId);
-            var mob = entities.SpawnEntity("MobHuman", new MapCoordinates(0, 0, mapId));
+            var mob = entities.Spawn("MobHuman", new MapCoordinates(0, 0, mapId));
             entities.System<WGCrewEvaSystem>().GiveVoidKit(mob);
 
             Assert.That(inventory.TryGetSlotEntity(mob, "outerClothing", out var worn));
@@ -67,8 +67,8 @@ public sealed class WGCrewSuitHelmetTest
             var inventory = entities.System<InventorySystem>();
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var mob = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitSpatio", coords);
+            var mob = entities.Spawn("MobHuman", coords);
+            var suit = entities.Spawn("ClothingOuterHardsuitSpatio", coords);
             Assert.That(inventory.TryEquip(mob, suit, "outerClothing", silent: true, force: true));
 
             entities.System<WGCrewEvaSystem>().FitSuitHelmet(mob);
@@ -76,6 +76,11 @@ public sealed class WGCrewSuitHelmetTest
             Assert.That(inventory.TryGetSlotEntity(mob, "head", out var head)
                 && entities.TryGetComponent<AttachedClothingComponent>(head, out var attached) && attached.AttachedUid == suit,
                 "a bare-headed crewman should get his suit's helmet");
+
+            // Teardown can delete the worn helmet before the suit.
+            entities.DeleteEntity(head!.Value);
+            Assert.That(inventory.TryGetSlotEntity(mob, "head", out _), Is.False);
+            Assert.That(entities.EntityExists(suit), Is.True);
         });
 
         await pair.CleanReturnAsync();

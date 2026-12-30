@@ -11,6 +11,94 @@
       damageRecovery:
         types:
           Asphyxiation: -1.0
+    # WOLFGATE(RaceDiona) START: what only a Diona can do
+    - type: WGGestalt
+    - type: WGTakeRoot
+      soil:
+      - FloorDirt
+      - FloorGrass
+      - FloorGrassDark
+      - FloorGrassJungle
+      - FloorGrassLight
+      - FloorPlanetDirt
+      - FloorPlanetGrass
+      - WGCavernFloorCaveSoil
+    - type: WGSeasons
+      armour:
+        Summer: WGDionaSummer
+        Winter: WGDionaWinter
+      colours:
+        Spring: "#8FCF5A"
+        Summer: "#2F7A34"
+        Autumn: "#C4541E"
+        Winter: "#C9D3D6"
+    - type: WGSeasonGift
+    - type: WGRootRoad
+    - type: WGNymphSender
+    - type: WGNymphThrower
+    - type: WGCrowd
+    - type: WGHeartPlanter
+    - type: WGRoomMaker
+    - type: WGCouncil
+      personal:
+        components:
+        - BankATM
+        - StationBankATM
+        - SafetyDepositConsole
+        - ShipyardConsole
+        - TraderShipyard
+        - TraderUsedShips
+        - Trader
+        - CargoOrderConsole
+        - CargoPalletConsole
+        - ContrabandPalletConsole
+        - GasSaleConsole
+        - MarketConsole
+        - PirateBountyConsole
+        - IdCardConsole
+        - Pda
+        - NanoChatCard
+        - WGContractBoard
+        - WGShipConsole
+        - WGTradeVendor
+        - WGVehicleShop
+        - WGDrydockConsole
+    - type: WGArmLender
+      actions:
+      - WGActionArmWave
+      - WGActionArmPoint
+      - WGActionArmThumbsUp
+      - WGActionArmTap
+      - WGActionArmHold
+      - WGActionArmLetGo
+      newArms:
+        Left: LeftArmDiona
+        Right: RightArmDiona
+      newHands:
+        Left: LeftHandDiona
+        Right: RightHandDiona
+    - type: WGFruitBearer
+      crops:
+      - apple
+      - berries
+      - cabbage
+      - carrots
+      - cherry
+      - corn
+      - cucumber
+      - eggplant
+      - grape
+      - lemon
+      - lime
+      - onion
+      - orange
+      - pea
+      - pear
+      - potato
+      - pumpkin
+      - tomato
+      - watermelon
+    # WOLFGATE END
 
 # Reformed Diona
 - type: entity

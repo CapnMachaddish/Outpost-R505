@@ -191,7 +191,7 @@ public sealed partial class WGTradeSpecialCrateSystem : EntitySystem
             }
         }
 
-        var crate = Spawn(picked, Transform(chute).Coordinates);
+        var crate = SpawnAttachedTo(picked, Transform(chute).Coordinates);
         var consignment = EnsureComp<WGConsignmentComponent>(crate);
         consignment.Origin = originGrid;
         consignment.Destination = destination;

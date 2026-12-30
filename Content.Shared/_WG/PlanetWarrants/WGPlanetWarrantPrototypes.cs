@@ -30,7 +30,7 @@ public sealed partial class WGPlanetWarrantWorldPrototype : IPrototype
 
     /// <summary>Standing with Colonial Development each player paid for the repair gains.</summary>
     [DataField]
-    public int RestorationStanding = 2;
+    public int RestorationStanding = 200;
 
     /// <summary>How long after one paid repair before another on the world pays, so wrecking and repairing it pays once.</summary>
     [DataField]
@@ -75,7 +75,7 @@ public sealed partial class WGPlanetWarrantTargetPrototype : IPrototype
     [DataField]
     public ProtoId<WGVehicleCrewPrototype>? VehicleCrew;
 
-    /// <summary>Bounty in spesos, inclusive, rounded down to 500.</summary>
+    /// <summary>Bounty in thalers, inclusive, rounded down to 500.</summary>
     [DataField]
     public int MinBounty;
 
@@ -88,7 +88,7 @@ public sealed partial class WGPlanetWarrantTargetPrototype : IPrototype
 
     /// <summary>Standing each player paid gains with <see cref="Contractor"/>.</summary>
     [DataField]
-    public int Standing = 1;
+    public int Standing = 100;
 
     [DataField]
     public BountyContractCategory Category = BountyContractCategory.Criminal;

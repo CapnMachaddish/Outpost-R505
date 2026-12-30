@@ -1,0 +1,59 @@
+- type: entity
+  id: WGOniRing
+  name: ring
+  description: A ring drawn on the floor, five tiles across.
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Transform
+  - type: WGOniRing
+  - type: TimedDespawn # longer than a call, the bows and a whole bout
+    lifetime: 150
+
+- type: alert
+  id: WGOniRingOfferCarry
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+  name: wg-oni-ring-alert-name
+  description: wg-oni-ring-alert-carry
+
+- type: alert
+  id: WGOniRingOfferServe
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/bell-concierge.svg.192dpi.png
+  name: wg-oni-ring-alert-name
+  description: wg-oni-ring-alert-serve
+
+- type: alert
+  id: WGOniRingOfferTitle
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/crown.svg.192dpi.png
+  name: wg-oni-ring-alert-name
+  description: wg-oni-ring-alert-title
+
+- type: alert
+  id: WGOniForfeitOwed
+  clickEvent: !type:WGOniRefuseForfeitAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/xmark.svg.192dpi.png
+  name: wg-oni-forfeit-alert-name
+  description: wg-oni-forfeit-alert-desc
+
+- type: alert
+  id: WGOniForfeitDue
+  clickEvent: !type:WGOniSettleForfeitAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/scale-balanced.svg.192dpi.png
+  name: wg-oni-due-alert-name
+  description: wg-oni-due-alert-desc
+
+- type: alert
+  id: WGOniTitleWon
+  clickEvent: !type:WGOniDropTitleAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/crown.svg.192dpi.png
+  name: wg-oni-title-alert-name
+  description: wg-oni-title-alert-desc

@@ -31,7 +31,7 @@ public sealed class CrittersTest
 
     private static EntityUid SpawnDead(IEntityManager entMan, string id, EntityCoordinates coordinates)
     {
-        var uid = entMan.SpawnEntity(id, coordinates);
+        var uid = entMan.SpawnAttachedTo(id, coordinates);
         entMan.System<MobStateSystem>().ChangeMobState(uid, MobState.Dead);
         return uid;
     }
@@ -105,7 +105,7 @@ public sealed class CrittersTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
 
-            var alive = entMan.SpawnEntity("MobMouse", WGRemadeDirectorTest.At(map, 0, 0));
+            var alive = entMan.SpawnAttachedTo("MobMouse", WGRemadeDirectorTest.At(map, 0, 0));
             Assert.That(conversion.CanConvert(alive), Is.False, "a live mouse can turn.");
 
             var headless = SpawnDead(entMan, "MobMouse", WGRemadeDirectorTest.At(map, 2, 0));
@@ -204,8 +204,8 @@ public sealed class CrittersTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             // 24 m apart: past the hopper's sight, but near enough that it stays awake.
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 12, 0));
-            table = entMan.SpawnEntity("TableWood", WGRemadeDirectorTest.At(map, -8, 2));
-            hopper = entMan.SpawnEntity(Hopper, WGRemadeDirectorTest.At(map, -12, 0));
+            table = entMan.SpawnAttachedTo("TableWood", WGRemadeDirectorTest.At(map, -8, 2));
+            hopper = entMan.SpawnAttachedTo(Hopper, WGRemadeDirectorTest.At(map, -12, 0));
         });
 
         var hider = entMan.GetComponent<WGHiderComponent>(hopper);
@@ -254,10 +254,10 @@ public sealed class CrittersTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             for (var y = -4; y <= 4; y++)
-                entMan.SpawnEntity("WallSolid", WGRemadeDirectorTest.At(map, 8, y));
+                entMan.SpawnAttachedTo("WallSolid", WGRemadeDirectorTest.At(map, 8, y));
 
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, -20, -5));
-            leaper = entMan.SpawnEntity(Leaper, WGRemadeDirectorTest.At(map, 0, 0));
+            leaper = entMan.SpawnAttachedTo(Leaper, WGRemadeDirectorTest.At(map, 0, 0));
             Assert.That(cling.AgainstWall(leaper), Is.False, "the leaper started against a wall.");
         });
 
@@ -293,12 +293,12 @@ public sealed class CrittersTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             for (var y = -4; y <= 4; y++)
-                entMan.SpawnEntity("WallSolid", WGRemadeDirectorTest.At(map, 8, y));
+                entMan.SpawnAttachedTo("WallSolid", WGRemadeDirectorTest.At(map, 8, y));
 
             // 14 m from each: past the leap's 12 m, inside the 16 it has from a wall.
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, -7, 0));
-            walled = entMan.SpawnEntity(Leaper, WGRemadeDirectorTest.At(map, 7, 0));
-            open = entMan.SpawnEntity(Leaper, WGRemadeDirectorTest.At(map, -7, -14));
+            walled = entMan.SpawnAttachedTo(Leaper, WGRemadeDirectorTest.At(map, 7, 0));
+            open = entMan.SpawnAttachedTo(Leaper, WGRemadeDirectorTest.At(map, -7, -14));
         });
         await pair.RunTicksSync(5);
 

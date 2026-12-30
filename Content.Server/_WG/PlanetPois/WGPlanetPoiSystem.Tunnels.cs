@@ -27,12 +27,15 @@ public sealed partial class WGPlanetPoiSystem
             return;
 
         var half = roads.Width / 2 + roads.ShoulderWidth;
-        var runs = StraightStretches(plan.Centreline, tunnels.MinLength);
-        _random.Shuffle(runs);
-        var count = _random.Next(tunnels.MinCount, tunnels.MaxCount + 1);
         var open = new HashSet<Vector2i>(plan.RoadTiles);
         open.UnionWith(plan.ShoulderTiles);
         open.UnionWith(record.TrailTiles);
+        var runs = WGRoadDressingPlanner.Stretches(plan.Centreline, TunnelClear, tunnels.MinLength, OffSites);
+        // A short tunnel is better than none.
+        if (runs.Count == 0)
+            runs = WGRoadDressingPlanner.Stretches(plan.Centreline, TunnelClear, tunnels.MinLength / 2, OffSites);
+        _random.Shuffle(runs);
+        var count = _random.Next(tunnels.MinCount, tunnels.MaxCount + 1);
 
         foreach (var (run, axis) in runs)
         {
@@ -58,12 +61,31 @@ public sealed partial class WGPlanetPoiSystem
                 }
             }
 
-            if (road.Concat(rock).Any(cell => record.Sites.Any(site => Contains(site.Bounds, cell))))
-                continue;
-
             await TunnelAsync(ground, grid, biome, record, tunnels, road, rock, along, across, half, created, changed);
             if (TerminatingOrDeleted(ground))
                 return;
+        }
+
+        return;
+
+        // Whether a tunnel through this tile of road, its rock included, keeps off every site.
+        bool OffSites(Vector2i tile, WGRoadAxis axis)
+        {
+            var across = axis == WGRoadAxis.EastWest ? new Vector2i(0, 1) : new Vector2i(1, 0);
+            for (var k = -half - tunnels.Thickness; k <= half + tunnels.Thickness; k++)
+            {
+                var cell = tile + across * k;
+                if (Math.Abs(k) > half && open.Contains(cell))
+                    continue;
+
+                foreach (var site in record.Sites)
+                {
+                    if (Contains(site.Bounds, cell))
+                        return false;
+                }
+            }
+
+            return true;
         }
     }
 
@@ -92,7 +114,7 @@ public sealed partial class WGPlanetPoiSystem
         foreach (var cell in rock)
         {
             anchored.Clear();
-            var enumerator = _maps.GetAnchoredEntitiesEnumerator(ground, grid, cell);
+            var enumerator = _maps.GetAnchoredEntities(ground, grid, cell);
             while (enumerator.MoveNext(out var uid))
                 anchored.Add(uid.Value);
             foreach (var uid in anchored)
@@ -108,7 +130,7 @@ public sealed partial class WGPlanetPoiSystem
             await _preload.Breathe();
             if (TerminatingOrDeleted(ground))
                 return;
-            created.Add(Spawn(tunnels.Wall, new EntityCoordinates(ground, cell + new Vector2(0.5f))));
+            created.Add(SpawnAttachedTo(tunnels.Wall, new EntityCoordinates(ground, cell + new Vector2(0.5f))));
         }
 
         EnsureComp<RoofComponent>(ground);
@@ -126,7 +148,7 @@ public sealed partial class WGPlanetPoiSystem
             await _preload.Breathe();
             if (TerminatingOrDeleted(ground))
                 return;
-            created.Add(Spawn(_random.Pick(tunnels.Clutter), new EntityCoordinates(ground, cell + new Vector2(0.5f))));
+            created.Add(SpawnAttachedTo(_random.Pick(tunnels.Clutter), new EntityCoordinates(ground, cell + new Vector2(0.5f))));
         }
 
         if (tunnels.Lurkers is { } lurkers)
@@ -140,34 +162,11 @@ public sealed partial class WGPlanetPoiSystem
                     await _preload.Breathe();
                     if (TerminatingOrDeleted(ground))
                         return;
-                    created.Add(Spawn(id, new EntityCoordinates(ground, (Vector2) _random.Pick(inside) + new Vector2(0.5f))));
+                    created.Add(SpawnAttachedTo(id, new EntityCoordinates(ground, (Vector2) _random.Pick(inside) + new Vector2(0.5f))));
                 }
             }
         }
 
         record.Tunnels.Add(road);
-    }
-
-    /// <summary>The straight runs of road at least <paramref name="minLength"/> long, clear of bends and junctions, in order.</summary>
-    private static List<(List<Vector2i> Run, WGRoadAxis Axis)> StraightStretches(IReadOnlySet<Vector2i> centreline, int minLength)
-    {
-        var straight = WGRoadDressingPlanner.StraightRuns(centreline, TunnelClear);
-        var runs = new List<(List<Vector2i>, WGRoadAxis)>();
-        var seen = new HashSet<Vector2i>();
-        foreach (var (tile, axis) in straight.OrderBy(pair => pair.Key.X).ThenBy(pair => pair.Key.Y))
-        {
-            if (!seen.Add(tile))
-                continue;
-            var step = axis == WGRoadAxis.EastWest ? new Vector2i(1, 0) : new Vector2i(0, 1);
-            var run = new List<Vector2i> { tile };
-            for (var next = tile + step; straight.TryGetValue(next, out var nextAxis) && nextAxis == axis; next += step)
-            {
-                seen.Add(next);
-                run.Add(next);
-            }
-            if (run.Count >= minLength)
-                runs.Add((run, axis));
-        }
-        return runs;
     }
 }

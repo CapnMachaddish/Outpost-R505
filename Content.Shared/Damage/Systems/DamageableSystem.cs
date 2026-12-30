@@ -425,7 +425,7 @@ namespace Content.Shared.Damage
             DamageChanged(uid, component, new DamageSpecifier());
 
             // Shitmed Change Start
-            if (HasComp<TargetingComponent>(uid))
+            if (_body.TakesLimbHits(uid)) // WOLFGATE(LimbTargeting): was HasComp<TargetingComponent>, which a cyborg has to aim
             {
                 foreach (var (part, _) in _body.GetBodyChildren(uid))
                 {
@@ -458,7 +458,7 @@ namespace Content.Shared.Damage
             DamageChanged(uid, component, new DamageSpecifier());
 
             // Shitmed Change Start
-            if (!HasComp<TargetingComponent>(uid))
+            if (!_body.TakesLimbHits(uid)) // WOLFGATE(LimbTargeting)
                 return;
 
             foreach (var (part, _) in _body.GetBodyChildren(uid))

@@ -53,6 +53,7 @@ public sealed partial class SurveillanceCameraSpeakerSystem : EntitySystem
 
         // Frontier: Do not send TV messages to admins that are out of range. (GhostRangeLimit>GhostRangeLimitNoAdminCheck)
         // log to chat so people can identity the speaker/source, but avoid clogging ghost chat if there are many radios
+        using var wgStyle = _chatSystem.WgRepeatStyle(uid, args.Speaker, args.Message); // WOLFGATE(ChatFormatting): said again in the speaker's colours
         _chatSystem.TrySendInGameICMessage(uid, args.Message, InGameICChatType.Speak, ChatTransmitRange.GhostRangeLimitNoAdminCheck, nameOverride: name);
     }
 }
