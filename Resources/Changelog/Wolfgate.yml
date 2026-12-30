@@ -19058,3 +19058,20 @@ Entries:
   id: 110202
   time: '2026-12-30T05:21:39.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1533
+- author: Balls2zawall
+  changes:
+    - type: Add
+      message: >-
+        Added an interrogation system to the ADS, they check for hostile ships
+        and declared species threats. Said threats are Xenos, Chimera, and
+        Tajaran.
+    - type: Add
+      message: Added new Tajaran lore!
+    - type: Add
+      message: >-
+        Added Siik'tajr and Siik'qara as Tajaran languages, their normal
+        language and creole trade language that steals syllable replacements
+        from other languages respectively
+  id: 110203
+  time: '2026-12-30T06:35:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1008
