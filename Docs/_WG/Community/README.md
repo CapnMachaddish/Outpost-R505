@@ -18,6 +18,7 @@ the classic Natisk remains available to encounters. The vessel and game-map prot
 - [`Resources/Prototypes/_WG/Community/bonita.yml`](../../../Resources/Prototypes/_WG/Community/bonita.yml)
 - [`Resources/Prototypes/_WG/Community/botania.yml`](../../../Resources/Prototypes/_WG/Community/botania.yml)
 - [`Resources/Prototypes/_WG/Community/commuter.yml`](../../../Resources/Prototypes/_WG/Community/commuter.yml)
+- [`Resources/Prototypes/_WG/Community/espial.yml`](../../../Resources/Prototypes/_WG/Community/espial.yml)
 - [`Resources/Prototypes/_WG/Community/executive.yml`](../../../Resources/Prototypes/_WG/Community/executive.yml)
 - [`Resources/Prototypes/_WG/Community/hercules.yml`](../../../Resources/Prototypes/_WG/Community/hercules.yml)
 - [`Resources/Prototypes/_WG/Community/kobold.yml`](../../../Resources/Prototypes/_WG/Community/kobold.yml)
@@ -37,6 +38,7 @@ the classic Natisk remains available to encounters. The vessel and game-map prot
 - [`Resources/SharedMaps/_WG/Community/bonita.yml`](../../../Resources/SharedMaps/_WG/Community/bonita.yml)
 - [`Resources/SharedMaps/_WG/Community/botania.yml`](../../../Resources/SharedMaps/_WG/Community/botania.yml)
 - [`Resources/SharedMaps/_WG/Community/commuter.yml`](../../../Resources/SharedMaps/_WG/Community/commuter.yml)
+- [`Resources/SharedMaps/_WG/Community/espial.yml`](../../../Resources/SharedMaps/_WG/Community/espial.yml)
 - [`Resources/SharedMaps/_WG/Community/executive.yml`](../../../Resources/SharedMaps/_WG/Community/executive.yml)
 - [`Resources/SharedMaps/_WG/Community/hercules.yml`](../../../Resources/SharedMaps/_WG/Community/hercules.yml)
 - [`Resources/SharedMaps/_WG/Community/kobold.yml`](../../../Resources/SharedMaps/_WG/Community/kobold.yml)
@@ -51,5 +53,7 @@ the classic Natisk remains available to encounters. The vessel and game-map prot
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml): USSP T0 voucher includes the community Natisk
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/ussp.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/ussp.yml): USSP T2 LPC for the PPU Akula
 - [`Resources/Prototypes/_Mono/Research/USSP/ussp_ships.yml`](../../../Resources/Prototypes/_Mono/Research/USSP/ussp_ships.yml): USSP T2 LPC for the PPU Akula
+- [`Resources/Prototypes/_Mono/Shipyard/TSF/fracture.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/fracture.yml): Use the Fracture remap by jdeuce22 for the TSF voucher.
+- [`Resources/SharedMaps/_Mono/Shuttles/TSF/fracture.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/TSF/fracture.yml): Use the Fracture grid remapped by jdeuce22 for the TSF voucher.
 
 <!-- WOLFGATE-GENERATED END -->
