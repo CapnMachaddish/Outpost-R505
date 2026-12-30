@@ -19298,3 +19298,13 @@ Entries:
   id: 110210
   time: '2026-12-30T17:18:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1562
+- author: GalacticCoalitionOps
+  changes:
+    - type: Tweak
+      message: >-
+        Reworded 8 lines of in-game text (_WG/Allergies, _WG/JoinQueue,
+        _WG/RaceAvali, _WG/Shipyard, _HL/reagents and 1 others). Written by
+        sobyshka, moonridden, M3739 and orchard.
+  id: 110211
+  time: '2026-12-30T18:36:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1556
