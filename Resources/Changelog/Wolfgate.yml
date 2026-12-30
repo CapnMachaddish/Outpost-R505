@@ -19133,3 +19133,28 @@ Entries:
   id: 110205
   time: '2026-12-30T09:00:12.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1558
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Contracts can be signed from a PDA when nobody is near the contractor's
+        station.
+    - type: Fix
+      message: >-
+        TSF and other patrols no longer turn on ships for shooting at the
+        patrol's enemies.
+    - type: Tweak
+      message: >-
+        Shipyard consoles name the ID's owner before a ship goes onto someone
+        else's ID.
+    - type: Tweak
+      message: Company screens say why your character can't join.
+    - type: Tweak
+      message: The market app says which vendor sells each good.
+    - type: Fix
+      message: Losing Thaler Tycoon cards no longer repeat a symbol.
+    - type: Remove
+      message: Judge patrols and responders no longer fly the Roswell.
+  id: 110206
+  time: '2026-12-30T10:39:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1559
