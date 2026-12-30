@@ -19075,3 +19075,30 @@ Entries:
   id: 110203
   time: '2026-12-30T06:35:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1008
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Contracts and standing no longer show an empty record after you leave an
+        AI core.
+    - type: Fix
+      message: The AI eye no longer stays visible after you return to your body.
+    - type: Fix
+      message: Ship AIs can work wall buttons, switches and levers that no camera sees.
+    - type: Fix
+      message: A ship AI's cyborg can repair damaged machines on stations again.
+    - type: Fix
+      message: An AI driving a cyborg can use the encryption keys in it.
+    - type: Fix
+      message: Cyborg gripper hands that take fuel can pick up fuel rods.
+    - type: Fix
+      message: Hats sit on a Zoomba cyborg instead of floating over it.
+    - type: Fix
+      message: Selling your ship as its AI now offers the end of shift survey.
+    - type: Fix
+      message: A waste vent dumping gas overboard no longer sets off the ship alarm.
+    - type: Fix
+      message: Gestures opened with the hotbar key now aim at what your mouse is on.
+  id: 110204
+  time: '2026-12-30T07:19:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1557
