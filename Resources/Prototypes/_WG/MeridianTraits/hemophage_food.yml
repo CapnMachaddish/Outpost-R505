@@ -280,6 +280,174 @@
     WGBloodshot: 5
 
 - type: reaction
+  id: WGBloodshotDarkBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    DarkBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotCopperBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    CopperBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotAmmoniaBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    AmmoniaBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotAvaliBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    AvaliBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotShimmeringBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    ShimmeringBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotInsectBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    InsectBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotGoblinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    GoblinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotChlorocruorinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGChlorocruorinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotHaemerythrinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGHaemerythrinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotPinnaglobinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGPinnaglobinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotMelanocruorinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGMelanocruorinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotCoboglobinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGCoboglobinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotHaemovanadinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGHaemovanadinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
+  id: WGBloodshotCryoglobinBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGCryoglobinBlood:
+      amount: 3
+    WGBloodshotBase:
+      amount: 2
+  products:
+    WGBloodshot: 5
+
+- type: reaction
   id: WGTasteSuppressor
   reactants:
     Sodium:
