@@ -19102,3 +19102,34 @@ Entries:
   id: 110204
   time: '2026-12-30T07:19:03.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1557
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Rinsed chemical burns stay rinsed until more acid hits them, and the
+        analyzer shows when the rinse is done.
+    - type: Fix
+      message: Engineering hardsuit tanks give a full breath.
+    - type: Fix
+      message: A gas tank you let go of right away can be connected again.
+    - type: Fix
+      message: You wake by yourself after a drowsy nap.
+    - type: Fix
+      message: >-
+        Blood loss makes you only mildly drunk, and it wears off once you get
+        blood.
+    - type: Tweak
+      message: >-
+        Severe allergies shut your airway in about 20 seconds, 10 after a big
+        dose, for 3 minutes unless treated with diphenhydramine.
+    - type: Fix
+      message: The health analyzer names added organs properly.
+    - type: Fix
+      message: The cobra gland's glow no longer burns people with light sensitivity.
+    - type: Fix
+      message: Injector pens can fill bottles.
+    - type: Fix
+      message: Libidinozenithine can be made above the lowest grade.
+  id: 110205
+  time: '2026-12-30T09:00:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1558
