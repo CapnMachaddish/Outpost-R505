@@ -18,6 +18,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
     public readonly bool FreeListings;
     public readonly float SellRate;
     public float PriceMultiplier = 1f; // WOLFGATE(ShipCommand): what a commanded ship's price rules make of a list price
+    public string? WGTargetIdName; // WOLFGATE(Shipyard): the name on the ID in the slot, which the buyer may not be
 
     public ShipyardConsoleInterfaceState(
         int balance,

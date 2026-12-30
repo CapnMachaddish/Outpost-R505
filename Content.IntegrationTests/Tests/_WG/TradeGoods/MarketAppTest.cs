@@ -27,7 +27,7 @@ public sealed class MarketAppTest
             var station = new WGMarketStation { Name = "Halcyon", Faction = "Trans-Solarian Federation" };
             station.Prices.Add(new WGMarketPrice("medical supplies", 9500, 1.9f, "blockade", 1f, true));
             station.Prices.Add(new WGMarketPrice("metals", 2000, 0.5f, "glutted", 5f, false));
-            station.Buys.Add(new WGMarketPrice("fabric", 1130, 1.13f, "scarce", 1f, false, 44, 0.37f));
+            station.Buys.Add(new WGMarketPrice("fabric", 1130, 1.13f, "scarce", 1f, false, 44, 0.37f, Vendors: "Cargo Depot Trade Goods Vendor"));
             var rival = new WGMarketStation { Name = "Camelot", Faction = "USSP" };
             rival.Prices.Add(new WGMarketPrice("medical supplies", 6000, 1f, "steady", 1f, false));
             var state = new WGMarketUiState();
@@ -71,6 +71,11 @@ public sealed class MarketAppTest
             Assert.That(texts, Has.Some.Contains("Need some? Camelot is cheapest: 9.25 each, 1200 in stock"));
             Assert.That(texts, Has.Some.Contains("No station has this to sell"));
             Assert.That(texts, Has.Some.EqualTo("44 left"), "A vendor row should show its stock.");
+            Assert.That(texts.Count(text => text.StartsWith("Sold at ")), Is.EqualTo(1), "Only a row to buy names a vendor.");
+            Assert.That(texts, Has.Some.Contains("Cargo Depot Trade Goods Vendor"), "The row should name its vendor.");
+            var sold = Labels(fragment).Single(label => label.Text?.StartsWith("Sold at ") == true);
+            Assert.That(sold.ToolTip, Is.EqualTo(sold.Text), "Hovering the vendor line should show all of it.");
+            Assert.That(sold.MouseFilter, Is.EqualTo(Control.MouseFilterMode.Pass), "The vendor line should take the mouse.");
             Assert.That(texts, Has.Some.Contains("310 crates in the sector, 40 waiting on freight"));
             Assert.That(texts, Has.Some.Contains("23 made and 19 used an hour"));
             Assert.That(texts, Has.Some.Contains("Short at Halcyon"));
@@ -166,6 +171,20 @@ public sealed class MarketAppTest
         await client.WaitAssertion(() =>
             Assert.That(client.System<WGMarketSystem>().Private(client.EntMan.GetEntity(net)), Is.Null));
         await pair.CleanReturnAsync();
+    }
+
+    private static IEnumerable<Label> Labels(Control control)
+    {
+        if (control is Label label)
+            yield return label;
+
+        foreach (var child in control.Children)
+        {
+            foreach (var nested in Labels(child))
+            {
+                yield return nested;
+            }
+        }
     }
 
     /// <summary>Every label's and rich-text label's text under a control.</summary>

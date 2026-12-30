@@ -273,7 +273,7 @@ public sealed class WGNpcDialogueTest : InteractionTest
             var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
             var ship = Ship(encounter);
             var now = Server.ResolveDependency<IGameTiming>().CurTime;
-            comp.Fire[(intruder, ship.Side)] = Enumerable.Repeat(now + TimeSpan.FromMinutes(1), 5).ToList();
+            comp.Fire[(intruder, ship.Side)] = Enumerable.Repeat((now + TimeSpan.FromMinutes(1), string.Empty), 5).ToList();
             ship.LastFought = now + TimeSpan.FromMinutes(10);
             ship.Mood = WGShipMood.Broken;
             Server.System<WGNpcRadioSystem>().Reset();

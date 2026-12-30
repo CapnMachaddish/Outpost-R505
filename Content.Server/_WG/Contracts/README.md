@@ -536,6 +536,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractAdminLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractAdminLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractAnchorClearanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractAnchorClearanceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractCallInTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractCallInTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractCashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractCashTest.cs)
@@ -556,6 +557,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStasisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs)
 
 ### Unit tests

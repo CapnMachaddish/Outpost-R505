@@ -433,7 +433,21 @@ public sealed partial class MarketUiFragment : BoxContainer
         reason.Margin = new Thickness(4, 0, 0, 0);
         reason.FontColorOverride = price.Factor >= 1.02f || price.Factor <= 0.98f ? colour : Quiet;
         row.AddChild(reason);
-        content.AddChild(index % 2 == 1 ? Panel(row, RowShade, Color.Transparent, new Thickness(0), new Thickness(0)) : row);
+
+        // A station's vendors stock different goods, so a row to buy says which one to go to.
+        Control line = row;
+        if (price.Vendors is { } vendors)
+        {
+            var sold = Dimmed(Loc.GetString("wg-market-price-vendors", ("vendors", vendors)));
+            sold.ClipText = true;
+            // A narrow window clips the names, so hovering shows them all; a label ignores the mouse unless told.
+            sold.ToolTip = sold.Text;
+            sold.MouseFilter = MouseFilterMode.Pass;
+            sold.Margin = new Thickness(14, -2, 0, 0);
+            line = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true, Children = { row, sold } };
+        }
+
+        content.AddChild(index % 2 == 1 ? Panel(line, RowShade, Color.Transparent, new Thickness(0), new Thickness(0)) : line);
     }
 
     /// <summary>A small bar showing how full a station's shelf is: red when scarce, gold when tight, green when stocked.</summary>

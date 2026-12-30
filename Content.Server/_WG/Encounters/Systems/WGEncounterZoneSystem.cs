@@ -900,7 +900,8 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     /// <summary>
     /// Ship-weapon rounds from another vessel that come inside the attack zone are an attack, hit or miss: the ship
     /// answers them as it would a hit, wherever the vessel that fired them is, and says so when it is new to it.
-    /// Rounds from its own side, its formation and its own guns are not; a few strays from its own faction are let pass.
+    /// Rounds from its own side, its formation and its own guns are not, nor are an outsider's while it fights the
+    /// ship's enemy nearby; a few strays from its own faction are let pass.
     /// </summary>
     private void AnswerFire(WGEncounterComponent encounter, WGEncounterShipState ship, MapCoordinates here)
     {
@@ -920,7 +921,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
                 continue;
 
             if (_escorts.AreInFormation(ship.Grid, shot.Shooter) || SameSide(encounter, ship, shot.Shooter)
-                || _spared.HoldsFireOn(ship.Grid, shot.Shooter))
+                || _spared.HoldsFireOn(ship.Grid, shot.Shooter) || FightingOurFoe(ship, here, shot.Shooter))
                 continue;
 
             var fresh = !_alerts.IsAttacker(ship.Grid, shot.Shooter);
@@ -934,6 +935,39 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
                 CallOut(encounter, ship, shooter, () => _dialogue.AttackLine(encounter, ship, shooter, name, true));
             }
         }
+    }
+
+    /// <summary>
+    /// Whether a vessel's rounds near a ship belong to its fight with someone else: it isn't at war with the ship, and
+    /// an encounter ship that is, close enough to be in the same fight, has it for a target or has been fired on by it.
+    /// </summary>
+    private bool FightingOurFoe(WGEncounterShipState ship, MapCoordinates here, EntityUid vessel)
+    {
+        var company = Company(ship.Grid);
+        if (AtWar(company, Company(vessel)))
+            return false;
+
+        const float reach = WGEncounterSystem.DuelRange * WGEncounterSystem.DuelRange;
+        // Every ship, a disabled hulk too: finishing one off is the same fight.
+        var encounters = EntityQueryEnumerator<WGEncounterComponent>();
+        while (encounters.MoveNext(out var encounter))
+        {
+            foreach (var foe in encounter.Ships.Values)
+            {
+                if (foe.Grid == ship.Grid || foe.Grid == vessel || TerminatingOrDeleted(foe.Grid) || !AtWar(company, Company(foe.Grid)))
+                    continue;
+
+                // A foe further off than that excuses nothing, however lately the vessel fought it.
+                var there = Centre(foe.Grid);
+                if (there.MapId != here.MapId || (there.Position - here.Position).LengthSquared() > reach)
+                    continue;
+
+                if (foe.Engaged.Contains(vessel) || _alerts.IsAttacker(foe.Grid, vessel) || _alerts.IsFighting(foe.Grid, foe.Group, vessel))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

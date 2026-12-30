@@ -83,7 +83,7 @@ public sealed class AgentIdShipPurchaseTest
                 Assert.That(entMan.System<BankSystem>().TryBankDeposit(customer, price, tax: false), Is.True, "Could not fund the account.");
 
             IronmanShipPurchaseTest.OpenListing(entMan, console, customer);
-            IronmanShipPurchaseTest.Purchase(entMan, console, customer);
+            IronmanShipPurchaseTest.Purchase(entMan, console, customer, Alias);
 
             Assert.That(entMan.TryGetComponent<ShuttleDeedComponent>(agentCard, out var deed), Is.True, "The sale should have gone through.");
             Assert.That(entMan.GetComponent<StationRecordKeyStorageComponent>(agentCard).Key, Is.Not.Null,
@@ -137,7 +137,7 @@ public sealed class AgentIdShipPurchaseTest
         void BuyAtConsole()
         {
             IronmanShipPurchaseTest.OpenListing(entMan, console, customer);
-            IronmanShipPurchaseTest.Purchase(entMan, console, customer);
+            IronmanShipPurchaseTest.Purchase(entMan, console, customer, Alias);
         }
 
         await server.WaitPost(() =>

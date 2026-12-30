@@ -259,6 +259,7 @@ bag is, at the same price (#33, #962).
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketBestSaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketBestSaleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketPdaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketPdaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketUndergroundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketUndergroundTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketVendorNameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketVendorNameTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MaterialMarketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MaterialMarketTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/StationSupplyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/StationSupplyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/TradeBulkPriceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/TradeBulkPriceTest.cs)

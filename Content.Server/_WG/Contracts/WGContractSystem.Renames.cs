@@ -256,7 +256,8 @@ public sealed partial class WGContractSystem
                 contract.HeldFor = to;
         }
 
-        var chits = EntityQueryEnumerator<WGContractChitComponent>();
+        // A chit left on a station in stasis follows its holder too.
+        var chits = AllEntityQuery<WGContractChitComponent>();
         while (chits.MoveNext(out _, out var chit))
         {
             if (chit.Holder == from)

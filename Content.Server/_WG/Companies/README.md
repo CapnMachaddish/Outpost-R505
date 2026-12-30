@@ -227,6 +227,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyJoinActionsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyJoinActionsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Applications.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Applications.cs)
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Hangar.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Hangar.cs)
@@ -282,6 +283,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Shared/Medical/SuitSensor/SharedSuitSensor.cs`](../../../Content.Shared/Medical/SuitSensor/SharedSuitSensor.cs): rank whose custom icon replaces JobIcon
 - [`Content.Shared/Shuttles/Systems/SharedShuttleSystem.IFF.cs`](../../../Content.Shared/Shuttles/Systems/SharedShuttleSystem.IFF.cs): a factionless player company's ship shows its tag and name
 - [`Content.Shared/StationRecords/GeneralStationRecord.cs`](../../../Content.Shared/StationRecords/GeneralStationRecord.cs): the holder's company rank, whose custom job icon screens show instead of JobIcon
+- [`Resources/Locale/en-US/_Mono/traits/traits.ftl`](../../../Resources/Locale/en-US/_Mono/traits/traits.ftl): the trait also bars player companies, which it has to say
 - [`Resources/Prototypes/_Mono/companies.yml`](../../../Resources/Prototypes/_Mono/companies.yml): flavour companies replaced by player companies
 
 <!-- WOLFGATE-GENERATED END -->

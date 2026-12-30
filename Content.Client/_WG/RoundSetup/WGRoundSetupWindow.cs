@@ -204,6 +204,12 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
             (lobby.Access != WGLobbyAccess.CompanyOnly || companyMember))
         {
             var asRank = new Button { Text = Text("join-as-rank", ("rank", state.CompanyRank)), MinHeight = 40, HorizontalExpand = true, StyleClasses = { "ButtonAccept" } };
+            // A full crew or a closed late join refuses a rank as it does anyone else.
+            if (lobby.MemberCount >= WGRoundSetupPolicy.MaximumMembers || lobby.Started && !lobby.AllowLateJoin)
+            {
+                asRank.Disabled = true;
+                asRank.ToolTip = Text(disabledReason);
+            }
             asRank.OnPressed += _ => SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.Join)
                 { LobbyId = lobby.Id, AsRank = true, Code = _enteredCodes.GetValueOrDefault(lobby.Id) });
             content.AddChild(asRank);

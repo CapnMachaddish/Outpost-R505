@@ -172,7 +172,8 @@ public sealed partial class WGContractSystem
         var from = _transform.GetWorldPosition(mob);
         EntityUid? best = null;
         var bestScore = (true, float.MaxValue);
-        var boards = EntityQueryEnumerator<WGContractBoardComponent, TransformComponent>();
+        // All entities: a station nobody is near is in stasis, its board paused with it.
+        var boards = AllEntityQuery<WGContractBoardComponent, TransformComponent>();
         while (boards.MoveNext(out var uid, out var comp, out var xform))
         {
             if (comp.Board != tag || xform.GridUid == null)

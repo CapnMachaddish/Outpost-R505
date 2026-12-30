@@ -1,7 +1,7 @@
 # Judges
 
 Rework of the Caelestinus judges (`SecurityGuard`). Judges spawn with `WGShipVoucherJudge`, which buys one free
-CASC Lightning or Hornet at the Frontier Staff Shipyard. The Roswell and Petra stay full price.
+CASC Lightning or Hornet at the Frontier Staff Shipyard. The Petra stays full price.
 They can also pick up to two handheld translators in their loadout (`WGJudgeTranslators`).
 
 The criminal records consoles on Caelestinus Central are `WGComputerCriminalRecordsCentral`, which judges and Central's

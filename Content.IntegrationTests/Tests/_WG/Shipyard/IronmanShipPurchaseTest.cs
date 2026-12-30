@@ -225,12 +225,13 @@ public sealed class IronmanShipPurchaseTest
     /// <summary>
     /// Sends the purchase message the console's window would send, without a client behind it.
     /// </summary>
-    internal static void Purchase(IEntityManager entMan, EntityUid console, EntityUid customer)
+    internal static void Purchase(IEntityManager entMan, EntityUid console, EntityUid customer, string? forName = null)
     {
         var msg = new ShipyardConsolePurchaseMessage(VesselProto)
         {
             Actor = customer,
             UiKey = ShipyardConsoleUiKey.Shipyard,
+            WGForName = forName,
         };
 
         entMan.EventBus.RaiseLocalEvent(console, msg);

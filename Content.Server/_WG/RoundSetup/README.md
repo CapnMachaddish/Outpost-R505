@@ -168,6 +168,7 @@ A ship that finds no room at its start is refused without another try for 5 seco
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/CrewLoadoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/CrewLoadoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupDemoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupDemoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.JoinAsRank.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.JoinAsRank.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.Refresh.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.Refresh.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.TitleCase.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.TitleCase.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.CivilFactions.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.CivilFactions.cs)

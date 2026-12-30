@@ -143,8 +143,11 @@ public sealed partial class WGEncounterComponent : Component
     /// <summary>Player ships a side has taken as allies for the encounter.</summary>
     public List<(EntityUid Ship, EntityUid Ally)> Allies = new();
 
-    /// <summary>When each other vessel's ship weapon hits landed on each side over the last half minute, excused or not: whom it is really fighting.</summary>
-    public Dictionary<(EntityUid Attacker, string Side), List<TimeSpan>> Fire = new();
+    /// <summary>
+    /// Each other vessel's ship weapon hits on each side over the last half minute, excused or not: whom it is really
+    /// fighting. A hit keeps the struck ship's company, as that ship can leave the encounter while the hit still counts.
+    /// </summary>
+    public Dictionary<(EntityUid Attacker, string Side), List<(TimeSpan At, string Company)>> Fire = new();
 
     /// <summary>The vessels each side has hailed, and when it may hail each again: one voice for a side, however many ships.</summary>
     public Dictionary<(string Side, EntityUid Intruder), TimeSpan> Hailed = new();

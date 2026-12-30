@@ -394,7 +394,7 @@ public sealed partial class WGNpcDialogueSystem : EntitySystem
                 continue;
 
             var recent = 0;
-            foreach (var at in hits)
+            foreach (var (at, _) in hits)
             {
                 if (now - at < FoeWindow)
                     recent++;

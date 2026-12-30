@@ -320,6 +320,31 @@ public sealed partial class WGTradeMarketSystem
         return goods;
     }
 
+    /// <summary>For each good, the names of the trade vendors on a grid that have it in, listed once each.</summary>
+    public Dictionary<string, string> GoodVendors(EntityUid grid)
+    {
+        var names = new Dictionary<string, SortedSet<string>>();
+        var query = AllEntityQuery<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var machine, out var xform))
+        {
+            if (xform.GridUid != grid)
+                continue;
+
+            foreach (var (good, entry) in machine.Inventory)
+            {
+                if (entry.Amount == 0)
+                    continue;
+
+                if (!names.TryGetValue(good, out var sellers))
+                    names[good] = sellers = new SortedSet<string>(StringComparer.Ordinal);
+
+                sellers.Add(Name(uid));
+            }
+        }
+
+        return names.ToDictionary(pair => pair.Key, pair => string.Join(", ", pair.Value));
+    }
+
     /// <summary>The live buy prices of every trade vendor on a grid, one per good at the lowest. Sold-out goods aren't listed.</summary>
     public Dictionary<string, WGTradeBuyQuote> StationBuyQuotes(EntityUid grid)
     {

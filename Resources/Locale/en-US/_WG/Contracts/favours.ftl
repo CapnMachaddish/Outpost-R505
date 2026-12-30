@@ -214,7 +214,8 @@ wg-contract-hull-locked = You need to be {$rank} or higher with {$contractor} to
 
 wg-contract-newcomer-pay = Your first contract this shift pays {$percent}% more: {$pay} thalers on top.
 wg-contract-retainer = {$contractor} pays you its retainer for the shift: {$pay} thalers.
-wg-contract-buy-back = {$contractor} pays {$percent}% over the usual rate for your goods: {$pay} thalers on top.
+wg-contract-buy-back = {$contractor} pays {$percent}% over the usual rate for your goods: {$pay} thalers on top, into your bank account.
+wg-contract-buy-back-owed = {$contractor} pays {$percent}% over the usual rate for your goods: the {$pay} thalers on top are owed to you. Opening a contracts board tries the payment again.
 wg-contract-price-sale-day = Sale day at {$station}
 wg-contract-chip-sale-day = Sale day
 wg-contract-sale-day-radio = Sale day at {$station}: {$percent}% off every vending machine aboard until the shift ends.

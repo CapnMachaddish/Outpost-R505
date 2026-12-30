@@ -367,11 +367,11 @@ public sealed partial class WGContractSystem
                                               && !_mobState.IsDead(pest)).ToList();
     }
 
-    /// <summary>The contract pads on a station's grids.</summary>
+    /// <summary>The contract pads on a station's grids, asleep in stasis or not.</summary>
     private List<EntityUid> Pads(EntityUid station)
     {
         var pads = new List<EntityUid>();
-        var query = EntityQueryEnumerator<WGContractDropComponent, TransformComponent>();
+        var query = AllEntityQuery<WGContractDropComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.GridUid != null && _station.GetOwningStation(uid, xform) == station)

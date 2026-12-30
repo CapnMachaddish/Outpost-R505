@@ -345,10 +345,12 @@ public sealed partial class WGMarketCartridgeSystem : EntitySystem
             }
 
             var stocked = _market.StockedGoods(grid);
+            var sellers = _market.GoodVendors(grid);
             foreach (var (good, quote) in _market.StationBuyQuotes(grid))
             {
                 station.Buys.Add(new WGMarketPrice(_market.GoodName(good), quote.Amount, quote.Factor,
-                    Loc.GetString(quote.Reason), _cargo.GoodWeight(good), false, stocked.Contains(good) ? _market.ForSale(grid, good) : null, Shelf(grid, good, profile)));
+                    Loc.GetString(quote.Reason), _cargo.GoodWeight(good), false, stocked.Contains(good) ? _market.ForSale(grid, good) : null, Shelf(grid, good, profile),
+                    Vendors: sellers.GetValueOrDefault(good)));
             }
 
             station.Buys.Sort((a, b) => a.Amount.CompareTo(b.Amount));
