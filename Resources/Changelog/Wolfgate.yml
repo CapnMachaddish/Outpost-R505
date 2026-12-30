@@ -19003,3 +19003,10 @@ Entries:
   id: 110199
   time: '2026-12-29T21:45:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1532
+- author: mnemosynium
+  changes:
+    - type: Fix
+      message: Bloodshot can now be mixed with most species' blood, not just red blood.
+  id: 110200
+  time: '2026-12-30T03:45:52.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1555
