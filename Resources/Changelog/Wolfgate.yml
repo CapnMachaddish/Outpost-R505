@@ -19366,3 +19366,61 @@ Entries:
   id: 110217
   time: '2026-12-31T05:52:01.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1575
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Custom bodies can fit items by kind, by their grip, into a box, and over
+        or under a part.
+    - type: Add
+      message: Cloaks can be draped over a custom body and split at its tail.
+    - type: Add
+      message: Limbs of custom bodies can wear another side of a garment.
+    - type: Add
+      message: Poses that are kept while moving can have a walk of their own.
+    - type: Add
+      message: >-
+        Poses of custom bodies lead into each other and back out, whichever
+        button you press and whenever you press it.
+    - type: Add
+      message: >-
+        Walks of custom bodies can keep pace with the ground, and a body can
+        have a run as well.
+    - type: Add
+      message: >-
+        The character studio can show a custom body walk and run over floor
+        tiles, straight or in a circle.
+    - type: Fix
+      message: Animations of custom bodies no longer stutter when they are first shown.
+    - type: Add
+      message: >-
+        Looping parts of custom bodies can wait a random time between plays, or
+        play along with another one.
+    - type: Tweak
+      message: >-
+        Weapons held by custom bodies no longer have a gap where a human's hand
+        would be.
+    - type: Fix
+      message: Wounds stay on custom bodies in poses that draw a part again.
+    - type: Fix
+      message: >-
+        Looping parts of custom bodies, such as tails, are no longer drawn
+        beside the body when a walk or pose moves them off the canvas.
+  id: 110218
+  time: '2026-12-31T15:53:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1563
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Bug reports ask when it happened, and show staff the game as it was when
+        you opened the form.
+    - type: Add
+      message: >-
+        A bug report or suggestion you haven't sent comes back when you open the
+        form again, also after a crash or a lost connection.
+    - type: Fix
+      message: Sending the same report twice no longer stores it twice.
+  id: 110219
+  time: '2026-12-31T15:53:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1582
