@@ -38,9 +38,10 @@ What it means for content:
 - Lupine's own API is for `Content.Server`. `Content.Client` can look a Lupine setting up by name, after
   `IsCVarRegistered`.
 
-Before a new pin merges, run Join Proof in the Gantry repository with the Lupine and Wolfgate commits. It joins a
-packaged Wolfgate server with a real official client and a real Lupine client:
-`gh workflow run join-proof.yml --repo VanguardControl/Gantry -f lupine=<commit> -f wolfgate=<commit>`.
+Before a new pin merges, run Gantry's join check on a Linux PC, with a Wolfgate clone whose `RobustToolbox` is at the new
+commit. It joins a packaged Wolfgate server with a real official client and a real Lupine client, and builds in the clone:
+`python check.py join <clone>`, from the Gantry repository.
+
 ## v299 (2026-12-16)
 
 On v297 any game state over 488 bytes went out reliably, so one lost packet froze that player until it was resent.
@@ -122,6 +123,22 @@ Nothing changes on the wire, and official clients play as before. What an operat
 - `lookup.skip_contained` (on) skips what a person carries in containers when they move.
 - `log.slow_callback_ms` (50, 0 is off) names in the log what held up `engine Inputs` or `engine AsyncTasks`. A client message has to take 5 ms at least, however low it is set.
 - The engine's own transform and physics states can be shared between players once `net.pvs_share_states` is on. It is off.
+
+## Cheaper lookups and paused bodies (Lupine#41, Lupine#42)
+
+Nothing changes on the wire, and official clients play as before.
+
+- **Lookups:** `TransformComponent` and `MetaDataComponent` are read from the engine's own `DenseComponentStore`, also by loops
+  over two to four components. It has no setting. Loops find the same entities in the same order.
+- **Paused bodies:** a body that wakes while its entity is paused, such as one made on a sleeping planet, stays out of the
+  physics loops until the pause ends. Before, only a body already awake when the pause began did.
+  `physics.sleep_paused_bodies` (on, server only) covers both. When it is turned off, a body that is already out stays out
+  until its pause ends.
+- **For content:** `SharedPhysicsSystem.AwakeBodies` leaves these bodies out, though their `Awake` is true. During the pause
+  they keep their speed without friction, and two that touch start touching when it ends. `IgnorePaused` bodies are never
+  left out.
+- **After a deploy:** `wg_physcensus` counts the paused bodies still in the loops. It read about 825 on 31 December 2026 and
+  should fall to nearly none.
 
 ## Development clients (Lupine#38)
 
@@ -229,6 +246,9 @@ partition, so those halves of the first and fourth patches are gone.
 | `net: name the Lupine build in /info, /status and the handshake` | Network, status | The `lupine` object (`build`, `protocol`, `min_protocol`) is compiled in and set after content's own fields, so content can't change it, and it adds to the size of `/status`. The server appends the same values to its two login messages, where the official client doesn't look; a Lupine client that finds none leaves before it uses the login token. Clients report their build in `lupine.client_build`, which is empty for an official client. On an upstream merge, check that the marker still follows everything upstream writes to `MsgEncryptionRequest` and `MsgLoginSuccess`. Lupine#33. |
 | `shared code ready for a Lupine client` | Transfer, physics, settings | A Lupine client that loses its transfer socket in the game asks for the game connection and stays; the server holds back up to 32 transfers during the move, files already on their way are lost, and a client that doesn't confirm within 30 s is disconnected. `IServerTransferStatus.MovedToGameConnection` tells server content. Ten physics, map and network settings exist on the server only. A client goes on with a batch after a packet that throws. `NetTrafficStats` is internal, and `SetProxyMargin` gives 32 m at most. Lupine#34; #35 fixes its tests. |
 | `cheaper map states, moves and carried items` | Serialization, map, physics, lookup | See "Cheaper joins and moves". A chunk removed twice since a player's last ack no longer makes the grid's state throw. On an upstream merge, check that `NetTileArraySerializer` still writes `Tile` as upstream does and that nothing else changes a chunk's tiles without dropping its copy. Lupine#39. |
+| `ci: run less, update the actions, allow runs started by hand`, and a test fix | CI | Engine tests run on Linux for a pull request, and on Linux and Windows for a merge into a `wolfgate/v*` branch. Lupine#40. |
+| `entities: keep transforms and metadata in a store of the engine's own, and use it in loops` | Entities | See "Cheaper lookups and paused bodies". A loop looked every component after its first up in a dictionary, and the `Arch.LowLevel` array behind the other `Transform` and `MetaData` lookups was about as slow. That array also read stray memory for an entity whose whole block of 256 ids was gone; such a lookup now finds nothing. On an upstream merge, check that every read of a dense component still goes through the store. Lupine#41. |
+| `physics: park a body that wakes while its entity is paused` | Physics | See "Cheaper lookups and paused bodies". An entity made on a paused map is paused before its body starts, so the pause event found nothing to park. A staged load clears pauses without an event and gives its bodies back through `UnparkBody`; new code that does the same has to call it too. Lupine#42. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,
 `NetTrafficStatsTest.cs`, `PvsFullStateGuardTest.cs`, `PvsSessionMetricsTest.cs`, `PvsSessionForceDeltaTest.cs`, `PvsSharedStatesTest.cs`, `PvsStateDeliveryTest.cs`, `ClientLagMetricsTest.cs`, `Robust.Server.IntegrationTests/Network/TransferFallbackTest.cs`, `Robust.Server.IntegrationTests/Log/LogWriteQueueTest.cs`,
@@ -243,7 +263,8 @@ Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRange
 `PvsStateErrorTest.cs`, `PvsGatherErrorTest.cs`, `Robust.Server.IntegrationTests/ServerStatus/LupineStatusTest.cs`,
 `Robust.Shared.Tests/Networking/LupineHandshakeTest.cs`, `LupineMarkerTest.cs`,
 `Robust.Shared.IntegrationTests/Networking/LupineClientBuildTest.cs`, `Robust.Client.IntegrationTests/Network/ClientTransferSocketLostTest.cs`,
-and for Lupine#39 `NetSerializerBlockWritesTest`, `GridSharedStateTest`, `TreeRefit_Test`, `LooseChildrenLookupTest` and `SlowCallbackTest`.
+for Lupine#39 `NetSerializerBlockWritesTest`, `GridSharedStateTest`, `TreeRefit_Test`, `LooseChildrenLookupTest` and `SlowCallbackTest`,
+and for Lupine#41 `DenseComponentStoreTest` and `EntityQueryTests`, with `MultiComponentQueryBenchmark` for its times.
 
 ## Working on Lupine
 
