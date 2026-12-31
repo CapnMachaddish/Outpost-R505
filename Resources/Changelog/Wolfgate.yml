@@ -19532,3 +19532,12 @@ Entries:
   id: 110227
   time: '2026-12-31T19:45:34.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1589
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server spends less time on things that are paused, such as those on
+        planets nobody is on.
+  id: 110228
+  time: '2026-12-31T19:47:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1594
