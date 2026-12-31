@@ -19514,3 +19514,21 @@ Entries:
   id: 110225
   time: '2026-12-31T19:44:31.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1581
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Added the bomb collar to the Vagrant neck loadout, with a remote
+        signaller.
+  id: 110226
+  time: '2026-12-31T19:45:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1586
+- author: antanananat
+  changes:
+    - type: Remove
+      message: No more turning reinforced walls into plastitanium at the Anvil
+    - type: Fix
+      message: Deposit boxes now correctly refuse plastitanium and fissile uranium
+  id: 110227
+  time: '2026-12-31T19:45:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1589
