@@ -19349,3 +19349,20 @@ Entries:
   id: 110216
   time: '2026-12-31T03:05:28.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1578
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        A safety deposit box refuses an item while something it doesn't take is
+        inside, and tells you what to take out.
+    - type: Fix
+      message: >-
+        A safety deposit box takes Basilisk, Calico and 13.4x92mm cartridges, so
+        a loaded Basilisk or Calico goes in.
+    - type: Tweak
+      message: >-
+        Items inside others that a safety deposit box no longer takes are left
+        at your feet when you take the box out.
+  id: 110217
+  time: '2026-12-31T05:52:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1575
