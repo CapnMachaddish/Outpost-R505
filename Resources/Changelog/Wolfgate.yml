@@ -19558,3 +19558,10 @@ Entries:
   id: 110229
   time: '2026-12-31T19:48:08.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1553
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: A wide swing always hits each target once.
+  id: 110230
+  time: '2026-12-31T21:20:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1596
