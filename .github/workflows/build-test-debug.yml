@@ -23,6 +23,12 @@ jobs:
     steps:
     - name: Checkout Master
       uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
+      with:
+        # Resources is most of the checkout, and no project compiles anything from it.
+        sparse-checkout: |
+          /*
+          !/Resources/
+        sparse-checkout-cone-mode: false
 
     - name: Setup Submodule
       run: |
@@ -94,6 +100,8 @@ jobs:
     steps:
     - name: Checkout Master
       uses: actions/checkout@v5
+      with:
+        sparse-checkout: Tools/_WG/Ci
 
     - name: Download the build's warnings
       uses: actions/download-artifact@v7

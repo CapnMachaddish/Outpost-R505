@@ -103,7 +103,10 @@
     </Project>
   </Folder>
   <Folder Name="/RobustToolbox/Roslyn/">
-    <Project Path="RobustToolbox/Robust.Analyzers.Tests/Robust.Analyzers.Tests.csproj" />
+    <!-- WOLFGATE(DevCycle): engine test projects are marked not to build here; Lupine's CI builds and runs them -->
+    <Project Path="RobustToolbox/Robust.Analyzers.Tests/Robust.Analyzers.Tests.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="RobustToolbox/Robust.Analyzers/Robust.Analyzers.csproj">
       <BuildType Solution="DebugOpt|*" Project="Debug" />
       <BuildType Solution="Tools|*" Project="Release" />
@@ -152,21 +155,34 @@
       <BuildType Solution="DebugOpt|*" Project="Debug" />
       <BuildType Solution="Tools|*" Project="Release" />
     </Project>
-    <Project Path="RobustToolbox/Robust.Client.IntegrationTests/Robust.Client.IntegrationTests.csproj" />
-    <Project Path="RobustToolbox/Robust.Client.Tests/Robust.Client.Tests.csproj" />
+    <!-- WOLFGATE(DevCycle): engine test projects are marked not to build here; Lupine's CI builds and runs them -->
+    <Project Path="RobustToolbox/Robust.Client.IntegrationTests/Robust.Client.IntegrationTests.csproj">
+      <Build Project="false" />
+    </Project>
+    <Project Path="RobustToolbox/Robust.Client.Tests/Robust.Client.Tests.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="RobustToolbox/Robust.Client/Robust.Client.csproj" />
-    <Project Path="RobustToolbox/Robust.Packaging.Tests/Robust.Packaging.Tests.csproj" />
+    <Project Path="RobustToolbox/Robust.Packaging.Tests/Robust.Packaging.Tests.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="RobustToolbox/Robust.Packaging/Robust.Packaging.csproj" />
-    <Project Path="RobustToolbox/Robust.Server.IntegrationTests/Robust.Server.IntegrationTests.csproj" />
+    <Project Path="RobustToolbox/Robust.Server.IntegrationTests/Robust.Server.IntegrationTests.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="RobustToolbox/Robust.Server.Testing/Robust.Server.Testing.csproj" />
     <Project Path="RobustToolbox/Robust.Server/Robust.Server.csproj" />
-    <Project Path="RobustToolbox/Robust.Shared.IntegrationTests/Robust.Shared.IntegrationTests.csproj" />
+    <Project Path="RobustToolbox/Robust.Shared.IntegrationTests/Robust.Shared.IntegrationTests.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="RobustToolbox/Robust.Shared.Maths.Testing/Robust.Shared.Maths.Testing.csproj" />
     <Project Path="RobustToolbox/Robust.Shared.Maths.Tests/Robust.Shared.Maths.Tests.csproj" />
     <Project Path="RobustToolbox/Robust.Shared.Maths/Robust.Shared.Maths.csproj" />
     <Project Path="RobustToolbox/Robust.Shared.Scripting/Robust.Shared.Scripting.csproj" />
     <Project Path="RobustToolbox/Robust.Shared.Testing/Robust.Shared.Testing.csproj" />
-    <Project Path="RobustToolbox/Robust.Shared.Tests/Robust.Shared.Tests.csproj" />
+    <Project Path="RobustToolbox/Robust.Shared.Tests/Robust.Shared.Tests.csproj">
+      <Build Project="false" />
+    </Project>
     <Project Path="RobustToolbox/Robust.Shared/Robust.Shared.csproj" />
     <Project Path="RobustToolbox/Robust.UnitTesting/Robust.UnitTesting.csproj" />
     <Project Path="RobustToolbox/Robust.Xaml/Robust.Xaml.csproj">

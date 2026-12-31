@@ -293,7 +293,8 @@ client messages, and 23 were whole-process freezes with no readings at all. Thes
   `wg.slow_tick_ms` (100; 0 turns it off) with the UTC time, the round, the six systems or engine stages that took the
   most, any GC pause, players and entities. `wg_slow_ticks_total` counts them all; at most one a second is written.
 - `WGBuildInfoSystem` exports `wg_build_info`, always 1, labelled with the build, the engine, both commits and the test
-  merged pull requests, so stored metrics can be told apart by build.
+  merged pull requests, so stored metrics can be told apart by build. Only a packaged build names its own commit; the
+  label is empty in any other.
 
 ### Client messages that did too much (same batch)
 

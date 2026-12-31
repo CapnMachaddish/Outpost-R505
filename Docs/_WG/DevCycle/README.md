@@ -42,6 +42,21 @@ The path a change takes from a worktree to `main`, and the tools for each step. 
 The YAML linter builds in Release into the same `bin/` the tests use. Never run it beside a test run, and rebuild
 DebugOpt after it.
 
+## Local builds
+
+`test.ps1` prints how long its build took. On a six-core laptop with 32 GB, where a build from nothing takes 7 minutes:
+
+| Changed since the last build | Build | Compiled again |
+|---|---|---|
+| Nothing, or commits that touch no code | 10 s | Nothing |
+| The inside of a method in `Content.Shared` | 2 min | `Content.Shared` |
+| Something `Content.Shared` exposes to other projects | 5 min | Every project that uses it |
+
+A build that isn't packaged leaves the commit out of its assemblies and debug files (`MSBuild/Content.props`), because a
+commit in them makes every new commit compile everything again. `Content.Packaging` sets `FullRelease`, which puts the
+commit back for `wg_build_info`. The solution doesn't build the engine's own test projects; Lupine's CI builds and runs
+them.
+
 ## What a push costs
 
 Each push to a ready pull request against `main` starts every workflow its paths match. For a C# change that is
@@ -152,5 +167,7 @@ submodule's own stashes and branches live inside it: remove that one by hand.
   - --pre-push installs that hook alone and leaves the submodules as they are
   - the checkout hook also runs in worktrees that leave the engine out on purpose
 - [`BuildChecker/hooks/pre-push`](../../../BuildChecker/hooks/pre-push): runs preflight.py before a push and stops the push when a check fails; git push --no-verify skips it
+- [`MSBuild/Content.props`](../../../MSBuild/Content.props): the commit in each assembly and debug file made every commit rebuild everything; packaged builds keep it
+- [`SpaceStation14.slnx`](../../../SpaceStation14.slnx): engine test projects are marked not to build here; Lupine's CI builds and runs them
 
 <!-- WOLFGATE-GENERATED END -->

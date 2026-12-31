@@ -37,7 +37,7 @@ public sealed partial class WGBuildInfoSystem : EntitySystem
             string.Join(',', SymphonyTestMerges.MergedPullRequests.Select(pr => pr.Number).Order())).Set(1);
     }
 
-    /// <summary>The commit an assembly was built from, or nothing when it was built outside a checkout.</summary>
+    /// <summary>The commit an assembly was built from, or nothing when it carries none: content does only when packaged.</summary>
     public static string CommitOf(Assembly assembly)
     {
         return CommitIn(assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
