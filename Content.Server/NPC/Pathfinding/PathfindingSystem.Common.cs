@@ -17,9 +17,13 @@ public sealed partial class PathfindingSystem
     /// </summary>
     private const int NodeLimit = 512;
 
-    private sealed class PathComparer : IComparer<ValueTuple<float, PathPoly>>
+    // WOLFGATE(Performance) START: entries also carry their cost
+    // private sealed class PathComparer : IComparer<ValueTuple<float, PathPoly>>
+    private sealed class PathComparer : IComparer<(float, PathPoly, float)>
     {
-        public int Compare((float, PathPoly) x, (float, PathPoly) y)
+        // public int Compare((float, PathPoly) x, (float, PathPoly) y)
+        public int Compare((float, PathPoly, float) x, (float, PathPoly, float) y)
+        // WOLFGATE END
         {
             return y.Item1.CompareTo(x.Item1);
         }

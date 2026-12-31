@@ -17,17 +17,22 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
-    private void ApplySeek(Span<float> interest, Vector2 direction, float weight)
+    // WOLFGATE(Performance) START: the cosine of the angle between two directions is their dot product
+    // private void ApplySeek(Span<float> interest, Vector2 direction, float weight)
+    internal static void ApplySeek(Span<float> interest, Vector2 direction, float weight)
     {
         if (weight == 0f || direction == Vector2.Zero)
             return;
 
-        var directionAngle = (float)direction.ToAngle().Theta;
+        // var directionAngle = (float)direction.ToAngle().Theta;
+        var norm = direction.Normalized();
 
         for (var i = 0; i < InterestDirections; i++)
         {
-            var angle = i * InterestRadians;
-            var dot = MathF.Cos(directionAngle - angle);
+            // var angle = i * InterestRadians;
+            // var dot = MathF.Cos(directionAngle - angle);
+            var dot = Vector2.Dot(norm, Directions[i]);
+            // WOLFGATE END
             dot = (dot + 1f) * 0.5f;
             interest[i] = Math.Clamp(interest[i] + dot * weight, 0f, 1f);
         }
@@ -484,7 +489,9 @@ public sealed partial class NPCSteeringSystem
             needsPath = steering.CurrentPath.Count > 0 && (steering.CurrentPath.Peek().Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0;
 
             // If the target has sufficiently moved.
-            var lastNode = GetCoordinates(steering.CurrentPath.Last());
+            // WOLFGATE(Performance): LINQ's Last made an enumerator for every walking NPC each tick
+            // var lastNode = GetCoordinates(steering.CurrentPath.Last());
+            var lastNode = GetCoordinates(WgLastNode(steering.CurrentPath));
 
             if (lastNode.TryDistance(EntityManager, steering.Coordinates, out var lastDistance) &&
                 lastDistance > steering.RepathRange)
@@ -536,7 +543,7 @@ public sealed partial class NPCSteeringSystem
         if (found)
         {
             nodes.RemoveRange(0, index);
-            _pathfindingSystem.Simplify(nodes);
+            // _pathfindingSystem.Simplify(nodes); // WOLFGATE(Performance): it returns a new list, which nothing read
             return;
         }
 
@@ -571,7 +578,7 @@ public sealed partial class NPCSteeringSystem
             break;
         }
 
-        _pathfindingSystem.Simplify(nodes);
+        // _pathfindingSystem.Simplify(nodes); // WOLFGATE(Performance): as above
     }
 
     /// <summary>

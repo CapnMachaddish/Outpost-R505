@@ -459,6 +459,11 @@ the navmesh 12 to 16, and fire up to 15 late in round 467.
   wants doesn't look again for `wg.npc.empty_search_seconds` (0.9; 0 turns it off), which skips about every second plan's
   search. Searches for hostiles are never put off.
 - NPC steering made two lookups of the same spot each turn, for walls and then for friends. It makes one.
+- The path search kept entries in its queue after it had found a cheaper way to the same place, walked them again and
+  counted them against its limit of 512. It drops them now. It also told polygons apart by hashing eight fields and
+  does so by reference. The same routes took half the time in a benchmark of the search on its own.
+- Steering worked out twelve cosines where a dot product with a fixed table does, and simplified each new path into a
+  list that nothing read.
 - Navmesh rebuilds (`PathfindingSystem.WGBuild`). Upstream rebuilds a chunk whenever any body in it starts or stops
   colliding, which every bullet, casing and picked-up item does. Bodies that can't block a path no longer count
   (`wg.pathfinding.skip_loose`). A rebuild makes one entity lookup rather than one for each of 64 tiles
@@ -637,6 +642,7 @@ Well bodies far from players rest as well (see the Dormancy README).
 - [`Content.Server/_WG/Performance/NPCRetaliationSystem.WGLapse.cs`](NPCRetaliationSystem.WGLapse.cs)
 - [`Content.Server/_WG/Performance/NPCSteeringComponent.WGNearby.cs`](NPCSteeringComponent.WGNearby.cs)
 - [`Content.Server/_WG/Performance/NPCSteeringSystem.WGNearby.cs`](NPCSteeringSystem.WGNearby.cs)
+- [`Content.Server/_WG/Performance/NPCSteeringSystem.WGPath.cs`](NPCSteeringSystem.WGPath.cs)
 - [`Content.Server/_WG/Performance/NPCUtilitySystem.WGEmptySearch.cs`](NPCUtilitySystem.WGEmptySearch.cs)
 - [`Content.Server/_WG/Performance/PathfindingSystem.WGBuild.cs`](PathfindingSystem.WGBuild.cs)
 - [`Content.Server/_WG/Performance/PathfindingSystem.WGBuildTime.cs`](PathfindingSystem.WGBuildTime.cs)
@@ -787,6 +793,7 @@ Well bodies far from players rest as well (see the Dormancy README).
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGNpcSearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGNpcSearchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGObstacleBoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGObstacleBoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGPassiveDamagePaceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPassiveDamagePaceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGPathSearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPathSearchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGPlanCutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPlanCutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGPlayerRestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPlayerRestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGPreferencesRefreshTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPreferencesRefreshTest.cs)
@@ -1159,6 +1166,13 @@ Well bodies far from players rest as well (see the Dormancy README).
   - was 0.02; keeps one planning slice under the 0.004 queue budget
 - [`Content.Server/NPC/HTN/PrimitiveTasks/Operators/MoveToOperator.cs`](../../NPC/HTN/PrimitiveTasks/Operators/MoveToOperator.cs): a replan toward the coordinates steering already walks to keeps that path instead of running A* again
 - [`Content.Server/NPC/Pathfinding/GridPathfindingChunk.cs`](../../NPC/Pathfinding/GridPathfindingChunk.cs): a bit for each tile whose polygons the rebuild under way replaced
+- [`Content.Server/NPC/Pathfinding/PathfindingSystem.AStar.cs`](../../NPC/Pathfinding/PathfindingSystem.AStar.cs)
+  - entries carry their cost
+  - an entry filed before a cheaper way to its polygon was found is dropped, uncounted
+- [`Content.Server/NPC/Pathfinding/PathfindingSystem.BFS.cs`](../../NPC/Pathfinding/PathfindingSystem.BFS.cs)
+  - entries carry their cost
+  - an entry filed before a cheaper way to its polygon was found is dropped, uncounted
+- [`Content.Server/NPC/Pathfinding/PathfindingSystem.Common.cs`](../../NPC/Pathfinding/PathfindingSystem.Common.cs): entries also carry their cost
 - [`Content.Server/NPC/Pathfinding/PathfindingSystem.cs`](../../NPC/Pathfinding/PathfindingSystem.cs)
   - how many chunks this tick may build
   - grids NPCs or paths need are not put off
@@ -1191,6 +1205,8 @@ Well bodies far from players rest as well (see the Dormancy README).
   - only the tiles replaced below are linked again
   - link this tile again
   - an unchanged tile's links stand; links go both ways, so a changed neighbour makes its own to this one
+- [`Content.Server/NPC/Pathfinding/PathPoly.cs`](../../NPC/Pathfinding/PathPoly.cs): one tile polygon is one object, so it is told apart by that and not by hashing eight fields
+- [`Content.Server/NPC/Pathfinding/PathRequest.cs`](../../NPC/Pathfinding/PathRequest.cs): an entry keeps the cost it was filed with, and polygons are told apart by reference
 - [`Content.Server/NPC/Systems/NPCCombatSystem.Ranged.cs`](../../NPC/Systems/NPCCombatSystem.Ranged.cs)
   - was return, which skipped every NPC after one whose gun was cooling down
   - an NPC's pointer line is redrawn at most 20 times a second
@@ -1198,6 +1214,10 @@ Well bodies far from players rest as well (see the Dormancy README).
   - expired grudges are dropped every eighth tick
   - most NPCs remember nobody
 - [`Content.Server/NPC/Systems/NPCSteeringSystem.Context.cs`](../../NPC/Systems/NPCSteeringSystem.Context.cs)
+  - the cosine of the angle between two directions is their dot product
+  - LINQ's Last made an enumerator for every walking NPC each tick
+  - it returns a new list, which nothing read
+  - as above
   - keeps the bodies near
   - looked up every few ticks, not every one
   - Separation runs next and uses this list

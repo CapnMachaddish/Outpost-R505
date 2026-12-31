@@ -19,7 +19,7 @@ public sealed partial class PathfindingSystem
         // First run
         if (!request.Started)
         {
-            request.Frontier = new PriorityQueue<(float, PathPoly)>(PathPolyComparer);
+            request.Frontier = new PriorityQueue<(float, PathPoly, float)>(PathPolyComparer); // WOLFGATE(Performance): entries carry their cost
             request.Started = true;
         }
         // Re-validate nodes
@@ -31,7 +31,7 @@ public sealed partial class PathfindingSystem
                 return PathResult.NoPath;
             }
 
-            (_, currentNode) = request.Frontier.Peek();
+            (_, currentNode, _) = request.Frontier.Peek(); // WOLFGATE(Performance): entries carry their cost
 
             if (!currentNode.IsValid())
             {
@@ -55,7 +55,7 @@ public sealed partial class PathfindingSystem
             return PathResult.NoPath;
         }
 
-        request.Frontier.Add((0.0f, startNode));
+        request.Frontier.Add((0.0f, startNode, 0.0f)); // WOLFGATE(Performance): entries carry their cost
         request.CostSoFar[startNode] = 0.0f;
         var count = 0;
 
@@ -69,10 +69,17 @@ public sealed partial class PathfindingSystem
                 return PathResult.Continuing;
             }
 
-            count++;
+            // WOLFGATE(Performance) START: an entry filed before a cheaper way to its polygon was found is dropped, uncounted
+            // count++;
 
             // Actual pathfinding here
-            (_, currentNode) = request.Frontier.Take();
+            // (_, currentNode) = request.Frontier.Take();
+            (_, currentNode, var wgCost) = request.Frontier.Take();
+            if (wgCost > request.CostSoFar[currentNode])
+                continue;
+
+            count++;
+            // WOLFGATE END
 
             foreach (var neighbor in currentNode.Neighbors)
             {
@@ -94,7 +101,7 @@ public sealed partial class PathfindingSystem
 
                 request.CameFrom[neighbor] = currentNode;
                 request.CostSoFar[neighbor] = gScore;
-                request.Frontier.Add((gScore, neighbor));
+                request.Frontier.Add((gScore, neighbor, gScore)); // WOLFGATE(Performance): entries carry their cost
             }
         }
 
