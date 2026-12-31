@@ -265,6 +265,7 @@ scratch for SS14. No code was ported.
   - an evasion, guard or parry stops the blow before it hits
   - only a hit that hurts holds a gunner's fire
   - blunt only winds a fighter on guard; an open one goes down
+  - the client names the targets, and each is hit once a swing
   - attack modes adjust heavy arc
   - an evasion, guard or deflection stops the blow on that body; a clash stops the whole swing
   - as for a light hit

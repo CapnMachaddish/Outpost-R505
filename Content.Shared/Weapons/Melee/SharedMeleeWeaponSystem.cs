@@ -684,6 +684,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var damage = GetDamage(meleeUid, user, component);
         var entities = GetEntityList(ev.Entities);
         entities.RemoveAll(target => !Exists(target)); // WOLFGATE(Performance): a target can be deleted before the swing arrives
+        var named = new HashSet<EntityUid>();
+        entities.RemoveAll(target => !named.Add(target)); // WOLFGATE(MeleeCombat): the client names the targets, and each is hit once a swing
 
         if (entities.Count == 0)
         {

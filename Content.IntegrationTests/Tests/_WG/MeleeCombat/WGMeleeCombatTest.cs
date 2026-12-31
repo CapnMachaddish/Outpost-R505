@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Content.IntegrationTests.Pair;
 using Content.Shared._Goobstation.Weapons.Multihit;
 using Content.Shared._Mono.Claws.Components;
@@ -1311,6 +1312,37 @@ public sealed class WGMeleeCombatTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ASwingHitsEachBodyOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var once = await Swing(1);
+        var repeated = await Swing(5);
+        Assert.That(once, Is.GreaterThan(0f), "The swing lands.");
+        Assert.That(repeated, Is.EqualTo(once).Within(0.01f), "A target named several times takes one blow.");
+
+        await pair.CleanReturnAsync();
+        return;
+
+        async Task<float> Swing(int times)
+        {
+            var rig = await Setup(pair);
+            var dealt = 0f;
+            await pair.Server.WaitAssertion(() =>
+            {
+                rig.KnifeMelee.NextAttack = rig.Now;
+                Assert.That(rig.Combat.TryStartWindup(rig.Attacker, rig.AttackerKnife));
+                rig.Att.WindupEnd = rig.Now;
+                var start = rig.Total(rig.Defender);
+                var coords = rig.Entities.GetComponent<TransformComponent>(rig.Defender).Coordinates;
+                Assert.That(rig.Entities.System<SharedMeleeWeaponSystem>().AttemptHeavyAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee,
+                    Enumerable.Repeat(rig.Defender, times).ToList(), coords));
+                dealt = (rig.Total(rig.Defender) - start).Float();
+            });
+            return dealt;
+        }
     }
 
     [Test]

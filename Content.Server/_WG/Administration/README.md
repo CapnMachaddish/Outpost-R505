@@ -145,6 +145,7 @@ are logged.
 
 - [`Content.IntegrationTests/Tests/_WG/Administration/AdminFollowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Administration/AdminFollowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Administration/AdminRadarSitesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Administration/AdminRadarSitesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Administration/AdminRankChangeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Administration/AdminRankChangeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Administration/DelayRoundEndTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Administration/DelayRoundEndTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Administration/GhostOfferTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Administration/GhostOfferTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Administration/RadarTeleportTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Administration/RadarTeleportTest.cs)
@@ -183,6 +184,7 @@ are logged.
 - [`Content.Server/Administration/Commands/FollowCommand.cs`](../../Administration/Commands/FollowCommand.cs): aghost before orbiting
 - [`Content.Server/Administration/Managers/AdminManager.cs`](../../Administration/Managers/AdminManager.cs): the client refuses a command missing from this list
 - [`Content.Server/Administration/UI/AdminCameraEui.cs`](../../Administration/UI/AdminCameraEui.cs): aghost before orbiting
+- [`Content.Server/Administration/UI/PermissionsEui.cs`](../../Administration/UI/PermissionsEui.cs): checked before anything is saved
 - [`Content.Server/Chat/Managers/ChatManager.cs`](../../Chat/Managers/ChatManager.cs): the alert carries its entity for the follow link
 - [`Content.Server/RoundEnd/RoundEndSystem.cs`](../../RoundEnd/RoundEndSystem.cs): no auto-call while delayroundend holds the round
 - [`Content.Server/Shuttles/Systems/EmergencyShuttleSystem.Console.cs`](../../Shuttles/Systems/EmergencyShuttleSystem.Console.cs)
