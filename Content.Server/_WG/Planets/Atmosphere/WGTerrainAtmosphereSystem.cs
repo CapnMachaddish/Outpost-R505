@@ -90,7 +90,8 @@ public sealed partial class WGTerrainAtmosphereSystem : EntitySystem
         }
     }
 
-    private void AddTo(EntityUid map, bool surface)
+    /// <summary>Gives the ground of one map a terrain atmosphere, by the tiles its biome lays.</summary>
+    public void AddTo(EntityUid map, bool surface)
     {
         if (!TryComp<MapGridComponent>(map, out var grid) || !TryComp<BiomeComponent>(map, out var biome))
             return;

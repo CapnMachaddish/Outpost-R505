@@ -16,7 +16,7 @@ public sealed partial class MapMigrationSystem
     public int WGReads { get; private set; }
 
     /// <summary>The parsed migration files, read the first time they are asked for. Only read from the result.</summary>
-    private bool WGTryGetMigrations([NotNullWhen(true)] out List<MappingDataNode>? mappings)
+    public bool WGTryGetMigrations([NotNullWhen(true)] out List<MappingDataNode>? mappings)
     {
         if (_wgMigrations == null)
         {

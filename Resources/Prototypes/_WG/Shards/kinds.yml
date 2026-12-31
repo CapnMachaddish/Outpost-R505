@@ -1,0 +1,7 @@
+# Kinds of zones: maps that are kept on disk while nobody is in them.
+
+# A piece of Asclepiu with nothing on it but what grows there. The server also practises with it when it starts.
+- type: wgShardKind
+  id: WGShardAsclepiu
+  source: !type:WGShardPlanetSource
+    planet: WGAsclepiuSurface

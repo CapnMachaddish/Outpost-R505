@@ -57,6 +57,52 @@ public sealed partial class UsedShipReinitSystem
         }
     }
 
+    /// <summary>Drops the notes of a grid that goes on itself, so the next copy doesn't get the gas twice.</summary>
+    public void ForgetPipeGas(EntityUid grid)
+    {
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            RemComp<WGSavedPipeGasComponent>(child);
+        }
+    }
+
+    /// <summary>
+    /// Puts the saved gas back into a grid that was loaded over several ticks. Its pipes may have joined up before the
+    /// load was over, and then <see cref="OnPipesRebuilt"/> never hears of it. False while some haven't joined up yet.
+    /// </summary>
+    public bool RestorePipeGas(EntityUid grid)
+    {
+        var done = true;
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (!TryComp<WGSavedPipeGasComponent>(child, out var saved) || !saved.Loaded)
+                continue;
+
+            TryComp<NodeContainerComponent>(child, out var container);
+            foreach (var name in new List<string>(saved.Gas.Keys))
+            {
+                if (container != null && container.Nodes.TryGetValue(name, out var node))
+                {
+                    if (node.NodeGroup is not PipeNet net)
+                        continue;
+
+                    _atmosphere.Merge(net.Air, saved.Gas[name]);
+                }
+
+                saved.Gas.Remove(name);
+            }
+
+            if (saved.Gas.Count == 0)
+                RemComp<WGSavedPipeGasComponent>(child);
+            else
+                done = false;
+        }
+
+        return done;
+    }
+
     /// <summary>Puts the saved gas back once the loaded ship's pipes have joined up.</summary>
     private void OnPipesRebuilt(Entity<WGSavedPipeGasComponent> ent, ref NodeGroupsRebuilt args)
     {
