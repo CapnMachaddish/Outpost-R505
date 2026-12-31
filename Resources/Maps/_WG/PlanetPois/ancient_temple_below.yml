@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261023-201310-d5515d3-tm231-b5e79818
   time: 10/23/2026 21:42:12
-  entityCount: 330
+  entityCount: 329
 maps: []
 grids:
 - 1
@@ -1990,14 +1990,6 @@ entities:
       pos: 11.5,24.5
     - type: DeltaPressure
       gridUid: 1
-- proto: WeaponLaserCellRevolver
-  entities:
-  - uid: 292
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: -12.3733,6.39353
 - proto: WGCavernStairs
   entities:
   - uid: 4

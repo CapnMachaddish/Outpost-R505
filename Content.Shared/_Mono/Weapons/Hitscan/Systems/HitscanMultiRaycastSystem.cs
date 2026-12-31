@@ -24,7 +24,7 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
     [Dependency] private Robust.Shared.Network.INetManager _net = default!; // WOLFGATE(Weapons)
 
     [Dependency] private EntityQuery<PhysicsComponent> _physicQuery = default!;
-    private HashSet<EntityUid> _hitEntities = [];
+    [Dependency] private SharedContainerSystem _container = default!; // WOLFGATE(Weapons)
 
     public override void Initialize()
     {
@@ -44,6 +44,9 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
         rayCastResults = _ownHull.SiftBeam(rayCastResults, args.Gun, args.Shooter); // WOLFGATE(Weapons): a ship gun's beam passes through its own ship
         rayCastResults = EntityManager.System<Content.Shared._WG.RaceResomi.ShoulderSeat.WGShoulderPerchRulesSystem>().SiftBeam(rayCastResults, shooter, args.Target); // WOLFGATE(RaceResomi): a beam starts inside whoever rides on its shooter
         var hitDistances = new Dictionary<EntityUid, float>(); // WOLFGATE(ShipShields)
+        var shooterInContainer = _container.IsEntityOrParentInContainer(shooter); // WOLFGATE(Weapons)
+        // WOLFGATE(Weapons): okay the rabbit was right here too, reflections should reflect
+        var hitEntities = new HashSet<EntityUid>();
         var hitCount = 0;
         var latestDistance = ent.Comp.MaxDistance;
 
@@ -52,7 +55,12 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
             if (!_physicQuery.TryComp(result.HitEntity, out var phys))
                 continue;
 
-            _hitEntities.Add(result.HitEntity);
+            // WOLFGATE(Weapons): the rabbit was right, making the beams not hit and kill downed people
+            if (!shooterInContainer && result.HitEntity != args.Target &&
+                CompOrNull<RequireProjectileTargetComponent>(result.HitEntity)?.Active == true)
+                continue;
+
+            hitEntities.Add(result.HitEntity); // WOLFGATE(Weapons)
             hitDistances[result.HitEntity] = result.Distance; // WOLFGATE(ShipShields)
             latestDistance = result.Distance;
 
@@ -77,7 +85,7 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
             ShotDirection = args.ShotDirection,
             Gun = args.Gun,
             Shooter = args.Shooter,
-            HitEntities = _hitEntities,
+            HitEntities = hitEntities, // WOLFGATE(Weapons)
             DistanceTried = latestDistance,
             Predicted = args.Predicted, // WOLFGATE(Weapons)
             // WOLFGATE(Weapons): the client predicts the beam only; damage, stun and reflections stay server-side
@@ -96,6 +104,5 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
         }
         // WOLFGATE END
         RaiseLocalEvent(ent, ref trace);
-        _hitEntities.Clear();
     }
 }
