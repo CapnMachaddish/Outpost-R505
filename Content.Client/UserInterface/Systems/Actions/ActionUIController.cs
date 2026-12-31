@@ -380,6 +380,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             return;
         }
 
+        WgPlaceLater(actionId); // WOLFGATE(ActionOrder): goes to the place its player gave it
+
         // WOLFGATE(Vehicles): Keep panel-only vehicle controls out of the action hotbar.
         // WOLFGATE(Emotes): Scream goes on the bar of a player who asked for it
         if (!action.AutoPopulate && !WgPutsOnBar(action))
@@ -589,7 +591,10 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         }
 
         if (updateSlots)
+        {
             _container?.SetActionData(_actionsSystem, _actions.ToArray());
+            WgRememberLayout(); // WOLFGATE(ActionOrder): the player changed the bar
+        }
     }
 
     private void DragAction()
@@ -614,6 +619,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (_actionsSystem != null)
             _container?.SetActionData(_actionsSystem, _actions.ToArray());
 
+        WgRememberLayout(); // WOLFGATE(ActionOrder): the player changed the bar
         _menuDragHelper.EndDrag();
     }
 
@@ -877,6 +883,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
 
     public override void FrameUpdate(FrameEventArgs args)
     {
+        WgPlaceWaiting(); // WOLFGATE(ActionOrder): what arrived since the last frame
         _menuDragHelper.Update(args.DeltaSeconds);
         if (_window is {UpdateNeeded: true})
             SearchAndDisplay();
@@ -915,6 +922,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         }
 
         WgAddAskedFor(); // WOLFGATE(Emotes): Scream, for a player who asked for it
+        WgPlaceAllLater(); // WOLFGATE(ActionOrder): the bar as its player arranged it
     }
 
     /// <summary>

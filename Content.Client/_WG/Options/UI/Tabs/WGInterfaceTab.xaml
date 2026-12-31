@@ -1,6 +1,7 @@
 <tabs:WGInterfaceTab xmlns="https://spacestation14.io"
                      xmlns:tabs="clr-namespace:Content.Client._WG.Options.UI.Tabs"
-                     xmlns:ui="clr-namespace:Content.Client.Options.UI">
+                     xmlns:ui="clr-namespace:Content.Client.Options.UI"
+                     xmlns:wg="clr-namespace:Content.Client._WG.UserInterface.Controls">
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True" HorizontalExpand="True" HScrollEnabled="False">
             <BoxContainer Orientation="Vertical" Margin="8 8 8 8" VerticalExpand="True">
@@ -13,6 +14,10 @@
                 <CheckBox Name="ShowMentorIconsCheckBox" Text="{Loc 'wg-mentor-option-show-icons'}" ToolTip="{Loc 'wg-mentor-option-show-icons-tooltip'}" />
                 <CheckBox Name="ContractNewcomerStoriesCheckBox" Text="{Loc 'wg-contract-option-newcomer-stories'}" />
                 <CheckBox Name="ScreamOnBarCheckBox" Text="{Loc 'wg-emote-option-scream-on-bar'}" ToolTip="{Loc 'wg-emote-option-scream-on-bar-tooltip'}" />
+                <BoxContainer Orientation="Horizontal">
+                    <CheckBox Name="RememberActionLayoutCheckBox" Text="{Loc 'wg-action-order-option-remember'}" ToolTip="{Loc 'wg-action-order-option-remember-tooltip'}" />
+                    <wg:WGWarnButton Name="ResetActionLayoutButton" Text="{Loc 'wg-action-order-option-reset'}" Warning="{Loc 'wg-action-order-option-reset-warning'}" Margin="8 0 0 0" />
+                </BoxContainer>
                 <Label Text="{Loc 'ui-options-general-cursor'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionDropDown Name="DropDownScreentips" Title="{Loc 'ui-options-wg-screentips'}" />
                 <ui:OptionColorSlider Name="ScreentipColorSlider"

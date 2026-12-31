@@ -38,6 +38,7 @@ public sealed partial class WGInterfaceTab : Control
         WgAddMentorOptions();
         Control.AddOptionCheckBox(WGContractCVars.NewcomerStories, ContractNewcomerStoriesCheckBox);
         Control.AddOptionCheckBox(WGEmoteCVars.ScreamOnBar, ScreamOnBarCheckBox);
+        WgAddActionOrderOptions();
 
         WgAddScreentipOptions();
         Control.AddOptionCheckBox(CCVars.OutlineEnabled, OutlineCheckBox);
