@@ -19340,3 +19340,12 @@ Entries:
   id: 110215
   time: '2026-12-31T02:48:05.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1576
+- author: Balls2zawall
+  changes:
+    - type: Fix
+      message: >-
+        Fixed the corner docking ports on Zeta Node's non-cargo docks being
+        unpowered.
+  id: 110216
+  time: '2026-12-31T03:05:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1578
