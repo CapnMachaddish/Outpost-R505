@@ -9,6 +9,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Database;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Feedback;
+using Content.Shared.Administration.Logs;
 using Content.Shared.GameTicking;
 using Robust.Shared;
 using Robust.Shared.Configuration;
@@ -22,16 +23,17 @@ namespace Content.Server._WG.Feedback;
 
 /// <summary>
 /// Takes the bug reports and suggestions players send from the feedback window and stores each with a snapshot of
-/// the moment (see FeedbackSystem.Context.cs), in the table the SSymphony panel reads. Shows players their own
-/// reports, and tells them when staff move one on: at once if they are online, otherwise when they next log in.
+/// the moment they opened it (see FeedbackSystem.Context.cs), in the table the SSymphony panel reads. Shows players
+/// their own reports, and tells them when staff move one on: at once if they are online, otherwise when they next log in.
 /// Offers the end of shift survey to a player going into cryo, or leaving the round with their sold core (WGAiSellUpSystem);
 /// the client offers it again when they leave.
 /// </summary>
 public sealed partial class FeedbackSystem : EntitySystem
 {
-    private const int AdminLogLines = 40;
     private const int MaxNotices = 20;
+    private const int MaxPastRounds = 3;
     private static readonly TimeSpan HistoryInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ExpireInterval = TimeSpan.FromMinutes(1);
 
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IServerDbManager _db = default!;
@@ -41,6 +43,14 @@ public sealed partial class FeedbackSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLogs = default!;
 
     private readonly FeedbackLogBuffer _buffer = new();
+    // Neither is cleared when the round restarts: a report is often about the end of the last one.
+    private readonly FeedbackMoments _moments = new();
+    private readonly FeedbackReceipts _receipts = new();
+    private TimeSpan _nextExpire;
+    private DateTime _startedUtc;
+    // The rounds before this one and when each ended, oldest first, and when the first of them began or was picked up.
+    private readonly List<(int Id, DateTime EndedUtc)> _pastRounds = new();
+    private DateTime _roundsSinceUtc;
     // When each player last sent a report, for the cooldown.
     private readonly Dictionary<NetUserId, TimeSpan> _lastSent = new();
     private readonly HashSet<NetUserId> _sending = new();
@@ -53,8 +63,11 @@ public sealed partial class FeedbackSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        _startedUtc = DateTime.UtcNow - _timing.RealTime;
+        _roundsSinceUtc = _startedUtc;
         _logs.RootSawmill.AddHandler(_buffer);
         _players.PlayerStatusChanged += OnPlayerStatusChanged;
+        SubscribeNetworkEvent<FeedbackOpenEvent>(OnOpen);
         SubscribeNetworkEvent<FeedbackSubmitEvent>(OnSubmit);
         SubscribeNetworkEvent<FeedbackHistoryRequestEvent>(OnHistoryRequest);
         SubscribeNetworkEvent<FeedbackNoticeSeenEvent>(OnNoticeSeen);
@@ -67,7 +80,18 @@ public sealed partial class FeedbackSystem : EntitySystem
             _nextSeen.Clear();
             _nextWithdraw.Clear();
             _surveyed.Clear();
+            NoteRoundEnd();
         });
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (_timing.RealTime < _nextExpire)
+            return;
+
+        _nextExpire = _timing.RealTime + ExpireInterval;
+        _moments.Expire(DateTime.UtcNow);
     }
 
     public override void Shutdown()
@@ -263,6 +287,16 @@ public sealed partial class FeedbackSystem : EntitySystem
         };
     }
 
+    /// <summary>The player opened the form: takes down where they are, for the report they may send.</summary>
+    private void OnOpen(FeedbackOpenEvent ev, EntitySessionEventArgs args)
+    {
+        if (!_cfg.GetCVar(FeedbackCVars.Enabled))
+            return;
+
+        var session = args.SenderSession;
+        _moments.Open(session.UserId, ev.Moment, DateTime.UtcNow, _ticker.RoundId, () => BuildSnapshot(session).ToJsonString());
+    }
+
     private async void OnSubmit(FeedbackSubmitEvent ev, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
@@ -287,6 +321,16 @@ public sealed partial class FeedbackSystem : EntitySystem
             return;
         }
 
+        var submitted = DateTime.UtcNow;
+        var report = ToReport(session, ev, submitted);
+
+        // Before the cooldown, which the report they never heard back about started.
+        if (!survey && _receipts.Find(user, ev.Key, report) is { } known)
+        {
+            Answer(session, known, null);
+            return;
+        }
+
         // A survey comes when the player is leaving, so the cooldown between reports doesn't hold it up; nor does it hold
         // up an admin.
         var wait = !survey && !_admins.IsAdmin(session) && _lastSent.TryGetValue(user, out var last)
@@ -301,35 +345,31 @@ public sealed partial class FeedbackSystem : EntitySystem
         try
         {
             // Everything read from the game is read here, before the first await, while the moment still stands.
-            var screenshot = AcceptScreenshot(ev.Screenshot);
-            var context = BuildContext(session, ev, screenshot != null);
-            var report = new WolfgateFeedbackReport
-            {
-                Kind = FeedbackRules.KindId(ev.Kind),
-                Category = survey ? FeedbackRules.DefaultCategory : ev.Category,
-                Severity = ev.Kind == FeedbackKind.Bug ? ev.Severity.ToString().ToLowerInvariant() : null,
-                Title = survey
-                    ? Loc.GetString("wg-feedback-survey-stored-title", ("rating", ev.Rating), ("max", FeedbackRules.MaxRating))
-                    : Clean(ev.Title, FeedbackRules.MaxTitle, false),
-                Description = Clean(ev.Description, FeedbackRules.MaxText),
-                Steps = ev.Kind == FeedbackKind.Bug ? NullIfEmpty(Clean(ev.Steps, FeedbackRules.MaxText)) : null,
-                Expected = ev.Kind == FeedbackKind.Bug ? NullIfEmpty(Clean(ev.Expected, FeedbackRules.MaxText)) : null,
-                Rating = survey ? ev.Rating : null,
-                Frustrations = survey ? NullIfEmpty(Clean(ev.Frustrations, FeedbackRules.MaxText)) : null,
-                PlayerUserId = user.UserId,
-                PlayerName = Clean(session.Name, 64, false),
-                CreatedAt = DateTime.UtcNow,
-                RoundId = _ticker.RoundId,
-                ServerName = Clean(_cfg.GetCVar(CVars.GameHostName), 128, false),
-                BuildVersion = Clean(_cfg.GetCVar(CVars.BuildVersion), 128, false),
-                Screenshot = screenshot,
-                Status = FeedbackRules.StatusId(FeedbackStatus.Pending),
-            };
+            report.Screenshot = AcceptScreenshot(ev.Screenshot);
+            var moment = survey ? null : _moments.Find(user, ev.Moment, submitted);
+            var when = ev.Kind == FeedbackKind.Bug ? ev.When : FeedbackWhen.Now;
+            var log = _buffer.Read(moment?.OpenedUtc, when, _cfg.GetCVar(FeedbackCVars.LogMinutes));
+            // The report counts as sent when its logs end.
+            report.CreatedAt = submitted = log.To;
+            var opened = moment?.OpenedUtc ?? submitted;
+            var context = BuildContext(session, ev, moment, log, submitted, report.Screenshot != null);
+            var rounds = RoundsSince(log.From, out var roundsSince);
 
             if (survey)
                 context["survey"] = new JsonObject { ["trigger"] = ev.Trigger.ToString().ToLowerInvariant(), ["rating"] = ev.Rating };
 
-            context["admin_log"] = await AdminLogAsync(user);
+            // The receipts are gone after a restart of the server, so the reports of the last day are looked through too.
+            if (!survey && await _db.FindFeedbackReportAsync(report) is { } stored)
+            {
+                _receipts.Add(user, ev.Key, report, stored);
+                Answer(session, stored, null);
+                return;
+            }
+
+            var adminLog = await AdminLogAsync(user, rounds, log.From, roundsSince, opened, submitted);
+            context["admin_log"] = adminLog.Lines;
+            if (context["log_window"] is JsonObject windows)
+                windows["admin"] = adminLog.Window;
             report.Context = context.ToJsonString();
 
             var id = await _db.AddFeedbackReportAsync(report, _cfg.GetCVar(FeedbackCVars.DailyLimit));
@@ -340,9 +380,15 @@ public sealed partial class FeedbackSystem : EntitySystem
             }
 
             if (survey)
+            {
                 _surveyed.Add(user);
+            }
             else
+            {
                 _lastSent[user] = _timing.RealTime;
+                _receipts.Add(user, ev.Key, report, id.Value);
+            }
+
             Log.Info($"{session.Name} sent {report.Kind} report #{id}: {report.Title}");
             Answer(session, id.Value, null);
 
@@ -366,6 +412,34 @@ public sealed partial class FeedbackSystem : EntitySystem
         }
     }
 
+    /// <summary>The row of a report, but for its context and screenshot.</summary>
+    private WolfgateFeedbackReport ToReport(ICommonSession session, FeedbackSubmitEvent ev, DateTime submitted)
+    {
+        var survey = ev.Kind == FeedbackKind.Survey;
+        var bug = ev.Kind == FeedbackKind.Bug;
+        return new WolfgateFeedbackReport
+        {
+            Kind = FeedbackRules.KindId(ev.Kind),
+            Category = survey ? FeedbackRules.DefaultCategory : ev.Category,
+            Severity = bug ? ev.Severity.ToString().ToLowerInvariant() : null,
+            Title = survey
+                ? Loc.GetString("wg-feedback-survey-stored-title", ("rating", ev.Rating), ("max", FeedbackRules.MaxRating))
+                : Clean(ev.Title, FeedbackRules.MaxTitle, false),
+            Description = Clean(ev.Description, FeedbackRules.MaxText),
+            Steps = bug ? NullIfEmpty(Clean(ev.Steps, FeedbackRules.MaxText)) : null,
+            Expected = bug ? NullIfEmpty(Clean(ev.Expected, FeedbackRules.MaxText)) : null,
+            Rating = survey ? ev.Rating : null,
+            Frustrations = survey ? NullIfEmpty(Clean(ev.Frustrations, FeedbackRules.MaxText)) : null,
+            PlayerUserId = session.UserId.UserId,
+            PlayerName = Clean(session.Name, 64, false),
+            CreatedAt = submitted,
+            RoundId = _ticker.RoundId,
+            ServerName = Clean(_cfg.GetCVar(CVars.GameHostName), 128, false),
+            BuildVersion = Clean(_cfg.GetCVar(CVars.BuildVersion), 128, false),
+            Status = FeedbackRules.StatusId(FeedbackStatus.Pending),
+        };
+    }
+
     private void Answer(ICommonSession session, int id, string? error, int retrySeconds = 0)
     {
         // The player may have left while the report was being stored.
@@ -386,31 +460,65 @@ public sealed partial class FeedbackSystem : EntitySystem
         return jpeg || png ? data : null;
     }
 
-    /// <summary>What the admin log holds on this player this round, oldest first.</summary>
-    private async Task<JsonArray> AdminLogAsync(NetUserId user)
+    private void NoteRoundEnd()
     {
-        var lines = new JsonArray();
+        _pastRounds.Add((_ticker.RoundId, DateTime.UtcNow));
+        if (_pastRounds.Count <= MaxPastRounds)
+            return;
+
+        _roundsSinceUtc = _pastRounds[0].EndedUtc;
+        _pastRounds.RemoveAt(0);
+    }
+
+    /// <summary>The rounds that ran at or after a time, as far as this server knows them, and since when it does.</summary>
+    private List<int> RoundsSince(DateTime from, out DateTime since)
+    {
+        since = _roundsSinceUtc;
+        var rounds = new List<int>();
+        foreach (var (id, ended) in _pastRounds)
+        {
+            if (ended < from)
+                since = ended;
+            else
+                rounds.Add(id);
+        }
+
+        rounds.Add(_ticker.RoundId);
+        return rounds.Distinct().ToList();
+    }
+
+    /// <summary>What the admin log holds on this player in the report's window.</summary>
+    private async Task<FeedbackLogJson.Part> AdminLogAsync(NetUserId user, List<int> rounds, DateTime from, DateTime since, DateTime moment, DateTime submitted)
+    {
+        var logs = new List<SharedAdminLog>();
+        var covered = since > from ? since : from;
         try
         {
-            var logs = await _adminLogs.CurrentRoundLogs(new LogFilter { AnyPlayers = new[] { user.UserId }, Limit = AdminLogLines });
-            logs.Sort((a, b) => a.Date.CompareTo(b.Date));
-            foreach (var log in logs)
+            foreach (var round in rounds)
             {
-                lines.Add(new JsonObject
+                var found = await _adminLogs.All(new LogFilter
                 {
-                    ["time_utc"] = log.Date.ToUniversalTime().ToString("o"),
-                    ["type"] = log.Type.ToString(),
-                    ["impact"] = log.Impact.ToString(),
-                    ["message"] = Clean(log.Message, 1000),
+                    Round = round,
+                    AnyPlayers = new[] { user.UserId },
+                    After = from,
+                    Before = submitted,
+                    Limit = FeedbackLogJson.MaxAdminRead,
                 });
+
+                // The newest come first, so what is missing is older than all of these.
+                if (found.Count >= FeedbackLogJson.MaxAdminRead)
+                    covered = DateTime.SpecifyKind(found.Min(log => log.Date), DateTimeKind.Utc);
+                logs.AddRange(found);
             }
         }
         catch (Exception e)
         {
             Log.Warning($"Could not read the admin log for a report: {e.Message}");
+            logs.Clear();
+            covered = submitted;
         }
 
-        return lines;
+        return FeedbackLogJson.Admin(logs, from, covered, moment, submitted);
     }
 
     private static string? NullIfEmpty(string text)
@@ -422,7 +530,7 @@ public sealed partial class FeedbackSystem : EntitySystem
     /// Text fit to store: trimmed, cut to length, and without the characters PostgreSQL refuses (NUL, lone
     /// surrogates) or that have no place in a report (other control characters).
     /// </summary>
-    private static string Clean(string? text, int max, bool multiline = true)
+    public static string Clean(string? text, int max, bool multiline = true)
     {
         if (string.IsNullOrEmpty(text))
             return string.Empty;

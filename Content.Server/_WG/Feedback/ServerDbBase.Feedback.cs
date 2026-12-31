@@ -30,6 +30,28 @@ public abstract partial class ServerDbBase
         return report.Id;
     }
 
+    public async Task<int?> FindFeedbackReportAsync(WolfgateFeedbackReport report, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+
+        var since = report.CreatedAt - TimeSpan.FromDays(1);
+        var withdrawn = FeedbackRules.StatusId(FeedbackStatus.Withdrawn);
+        return await db.DbContext.WolfgateFeedbackReport
+            .Where(r => r.PlayerUserId == report.PlayerUserId
+                        && r.CreatedAt > since
+                        && r.Kind == report.Kind
+                        && r.Category == report.Category
+                        && r.Severity == report.Severity
+                        && r.Title == report.Title
+                        && r.Description == report.Description
+                        && r.Steps == report.Steps
+                        && r.Expected == report.Expected
+                        && r.Status != withdrawn)
+            .OrderByDescending(r => r.Id)
+            .Select(r => (int?) r.Id)
+            .FirstOrDefaultAsync(cancel);
+    }
+
     public async Task<WolfgateFeedbackReport?> GetFeedbackReportAsync(int id, CancellationToken cancel = default)
     {
         await using var db = await GetDb(cancel);

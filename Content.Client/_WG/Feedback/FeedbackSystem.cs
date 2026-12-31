@@ -26,6 +26,12 @@ public sealed class FeedbackSystem : EntitySystem
         SubscribeNetworkEvent<FeedbackSurveyPromptEvent>(ev => SurveyPrompt?.Invoke(ev));
     }
 
+    /// <summary>Tells the server that the player opened the form, so that it takes down where they are.</summary>
+    public void Open(Guid moment)
+    {
+        RaiseNetworkEvent(new FeedbackOpenEvent { Moment = moment });
+    }
+
     public void Submit(FeedbackSubmitEvent report)
     {
         RaiseNetworkEvent(report);

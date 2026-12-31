@@ -29,6 +29,15 @@ public enum FeedbackSeverity : byte
     Blocking,
 }
 
+/// <summary>When the player says a bug happened.</summary>
+[Serializable, NetSerializable]
+public enum FeedbackWhen : byte
+{
+    Now,
+    Minutes,
+    Earlier,
+}
+
 /// <summary>Where staff have got to with a report.</summary>
 [Serializable, NetSerializable]
 public enum FeedbackStatus : byte
@@ -47,11 +56,66 @@ public enum FeedbackStatus : byte
     Withdrawn,
 }
 
+/// <summary>
+/// One line of the client's log. Times are ages, from when the report is sent back, so that the client's clock doesn't
+/// matter.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class FeedbackLogLine
+{
+    public string Level = string.Empty;
+    public string Sawmill = string.Empty;
+    public string Message = string.Empty;
+
+    /// <summary>How often the line came, its numbers aside.</summary>
+    public int Repeats = 1;
+
+    public TimeSpan FirstAge;
+    public TimeSpan LastAge;
+}
+
+/// <summary>The client's warnings and errors in the report's window. Never trusted.</summary>
+[Serializable, NetSerializable]
+public sealed class FeedbackClientLogData
+{
+    /// <summary>Oldest first.</summary>
+    public List<FeedbackLogLine> Lines = new();
+
+    /// <summary>How long ago the window starts.</summary>
+    public TimeSpan FromAge;
+
+    /// <summary>How far back the client's log could answer.</summary>
+    public TimeSpan CoveredAge;
+
+    /// <summary>Lines the client left out for size.</summary>
+    public int Dropped;
+}
+
+/// <summary>
+/// Sent when the player opens the form, so that the server takes down where they are then. Sent again with the same id
+/// when they come back to a form they hadn't sent, which keeps what was taken down the first time.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class FeedbackOpenEvent : EntityEventArgs
+{
+    /// <summary>Made up by the client; <see cref="FeedbackSubmitEvent.Moment"/> names it.</summary>
+    public Guid Moment;
+}
+
 /// <summary>A bug report or suggestion, sent by the client when the player presses Submit.</summary>
 [Serializable, NetSerializable]
 public sealed class FeedbackSubmitEvent : EntityEventArgs
 {
     public FeedbackKind Kind;
+
+    /// <summary>The <see cref="FeedbackOpenEvent"/> of the form this was written in, or empty.</summary>
+    public Guid Moment;
+
+    /// <summary>The same each time the client sends this report, so that it is stored once. Empty for none.</summary>
+    public Guid Key;
+
+    /// <summary>Bugs only.</summary>
+    public FeedbackWhen When;
 
     /// <summary>One of <see cref="FeedbackRules.Categories"/>.</summary>
     public string Category = FeedbackRules.DefaultCategory;
@@ -80,8 +144,7 @@ public sealed class FeedbackSubmitEvent : EntityEventArgs
     /// <summary>What the client knows about itself: build, window, frame rate, open windows. Never trusted.</summary>
     public Dictionary<string, string> ClientInfo = new();
 
-    /// <summary>The client's recent warnings and errors, oldest first.</summary>
-    public List<string> ClientLog = new();
+    public FeedbackClientLogData ClientLog = new();
 
     /// <summary>A JPEG or PNG of the game as it was when the window opened, or null.</summary>
     public byte[]? Screenshot;

@@ -22,6 +22,11 @@ wg-feedback-severity-minor = Minor
 wg-feedback-severity-major = Major
 wg-feedback-severity-blocking = Can't play
 
+wg-feedback-when = When did it happen?
+wg-feedback-when-now = Just Now
+wg-feedback-when-minutes = A Few Minutes Ago
+wg-feedback-when-earlier = Earlier
+
 wg-feedback-title = Title
 wg-feedback-title-placeholder = One line that says what this is about
 wg-feedback-description-bug = What happened
@@ -34,7 +39,14 @@ wg-feedback-expected = What you expected instead
 wg-feedback-expected-placeholder = Leave empty if it's obvious.
 
 wg-feedback-screenshot = Include a screenshot taken when you opened this form
-wg-feedback-attached-note = [color=#999999]Reports include your character, location, surroundings, game build and recent errors from your game and the server.[/color]
+wg-feedback-screenshot-late = Include a screenshot from when you began to write
+wg-feedback-attached-note = [color=#999999]A report carries your account, your character, what is around you, and your game's version and settings. It also carries the errors of your game and the server and the admin log's lines about you, { $when ->
+    [earlier] from as far back as they go
+   *[other] from { $minutes } minutes before you started this report
+} until you send it.[/color]
+wg-feedback-draft-note = You haven't sent this one yet.
+wg-feedback-draft-discard = Discard Draft
+wg-feedback-draft-discard-warning = This empties the form, and you can't get the text back.
 wg-feedback-submit = Send
 wg-feedback-sending = Sending...
 wg-feedback-sent = [color=#7fd17f]Sent as #{ $id }. Thank you.[/color]

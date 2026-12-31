@@ -32,7 +32,7 @@ namespace Content.Client._WG.Feedback;
 /// <summary>
 /// Opens the feedback window from the game menu and sends what the player writes, along with what the client can
 /// say about itself: a screenshot from before the window opened, its build, window and frame rate, the windows
-/// that were open and its latest warnings and errors. Also shows the notice when staff move a report on, and offers
+/// that were open and its warnings and errors. Also shows the notice when staff move a report on, and offers
 /// the end of shift survey: when the server says the player went into cryo, and when they leave from the game menu.
 /// </summary>
 [UsedImplicitly]
@@ -72,6 +72,8 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
     private bool _surveyed;
     // The next answer from the server is for the survey, not the report window.
     private bool _awaitingSurvey;
+    // A report was sent that the server hasn't answered. Another waits for that, also in a form opened since.
+    private bool _awaitingReport;
     private ISawmill _sawmill = default!;
 
     private int _openIn;
@@ -108,13 +110,16 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         _leave = null;
         _surveyed = false;
         _awaitingSurvey = false;
+        _awaitingReport = false;
         RemoveChip();
         _survey?.Close();
         // Closed first: closing the notice tells the server it was seen, and there is no server to tell.
         _feedback = null;
         // What holds the view goes with the systems.
         _plainView = false;
+        _releaseIn = 0;
         _window?.Close();
+        _sent = null;
         _notice?.Close();
     }
 
@@ -130,14 +135,18 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         if (_openIn > 0)
             return;
 
+        BeginForm();
         _info = GatherInfo();
         _screenshot = null;
         _capture++;
+        _pictured = _log.Now;
+        // The view is released when the form opens.
+        _releaseIn = 0;
         if (_cfg.GetCVar(FeedbackCVars.Screenshots))
         {
             HoldPlainView();
             var capture = _capture;
-            _clyde.Screenshot(ScreenshotType.Final, image => OnScreenshot(image, capture));
+            _clyde.Screenshot(ScreenshotType.Final, image => OnScreenshot(image, capture, false));
         }
 
         _openIn = OpenDelayFrames;
@@ -151,6 +160,11 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
             ReleasePlainView();
             OpenWindow();
         }
+
+        if (_releaseIn > 0 && WillDraw() && --_releaseIn == 0)
+            ReleasePlainView();
+
+        UpdateForm();
 
         // Only a chip offered on the way into cryo times out; one put up on leaving waits for an answer.
         if (_chip != null && _leave == null && _timing.RealTime > _chipUntil)
@@ -245,7 +259,7 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
                 return;
 
             survey.ClientInfo = GatherInfo();
-            survey.ClientLog = _log.Snapshot();
+            survey.ClientLog = _log.Read(null, FeedbackWhen.Now, _cfg.GetCVar(FeedbackCVars.LogMinutes));
             _awaitingSurvey = true;
             _feedback.Submit(survey);
         };
@@ -300,22 +314,47 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
             return;
 
         _window = new FeedbackWindow();
-        _window.OnClose += () => _window = null;
+        _window.SetLogMinutes(_cfg.GetCVar(FeedbackCVars.LogMinutes));
+        if (_draft != null)
+            _window.Restore(_draft.Form);
+        if (_awaitingReport)
+            _window.ShowSending();
+        _window.OnClose += () =>
+        {
+            KeepDraft();
+            _window = null;
+        };
+        _window.Edited += OnEdited;
         _window.Submitted += OnSubmitted;
+        _window.DraftDiscarded += OnDraftDiscarded;
         _window.HistoryRequested += () => _feedback?.RequestHistory();
         _window.WithdrawRequested += (id, reason) => _feedback?.Withdraw(id, reason);
         _window.SetScreenshotReady(_screenshot != null);
+        // On a small screen or with a large interface the fields scroll, and Send stays in sight.
+        _window.SetHeight = Math.Clamp(UIManager.WindowRoot.Height, _window.MinHeight, _window.SetHeight);
         _window.OpenCentered();
     }
 
     private void OnSubmitted(FeedbackSubmitEvent report)
     {
-        if (_feedback == null || _window == null)
+        if (_feedback == null || _window == null || _awaitingReport)
             return;
 
+        CheckWriting();
+        if (_infoDue)
+        {
+            _infoDue = false;
+            _info = GatherInfo();
+        }
+
+        report.Moment = _moment;
+        report.Key = _key;
         report.ClientInfo = _info;
-        report.ClientLog = _log.Snapshot();
+        report.ClientLog = _log.Read(_opened, report.When, _cfg.GetCVar(FeedbackCVars.LogMinutes));
         report.Screenshot = _window.AttachScreenshot ? _screenshot : null;
+        _sent = _window.Read();
+        KeepDraft();
+        _awaitingReport = true;
         _feedback.Submit(report);
     }
 
@@ -323,6 +362,9 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
     {
         if (!_awaitingSurvey)
         {
+            if (result.Error == null && _awaitingReport)
+                OnStored();
+            _awaitingReport = false;
             _window?.ShowResult(result);
             return;
         }
@@ -368,7 +410,8 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         window.OpenCentered();
     }
 
-    private async void OnScreenshot(Image<Rgb24> image, int capture)
+    /// <param name="late">Whether it was taken when the player began to write, of the game alone.</param>
+    private async void OnScreenshot<T>(Image<T> image, int capture, bool late) where T : unmanaged, IPixel<T>
     {
         // Encoding a full frame takes a while, so it stays off the main thread.
         var data = await Task.Run(() => Encode(image));
@@ -376,11 +419,11 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
             return;
 
         _screenshot = data;
-        _window?.SetScreenshotReady(data != null);
+        _window?.SetScreenshotReady(data != null, late);
     }
 
     /// <summary>The frame as a JPEG no larger than the server keeps, or null.</summary>
-    private byte[]? Encode(Image<Rgb24> image)
+    private byte[]? Encode<T>(Image<T> image) where T : unmanaged, IPixel<T>
     {
         try
         {

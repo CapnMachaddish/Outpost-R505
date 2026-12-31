@@ -22,6 +22,10 @@ public sealed class FeedbackCVars
     public static readonly CVarDef<int> DailyLimit =
         CVarDef.Create("wg.feedback.daily_limit", 20, CVar.SERVERONLY);
 
+    /// <summary>How many minutes before the form was opened a report's logs start, 1 to 60.</summary>
+    public static readonly CVarDef<int> LogMinutes =
+        CVarDef.Create("wg.feedback.log_minutes", 10, CVar.SERVER | CVar.REPLICATED);
+
     /// <summary>Whether players are offered the end of shift survey on going into cryo and on leaving.</summary>
     public static readonly CVarDef<bool> Surveys =
         CVarDef.Create("wg.feedback.surveys", true, CVar.SERVER | CVar.REPLICATED);

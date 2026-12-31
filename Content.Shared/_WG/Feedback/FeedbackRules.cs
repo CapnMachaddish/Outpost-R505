@@ -17,8 +17,23 @@ public static class FeedbackRules
     public const int MaxClientInfoEntries = 64;
     public const int MaxClientInfoKey = 48;
     public const int MaxClientInfoValue = 512;
-    public const int MaxClientLogLines = 60;
-    public const int MaxClientLogLine = 800;
+
+    /// <summary>Longest line of a log that is kept, on the client and on the server.</summary>
+    public const int MaxLogLine = 4000;
+    public const int MaxLogSawmill = 100;
+
+    /// <summary>Most lines of its log a client sends, and most of their size in characters.</summary>
+    public const int MaxClientLogLines = 400;
+    public const int MaxClientLogSize = 96 * 1024;
+
+    /// <summary>What a line of a log costs on top of its text.</summary>
+    public const int LogLineOverhead = 180;
+
+    /// <summary>How long what the server took down when the form was opened is held.</summary>
+    public static readonly TimeSpan MomentHold = TimeSpan.FromMinutes(15);
+
+    /// <summary>How much further back a report's logs go when the player says it happened a few minutes ago.</summary>
+    public const int MinutesAgo = 10;
 
     /// <summary>Longest message staff can attach to a status.</summary>
     public const int MaxStaffMessage = 1000;
@@ -88,17 +103,27 @@ public static class FeedbackRules
         return index >= 0;
     }
 
+    /// <summary>
+    /// How many minutes before the form was opened a report's logs start, from the wg.feedback.log_minutes setting. For
+    /// "earlier" that is the least; they go back as far as the logs do.
+    /// </summary>
+    public static int WindowMinutes(FeedbackWhen when, int setting)
+    {
+        return Math.Clamp(setting, 1, 60) + (when == FeedbackWhen.Now ? 0 : MinutesAgo);
+    }
+
     /// <summary>The Fluent id of what is wrong with the report's text, or null when it may be sent.</summary>
     public static string? Validate(FeedbackSubmitEvent report)
     {
         // The client builds this event, so any field may arrive null.
         if (report.Category == null || report.Title == null || report.Description == null || report.Steps == null
-            || report.Expected == null || report.Frustrations == null || report.ClientInfo == null || report.ClientLog == null)
+            || report.Expected == null || report.Frustrations == null || report.ClientInfo == null || report.ClientLog?.Lines == null)
         {
             return "wg-feedback-error-invalid";
         }
 
-        if (!Enum.IsDefined(report.Kind) || !Enum.IsDefined(report.Severity) || Array.IndexOf(Categories, report.Category) < 0)
+        if (!Enum.IsDefined(report.Kind) || !Enum.IsDefined(report.Severity) || !Enum.IsDefined(report.When)
+            || Array.IndexOf(Categories, report.Category) < 0)
             return "wg-feedback-error-invalid";
 
         // A survey has no title; the rating is the one answer it needs.
