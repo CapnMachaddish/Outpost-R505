@@ -19333,3 +19333,10 @@ Entries:
   id: 110214
   time: '2026-12-31T02:46:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1574
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: Your action bar layout is now remembered between rounds.
+  id: 110215
+  time: '2026-12-31T02:48:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1576
