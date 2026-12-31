@@ -25,9 +25,11 @@ the admin tools that were missing) when they have none. The layout is what sits 
 each item sits in a bag's grid, three levels deep. It is saved when the admin leaves the observer, on every Give and
 Put away, and on Save layout. An item that finds no room on restore is listed in the Kit window, not dropped.
 
-Items are saved by prototype and position only: a renamed or refilled item comes back fresh, and a container comes
-back with its own starting contents plus what was saved in it. Only kit catalogue items are saved, so something
-picked up in a round is not carried into the next; an admin who also holds the `Spawn` flag has everything saved.
+Items are saved by prototype and position only: a renamed or refilled item comes back fresh. A container comes back
+with what was saved in it and nothing else, so a pouch left empty stays empty; one on the third level, whose contents
+the layout has no room for, comes back with its own starting contents. Only kit catalogue items are saved, and what a
+catalogue container comes filled with, so something picked up in a round is not carried into the next; an admin who
+also holds the `Spawn` flag has everything saved.
 A player put in an observer without the `Admin` flag (`aghost <player>`) gets the default kit and saves nothing.
 
 The catalogue is the `wgAdminKitCategory` prototypes in `Resources/Prototypes/_WG/AdminObserver/kit.yml`. `adminkit`
@@ -237,6 +239,7 @@ icons. Only the sprites were ported; the rest key code is Wolfgate's.
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/AdminObserver/actions.yml`](../../../Resources/Prototypes/_WG/AdminObserver/actions.yml)
+- [`Resources/Prototypes/_WG/AdminObserver/guidebook.yml`](../../../Resources/Prototypes/_WG/AdminObserver/guidebook.yml)
 - [`Resources/Prototypes/_WG/AdminObserver/holo_fox.yml`](../../../Resources/Prototypes/_WG/AdminObserver/holo_fox.yml)
 - [`Resources/Prototypes/_WG/AdminObserver/kit.yml`](../../../Resources/Prototypes/_WG/AdminObserver/kit.yml)
 - [`Resources/Prototypes/_WG/AdminObserver/marker.yml`](../../../Resources/Prototypes/_WG/AdminObserver/marker.yml)
@@ -244,6 +247,7 @@ icons. Only the sprites were ported; the rest key code is Wolfgate's.
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/AdminObserver/avatars.ftl`](../../../Resources/Locale/en-US/_WG/AdminObserver/avatars.ftl)
+- [`Resources/Locale/en-US/_WG/AdminObserver/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/AdminObserver/guidebook.ftl)
 - [`Resources/Locale/en-US/_WG/AdminObserver/hotkeys.ftl`](../../../Resources/Locale/en-US/_WG/AdminObserver/hotkeys.ftl)
 - [`Resources/Locale/en-US/_WG/AdminObserver/kit.ftl`](../../../Resources/Locale/en-US/_WG/AdminObserver/kit.ftl)
 - [`Resources/Locale/en-US/_WG/AdminObserver/manifest.ftl`](../../../Resources/Locale/en-US/_WG/AdminObserver/manifest.ftl)
@@ -255,6 +259,10 @@ icons. Only the sprites were ported; the rest key code is Wolfgate's.
 - [`Resources/Textures/_WG/AdminObserver/Avatars/holo_fox.rsi/`](../../../Resources/Textures/_WG/AdminObserver/Avatars/holo_fox.rsi/)
 - [`Resources/Textures/_WG/AdminObserver/Avatars/holo_fox_cyan.rsi/`](../../../Resources/Textures/_WG/AdminObserver/Avatars/holo_fox_cyan.rsi/)
 - [`Resources/Textures/_WG/AdminObserver/Shaders/staff_tint.swsl`](../../../Resources/Textures/_WG/AdminObserver/Shaders/staff_tint.swsl)
+
+### Guidebook
+
+- [`Resources/ServerInfo/_WG/AdminObserver/Guidebook/AdminObserver.md`](../../../Resources/ServerInfo/_WG/AdminObserver/Guidebook/AdminObserver.md)
 
 ## Non-modular edits
 
@@ -282,5 +290,6 @@ icons. Only the sprites were ported; the rest key code is Wolfgate's.
   - the kit comes from the admin's saved layout, or WGAdminObserverGear
   - a manifested observer says, whispers and emotes as the living do
   - the staff marker's sigil is drawn as a status icon
+- [`Resources/Prototypes/Guidebook/references.yml`](../../../Resources/Prototypes/Guidebook/references.yml): the admins' page on the observer
 
 <!-- WOLFGATE-GENERATED END -->

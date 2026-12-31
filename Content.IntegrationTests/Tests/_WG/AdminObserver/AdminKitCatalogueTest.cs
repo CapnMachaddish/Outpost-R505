@@ -32,6 +32,11 @@ public sealed class AdminKitCatalogueTest
 
             Assert.Multiple(() =>
             {
+                foreach (var pouch in protoMan.EnumeratePrototypes<EntityPrototype>().Where(p => !p.Abstract && p.ID.StartsWith("WGAdminKitPouch")))
+                {
+                    Assert.That(pouch.Name, Is.Not.Empty.And.EqualTo(pouch.Name.ToLowerInvariant()), $"{pouch.ID}: an item's name is lower case.");
+                }
+
                 foreach (var category in categories)
                 {
                     Assert.That(loc.HasString(category.Name), $"{category.ID} has no name string.");

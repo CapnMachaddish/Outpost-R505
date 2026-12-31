@@ -48,6 +48,7 @@
       - BodyPart # limbs, augments and cybernetic limbs
       - Organ # organs and cybernetic implants
       - Emag # emags and access breakers
+      - WGAdminGear # what staff bodies wear and carry
       tags:
       - Unstashable
       - SafetyDepositBlacklist

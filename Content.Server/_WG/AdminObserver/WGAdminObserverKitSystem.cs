@@ -11,7 +11,9 @@ using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -26,6 +28,7 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
 {
     [Dependency] private IAdminManager _admin = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
@@ -234,7 +237,8 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
 
     /// <summary>
     /// What an entity wears and holds, as a layout. Without <paramref name="saveAnything"/> only kit catalogue
-    /// items are recorded, so something picked up in a round is not carried into the next.
+    /// items and what their containers come filled with are recorded, so something picked up in a round is not
+    /// carried into the next.
     /// </summary>
     public WGKitLayout Snapshot(EntityUid uid, bool saveAnything)
     {
@@ -260,12 +264,12 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
         return layout;
     }
 
-    private WGKitNode? Node(EntityUid item, bool saveAnything, int depth)
+    private WGKitNode? Node(EntityUid item, bool saveAnything, int depth, StorageFillComponent? cameIn = null)
     {
         if (depth > WGAdminObserverData.MaxKitDepth
             || HasComp<VirtualItemComponent>(item)
             || MetaData(item).EntityPrototype?.ID is not { } id
-            || !saveAnything && !_catalogue.Contains(id))
+            || !saveAnything && !_catalogue.Contains(id) && !Fills(cameIn, id))
         {
             return null;
         }
@@ -274,9 +278,10 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
         if (!TryComp<StorageComponent>(item, out var storage))
             return node;
 
+        var fill = CompOrNull<StorageFillComponent>(item);
         foreach (var (stored, location) in storage.StoredItems.OrderBy(s => s.Value.Position.Y).ThenBy(s => s.Value.Position.X))
         {
-            if (Node(stored, saveAnything, depth + 1) is not { } child)
+            if (Node(stored, saveAnything, depth + 1, fill) is not { } child)
                 continue;
 
             node.Contents.Add(new WGKitStored
@@ -289,6 +294,12 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
         }
 
         return node;
+    }
+
+    /// <summary>Whether a container comes with an item of this prototype in it.</summary>
+    private static bool Fills(StorageFillComponent? fill, string id)
+    {
+        return fill != null && fill.Contents.Any(entry => entry.PrototypeId?.Id == id);
     }
 
     /// <summary>
@@ -305,7 +316,7 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
             var item = SpawnAttachedTo(node.Prototype, coords);
             if (_inventory.TryEquip(uid, item, slot, silent: true, force: true))
             {
-                RestoreContents(item, node, coords, unplaced);
+                RestoreContents(item, node, coords, unplaced, 1);
                 continue;
             }
 
@@ -318,7 +329,7 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
             var item = SpawnAttachedTo(node.Prototype, coords);
             if (_hands.TryPickup(uid, item, hand, checkActionBlocker: false, animate: false))
             {
-                RestoreContents(item, node, coords, unplaced);
+                RestoreContents(item, node, coords, unplaced, 1);
                 continue;
             }
 
@@ -330,14 +341,11 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
     }
 
     /// <summary>
-    /// Puts a node's saved contents into a freshly spawned container. An item the container already came with is
-    /// moved to its saved place, not spawned twice; whatever else it came with stays.
+    /// Leaves a freshly spawned container with a node's saved contents and nothing else. An item the container
+    /// already came with is moved to its saved place, not spawned twice; whatever else it came with is deleted.
     /// </summary>
-    private void RestoreContents(EntityUid container, WGKitNode node, EntityCoordinates coords, List<string> unplaced)
+    private void RestoreContents(EntityUid container, WGKitNode node, EntityCoordinates coords, List<string> unplaced, int depth)
     {
-        if (node.Contents.Count == 0)
-            return;
-
         if (!TryComp<StorageComponent>(container, out var storage))
         {
             foreach (var stored in node.Contents)
@@ -348,30 +356,39 @@ public sealed partial class WGAdminObserverKitSystem : EntitySystem
             return;
         }
 
+        // A layout ends at this depth: what was in here is not recorded, so the container keeps what it comes with.
+        if (depth >= WGAdminObserverData.MaxKitDepth)
+            return;
+
+        // Everything comes out first, so that nothing is in the way of a saved place.
         var fill = storage.Container.ContainedEntities.ToList();
+        foreach (var filled in fill)
+        {
+            _container.Remove(filled, storage.Container, destination: coords);
+        }
+
         foreach (var stored in node.Contents)
         {
             var location = new ItemStorageLocation(Angle.FromDegrees(stored.Rotation), new Vector2i(stored.X, stored.Y));
             var index = fill.FindIndex(e => MetaData(e).EntityPrototype?.ID == stored.Node.Prototype);
+            var item = index >= 0 ? fill[index] : SpawnAttachedTo(stored.Node.Prototype, coords);
             if (index >= 0)
-            {
-                var existing = fill[index];
                 fill.RemoveAt(index);
-                _storage.TrySetItemStorageLocation(existing, (container, storage), location);
-                RestoreContents(existing, stored.Node, coords, unplaced);
-                continue;
-            }
 
-            var item = SpawnAttachedTo(stored.Node.Prototype, coords);
             if (_storage.InsertAt((container, storage), item, location, out _, playSound: false, stackAutomatically: false)
                 || _storage.Insert(container, item, out _, storageComp: storage, playSound: false, stackAutomatically: false))
             {
-                RestoreContents(item, stored.Node, coords, unplaced);
+                RestoreContents(item, stored.Node, coords, unplaced, depth + 1);
                 continue;
             }
 
             Del(item);
             Unplaced(stored.Node, unplaced);
+        }
+
+        foreach (var left in fill)
+        {
+            Del(left);
         }
     }
 

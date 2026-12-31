@@ -15,6 +15,7 @@
   - WGGlossary
   - WGGuideWriting
   # WOLFGATE END
+  - WGAdminObserver # WOLFGATE(AdminObserver): the admins' page on the observer
 
 - type: guideEntry
   id: Drinks

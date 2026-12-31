@@ -53,14 +53,15 @@ public sealed partial class ClothingGrantingSystem : EntitySystem
     {
         foreach (var (name, _) in component.Components)
         {
-            if (!component.Active.TryGetValue(name, out _))
+            if (!component.Active.TryGetValue(name, out var active) || !active) // WOLFGATE(AdminTech): the entry stays behind as false once a grant is taken back
                 continue;
 
             var newComp = (Component) Factory.GetComponent(name);
             if (LeftToState(newComp.GetType())) // WOLFGATE(Modsuits): the server's state removes it
                 continue;
 
-            RemComp(args.Equipee, newComp.GetType());
+            if (!WgPassOn(args.Equipee, uid, name)) // WOLFGATE(AdminTech): other worn clothing that grants it keeps it
+                RemComp(args.Equipee, newComp.GetType());
             component.Active[name] = false;
         }
     }
