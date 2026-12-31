@@ -19322,3 +19322,14 @@ Entries:
   id: 110213
   time: '2026-12-30T19:26:25.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1571
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: Scoped guns now have a Toggle Scope action button.
+    - type: Fix
+      message: >-
+        Fixed the screen going black when reconnecting with a wielded scoped gun
+        or binoculars.
+  id: 110214
+  time: '2026-12-31T02:46:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1574
