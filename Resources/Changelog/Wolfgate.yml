@@ -19455,3 +19455,46 @@ Entries:
   id: 110221
   time: '2026-12-31T19:24:42.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1587
+- author: AvText
+  changes:
+    - type: Tweak
+      message: >-
+        SKR-WS QBU-430 Bandit damage mod 1.5x -> 1.6x = 44 Pierce (Makes
+        shielded targets a bit more tolerable while keeping unshielded target
+        TTK low due to its high AP offsetting its very slow RoF)
+    - type: Tweak
+      message: >-
+        MI Lee Enfield MK98 Damage mod 2x -> 1.3x = 47 Pierce (more in line with
+        the weapon tier of the SVS)
+    - type: Tweak
+      message: >-
+        NCI SVS-42 RoF 1.9 -> 2.2 (brought closer to the Lee Enfield in QoL
+        feel)
+    - type: Tweak
+      message: >-
+        MMC V/79P "Izumo" Damage mod 3x -> 2.4x = 55 Pierce (No longer arterial
+        bleeds every shot against T2 armour)
+    - type: Tweak
+      message: MMC V/79P "Izumo" RoF 3 -> 3.2 (Keeps TTK intact)
+    - type: Tweak
+      message: >-
+        NCI AK-410 Damage mod 2x -> 1.6x = 72 damage (Still does big damage
+        without outshining AMRs due to RoF)
+  id: 110222
+  time: '2026-12-31T19:42:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1570
+- author: antanananat
+  changes:
+    - type: Add
+      message: EG-1 Taro to the VG tech tree and lathes
+    - type: Remove
+      message: removed Taro from the Ancient Temple on Merak
+    - type: Tweak
+      message: >-
+        EG-1 Taro's damage values have been increased given the low ammo
+        capacity and ROF
+    - type: Fix
+      message: EG-1 Taro now uses the correct amount of charge, so either 4/8 shots
+  id: 110223
+  time: '2026-12-31T19:43:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1580
