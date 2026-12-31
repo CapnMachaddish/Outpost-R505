@@ -75,7 +75,12 @@ carry no markers; check them on an upstream merge:
 - `SafetyDepositAllowListSystem.FindRefused`, called by `EjectNestedRefused` on deposit, holds everything in the box,
   however deep, to the blacklist, the allow list and the limits, and hands back what fails. Stored items count first,
   so what goes over a limit comes out of the bags. A hardsuit's helmet is exempt, as it belongs to the suit. Inserting
-  counts the same way, against what the box already holds.
+  counts the same way, against what the box already holds, and an item with something refused inside stays out
+  (`FindRefusedInside`); the popup names it, through `WGStorageRefusedEvent`. What a deposit takes out goes to the player's
+  hands or the floor, never to another container on the way (`TakeOut`), and the box is checked again before it is saved.
+- On withdrawal `TakeOutRefusedInside` takes what the box no longer takes out of the loaded items and leaves it at the box
+  like a refused item, so an item inside another is never lost and can't go back in.
+- Rollback: covered. Boxes and their items are in the panel's round snapshot, and nothing new is saved.
 - A client doesn't run the insert check while it applies server state: the server has already decided, and what is in the
   box may have arrived without its solutions' contents. For the same reason `SharedStorageSystem` doesn't throw an item
   out of a bag it finds no room in then; its place comes with the storage's state. `SafetyDepositStateTest` covers both.
@@ -118,6 +123,8 @@ carry no markers; check them on an upstream merge:
 - [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.Modules.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.Modules.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositStoredSystem.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositStoredSystem.cs)
+- [`Content.Shared/_WG/SafetyDepositBox/SharedStorageSystem.Refused.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SharedStorageSystem.Refused.cs)
+- [`Content.Shared/_WG/SafetyDepositBox/WGStorageRefusedEvent.cs`](../../../Content.Shared/_WG/SafetyDepositBox/WGStorageRefusedEvent.cs)
 
 ### Client
 
@@ -135,6 +142,7 @@ carry no markers; check them on an upstream merge:
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBorgModuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBorgModuleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxDamoclesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxDamoclesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxPurchaseTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Contents.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Contents.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs)
@@ -160,6 +168,7 @@ carry no markers; check them on an upstream merge:
 
 ## Non-modular edits
 
+- [`Content.Client/UserInterface/Systems/Storage/Controls/StorageWindow.cs`](../../../Content.Client/UserInterface/Systems/Storage/Controls/StorageWindow.cs): a deposit box names what it refuses inside the held item
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
   - the caller deletes the box once this returns, so it throws if nothing is saved
   - a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
@@ -170,7 +179,9 @@ carry no markers; check them on an upstream merge:
 - [`Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs`](../../../Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs)
   - on a client a new solution can be in its slot before its state is applied
   - was Comp\<SolutionComponent>(solutionId), which threw
-- [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs): the server already placed it, and its position comes with the storage's state
+- [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs)
+  - the server already placed it, and its position comes with the storage's state
+  - a deposit box names what it refuses inside the item
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): the Godfather's exclusive sidearm can't be banked
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml): was Ginormous; a hardsuit fits a medium or large deposit box
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): the default 4x4 Huge shape, so the suit fits a deposit box like the rest

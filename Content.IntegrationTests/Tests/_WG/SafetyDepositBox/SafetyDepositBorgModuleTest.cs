@@ -218,8 +218,8 @@ public sealed class SafetyDepositBorgModuleTest
             var stowed = containers.GetContainer(module, entMan.GetComponent<DroppableBorgModuleComponent>(module).ContainerId);
             var bag = stowed.ContainedEntities.Single(entMan.HasComponent<StorageComponent>);
             var board = entMan.SpawnAttachedTo("AlertsComputerCircuitboard", map.GridCoords);
-            Assert.That(containers.Insert(board, entMan.GetComponent<StorageComponent>(bag).Container, force: true));
             Assert.That(entMan.System<SharedStorageSystem>().Insert(box, module, out _, playSound: false), "The box refuses the module.");
+            Assert.That(containers.Insert(board, entMan.GetComponent<StorageComponent>(bag).Container, force: true));
 
             var refused = new List<EntityUid>();
             entMan.System<SafetyDepositAllowListSystem>().FindRefused(

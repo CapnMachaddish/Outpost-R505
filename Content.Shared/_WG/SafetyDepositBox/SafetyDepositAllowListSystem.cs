@@ -35,6 +35,7 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<SafetyDepositAllowListComponent, ContainerIsInsertingAttemptEvent>(OnInsertAttempt);
+        SubscribeLocalEvent<SafetyDepositAllowListComponent, WGStorageRefusedEvent>(OnStorageRefused);
     }
 
     private void OnInsertAttempt(Entity<SafetyDepositAllowListComponent> ent, ref ContainerIsInsertingAttemptEvent args)
@@ -44,13 +45,21 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
             return;
 
         // A stack merging into one already stored skips this, so limits on stacks hold for certain only on deposit.
-        if (!Accepts(ent, args.EntityUid) || !TrySpend(ent, args.EntityUid, Spent(ent), null))
+        if (!Accepts(ent, args.EntityUid) || !TrySpend(ent, args.EntityUid, Spent(ent), null)
+            || FirstRefusedInside(ent, args.EntityUid) != null)
             args.Cancel();
+    }
+
+    /// <summary>Names what keeps an item out when it is something inside it.</summary>
+    private void OnStorageRefused(Entity<SafetyDepositAllowListComponent> ent, ref WGStorageRefusedEvent args)
+    {
+        if (Accepts(ent, args.Item) && FirstRefusedInside(ent, args.Item) is { } inside)
+            args.Message = Loc.GetString("safety-deposit-box-refuses-contents", ("item", args.Item), ("inside", inside));
     }
 
     /// <summary>
     /// Whether the box takes this item itself, by its refusals, size, allow list and reagent rule. Limits are counted
-    /// across the box separately, and what the item holds is checked on deposit.
+    /// across the box separately, and what the item holds by <see cref="FindRefusedInside"/>.
     /// </summary>
     public bool Accepts(Entity<SafetyDepositAllowListComponent> box, EntityUid item)
     {
@@ -76,6 +85,25 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
         Dictionary<EntityUid, int> over)
     {
         Walk(box, new Tally(), refused, over);
+    }
+
+    /// <summary>
+    /// Everything inside an item, however deep, that the box refuses. Limits aren't counted: what goes over one is split
+    /// off on deposit.
+    /// </summary>
+    public void FindRefusedInside(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid item, List<EntityUid> refused)
+    {
+        WalkNested(box, item, null, refused, null);
+    }
+
+    private EntityUid? FirstRefusedInside(Entity<SafetyDepositAllowListComponent> box, EntityUid item)
+    {
+        if (!TryComp<StorageComponent>(box, out var storage))
+            return null;
+
+        var refused = new List<EntityUid>();
+        FindRefusedInside((box.Owner, storage, box.Comp), item, refused);
+        return refused.Count == 0 ? null : refused[0];
     }
 
     /// <summary>
@@ -310,7 +338,7 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
         }
     }
 
-    private void WalkNested(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid parent, Tally tally,
+    private void WalkNested(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid parent, Tally? tally,
         List<EntityUid>? refused, Dictionary<EntityUid, int>? over)
     {
         if (!TryComp<ContainerManagerComponent>(parent, out var manager))
@@ -339,7 +367,7 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
         }
     }
 
-    private bool Keeps(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid item, Tally tally,
+    private bool Keeps(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid item, Tally? tally,
         Dictionary<EntityUid, int>? over)
     {
         if (_whitelist.IsBlacklistPass(box.Comp1.Blacklist, item))
@@ -349,7 +377,7 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
             return true;
 
         Entity<SafetyDepositAllowListComponent> withList = (box.Owner, allowList);
-        return Accepts(withList, item) && TrySpend(withList, item, tally, over);
+        return Accepts(withList, item) && (tally == null || TrySpend(withList, item, tally, over));
     }
 
     /// <summary>How much of each limit a box's contents use.</summary>

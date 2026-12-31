@@ -61,8 +61,8 @@ public sealed partial class SafetyDepositBoxSystem
         return failed;
     }
 
-    /// <summary>Deletes a box and the items loaded for it when the database didn't give them up.</summary>
-    private void DiscardWithdrawal(EntityUid boxEntity, List<EntityUid> loaded)
+    /// <summary>Deletes a box and everything loaded for it when the database didn't give them up.</summary>
+    private void DiscardWithdrawal(EntityUid boxEntity, IEnumerable<EntityUid> loaded)
     {
         if (!TerminatingOrDeleted(boxEntity))
             Del(boxEntity);

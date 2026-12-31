@@ -53,8 +53,8 @@ safety-deposit-console-error-not-owner = This box does not belong to you.
 safety-deposit-console-error-no-storage = Error: Box has no storage.
 safety-deposit-console-deposit-success = Safety deposit box contents saved. The box has been stored.
 safety-deposit-console-deposit-nested-refused = The box has been stored. {$count ->
-    [one] One item can't be stored or would go over the box's limits, and was handed back.
-   *[other] {$count} items can't be stored or would go over the box's limits, and were handed back.
+    [one] One item can't be stored or would go over the box's limits, and was handed back: {$items}.
+   *[other] {$count} items can't be stored or would go over the box's limits, and were handed back: {$items}.
 }
 safety-deposit-console-error-box-not-found = Box not found.
 safety-deposit-console-error-not-lost = This box is not lost and cannot be reclaimed.
@@ -63,13 +63,16 @@ safety-deposit-console-error-already-withdrawn = Box already withdrawn in world.
 safety-deposit-console-withdraw-success = Safety deposit box retrieved.
 safety-deposit-console-box-on-floor = No free hand could take the box, so it is at your feet.
 safety-deposit-console-withdraw-refused = Safety deposit box retrieved. {$count ->
-    [one] One item can no longer be stored in it and was left at your feet.
-   *[other] {$count} items can no longer be stored in it and were left at your feet.
+    [one] One item can no longer be stored in it and was left at your feet: {$items}.
+   *[other] {$count} items can no longer be stored in it and were left at your feet: {$items}.
 }
 safety-deposit-console-withdraw-failed = {$count ->
     [one] One item couldn't be taken out and is still stored. Please tell staff.
    *[other] {$count} items couldn't be taken out and are still stored. Please tell staff.
 }
+
+# Putting an item in the box
+safety-deposit-box-refuses-contents = You can't put {THE($item)} in that while it holds {THE($inside)}. Take that out first.
 
 # Examine text
 safety-deposit-stored-examine = [color=gray]This item has a signature on it that indicates that it was at one point stowed in a deposit box.[/color]

@@ -254,8 +254,8 @@ public sealed class ThrowNymphTest
             var deposit = entMan.SpawnAttachedTo("SafetyDepositBoxLarge", spot);
             Assert.That(storage.CanInsert(deposit, held, out _), Is.False);
             var bag = entMan.SpawnAttachedTo("ClothingBackpack", spot);
-            Assert.That(storage.Insert(bag, held, out _, playSound: false), Is.True);
             Assert.That(storage.Insert(deposit, bag, out _, playSound: false), Is.True);
+            Assert.That(storage.Insert(bag, held, out _, playSound: false), Is.True);
             var refused = new List<EntityUid>();
             entMan.System<SafetyDepositAllowListSystem>().FindRefused(
                 (deposit, entMan.GetComponent<StorageComponent>(deposit), entMan.GetComponent<SafetyDepositAllowListComponent>(deposit)),

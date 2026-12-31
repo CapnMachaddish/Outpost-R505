@@ -1,9 +1,11 @@
+using System.Linq;
 using Content.Server.Stack;
 using Content.Shared._WG.SafetyDepositBox;
 using Content.Shared._WG.SafetyDepositBox.Components;
 using Content.Shared.Database;
 using Content.Shared.Storage;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 
@@ -19,29 +21,67 @@ public sealed partial class SafetyDepositBoxSystem
 
     /// <summary>
     /// Takes out anything the box refuses or has no room left for under its limits, however deep, such as an ID in a
-    /// bag or a cell in a device's slot, splits off what of a stack goes over a limit, and hands it back. Returns how
-    /// many came out.
+    /// bag or a cell in a device's slot, splits off what of a stack goes over a limit, and hands it back. Names what came
+    /// out in <paramref name="handedBack"/>. Returns something that is still in the box after that, or null.
     /// </summary>
-    private int EjectNestedRefused(EntityUid player, EntityUid boxEntity, StorageComponent storage)
+    private EntityUid? EjectNestedRefused(EntityUid player, EntityUid boxEntity, StorageComponent storage, List<string> handedBack)
     {
         TryComp<SafetyDepositAllowListComponent>(boxEntity, out var allowList);
         var refused = new List<EntityUid>();
         var over = new Dictionary<EntityUid, int>();
         _allowList.FindRefused((boxEntity, storage, allowList), refused, over);
 
+        var coordinates = _transform.GetMoverCoordinates(player);
         foreach (var item in refused)
         {
-            _container.TryRemoveFromContainer(item, force: true);
+            TakeOut(item, coordinates);
+            handedBack.Add(Name(item));
             HandBack(player, boxEntity, item);
         }
 
         foreach (var (stack, amount) in over)
         {
-            if (_stack.Split(stack, amount, Transform(player).Coordinates) is { } split)
-                HandBack(player, boxEntity, split);
+            if (_stack.Split(stack, amount, Transform(player).Coordinates) is not { } split)
+                continue;
+
+            handedBack.Add(Name(split));
+            HandBack(player, boxEntity, split);
         }
 
-        return refused.Count + over.Count;
+        if (refused.Count + over.Count == 0)
+            return null;
+
+        refused.Clear();
+        over.Clear();
+        _allowList.FindRefused((boxEntity, storage, allowList), refused, over);
+        return refused.Concat(over.Keys).Select(uid => (EntityUid?) uid).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Takes an item out of whatever holds it and puts it straight at the coordinates. A plain removal moves it to the next
+    /// container out that takes it, which may be in the box as well.
+    /// </summary>
+    private void TakeOut(EntityUid item, EntityCoordinates coordinates)
+    {
+        if (_container.TryGetContainingContainer(item, out var holder))
+            _container.Remove(item, holder, force: true, destination: coordinates);
+    }
+
+    /// <summary>
+    /// Takes what the box refuses out of an item loaded for a withdrawal, however deep, and keeps it out of reach with the
+    /// other loaded items until the withdrawal is through.
+    /// </summary>
+    private void TakeOutRefusedInside(Entity<StorageComponent> box, EntityUid item, List<EntityUid> refused)
+    {
+        var inside = new List<EntityUid>();
+        _allowList.FindRefusedInside((box.Owner, box.Comp, CompOrNull<SafetyDepositAllowListComponent>(box)), item, inside);
+        foreach (var nested in inside)
+        {
+            TakeOut(nested, Transform(box).Coordinates);
+            _transform.DetachEntity(nested, Transform(nested));
+            EnsureComp<SafetyDepositStoredComponent>(nested);
+            refused.Add(nested);
+        }
     }
 
     private void HandBack(EntityUid player, EntityUid boxEntity, EntityUid item)
@@ -69,24 +109,33 @@ public sealed partial class SafetyDepositBoxSystem
     }
 
     /// <summary>
-    /// The popup for a finished deposit, which says how many items were handed back. One popup, as two at once are drawn
-    /// over each other and neither can be read.
+    /// The popup for a finished deposit, which names what was handed back. One popup, as two at once are drawn over each
+    /// other and neither can be read.
     /// </summary>
-    private string DepositPopup(int refused)
+    private string DepositPopup(List<string> handedBack)
     {
-        return refused == 0
+        return handedBack.Count == 0
             ? Loc.GetString("safety-deposit-console-deposit-success")
-            : Loc.GetString("safety-deposit-console-deposit-nested-refused", ("count", refused));
+            : Loc.GetString("safety-deposit-console-deposit-nested-refused", ("count", handedBack.Count), ("items", Listed(handedBack)));
+    }
+
+    /// <summary>A few names for a popup, each once, with dots for the rest.</summary>
+    private static string Listed(IEnumerable<string> names)
+    {
+        const int most = 4;
+        var distinct = names.Distinct().ToList();
+        var listed = string.Join(", ", distinct.Take(most));
+        return distinct.Count > most ? $"{listed}, ..." : listed;
     }
 
     /// <summary>
-    /// The popup for a finished withdrawal, which says how many items were left at the box and how many stayed stored.
+    /// The popup for a finished withdrawal, which names the items left at the box and says how many stayed stored.
     /// </summary>
-    private string WithdrawPopup(int refused, int failed)
+    private string WithdrawPopup(List<EntityUid> refused, int failed)
     {
-        var text = refused == 0
+        var text = refused.Count == 0
             ? Loc.GetString("safety-deposit-console-withdraw-success")
-            : Loc.GetString("safety-deposit-console-withdraw-refused", ("count", refused));
+            : Loc.GetString("safety-deposit-console-withdraw-refused", ("count", refused.Count), ("items", Listed(refused.Select(uid => Name(uid)))));
 
         return failed == 0
             ? text

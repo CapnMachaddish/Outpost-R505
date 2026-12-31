@@ -53,6 +53,8 @@ public sealed class SafetyDepositAllowListTest
     [TestCase("WeaponLaserCarbine", true, TestName = "AnEnergyGunGoesIn")]
     [TestCase("WeaponRifleLecter", true, TestName = "ATier1FactionGunGoesIn")]
     [TestCase("WeaponRifleAnnie", true, TestName = "ATier2FactionGunGoesIn")]
+    [TestCase("WeaponDEWBasilisk", true, TestName = "ALoadedBasiliskGoesIn")]
+    [TestCase("WeaponDEWCalico", true, TestName = "ALoadedCalicoGoesIn")]
     [TestCase("EnergySword", true, TestName = "AFactionMeleeWeaponGoesIn")]
     [TestCase("WeaponHFKatana", true, TestName = "AHighFrequencyBladeGoesIn")]
     [TestCase("ClothingShoesBootsMagNfsd", true, TestName = "Tier1FactionGearGoesIn")]
@@ -216,8 +218,8 @@ public sealed class SafetyDepositAllowListTest
             var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
             var plushie = entMan.SpawnAttachedTo("PlushieLizard", map.GridCoords);
             var hidden = entMan.SpawnAttachedTo(KeptProto, map.GridCoords);
-            Assert.That(entMan.System<SharedContainerSystem>().Insert(hidden, entMan.GetComponent<SecretStashComponent>(plushie).ItemContainer));
             Assert.That(entMan.System<SharedStorageSystem>().Insert(box, plushie, out _, playSound: false), "The box didn't take the plushie.");
+            Assert.That(entMan.System<SharedContainerSystem>().Insert(hidden, entMan.GetComponent<SecretStashComponent>(plushie).ItemContainer));
 
             var refused = new List<EntityUid>();
             entMan.System<SafetyDepositAllowListSystem>().FindRefused(
@@ -385,12 +387,12 @@ public sealed class SafetyDepositAllowListTest
             card = entMan.SpawnAttachedTo(RefusedProto, map.GridCoords);
             Assert.That(storage.Insert(bag, entMan.SpawnAttachedTo(KeptProto, map.GridCoords), out _, playSound: false),
                 $"{KeptProto} didn't go in the {BagProto}.");
-            Assert.That(storage.Insert(bag, card, out _, playSound: false), $"{RefusedProto} didn't go in the {BagProto}.");
             limit = entMan.GetComponent<SafetyDepositAllowListComponent>(box).Allowances.Single(a => a.Limit != null).Limit!.Value;
             var parts = entMan.SpawnAttachedTo(LimitedProto, map.GridCoords);
             entMan.System<SharedStackSystem>().SetCount(parts, limit + 2);
             Assert.That(storage.Insert(bag, parts, out _, playSound: false), $"{LimitedProto} didn't go in the {BagProto}.");
             Assert.That(storage.Insert(box, bag, out _, playSound: false), $"The box didn't take the {BagProto}.");
+            Assert.That(storage.Insert(bag, card, out _, playSound: false), $"{RefusedProto} didn't go in the {BagProto}.");
 
             var slot = entMan.GetComponent<SafetyDepositConsoleComponent>(console).BoxSlot;
             Assert.That(entMan.System<ItemSlotsSystem>().TryInsert(console, slot, box, null), "The console didn't take the box.");
