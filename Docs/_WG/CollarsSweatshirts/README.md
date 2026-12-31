@@ -4,6 +4,9 @@ Two collars that sound as the wearer moves and four oversized sweatshirts, all f
 (neck and outer clothing). Our own `WGMeridianClothingNeckCollarBell` and `WGMeridianClothingNeckCollarCowbell`
 are separate items.
 
+The neck group also offers Monolith's bomb collar. It comes with a remote signaller, which still has to be linked to
+the collar.
+
 ## Credits
 
 | What | Source | Author | License |

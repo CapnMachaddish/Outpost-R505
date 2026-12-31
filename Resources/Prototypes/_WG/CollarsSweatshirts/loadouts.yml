@@ -11,6 +11,16 @@
     neck: ClothingNeckCowBellCollar
 
 - type: loadout
+  id: WGLoadoutBombCollar
+  dummyEntity: ClothingNeckBombCollar
+  previewEntity: ClothingNeckBombCollar
+  price: 0
+  equipment:
+    neck: ClothingNeckBombCollar
+  inhand:
+  - RemoteSignaller
+
+- type: loadout
   id: WGLoadoutOversizeSweatshirt
   price: 0
   equipment:
