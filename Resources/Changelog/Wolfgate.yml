@@ -19541,3 +19541,20 @@ Entries:
   id: 110228
   time: '2026-12-31T19:47:05.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1594
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Staff have Bluespace and Subspace Technician outfits, with their gear,
+        tools and a Return action.
+    - type: Add
+      message: >-
+        The admin observer's kit comes sorted into pouches, and the guidebook
+        has a page on the observer.
+    - type: Fix
+      message: >-
+        Taking off one of two worn items that give the same effect no longer
+        removes the effect.
+  id: 110229
+  time: '2026-12-31T19:48:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1553
