@@ -492,12 +492,18 @@ public sealed partial class WGCyborgModuleSystem : EntitySystem
         return _losing.Contains((owner, id));
     }
 
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
     /// <summary>Takes modules off a character, online or not, and tells its player. If that can't be saved, it is tried again.</summary>
     /// <param name="again">Whether an earlier try failed.</param>
     internal async Task Lose(WGAugmentOwner owner, IReadOnlyCollection<ProtoId<WGCyborgModulePrototype>> modules, LocId message, bool again = false)
     {
         if (_played.TryGetValue(owner, out var played))
             played.Fitted.ExceptWith(modules);
+
+        // What becomes of a module on a side server is over with the round.
+        if (_side.IsSide)
+            return;
 
         // The write may have to wait for others, and nobody may sell them meanwhile.
         var losing = modules.Select(module => (owner, module)).ToList();

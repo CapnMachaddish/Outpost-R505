@@ -357,7 +357,7 @@ public sealed partial class WGAugmentSystem
         {
             var name = string.Empty;
             var names = string.Empty;
-            if (!await _preferences.EditProfile(victim.User, victim.Slot, profile =>
+            if (!await _preferences.EditHardware(victim.User, victim.Slot, profile =>
                 {
                     name = profile.Name;
                     names = string.Join(", ", picks.Where(pick => profile.AugmentUnlocks.Contains(pick.Augment))

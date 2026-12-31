@@ -109,6 +109,7 @@ namespace Content.Server.Entry
                 IoCManager.Resolve<IAdminLogManager>().Initialize();
                 IoCManager.Resolve<IConnectionManager>().Initialize();
                 _dbManager.Init();
+                IoCManager.Resolve<_WG.SideServer.WGSideServerManager>().Initialize(); // WOLFGATE(SideServer): right after the database, before anyone can join
                 IoCManager.Resolve<IServerPreferencesManager>().Init();
                 IoCManager.Resolve<IServerConsentManager>().Initialize(); // WOLFGATE(Genitals): consent system
                 IoCManager.Resolve<INodeGroupFactory>().Initialize();
@@ -199,6 +200,10 @@ namespace Content.Server.Entry
         protected override void Dispose(bool disposing)
         {
             _playTimeTracking?.Shutdown();
+            // WOLFGATE(SideServer) START: lets go of its accounts while the database is still there
+            if (_dbManager != null)
+                IoCManager.Resolve<_WG.SideServer.WGSideServerManager>().Shutdown();
+            // WOLFGATE END
             _dbManager?.Shutdown();
             IoCManager.Resolve<ServerApi>().Shutdown();
 

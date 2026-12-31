@@ -41,6 +41,18 @@ is listed as rolled back or as left alone.
 - If a purchase takes money and gives something that is saved, both have to go back. Something that stays after its price
   was refunded is free.
 
+## Two servers on one database
+
+A side server (`Content.Server/_WG/SideServer`) shares the main server's characters and may change nothing of value but
+money.
+
+- Add every table and column under `RolledBack` to `WGSideWriteGuard` too: refused, or allowed with a reason. The test asks
+  for it.
+- Refuse a feature that saves something of value before it takes money or hands anything out. Ask `WGSideServerManager.IsSide`.
+- A database method that changes a balance does it under `WGRequireLease` or `WGHoldForPayment`, so the other server can't
+  write the same character. A new one also adds what a side server changed to its total, as `WGSetBalance` does.
+- Something paid once a round is paid by the main server alone.
+
 ## Rows that belong together
 
 - Key saved rows by the character's profile ID. A character name changes.

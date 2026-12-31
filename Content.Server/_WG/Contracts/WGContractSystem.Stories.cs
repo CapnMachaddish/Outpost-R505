@@ -120,7 +120,7 @@ public sealed partial class WGContractSystem
     /// <summary>Stores how far a character is through a story, once their stored stories have been read.</summary>
     private void SaveStory(WGContractHolder holder, string story)
     {
-        if (!_storiesLoaded.Contains(holder))
+        if (_side.IsSide || !_storiesLoaded.Contains(holder))
             return;
 
         var chapters = StoryChapters(holder, story);

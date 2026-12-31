@@ -56,7 +56,7 @@ public sealed partial class WGShiftEndSystem
             return;
 
         using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Cash, Loc.GetString("wg-bank-ledger-note-shift-end"));
-        if (!_bank.TryBankWithdraw(body, amount))
+        if (!_bank.WgGivesCash || !_bank.TryBankWithdraw(body, amount))
         {
             Tell(body, Loc.GetString("bank-atm-menu-transaction-denied"));
             return;

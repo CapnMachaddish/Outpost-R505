@@ -123,6 +123,9 @@ public sealed partial class WGFactionLockSystem : EntitySystem
         string? faction, Func<WGStoredCharacterFaction, WGFactionLockOutcome> check) =>
         Serialize<(WGFactionLockOutcome, WGStoredCharacterFaction?)>(user, async () =>
         {
+            if (_side.IsSide)
+                return (WGFactionLockOutcome.NoRights, null);
+
             var entry = (await ReadLocksAsync(user)).FirstOrDefault(d => d.Slot == slot);
             if (entry == null)
                 return (WGFactionLockOutcome.NoCharacter, null);
@@ -175,7 +178,7 @@ public sealed partial class WGFactionLockSystem : EntitySystem
             await Retry(async () => stored = await _db.GetCharacterFactionLocksAsync(session.UserId.UserId, cancel));
             cancel.ThrowIfCancellationRequested();
             // Retire only old Underground locks, in the same queue as admin changes and spawns.
-            foreach (var legacy in stored.Where(e => e.Faction == "WGUnderground"))
+            foreach (var legacy in stored.Where(e => e.Faction == "WGUnderground" && !_side.IsSide))
                 await Retry(() => _db.SetCharacterFactionLockAsync(legacy.ProfileId, null, cancel));
 
             var locks = stored.Where(e => e.Faction is not (null or "WGUnderground")).ToDictionary(e => e.Slot, e => e.Faction!);
@@ -188,9 +191,12 @@ public sealed partial class WGFactionLockSystem : EntitySystem
             SendState(session);
         });
 
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
     private void OnPlayerSpawned(PlayerSpawnCompleteEvent args)
     {
-        if (!_cfg.GetCVar(WGFactionLockCVars.Record) || args.JobId == null || !_prototypes.TryIndex<JobPrototype>(args.JobId, out var job))
+        // A side server honours locks and makes none.
+        if (_side.IsSide || !_cfg.GetCVar(WGFactionLockCVars.Record) || args.JobId == null || !_prototypes.TryIndex<JobPrototype>(args.JobId, out var job))
             return;
         if (WGFactionLockPolicy.LockedFactionOf(job.AssignedCompany.Id) is not { } faction)
             return;

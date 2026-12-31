@@ -26,6 +26,9 @@ public sealed partial class BankSystem
 
     internal void ClearViperHolds() => _viperHolds.Clear();
 
+    /// <summary>Whether a signed contract still counts on money of one of the player's characters.</summary>
+    internal bool HasViperHold(NetUserId user) => _viperHolds.Any(hold => hold.Key.Item1 == user && hold.Value > 0);
+
     private readonly Dictionary<NetUserId, Task> _saving = new();
 
     internal bool ViperPaymentPending(NetUserId user) => _saving.ContainsKey(user);
@@ -50,6 +53,9 @@ public sealed partial class BankSystem
         {
             if (persistent)
             {
+                foreach (var payment in payments)
+                    payment.Label = ((int) WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-vnet"));
+
                 try
                 {
                     await _db.SaveViperPaymentAsync(payments);
@@ -72,6 +78,10 @@ public sealed partial class BankSystem
                         continue;
                     }
 
+                    // It waits for them on the other server, whose ledger row it gets.
+                    if (payment.Mailed)
+                        continue;
+
                     _prefsManager.ApplyViperBalance(payment);
                     WgLedger(payment.User.UserId, payment.Slot, payment.Delta, payment.Balance,
                         (WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-vnet")));
@@ -86,7 +96,7 @@ public sealed partial class BankSystem
             {
                 try
                 {
-                    if (payment.FromSavings || !_playerManager.TryGetSessionById(payment.User, out var session))
+                    if (payment.FromSavings || payment.Mailed || !_playerManager.TryGetSessionById(payment.User, out var session))
                         continue;
 
                     if (payment.Delta > 0)

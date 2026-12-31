@@ -47,6 +47,7 @@ wg-vg-contracts-notify-quote = The Vipers quoted {$price} thalers for #{$id}.
 wg-vg-contracts-notify-agreed = The client agreed to {$price} thalers for contract #{$id}.
 wg-vg-contracts-notify-signed = {$viper} signed contract #{$id}.
 wg-vg-contracts-notify-dropped = The Vipers dropped #{$id} and returned {$amount} thalers.
+wg-vg-contracts-notify-moved = Contract #{$id} is cancelled. {$name} moved to another server.
 wg-vg-contracts-notify-job-done = The Vipers reported #{$id} complete. Check the contract.
 wg-vg-contracts-notify-paid = {$amount} thalers paid on contract #{$id}.
 wg-vg-contracts-notify-owed = {$amount} thalers owed on contract #{$id}.

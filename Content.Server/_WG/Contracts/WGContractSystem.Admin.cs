@@ -31,6 +31,9 @@ public sealed partial class WGContractSystem
     /// <summary>Sets a character's standing with a contractor. Returns why not, or null once set.</summary>
     public string? AdminSetStanding(WGContractHolder holder, string contractor, int points, string admin)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (!_proto.HasIndex<WGContractorPrototype>(contractor))
             return Loc.GetString("wg-contract-admin-unknown-contractor", ("id", contractor));
 
@@ -62,6 +65,9 @@ public sealed partial class WGContractSystem
     /// <summary>Moves a character's standing with a contractor. Returns why not, or null once moved.</summary>
     public string? AdminAddStanding(WGContractHolder holder, string contractor, int points, string admin)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (!_proto.HasIndex<WGContractorPrototype>(contractor))
             return Loc.GetString("wg-contract-admin-unknown-contractor", ("id", contractor));
 
@@ -85,6 +91,9 @@ public sealed partial class WGContractSystem
     /// <summary>Sets how many favours a contractor owes a character, up to the most held. Returns why not, or null once set.</summary>
     public string? AdminSetFavours(WGContractHolder holder, string contractor, int count, string admin)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (!_proto.HasIndex<WGContractorPrototype>(contractor))
             return Loc.GetString("wg-contract-admin-unknown-contractor", ("id", contractor));
 
@@ -105,6 +114,9 @@ public sealed partial class WGContractSystem
     /// <summary>Sets a character's finished chapters; 0 grants an admin story. Returns why not, or null.</summary>
     public string? AdminSetStory(WGContractHolder holder, string story, int chapters, string admin)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (!_proto.TryIndex<WGContractStoryPrototype>(story, out var proto) || proto.Sector)
             return Loc.GetString("wg-contract-admin-unknown-story", ("id", story));
 

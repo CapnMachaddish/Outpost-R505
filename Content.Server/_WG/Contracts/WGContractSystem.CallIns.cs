@@ -116,6 +116,9 @@ public sealed partial class WGContractSystem
     /// <summary>Why a character can't ask for a call-in now, or null if they can.</summary>
     private string? CallInLocked(WGContractHolder holder, EntityUid? mob, WGContractCallInPrototype callIn)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         var contractor = _proto.Index(callIn.Contractor);
         if (contractor.Companies.Count > 0
             && (mob is not { } body || CompOrNull<CompanyComponent>(body)?.CompanyName.Id is not { } company

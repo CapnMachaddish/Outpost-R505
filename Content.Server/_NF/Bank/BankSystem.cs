@@ -169,7 +169,7 @@ public sealed partial class BankSystem : SharedBankSystem
 
         int toSector = amount;
         int toLongTerm = 0;
-        if (tax)
+        if (tax && !_wgSide.IsSide) // WOLFGATE(SideServer): it can't save the share that goes to savings, so the bank gets all of it
         {
             GetTaxedDepositAmount(amount, bank.Balance, out var afterTax, out var taxedAway);
             toSector = afterTax;
@@ -208,6 +208,17 @@ public sealed partial class BankSystem : SharedBankSystem
             return false;
         }
 
+        // WOLFGATE(SideServer) START: everything is free where money doesn't count
+        if (WgWrongPurse(profile))
+            return false;
+
+        if (_wgSide.Purse == Content.Shared._WG.SideServer.WGPurse.None)
+        {
+            newBalance = profile.BankBalance;
+            return true;
+        }
+        // WOLFGATE END
+
         int balance = profile.BankBalance;
         // WOLFGATE(VgContracts) START: keep signed contracts covered until the bank releases their holds
         if (ViperPaymentPending(session.UserId))
@@ -219,6 +230,7 @@ public sealed partial class BankSystem : SharedBankSystem
         // WOLFGATE END
         long totalBalance = balance;
 
+        spendLongTerm &= !_wgSide.IsSide; // WOLFGATE(SideServer): savings are spent on the main server
         if (spendLongTerm)
         {
             var longTermBank = _coins.GetMonoCoinsBalance(session.UserId);
@@ -284,6 +296,24 @@ public sealed partial class BankSystem : SharedBankSystem
             _log.Info($"TryBankDeposit: {amount} is invalid. Admin add money variation.");
             return false;
         }
+
+        // WOLFGATE(SideServer) START: nothing pays where money doesn't count, and a side server can limit what is earned there
+        if (WgWrongPurse(profile))
+            return false;
+
+        if (_wgSide.Purse == Content.Shared._WG.SideServer.WGPurse.None)
+        {
+            newBalance = profile.BankBalance;
+            return true;
+        }
+
+        if (_wgSide.IsSide)
+        {
+            amount = WgSideEarning(session.UserId, prefs.IndexOfCharacter(profile), amount);
+            if (amount <= 0)
+                return false;
+        }
+        // WOLFGATE END
 
         // WOLFGATE(VgContracts) START: reject overflowing credits and concurrent balance changes
         if (ViperPaymentPending(session.UserId) || amount > int.MaxValue - profile.BankBalance)

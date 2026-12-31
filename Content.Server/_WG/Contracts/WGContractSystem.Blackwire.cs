@@ -125,7 +125,7 @@ public sealed partial class WGContractSystem
             || !Account(owner, who, out var slot, out var balance, out var persistent) || thiefPersistent != persistent)
             return false;
 
-        hold = SplitHold(balance - _bank.ViperHold(who.User, slot), _coins.GetMonoCoinsBalance(who.User) ?? 0);
+        hold = SplitHold(balance - _bank.ViperHold(who.User, slot), _side.IsSide ? 0 : _coins.GetMonoCoinsBalance(who.User) ?? 0);
         scan = new WGBlackwireScan(reader, owner, who, slot, persistent);
         return hold.Total > 0;
     }

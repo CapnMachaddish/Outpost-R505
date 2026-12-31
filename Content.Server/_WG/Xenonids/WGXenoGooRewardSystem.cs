@@ -92,10 +92,12 @@ public sealed partial class WGXenoGooRewardSystem : EntitySystem
             _ = Sample(session, 1);
     }
 
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
     /// <summary>Only active play earns time. An earned deposit can still settle after death or a reconnect.</summary>
     internal Task Sample(ICommonSession session, int seconds)
     {
-        if (session.Status != SessionStatus.InGame)
+        if (session.Status != SessionStatus.InGame || _side.IsSide)
             return Task.CompletedTask;
 
         var user = session.UserId;

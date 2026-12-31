@@ -35,6 +35,9 @@ public sealed partial class WGSavingsSystem
     /// <summary>Counts a minute for every new character whose player is in a living body now.</summary>
     public void CountMinute()
     {
+        if (_side.IsSide)
+            return;
+
         foreach (var session in _players.Sessions)
         {
             if (session.AttachedEntity is not { } body || !HasComp<BankAccountComponent>(body) || _mobState.IsDead(body))

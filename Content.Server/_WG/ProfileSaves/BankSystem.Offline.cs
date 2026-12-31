@@ -1,4 +1,6 @@
 using System.Threading.Tasks;
+using Content.Shared._WG.BankLedger;
+using Content.Shared._WG.SideServer;
 using Content.Shared.Preferences;
 using Robust.Shared.Network;
 
@@ -21,6 +23,40 @@ public sealed partial class BankSystem
             _log.Info($"{user} has no character {profile.Name} whose balance could change by {change}.");
             return false;
         }
+
+        // Somebody on the other server gets money by mail, and none is taken from them.
+        var away = _wgSide.Active && !_prefsManager.TryGetCachedPreferences(user, out _);
+        if (away && !await _wgSide.Hold(user))
+        {
+            if (change <= 0 || !await WgMail(user, slot, profile.Name, change, label))
+            {
+                _log.Info($"The balance of {user}'s {profile.Name} could not change by {change}: another server holds the account.");
+                return false;
+            }
+
+            _log.Info($"{change} was sent to {user}'s {profile.Name}, whose account another server holds.");
+            // The balance isn't this server's to know. What was read of it stands in, with the change.
+            saved?.Invoke((int) Math.Min(int.MaxValue, (long) profile.BankBalance + change));
+            return true;
+        }
+
+        try
+        {
+            return await WgChangeHeld(user, slot, profile, change, saved, label);
+        }
+        finally
+        {
+            if (away)
+                _ = _wgSide.Release(user);
+        }
+    }
+
+    private async Task<bool> WgChangeHeld(NetUserId user, int slot, HumanoidCharacterProfile profile, int change, Action<int>? saved,
+        (WGBankLedgerKind Kind, string Note)? label)
+    {
+        // Nothing is paid and all is free where money doesn't count.
+        if (_wgSide.Purse == WGPurse.None)
+            return true;
 
         var balance = 0;
         if (!await _prefsManager.EditProfile(user, slot, latest =>

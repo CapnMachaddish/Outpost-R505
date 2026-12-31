@@ -60,6 +60,7 @@ public abstract partial class ServerDbBase
             ctx.WolfgateBankLedger.Add(new WolfgateBankLedger
             {
                 ProfileId = profile,
+                ServerId = WGSide?.ServerId,
                 Time = row.Time,
                 Kind = (int) row.Kind,
                 Amount = row.Amount,
@@ -85,10 +86,17 @@ public abstract partial class ServerDbBase
     }
 
     /// <summary>Deletes all but a character's newest bank ledger rows.</summary>
-    private static async Task TrimBankLedger(ServerDbContext ctx, int profile, int keep, CancellationToken cancel)
+    /// <remarks>Servers that share the database trim their own rows, so a busy one doesn't push out the other's.</remarks>
+    private async Task TrimBankLedger(ServerDbContext ctx, int profile, int keep, CancellationToken cancel)
     {
-        var oldest = await ctx.WolfgateBankLedger.AsNoTracking()
-            .Where(l => l.ProfileId == profile)
+        var rows = ctx.WolfgateBankLedger.Where(l => l.ProfileId == profile);
+        if (WGSide is { } side)
+        {
+            var (id, main) = (side.ServerId, !side.IsSide);
+            rows = rows.Where(l => l.ServerId == id || main && l.ServerId == null);
+        }
+
+        var oldest = await rows.AsNoTracking()
             .OrderByDescending(l => l.Time).ThenByDescending(l => l.Id)
             .Skip(keep)
             .Select(l => new { l.Time, l.Id })
@@ -96,9 +104,9 @@ public abstract partial class ServerDbBase
         if (oldest == null)
             return;
 
-        var (time, id) = (oldest.Time, oldest.Id);
-        await ctx.WolfgateBankLedger
-            .Where(l => l.ProfileId == profile && (l.Time < time || l.Time == time && l.Id <= id))
+        var (time, row) = (oldest.Time, oldest.Id);
+        await rows
+            .Where(l => l.Time < time || l.Time == time && l.Id <= row)
             .ExecuteDeleteAsync(cancel);
     }
 

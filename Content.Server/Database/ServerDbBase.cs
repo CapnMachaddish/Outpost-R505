@@ -93,7 +93,7 @@ namespace Content.Server.Database
             foreach (var profile in prefs.Profiles)
                 legacyRows |= WGLegacyDbRows.Update(profile);
 
-            if (legacyRows)
+            if (legacyRows && WGSide?.IsSide != true) // WOLFGATE(SideServer): augments are the main server's to save
                 await WGLegacyDbRows.Save(db.DbContext, _opsLog, cancel);
             // WOLFGATE END
 
@@ -104,6 +104,8 @@ namespace Content.Server.Database
                 profiles[profile.Slot] = ConvertProfiles(profile, _opsLog); // WOLFGATE(Genitals): anatomy read problems go to the ops log
             }
 
+            await WGReadPurses(db.DbContext, prefs, profiles, cancel); // WOLFGATE(SideServer): the balance of the money used this round
+
             return new PlayerPreferences(profiles, prefs.SelectedCharacterSlot, Color.FromHex(prefs.AdminOOCColor));
         }
 
@@ -111,9 +113,16 @@ namespace Content.Server.Database
         {
             await using var db = await GetDb();
 
+            // WOLFGATE(SideServer) START: a server that lost the account keeps its choice to itself
+            await using var wgHold = await WGKeepLeases(db.DbContext, new[] { userId });
+            if (wgHold.Elsewhere(userId))
+                return;
+            // WOLFGATE END
+
             await SetSelectedCharacterSlotAsync(userId, index, db.DbContext);
 
             await db.DbContext.SaveChangesAsync();
+            await wgHold.Commit(); // WOLFGATE(SideServer)
         }
 
         // WOLFGATE(LiveFixes) START: a save that collided with another one retries once on the rows that save left
@@ -133,11 +142,14 @@ namespace Content.Server.Database
         // WOLFGATE END
         {
             await using var db = await GetDb();
+            await using var wgHold = await WGRequireLease(db.DbContext, userId); // WOLFGATE(SideServer): a save from a server that no longer holds the account is refused
 
             if (profile is null)
             {
+                WGRefuseDeletion(); // WOLFGATE(SideServer)
                 await DeleteCharacterSlot(db.DbContext, userId, slot);
                 await db.DbContext.SaveChangesAsync();
+                await wgHold.Commit(); // WOLFGATE(SideServer)
                 return;
             }
 
@@ -161,7 +173,9 @@ namespace Content.Server.Database
                 .AsSplitQuery()
                 .SingleOrDefault(h => h.Slot == slot);
 
+            var wgBefore = WGStoredValue.Of(oldProfile); // WOLFGATE(SideServer)
             var newProfile = ConvertProfiles(humanoid, slot, oldProfile);
+            await WGSettleSave(db.DbContext, humanoid, newProfile, wgBefore); // WOLFGATE(SideServer): the balance goes to its own purse, and a side server leaves the rest of value as stored
             if (oldProfile == null)
             {
                 var prefs = await db.DbContext
@@ -173,6 +187,7 @@ namespace Content.Server.Database
             }
 
             await db.DbContext.SaveChangesAsync();
+            await wgHold.Commit(); // WOLFGATE(SideServer)
         }
 
         private static async Task DeleteCharacterSlot(ServerDbContext db, NetUserId userId, int slot)
@@ -215,11 +230,16 @@ namespace Content.Server.Database
         public async Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
         {
             await using var db = await GetDb();
+            // WOLFGATE(SideServer) START: only the server that holds the account deletes, and never a side server
+            await using var wgHold = await WGRequireLease(db.DbContext, userId);
+            WGRefuseDeletion();
+            // WOLFGATE END
 
             await DeleteCharacterSlot(db.DbContext, userId, deleteSlot);
             await SetSelectedCharacterSlotAsync(userId, newSlot, db.DbContext);
 
             await db.DbContext.SaveChangesAsync();
+            await wgHold.Commit(); // WOLFGATE(SideServer)
         }
 
         public async Task SaveAdminOOCColorAsync(NetUserId userId, Color color)
@@ -821,6 +841,7 @@ namespace Content.Server.Database
             // This allows us to semi-efficiently load all entities we need in a single DB query.
             // Then we can update & insert without further round-trips to the DB.
 
+            await using var wgHold = await WGKeepLeases(db.DbContext, updates.Select(u => u.User)); // WOLFGATE(SideServer): these are whole figures, so only the server that holds the account may save them
             var players = updates.Select(u => u.User.UserId).Distinct().ToList();
             var dbTimes = (await db.DbContext.PlayTime
                     .Where(p => players.Contains(p.PlayerId))
@@ -830,6 +851,9 @@ namespace Content.Server.Database
 
             foreach (var (user, tracker, time) in updates)
             {
+                if (wgHold.Elsewhere(user)) // WOLFGATE(SideServer)
+                    continue;
+
                 if (dbTimes.TryGetValue(user.UserId, out var userTimes)
                     && userTimes.TryGetValue(tracker, out var ent))
                 {
@@ -850,6 +874,7 @@ namespace Content.Server.Database
             }
 
             await db.DbContext.SaveChangesAsync();
+            await wgHold.Commit(); // WOLFGATE(SideServer)
         }
 
         #endregion

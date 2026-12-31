@@ -96,6 +96,11 @@ public sealed partial class WGContractSystem
             _ = LoadStories(holder);
     }
 
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
+    /// <summary>Why nothing that moves standing can be done here, or null on a server that saves it.</summary>
+    private string? SideRefusal() => _side.IsSide ? Loc.GetString("wg-side-only-main") : null;
+
     /// <summary>Whether a character's stored standing has been read this round.</summary>
     public bool StandingLoaded(WGContractHolder holder) => _loaded.Contains(holder);
 
@@ -215,7 +220,8 @@ public sealed partial class WGContractSystem
     /// <summary>Pays a character's retainers once a round, once their standing is read and they are in the round.</summary>
     private void PayRetainers(WGContractHolder holder)
     {
-        if (!_loaded.Contains(holder) || MobOf(holder) is null || !_retainersPaid.Add(holder))
+        // Each round on the main server pays them. A side server's would pay them again.
+        if (_side.IsSide || !_loaded.Contains(holder) || MobOf(holder) is null || !_retainersPaid.Add(holder))
             return;
 
         // Only the largest few: a veteran ranked high with many contractors draws no more than the table allows.
@@ -241,7 +247,7 @@ public sealed partial class WGContractSystem
     /// <summary>Stores one standing, once the character's stored standing has been read.</summary>
     private void SaveStanding(WGContractHolder holder, string contractor)
     {
-        if (!_loaded.Contains(holder))
+        if (_side.IsSide || !_loaded.Contains(holder))
             return;
 
         var points = Standing(holder, contractor);

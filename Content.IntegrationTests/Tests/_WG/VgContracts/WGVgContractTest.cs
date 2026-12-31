@@ -2398,4 +2398,99 @@ public sealed partial class WGVgContractTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>What a party who moves to another server leaves behind, in each state of a contract.</summary>
+    [Test]
+    public async Task MovingToAnotherServerCancels()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var scene = await Scene.Start(pair, ("Cy Client", 100_000, false), ("Vera Viper", 0, true), ("Tia One", 0, false), ("Tom Two", 0, false));
+        var (client, viper) = (scene[0], scene[1]);
+        try
+        {
+            await scene.Server.WaitAssertion(() =>
+            {
+                var total = scene.Total;
+                var open = scene.PostCustom(client, 2000, WGVgPayMode.Secured);
+                scene.Book.CancelFor(viper.Holder.User);
+                Assert.That(scene.Book.Get(open)!.Live, Is.True, "Not theirs.");
+                scene.Book.CancelFor(client.Holder.User);
+                Assert.That(scene.Book.Get(open)!.Closed, Is.EqualTo(WGVgCloseReason.Withdrawn));
+
+                var secured = scene.PostCustom(client, 2000, WGVgPayMode.Secured);
+                scene.Act(viper, WGVgContractAction.Accept, secured);
+                Assert.That(scene.Book.Binds(client.Holder.User) && scene.Book.Binds(viper.Holder.User), Is.True);
+                scene.Book.CancelFor(client.Holder.User);
+                Assert.That(scene.Book.Get(secured)!.Closed, Is.EqualTo(WGVgCloseReason.Cancelled));
+                Assert.That(scene.Book.Get(secured)!.Reserved, Is.Zero);
+                Assert.That(scene.Bank(client), Is.EqualTo(100_000));
+
+                // One of two done, half paid before: the signer keeps what is for the done one.
+                var rescue = scene.PostPeople(client, WGVgContractKind.Extraction, 4000, WGVgPayMode.Half, "Tia One", "Tom Two");
+                Assert.That(scene.Book.Accept(viper.Body, rescue), Is.Null);
+                var contract = scene.Book.Get(rescue)!;
+                contract.Targets[0].State = WGVgTargetState.Done;
+                contract.Due = 1000;
+                scene.Book.CancelFor(viper.Holder.User);
+                Assert.That(contract.Closed, Is.EqualTo(WGVgCloseReason.Dropped));
+                Assert.That(scene.Bank(viper), Is.EqualTo(2000));
+                Assert.That(scene.Bank(client), Is.EqualTo(98_000));
+
+                // A debt that can't be paid doesn't keep the account, and stays on the book.
+                var owed = scene.PostCustom(client, 2000, WGVgPayMode.After);
+                Assert.That(scene.Book.Accept(viper.Body, owed), Is.Null);
+                scene.Book.Get(owed)!.Due = 2000;
+                scene.SetBank(client, 0);
+                for (var i = 0; i < 4 && scene.Book.Binds(client.Holder.User); i++)
+                    scene.Book.CancelFor(client.Holder.User);
+                Assert.That(scene.Book.Binds(client.Holder.User), Is.False);
+                Assert.That((scene.Book.Get(owed)!.Status, scene.Book.Get(owed)!.Due), Is.EqualTo((WGVgContractStatus.Owed, 2000)));
+                scene.SetBank(client, 98_000);
+                Assert.That(scene.Total, Is.EqualTo(total));
+            });
+        }
+        finally
+        {
+            await scene.End();
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Reported work is paid for by a client who moves, also after a dispute, and not by one whose signer moves.</summary>
+    [Test]
+    public async Task AClientWhoMovesPaysForReportedWork()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var scene = await Scene.Start(pair, ("Cy Client", 100_000, false), ("Vera Viper", 0, true));
+        var (client, viper) = (scene[0], scene[1]);
+        try
+        {
+            await scene.Server.WaitAssertion(() =>
+            {
+                var total = scene.Total;
+                foreach (var (disputed, clientMoves) in new[] { (false, true), (true, true), (false, false) })
+                {
+                    var had = scene.Bank(viper);
+                    var reported = scene.PostCustom(client, 2000, WGVgPayMode.Secured);
+                    Assert.That(scene.Book.Accept(viper.Body, reported), Is.Null);
+                    scene.Act(viper, WGVgContractAction.JobDone, reported);
+                    if (disputed)
+                        scene.Act(client, WGVgContractAction.Cancel, reported);
+                    Assert.That(scene.Book.Get(reported)!.Status, Is.EqualTo(disputed ? WGVgContractStatus.Disputed : WGVgContractStatus.Awaiting));
+                    scene.Book.CancelFor(clientMoves ? client.Holder.User : viper.Holder.User);
+                    Assert.That(scene.Book.Get(reported)!.Closed, Is.EqualTo(clientMoves ? WGVgCloseReason.Paid : WGVgCloseReason.Dropped));
+                    Assert.That(scene.Bank(viper), Is.EqualTo(clientMoves ? had + 2000 : had));
+                }
+
+                Assert.That(scene.Total, Is.EqualTo(total));
+            });
+        }
+        finally
+        {
+            await scene.End();
+        }
+
+        await pair.CleanReturnAsync();
+    }
 }

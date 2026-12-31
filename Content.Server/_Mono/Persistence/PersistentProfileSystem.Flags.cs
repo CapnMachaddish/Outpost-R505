@@ -89,6 +89,14 @@ public sealed partial class PersistentProfileSystem : EntitySystem
     // WOLFGATE(ProfileSaves): takes the change, not a profile worked out before a payment was saved
     private void SaveProfile(ICommonSession session, int slot, Func<HumanoidCharacterProfile, HumanoidCharacterProfile?> edit)
     {
+        // WOLFGATE(SideServer) START: flags, items and components are the main server's to save
+        if (_wgSide.IsSide)
+        {
+            _sawmill.Warning($"Persistent data of {session.UserId} was not changed: this is a side server.");
+            return;
+        }
+        // WOLFGATE END
+
         _ = SaveProfileAsync();
 
         async Task SaveProfileAsync()

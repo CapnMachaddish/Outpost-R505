@@ -157,10 +157,18 @@ public sealed partial class WGCompanySystem : EntitySystem
         }
     }
 
-    /// <summary>Rereads everything, picking up characters deleted since, once pending writes have landed.</summary>
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
+    /// <summary>
+    /// Rereads everything, picking up characters deleted since, once pending writes have landed. A side server has no
+    /// companies: what it did with one would be lost or overwrite what the main server did.
+    /// </summary>
     public async Task Reload()
     {
         Loaded = false;
+        if (_side.IsSide)
+            return;
+
         // A staff action works on the companies in memory, so it finishes first.
         while (_staffActions > 0)
             await Task.Delay(50);

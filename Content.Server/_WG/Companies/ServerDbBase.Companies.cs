@@ -200,16 +200,25 @@ public abstract partial class ServerDbBase
     {
         await using var db = await GetDb(cancel);
         var ctx = db.DbContext;
+        await using var hold = await WGHoldForPayment(ctx, new[] { payment.User });
+        payment.Mailed = false;
         var company = await ctx.WolfgateCompany.SingleOrDefaultAsync(c => c.Id == entry.CompanyId, cancel);
         var profile = await ctx.Profile.SingleOrDefaultAsync(p => p.Id == profileId && p.Slot == payment.Slot &&
                                                                   p.Preference.UserId == payment.User.UserId, cancel);
         if (company == null || profile == null || payment.Expected is { } expected && profile.BankBalance != expected ||
             payment.Delta > int.MaxValue - profile.BankBalance)
             return false;
-        profile.BankBalance += payment.Delta;
+        if (hold.Elsewhere(payment.User))
+        {
+            WGAddMail(ctx, profile, payment.Delta, payment.Label.Kind, payment.Label.Note);
+            payment.Mailed = true;
+        }
+        else
+            profile.BankBalance += payment.Delta;
         company.Balance = entry.BalanceAfter;
         ctx.WolfgateCompanyLedger.Add(entry);
         await ctx.SaveChangesAsync(cancel);
+        await hold.Commit();
         payment.Balance = profile.BankBalance;
         return true;
     }

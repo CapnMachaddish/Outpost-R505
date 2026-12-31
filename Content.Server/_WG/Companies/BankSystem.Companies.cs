@@ -30,13 +30,16 @@ public sealed partial class BankSystem
         else if (_playerManager.TryGetSessionById(user, out _))
             return false;
 
-        var payment = new WGVgPayment(user, slot, amount, expected);
+        var payment = new WGVgPayment(user, slot, amount, expected) { Label = ((int) WGBankLedgerKind.Company, company) };
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _saving[user] = done.Task;
         try
         {
             if (!await _db.PayFromCompanyAsync(entry, payment, profileId))
                 return false;
+
+            if (payment.Mailed)
+                return true;
 
             // It is saved now: a failure to show it must not look like a failure to pay.
             try

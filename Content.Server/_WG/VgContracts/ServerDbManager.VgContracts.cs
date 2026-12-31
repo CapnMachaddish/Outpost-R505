@@ -1,5 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._WG.SideServer;
+using Content.Shared._WG.SideServer;
 using Microsoft.EntityFrameworkCore;
 using Robust.Shared.Network;
 
@@ -15,6 +17,12 @@ public sealed record WGVgPayment(NetUserId User, int Slot, int Delta, int? Expec
 
     /// <summary>Blackwire can debit the account's savings instead of the selected character.</summary>
     internal bool FromSavings { get; init; }
+
+    /// <summary>Another server holds the account, so the money waits for it there and the balance here is unknown.</summary>
+    internal bool Mailed { get; set; }
+
+    /// <summary>What the bank ledger says of it, for one that is mailed.</summary>
+    internal (int Kind, string Note) Label { get; set; } = (0, "");
 
     internal static bool Balanced(WGVgPayment[] payments) =>
         payments.Length >= 2 && payments.All(p => (!p.FromSavings || p.Delta < 0) && p.Fee >= 0 && (p.Fee == 0 || p.Fee < -(long) p.Delta))
@@ -46,8 +54,10 @@ public abstract partial class ServerDbBase
             throw new InvalidOperationException("Unbalanced Viper payment.");
 
         await using var db = await GetDb();
+        await using var hold = await WGHoldForPayment(db.DbContext, payments.Select(p => p.User));
         foreach (var payment in payments)
         {
+            payment.Mailed = false;
             if (payment.FromSavings)
             {
                 var account = await db.DbContext.Preference.SingleAsync(p => p.UserId == payment.User.UserId);
@@ -60,15 +70,30 @@ public abstract partial class ServerDbBase
 
             var profile = await db.DbContext.Profile.SingleAsync(p =>
                 p.Preference.UserId == payment.User.UserId && p.Slot == payment.Slot);
-            if (payment.Expected is { } before && profile.BankBalance != before)
+            // Nobody but this server writes its wallets, wherever their owner is.
+            if (hold.Elsewhere(payment.User) && WGSide is { Purse: WGPurse.Bank })
+            {
+                if (payment.Delta < 0)
+                    throw new WGLeaseLostException("The payer of a Viper payment is on the other server.");
+
+                WGAddMail(db.DbContext, profile, payment.Delta, payment.Label.Kind, payment.Label.Note);
+                payment.Mailed = true;
+                continue;
+            }
+
+            var balance = await WGBalance(db.DbContext, profile);
+            if (payment.Expected is { } before && balance != before)
                 throw new InvalidOperationException("Viper payment balance changed.");
 
-            profile.BankBalance = checked(profile.BankBalance + payment.Delta);
-            payment.Balance = profile.BankBalance;
-            if (profile.BankBalance < 0)
+            // Where money doesn't count the balance is the same after every payment.
+            payment.Balance = WGSide?.Purse == WGPurse.None ? balance : checked(balance + payment.Delta);
+            if (payment.Balance < 0)
                 throw new InvalidOperationException("Insufficient funds for Viper payment.");
+
+            await WGSetBalance(db.DbContext, profile, payment.Balance);
         }
 
         await db.DbContext.SaveChangesAsync();
+        await hold.Commit();
     }
 }

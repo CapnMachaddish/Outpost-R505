@@ -98,6 +98,8 @@ public sealed partial class WGAugmentSystem
         OnSpawned(args.Mob, args.Player.UserId, args.Profile, slot);
     }
 
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
     /// <summary>Notes which augments a character spawned with, and marks the paid-for ones as its own.</summary>
     internal void OnSpawned(EntityUid mob, NetUserId user, HumanoidCharacterProfile profile, WGAugmentSpawnSlot? spawnSlot)
     {
@@ -111,6 +113,11 @@ public sealed partial class WGAugmentSystem
         if (profile.BioAugments.Length > 0 && WGBioOrder.Organic(profile, _proto)
             && !WGBioOrder.HasCyberware(profile, _proto))
             Bio.Restore(mob, profile.BioAugments, newRound: true);
+
+        // On a side server the body has them for the round, and nothing that becomes of them is the character's.
+        if (_side.IsSide)
+            return;
+
         Track(user, new PlayedCharacter(slot.Slot,
             slot.Mind,
             mob,
@@ -294,7 +301,7 @@ public sealed partial class WGAugmentSystem
             try
             {
                 var name = string.Empty;
-                if (await _preferences.EditProfile(user, played.Slot, profile =>
+                if (await _preferences.EditHardware(user, played.Slot, profile =>
                     {
                         name = profile.Name;
                         if (mutations.Length > 0)
@@ -628,7 +635,7 @@ public sealed partial class WGAugmentSystem
         using var _ = givenUp;
         try
         {
-            if (!await _preferences.EditProfile(user, played.Slot, profile =>
+            if (!await _preferences.EditHardware(user, played.Slot, profile =>
                 {
                     givenUp.Dispose();
                     return Stripped(profile, played);
@@ -664,7 +671,7 @@ public sealed partial class WGAugmentSystem
         using var _ = givenUp;
         try
         {
-            await _preferences.EditProfile(user, slot, latest =>
+            await _preferences.EditHardware(user, slot, latest =>
             {
                 var changed = edit(latest);
                 givenUp?.Dispose();

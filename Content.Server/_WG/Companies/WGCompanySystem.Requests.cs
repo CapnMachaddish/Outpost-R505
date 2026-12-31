@@ -44,7 +44,7 @@ public sealed partial class WGCompanySystem
         _nextRequest[session.UserId] = _timing.CurTime + TimeSpan.FromMilliseconds(150);
         if (!Loaded)
         {
-            SendState(session, "wg-company-error-loading");
+            SendState(session, _side.IsSide ? "wg-side-only-main" : "wg-company-error-loading");
             return;
         }
         if (await GetCharacter(session) is not { } character)

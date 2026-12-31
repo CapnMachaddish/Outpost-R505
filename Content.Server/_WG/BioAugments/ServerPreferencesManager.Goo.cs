@@ -24,7 +24,7 @@ public sealed partial class ServerPreferencesManager
         WGBankedChemical chemical, int delta)
     {
         var balance = chemical.Balance(expected);
-        if (delta == 0 || delta < -balance || delta > WGBioOrder.BankCapacity - balance
+        if (_wgSide.IsSide || delta == 0 || delta < -balance || delta > WGBioOrder.BankCapacity - balance
             || _entityManager.System<BankSystem>().ViperPaymentPending(user)
             || !_cachedPlayerPrefs.TryGetValue(user, out var data) || !data.PrefsLoaded
             || !ReferenceEquals(data.Prefs?.Characters.GetValueOrDefault(slot), expected)

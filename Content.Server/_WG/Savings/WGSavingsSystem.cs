@@ -64,6 +64,8 @@ public sealed partial class WGSavingsSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
     }
 
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
     private void OnTransfer(EntityUid uid, BankATMComponent component, WGSavingsTransferMessage args)
     {
         if (args.Actor is { Valid: true } player)
@@ -81,6 +83,12 @@ public sealed partial class WGSavingsSystem : EntitySystem
     {
         if (!_players.TryGetSessionByEntity(player, out var session))
             return;
+
+        if (_side.IsSide)
+        {
+            Deny(atm, player, "wg-side-only-main");
+            return;
+        }
 
         if (HasComp<IronmanComponent>(player))
         {
@@ -265,6 +273,10 @@ public sealed partial class WGSavingsSystem : EntitySystem
     /// </summary>
     public void PayRoundInterest()
     {
+        // The main server pays it, or two servers would pay twice.
+        if (_side.IsSide)
+            return;
+
         if (!_prototype.TryIndex(WGSavingsInterestPrototype.Default, out var interest))
         {
             Log.Error($"No {nameof(WGSavingsInterestPrototype)} {WGSavingsInterestPrototype.Default}; no savings interest paid.");

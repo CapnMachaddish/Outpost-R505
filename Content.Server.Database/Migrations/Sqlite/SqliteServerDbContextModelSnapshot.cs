@@ -1767,6 +1767,35 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("whitelist", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateAccountLease", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Instance")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("instance");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("server_id");
+
+                    b.Property<DateTime>("Since")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("since");
+
+                    b.Property<DateTime?>("Wanted")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("wanted");
+
+                    b.HasKey("UserId")
+                        .HasName("PK_wolfgate_account_lease");
+
+                    b.ToTable("wolfgate_account_lease", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateAdminObserver", b =>
                 {
                     b.Property<int>("Id")
@@ -2052,6 +2081,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Property<int>("ProfileId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("profile_id");
+
+                    b.Property<int?>("ServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("server_id");
 
                     b.Property<DateTime>("Time")
                         .HasColumnType("TEXT")
@@ -4107,6 +4140,122 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("wolfgate_ship_command_preset", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateSideMail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("wolfgate_side_mail_id");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("amount");
+
+                    b.Property<bool>("FromSide")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("from_side");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("note");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("profile_id");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("server_id");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("time");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_side_mail");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("IX_wolfgate_side_mail_profile_id");
+
+                    b.ToTable("wolfgate_side_mail", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateSideServer", b =>
+                {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("server_id");
+
+                    b.Property<DateTime?>("AliveUntil")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("alive_until");
+
+                    b.Property<Guid>("Instance")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("instance");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("role");
+
+                    b.HasKey("ServerId")
+                        .HasName("PK_wolfgate_side_server");
+
+                    b.ToTable("wolfgate_side_server", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateSideTotal", b =>
+                {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("server_id");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("profile_id");
+
+                    b.Property<long>("Total")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("total");
+
+                    b.HasKey("ServerId", "ProfileId")
+                        .HasName("PK_wolfgate_side_total");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("IX_wolfgate_side_total_profile_id");
+
+                    b.ToTable("wolfgate_side_total", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateSideWallet", b =>
+                {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("server_id");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("profile_id");
+
+                    b.Property<int>("Balance")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("balance");
+
+                    b.HasKey("ServerId", "ProfileId")
+                        .HasName("PK_wolfgate_side_wallet");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("IX_wolfgate_side_wallet_profile_id");
+
+                    b.ToTable("wolfgate_side_wallet", (string)null);
+                });
+
             modelBuilder.Entity("PlayerRound", b =>
                 {
                     b.Property<int>("PlayersId")
@@ -4981,6 +5130,42 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasConstraintName("FK_wolfgate_powder_like_wolfgate_powder_creation_creation_id");
 
                     b.Navigation("Creation");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateSideMail", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_side_mail_profile_profile_id");
+
+                    b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateSideTotal", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_side_total_profile_profile_id");
+
+                    b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateSideWallet", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_side_wallet_profile_profile_id");
+
+                    b.Navigation("Profile");
                 });
 
             modelBuilder.Entity("PlayerRound", b =>

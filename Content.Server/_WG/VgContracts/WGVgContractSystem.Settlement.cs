@@ -59,17 +59,18 @@ public sealed partial class WGVgContractSystem
     }
 
     /// <summary>Pay the frozen crew directly. The client's hold stays in place until the whole batch commits.</summary>
-    private string? Disburse(WGVgContract contract, int amount, WGVgTarget? target = null)
+    private string? Disburse(WGVgContract contract, int amount, WGVgTarget? target = null, bool away = false)
     {
         var release = contract.PayMode == WGVgPayMode.Secured ? amount : 0;
         var error = Loc.GetString("wg-vg-contracts-error-cannot-pay", ("amount", amount));
         return BeginTransfer(contract, contract.Client, contract.Crew, amount, release,
-            () => Settled(contract, amount, target), error);
+            () => Settled(contract, amount, target), error, away);
     }
 
     /// <summary>A null error accepts a request. Only the completion callback can sign, drop or settle work.</summary>
+    /// <param name="away">Whether a payer who has left may pay out of their stored balance, which the save then checks.</param>
     private string? BeginTransfer(WGVgContract contract, WGContractHolder payer, IReadOnlyList<WGContractHolder> recipients,
-        int amount, int release, Action committed, string error)
+        int amount, int release, Action committed, string error, bool away = false)
     {
         if (contract.Saving)
             return NoContract;
@@ -80,7 +81,7 @@ public sealed partial class WGVgContractSystem
         }
 
         if (release > contract.Reserved || recipients.Count == 0 || !_cfg.GetCVar(MonoCVars.DepositEnabled)
-            || !CanCover(payer, amount - release, contract) || !BindAccount(contract, payer))
+            || !(away && StoredPayer(contract, payer)) && !CanCover(payer, amount - release, contract) || !BindAccount(contract, payer))
             return error;
 
         var persistent = contract.Accounts[payer].Persistent;
@@ -180,9 +181,7 @@ public sealed partial class WGVgContractSystem
 
             if (ending && contract.Status is (WGVgContractStatus.Active or WGVgContractStatus.Disputed or WGVgContractStatus.Awaiting) && contract.Signer is { } signer)
             {
-                var refund = contract.Targets.Count == 0 ? contract.Before : contract.Targets
-                    .Select((t, i) => t.State == WGVgTargetState.Done ? 0
-                        : WGVgContractRules.Share(contract.Before, i, contract.Targets.Count)).Sum();
+                var refund = Unearned(contract);
                 if (refund > 0)
                 {
                     var error = Loc.GetString("wg-vg-contracts-error-cannot-repay", ("amount", refund));

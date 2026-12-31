@@ -16,11 +16,20 @@ public sealed partial class CurrencyAddCommand : LocalizedCommands
 {
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private MonoCoinsManager _coins = default!;
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
 
     public override string Command => "currency:add";
 
     public override async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
+        // WOLFGATE(SideServer) START: savings change on the main server only
+        if (_wgSide.IsSide)
+        {
+            shell.WriteError(Loc.GetString("wg-side-only-main"));
+            return;
+        }
+        // WOLFGATE END
+
         if (args.Length < 2)
         {
             shell.WriteError("Usage: currency:add <player> <amount>");

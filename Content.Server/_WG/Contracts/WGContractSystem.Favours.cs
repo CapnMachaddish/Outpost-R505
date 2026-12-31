@@ -79,6 +79,9 @@ public sealed partial class WGContractSystem
     /// <summary>Spends a favour for the character a mob plays. Returns why not, or null once it is spent.</summary>
     public string? TryFavour(EntityUid mob, WGContractFavour favour, int id, string? contractor = null, string? target = null, EntityUid? board = null)
     {
+        if (SideRefusal() is { } refusal)
+            return refusal;
+
         if (HolderOf(mob) is not { } holder)
             return Loc.GetString("wg-contract-locked-no-character");
 

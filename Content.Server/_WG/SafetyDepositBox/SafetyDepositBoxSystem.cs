@@ -57,6 +57,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     [Dependency] private MonoCoinsManager _coinBase = default!; // I had to.
     [Dependency] private ISharedPlayerManager _playerManager = default!;
     [Dependency] private WGShipServiceSystem _shipServices = default!;
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
 
     private readonly HashSet<Guid> _pendingBoxes = new();
 
@@ -177,10 +178,18 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
     /// <summary>
     /// True, with a popup and the deny sound, when the console's commanded ship turns the barred away: no new box, and
-    /// a box they own stays put, neither taken out, reclaimed nor stored, until they are taken off the list.
+    /// a box they own stays put, neither taken out, reclaimed nor stored, until they are taken off the list. A side
+    /// server turns everybody away.
     /// </summary>
     private bool Refused(Entity<SafetyDepositConsoleComponent>? console, EntityUid player)
     {
+        if (_side.IsSide)
+        {
+            ConsolePopup(player, Loc.GetString("wg-side-only-main"));
+            PlayDenySound(console);
+            return true;
+        }
+
         if (console is not { } at || !_shipServices.Refuses(at, player, out var refusal))
             return false;
 

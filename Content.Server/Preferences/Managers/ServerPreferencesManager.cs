@@ -32,6 +32,7 @@ namespace Content.Server.Preferences.Managers
         [Dependency] private ILogManager _log = default!;
         [Dependency] private UserDbDataManager _userDb = default!;
         [Dependency] private IEntityManager _entityManager = default!;
+        [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
 
         // Cache player prefs on the server so we don't need as much async hell related to them.
         private readonly Dictionary<NetUserId, PlayerPrefData> _cachedPlayerPrefs =
@@ -178,6 +179,11 @@ namespace Content.Server.Preferences.Managers
                         .WithPersistentData([Content.Server._WG.Savings.WGStartingMoney.Mark()], [], []); // Mono // WOLFGATE(Savings): a new character is marked until it has been played
             }
 
+            // WOLFGATE(SideServer) START: the purse is the server's to say, and a side server keeps names and what is of value
+            if (!authoritative && profile is HumanoidCharacterProfile wgPursed)
+                profile = WGSideEdit(wgPursed, curPrefs.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile);
+            // WOLFGATE END
+
             // WOLFGATE(Augments) START: a client save can't unlock augments; new priced ones are bought from the bank here
             var wgAugmentsSettled = false;
             var wgCharges = new List<WgAugmentCharge>(); // WOLFGATE(BankLedger): what was bought and sold back, for the ledger once it is saved
@@ -281,6 +287,15 @@ namespace Content.Server.Preferences.Managers
             {
                 return;
             }
+
+            // WOLFGATE(SideServer) START: a character is deleted on the main server, with all it has there
+            if (_wgSide.IsSide)
+            {
+                WGTellSide(userId, "wg-side-no-delete");
+                ResendPreferences(userId);
+                return;
+            }
+            // WOLFGATE END
 
             // WOLFGATE(VgContracts) START: a live contract stays with its original profile slot
             if (_entityManager.System<Content.Server._WG.VgContracts.WGVgContractSystem>().UsesSlot(userId, slot))
@@ -475,7 +490,10 @@ namespace Content.Server.Preferences.Managers
                 // WOLFGATE(Savings) START: the character a new account starts with is marked too
                 // return await _db.InitPrefsAsync(userId, HumanoidCharacterProfile.Random(), cancel);
                 var first = HumanoidCharacterProfile.Random().WithPersistentData([Content.Server._WG.Savings.WGStartingMoney.Mark()], [], []);
-                return await _db.InitPrefsAsync(userId, first, cancel);
+                // WOLFGATE END
+                // WOLFGATE(SideServer) START: read back, as the balance may be one of another purse
+                var wgFirst = await _db.InitPrefsAsync(userId, first, cancel);
+                return _wgSide.IsSide ? await _db.GetPlayerPreferencesAsync(userId, cancel) ?? wgFirst : wgFirst;
                 // WOLFGATE END
             }
 
@@ -497,12 +515,20 @@ namespace Content.Server.Preferences.Managers
             {
                 // WOLFGATE(BioAugments) START: wait for transfers and discard reads overtaken by a newer profile
                 await WaitForChemicalWrites(session.UserId, cancel);
+                // WOLFGATE(SideServer): a balance still on its way to its old purse is read after it got there
+                if (_wgSide.Active)
+                    await _db.WaitForProfileSaves(session.UserId);
                 var beforeRead = prefsData.Prefs;
                 // WOLFGATE END
                 var prefs = await _db.GetPlayerPreferencesAsync(session.UserId, cancel);
                 // WOLFGATE(BioAugments) START: preserve a balance committed during the read
+                // WOLFGATE(SideServer): unless what it has is a balance of the last round's money, which has to go
                 if (!ReferenceEquals(beforeRead, prefsData.Prefs))
+                {
+                    if (WGHasOldMoney(prefsData.Prefs) && ReferenceEquals(_cachedPlayerPrefs.GetValueOrDefault(session.UserId), prefsData))
+                        await LoadPrefs();
                     return;
+                }
                 // WOLFGATE END
 
                 // WOLFGATE START: a player who left during the read, or hasn't loaded yet, has no play time to validate against

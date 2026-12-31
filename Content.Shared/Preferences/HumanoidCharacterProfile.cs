@@ -306,6 +306,7 @@ namespace Content.Shared.Preferences
                 other.ScreamVoice, other.LaughVoice)
                 // WOLFGATE END
         {
+            Purse = other.Purse; // WOLFGATE(SideServer): the balance stays one of the same purse
             HeadshotUrl = other.HeadshotUrl; // WOLFGATE(Headshot)
             MismatchedParts = other.MismatchedParts; // WOLFGATE(Species)
             CustomMarkings = new(other.CustomMarkings); // WOLFGATE(CustomMarkings)
@@ -368,6 +369,7 @@ namespace Content.Shared.Preferences
                 other.LaughVoice)
                 // WOLFGATE END
         {
+            Purse = other.Purse; // WOLFGATE(SideServer): the balance stays one of the same purse
             HeadshotUrl = other.HeadshotUrl; // WOLFGATE(Headshot)
             MismatchedParts = other.MismatchedParts; // WOLFGATE(Species)
             CustomMarkings = new(other.CustomMarkings); // WOLFGATE(CustomMarkings)

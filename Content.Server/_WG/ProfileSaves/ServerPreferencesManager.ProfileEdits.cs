@@ -13,7 +13,7 @@ public partial interface IServerPreferencesManager
     /// </summary>
     /// <param name="edit">Called once. Returns the changed profile, or null to leave it alone.</param>
     /// <param name="bankChange">What it adds to the balance, taken back out if the save fails.</param>
-    /// <returns>Whether it was changed.</returns>
+    /// <returns>Whether it was changed. A character whose account another server holds is not.</returns>
     Task<bool> EditProfile(NetUserId user, int slot, Func<HumanoidCharacterProfile, HumanoidCharacterProfile?> edit, int bankChange = 0);
 }
 
@@ -24,6 +24,31 @@ public sealed partial class ServerPreferencesManager
         int slot,
         Func<HumanoidCharacterProfile, HumanoidCharacterProfile?> edit,
         int bankChange = 0)
+    {
+        if (!_wgSide.Active)
+            return await EditHeldProfile(user, slot, edit, bankChange);
+
+        // From the read to the save, so the other server can't change the character in between.
+        if (!await _wgSide.Hold(user))
+        {
+            _sawmill.Info($"A character of {user} was not changed: another server holds the account.");
+            return false;
+        }
+
+        try
+        {
+            return await EditHeldProfile(user, slot, edit, bankChange);
+        }
+        finally
+        {
+            _ = _wgSide.Release(user);
+        }
+    }
+
+    private async Task<bool> EditHeldProfile(NetUserId user,
+        int slot,
+        Func<HumanoidCharacterProfile, HumanoidCharacterProfile?> edit,
+        int bankChange)
     {
         while (true)
         {

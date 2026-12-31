@@ -67,6 +67,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     [Dependency] private BankSystem _bank = default!; // Frontier
     [Dependency] private MonoCoinsManager _coins = default!; // Mono
     [Dependency] private PersistentProfileSystem _persistence = default!; // Mono
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
     private bool _randomizeCharacters;
 
     /// <inheritdoc/>
@@ -215,7 +216,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             /// Frontier: overwriting EquipRoleLoadout
             //EquipRoleLoadout(entity.Value, loadout, roleProto!);
             long initialBankBalance = profile!.BankBalance; //Frontier
-            initialBankBalance += session == null ? 0l : _coins.GetMonoCoinsBalance(session.UserId) ?? 0l;
+            if (!_wgSide.IsSide) // WOLFGATE(SideServer): savings can't be charged there, so they don't count as cover
+                initialBankBalance += session == null ? 0l : _coins.GetMonoCoinsBalance(session.UserId) ?? 0l;
             var bankBalance = initialBankBalance; //Frontier
             bool hasBalance = false; // Frontier
 

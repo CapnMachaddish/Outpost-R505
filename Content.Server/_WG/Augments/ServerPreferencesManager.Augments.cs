@@ -37,7 +37,8 @@ public sealed partial class ServerPreferencesManager
     {
         var sent = profile;
         var hardware = _entityManager.System<WGAugmentSystem>();
-        if (!hardware.TrySettleBio(userId, character, ref profile, stored))
+        // A side server sells and buys none. Everything stays as it is stored, as after an order that can't be filled.
+        if (_wgSide.IsSide || !hardware.TrySettleBio(userId, character, ref profile, stored))
         {
             if (stored != null)
             {
@@ -63,6 +64,11 @@ public sealed partial class ServerPreferencesManager
             }
 
             profile = profile.WithBioAugments("", 0, 0);
+            if (_wgSide.IsSide)
+            {
+                profile = profile.WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>()).WithAugmentImplants([]).WithAugmentUnlocks([]).WithCyborgModules([], []);
+                return true;
+            }
         }
         else if (profile.BankBalance != sent.BankBalance)
         {

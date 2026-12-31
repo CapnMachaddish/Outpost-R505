@@ -51,6 +51,9 @@ public sealed class WGVgContract
     public int Reserved;
     internal bool Saving;
     internal bool Dropping;
+
+    /// <summary>How often its debt and its refund were tried since one of its parties moved to another server.</summary>
+    internal (int Due, int Refund) MoveTries;
     internal int Queued;
     internal readonly Dictionary<WGContractHolder, (int Slot, bool Persistent)> Accounts = new();
     public TimeSpan SignedAt;

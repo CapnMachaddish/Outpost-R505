@@ -77,6 +77,13 @@ namespace Content.Server.Database
         public DbSet<WolfgateGhostHide> WolfgateGhostHide { get; set; } = null!; // WOLFGATE(GhostHide): whom players hid from their own ghost
         public DbSet<WolfgateBalanceFight> WolfgateBalanceFight { get; set; } = null!; // WOLFGATE(BalanceStats): what each weapon did in each round
         public DbSet<WolfgateBankLedger> WolfgateBankLedger { get; set; } = null!; // WOLFGATE(BankLedger): each character's bank history
+        // WOLFGATE(SideServer) START: two game servers on one database
+        public DbSet<WolfgateSideServer> WolfgateSideServer { get; set; } = null!;
+        public DbSet<WolfgateAccountLease> WolfgateAccountLease { get; set; } = null!;
+        public DbSet<WolfgateSideMail> WolfgateSideMail { get; set; } = null!;
+        public DbSet<WolfgateSideTotal> WolfgateSideTotal { get; set; } = null!;
+        public DbSet<WolfgateSideWallet> WolfgateSideWallet { get; set; } = null!;
+        // WOLFGATE END
         public DbSet<WolfgateContractStanding> WolfgateContractStanding { get; set; } = null!; // WOLFGATE(Contracts): standing with contractors
         public DbSet<WolfgateContractStory> WolfgateContractStory { get; set; } = null!; // WOLFGATE(Contracts): how far each character is through each story
         public DbSet<WolfgatePhoto> WolfgatePhoto { get; set; } = null!; // WOLFGATE(Photography): photo images by hash
@@ -685,6 +692,26 @@ namespace Content.Server.Database
 
             modelBuilder.Entity<WolfgateBankLedger>()
                 .HasIndex(l => new { l.ProfileId, l.Time });
+            // WOLFGATE END
+
+            // WOLFGATE(SideServer) START: money on its way, wallets and shares go with their character
+            modelBuilder.Entity<WolfgateSideMail>()
+                .HasOne(m => m.Profile)
+                .WithMany()
+                .HasForeignKey(m => m.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateSideTotal>()
+                .HasOne(t => t.Profile)
+                .WithMany()
+                .HasForeignKey(t => t.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateSideWallet>()
+                .HasOne(w => w.Profile)
+                .WithMany()
+                .HasForeignKey(w => w.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
             // WOLFGATE END
 
             // WOLFGATE(RaceSkrell) START: a character's chronicle goes with the character, one page a round
@@ -2629,6 +2656,92 @@ namespace Content.Server.Database
     }
     // WOLFGATE END
 
+    // WOLFGATE(SideServer) START: who shares the database, who holds each account, and the money between servers
+    /// <summary>A game server that shares this database with others, and its sign of life.</summary>
+    public class WolfgateSideServer
+    {
+        /// <summary>Its row in the server table.</summary>
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.None)]
+        public int ServerId { get; set; }
+
+        /// <summary>WGSideRole.</summary>
+        public int Role { get; set; }
+
+        /// <summary>The run that is or was at work.</summary>
+        public Guid Instance { get; set; }
+
+        /// <summary>Until when it counts as running. Null once it has stopped.</summary>
+        public DateTime? AliveUntil { get; set; }
+    }
+
+    /// <summary>The server that holds an account. Only that one writes the account's characters.</summary>
+    public class WolfgateAccountLease
+    {
+        [Key]
+        public Guid UserId { get; set; }
+
+        public int ServerId { get; set; }
+
+        /// <summary>The run of the server that took it.</summary>
+        public Guid Instance { get; set; }
+
+        public DateTime Since { get; set; }
+
+        /// <summary>When its player last asked for their characters on another server.</summary>
+        public DateTime? Wanted { get; set; }
+    }
+
+    /// <summary>Money for a character whose account another server held. It is paid into the bank once.</summary>
+    public class WolfgateSideMail
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        /// <summary>The server that sent it, whose doing the payment is.</summary>
+        public int ServerId { get; set; }
+
+        /// <summary>Whether that was a side server, which counts it among what it added to the bank.</summary>
+        public bool FromSide { get; set; }
+
+        public int Amount { get; set; }
+
+        /// <summary>WGBankLedgerKind.</summary>
+        public int Kind { get; set; }
+
+        [MaxLength(128)]
+        public string Note { get; set; } = "";
+
+        public DateTime Time { get; set; }
+    }
+
+    /// <summary>What a side server has added to a character's bank in all. A round rollback reads it.</summary>
+    [PrimaryKey(nameof(ServerId), nameof(ProfileId))]
+    public class WolfgateSideTotal
+    {
+        public int ServerId { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public long Total { get; set; }
+    }
+
+    /// <summary>What a character has in a side server's own money.</summary>
+    [PrimaryKey(nameof(ServerId), nameof(ProfileId))]
+    public class WolfgateSideWallet
+    {
+        public int ServerId { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public int Balance { get; set; }
+    }
+    // WOLFGATE END
+
     // WOLFGATE(BankLedger) START: one movement of credits in or out of a character's bank account
     public class WolfgateBankLedger
     {
@@ -2642,6 +2755,9 @@ namespace Content.Server.Database
 
         /// <summary>WGBankLedgerKind.</summary>
         public int Kind { get; set; }
+
+        /// <summary>The server it happened on, where several share the database.</summary>
+        public int? ServerId { get; set; } // WOLFGATE(SideServer)
 
         /// <summary>Credits in (positive) or out (negative).</summary>
         public long Amount { get; set; }

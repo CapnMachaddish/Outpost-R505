@@ -16,6 +16,7 @@ public sealed partial class MonoCoinsManager
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
 
     private readonly ConcurrentDictionary<NetUserId, long> _cachedBalance = new();
 
@@ -75,6 +76,10 @@ public sealed partial class MonoCoinsManager
     /// <param name="balance">The new balance</param>
     public async Task SetMonoCoinsBalanceAsync(NetUserId userId, long balance)
     {
+        // WOLFGATE(SideServer) START: savings are the main server's, so the figure shown here must not move either
+        if (_wgSide.IsSide)
+            throw new Content.Server._WG.SideServer.WGSideRefusedException("A side server may not change savings.");
+        // WOLFGATE END
         var wasBalance = await GetMonoCoinsBalanceAsync(userId);
         _cachedBalance[userId] = Math.Max(0L, balance);
         if (_player.TryGetSessionById(userId, out var session)) {
@@ -91,6 +96,10 @@ public sealed partial class MonoCoinsManager
     /// <returns>The new balance</returns>
     public async Task<long> AddMonoCoinsAsync(NetUserId userId, long amount)
     {
+        // WOLFGATE(SideServer) START: savings are the main server's, so the figure shown here must not move either
+        if (_wgSide.IsSide)
+            throw new Content.Server._WG.SideServer.WGSideRefusedException("A side server may not change savings.");
+        // WOLFGATE END
         var wasBalance = await GetMonoCoinsBalanceAsync(userId);
         _cachedBalance[userId] = Math.Max(0L, _cachedBalance[userId] + amount);
         if (_player.TryGetSessionById(userId, out var session)) {
