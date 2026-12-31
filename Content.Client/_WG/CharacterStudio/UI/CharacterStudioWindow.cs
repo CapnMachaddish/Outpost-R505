@@ -29,7 +29,11 @@ namespace Content.Client._WG.CharacterStudio.UI;
 public sealed partial class CharacterStudioWindow : CustomMarkingWindow
 {
     private static readonly Vector2 WantedSize = new(1330, 830);
-    private static readonly Vector2 SmallestSize = new(1240, 690);
+    /// <summary>Fits a 1280x720 screen at a UI scale of 1.25.</summary>
+    private static readonly Vector2 SmallestSize = new(1024, 576);
+
+    /// <summary>The width from which the hint has room beside the dolls.</summary>
+    private const float HintBeside = 1180;
 
     /// <summary>Icons are shown at their drawn size, so that all of it fits a 1280x720 screen.</summary>
     private const int IconScale = 1;
@@ -37,8 +41,15 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <summary>How much of the title bar the rules get for each share of the title.</summary>
     private const float RulesShare = 5;
 
-    private const float LeftWidth = 232;
-    private const float RightWidth = 440;
+    private const float LeftWidth = 204;
+
+    /// <summary>The same in a window with room to spare.</summary>
+    private const float LeftWidthWide = 224;
+
+    private const float RightWidth = 376;
+
+    /// <summary>The width that names of settings have in front of them.</summary>
+    private const float FieldWidth = 112;
 
     private static readonly string[] FacingNames =
     {
@@ -127,20 +138,19 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
 
         InitializeDrawing();
         InitializeFrames();
-        InitializeStats(screen);
         InitializeMovement(screen);
 
-        var columns = Row(BuildLayers(), BuildCentre(), BuildRight());
+        // First, as the panels are filled with what these show.
+        var layers = BuildLayers();
+        var centre = BuildCentre();
+        var columns = Row(BuildRail(), layers, centre, BuildRight());
         columns.SeparationOverride = 6;
         columns.VerticalExpand = true;
-        if (_statsBeside)
-            columns.AddChild(_statsCard);
-
         if (_movementBeside)
             columns.AddChild(_movementPanel);
 
         // In the title bar, as a small screen has no height to spare for it. The title is short and takes the rest.
-        var rules = Warning("wg-character-studio-rules");
+        var rules = Mark("rules", Warning("wg-character-studio-rules"));
         rules.HorizontalExpand = true;
         rules.SizeFlagsStretchRatio = RulesShare;
         rules.VerticalAlignment = VAlignment.Center;
@@ -156,11 +166,10 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             {
                 Card(BuildTopBar()),
                 columns,
-                Card(BuildPreview()),
             },
         });
 
-        ShowStats(_statsBeside);
+        _room = BodiesEnabled ? StudioRoom.Build : StudioRoom.Paint;
         _markings.SaveAnswered += OnMarkingSaved;
         _markings.LibraryUpdated += OnLibraryUpdated;
         _markings.ArtLoaded += OnArtLoaded;
@@ -223,6 +232,8 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
 
     private void Shutdown()
     {
+        _highlight?.Orphan();
+        CloseFinds();
         _closePrompt?.Close();
         _replacePrompt?.Close();
         _browser?.Close();
@@ -296,6 +307,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <param name="step">Whether it can be undone, as what is added here can; what the studio was opened on can't.</param>
     public void OpenMarking(CustomMarkingEntry? entry, CustomMarkingArt art, string name, CustomMarking? replacing = null, bool step = false)
     {
+        EnterRoom(StudioRoom.Paint);
         var worn = replacing ?? entry?.ToWorn();
         foreach (var marking in _doc.Markings)
         {
@@ -327,13 +339,15 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <summary>Picks a layer to work on.</summary>
     public void Pick(StudioPick pick)
     {
-        MakeRoomForInspector();
         EndStroke();
         StopPlaying();
         if (pick != _pick)
             _lineEnd = null;
 
         _pick = pick;
+        if (RoomFor(pick) is var room && room != _room)
+            EnterRoom(room, room == StudioRoom.Build ? StudioTab.Shape : StudioTab.None);
+
         CheckPick();
         LoadSketch();
         DressBody();
@@ -354,23 +368,24 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <param name="edited">Whether the character looks different now, so the dolls have to catch up.</param>
     private void Changed(bool edited = true)
     {
-        // Before the inspector, which shows what goes with the mode.
-        var dressing = _mode == StudioMode.Clothing;
+        // Before the panels, which show what goes with the mode.
         CheckMode();
         _filling = true;
         try
         {
             FillLayers();
+            FillRoom();
             FillInspector();
             FillPoses();
             FillTopBar();
+            FinishPanel();
         }
         finally
         {
             _filling = false;
         }
 
-        UpdateMode();
+        FillShow();
         UpdateStack();
         UpdateDrawing();
         UpdateErrors();
@@ -379,9 +394,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         if (edited)
             SchedulePreview();
 
-        // The dolls show the garment worked on only in that mode.
-        if (dressing && _mode != StudioMode.Clothing)
-            RebuildDolls();
+        FollowRoom();
     }
 
     /// <summary>Runs an edit of the body, unless the controls are only being filled in from it.</summary>
@@ -521,10 +534,16 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <summary>A control with its name in front.</summary>
     private static BoxContainer Field(string loc, Control control)
     {
-        var label = FieldLabel(loc);
-        label.MinWidth = 90;
         control.HorizontalExpand = true;
-        return Row(label, control);
+        return Row(FieldName(loc), control);
+    }
+
+    /// <summary>The name in front of a control, as wide as the others.</summary>
+    private static Label FieldName(string loc)
+    {
+        var label = FieldLabel(loc);
+        label.MinWidth = FieldWidth;
+        return label;
     }
 
     private static Button TextButton(string loc, Action pressed)
@@ -689,10 +708,10 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             case Keyboard.Key.RBracket when !key.Control && Art.Frames > 1:
                 SetFrame(_frame + 1);
                 break;
-            case Keyboard.Key.LBracket when !key.Control && _posePanel.Visible:
+            case Keyboard.Key.LBracket when !key.Control && HasFrames:
                 StepPose(-1);
                 break;
-            case Keyboard.Key.RBracket when !key.Control && _posePanel.Visible:
+            case Keyboard.Key.RBracket when !key.Control && HasFrames:
                 StepPose(1);
                 break;
             case Keyboard.Key.Left when Arrow(-1, 0):
@@ -740,23 +759,11 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             case Keyboard.Key.NumpadAdd:
                 SetBrush(_sketch.Brush + 1);
                 return true;
-            case Keyboard.Key.Num1 when shift:
-                SetMode(StudioMode.Draw);
-                return true;
-            case Keyboard.Key.Num2 when shift:
-                SetMode(StudioMode.Arrange);
-                return true;
-            case Keyboard.Key.Num3 when shift:
-                SetMode(StudioMode.Clothing);
-                return true;
-            case Keyboard.Key.Num4 when shift:
-                SetMode(StudioMode.Anchors);
-                return true;
-            case Keyboard.Key.Num5 when shift:
-                SetMode(StudioMode.Frame);
+            case >= Keyboard.Key.Num1 and <= Keyboard.Key.Num5 when shift:
+                SetRoom((StudioRoom) (key - Keyboard.Key.Num1));
                 return true;
             case Keyboard.Key.Num6 when shift:
-                SetMode(StudioMode.Organs);
+                SetRoom(StudioRoom.Build, StudioTab.Abilities);
                 return true;
             case Keyboard.Key.Num1:
                 SetLayer(ArtLayer.Drawing);
@@ -767,7 +774,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             case Keyboard.Key.Num3:
                 SetLayer(ArtLayer.Glow);
                 return true;
-            case Keyboard.Key.T when _posePanel.Visible || _movementOpen:
+            case Keyboard.Key.T when _doc.Body != null || _movementOpen:
                 ShowMovement(!_movementOpen);
                 return true;
             case Keyboard.Key.Space when shift && _movementPanel.VisibleInTree:
@@ -776,7 +783,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             case Keyboard.Key.Space when Art.Frames > 1:
                 SetPlaying(!_playing);
                 return true;
-            case Keyboard.Key.Space when _posePanel.Visible && MotionFrames != null:
+            case Keyboard.Key.Space when HasFrames && MotionFrames != null:
                 SetPlayingMotion(!_playingMotion);
                 return true;
             default:

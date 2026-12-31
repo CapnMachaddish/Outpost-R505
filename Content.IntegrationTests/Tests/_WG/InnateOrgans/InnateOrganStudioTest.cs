@@ -31,7 +31,7 @@ using ServerBodyRigSystem = Content.Server._WG.BodyRig.BodyRigSystem;
 
 namespace Content.IntegrationTests.Tests._WG.InnateOrgans;
 
-/// <summary>The studio's Organs mode on the species' own body and on a custom one, and organs in a custom body's tail and wings.</summary>
+/// <summary>The studio's organs on the species' own body and on a custom one, and organs in a custom body's tail and wings.</summary>
 [TestOf(typeof(CharacterStudioWindow))]
 public sealed class InnateOrganStudioTest : InteractionTest
 {
@@ -254,7 +254,7 @@ public sealed class InnateOrganStudioTest : InteractionTest
             Assert.That(problems(), Has.Count.EqualTo(3), "A human has no tail, and it is too much.");
 
             var stats = (BodyRigStatsPanel) typeof(CharacterStudioWindow).GetField("_stats", Private)!.GetValue(_window)!;
-            Call("ShowStats", true);
+            _window.SetRoom(StudioRoom.Check);
             Assert.That(stats.Stats.Count(stat => stat.Group == BodyRigStatGroup.Organs), Is.EqualTo(3), "The gas and two organs.");
         });
     }

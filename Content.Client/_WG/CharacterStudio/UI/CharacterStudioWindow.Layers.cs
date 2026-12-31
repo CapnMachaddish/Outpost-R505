@@ -17,15 +17,15 @@ namespace Content.Client._WG.CharacterStudio.UI;
 public sealed partial class CharacterStudioWindow
 {
     private StudioLayerTree _tree = default!;
-    private Control _partButtons = default!;
-    private Button _customButton = default!;
-    private CustomMarkingIconButton _addPart = default!;
-    private CustomMarkingIconButton _copyPart = default!;
-    private CustomMarkingIconButton _mirrorPart = default!;
-    private CustomMarkingIconButton _removePart = default!;
+    private BoxContainer _layers = default!;
+    private StudioMenu _addMenu = default!;
+    private Button _addPart = default!;
+    private Button _addLoose = default!;
     private Button _addMarking = default!;
-    private Button _removeMarking = default!;
-    private Button _merge = default!;
+    private BaseButton _copyPart = default!;
+    private BaseButton _mirrorPart = default!;
+    private BaseButton _merge = default!;
+    private BaseButton _remove = default!;
 
     /// <summary>Adds one of the character's species markings to a custom body, which shows none of them otherwise.</summary>
     private OptionButton _regular = default!;
@@ -43,37 +43,51 @@ public sealed partial class CharacterStudioWindow
         _tree.Hovered += pick => _hovered = pick;
         _tree.ShownToggled += SetShown;
 
-        _addPart = Command("add", "wg-character-studio-part-add", AddPart);
-        _copyPart = Command("sides", "wg-character-studio-part-copy", CopyPart);
-        _mirrorPart = Command("mirror", "wg-character-studio-part-mirror", MirrorPart);
-        _removePart = Command("trash", "wg-character-studio-part-remove", RemovePart);
-        _partButtons = Row(FieldLabel("wg-character-studio-parts"), _addPart, _copyPart, _mirrorPart, _removePart);
+        _copyPart = ToolRow("duplicate", GlyphButton("clone", CopyPart));
+        _mirrorPart = ToolRow("mirror-copy", Command("mirror", "wg-character-studio-part-mirror", MirrorPart));
+        _merge = ToolRow("merge", GlyphButton("arrows-down-to-line", Merge));
+        _remove = ToolRow("remove", Command("trash", "wg-character-studio-part-remove", Remove));
+        Mark("eye", _tree);
+        Mark("drag", _tree);
 
-        _regular = new OptionButton { HorizontalExpand = true };
+        var buttons = Row(Wide(BuildAdd()), _copyPart, _mirrorPart, _merge, _remove);
+        buttons.SeparationOverride = 0;
+        _layers = Column(
+            Heading("wg-character-studio-layers"),
+            new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, Children = { _tree } },
+            buttons);
+        _layers.SetWidth = LeftWidth;
+        return Card(_layers);
+    }
+
+    /// <summary>The one button that adds layers, with a menu of what can be added.</summary>
+    private Control BuildAdd()
+    {
+        _addMenu = new StudioMenu(Loc.GetString("wg-studio-add")) { ToolTip = Loc.GetString("wg-studio-add-tooltip") };
+        _addPart = ToolButton("add-part", AddPart, _addMenu);
+        _addMarking = ToolButton("add-marking", AddMarking, _addMenu);
+        // Its arrow takes room that it doesn't ask for.
+        _regular = new OptionButton { MinWidth = 180 };
         _regular.OnItemSelected += args =>
         {
             _regular.SelectId(0);
-            if (args.Id > 0)
-                AddRegular(_regularMarkings[args.Id - 1]);
+            if (args.Id <= 0)
+                return;
+
+            _addMenu.Close();
+            AddRegular(_regularMarkings[args.Id - 1]);
         };
+        _addLoose = ToolButton("add-library", () =>
+        {
+            OpenBrowser();
+            _browser?.Show(StudioLibraryTab.MyParts);
+        }, _addMenu);
+        foreach (var control in new Control[] { _addPart, _addMarking, ToolRow("add-species", _regular, _addMenu), _addLoose })
+        {
+            _addMenu.Items.AddChild(control);
+        }
 
-        _customButton = TextButton("wg-character-studio-make-custom", MakeCustom);
-        _addMarking = TextButton("wg-character-studio-marking-add", AddMarking);
-        _addMarking.HorizontalExpand = true;
-        _removeMarking = TextButton("wg-character-studio-marking-remove", RemoveMarking);
-        _removeMarking.HorizontalExpand = true;
-        _merge = TextButton("wg-character-studio-merge", Merge);
-
-        var column = Column(
-            Heading("wg-character-studio-layers"),
-            new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, Children = { _tree } },
-            _customButton,
-            _partButtons,
-            _regular,
-            Row(_addMarking, _removeMarking),
-            _merge);
-        column.SetWidth = LeftWidth;
-        return Card(column);
+        return _addMenu;
     }
 
     private void FillLayers()
@@ -102,9 +116,8 @@ public sealed partial class CharacterStudioWindow
         if (_hovered is { } hovered && _tree.Rows.All(row => row.Layer != hovered))
             _hovered = null;
 
-        _customButton.Visible = body == null && BodiesEnabled;
-        _partButtons.Visible = body != null;
-        _regular.Visible = body != null;
+        _addPart.Visible = _addLoose.Visible = _regular.Visible = body != null;
+        _copyPart.Visible = _mirrorPart.Visible = BodiesEnabled;
         FillRegular();
         var full = NoRoom(1);
         var unpicked = PickedPart == null ? Loc.GetString("wg-character-studio-reason-pick-part") : null;
@@ -115,11 +128,10 @@ public sealed partial class CharacterStudioWindow
             full ?? (_regularMarkings.Count == 0 ? Loc.GetString("wg-character-studio-reason-regular") : null));
         Allow(_copyPart, Loc.GetString("wg-character-studio-part-copy"), unpicked ?? crowded);
         Allow(_mirrorPart, Loc.GetString("wg-character-studio-part-mirror"), unpicked ?? crowded);
-        Allow(_removePart, Loc.GetString("wg-character-studio-part-remove"), unpicked);
         Allow(_addMarking, Loc.GetString("wg-custom-marking-tile-new-tooltip"),
             HasRoom(CustomMarkingPlacement.Skin) ? null : Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)));
-        Allow(_removeMarking, Loc.GetString("wg-character-studio-marking-remove-tooltip"),
-            PickedMarking == null ? Loc.GetString("wg-character-studio-reason-pick-marking") : null);
+        Allow(_remove, Loc.GetString(PickedMarking != null ? "wg-character-studio-marking-remove-tooltip" : "wg-character-studio-part-remove"),
+            PickedPart == null && PickedMarking == null ? Loc.GetString("wg-character-studio-reason-pick") : null);
         FillMerge();
 
         string? NoRoom(int parts) => body?.Parts.Count + parts > MaxParts
@@ -292,11 +304,13 @@ public sealed partial class CharacterStudioWindow
             if (part.Depth[Facing] != BodyRigDepth.Body)
                 chips.Add(Loc.GetString($"wg-character-studio-chip-{part.Depth[Facing].ToString().ToLowerInvariant()}"));
 
+            // The row may have no room for them.
+            var about = string.Join(", ", chips.Prepend(kind).ToList());
             if (chips.Count == 0)
                 chips.Add(kind);
 
             _tree.Add(StudioPick.Part(i), indent, PartName(i), string.Join(" ", chips),
-                Loc.GetString("wg-character-studio-part-tooltip", ("name", PartName(i)), ("kind", kind)),
+                Loc.GetString("wg-character-studio-part-tooltip", ("name", PartName(i)), ("kind", about)),
                 _pick == StudioPick.Part(i), !_hidden.Contains(i));
             AddParts(body, i, indent + 1);
         }
@@ -414,6 +428,15 @@ public sealed partial class CharacterStudioWindow
         EditBody(body => _pick = StudioPick.Part(add(body)));
     }
 
+    /// <summary>Takes the picked layer away.</summary>
+    private void Remove()
+    {
+        if (PickedMarking != null)
+            RemoveMarking();
+        else
+            RemovePart();
+    }
+
     private void RemovePart()
     {
         if (PickedPart == null)
@@ -460,7 +483,7 @@ public sealed partial class CharacterStudioWindow
             return;
 
         LeaveFrame();
-        SetMode(StudioMode.Draw);
+        SetRoom(StudioRoom.Paint);
         var placement = slot switch
         {
             UnderwearSlot.Top => CustomMarkingPlacement.UndergarmentTop,
@@ -491,6 +514,7 @@ public sealed partial class CharacterStudioWindow
         var key = _doc.AddMarking(new StudioMarking { Art = new CustomMarkingArt(_doc.Body?.Canvas ?? CustomMarkingRules.FrameSize), Slot = _slot, Placement = placement });
         _pick = StudioPick.Marking(key);
         _layer = ArtLayer.Drawing;
+        EnterRoom(StudioRoom.Paint);
         AfterEdit();
     }
 

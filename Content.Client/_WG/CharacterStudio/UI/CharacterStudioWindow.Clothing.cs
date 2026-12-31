@@ -15,7 +15,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.CharacterStudio.UI;
 
-// Clothing mode: what each limb is dressed as, in all garments at once or one by one. The canvas colours the limbs as
+// The Dress room's Clothes: what each limb is dressed as, in all garments at once or one by one. The canvas colours the limbs as
 // the human figure's parts they take cloth from, and hatches those that wear nothing.
 public sealed partial class CharacterStudioWindow
 {
@@ -45,8 +45,9 @@ public sealed partial class CharacterStudioWindow
     private readonly EntityUid?[] _outfitDolls = new EntityUid?[Outfits.Length];
     private readonly StudioDollView[] _outfitViews = new StudioDollView[Outfits.Length];
     private Control _clothingPanel = default!;
-    private Control _coloursCard = default!;
-    private Label _clothingLimb = default!;
+    private Control _clothingWears = default!;
+    private Control _clothingCloth = default!;
+    private Button _dressAll = default!;
     private RichTextLabel _clothingNote = default!;
     private RichTextLabel _clothingMixed = default!;
     private RichTextLabel _clothingUnworn = default!;
@@ -55,10 +56,10 @@ public sealed partial class CharacterStudioWindow
     private Button _clothingBare = default!;
     private Button _clothingUnder = default!;
     private Button _clothingAuto = default!;
-    private Button _clothingEach = default!;
+    private CheckBox _clothingEach = default!;
     private Control _garments = default!;
 
-    private Control BuildClothingPanel()
+    private Control BuildClothingPanel(StudioFold fold)
     {
         var group = new ButtonGroup();
         _garments = Row();
@@ -78,7 +79,6 @@ public sealed partial class CharacterStudioWindow
             _garments.AddChild(_garmentButtons[s]);
         }
 
-        _clothingLimb = new Label { ClipText = true, StyleClasses = { StyleWolfgate.StyleClassCreatorHeading } };
         _clothingNote = new RichTextLabel { HorizontalExpand = true };
         _clothingMixed = new RichTextLabel { HorizontalExpand = true };
         _clothingUnworn = new RichTextLabel { HorizontalExpand = true };
@@ -96,14 +96,11 @@ public sealed partial class CharacterStudioWindow
         }
 
         _clothingAuto.HorizontalExpand = true;
-        _clothingEach = new Button
-        {
-            Text = Loc.GetString("wg-character-studio-clothing-each"),
-            ToolTip = Loc.GetString("wg-character-studio-clothing-each-tooltip"),
-            ToggleMode = true,
-            StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
-        };
-        _clothingEach.OnToggled += args => SetPerGarment(args.Pressed);
+        _clothingAuto.ToolTip = Loc.GetString("wg-character-studio-clothing-auto-tooltip");
+        _dressAll = ToolButton("dress-all", SetWearByKind);
+        _dressAll.ToolTip = Loc.GetString("wg-character-studio-clothing-auto-every-tooltip");
+        _clothingEach = ToolCheck("per-garment", false, SetPerGarment);
+        _clothingEach.ToolTip = Loc.GetString("wg-character-studio-clothing-each-tooltip");
 
         var outfits = Row();
         for (var i = 0; i < Outfits.Length; i++)
@@ -117,18 +114,19 @@ public sealed partial class CharacterStudioWindow
             });
         }
 
-        return Column(
-            Heading("wg-character-studio-mode-clothing"),
-            _clothingLimb,
-            _figure,
-            Row(_clothingWrap, _clothingUnder, _clothingBare, _clothingAuto),
+        BuildClothSide();
+        fold.Put(_clothingEach, _garments, _clothingUnworn, _clothSides);
+        fold.Count(_clothingEach, () => _perGarment);
+        fold.Count(_clothSides.From.Parent!, () => _clothSides.From.SelectedId != 0);
+        fold.Count(_clothSides.Turn.Parent!, () => _clothSides.Turn.SelectedId != 0);
+        fold.Count(_clothSides.Dark, () => _clothSides.Dark.Pressed);
+        return _clothingPanel = Column(
+            _clothingWears = ToolBlock("wears", _figure),
+            _clothingCloth = ToolBlock("cloth", Row(_clothingAuto, _clothingWrap, _clothingUnder, _clothingBare)),
             _clothingNote,
             _clothingMixed,
-            BuildClothSide(),
-            outfits,
-            _clothingEach,
-            _garments,
-            _clothingUnworn);
+            _dressAll,
+            ToolRow("test-outfits", outfits));
     }
 
     /// <summary>Dresses limbs garment by garment, or in all of them at once.</summary>
@@ -195,7 +193,9 @@ public sealed partial class CharacterStudioWindow
         var garment = Loc.GetString($"wg-character-studio-garment-{slot.ToLowerInvariant()}");
         var part = PickedPart;
         var wears = part == null ? null : _perGarment ? part.Wears[_garment] : StudioBody.DressedAs(body, _pick.Id);
-        _garments.Visible = _perGarment;
+        _clothingWears.Visible = _clothingCloth.Visible = _clothingEach.Visible = part != null;
+        _dressAll.Visible = part == null;
+        _garments.Visible = _perGarment && part != null;
         FillClothSide(part);
         _figure.Slot = _perGarment ? _garment : -1;
         _figure.Wears = wears ?? BodyRigWear.None;
@@ -210,18 +210,9 @@ public sealed partial class CharacterStudioWindow
         Allow(_clothingWrap, Loc.GetString("wg-character-studio-clothing-wrap-tooltip"), missing ?? unwrappable);
         Allow(_clothingUnder, Loc.GetString("wg-character-studio-clothing-under-tooltip"), missing);
         Allow(_clothingBare, Loc.GetString("wg-character-studio-clothing-bare-tooltip"), missing);
-        _clothingAuto.Text = Loc.GetString(part == null ? "wg-character-studio-clothing-auto-every" : "wg-character-studio-clothing-auto");
-        _clothingAuto.ToolTip = Loc.GetString(part == null ? "wg-character-studio-clothing-auto-every-tooltip" : "wg-character-studio-clothing-auto-tooltip");
-        if (part == null)
-        {
-            _clothingLimb.Text = Loc.GetString("wg-character-studio-clothing-pick");
-            _clothingNote.SetMessage(Loc.GetString("wg-character-studio-clothing-note"));
-        }
-        else
-        {
-            _clothingLimb.Text = PartName(_pick.Id);
-            _clothingNote.SetMessage(_perGarment ? GarmentNote(body, garment) : LimbNote(body, part, wears));
-        }
+        _clothingNote.SetMessage(part == null ? Loc.GetString("wg-character-studio-clothing-note")
+            : _perGarment ? GarmentNote(body, garment)
+            : LimbNote(body, part, wears));
 
         var mixed = part == null ? string.Empty : MixedNote(part);
         _clothingMixed.Visible = mixed.Length > 0;
@@ -229,7 +220,7 @@ public sealed partial class CharacterStudioWindow
 
         // What nobody wears can't be seen on the dolls.
         var worn = _dolls[0] is { } doll && _entMan.System<InventorySystem>().TryGetSlotEntity(doll, slot, out _);
-        _clothingUnworn.Visible = _perGarment && !worn;
+        _clothingUnworn.Visible = _garments.Visible && !worn;
         _clothingUnworn.SetMessage(Loc.GetString("wg-character-studio-clothing-unworn", ("garment", garment)));
     }
 

@@ -38,7 +38,7 @@ public sealed partial class CharacterStudioWindow
         _visor.OnToggled += args => EditBody(body => WGVisorParts.Set(body, _pick.Id, args.Pressed));
         _editVisor = TextButton("wg-visor-studio-edit",
             () => UserInterfaceManager.GetUIController<CharacterStudioUIController>().EditVisor?.Invoke(this));
-        return Row(_visor, _editVisor);
+        return Row(ToolRow("visor", _visor), ToolRow("visor-edit", _editVisor));
     }
 
     private void FillVisor(BodyRigPart part)

@@ -157,7 +157,7 @@ public sealed class StudioLayerTree : BoxContainer
     }
 }
 
-/// <summary>A row's name and the notes after it, which get only the width the name leaves.</summary>
+/// <summary>A row's name and the notes after it, which are left out where the name leaves them no room.</summary>
 public sealed class StudioRowText : Control
 {
     private const float Gap = 4;
@@ -185,7 +185,10 @@ public sealed class StudioRowText : Control
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
         var name = MathF.Min(_name.DesiredSize.X, finalSize.X);
-        var notes = MathF.Max(0, finalSize.X - name - Gap);
+        var notes = finalSize.X - name - Gap;
+        if (notes < _notes.DesiredSize.X)
+            notes = 0;
+
         _name.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(name, finalSize.Y)));
         _notes.Arrange(UIBox2.FromDimensions(new Vector2(finalSize.X - notes, 0), new Vector2(notes, finalSize.Y)));
         return finalSize;
@@ -244,7 +247,7 @@ public sealed class StudioLayerRow : ContainerButton
         _name = new Label { VerticalAlignment = VAlignment.Center };
         _chips = new Label
         {
-            ClipText = true,
+            RectClipContent = true,
             Align = Label.AlignMode.Right,
             VerticalAlignment = VAlignment.Center,
             StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel },

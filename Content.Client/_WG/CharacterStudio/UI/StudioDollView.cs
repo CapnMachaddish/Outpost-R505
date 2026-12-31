@@ -9,7 +9,7 @@ namespace Content.Client._WG.CharacterStudio.UI;
 /// <summary>A doll as the game draws it, at the largest whole zoom its body's canvas fits in.</summary>
 public sealed class StudioDollView : Control
 {
-    private const float Side = 128;
+    private const float Side = 64;
 
     private readonly bool _crop;
     private readonly IEntityManager _entMan;

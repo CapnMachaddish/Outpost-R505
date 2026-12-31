@@ -89,10 +89,11 @@ public sealed class CustomMarkingWindowsTest
             var icons = Descendants(editor).OfType<CustomMarkingIconButton>().ToList();
             Assert.That(icons, Has.Count.GreaterThanOrEqualTo(14), "the tools, undo and redo and the facing operations are icon buttons");
             Assert.That(icons.All(icon => !string.IsNullOrEmpty(icon.ToolTip)), Is.True, "every icon button has a tooltip");
-            Assert.That(icons.Single(icon => icon.ToolTip == Loc.GetString("wg-custom-marking-editor-symmetry")).ToggleMode,
-                Is.True, "mirror drawing is switched on and off");
-            Assert.That(icons.Single(icon => icon.ToolTip == Loc.GetString("wg-custom-marking-editor-side-mirror")).ToggleMode,
-                Is.True, "side mirroring is switched on and off");
+            var boxes = Descendants(editor).OfType<CheckBox>().ToList();
+            Assert.That(boxes.Count(box => box.ToolTip == Loc.GetString("wg-custom-marking-editor-symmetry")), Is.EqualTo(1),
+                "mirror drawing is switched on and off");
+            Assert.That(boxes.Count(box => box.ToolTip == Loc.GetString("wg-custom-marking-editor-side-mirror")), Is.EqualTo(1),
+                "side mirroring is switched on and off");
 
             // An animated marking's frames have their controls, and the tools say what they do on the drawing.
             foreach (var loc in FrameControls)
@@ -119,7 +120,7 @@ public sealed class CustomMarkingWindowsTest
                 Assert.That(Descendants(editor).OfType<FloatSpinBox>().Single(box => box.Name == "FrameTime").Parent!.Visible, Is.False);
 
                 // The front has no other side to be copied to.
-                var copy = icons.Single(icon => IsFor(icon, Loc.GetString("wg-custom-marking-editor-mirror", ("layer", "drawing"))));
+                var copy = Descendants(editor).OfType<Button>().Single(button => IsFor(button, Loc.GetString("wg-custom-marking-editor-mirror", ("layer", "drawing"))));
                 Assert.That(copy.Disabled, Is.True);
                 Assert.That(copy.ToolTip, Does.EndWith(Loc.GetString("wg-custom-marking-editor-mirror-sides")));
             });
@@ -135,8 +136,8 @@ public sealed class CustomMarkingWindowsTest
             Assert.That(opacityBox.Value, Is.EqualTo(40f));
 
             // The body's hair can be left out of the picture, to see what is under it; it is there to start with.
-            Assert.That(Descendants(editor).OfType<CheckBox>().Count(box => box.Text == Loc.GetString("wg-character-studio-view-hair")),
-                Is.EqualTo(1));
+            Assert.That(Descendants(editor).OfType<StudioMenu>().SelectMany(menu => menu.Items.Children).OfType<CheckBox>()
+                .Count(box => box.Text == StudioTools.Get("show-hair").Label), Is.EqualTo(1));
             Assert.That(Descendants(editor).OfType<CustomMarkingCanvas>().Select(canvas => canvas.HideHair), Has.All.False);
 
             // The library shows each marking from its finished sprite, so an animated one plays there.

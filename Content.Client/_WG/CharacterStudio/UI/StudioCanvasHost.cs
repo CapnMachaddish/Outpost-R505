@@ -25,6 +25,13 @@ public sealed class StudioCanvasHost : Control
 
     private int _size;
 
+    /// <summary>Shows the whole canvas again.</summary>
+    public void Fit()
+    {
+        _cell = 0;
+        InvalidateArrange();
+    }
+
     public StudioCanvasHost(CustomMarkingCanvas canvas)
     {
         _canvas = canvas;

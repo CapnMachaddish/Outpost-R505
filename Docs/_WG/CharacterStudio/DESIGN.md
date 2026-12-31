@@ -53,6 +53,10 @@ Read into that by this design, for the owner to confirm or change:
 
 Steps 0 to 4 are built. Where the code differs from the plan below, and why:
 
+- **Rooms.** Since 2026-12-31 the modes, the inspector and the doll bar described here and below are five rooms: Paint, Build,
+  Dress, Animate and Check. The canvas, the layer list and four small dolls stay in place, and the panel on the right holds
+  only the room's tools, the rare ones in a fold. The module README has what is where and under which name. What a tool does,
+  and what is saved, didn't change. The window is at least 1024x576, for a 1280x720 screen at a UI scale of 1.25.
 - **The canvas stayed in `CustomMarkings`**, with the frame strip, the colour sampler and the library window: they
   know nothing of bodies, and the library window and the creator's tiles use them too. Only the editor window moved,
   split into a partial per panel. The old builder and its test are gone.

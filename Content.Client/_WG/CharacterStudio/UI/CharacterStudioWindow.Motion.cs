@@ -41,7 +41,7 @@ public sealed partial class CharacterStudioWindow
     private OptionButton _loopLeader = default!;
     private Button _newPose = default!;
     private Button _newLoop = default!;
-    private CustomMarkingIconButton _dropPose = default!;
+    private Button _dropPose = default!;
     private WrapContainer _poseRow = default!;
     private Button _makeMotion = default!;
     private CustomMarkingIconButton _playMotion = default!;
@@ -134,107 +134,6 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Most loops the server lets a body have.</summary>
     private int MaxLoops => MaxPoseFrames > 0 ? _bodies.Limits.Caps.Loops : 0;
 
-    private Control BuildPosePanel()
-    {
-        _motionPick = new OptionButton { HorizontalExpand = true, ToolTip = Loc.GetString("wg-character-studio-motion-pick-tooltip") };
-        _motionPick.OnItemSelected += args =>
-        {
-            if (args.Id >= FirstPoseRun)
-                PickMotion(BodyRigTrigger.Walk, BodyRigData.WalkOf(args.Id - FirstPoseRun, BodyRigGait.Run));
-            else if (args.Id >= FirstPoseWalk)
-                PickMotion(BodyRigTrigger.Walk, BodyRigData.WalkOf(args.Id - FirstPoseWalk));
-            else if (args.Id >= FirstLoop)
-                PickMotion(BodyRigTrigger.Loop, args.Id - FirstLoop);
-            else if (args.Id == TalkItem)
-                PickMotion(BodyRigTrigger.Talk, 0);
-            else if (args.Id == RunItem)
-                PickMotion(BodyRigTrigger.Walk, BodyRigData.WalkOf(-1, BodyRigGait.Run));
-            else
-                PickMotion(args.Id == 0 ? BodyRigTrigger.Walk : BodyRigTrigger.Pose, Math.Max(0, args.Id - 1));
-        };
-        _newPose = TextButton("wg-character-studio-pose-new", NewPose);
-        _newLoop = TextButton("wg-character-studio-loop-new", NewLoop);
-        _newPose.HorizontalExpand = true;
-        _newLoop.HorizontalExpand = true;
-        _loopWhen = Options<BodyRigWhen>("wg-character-studio-loop-when", when => EditPose(loop => loop.When = when));
-        _loopWhen.HorizontalExpand = true;
-        _loopWhen.ToolTip = Loc.GetString("wg-character-studio-loop-when-tooltip");
-        _loopRow = Row(FieldLabel("wg-character-studio-loop-when"), _loopWhen);
-        BuildTiming();
-        _poseName = new LineEdit { HorizontalExpand = true, SelectAllOnFocus = true, IsValid = text => text.Length <= BodyRigRules.MaxNameLength };
-        _poseName.OnTextEntered += _ => RenamePose();
-        _poseName.OnFocusExit += _ => RenamePose();
-        _posePlay = Options<BodyRigPlay>("wg-character-studio-pose-play", play =>
-        {
-            if (PickedPose is { Trigger: BodyRigTrigger.Pose })
-                EditBody(body => StudioBody.SetPlay(body, _motion.Number, play));
-            else
-                EditPose(loop => loop.Play = play);
-        });
-        _posePlay.HorizontalExpand = true;
-        _posePlay.ToolTip = Loc.GetString("wg-character-studio-pose-play-tooltip");
-        _poseStays = Check("wg-character-studio-pose-stays", "wg-character-studio-pose-stays-tooltip", false,
-            stays => EditPose(pose => pose.Stays = stays));
-        _poseFrom = new OptionButton { HorizontalExpand = true, ToolTip = Loc.GetString("wg-character-studio-pose-from-tooltip") };
-        _poseFrom.OnItemSelected += args => EditPose(pose => pose.From = args.Id - 1);
-        _poseFromRow = Row(FieldLabel("wg-character-studio-pose-from"), _poseFrom);
-        BuildStride();
-        _poseWalk = TextButton("wg-character-studio-pose-walk-make", PickWalk);
-        _poseWalk.HorizontalExpand = true;
-        _dropWalk = Command("trash", "wg-character-studio-pose-walk-delete", DropWalk);
-        _poseWalkRow = Row(_poseWalk, _dropWalk);
-        _dropPose = Command("trash", "wg-character-studio-pose-delete", DropPose);
-        _poseSettings = Column(
-            Row(FieldLabel("wg-character-studio-pose-name"), _poseName, _dropPose),
-            _loopRow,
-            _poseFromRow,
-            _poseEnd = Row(FieldLabel("wg-character-studio-pose-end"), _posePlay),
-            _loopWait,
-            _loopFollow,
-            _poseStays);
-        _poseRow = new WrapContainer { SeparationOverride = 2, CrossSeparationOverride = 2 };
-        _makeMotion = TextButton("wg-character-studio-motion-make", AddPose);
-        _playMotion = new CustomMarkingIconButton("play", Loc.GetString("wg-character-studio-motion-play"), IconScale) { ToggleMode = true };
-        _playMotion.AddStyleClass(StyleWolfgate.StyleClassCreatorToggle);
-        _playMotion.OnToggled += args => SetPlayingMotion(args.Pressed);
-        _addPose = Command("add", "wg-character-studio-motion-add", AddPose);
-        _removePose = Command("remove", "wg-character-studio-motion-remove", RemovePose);
-        _poseEarlier = Command("left", "wg-character-studio-motion-earlier", () => MovePose(-1));
-        _poseLater = Command("right", "wg-character-studio-motion-later", () => MovePose(1));
-        _poseTimeAll = Command("timeall", "wg-character-studio-motion-time-all", () =>
-        {
-            if (PoseFrame is { } picked)
-                EditBody(body => FramesOf(body)!.ForEach(frame => frame.Time = picked.Time));
-        });
-        _ghostBox = Check("wg-custom-marking-editor-onion-skin", "wg-character-studio-motion-ghost-tooltip", true, _ => UpdateStack());
-        _poseTime = new FloatSpinBox(0.01f, 2)
-        {
-            Name = "PoseTime",
-            HorizontalExpand = true,
-            IsValid = seconds => MathF.Round(seconds * 1000) is >= BodyRigRules.MinFrameTime and <= BodyRigRules.MaxFrameTime,
-        };
-        _poseTime.OnValueChanged += args =>
-        {
-            // The box says so whenever it loses the keyboard, too.
-            var time = (int) MathF.Round(args.Value * 1000);
-            if (PoseFrame?.Time != time)
-                EditFrame((_, frame) => frame.Time = time);
-        };
-        _resetPose = TextButton("wg-character-studio-motion-reset", () =>
-        {
-            if (PickedPart != null)
-                EditFrame((body, frame) => StudioBody.ResetPart(body, frame, _pick.Id));
-        });
-        _poseTimeRow = Row(FieldLabel("wg-character-studio-motion-time"), _poseTime, _resetPose);
-        var heading = Heading("wg-character-studio-motion");
-        heading.HorizontalExpand = true;
-        _poseControls = Column(
-            _poseRow,
-            Row(_playMotion, _addPose, _removePose, _poseEarlier, _poseLater, _poseTimeAll, _ghostBox),
-            _poseTimeRow);
-        return _posePanel = Column(Row(heading, _makeMotion), Row(_newPose, _newLoop), _motionPick, _poseSettings, _poseWalkRow, _strideRow, _poseControls, _movementButton);
-    }
-
     /// <summary>Makes what sets how far the body goes in a round of the walk worked on.</summary>
     private void BuildStride()
     {
@@ -251,18 +150,11 @@ public sealed partial class CharacterStudioWindow
             if (PickedWalk is { } walk && walk.Stride != stride)
                 EditStride(stride);
         };
-        var label = FieldLabel("wg-character-studio-stride");
-        label.MouseFilter = MouseFilterMode.Pass;
-        // The box's own parts are what is pointed at.
-        foreach (var control in _stride.Children.Append(label))
-        {
-            control.ToolTip = Loc.GetString("wg-character-studio-stride-tooltip", ("max", BodyRigRules.MaxStride));
-        }
-
+        _stride.ToolTip = Loc.GetString("wg-character-studio-stride-tooltip", ("max", BodyRigRules.MaxStride));
         var suggest = TextButton("wg-character-studio-stride-suggest", SuggestStride);
         suggest.Name = "SuggestStride";
         suggest.ToolTip = Loc.GetString("wg-character-studio-stride-suggest-tooltip");
-        _strideRow = Row(label, _stride, suggest);
+        _strideRow = ToolBlock("stride", Row(_stride, suggest));
     }
 
     /// <summary>The walk or the run worked on, or null while that is something else or has no frames.</summary>
@@ -298,19 +190,12 @@ public sealed partial class CharacterStudioWindow
             loop.LongestWait = wait;
             loop.ShortestWait = Math.Min(wait, loop.ShortestWait);
         });
-        var waits = FieldLabel("wg-character-studio-loop-wait");
-        _loopWait = Column(waits, Row(_shortestWait, FieldLabel("wg-character-studio-loop-wait-to"), _longestWait));
-        var tip = Loc.GetString("wg-character-studio-loop-wait-tooltip", ("max", BodyRigRules.MaxLoopWait / 1000));
-        waits.MouseFilter = MouseFilterMode.Pass;
-        // The boxes' own parts are what is pointed at.
-        foreach (var control in _shortestWait.Children.Concat(_longestWait.Children).Append(waits))
-        {
-            control.ToolTip = tip;
-        }
+        _loopWait = ToolBlock("loop-wait", Row(_shortestWait, FieldLabel("wg-character-studio-loop-wait-to"), _longestWait));
+        _loopWait.ToolTip = Loc.GetString("wg-character-studio-loop-wait-tooltip", ("max", BodyRigRules.MaxLoopWait / 1000));
 
-        _loopLeader = new OptionButton { HorizontalExpand = true, ToolTip = Loc.GetString("wg-character-studio-loop-follow-tooltip") };
+        _loopLeader = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-loop-follow-tooltip") };
         _loopLeader.OnItemSelected += args => EditPose(loop => loop.Follows = args.Id - 1);
-        _loopFollow = Row(FieldLabel("wg-character-studio-loop-follow"), _loopLeader);
+        _loopFollow = ToolField("loop-follow", _loopLeader);
     }
 
     /// <summary>A box for one of a loop's waits, in seconds.</summary>
@@ -364,10 +249,11 @@ public sealed partial class CharacterStudioWindow
     private void FillPoses()
     {
         var count = MotionFrames?.Count ?? 0;
-        var shows = _doc.Body != null && PickedMarking == null && _mode is StudioMode.Draw or StudioMode.Arrange or StudioMode.Anchors;
-        _posePanel.Visible = shows && (MaxPoseFrames > 0 || _doc.Body!.Animations.Count > 0);
-        // There is nothing to stop it with while the panel is away.
-        if (!_posePanel.Visible && _playingMotion)
+        _posePanel.Visible = _room == StudioRoom.Animate && HasFrames;
+        _markingOrder.Visible = _room == StudioRoom.Animate && HasMarkingFrames;
+        _frameItems.Visible = _posePanel.Visible && PoseFrame != null;
+        // There is nothing to stop it with in the other rooms.
+        if (!HasFrames && _playingMotion)
             SetPlayingMotion(false);
 
         if (_doc.Body == null)
@@ -376,6 +262,10 @@ public sealed partial class CharacterStudioWindow
         _makeMotion.Visible = count == 0;
         _poseControls.Visible = count > 0;
         FillPose();
+        // An animation of the body stays the one worked on while a marking is picked, but isn't what the panel is about.
+        if (!_posePanel.Visible)
+            _poseWalkRow.Visible = _loopFollow.Visible = _dropRow.Visible = false;
+
         if (_poseButtons.Count != count + 1)
             MakePoseButtons(count);
 
@@ -502,12 +392,14 @@ public sealed partial class CharacterStudioWindow
 
         var pose = PickedPose;
         FillWalk(pose);
-        _poseSettings.Visible = pose != null;
+        _poseSettings.Visible = _dropRow.Visible = pose != null;
+        _loopFollow.Visible = false;
         if (pose == null)
             return;
 
         var loop = pose.Trigger == BodyRigTrigger.Loop;
         _loopRow.Visible = loop;
+        _poseNameLabel.Text = StudioTools.Get(loop ? "loop-name" : "pose-name").Label;
         FillTiming(pose);
         _poseStays.Visible = !loop;
         _poseFromRow.Visible = !loop;
@@ -622,6 +514,7 @@ public sealed partial class CharacterStudioWindow
         if (_doc.Body?.Count(BodyRigTrigger.Pose) >= MaxPoses || FullReason(false) != null)
             return;
 
+        KeepFrame();
         EditBody(body =>
         {
             _motion = (BodyRigTrigger.Pose, StudioBody.AddPose(body, number => Loc.GetString("wg-character-studio-pose-default", ("number", number))));
@@ -651,6 +544,7 @@ public sealed partial class CharacterStudioWindow
         if (WalkReason() != null)
             return;
 
+        KeepFrame();
         var number = BodyRigData.WalkOf(_motion.Number);
         EditBody(body =>
         {
@@ -683,6 +577,7 @@ public sealed partial class CharacterStudioWindow
         if (LoopReason() != null)
             return;
 
+        KeepFrame();
         EditBody(body =>
         {
             _motion = (BodyRigTrigger.Loop, StudioBody.AddLoop(body, _pick.Id, PartName(_pick.Id)));
@@ -733,6 +628,9 @@ public sealed partial class CharacterStudioWindow
 
     private void PickPose(int pose, bool plays)
     {
+        if (pose >= 0)
+            KeepFrame();
+
         EndStroke();
         _playingMotion = plays;
         _pose = Math.Clamp(pose, -1, (MotionFrames?.Count ?? 0) - 1);
@@ -765,8 +663,11 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Adds a frame after the one picked, as a copy of it, and picks it.</summary>
     private void AddPose()
     {
-        if (FullReason() == null)
-            EditBody(body => _pose = StudioBody.AddFrame(body, _motion.Trigger, _pose, _motion.Number));
+        if (FullReason() != null)
+            return;
+
+        KeepFrame();
+        EditBody(body => _pose = StudioBody.AddFrame(body, _motion.Trigger, _pose, _motion.Number));
     }
 
     private void RemovePose()
@@ -800,13 +701,16 @@ public sealed partial class CharacterStudioWindow
     private void SetPlayingMotion(bool playing)
     {
         _playingMotion = playing;
-        _playMotion.Pressed = playing;
+        _playMotion.Pressed = _framePlay.Pressed = playing;
         ShowPoses();
     }
 
     /// <summary>Keeps the animation and the frame picked among those there are.</summary>
     private void CheckPose()
     {
+        if (!KeepsFrame)
+            _pose = -1;
+
         if (BodyRigRules.IsNamed(_motion.Trigger))
         {
             var others = _doc.Body?.Count(_motion.Trigger) ?? 0;

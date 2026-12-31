@@ -56,77 +56,6 @@ public sealed partial class CharacterStudioWindow
     /// <summary>How far an anchor or the frame has been dragged.</summary>
     private Vector2i _dragged;
 
-    public void SetMode(StudioMode mode)
-    {
-        if (ModeReason(mode) != null)
-            return;
-
-        MakeRoomForInspector();
-        // Items are on the body, and in the frame picked; a marking's art is over the standing body.
-        if (mode == StudioMode.Anchors && PickedMarking != null)
-            Pick(StudioPick.Body);
-
-        // Both are for the standing body, though the frame picked isn't shown while a marking is.
-        if (mode is StudioMode.Clothing or StudioMode.Frame or StudioMode.Organs)
-            LeaveFrame();
-
-        EndStroke();
-        var rebuild = mode != _mode && (mode == StudioMode.Clothing || _mode == StudioMode.Clothing);
-        _mode = mode;
-        // The dolls show the garment worked on only in that mode, where they have an outfit on to show it with.
-        if (rebuild)
-        {
-            if (mode == StudioMode.Clothing && _outfit.SelectedId == 0)
-                _outfit.SelectId(PlainOutfit);
-
-            RebuildDolls();
-        }
-
-        UpdateMode();
-        UpdateStack();
-        UpdateMirror();
-        UpdateTools();
-        _filling = true;
-        FillInspector();
-        FillPoses();
-        _filling = false;
-        FillOrgans();
-        FollowGarment();
-    }
-
-    /// <summary>Why a mode has nothing to work on, or null when it does.</summary>
-    private string? ModeReason(StudioMode mode)
-    {
-        return mode switch
-        {
-            StudioMode.Arrange when !CanDraw => NothingPicked,
-            StudioMode.Clothing or StudioMode.Anchors or StudioMode.Frame when _doc.Body == null => Loc.GetString("wg-character-studio-reason-custom"),
-            StudioMode.Anchors when AnchorChoices(_doc.Body!).Count == 0 => Loc.GetString("wg-character-studio-reason-loop-items"),
-            StudioMode.Clothing or StudioMode.Frame when PoseFrame != null => Loc.GetString("wg-character-studio-reason-standing"),
-            StudioMode.Frame when _doc.Body!.Canvas == BodyRigRules.FrameSize => Loc.GetString("wg-character-studio-reason-frame"),
-            StudioMode.Frame when Art.Size != _doc.Body!.Canvas => Loc.GetString("wg-character-studio-reason-frame-canvas"),
-            _ => null,
-        };
-    }
-
-    /// <summary>Goes back to drawing when the mode has nothing to work on any more.</summary>
-    private void CheckMode()
-    {
-        if (ModeReason(_mode) != null || _mode == StudioMode.Anchors && PickedMarking != null)
-            _mode = StudioMode.Draw;
-    }
-
-    private void UpdateMode()
-    {
-        CheckMode();
-        _fadeItems.Visible = _mode == StudioMode.Anchors;
-        foreach (var (mode, button) in _modeButtons)
-        {
-            button.Pressed = mode == _mode;
-            Allow(button, Loc.GetString($"wg-character-studio-mode-{mode.ToString().ToLowerInvariant()}-tooltip"), ModeReason(mode));
-        }
-    }
-
     /// <summary>Remakes what the canvas draws a custom body from, in the facing shown.</summary>
     private void UpdateStack()
     {
@@ -142,8 +71,6 @@ public sealed partial class CharacterStudioWindow
 
         UpdateClothingPixels();
         UpdateGhost();
-        _showBones.Visible = body != null;
-        _isolate.Visible = PickedPart != null;
         _canvas.ArtTint = PickedPart is { } tinted ? BodyRigRules.TintOf(tinted, Skin, Eyes) : Color.White;
         _stack.Isolated = _isolate.Pressed && PickedPart != null;
         if (_dressed.Pressed)
@@ -263,7 +190,7 @@ public sealed partial class CharacterStudioWindow
             return;
 
         DrawGhost(handle);
-        if (_showBones.Pressed && _mode is StudioMode.Draw or StudioMode.Arrange)
+        if (_showBones.Pressed && _mode is StudioMode.Draw or StudioMode.Arrange or StudioMode.Look)
             DrawBones(handle, body, cell);
 
         switch (_mode)

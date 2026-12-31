@@ -86,7 +86,7 @@ wg-body-rig-stat-limb-value = { $number }%
 wg-body-rig-stat-limb-tooltip = It takes { $number }% of the damage that this limb of a human takes before it comes off. Its size to aim at is { $extra }%.
 wg-body-rig-stat-limb-bare = { $name }
 wg-body-rig-stat-limb-bare-value = { $number }%, no armor
-wg-body-rig-stat-limb-bare-tooltip = It takes { $number }% of the damage that this limb of a human takes before it comes off. Its size to aim at is { $extra }%. No outer clothing is drawn on it, so body armor does not protect it. Use the Clothing mode to dress it.
+wg-body-rig-stat-limb-bare-tooltip = It takes { $number }% of the damage that this limb of a human takes before it comes off. Its size to aim at is { $extra }%. No outer clothing is drawn on it, so body armor does not protect it. Dress it in the character studio, under Dress, Clothes.
 
 ## A species' parts
 
@@ -119,10 +119,10 @@ wg-body-rig-error-holders = A maximum of { $holders } parts can hold items, pock
 wg-body-rig-error-segments = A maximum of { $segments } parts can be body segments.
 wg-body-rig-error-movers = A maximum of { $movers } parts can support the body.
 wg-body-rig-error-budget = The body costs too many points. A body can cost a maximum of { $budget } points.
-wg-body-rig-error-mounts = The body has too many gear mounts for this server.
+wg-body-rig-error-mounts = The body has too many gear slots for this server.
 wg-body-rig-error-core = You can attach the torso and the head only to each other, to decorations, or to body segments. These body segments must not hold items or support the body.
 wg-body-rig-error-crowded = Each side can have a maximum of { $limbs } limbs of one type: arms, hands, legs or feet. A body can have a maximum of { $limbs } tails and body segments together.
-wg-body-rig-error-mount = A part has a gear mount that is not available.
+wg-body-rig-error-mount = A part has a gear slot that is not available.
 wg-body-rig-error-abilities = A decoration, the torso or the head cannot hold items or support the body.
 wg-body-rig-error-anchor = An anchor is too far from its initial position.
 wg-body-rig-error-blank = The part has no art.
@@ -143,7 +143,7 @@ wg-body-rig-error-total-loop-frames = The loops together can have a maximum of {
 wg-body-rig-error-loop-sheets = The loops are too complex. Use fewer frames, or give the parts of each loop the same depth and order.
 wg-body-rig-error-loop-torso = A loop cannot move the torso. Select a different part.
 wg-body-rig-error-loop-nested = A part above or below this part has a loop. Use one loop for all these parts.
-wg-body-rig-error-loop-clothing = A part that wears clothing cannot have a loop. In Clothing mode, set the part to Bare or Under. You can also set its depth to Behind or Front in all facings.
+wg-body-rig-error-loop-clothing = A part that wears clothing cannot have a loop. Under Dress, Clothes, set the part to None or Flat. You can also set it to Behind or In Front in all views.
 wg-body-rig-error-small-loop = In each facing, the body without its loops must have a minimum of { $pixels } pixels in the frame.
 wg-body-rig-error-redrawn = The animations have too much new art. In all the frames together, you can redraw a maximum of { $redrawn } parts.
 wg-body-rig-error-size = The body is { $size } KiB, and this server takes at most { $maxsize } KiB. Remove parts or frames, or use fewer colors.

@@ -5,14 +5,12 @@ using Content.Client._WG.CustomMarkings.UI;
 using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
-using Content.Client.Stylesheets;
 using Content.Shared._WG.CustomMarkings;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Timing;
-using Robust.Shared.Utility;
 using SixLabors.ImageSharp.PixelFormats;
 using Color = Robust.Shared.Maths.Color;
 
@@ -61,40 +59,28 @@ public sealed partial class CharacterStudioWindow
 
     private readonly Dictionary<ArtLayer, Button> _layerButtons = new();
     private readonly Dictionary<Tool, CustomMarkingIconButton> _toolButtons = new();
-    private readonly Dictionary<StudioMode, Button> _modeButtons = new();
     private readonly List<(CustomMarkingIconButton Button, string Direction)> _nudges = new();
     private readonly List<Rgba32> _usedColourList = new();
 
-    private CustomMarkingCanvas _canvas = default!;
-    private StudioCanvasHost _canvasHost = default!;
     private CustomMarkingBodySampler _sampler = default!;
-    private Label _canvasHeading = default!;
-    private RichTextLabel _toolHint = default!;
-    private Control _hintBox = default!;
     private Control _layerBox = default!;
     private WolfgateColorPicker _colour = default!;
     private Slider _opacity = default!;
     private FloatSpinBox _opacityValue = default!;
     private BoxContainer _ownColours = default!;
-    private BoxContainer _usedColours = default!;
+    private WrapContainer _usedColours = default!;
     private Label _noUsedColours = default!;
-    private CustomMarkingIconButton _symmetry = default!;
+    private CheckBox _symmetry = default!;
     private Label _brush = default!;
     private CustomMarkingIconButton _smallerBrush = default!;
     private CustomMarkingIconButton _largerBrush = default!;
-    private BoxContainer _brushRow = default!;
-    private CustomMarkingIconButton _sideMirror = default!;
-    private CustomMarkingIconButton _flipButton = default!;
-    private CustomMarkingIconButton _mirrorButton = default!;
-    private CustomMarkingIconButton _clearButton = default!;
+    private Control _brushRow = default!;
+    private CheckBox _sideMirror = default!;
+    private Button _flipButton = default!;
+    private Button _mirrorButton = default!;
+    private Button _clearButton = default!;
     private ContainerButton _lineLeft = default!;
     private ContainerButton _lineRight = default!;
-    private CheckBox _showBody = default!;
-    private CheckBox _showHair = default!;
-    private CheckBox _dressed = default!;
-    private CheckBox _isolate = default!;
-    private CheckBox _showBones = default!;
-    private CheckBox _fadeItems = default!;
 
     private ArtLayer _layer = ArtLayer.Drawing;
     private Tool _tool = Tool.Pencil;
@@ -143,208 +129,8 @@ public sealed partial class CharacterStudioWindow
         _canvasHeading = Heading(FacingNames[0]);
         _canvasHeading.HorizontalExpand = true;
         _canvasHeading.VAlign = Label.VAlignMode.Center;
-        _toolHint = new RichTextLabel { HorizontalExpand = true };
         _sampler = new CustomMarkingBodySampler();
         UserInterfaceManager.RootControl.AddChild(_sampler);
-    }
-
-    private Control BuildCentre()
-    {
-        // What the cursor does on the canvas, and what of a marking it does it to.
-        var modeGroup = new ButtonGroup();
-        var modes = Row();
-        modes.SeparationOverride = 0;
-        foreach (var mode in Enum.GetValues<StudioMode>())
-        {
-            var button = new Button
-            {
-                Text = Loc.GetString($"wg-character-studio-mode-{mode.ToString().ToLowerInvariant()}"),
-                ToggleMode = true,
-                Group = modeGroup,
-                StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
-            };
-            // Joined and small, because otherwise they are wider than the canvas on a small screen.
-            button.AddStyleClass(StyleBase.ButtonOpenBoth);
-            button.Label.AddStyleClass(StyleNano.StyleClassLabelSmall);
-            button.OnPressed += _ => SetMode(mode);
-            _modeButtons[mode] = button;
-            modes.AddChild(button);
-        }
-
-        var layerGroup = new ButtonGroup();
-        var layers = Row();
-        layers.SeparationOverride = 2;
-        foreach (var layer in Enum.GetValues<ArtLayer>())
-        {
-            if (layer == ArtLayer.Erase && !_markings.EraseEnabled || layer == ArtLayer.Glow && !_markings.GlowEnabled)
-                continue;
-
-            var button = new Button
-            {
-                Text = Loc.GetString($"wg-custom-marking-layer-{layer.ToString().ToLowerInvariant()}"),
-                ToggleMode = true,
-                Group = layerGroup,
-                StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
-            };
-            button.OnPressed += _ => SetLayer(layer);
-            _layerButtons[layer] = button;
-            layers.AddChild(button);
-        }
-
-        _layerBox = layers;
-        // The layers are hidden while there is nothing to pick between, the facing never is.
-        var second = Row(_canvasHeading, layers, BuildBrush());
-        second.MinHeight = 30;
-        // Wrapping text asks for all the width it could use; this leaves it what the canvas has.
-        _hintBox = new ScrollContainer { HScrollEnabled = false, Children = { _toolHint } };
-        var centre = Column(modes, second, _canvasHost, _hintBox);
-        centre.HorizontalExpand = true;
-        var content = Row(BuildTools(), centre);
-        content.SeparationOverride = 8;
-        var card = Card(content);
-        card.HorizontalExpand = true;
-        return card;
-    }
-
-    /// <summary>The hint gets a third line where the window has the height, and otherwise scrolls rather than shrink the canvas.</summary>
-    protected override Vector2 MeasureOverride(Vector2 availableSize)
-    {
-        _hintBox.MinHeight = availableSize.Y < WantedSize.Y - 60 ? 36 : 58;
-        return base.MeasureOverride(availableSize);
-    }
-
-    /// <summary>
-    /// The brush size, in the row over the canvas: the tools are three buttons wide, and a row more anywhere else would
-    /// crowd a small screen.
-    /// </summary>
-    private Control BuildBrush()
-    {
-        _smallerBrush = Command("remove", "wg-character-studio-brush-smaller", () => SetBrush(_sketch.Brush - 1));
-        _brush = new Label
-        {
-            Align = Label.AlignMode.Center,
-            VerticalAlignment = VAlignment.Center,
-            MinWidth = 36,
-            MouseFilter = MouseFilterMode.Pass,
-            ToolTip = Loc.GetString("wg-character-studio-brush-tooltip"),
-        };
-        _largerBrush = Command("add", "wg-character-studio-brush-larger", () => SetBrush(_sketch.Brush + 1));
-        // No label: with a marking's layers beside it, the row is as wide as the canvas allows. The tooltip names it.
-        _brushRow = Row(_smallerBrush, _brush, _largerBrush);
-        _brushRow.SeparationOverride = 2;
-        _brushRow.HorizontalExpand = true;
-        _brushRow.Align = BoxContainer.AlignMode.End;
-        SetBrush(1);
-        return _brushRow;
-    }
-
-    /// <summary>Tools, in blocks three wide down the left of the canvas: drawing, what can be done to the facing shown, and the view.</summary>
-    private Control BuildTools()
-    {
-        var toolGroup = new ButtonGroup();
-        var drawing = ToolGrid();
-        foreach (var tool in Enum.GetValues<Tool>())
-        {
-            var button = new CustomMarkingIconButton(tool.ToString().ToLowerInvariant(), string.Empty, IconScale)
-            {
-                ToggleMode = true,
-                Group = toolGroup,
-            };
-            button.AddStyleClass(StyleWolfgate.StyleClassCreatorToggle);
-            button.OnPressed += _ => SetTool(tool);
-            _toolButtons[tool] = button;
-            drawing.AddChild(button);
-        }
-
-        _symmetry = new CustomMarkingIconButton("symmetry", Loc.GetString("wg-custom-marking-editor-symmetry"), IconScale) { ToggleMode = true };
-        _symmetry.AddStyleClass(StyleWolfgate.StyleClassCreatorToggle);
-        _symmetry.OnToggled += args => SetMirror(args.Pressed);
-        drawing.AddChild(_symmetry);
-
-        _sideMirror = new CustomMarkingIconButton("sides", Loc.GetString("wg-custom-marking-editor-side-mirror"), IconScale) { ToggleMode = true };
-        _sideMirror.AddStyleClass(StyleWolfgate.StyleClassCreatorToggle);
-        _sideMirror.OnToggled += args => SetSideMirror(args.Pressed);
-        drawing.AddChild(_sideMirror);
-
-        var facingTools = ToolGrid();
-        foreach (var (direction, dx, dy) in new[] { ("left", -1, 0), ("right", 1, 0), ("up", 0, -1), ("down", 0, 1) })
-        {
-            var button = new CustomMarkingIconButton(direction, string.Empty, IconScale);
-            button.OnPressed += _ => Nudge(dx, dy);
-            _nudges.Add((button, direction));
-            facingTools.AddChild(button);
-        }
-
-        _flipButton = new CustomMarkingIconButton("flip", string.Empty, IconScale);
-        _flipButton.OnPressed += _ => Flip();
-        _mirrorButton = new CustomMarkingIconButton("mirror", string.Empty, IconScale);
-        _mirrorButton.OnPressed += _ => CopyToOtherSide();
-        _clearButton = new CustomMarkingIconButton("trash", string.Empty, IconScale);
-        _clearButton.OnPressed += _ => ClearFacing();
-        facingTools.AddChild(_flipButton);
-        facingTools.AddChild(_mirrorButton);
-        facingTools.AddChild(_clearButton);
-        _lineLeft = LineButton("caret-left", "wg-character-studio-mirror-line-left", -1);
-        _lineRight = LineButton("caret-right", "wg-character-studio-mirror-line-right", 1);
-        facingTools.AddChild(_lineLeft);
-        facingTools.AddChild(_lineRight);
-
-        _showBody = Check("wg-character-studio-view-body", "wg-character-studio-view-body-tooltip", true, _ => UpdateBody());
-        _showHair = Check("wg-character-studio-view-hair", "wg-custom-marking-editor-show-hair-tooltip", true, _ => UpdateBody());
-        _dressed = Check("wg-character-studio-view-dressed", "wg-character-studio-view-dressed-tooltip", false, _ => UpdateStack());
-        _isolate = Check("wg-character-studio-view-isolate", "wg-character-studio-view-isolate-tooltip", false, _ => UpdateStack());
-        _showBones = Check("wg-character-studio-view-bones", "wg-character-studio-view-bones-tooltip", true, _ => { });
-        _fadeItems = Check("wg-character-studio-view-fade-items", "wg-character-studio-view-fade-items-tooltip", false, _ => { });
-        var grid = Check("wg-character-studio-view-grid", "wg-character-studio-view-grid-tooltip", true, on => _canvas.ShowGrid = on);
-        var view = Column(_showBody, _showHair, _dressed, _isolate, _showBones, _fadeItems, grid);
-        view.SeparationOverride = 1;
-
-        return Column(
-            ToolBlock("wg-custom-marking-editor-group-draw", drawing),
-            ToolBlock("wg-custom-marking-editor-group-facing", facingTools),
-            ToolBlock("wg-character-studio-view", view));
-    }
-
-    /// <summary>The colours drawn with: the palette, the character's own colours beside it, the opacity, and those already used.</summary>
-    private Control BuildColours()
-    {
-        _colour = new WolfgateColorPicker { Color = Color.Black, VerticalAlignment = VAlignment.Center };
-        _colour.OnColorChanged += _ => DrawAgain();
-        var colours = Column(_colour);
-        _opacity = new Slider { Name = "Opacity", MinValue = 5, MaxValue = 100, Value = 100, MinWidth = 90, VerticalAlignment = VAlignment.Center, HorizontalExpand = true };
-        _opacityValue = new FloatSpinBox(1f, 0)
-        {
-            Name = "OpacityValue",
-            MinWidth = 90,
-            VerticalAlignment = VAlignment.Center,
-            IsValid = value => value >= _opacity.MinValue && value <= _opacity.MaxValue,
-            ToolTip = Loc.GetString("wg-custom-marking-editor-opacity-tooltip"),
-        };
-        _opacityValue.Value = _opacity.Value;
-        // Setting the box's value raises nothing, and the slider only reports a change, so the two can't loop.
-        _opacity.OnValueChanged += _ => _opacityValue.Value = MathF.Round(_opacity.Value);
-        _opacityValue.OnValueChanged += args => _opacity.Value = args.Value;
-
-        _ownColours = Row();
-        FillOwnColours();
-        var strength = Row(_ownColours);
-        strength.AddChild(FieldLabel("wg-custom-marking-editor-opacity"));
-        strength.AddChild(_opacity);
-        strength.AddChild(_opacityValue);
-        colours.AddChild(strength);
-
-        _usedColours = Row();
-        _usedColours.SeparationOverride = 2;
-        _noUsedColours = new Label
-        {
-            Text = Loc.GetString("wg-custom-marking-editor-used-colours-none"),
-            ClipText = true,
-            HorizontalExpand = true,
-            VerticalAlignment = VAlignment.Center,
-            StyleClasses = { "LabelSubText" },
-        };
-        colours.AddChild(Row(FieldLabel("wg-character-studio-used-colours"), _usedColours, _noUsedColours));
-        return colours;
     }
 
     /// <summary>Offers the character's own colours to draw in.</summary>
@@ -367,22 +153,6 @@ public sealed partial class CharacterStudioWindow
         }
     }
 
-    /// <summary>A block of icon buttons, three to a row.</summary>
-    private static GridContainer ToolGrid()
-    {
-        return new GridContainer { Columns = 3, HSeparationOverride = 4, VSeparationOverride = 4 };
-    }
-
-    /// <summary>A block of tools under a small heading saying what they are for.</summary>
-    private static BoxContainer ToolBlock(string loc, Control grid)
-    {
-        var heading = FieldLabel(loc);
-        heading.Align = Label.AlignMode.Center;
-        var block = Column(heading, grid);
-        block.SeparationOverride = 2;
-        return block;
-    }
-
     private static CustomMarkingIconButton Command(string icon, string loc, Action act)
     {
         var button = new CustomMarkingIconButton(icon, Loc.GetString(loc), IconScale);
@@ -390,7 +160,7 @@ public sealed partial class CharacterStudioWindow
         return button;
     }
 
-    /// <summary>A button that moves the mirror line, shown only while there is one.</summary>
+    /// <summary>A button that moves the mirror line.</summary>
     private ContainerButton LineButton(string icon, string loc, int by)
     {
         var glyph = WGFontAwesome.Label(icon);
@@ -399,7 +169,6 @@ public sealed partial class CharacterStudioWindow
         {
             StyleClasses = { ContainerButton.StyleClassButton, StyleWolfgate.StyleClassCreatorIconButton },
             ToolTip = Loc.GetString(loc),
-            Visible = false,
             Children = { glyph },
         };
         button.OnPressed += _ => ShiftMirror(by);
@@ -734,9 +503,9 @@ public sealed partial class CharacterStudioWindow
     {
         _sketch.Mirror = on;
         _symmetry.Pressed = on;
-        _lineLeft.Visible = on;
-        _lineRight.Visible = on;
+        _lineRow.Visible = on;
         UpdateMirror();
+        RefreshFolds();
     }
 
     /// <summary>Moves the mirror line in the facing shown by so many half pixels.</summary>
@@ -744,6 +513,7 @@ public sealed partial class CharacterStudioWindow
     {
         _lineShift[Facing] += by;
         UpdateMirror();
+        RefreshFolds();
     }
 
     /// <summary>Turns side mirroring on or off: drawing on one side view draws on the other too.</summary>
@@ -882,7 +652,6 @@ public sealed partial class CharacterStudioWindow
     private void UpdateTools()
     {
         _layerBox.Visible = PickedMarking != null && _layerButtons.Count > 1;
-        _brushRow.Visible = _mode == StudioMode.Draw && CanDraw;
         foreach (var (layer, button) in _layerButtons)
         {
             button.Pressed = layer == _layer;
@@ -902,15 +671,15 @@ public sealed partial class CharacterStudioWindow
             Allow(button, Loc.GetString($"wg-custom-marking-tool-{tool.ToString().ToLowerInvariant()}", ("layer", name)), reason);
         }
 
-        string hint;
-        if (_mode != StudioMode.Draw)
-            hint = Loc.GetString($"wg-character-studio-hint-{_mode.ToString().ToLowerInvariant()}{(_mode == StudioMode.Arrange && _allFacings.Pressed ? "-all" : string.Empty)}");
-        else if (!CanDraw)
-            hint = Loc.GetString("wg-character-studio-hint-pick");
-        else
-            hint = $"{Loc.GetString($"wg-custom-marking-hint-{_tool.ToString().ToLowerInvariant()}", ("layer", name))} {Loc.GetString("wg-custom-marking-hint-keys")}";
-
-        _toolHint.SetMessage(FormattedMessage.FromUnformatted($"{hint} {Loc.GetString("wg-character-studio-hint-ctrl")}"));
+        var hint = _mode switch
+        {
+            StudioMode.Look => Loc.GetString($"wg-studio-hint-{_room.ToString().ToLowerInvariant()}"),
+            StudioMode.Arrange when _allFacings.Pressed => Loc.GetString("wg-character-studio-hint-arrange-all"),
+            not StudioMode.Draw => Loc.GetString($"wg-character-studio-hint-{_mode.ToString().ToLowerInvariant()}"),
+            _ when !CanDraw => Loc.GetString("wg-character-studio-hint-pick"),
+            _ => $"{Loc.GetString($"wg-custom-marking-hint-{_tool.ToString().ToLowerInvariant()}", ("layer", name))} {Loc.GetString("wg-custom-marking-hint-keys")}",
+        };
+        SetHint($"{hint} {Loc.GetString("wg-character-studio-hint-ctrl")}");
     }
 
     /// <summary>Why there is nothing to draw on, or null when there is.</summary>
@@ -959,6 +728,7 @@ public sealed partial class CharacterStudioWindow
         }
 
         _noUsedColours.Visible = counts.Count == 0;
+        _usedColours.Visible = counts.Count > 0;
         var used = counts.OrderByDescending(pair => pair.Value).Take(MaxUsedColours).Select(pair => pair.Key).ToList();
         if (used.SequenceEqual(_usedColourList))
             return;
@@ -1047,6 +817,7 @@ public sealed partial class CharacterStudioWindow
         // The body is read for Alt+click as well as for the picker, so it is kept fresh under the cursor.
         _sampler.Active = _tool == Tool.Picker || _canvas.Hover != null;
         Play(args.DeltaSeconds);
+        FinishReveal();
         if (!_released && _profile() is { } character && character != _regularOf)
             FillLayers();
 
