@@ -229,20 +229,175 @@ Where the code differs from the plan below, and why:
   frames that say how a part moves, relative to what it is attached to, and the art it is drawn with instead.
   `BodyRigPose.Apply` makes a plain body of one, which is baked like any other, clothing maps included: refitting to
   each frame keeps a uniform on a moving leg, while the standing maps would let it slip. A frame's composites and
-  maps replace the standing ones by `LayerSetRsi`, so no layer is remade. Each client bakes one frame per screen frame, and
-  shows the standing body until all are done. A body without animations keeps its version 4 bytes, and so its hash;
+  maps replace the standing ones by `LayerSetRsi`, so no layer is remade. A frame that isn't made yet keeps the one before it
+  on screen. `BodyRigSystem.Ahead` lists those a body may show soon, the next first. A body without animations keeps its version 4 bytes, and so its hash;
   one with only a walk keeps version 5.
-- **Walking is read on each client** from the mob's held movement keys, so nothing is sent for it. Frames last longer
-  at a walk than at a run.
+- **Walking is read on each client** from the mob's held movement keys, so nothing is sent for it. Without a stride, frames last
+  longer at a walk than at a run.
+- **A stride ties a walk to the ground** (`BodyRigAnimation.Stride`, pixels in one round). Its frames go by how far the mob
+  moved in what it stands on, as it is drawn, so feet stay put at any speed, on a moving ship and against a wall. A change of
+  grid or a jump no body could make is no step. Against the way the mob faces the frames go backwards. Frame times are then shares of the stride.
+- **A walk and a run** (`BodyRigGait`) may both be made for the standing body and for each kept pose. The run plays from 3.4 tiles
+  a second on and the walk below 3.0, by the speed over the ground, smoothed over a quarter of a second. The round goes on from the
+  one in the other. Either stands in for the other where only one is made.
 - **Talking is read on each client** from the local and whispered lines it hears of the mob (`BodyRigSystem.Talk.cs`),
   for as long as a line takes to say, so nothing is sent for it either. A body has at most one talk
   (`BodyRigTrigger.Talk`), played over and over like the walk; a pose or the walk goes before it. It is stored as the
   walk is, so no version was needed.
 - **Poses are actions.** `BodyRigPoseSystem` gives the wearer an action for each pose, with its number as the icon and its
-  name as the tooltip, when its limbs are fitted. `BodyRigPosesComponent` sends which one is held and since when, and
-  each client finds the frame from that. Moving, falling and getting up end a pose that isn't kept, and losing
-  consciousness ends any. The actions are prototypes (`poses.yml`), one for each pose of `MaxPosesCap` and each loop
-  of `MaxLoopsCap`.
+  name as the tooltip, when its limbs are fitted. Falling and getting up end a pose that isn't kept at once, and losing
+  consciousness ends any. The actions are prototypes (`poses.yml`), one for each pose and each loop
+  of `BodyRigCaps.Raised`.
+- **Poses are a tree** (`BodyRigAnimation.From`, the pose one is struck from; -1 is the standing body). A pose's frames are the way
+  in from there, and backwards, half as fast again, the way out. `BodyRigFlow` works out the way from any point among the poses
+  to any other: up to the last pose both have in common, and down. A pose that ends does so in its `From`, and is hurried to
+  its end by anything else. `BodyRigPosesComponent` sends the goal, the point the body was at when it was set, and when that was.
+  Nothing more is sent on the way, and the server works out the point only when something changes. The button of the pose held
+  leads back to its `From`.
+- **A client goes the way from the frame it shows** (`BodyRigSystem.Flow.cs`), and not from the point the server names, which is
+  only for a body it hasn't seen before. So a late word, a clock that differs, a wrong prediction or a frame that isn't made yet
+  never makes a body jump: the way only starts later. A way waits a second at most for a frame, and not at all while the body moves.
+- **Moving leads to the nearest kept pose** on the way to the standing body, in a quarter of a second at most (`HurryTime`), and the
+  walk begins there. A button for a pose that isn't kept does no more than that while the body moves. Loops for standing or
+  moving rest on the way.
+- **A kept pose can have a walk** (`BodyRigAnimation.Pose`, the pose's place among the poses; -1 is the standing body's
+  walk). Its frames are relative to the standing body, like all others. It is stored in version 13, written only for a body with
+  such a walk. Taking a pose out takes its walk along and renumbers the others (`BodyRigData.RemoveAnimations`); what was struck
+  from it is struck from where it was.
+- **Poses struck from others, strides and runs are stored in version 14**, written only for a body with any. A build that doesn't know
+  it refuses such a body whole. All others keep their version, bytes and hash.
+- **More animation for listed accounts** (`BodyRigCaps`). `Limits.Caps` is what a check goes by, and what is read of a
+  stored body is always checked against the raised caps, so everybody sees one. The server marks a body over the ordinary
+  caps as it reads it (`BodyRigData.Raised`), and `Apply` puts one only on a humanoid that was made for a listed player
+  (`BodyRigRaisedComponent`, set as it spawns): a profile alone could name anybody's body. The caps on loops are lower
+  than frames alone would allow, because all their sheets are drawn out in the frame a body comes into sight.
+- **Frames are made on another thread, and ahead** (`BodyRigSystem.Frames.cs`). `BodyRigBaker.Bake` changes nothing of
+  what it is given, and `BodyRigArt` packs what it drew into the one file the engine loads an RSI from, uncompressed. So a
+  worker does both, one frame after another, and the main thread only loads what is done, for about 3 ms each time the
+  screen is drawn. The next frames are picked anew each time: what the player's own body or a doll shows, what others show,
+  the rest of the player's own body, then the others' walks. Among others the animation with the fewest frames left goes
+  first, so that of forty people one after another walks rather than all of them late. A frame nobody wants any more isn't
+  begun, and one that is done for a body that was let go of is thrown away. Bodies of the studio are made at once, as their
+  player draws on them. `wg.body_rig.frames_ahead` turns the worker off, which most tests need, as they count ticks.
+- **A frame has only what it needs.** A picture that is there several times, such as an empty facing, is in the file once;
+  the loader then points each state at its picture (`LoadRsi`). States that look as they do on the standing body are that
+  body's own (`BodyRigArt.Prints`). What a looping part shows at rest is left out where the loop's own layers draw it. The
+  maps of a slot are made once something is worn there, and that of the flames once the body burns; until then what is put on
+  isn't seen on that frame. A slot whose garments are drawn out as pictures keeps where the cloth is from in one number for
+  each pixel (`BodyRigFabric.Fold`) instead of a map. That comes to about 0.5 MiB for 24 parts in four garments.
+- **Frames have 128 MiB, and those of one body 64.** What a body shows, the pose that belongs to it and its walk stay.
+  To make room for a frame that is shown, what nobody wanted for longest goes, then what was made ahead for others, then
+  what was for the player's own body. One made ahead never pushes out another, so nothing is made over and over. A body
+  whose frames find no room stands.
+- **A client sends a body packed** (`BodyRigForm.Packed`): sheets as runs of pixels, a few hundred kilobytes where the raw
+  ones took ten megabytes or, for a raised body, thirty. Its length is checked against the account's caps before it is read, and its
+  frames and redrawn parts as they are. How many poses and loops it has, and its size as it is stored, are checked once it is read. No
+  picture of a client's is ever decoded.
+- **A frame can show what the standing body hides** (`BodyRigAnchor.Shows`). Of the anchors that say whether an item is
+  seen in a facing, the last decides: the body's, the frame's, then those of the loops on the part. One that must be seen
+  is still never hidden from every side. Stored in version 13.
+- **Items are fitted by what shows of them** (`BodyRigFit`, `BodyRigSystem.Fit.cs`). An anchor's box is solved from the bounds
+  of the item's visible pixels, all its layers together, in the side of its art that is seen: its size first (50 to 200
+  percent, one way at most half as much again as the other, never under 100 for a slot that can hold a weapon), then the edge
+  it is held to, then whole pixels. X and Y come on top, so a frame still moves it from there. The bounds are found once.
+- **An item under a part is masked, not moved.** Layers can't change places by facing, and splitting the composites at every
+  part an item may go under would take more of them in every frame. So the item stays on its layer, and what the parts over
+  it cover (`BodyRigFit.Cover`, in the frame and the loop steps shown) is cut out of it by a mask in its own pixels, which a
+  layer beside it hands to its shader (`mask.swsl`) as clothing's maps are. A mask is as large as the item's art, 4 KB for one of 32 by 32, and made when it is first seen;
+  512 are kept for a body. Loops of different lengths make for thousands of them, so only the steps of loops with something over the item
+  tell masks apart, and four covers or masks are made each time the screen is drawn, those of weapons first, but for one that is kept for bodies that wait for none, and of each the body that waits longest;
+  until its turn a layer keeps the mask it had for the same art from the same side, or shows whole. Masks that nothing shows any more are drawn over by new ones. They aren't disposed of: the engine
+  throws when something still draws a texture that was. Frames and steps that hide the same pixels share one, so a wag that goes nowhere near an item
+  costs it nothing. What is always over items is better drawn in front of clothing, which takes no mask. What is worn between the item and the body shows through. An item with a shader of its own, or one
+  that can be a weapon and would show less than a third of itself (`MinSeen`), is drawn over the body as before.
+- **Kinds of items** come from what an item already is: its components, its `Scarf` tag and the folder its worn art is in. An
+  anchor for a kind takes the place of the slot's own for those items, in the body and in a frame. A cloak is any neckwear
+  that covers at least 70% of a human's back and 12% of the legs from behind (`BodyRigDrape.Hangs`), whatever its folder. In a hand, a weapon of
+  size Large or more is a `LongWeapon`, and any weapon held in both hands (`WieldableComponent.Wielded`) a `WieldedWeapon`.
+  The art of a weapon may change before it counts as held in both hands, or not at all, so the client looks whether that
+  changed and then draws what is held anew.
+- **Cloaks split at a tail** (`BodyRigDrape`, `BodyRigSystem.Drape.cs`). A cloak through a suit's map becomes trousers, so it is
+  painted instead: laid in its box row by row, no wider than the body and hanging straight down from where that is widest
+  (`BodyRigStretch.Drape`), or left where it is (`Split`). The tail's root is the end of the tail that lies on the body,
+  farthest along it from the tip; within 2 pixels of the middle, or for a tail that is even on both sides, it is in the
+  middle, and a player can set it (`RootX`, `RootY`). From there down the cloth opens by a quarter pixel on each side a row,
+  the hem rises by up to 2 pixels beside the slit and the garment's own lowest row runs along both edges. A cloak that ends
+  less than 7 rows under the root is made up to a quarter longer. The picture is one sheet for each layer, facing and frame
+  it is seen in, kept with the frame's other cloth; the slit stays put while a loop wags the tail. A cloak that is turned
+  goes by its box as other items do. Nothing is split unless the body says so in that facing.
+- **Weapons are held whole** (`BodyRigGrip`, `BodyRigSystem.Grip.cs`). In-hand art is drawn around a human's hands, and most
+  weapons fall into pieces without them. On every custom body, a gap of up to 6 pixels of which half lies on a human's hand is
+  closed from the pixels at both of its ends, no thicker than the thinner one; what faces each other along the weapon's
+  length is filled between. A weapon that is still in pieces from the east or west, as the far side of a rifle is, is shown from the
+  other side instead, mirrored (`BodyRigGrip.Whole`); from behind it stays in the pieces that a body hides the middle of. Last, a
+  gap of up to 8 pixels between two halves that an arm covered is closed, though a sling or a magazine joins them. Of the 3228
+  views in the repository that aren't from behind, that leaves 70 in pieces, nearly all of things that are. Otherwise no pixel of the art is changed, but for faint ones in a gap. Only guns and melee weapons are done, as a bar across a folded cloak looks wrong, and no
+  layers that glow or have a shader. A picture is made of each state when it is first held, for all wearers. What was added
+  is left out by the item's mask where a part that holds things shows, so a paw in the right place is still around the handle.
+- **Held by the grip** (`BodyRigHold.Grip`, `BodyRigGrip.Point`). In-hand art has the item in a human's hand, so the middle of
+  what of it lies under that hand, gaps closed, is where it is gripped, and that goes to the middle of the box. For a weapon in
+  both hands it is halfway between them: by the rear hand alone, an axe or a spear sticks out far to one side of a mouth. A
+  hand behind the body counts where it is. If the art has only one hand on it, it goes to the place of that hand instead, as it
+  would held in one (`BodyRigGrip.OnlyHand`), if the place for both has a box there. Whether it is seen stays with the place for both hands. An item with nothing there is held by its
+  middle. What has storage hangs from its handle instead (`BodyRigGrip.Handle`): the top of it, in the middle of its width, as a
+  human's hand is drawn over the box.
+- **What decides whether a weapon is seen** is in one place (`BodyRigSeat`, `BodyRigPlace.Of`), for the game and the Studio: which anchor an
+  item goes by, the side without art, and the facings it is hidden in. An anchor that only weapons go by hides them only where
+  the slot's anchor for all items hides too, so that nobody can hide a gun and show a toolbox.
+- **In a mouth** (`BodyRigHold.Mouth`) an item is held by its grip across, but in height by its top: the highest pixel within 3
+  of the grip, once it is turned, goes to the top of the box. Held by the middle, a thick gun covers the nose and the eyes and
+  a thin shaft hangs under the chin. What only one column of pixels reaches doesn't count, as a mouth is around what is beside it:
+  by the tip of its crossguard, a sword hangs at the chest.
+- **Level** (`BodyRigLevel`, `BodyRigGrip.LongAxis`) turns an item by the angle its long side is drawn at, about its grip, before
+  the anchor's own turn. Rifles are drawn some 40 degrees one way and swords the other. Less than 10 degrees is left alone.
+  So is what has storage, and what isn't clearly long: its pixels have to spread 1.5 times as far along it as across, which
+  leaves shields and brass knuckles as drawn and turns pistols. Bounds don't tell them apart, as an axe's head is wide. The
+  angle itself is another matter: grips, magazines and stocks pull the spread off the barrel, by 17 degrees for a pistol. So
+  of that angle, level and the diagonals near it, the one with the smallest box around the item is taken. Art in one hand is
+  drawn on a diagonal and in both hands level, so the other needs a box a tenth smaller.
+- **Turned by half a quarter** (`BodyRigSlant`, `BodyRigSystem.Slant.cs`), as art on a diagonal is to lie level, an item shows a
+  picture that is turned already, and its layer only turns by the quarters left. A layer turned by 45 degrees has every pixel as a
+  square on its corner, and a line one pixel wide that runs diagonally, such as a crossguard, becomes a row of them. In the picture each
+  pixel is the one its middle falls on, and what only touches at corners is joined to a solid line. It is made once for a piece
+  of art, when it is first needed. Items at any other angle, and those that aren't turned, are drawn as they are. Points, grip and
+  the like are always measured on the item's own art. The studio's canvas turns its samples as layers are.
+- **The far hand.** Art for the hand on the far side is cut out around a human's legs. An anchor can show the near side instead
+  (`View`), flipped, held by the grip and under the trunk; the body then hides what it would.
+- **Short weapons** (`BodyRigItemKind.ShortWeapon`) are the guns and melee weapons in one hand or suit storage under the size of a
+  long one: knives, pistols, crowbars, bats. A knife can go to another place than a toolbox so. On a body with no place for them
+  they go with all in the slot, as before.
+- **Small tanks** (`BodyRigItemKind.SmallTank`) in suit storage are told from large ones by their item size, as they are drawn at the
+  belt and large ones on the back. Without a place of their own they go where all in the slot does.
+- **What is glassy hides little.** A cover holds how much of an item is hidden at each pixel, by the alpha of the parts over it, and the
+  mask lets the rest through. What is seen of a weapon through it counts for as much toward the third that has to show.
+- **A side an item has no art for** is shown as the facing's own, for that item alone, all its layers taken together. The
+  anchor's flip was for the other side, so it is left out too.
+- **What can't be drawn stops there.** Bodies are made by players, so what goes wrong as one is put on, placed or drawn out is
+  logged once for it (`BodyRigSystem.Make.cs`), kept as nothing to show, and thrown at nobody: not at the game states that
+  dress it, nor at the loop that shows the others.
+- **Nothing of a body is drawn outside its canvas** (`BodyRigSystem.Edge.cs`). Its pictures can't be, but a looping part's layer that a
+  frame only carries along could, and the wounds, markings and visor on it. Where a frame puts anything of it over the edge, that step
+  is shown as drawn anew in the frame, which is cut there: one picture for each step and frame, two each time the screen is drawn, at
+  most 128 for a body. Until it is there the part shows at rest, from the frame's own picture. A step that is off the canvas
+  altogether takes no picture, so a body can keep parts out there for the frames that show them. Worn and held items keep rules of their own.
+- **Wounds stay on their part.** They are cut to what shows of a part, so where a frame or a loop's step draws the part anew
+  they are cut again to that (`BodyRigBaker.Owners`), the first time a hurt part is seen in it, a few each time the screen is drawn. Without a place on it they
+  don't show. Burns are the same layers; dressings and rot aren't drawn on custom bodies, and blood stains are a shader over the
+  whole sprite.
+- **A frame can say there is no box** (`BodyRigBox.NoBox`), as `BodyRigOrder.Top` undoes an order. It means nothing on a
+  standing body, and isn't stored there.
+- **Cloth in shadow** (`BodyRigClothSides.Dark`) is painted at 55 percent of its light, for a limb seen between others, such as the far
+  forelegs from behind. It costs what cloth from another side does, and does nothing on wrapped parts, which are shaded as they are.
+- **Cloth from another side.** A displacement map only moves pixels within one picture, and the pictures of a garment's sides
+  lie apart in its atlas as its RSI happens to have them. So where a part takes its cloth from another side
+  (`BodyRigPart.Cloth`, for each garment slot and facing), the garment is painted on the body's canvas (`BodyRigFabric.Paint`) once for each frame it is
+  seen in, and its layer shows that picture with a map that moves nothing: one sheet for each garment and frame, as a wrapped
+  part takes, and no layer more. Quarter turns of the facing's own side need no picture. A frame can say otherwise for a part
+  (`BodyRigFramePart.Cloth`): the facing's own side is named there as any other is, as 0 is for what the standing body has.
+- **A frame can turn what a part carries** (`BodyRigFramePart.Turn` about `PivotX`, `PivotY`). Items, hair and anatomy on the
+  part and on all attached to it go around that point and are turned by as much, after their anchor and its box have placed
+  them (`BodyRigCarry`). First the part's own turn and move, then those of what it is attached to; a loop's before the frame's.
+  The art of parts isn't turned: a pose draws that anew. What must be seen can't be turned off the canvas.
 - **Loops are animations of one part** (`BodyRigTrigger.Loop`) and all that hangs from it: they may change nothing else.
   No code knows what a tail is. The composite of a depth stops at the first looping part in its order, and what draws
   from there on are runs of parts on layers of their own (`BodyRigSlice`), every other one a looping part, so order and
@@ -269,7 +424,8 @@ Where the code differs from the plan below, and why:
 - **Chassis get chassis limbs.** What a body needs and the species has none of is made like the torso: `SyntheticLimbs`
   for a mechanical one, `HumanLimbs` for flesh.
 - **Checking, encoding and decoding a body** is done off the main thread. The wait between two saves starts when one is
-  asked for, whether it is accepted or not. A body that is saved or blocked while it is being read is read again.
+  asked for, whether it is accepted or not. A body that is saved or blocked while it is being read is read again. A client reads and
+  checks what the server sends it off its main thread too, and lets go of what is blocked meanwhile. Baking stays on it.
 - **Refitted clothing is drawn as for a human**, whatever the wearer's species has drawn for it: the maps are made from
   the human's. It is the species' art only where there is no other. Hats and the like aren't refitted, and stay as the
   species has them, except eyewear on a body with an eyes anchor: the anchor is measured from where a human wears it.
@@ -279,6 +435,12 @@ Where the code differs from the plan below, and why:
   for standing or moving, then one that always plays. A frame of the walk or a pose that changes the part itself shows
   it as drawn there; one that only carries it along shifts its layers. Only the living loop. A loop with a button is
   an action after those of the poses and neither moving nor falling ends it; consciousness lost does.
+- **Loops can wait, or play with another.** A loop that starts over has a shortest and a longest wait (`ShortestWait`,
+  `LongestWait`, milliseconds). Each client picks a time between them after each play, and one up to the longest before the
+  first unless it has a button, so two clients don't see the same moment. A loop that follows another (`Follows`, its place among the loops) has no
+  time of its own: it goes by when the other's last play began. That time runs while either of them plays, so the one that is
+  followed may rest or be for another pose. One with a button can't be followed, as it only plays on request. While a loop rests,
+  the next one on its part shows. In the studio a loop played by itself doesn't wait; the dolls at rest play them all as in the game.
 - **A looping part wears nothing in its depth.** Clothing is one warp of the whole body per frame, so a part that wears
   it would need a map for every step of every loop with every frame. A part drawn behind or in front, or that wears
   nothing (`BodyRigWear.None` or `Under`), may loop. Clothing is cut only around what such a part covers in every step
@@ -286,7 +448,8 @@ Where the code differs from the plan below, and why:
 - **Loops can't hide a body**: what stays in every step must show the pixels a body must, in the walk and poses too.
 - **Markings over a looping part** are cut apart (`CustomMarkingSystem.PiecesOf`): its piece moves with it. Where a
   step draws the part again the piece stays as it is and can't follow the new shape. A marking on the hair is one piece.
-- **Stored in version 7**, written only for a body that has loops, so no other body's hash changes.
+- **Stored in version 7**, written only for a body that has loops, so no other body's hash changes. Waits and what a loop
+  follows are stored in version 13, likewise only for a body with any.
 - **At most 128 MB of baked frames** are kept over all bodies beyond those shown.
 - **What a frame moves besides the parts**: hair, hats, masks, held items and mounted gear go with the part that carries
   them (`BodyRigPose.Carrier`), and markings pixel by pixel with the part under them. Wounds shift with their part.
@@ -354,7 +517,7 @@ a body into a few sprites, once per body and set of parts still attached, and ca
 - A `mask-<part>` state per part with a role: the pixels of it that show. Wounds are clipped to it.
 - One displacement map per warped slot.
 
-They are written into a `MemoryContentRoot` as RSIs, the way `CustomMarkingResources` does it, under a path keyed by
+They are put into a `MemoryContentRoot` as packed RSIs (`BodyRigArt`) for as long as loading them takes, under a path keyed by
 the body's hash and the bitmask of parts present. Losing a part is rare, so there are few variants.
 
 On the sprite: the species' base part layers and its markings are hidden, as they are drawn for a body that isn't

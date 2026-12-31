@@ -28,21 +28,37 @@ public sealed partial class BodyRigPosesComponent : Component
     [AutoNetworkedField]
     public List<EntityUid> Actions = new();
 
-    /// <summary>The place of the pose held among <see cref="Poses"/>, or -1 for none.</summary>
+    /// <summary>The place among <see cref="Poses"/> of the pose held or on the way to, or -1 for the standing body.</summary>
     [AutoNetworkedField]
     public int Pose = -1;
 
-    /// <summary>When it was struck.</summary>
+    /// <summary>When the body set out for it.</summary>
     [AutoNetworkedField]
     public TimeSpan Start;
+
+    /// <summary>Where the body was then.</summary>
+    [AutoNetworkedField]
+    public BodyRigPoint From = BodyRigPoint.Standing;
+
+    /// <summary>Whether it is quick about it, as it moves.</summary>
+    [AutoNetworkedField]
+    public bool Hurries;
+
+    /// <summary>Whether it is there without a way, as when it falls.</summary>
+    [AutoNetworkedField]
+    public bool AtOnce;
+
+    /// <summary>The way there, once it was asked for, and what it was worked out from.</summary>
+    [ViewVariables]
+    public (BodyRigPoint From, int Pose, bool Hurries, BodyRigWay Way)? Way;
 }
 
 /// <summary>What the game needs to know of a pose without its art.</summary>
 /// <param name="Name">What its player calls it, without what would be markup.</param>
 /// <param name="Stays">Whether it is kept while the body moves or falls.</param>
-/// <param name="Ends">How long after it was struck the body stands again by itself; null for never.</param>
+/// <param name="Node">What the ways to and from it go by.</param>
 [Serializable, NetSerializable]
-public readonly record struct BodyRigPoseInfo(string Name, bool Stays, TimeSpan? Ends);
+public readonly record struct BodyRigPoseInfo(string Name, bool Stays, BodyRigNode Node);
 
 /// <summary>What the game needs to know of a loop with an action.</summary>
 /// <param name="Name">What its player calls it, without what would be markup.</param>
@@ -52,7 +68,7 @@ public readonly record struct BodyRigPoseInfo(string Name, bool Stays, TimeSpan?
 [Serializable, NetSerializable]
 public readonly record struct BodyRigLoopInfo(string Name, int Number, int Part, TimeSpan? Ends);
 
-/// <summary>Strikes a pose of the body, or drops it if it is held already; for the loops the same.</summary>
+/// <summary>Strikes a pose of the body, or goes back to where it is struck from if it is held already. Plays a loop, or stops it.</summary>
 public sealed partial class BodyRigPoseActionEvent : InstantActionEvent
 {
     /// <summary>The pose's place among the body's. The loops with actions follow the poses.</summary>

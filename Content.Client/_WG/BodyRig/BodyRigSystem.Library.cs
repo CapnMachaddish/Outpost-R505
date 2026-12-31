@@ -8,6 +8,9 @@ public sealed partial class BodyRigSystem
     private List<BodyRigEntry>? _library;
     private int _lastRequest;
 
+    /// <summary>Whether the server lets this player's bodies have more animation.</summary>
+    private bool _raised;
+
     /// <summary>The bodies saved before a save's answer, by request number, to remember under the hash it gets.</summary>
     private readonly Dictionary<int, BodyRigData> _saving = new();
 
@@ -46,7 +49,8 @@ public sealed partial class BodyRigSystem
         if (body != null)
             _saving[request] = body.Clone();
 
-        RaiseNetworkEvent(new BodyRigSaveEvent(request, id, name, body, slot, part));
+        var packed = body == null ? null : BodyRigCodec.Encode(body, BodyRigForm.Packed);
+        RaiseNetworkEvent(new BodyRigSaveEvent(request, id, name, packed, slot, part));
         return request;
     }
 
@@ -80,7 +84,8 @@ public sealed partial class BodyRigSystem
         MaxPoses: _cfg.GetCVar(BodyRigCVars.MaxPoses),
         MaxLoops: _cfg.GetCVar(BodyRigCVars.MaxLoops),
         Budget: _cfg.GetCVar(BodyRigCVars.Budget),
-        Costs: BodyRigCostPrototype.Read(_proto));
+        Costs: BodyRigCostPrototype.Read(_proto),
+        Raised: _raised);
 
     public void Delete(int id)
     {
@@ -114,6 +119,7 @@ public sealed partial class BodyRigSystem
     private void OnLibrary(BodyRigLibraryEvent ev)
     {
         _library = ev.Entries;
+        _raised = ev.Raised;
         LibraryUpdated?.Invoke();
     }
 

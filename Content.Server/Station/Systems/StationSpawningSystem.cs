@@ -119,6 +119,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     /// <param name="station">The station this player is being spawned on.</param>
     /// <param name="entity">The entity to use, if one already exists.</param>
     /// <param name="session">Frontier: The session associated with the entity, if one exists.</param>
+    /// <param name="madeFor">WOLFGATE(BodyRig): whose character it is, for one that spawns without a session: their account may allow its body more.</param>
     /// <returns>The spawned entity</returns>
     public EntityUid SpawnPlayerMob(
         EntityCoordinates coordinates,
@@ -126,7 +127,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         HumanoidCharacterProfile? profile,
         EntityUid? station,
         EntityUid? entity = null,
-        ICommonSession? session = null) // Frontier
+        ICommonSession? session = null, // Frontier
+        ICommonSession? madeFor = null) // WOLFGATE(BodyRig): whose limits its custom body goes by
     {
         _prototypeManager.TryIndex(job ?? string.Empty, out var prototype);
         RoleLoadout? loadout = null;
@@ -198,7 +200,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
         // WOLFGATE(BodyRig) START: the body has its limbs before anything is put on it
         if (profile != null)
-            _bodyRig.Apply(entity.Value, profile);
+            _bodyRig.Apply(entity.Value, profile, player: madeFor ?? session);
         // WOLFGATE END
 
         // WOLFGATE(InnateOrgans) START: the body has its lungs before its internals are chosen for them

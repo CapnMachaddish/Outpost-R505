@@ -56,16 +56,17 @@ public sealed partial class CharacterStudioWindow
         if (_statsCard.Visible == show)
             return;
 
+        // There is room for one of the two.
+        if (show)
+            ShowMovement(false);
+
         _statsCard.Visible = show;
         if (_statsBeside)
         {
-            MinSize = show ? SmallestSize + StatsRoom : SmallestSize;
-            SetSize = Vector2.Max(MinSize, show ? SetSize + StatsRoom : SetSize - StatsRoom);
+            Widen(show, StatsRoom);
         }
-        else
-        {
-            _inspector.Visible = !show;
-        }
+
+        ShowInspector();
 
         FillStats();
     }

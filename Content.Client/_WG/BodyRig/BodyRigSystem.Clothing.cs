@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client._WG.NeckSuits;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.GearMounts;
@@ -8,6 +9,7 @@ using Content.Shared.DisplacementMap;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Wieldable.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 
@@ -84,6 +86,18 @@ public sealed partial class BodyRigSystem
             || !_inventory.TryGetSlotEntity(ev.Equipee, ev.Slot, out var item))
             return;
 
+        try
+        {
+            FitWorn(ev, worn, spriteComp, item.Value);
+        }
+        catch (Exception e)
+        {
+            Fail(worn.Variant.Key, $"Fitting the {ev.Slot}", e);
+        }
+    }
+
+    private void FitWorn(EquipmentVisualsUpdatedEvent ev, Worn worn, SpriteComponent spriteComp, EntityUid item)
+    {
         var sprite = new Entity<SpriteComponent?>(ev.Equipee, spriteComp);
         var rig = worn.Variant.Rig;
         if (worn.Bookmarks.TryGetValue(ev.Slot, out var part))
@@ -92,60 +106,76 @@ public sealed partial class BodyRigSystem
             return;
         }
 
-        var visualSlot = _neckSuit.GetVisualSlot(item.Value, ev.Slot);
+        var visualSlot = _neckSuit.GetVisualSlot(item, ev.Slot);
         var warpedIndex = BodyRigRules.WarpedIndex(visualSlot);
         var warped = warpedIndex >= 0;
         var map = warped ? MapState(worn.Variant, warpedIndex, spriteComp, ev.RevealedLayers) : string.Empty;
-        var anchor = BodyRigRules.AnchorFor(visualSlot) is { } slotAnchor ? AnchorOf(rig, slotAnchor) : null;
+        var placed = ItemOf(sprite, item, BodyRigRules.AnchorFor(visualSlot), ev.RevealedLayers);
+        var anchor = BodyRigRules.AnchorFor(visualSlot) is { } slotAnchor ? BodyRigSeat.AnchorOf(rig, slotAnchor, kind: placed?.Kind ?? BodyRigItemKind.Any) : null;
         var removed = new List<string>();
-        foreach (var key in ev.RevealedLayers)
+        var masks = new HashSet<string>();
+        try
         {
-            var mapKey = $"{key}{DisplacementSuffix}";
-            // What another system draws along with the item goes as it says.
-            if (key.EndsWith(DisplacementSuffix)
-                || IsOverlay(ev.Equipee, key)
-                || !_sprite.LayerMapTryGet(sprite, key, out var index, false)
-                || spriteComp[index] is not SpriteComponent.Layer layer)
+            foreach (var key in ev.RevealedLayers)
             {
-                continue;
-            }
+                var mapKey = $"{key}{DisplacementSuffix}";
+                // What another system draws along with the item goes as it says.
+                if (key.EndsWith(DisplacementSuffix)
+                    || IsOverlay(ev.Equipee, key)
+                    || !_sprite.LayerMapTryGet(sprite, key, out var index, false)
+                    || spriteComp[index] is not SpriteComponent.Layer layer)
+                {
+                    continue;
+                }
 
-            worn.Anchored.Remove(key);
-            worn.Hidden.Remove(key);
-            worn.Warped.Remove(mapKey);
-            var frameSized = layer.ActualRsi is not { } rsi || rsi.Size.X == BodyRigRules.FrameSize && rsi.Size.Y == BodyRigRules.FrameSize;
-            if (warped && frameSized)
-            {
-                // Art there is only for the species has no map, and stays as it is.
-                if (!_sprite.LayerMapTryGet(sprite, mapKey, out _, false))
+                worn.Anchored.Remove(key);
+                worn.Hidden.Remove(key);
+                worn.Warped.Remove(mapKey);
+                var frameSized = layer.ActualRsi is not { } rsi || rsi.Size.X == BodyRigRules.FrameSize && rsi.Size.Y == BodyRigRules.FrameSize;
+                if (warped && frameSized)
+                {
+                    // Art there is only for the species has no map, and stays as it is.
+                    if (!_sprite.LayerMapTryGet(sprite, mapKey, out _, false))
+                        continue;
+
+                    worn.Refitted.Add(layer);
+                    worn.Pictured.Remove(mapKey);
+                    var scale = layer.Scale;
+                    _sprite.LayerSetScale(sprite, index, scale * worn.Variant.Baked.Scale);
+                    _sprite.LayerSetOffset(sprite, index, layer.Offset + BodyOffset(rig));
+
+                    // The layer was added with the stand-in map; this body's own replaces it.
+                    var warp = new Warp(warpedIndex, map, ClothOf(worn.Variant, warpedIndex, map, layer), GarmentOf(worn.Variant, warpedIndex, layer), scale);
+                    worn.Warped[mapKey] = warp;
+                    SetMap(sprite, worn, mapKey, warp);
+                    continue;
+                }
+
+                // A map drawn for the 32x32 frame would tear a larger sprite apart.
+                if (warped && _sprite.RemoveLayer(sprite, mapKey, false))
+                {
+                    removed.Add(mapKey);
+                    // The map was under the layer, which moved down into its place.
+                    if (_sprite.LayerMapTryGet(sprite, key, out index, false))
+                        spriteComp.LayerSetShader(index, (ShaderInstance?) null);
+                }
+
+                if (anchor == null)
                     continue;
 
-                worn.Refitted.Add(layer);
-                _sprite.LayerSetScale(sprite, index, layer.Scale * worn.Variant.Baked.Scale);
-                _sprite.LayerSetOffset(sprite, index, layer.Offset + BodyOffset(rig));
-
-                // The layer was added with the stand-in map; this body's own replaces it.
-                var warp = new Warp(warpedIndex, map, ClothOf(worn.Variant, warpedIndex, map, layer));
-                worn.Warped[mapKey] = warp;
-                SetMap(sprite, worn, mapKey, warp);
-                continue;
+                worn.Viewed.Remove(key);
+                worn.Draped.Remove(key);
+                worn.Slanted.Remove(key);
+                AddMask(sprite, worn, key, anchor, placed, masks);
+                Anchor(sprite, worn, key, anchor, placed);
             }
-
-            // A map drawn for the 32x32 frame would tear a larger sprite apart.
-            if (warped && _sprite.RemoveLayer(sprite, mapKey, false))
-            {
-                removed.Add(mapKey);
-                // The map was under the layer, which moved down into its place.
-                if (_sprite.LayerMapTryGet(sprite, key, out index, false))
-                    spriteComp.LayerSetShader(index, (ShaderInstance?) null);
-            }
-
-            if (anchor != null)
-                Anchor(sprite, worn, key, anchor);
         }
-
-        // Clothing takes off the layers listed here when the item goes.
-        ev.RevealedLayers.ExceptWith(removed);
+        finally
+        {
+            // Clothing takes off the layers listed here when the item goes.
+            ev.RevealedLayers.ExceptWith(removed);
+            ev.RevealedLayers.UnionWith(masks);
+        }
     }
 
     /// <summary>
@@ -177,11 +207,11 @@ public sealed partial class BodyRigSystem
                 _sprite.LayerSetScale(sprite, copyIndex, layer.Scale);
                 // Clothing takes off the layers listed here when the item goes.
                 ev.RevealedLayers.Add(copy);
-                worn.Gear[copy] = (part, depth, anchor.Hidden);
+                worn.Gear[copy] = (part, depth, IsNeverSeen(rig, anchor));
                 PlaceAt(sprite, worn, copy, anchor, origin);
             }
 
-            worn.Gear[key] = (part, BodyRigDepth.Body, anchor.Hidden);
+            worn.Gear[key] = (part, BodyRigDepth.Body, IsNeverSeen(rig, anchor));
             PlaceAt(sprite, worn, key, anchor, origin);
         }
 
@@ -202,41 +232,88 @@ public sealed partial class BodyRigSystem
         if (!_worn.TryGetValue(ev.User, out var worn) || !TryComp<SpriteComponent>(ev.User, out var spriteComp))
             return;
 
+        try
+        {
+            FitHeld(ev, worn, spriteComp);
+        }
+        catch (Exception e)
+        {
+            Fail(worn.Variant.Key, "Fitting what is held", e);
+        }
+    }
+
+    private void FitHeld(HeldVisualsUpdatedEvent ev, Worn worn, SpriteComponent spriteComp)
+    {
         var sprite = new Entity<SpriteComponent?>(ev.User, spriteComp);
         var hand = _handVisuals.WgHolderOf(ev.User, ev.RevealedLayers);
-        foreach (var key in ev.RevealedLayers)
+        var held = ItemOf(sprite, hand?.HeldEntity, BodyRigAnchorSlot.Hand, ev.RevealedLayers);
+        var kind = held?.Kind ?? BodyRigItemKind.Any;
+        if (hand is { HeldEntity: { } item } && HasComp<WieldableComponent>(item))
+            worn.Wielding[hand.Name] = (item, IsWielded(item));
+        else if (hand != null)
+            worn.Wielding.Remove(hand.Name);
+
+        if (held != null)
         {
-            if (key.EndsWith(DisplacementSuffix))
-                continue;
-
-            var side = hand?.Location switch
+            // Before any is placed, as they are placed by what all of them show.
+            (held.IsHeld, held.IsLeft) = (true, hand != null ? hand.Location == HandLocation.Left : ev.RevealedLayers.Any(key => key.Contains("left")));
+            foreach (var layer in held.Layers)
             {
-                HandLocation.Left => BodyRigSide.Left,
-                HandLocation.Right => BodyRigSide.Right,
-                HandLocation.Middle => BodyRigSide.Middle,
-                _ => key.Contains("left") ? BodyRigSide.Left
-                    : key.Contains("right") ? BodyRigSide.Right
-                    : BodyRigSide.Middle,
-            };
-
-            // The layer is new, and the item before it may have been drawn elsewhere.
-            worn.Anchored.Remove(key);
-            worn.Hidden.Remove(key);
-
-            // The hand's own anchor, as another may be on its side; its side's while its part isn't known here.
-            if (hand == null || !TryHandAnchor(ev.User, worn.Variant.Rig, hand.Name, out var anchor))
-            {
-                anchor = HandAnchor(worn.Variant.Rig, side);
-                if (hand != null && worn.Unplaced.Add(hand.Name))
-                    worn.UnplacedFrames = PartWait;
+                MakeWhole(sprite, held, layer.Key);
             }
-            else
-            {
-                worn.Unplaced.Remove(hand.Name);
-            }
+        }
 
-            if (anchor != null)
-                Anchor(sprite, worn, key, anchor);
+        var masks = new HashSet<string>();
+        try
+        {
+            foreach (var key in ev.RevealedLayers)
+            {
+                if (key.EndsWith(DisplacementSuffix))
+                    continue;
+
+                var side = hand?.Location switch
+                {
+                    HandLocation.Left => BodyRigSide.Left,
+                    HandLocation.Right => BodyRigSide.Right,
+                    HandLocation.Middle => BodyRigSide.Middle,
+                    _ => key.Contains("left") ? BodyRigSide.Left
+                        : key.Contains("right") ? BodyRigSide.Right
+                        : BodyRigSide.Middle,
+                };
+
+                // The layer is new, and the item before it may have been drawn elsewhere.
+                worn.Anchored.Remove(key);
+                worn.Hidden.Remove(key);
+
+                // The hand's own anchor, as another may be on its side; its side's while its part isn't known here.
+                if (hand == null || !TryHandAnchor(ev.User, worn.Variant.Rig, hand.Name, kind, out var anchor))
+                {
+                    anchor = BodyRigSeat.HandAnchor(worn.Variant.Rig, worn.Variant.Showing, side, kind);
+                    if (hand != null && worn.Unplaced.Add(hand.Name))
+                        worn.UnplacedFrames = PartWait;
+                }
+                else
+                {
+                    worn.Unplaced.Remove(hand.Name);
+                }
+
+                // A weapon made whole goes by where the body's hands are, wherever it is held.
+                if (anchor == null && held?.Layers.Find(known => known.Key == key)?.Whole != null)
+                    anchor = new BodyRigAnchor { Slot = BodyRigAnchorSlot.Hand };
+
+                if (anchor == null)
+                    continue;
+
+                worn.Viewed.Remove(key);
+                worn.Draped.Remove(key);
+                worn.Slanted.Remove(key);
+                AddMask(sprite, worn, key, anchor, held, masks);
+                Anchor(sprite, worn, key, anchor, held);
+            }
+        }
+        finally
+        {
+            ev.RevealedLayers.UnionWith(masks);
         }
     }
 
@@ -256,7 +333,7 @@ public sealed partial class BodyRigSystem
 
         foreach (var hand in worn.Unplaced)
         {
-            if (!TryHandAnchor(uid, worn.Variant.Rig, hand, out _))
+            if (!TryHandAnchor(uid, worn.Variant.Rig, hand, BodyRigItemKind.Any, out _))
                 continue;
 
             worn.Unplaced.Clear();
@@ -266,7 +343,7 @@ public sealed partial class BodyRigSystem
     }
 
     /// <summary>The anchor of the part a hand is, if any. False while the part isn't known to be one of the body's.</summary>
-    private bool TryHandAnchor(EntityUid uid, BodyRigData rig, string hand, out BodyRigAnchor? anchor)
+    private bool TryHandAnchor(EntityUid uid, BodyRigData rig, string hand, BodyRigItemKind kind, out BodyRigAnchor? anchor)
     {
         anchor = null;
         if (_body.WgPartOf(uid, hand) is not { } limb
@@ -279,23 +356,8 @@ public sealed partial class BodyRigSystem
         }
 
         anchor = rig.Parts[place.Order] is { Kind: BodyRigKind.Hand, Side: not BodyRigSide.Middle }
-            ? AnchorOf(rig, BodyRigAnchorSlot.Hand, place.Order)
-            : rig.GetAnchor(BodyRigAnchorSlot.Hand, place.Order);
+            ? BodyRigSeat.AnchorOf(rig, BodyRigAnchorSlot.Hand, place.Order, kind)
+            : rig.AnchorFor(BodyRigAnchorSlot.Hand, place.Order, kind);
         return true;
-    }
-
-    /// <summary>The anchor of the first holding part on a side that has one. A hand before it holds items where a human's does.</summary>
-    private static BodyRigAnchor? HandAnchor(BodyRigData rig, BodyRigSide side)
-    {
-        for (var i = 0; i < rig.Parts.Count; i++)
-        {
-            if (!BodyRigRules.Can(rig.Parts[i], BodyRigAbility.Holds) || rig.Parts[i].Side != side)
-                continue;
-
-            if (rig.GetAnchor(BodyRigAnchorSlot.Hand, i) != null || rig.Parts[i].Kind == BodyRigKind.Hand && side != BodyRigSide.Middle)
-                return AnchorOf(rig, BodyRigAnchorSlot.Hand, i);
-        }
-
-        return null;
     }
 }

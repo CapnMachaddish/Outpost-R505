@@ -7,9 +7,22 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Shared._WG.BodyRig;
 
+/// <summary>How a body's sheets are written.</summary>
+public enum BodyRigForm : byte
+{
+    /// <summary>As they are. The hash is taken over this.</summary>
+    Raw,
+
+    /// <summary>As PNGs, which is how a body is stored and sent to clients.</summary>
+    Png,
+
+    /// <summary>Without what is fully transparent, which is how a client sends one to be saved: it takes no image decoder to read.</summary>
+    Packed,
+}
+
 /// <summary>
 /// A body as bytes: raw, which is what its hash is taken over, or with each part's sheet as a PNG, which is how it
-/// is stored and sent. Only the server encodes what a player sends; clients decode what the server sends.
+/// is stored and sent, or packed. Only the server makes PNGs of what a player sends; clients decode what it sends.
 /// </summary>
 public static class BodyRigCodec
 {
@@ -57,17 +70,62 @@ public static class BodyRigCodec
     private const byte VisorVersion = 12;
     // WOLFGATE END
 
+    /// <summary>
+    /// The version that added walks of poses, the fitting of items (what a frame shows, their order, boxes and kinds),
+    /// cloth from another side of a garment, and loops that wait or follow another. Likewise only written for bodies with any.
+    /// </summary>
+    private const byte FitVersion = 13;
+
+    /// <summary>
+    /// The version that added poses struck from others, strides and runs. Likewise only written for bodies with any. What can't read
+    /// it takes nothing of it, as with any version it doesn't know.
+    /// </summary>
+    private const byte FlowVersion = 14;
+
+    /// <summary>What a loop has where a walk has its pose, plus one: that it waits between plays.</summary>
+    private const byte WaitMark = 1;
+
+    /// <summary>And that it follows another. One that does neither has nothing there.</summary>
+    private const byte FollowMark = 2;
+
     /// <summary>Which of a slot's anchors one is. Room for several of one organ: so far there is only the first.</summary>
     private const byte FirstAnchor = 0;
 
     /// <summary>The bit of a facing's side that says it is flipped. Those below are the view.</summary>
     private const int FlipBit = 8;
 
-    /// <summary>The most anchors a frame can have: one for each slot, and each part's two.</summary>
-    private const int MaxFrameAnchors = 16 + BodyRigRules.MaxPartsCap * 2;
+    /// <summary>The most anchors a frame can have: one for each slot, one for each kind of item, and each part's five.</summary>
+    private const int MaxFrameAnchors = 28 + BodyRigRules.MaxPartsCap * 5;
 
     /// <summary>The size of an anchor as it is written.</summary>
-    private const int AnchorBytes = 6 + BodyRigRules.Facings * 5;
+    private const int AnchorBytes = 9 + BodyRigRules.Facings * 13;
+
+    /// <summary>The most that is written of what a frame does to a part, besides its art.</summary>
+    private const int FramePartBytes = 3 + BodyRigRules.Facings * 10;
+
+    /// <summary>How the numbers an anchor's order is written with are made up: the order, and the part plus one.</summary>
+    private const int OrderShift = 6;
+
+    /// <summary>How a box's hold and stretch are written in one number, over 0 for no box.</summary>
+    private const int StretchStep = 16;
+
+    /// <summary>What stands there for <see cref="BodyRigBox.NoBox"/>.</summary>
+    private const byte NoBoxMark = byte.MaxValue;
+
+    /// <summary>How a part's cloth is: the side it is from, and the quarters it is turned.</summary>
+    private const int ClothTurnShift = 4;
+
+    /// <summary>The bit over those for cloth in shadow.</summary>
+    private const int ClothDark = 1 << 6;
+
+    /// <summary>The bits of a frame's part that say which slots have cloth of their own are over those for the facings it turns.</summary>
+    private const int FrameClothShift = 4;
+
+    /// <summary>How the ways an item's long side lies in each facing are written in one number.</summary>
+    private const int LevelBits = 2;
+
+    /// <summary>The size of each of the two counts a run of pixels is packed with.</summary>
+    private const int CountBytes = 2;
 
     /// <summary>Frames of its own a part is stored with. Always one: animations keep their frames for themselves.</summary>
     private const int PartFrames = 1;
@@ -79,16 +137,28 @@ public static class BodyRigCodec
     private const ushort StillFrameTime = 0;
 
     /// <summary>Largest encoded body decoded: every part's sheet and every redrawn one raw, and room for their fields.</summary>
-    public static readonly int MaxBytes = BodyRigRules.MaxPartsCap * (BodyRigRules.SheetBytes(BodyRigRules.MaxCanvas) + SheetRoom)
-                                          + BodyRigRules.MaxRedrawn * (BodyRigRules.SheetBytes(BodyRigRules.MaxCanvas) + SheetRoom)
-                                          + (BodyRigRules.MaxTotalFrames + BodyRigRules.MaxLoopFrames) * (BodyRigRules.MaxPartsCap * 16 + MaxFrameAnchors * AnchorBytes)
-                                          + 4096;
+    public static readonly int MaxBytes = MostBytes(BodyRigCaps.Raised);
+
+    /// <summary>The size of the largest encoded body within some caps, in any form.</summary>
+    public static int MostBytes(BodyRigCaps caps)
+    {
+        return (BodyRigRules.MaxPartsCap + caps.Redrawn) * (BodyRigRules.SheetBytes(BodyRigRules.MaxCanvas) + SheetRoom)
+               + (caps.TotalFrames + caps.LoopFrames) * (BodyRigRules.MaxPartsCap * FramePartBytes + MaxFrameAnchors * AnchorBytes)
+               + 4096;
+    }
 
     public static byte[] Encode(BodyRigData rig, bool png)
     {
+        return Encode(rig, png ? BodyRigForm.Png : BodyRigForm.Raw);
+    }
+
+    public static byte[] Encode(BodyRigData rig, BodyRigForm form)
+    {
         var stream = new MemoryStream();
         stream.Write(Magic);
-        var version = rig.Parts.Exists(part => part.Visor) ? VisorVersion // WOLFGATE(RaceProtogen)
+        var version = Flows(rig) ? FlowVersion
+            : IsFitted(rig) ? FitVersion
+            : rig.Parts.Exists(part => part.Visor) ? VisorVersion // WOLFGATE(RaceProtogen)
             : rig.Anchors.Exists(anchor => anchor.IsScaled) ? ScaleVersion
             : BodyRigRules.Takes(rig, BodyRigTint.Custom) ? ColourVersion
             : HasAnatomy(rig) ? AnatomyVersion
@@ -98,7 +168,7 @@ public static class BodyRigCodec
             : rig.Animations.Count > 0 ? AnimationVersion
             : MountVersion;
         stream.WriteByte(version);
-        stream.WriteByte(png ? (byte) 1 : (byte) 0);
+        stream.WriteByte((byte) form);
         stream.WriteByte((byte) rig.Canvas);
         stream.WriteByte((byte) rig.FrameX);
         stream.WriteByte((byte) rig.FrameY);
@@ -129,6 +199,12 @@ public static class BodyRigCodec
                 stream.WriteByte(part.Visor ? (byte) 1 : (byte) 0);
             // WOLFGATE END
 
+            if (version >= FitVersion)
+            {
+                stream.WriteByte((byte) ClothSlots(part.Cloth));
+                WriteCloth(stream, part.Cloth);
+            }
+
             for (var f = 0; f < BodyRigRules.Facings; f++)
             {
                 stream.WriteByte((byte) part.Depth[f]);
@@ -137,7 +213,7 @@ public static class BodyRigCodec
 
             stream.WriteByte(PartFrames);
             WriteShort(stream, StillFrameTime);
-            WriteSheet(stream, part.Pixels, rig.Canvas, png);
+            WriteSheet(stream, part.Pixels, rig.Canvas, form);
         }
 
         stream.WriteByte((byte) rig.Anchors.Count);
@@ -147,9 +223,125 @@ public static class BodyRigCodec
         }
 
         if (version >= AnimationVersion)
-            WriteAnimations(stream, rig, png, version);
+            WriteAnimations(stream, rig, form, version);
 
         return stream.ToArray();
+    }
+
+    /// <summary>Whether a body has anything that only <see cref="FlowVersion"/> can hold.</summary>
+    private static bool Flows(BodyRigData rig)
+    {
+        return rig.Animations.Exists(animation => animation.Trigger == BodyRigTrigger.Pose
+            ? animation.From >= 0
+            : animation.Trigger == BodyRigTrigger.Walk && (animation.Stride > 0 || animation.Gait != BodyRigGait.Walk));
+    }
+
+    /// <summary>Whether a body has anything that only <see cref="FitVersion"/> can hold.</summary>
+    private static bool IsFitted(BodyRigData rig)
+    {
+        return rig.Anchors.Exists(anchor => anchor.IsFitted)
+               || rig.Parts.Exists(part => !part.Cloth.IsEmpty)
+               || rig.Animations.Exists(animation => IsPoseWalk(animation) || TimingOf(animation) != 0 || animation.Frames.Exists(IsFitted));
+    }
+
+    private static bool IsFitted(BodyRigFrame frame)
+    {
+        return frame.Anchors.Exists(anchor => anchor.IsFitted) || frame.Parts.Exists(part => part.IsFitted);
+    }
+
+    /// <summary>A bit for each slot with cloth of its own.</summary>
+    private static int ClothSlots(BodyRigClothSides? cloth)
+    {
+        var bits = 0;
+        for (var s = 0; cloth != null && s < BodyRigRules.WarpedSlots.Length; s++)
+        {
+            if (cloth.Has(s))
+                bits |= 1 << s;
+        }
+
+        return bits;
+    }
+
+    private static void WriteCloth(MemoryStream stream, BodyRigClothSides? cloth)
+    {
+        for (var s = 0; cloth != null && s < BodyRigRules.WarpedSlots.Length; s++)
+        {
+            for (var f = 0; cloth.Has(s) && f < BodyRigRules.Facings; f++)
+            {
+                var at = BodyRigClothSides.Index(s, f);
+                stream.WriteByte((byte) (cloth.From[at] | cloth.Turn[at] << ClothTurnShift | (cloth.Dark[at] ? ClothDark : 0)));
+            }
+        }
+    }
+
+    private static BodyRigClothSides ReadCloth(byte[] bytes, ref int at, int slots)
+    {
+        var cloth = new BodyRigClothSides();
+        for (var s = 0; s < BodyRigRules.WarpedSlots.Length; s++)
+        {
+            for (var f = 0; (slots & 1 << s) != 0 && f < BodyRigRules.Facings; f++)
+            {
+                var side = bytes[at++];
+                cloth.Dark[BodyRigClothSides.Index(s, f)] = (side & ClothDark) != 0;
+                cloth.Set(s, f, side & (1 << ClothTurnShift) - 1, (side & ~ClothDark) >> ClothTurnShift);
+            }
+        }
+
+        return cloth;
+    }
+
+    private static void WriteFit(MemoryStream stream, BodyRigFramePart part)
+    {
+        var turned = 0;
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (part.Turn[f] != 0)
+                turned |= 1 << f;
+        }
+
+        stream.WriteByte((byte) (turned | ClothSlots(part.Cloth) << FrameClothShift));
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (part.Turn[f] == 0)
+                continue;
+
+            WriteShort(stream, BodyRigAnchor.CleanTurn(part.Turn[f]));
+            stream.WriteByte((byte) part.PivotX[f]);
+            stream.WriteByte((byte) part.PivotY[f]);
+        }
+
+        WriteCloth(stream, part.Cloth);
+    }
+
+    private static void ReadFit(byte[] bytes, ref int at, BodyRigFramePart part)
+    {
+        var fit = bytes[at++];
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if ((fit & 1 << f) == 0)
+                continue;
+
+            part.Turn[f] = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(at, 2));
+            at += 2;
+            part.PivotX[f] = bytes[at++];
+            part.PivotY[f] = bytes[at++];
+        }
+
+        if (fit >> FrameClothShift is var slots and > 0)
+            part.Cloth = ReadCloth(bytes, ref at, slots);
+    }
+
+    private static byte TimingOf(BodyRigAnimation animation)
+    {
+        return animation.Trigger != BodyRigTrigger.Loop ? (byte) 0
+            : animation.Follows >= 0 ? FollowMark
+            : animation.LongestWait > 0 ? WaitMark
+            : (byte) 0;
+    }
+
+    private static bool IsPoseWalk(BodyRigAnimation animation)
+    {
+        return animation.Trigger == BodyRigTrigger.Walk && animation.Pose >= 0;
     }
 
     /// <summary>Whether a body has anything that only <see cref="TurnVersion"/> can hold.</summary>
@@ -172,13 +364,7 @@ public static class BodyRigCodec
     {
         stream.WriteByte((byte) anchor.Slot);
         stream.WriteByte((byte) (anchor.Part + 1));
-        var hides = 0;
-        for (var f = 0; f < BodyRigRules.Facings; f++)
-        {
-            if (anchor.Hides[f])
-                hides |= 1 << f;
-        }
-
+        var hides = Bits(anchor.Hides);
         stream.WriteByte((byte) (version >= TurnVersion ? hides : Math.Min(hides, 1)));
         for (var f = 0; f < BodyRigRules.Facings; f++)
         {
@@ -202,6 +388,54 @@ public static class BodyRigCodec
 
         if (version >= ScaleVersion)
             stream.WriteByte((byte) Math.Clamp(anchor.Scale, 0, byte.MaxValue));
+
+        if (version < FitVersion)
+            return;
+
+        stream.WriteByte((byte) Bits(anchor.Shows));
+        var levels = 0;
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            levels |= (int) anchor.Levels[f] << f * LevelBits;
+        }
+
+        stream.WriteByte((byte) levels);
+        stream.WriteByte((byte) anchor.Kind);
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            stream.WriteByte((byte) ((int) anchor.Orders[f] << OrderShift | anchor.Beside[f] + 1));
+            var box = anchor.Boxes[f];
+            if (!box.IsSet)
+            {
+                stream.WriteByte(box.IsNoBox ? NoBoxMark : (byte) 0);
+                continue;
+            }
+
+            stream.WriteByte((byte) (1 + (int) box.Hold + (int) box.Stretch * StretchStep));
+
+            stream.WriteByte((byte) box.Left);
+            stream.WriteByte((byte) box.Top);
+            stream.WriteByte((byte) box.Width);
+            stream.WriteByte((byte) box.Height);
+            if (!box.Splits)
+                continue;
+
+            stream.WriteByte((byte) (box.RootX + 1));
+            stream.WriteByte((byte) (box.RootY + 1));
+        }
+    }
+
+    /// <summary>A bit for each facing.</summary>
+    private static int Bits(bool[] facings)
+    {
+        var bits = 0;
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (facings[f])
+                bits |= 1 << f;
+        }
+
+        return bits;
     }
 
     private static BodyRigAnchor ReadAnchor(byte[] bytes, ref int at, byte version)
@@ -237,10 +471,38 @@ public static class BodyRigCodec
         if (version >= ScaleVersion)
             anchor.Scale = bytes[at++];
 
+        if (version < FitVersion)
+            return anchor;
+
+        var shows = bytes[at++];
+        var levels = bytes[at++];
+        anchor.Kind = (BodyRigItemKind) bytes[at++];
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            anchor.Shows[f] = (shows & 1 << f) != 0;
+            anchor.Levels[f] = (BodyRigLevel) (levels >> f * LevelBits & (1 << LevelBits) - 1);
+            var order = bytes[at++];
+            anchor.Orders[f] = (BodyRigOrder) (order >> OrderShift);
+            anchor.Beside[f] = (order & (1 << OrderShift) - 1) - 1;
+            var mark = bytes[at++];
+            if (mark == NoBoxMark)
+                anchor.Boxes[f] = BodyRigBox.NoBox;
+
+            if (mark is 0 or NoBoxMark)
+                continue;
+
+            var box = mark - 1;
+
+            anchor.Boxes[f] = new BodyRigBox(bytes[at++], bytes[at++], bytes[at++], bytes[at++],
+                (BodyRigHold) (box % StretchStep), (BodyRigStretch) (box / StretchStep));
+            if (anchor.Boxes[f].Splits)
+                anchor.Boxes[f] = anchor.Boxes[f] with { RootX = bytes[at++] - 1, RootY = bytes[at++] - 1 };
+        }
+
         return anchor;
     }
 
-    private static void WriteAnimations(MemoryStream stream, BodyRigData rig, bool png, byte version)
+    private static void WriteAnimations(MemoryStream stream, BodyRigData rig, BodyRigForm form, byte version)
     {
         stream.WriteByte((byte) rig.Animations.Count);
         foreach (var animation in rig.Animations)
@@ -259,6 +521,31 @@ public static class BodyRigCodec
                 stream.WriteByte((byte) animation.When);
             }
 
+            if (version >= FitVersion)
+            {
+                stream.WriteByte(IsPoseWalk(animation) ? (byte) (animation.Pose + 1) : TimingOf(animation));
+                switch (TimingOf(animation))
+                {
+                    case WaitMark:
+                        WriteWait(stream, animation.ShortestWait);
+                        WriteWait(stream, animation.LongestWait);
+                        break;
+                    case FollowMark:
+                        stream.WriteByte((byte) animation.Follows);
+                        break;
+                }
+            }
+
+            if (version >= FlowVersion && animation.Trigger == BodyRigTrigger.Pose)
+            {
+                stream.WriteByte((byte) (animation.From + 1));
+            }
+            else if (version >= FlowVersion && animation.Trigger == BodyRigTrigger.Walk)
+            {
+                stream.WriteByte((byte) animation.Gait);
+                stream.WriteByte((byte) animation.Stride);
+            }
+
             stream.WriteByte((byte) animation.Frames.Count);
             foreach (var frame in animation.Frames)
             {
@@ -274,8 +561,11 @@ public static class BodyRigCodec
                         stream.WriteByte(unchecked((byte) (sbyte) part.Y[f]));
                     }
 
+                    if (version >= FitVersion)
+                        WriteFit(stream, part);
+
                     if (part.Pixels != null)
-                        WriteSheet(stream, part.Pixels, rig.Canvas, png);
+                        WriteSheet(stream, part.Pixels, rig.Canvas, form);
                 }
 
                 if (version < TurnVersion)
@@ -301,9 +591,40 @@ public static class BodyRigCodec
     /// Whether it may have more new art than a body can be saved with, as one still worked on does. Only for what this
     /// client wrote itself: its size isn't checked either.
     /// </param>
-    public static BodyRigData? Decode(byte[]? bytes, PixelReader read, bool unfinished = false)
+    /// <param name="caps">The animation it may have at most; by default the most that any account may.</param>
+    public static BodyRigData? Decode(byte[]? bytes, PixelReader read, bool unfinished = false, BodyRigCaps? caps = null)
     {
-        if (bytes == null || bytes.Length < 11 || bytes.Length > MaxBytes && !unfinished)
+        return Read(bytes, read, unfinished, caps ?? BodyRigCaps.Raised, out _);
+    }
+
+    /// <summary>
+    /// A body from the bytes a client packed it in, or null when they aren't well formed or it has more than the caps
+    /// allow, which is found before more than that is read. Not validated otherwise.
+    /// </summary>
+    /// <param name="error">The Fluent id of what is wrong.</param>
+    public static BodyRigData? Unpack(byte[]? bytes, BodyRigCaps caps, out string? error)
+    {
+        error = "wg-body-rig-error-invalid";
+        if (bytes == null || bytes.Length < 11 || bytes[Magic.Length + 1] != (byte) BodyRigForm.Packed)
+            return null;
+
+        if (bytes.Length > MostBytes(caps))
+        {
+            error = "wg-body-rig-error-size";
+            return null;
+        }
+
+        var rig = Read(bytes, null, false, caps, out var over);
+        error = rig != null ? null : over ?? error;
+        return rig;
+    }
+
+    /// <param name="read">Null for bytes that may not hold PNGs.</param>
+    /// <param name="over">The Fluent id of the cap it is over, if that is what is wrong.</param>
+    private static BodyRigData? Read(byte[]? bytes, PixelReader? read, bool unfinished, BodyRigCaps caps, out string? over)
+    {
+        over = null;
+        if (bytes == null || bytes.Length < 11 || bytes.Length > MostBytes(caps) && !unfinished)
             return null;
 
         try
@@ -316,10 +637,10 @@ public static class BodyRigCodec
             }
 
             var version = bytes[at++];
-            if (version is < FirstVersion or > VisorVersion) // WOLFGATE(RaceProtogen): was ScaleVersion
+            if (version is < FirstVersion or > FlowVersion)
                 return null;
 
-            var png = bytes[at++] == 1;
+            var form = (BodyRigForm) bytes[at++];
             var rig = new BodyRigData { Canvas = bytes[at++], FrameX = bytes[at++], FrameY = bytes[at++] };
             if (rig.Canvas != BodyRigRules.FrameSize && rig.Canvas != BodyRigRules.MaxCanvas)
                 return null;
@@ -374,6 +695,15 @@ public static class BodyRigCodec
                 }
                 // WOLFGATE END
 
+                if (version >= FitVersion)
+                {
+                    var slots = bytes[at++];
+                    if (slots >> BodyRigRules.WarpedSlots.Length != 0)
+                        return null;
+
+                    part.Cloth = ReadCloth(bytes, ref at, slots);
+                }
+
                 for (var f = 0; f < BodyRigRules.Facings; f++)
                 {
                     part.Depth[f] = (BodyRigDepth) bytes[at++];
@@ -389,7 +719,7 @@ public static class BodyRigCodec
                     at += 2;
                 }
 
-                if (ReadSheet(bytes, ref at, rig.Canvas, png, read) is not { } sheet)
+                if (ReadSheet(bytes, ref at, rig.Canvas, form, read) is not { } sheet)
                     return null;
 
                 part.Pixels = sheet;
@@ -402,7 +732,7 @@ public static class BodyRigCodec
                 rig.Anchors.Add(ReadAnchor(bytes, ref at, version));
             }
 
-            if (version >= AnimationVersion && !ReadAnimations(bytes, ref at, rig, png, version, read, unfinished))
+            if (version >= AnimationVersion && !ReadAnimations(bytes, ref at, rig, form, version, read, unfinished, caps, out over))
                 return null;
 
             return at == bytes.Length ? rig : null;
@@ -439,9 +769,14 @@ public static class BodyRigCodec
         return text;
     }
 
-    private static void WriteSheet(MemoryStream stream, byte[] pixels, int canvas, bool png)
+    private static void WriteSheet(MemoryStream stream, byte[] pixels, int canvas, BodyRigForm form)
     {
-        var data = png ? ToPng(pixels, canvas) : pixels;
+        var data = form switch
+        {
+            BodyRigForm.Png => ToPng(pixels, canvas),
+            BodyRigForm.Packed => Pack(pixels),
+            _ => pixels,
+        };
         var length = new byte[4];
         BinaryPrimitives.WriteInt32LittleEndian(length, data.Length);
         stream.Write(length);
@@ -449,7 +784,7 @@ public static class BodyRigCodec
     }
 
     /// <summary>A sheet with its length in front, or null when it isn't one for the canvas.</summary>
-    private static byte[]? ReadSheet(byte[] bytes, ref int at, int canvas, bool png, PixelReader read)
+    private static byte[]? ReadSheet(byte[] bytes, ref int at, int canvas, BodyRigForm form, PixelReader? read)
     {
         var length = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(at, 4));
         at += 4;
@@ -458,12 +793,78 @@ public static class BodyRigCodec
 
         var data = bytes.AsSpan(at, length).ToArray();
         at += length;
-        var sheet = png ? FromPng(data, canvas, read) : data;
+        var sheet = form switch
+        {
+            BodyRigForm.Png => read == null ? null : FromPng(data, canvas, read),
+            BodyRigForm.Packed => Spread(data, canvas),
+            _ => data,
+        };
         return sheet?.Length == BodyRigRules.SheetBytes(canvas) ? sheet : null;
     }
 
-    private static bool ReadAnimations(byte[] bytes, ref int at, BodyRigData rig, bool png, byte version, PixelReader read, bool unfinished)
+    /// <summary>A sheet as runs: how many pixels show nothing, how many do after them, and those.</summary>
+    private static byte[] Pack(byte[] pixels)
     {
+        var stream = new MemoryStream();
+        for (var at = 0; at < pixels.Length;)
+        {
+            var shows = at;
+            while (shows < pixels.Length && pixels[shows + 3] == 0)
+            {
+                shows += 4;
+            }
+
+            var ends = shows;
+            while (ends < pixels.Length && pixels[ends + 3] != 0)
+            {
+                ends += 4;
+            }
+
+            WriteShort(stream, (shows - at) / 4);
+            WriteShort(stream, (ends - shows) / 4);
+            stream.Write(pixels.AsSpan(shows, ends - shows));
+            at = ends;
+        }
+
+        return stream.ToArray();
+    }
+
+    /// <summary>The sheet that <see cref="Pack"/> made these runs of, or null when they are of no sheet for the canvas.</summary>
+    private static byte[]? Spread(byte[] data, int canvas)
+    {
+        var sheet = new byte[BodyRigRules.SheetBytes(canvas)];
+        var to = 0;
+        for (var at = 0; at < data.Length;)
+        {
+            if (data.Length - at < CountBytes * 2)
+                return null;
+
+            to += BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at, CountBytes)) * 4;
+            var length = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at + CountBytes, CountBytes)) * 4;
+            at += CountBytes * 2;
+            if (length > data.Length - at || length > sheet.Length - to)
+                return null;
+
+            Array.Copy(data, at, sheet, to, length);
+            at += length;
+            to += length;
+        }
+
+        return to == sheet.Length ? sheet : null;
+    }
+
+    private static bool ReadAnimations(
+        byte[] bytes,
+        ref int at,
+        BodyRigData rig,
+        BodyRigForm form,
+        byte version,
+        PixelReader? read,
+        bool unfinished,
+        BodyRigCaps caps,
+        out string? over)
+    {
+        over = null;
         var redrawn = 0;
         var total = 0;
         var animations = bytes[at++];
@@ -483,9 +884,22 @@ public static class BodyRigCodec
                 animation.When = (BodyRigWhen) bytes[at++];
             }
 
+            if (version >= FitVersion && !ReadTiming(bytes, ref at, animation))
+                return false;
+
+            if (version >= FlowVersion && animation.Trigger == BodyRigTrigger.Pose)
+                animation.From = bytes[at++] - 1;
+            else if (version >= FlowVersion && animation.Trigger == BodyRigTrigger.Walk)
+                (animation.Gait, animation.Stride) = ((BodyRigGait) bytes[at++], bytes[at++]);
+
             var frames = bytes[at++];
             total += frames;
-            if (frames > BodyRigRules.MaxFramesCap || total > BodyRigRules.MaxTotalFrames + BodyRigRules.MaxLoopFrames)
+            if (frames > caps.Frames)
+                over = caps.Frames > 0 ? "wg-body-rig-error-frames" : "wg-body-rig-error-frames-off";
+            else if (total > caps.TotalFrames + caps.LoopFrames)
+                over = "wg-body-rig-error-total-frames";
+
+            if (over != null)
                 return false;
 
             for (var n = 0; n < frames; n++)
@@ -503,9 +917,18 @@ public static class BodyRigCodec
                         part.Y[f] = unchecked((sbyte) bytes[at++]);
                     }
 
+                    if (version >= FitVersion)
+                        ReadFit(bytes, ref at, part);
+
                     if (drawn)
                     {
-                        if (++redrawn > BodyRigRules.MaxRedrawn && !unfinished || ReadSheet(bytes, ref at, rig.Canvas, png, read) is not { } sheet)
+                        if (++redrawn > caps.Redrawn && !unfinished)
+                        {
+                            over = "wg-body-rig-error-redrawn";
+                            return false;
+                        }
+
+                        if (ReadSheet(bytes, ref at, rig.Canvas, form, read) is not { } sheet)
                             return false;
 
                         part.Pixels = sheet;
@@ -526,7 +949,51 @@ public static class BodyRigCodec
             rig.Animations.Add(animation);
         }
 
-        return true;
+        // The poses come after their walks.
+        var poses = rig.Count(BodyRigTrigger.Pose);
+        // And a loop may follow one after it.
+        var loops = rig.Count(BodyRigTrigger.Loop);
+        return rig.Animations.TrueForAll(animation =>
+            animation.Follows < loops && animation.From < poses && (animation.Pose < 0 || IsPoseWalk(animation) && animation.Pose < poses));
+    }
+
+    /// <summary>Reads the pose a walk is for, or how long a loop waits or which it follows. False when that isn't well formed.</summary>
+    private static bool ReadTiming(byte[] bytes, ref int at, BodyRigAnimation animation)
+    {
+        var mark = bytes[at++];
+        if (animation.Trigger != BodyRigTrigger.Loop)
+        {
+            animation.Pose = mark - 1;
+            return true;
+        }
+
+        switch (mark)
+        {
+            case 0:
+                return true;
+            case WaitMark:
+                animation.ShortestWait = ReadWait(bytes, ref at);
+                animation.LongestWait = ReadWait(bytes, ref at);
+                return animation.LongestWait is > 0 and <= BodyRigRules.MaxLoopWait && animation.ShortestWait <= animation.LongestWait;
+            case FollowMark:
+                animation.Follows = bytes[at++];
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Writes a wait in three bytes, as two hold little over a minute.</summary>
+    private static void WriteWait(MemoryStream stream, int wait)
+    {
+        stream.WriteByte((byte) (wait >> 16));
+        stream.WriteByte((byte) (wait >> 8));
+        stream.WriteByte((byte) wait);
+    }
+
+    private static int ReadWait(byte[] bytes, ref int at)
+    {
+        return bytes[at++] << 16 | bytes[at++] << 8 | bytes[at++];
     }
 
     /// <summary>A sheet of RGBA bytes as a PNG.</summary>

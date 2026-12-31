@@ -57,6 +57,23 @@ public sealed class BodyRigFabricTest
         }
     }
 
+    /// <summary>The map of a garment with cloth from several sides can be kept with the sides: the garment looks the same, and the map can be had back.</summary>
+    [Test]
+    public void MapsFoldIntoSides([Values(false, true)] bool dark)
+    {
+        var rig = BodyRigHuman.Template(BodyRigTestPixels.HumanSheets());
+        // In a side view the chest has the cloth of the front, and an arm is in shadow.
+        rig.Parts[0].Cloth.Set(0, 2, 1, 1);
+        rig.Parts[2].Cloth.Dark[BodyRigClothSides.Index(0, 2)] = dark;
+        var baked = BodyRigBaker.Bake(rig, _human, BodyRigRules.AllPresent(rig));
+        var art = Garment((x, y, f) => ((byte) (x * 7), (byte) (y * 7), (byte) (f * 60)));
+        var sides = baked.Sides[0]!;
+        var before = BodyRigFabric.Paint(baked.Maps[0], sides, f => art[f], false, rig.Canvas);
+        BodyRigFabric.Fold(baked.Maps[0], sides, rig.Canvas);
+        Assert.That(BodyRigFabric.Paint(null, sides, f => art[f], false, rig.Canvas), Is.EqualTo(before));
+        Assert.That(BodyRigFabric.Unfold(sides, rig.Canvas), Is.EqualTo(baked.Maps[0]));
+    }
+
     /// <summary>What has nothing on the legs has no cloth.</summary>
     [Test]
     public void ShirtHasNone()

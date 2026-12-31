@@ -33,10 +33,30 @@ body** to turn the species artwork into editable parts. Hair, facial hair and un
   **Edit faces and screen** opens the visor editor beside the studio. See the RaceProtogen module.
 - **Animations**, at the top of the inspector, holds the frames the game plays while the character walks or talks, and the poses
   it strikes on request, and the loops of parts. Press **New loop** with a part picked to have that part move by itself, and
-  choose under **Plays** when it does. Press **Make frames** for the walk or the talk or **New pose** for a pose, which gets a name, what comes after its
+  choose under **Plays** when it does. **Wait Between Plays** has it rest a random time, from the shortest to the longest set, and
+  **Plays With** has it start with another loop. Played by itself it doesn't wait; the dolls at rest play all loops as in the game. Press **Make frames** for the walk or the talk or **New pose** for a pose, which gets a name, what comes after its
   last frame, and whether it is kept while moving. Then pick a frame by its number: Arrange moves a part there, Draw draws it again for that frame only,
   and **Standing** goes back. Frames have times, can be copied, reordered and played on the dolls (Space; `[` and `]`
-  go from one to the next).
+  go from one to the next). A pose that is kept while moving has **Make Walk**: its first frame is a copy of the pose's last,
+  and **Edit Walk** and **Back to Pose** go between the two. The pose can't stop being kept until its walk is deleted.
+  In a frame, **Visibility** hides an item in the facing shown, or shows one that the standing body hides.
+- **Try Movement**, under the animations (T), has the body walk or run over three by three tiles of floor, dressed as the dolls
+  are: straight North, South, East or West with the floor going by under it, or in a **Circle**. **Walk** and **Run** are the
+  game's usual speeds, and the box takes any from 0.5 to 8 tiles a second; time can be slowed or paused (Shift+Space).
+  **Stance** picks a pose that is kept while moving. **Foot Marks** leaves a mark where each foot stands: one spot for each
+  step while the feet keep still, a streak where they slide. The view says which walk plays and what stride would keep the feet
+  still. On a wide screen it is a column of its own, in place of the body stats, and otherwise takes the inspector's place. The stride of the walk shown can be set there.
+- **Items** can do more than be moved, turned and flipped. **For** gives one kind of item (satchels, tanks, cloaks and so on) a
+  place of its own in the slot. **Drawn** puts items over or under a part in the facing shown, such as a bag under a tail. Under
+  **Advanced**, **View** picks the side of the art and **Fit to a Box** places each item by its visible pixels: against the
+  edge picked under **Hold**, and in its own size, as large as fits or stretched to fill. A frame can have its own of each.
+  Held items can go by their **Grip**, where a human's hand holds them in their art, and **Long Side** lays each one level.
+  For neckwear, **Drape and Split at the Tail** lays cloaks over the back inside the box, and **Split at the Tail** leaves them
+  where they are and only opens them there. The place is found, or set with **Find the Tail** unticked.
+- In Clothing mode, **Cloth From** and **Cloth Turn** have a limb wear another side of garments in the facing shown: of all of
+  them, or of the one picked under **For each garment**.
+- In Arrange mode, a frame can turn everything on the picked part (**Turn Items**) about a point, so that a pose needs no place
+  of its own for each item, and have the part wear another side of garments than it does standing.
 - The **dolls** at the bottom are the character as the game draws it, in an outfit, with its helmet up or its underwear off if wanted, and pick the facing. What is
   wrong with the body is said beside them, and clicking that goes to the part at fault.
 - **Tasks**, in the body's inspector, lists all of that and what was likely forgotten: parts drawn in some
@@ -62,7 +82,8 @@ Entry points: `CharacterStudioUIController` (one studio at a time), `CharacterSt
 `StudioDocument` (what is open, and its undo steps), `StudioDraft` (the same as bytes), `StudioBody` (edits of a body;
 `.Motion` keeps its frames right),
 `StudioChecklist` (what is left to do on one), `StudioLibraryWindow`, `StudioStack` (a custom body
-under the pen, drawn part by part), `StudioLayerTree`. The canvas, the frame strip and the colour sampler are
+under the pen, drawn part by part), `StudioLayerTree`, `StudioMovementView` (the body moving over a floor: it says how far the
+body goes, and `BodyRigSystem.WalkDoll` which frame that shows, by the code that everybody's walk goes by). The canvas, the frame strip and the colour sampler are
 `CustomMarkings`' own.
 
 How it keeps the picture right: the document never changes in place, so an undo step is a reference, and the dolls
@@ -79,6 +100,7 @@ or marking at a time with the pauses the server asks for, and what was drawn on 
 
 - [`Content.Client/_WG/CharacterStudio/StudioBody.cs`](StudioBody.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioBody.Motion.cs`](StudioBody.Motion.cs)
+- [`Content.Client/_WG/CharacterStudio/StudioBody.Stride.cs`](StudioBody.Stride.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioChecklist.cs`](StudioChecklist.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioDocument.cs`](StudioDocument.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioDraft.cs`](StudioDraft.cs)
@@ -90,19 +112,23 @@ or marking at a time with the pauses the server asks for, and what was drawn on 
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.cs`](UI/CharacterStudioWindow.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Draft.cs`](UI/CharacterStudioWindow.Draft.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Drawing.cs`](UI/CharacterStudioWindow.Drawing.cs)
+- [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Fit.cs`](UI/CharacterStudioWindow.Fit.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Frames.cs`](UI/CharacterStudioWindow.Frames.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Inspector.cs`](UI/CharacterStudioWindow.Inspector.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Layers.cs`](UI/CharacterStudioWindow.Layers.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Library.cs`](UI/CharacterStudioWindow.Library.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Motion.cs`](UI/CharacterStudioWindow.Motion.cs)
+- [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Movement.cs`](UI/CharacterStudioWindow.Movement.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Organs.cs`](UI/CharacterStudioWindow.Organs.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Preview.cs`](UI/CharacterStudioWindow.Preview.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Sharing.cs`](UI/CharacterStudioWindow.Sharing.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioWindow.Stats.cs`](UI/CharacterStudioWindow.Stats.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioCanvasHost.cs`](UI/StudioCanvasHost.cs)
+- [`Content.Client/_WG/CharacterStudio/UI/StudioClothSides.cs`](UI/StudioClothSides.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioDollView.cs`](UI/StudioDollView.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioLayerTree.cs`](UI/StudioLayerTree.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioLibraryWindow.cs`](UI/StudioLibraryWindow.cs)
+- [`Content.Client/_WG/CharacterStudio/UI/StudioMovementView.cs`](UI/StudioMovementView.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioPick.cs`](UI/StudioPick.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioRecoverWindow.cs`](UI/StudioRecoverWindow.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioReplaceWindow.cs`](UI/StudioReplaceWindow.cs)

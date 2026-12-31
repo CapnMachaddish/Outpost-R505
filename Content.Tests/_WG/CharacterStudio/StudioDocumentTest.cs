@@ -30,6 +30,32 @@ public sealed class StudioDocumentTest
         Assert.That(doc.BodyName, Is.EqualTo("Renamed"));
     }
 
+    /// <summary>Taking a pose away and undoing that brings its walk back to it.</summary>
+    [Test]
+    public void UndoKeepsTheWalkOfAPose()
+    {
+        var doc = new StudioDocument();
+        var body = new BodyRigData();
+        StudioBody.Add(body, 0, "Torso");
+        for (var i = 0; i < 2; i++)
+        {
+            StudioBody.AddPose(body, number => $"Pose {number}");
+            body.Animations[^1].Stays = true;
+        }
+
+        StudioBody.AddFrame(body, BodyRigTrigger.Walk, -1, BodyRigData.WalkOf(1));
+        doc.NewBody(body, "Body");
+        doc.EditBody(edited => StudioBody.RemoveFrame(edited, BodyRigTrigger.Pose, 0));
+        Assert.That(doc.Body!.Animation(BodyRigTrigger.Walk, 1), Is.Not.Null, "The second pose is the first now.");
+        doc.Undo();
+        Assert.That(doc.Body!.Animation(BodyRigTrigger.Walk, 2), Is.Not.Null, "It is the second again.");
+        Assert.That(doc.Body!.Animation(BodyRigTrigger.Walk, 1), Is.Null, "The first has none.");
+        doc.EditBody(edited => StudioBody.RemoveFrame(edited, BodyRigTrigger.Pose, 0, 1));
+        Assert.That(doc.Body!.Animation(BodyRigTrigger.Walk, 2), Is.Null, "It went with its pose.");
+        doc.Undo();
+        Assert.That(doc.Body!.Animation(BodyRigTrigger.Walk, 2), Is.Not.Null, "Both are back.");
+    }
+
     /// <summary>Merging two markings leaves one with both drawings, and one undo brings both back.</summary>
     [Test]
     public void MergingMarkingsIsOneStep()

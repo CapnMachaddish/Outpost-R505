@@ -115,7 +115,8 @@ public sealed partial class BodyRigSystem
 
             var mapKey = $"{key}{DisplacementSuffix}";
             var map = MapState(worn.Variant, slot, spriteComp, new[] { key });
-            var warp = new Warp(slot, map, ClothOf(worn.Variant, slot, map, layer));
+            worn.Pictured.Remove(mapKey);
+            var warp = new Warp(slot, map, ClothOf(worn.Variant, slot, map, layer), GarmentOf(worn.Variant, slot, layer), Vector2.One);
             worn.Warped[mapKey] = warp;
             SetMap(sprite, worn, mapKey, warp);
         }

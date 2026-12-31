@@ -17,6 +17,12 @@ public sealed class BodyRigBaked
     /// <summary>The parts of the body that loop.</summary>
     public List<BodyRigLooped> Looped = new();
 
+    /// <summary>The standing body with only what of its looping parts shows in every step, which its frames start from too.</summary>
+    public BodyRigData Steady = default!;
+
+    /// <summary>What shows of each of them, by step and facing.</summary>
+    public List<UIBox2i?[][]> Reach = new();
+
     /// <summary>What is drawn over each depth's composite, which only goes as far as the first looping part.</summary>
     public readonly List<BodyRigSlice> Slices = new();
 
@@ -38,6 +44,12 @@ public sealed class BodyRigBaked
     /// </summary>
     public byte[]?[] Tones = Array.Empty<byte[]?>();
 
+    /// <summary>
+    /// Per pixel of a sheet where on another side of the garment its cloth is, as <see cref="BodyRigFabric.Paint"/> reads
+    /// it; null for a slot whose cloth all comes from the side it is seen from. The maps leave such pixels bare.
+    /// </summary>
+    public ushort[]?[] Sides = Array.Empty<ushort[]?>();
+
     /// <summary>The displacement map sheet of the flames.</summary>
     public byte[] Fire = Array.Empty<byte>();
 
@@ -45,8 +57,31 @@ public sealed class BodyRigBaked
     public int Scale => Canvas / BodyRigRules.FrameSize;
 }
 
+/// <summary>What of a body is drawn out: the maps of a slot only once something is worn there.</summary>
+[Flags]
+public enum BodyRigDrawn : byte
+{
+    None = 0,
+
+    /// <summary>The composites and what loops over them.</summary>
+    Body = 1,
+
+    /// <summary>The map of the flames.</summary>
+    Fire = 2,
+
+    /// <summary>The masks of the parts.</summary>
+    Masks = 4,
+
+    /// <summary>The maps of the first of <see cref="BodyRigRules.WarpedSlots"/>; the others come after it.</summary>
+    FirstSlot = 16,
+
+    Slots = 15 * FirstSlot,
+
+    All = Body | Fire | Masks | Slots,
+}
+
 /// <summary>
-/// Turns a body into what the sprite draws. The clothing maps grew from build_map in Tools/_WG/BodyRig/rig.py; see
+/// Turns a body into what the sprite draws. It changes nothing of what it is given, so it may run on any thread. The clothing maps grew from build_map in Tools/_WG/BodyRig/rig.py; see
 /// Docs/_WG/BodyRig/DESIGN.md, "Making a map".
 /// </summary>
 public static class BodyRigBaker
@@ -65,27 +100,49 @@ public static class BodyRigBaker
 
     private const int Frame = BodyRigRules.FrameSize;
 
+    /// <summary>A pixel that found no cloth.</summary>
+    private const int None = -1;
+
     /// <param name="frame">The frame of an animation the body is in, in which nothing loops; null while it stands.</param>
-    public static BodyRigBaked Bake(BodyRigData rig, BodyRigHuman human, ulong present, BodyRigFrame? frame = null)
+    /// <param name="standing">What the same body baked to as it stands, if that is known: its frames share some of it.</param>
+    /// <param name="drawn">What to draw out. The rest stays empty.</param>
+    public static BodyRigBaked Bake(
+        BodyRigData rig,
+        BodyRigHuman human,
+        ulong present,
+        BodyRigFrame? frame = null,
+        BodyRigBaked? standing = null,
+        BodyRigDrawn drawn = BodyRigDrawn.All)
     {
-        var looped = BodyRigLoops.Of(rig);
-        var steady = BodyRigLoops.Steady(rig, looped, frame);
+        var looped = standing?.Looped ?? BodyRigLoops.Of(rig);
+        var rests = standing?.Steady ?? BodyRigLoops.Steady(rig, looped);
+        var steady = rests;
         if (frame != null)
-            rig = BodyRigPose.Apply(rig, frame);
+        {
+            var posed = BodyRigPose.Apply(rig, frame);
+            steady = BodyRigLoops.Steady(rig, looped, rests, frame, posed);
+            rig = posed;
+        }
 
         var canvas = rig.Canvas;
         var baked = new BodyRigBaked
         {
             Canvas = canvas,
             Looped = looped,
+            Steady = rests,
             Maps = new byte[BodyRigRules.WarpedSlots.Length][],
             ShortMaps = new byte[]?[BodyRigRules.WarpedSlots.Length],
             Tones = new byte[]?[BodyRigRules.WarpedSlots.Length],
-            Fire = new byte[BodyRigRules.SheetBytes(canvas)],
+            Sides = new ushort[]?[BodyRigRules.WarpedSlots.Length],
+            Fire = (drawn & BodyRigDrawn.Fire) != 0 ? new byte[BodyRigRules.SheetBytes(canvas)] : Array.Empty<byte>(),
         };
 
         for (var s = 0; s < baked.Maps.Length; s++)
         {
+            baked.Maps[s] = Array.Empty<byte>();
+            if (!drawn.HasSlot(s))
+                continue;
+
             baked.Maps[s] = new byte[BodyRigRules.SheetBytes(canvas)];
             if (!BodyRigRules.Wraps(rig, s))
                 continue;
@@ -97,40 +154,91 @@ public static class BodyRigBaker
         var showing = BodyRigRules.Showing(rig, present);
         for (var i = 0; i < rig.Parts.Count; i++)
         {
-            if (showing[i] && rig.Parts[i].Kind != BodyRigKind.None)
+            if ((drawn & BodyRigDrawn.Masks) != 0 && showing[i] && rig.Parts[i].Kind != BodyRigKind.None)
                 baked.Masks[i] = new byte[BodyRigRules.SheetBytes(canvas)];
         }
 
         for (var f = 0; f < BodyRigRules.Facings; f++)
         {
-            var behind = Ordered(rig, showing, f, BodyRigDepth.Behind);
-            var body = Ordered(rig, showing, f, BodyRigDepth.Body);
-            var front = Ordered(rig, showing, f, BodyRigDepth.Front);
-            var stack = new List<int>(behind);
-            stack.AddRange(body);
-            stack.AddRange(front);
+            if (baked.Masks.Count > 0)
+                Mask(rig, showing, f, baked);
+
+            if ((drawn & BodyRigDrawn.Slots) != 0)
+                BuildMaps(steady, human, Ordered(rig, showing, f, BodyRigDepth.Body), f, baked, drawn);
+
+            if (baked.Fire.Length > 0)
+                BodyRigFire.Map(rig, human, showing, f, baked.Fire);
+        }
+
+        if ((drawn & BodyRigDrawn.Body) != 0)
+            Draw(rig, showing, frame == null, baked);
+
+        return baked;
+    }
+
+    /// <summary>Whether the maps of one of <see cref="BodyRigRules.WarpedSlots"/> are among what is drawn.</summary>
+    public static bool HasSlot(this BodyRigDrawn drawn, int slot)
+    {
+        return (drawn & SlotOf(slot)) != 0;
+    }
+
+    /// <summary>The maps of one of <see cref="BodyRigRules.WarpedSlots"/>.</summary>
+    public static BodyRigDrawn SlotOf(int slot)
+    {
+        return (BodyRigDrawn) ((int) BodyRigDrawn.FirstSlot << slot);
+    }
+
+    /// <summary>Marks where each part is what shows in a facing.</summary>
+    private static void Mask(BodyRigData rig, bool[] showing, int facing, BodyRigBaked baked)
+    {
+        var canvas = rig.Canvas;
+        var stack = new List<int>();
+        foreach (var depth in Enum.GetValues<BodyRigDepth>())
+        {
+            stack.AddRange(Ordered(rig, showing, facing, depth));
+        }
+
+        var top = Owners(rig, stack, facing);
+        for (var i = 0; i < top.Length; i++)
+        {
+            if (top[i] < 0 || !baked.Masks.TryGetValue(top[i], out var mask))
+                continue;
+
+            var at = BodyRigRules.PixelIndex(canvas, facing, i % canvas, i / canvas);
+            mask[at] = mask[at + 1] = mask[at + 2] = mask[at + 3] = 255;
+        }
+    }
+
+    /// <summary>Per pixel of a sheet, the part that shows there plus one; 0 for none, and for a decoration, which nothing is on.</summary>
+    public static byte[] Owners(BodyRigData rig, bool[] showing)
+    {
+        var owners = new byte[BodyRigRules.SheetBytes(rig.Canvas) / 4];
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            var stack = new List<int>();
+            foreach (var depth in Enum.GetValues<BodyRigDepth>())
+            {
+                stack.AddRange(Ordered(rig, showing, f, depth));
+            }
+
             var top = Owners(rig, stack, f);
             for (var i = 0; i < top.Length; i++)
             {
-                if (top[i] < 0 || !baked.Masks.TryGetValue(top[i], out var mask))
-                    continue;
-
-                var at = BodyRigRules.PixelIndex(canvas, f, i % canvas, i / canvas);
-                mask[at] = mask[at + 1] = mask[at + 2] = mask[at + 3] = 255;
+                if (top[i] >= 0 && rig.Parts[top[i]].Kind != BodyRigKind.None)
+                    owners[BodyRigRules.PixelIndex(rig.Canvas, f, i % rig.Canvas, i / rig.Canvas) / 4] = (byte) (top[i] + 1);
             }
-
-            BuildMaps(steady, human, body, f, baked);
-            BodyRigFire.Map(rig, human, showing, f, baked.Fire);
         }
 
-        Draw(rig, showing, frame == null, baked);
-        return baked;
+        return owners;
     }
 
     /// <summary>Draws each run of parts, and those that loop in each of their steps.</summary>
     private static void Draw(BodyRigData rig, bool[] showing, bool steps, BodyRigBaked baked)
     {
         var moved = new Dictionary<BodyRigFrame, BodyRigData>();
+        if (steps)
+            baked.Reach = baked.Looped.ConvertAll(looped => Enumerable.Range(0, looped.Steps).Select(_ => new UIBox2i?[BodyRigRules.Facings]).ToArray());
+
         foreach (var slice in BodyRigLoops.Slices(rig, baked.Looped, showing))
         {
             var first = new byte[BodyRigRules.SheetBytes(rig.Canvas)];
@@ -152,6 +260,12 @@ public static class BodyRigBaker
                         moved[frame] = posed = BodyRigPose.Apply(rig, frame);
 
                     Composite(posed, slice.Parts[f], f, slice.Sheets[step]);
+                }
+
+                var reach = baked.Reach[slice.Owner[f]];
+                for (var step = 0; step < looped.Steps; step++)
+                {
+                    reach[step][f] = BodyRigLoops.Union(reach[step][f], BodyRigLoops.Bounds(slice.Sheets[step], rig.Canvas, f));
                 }
             }
 
@@ -193,24 +307,47 @@ public static class BodyRigBaker
     }
 
     /// <summary>Per canvas pixel, which of the parts (drawn in order) is on top, -1 for none.</summary>
-    private static int[] Owners(BodyRigData rig, List<int> parts, int facing)
+    /// <param name="solids">Silhouettes of the parts in the facing, by part, where they were made already.</param>
+    private static int[] Owners(BodyRigData rig, List<int> parts, int facing, bool[]?[]? solids = null)
     {
-        var canvas = rig.Canvas;
-        var owners = new int[canvas * canvas];
+        var owners = new int[rig.Canvas * rig.Canvas];
         Array.Fill(owners, -1);
         foreach (var part in parts)
         {
-            for (var y = 0; y < canvas; y++)
+            var solid = solids == null ? Silhouette(rig, part, facing) : solids[part] ??= Silhouette(rig, part, facing);
+            for (var i = 0; i < owners.Length; i++)
             {
-                for (var x = 0; x < canvas; x++)
-                {
-                    if (BodyRigRules.Opaque(rig.Parts[part], canvas, facing, x, y))
-                        owners[y * canvas + x] = part;
-                }
+                if (solid[i])
+                    owners[i] = part;
             }
         }
 
         return owners;
+    }
+
+    /// <summary>Per canvas pixel, whether a part shows anything there (<see cref="BodyRigRules.Opaque"/>).</summary>
+    private static bool[] Silhouette(BodyRigData rig, int part, int facing)
+    {
+        var solid = new bool[rig.Canvas * rig.Canvas];
+        AddSilhouette(rig, part, facing, solid);
+        return solid;
+    }
+
+    /// <summary>Marks where a part shows anything in a facing.</summary>
+    public static void AddSilhouette(BodyRigData rig, int part, int facing, bool[] solid)
+    {
+        var canvas = rig.Canvas;
+        var pixels = rig.Parts[part].Pixels;
+        for (var y = 0; y < canvas; y++)
+        {
+            var at = BodyRigRules.PixelIndex(canvas, facing, 0, y) + 3;
+            var row = y * canvas;
+            for (var x = 0; x < canvas; x++, at += 4)
+            {
+                if (pixels[at] > 0)
+                    solid[row + x] = true;
+            }
+        }
     }
 
     /// <summary>Draws the parts in order over one facing of a sheet, straight alpha.</summary>
@@ -222,13 +359,19 @@ public static class BodyRigBaker
             var pixels = rig.Parts[index].Pixels;
             for (var y = 0; y < canvas; y++)
             {
-                for (var x = 0; x < canvas; x++)
+                var at = BodyRigRules.PixelIndex(canvas, facing, 0, y);
+                for (var x = 0; x < canvas; x++, at += 4)
                 {
-                    var at = BodyRigRules.PixelIndex(canvas, facing, x, y);
-                    var sa = pixels[at + 3] / 255.0;
-                    if (sa <= 0)
+                    if (pixels[at + 3] == 0)
                         continue;
 
+                    if (pixels[at + 3] == byte.MaxValue || sheet[at + 3] == 0)
+                    {
+                        Array.Copy(pixels, at, sheet, at, 4);
+                        continue;
+                    }
+
+                    var sa = pixels[at + 3] / 255.0;
                     var da = sheet[at + 3] / 255.0;
                     var a = sa + da * (1 - sa);
                     for (var c = 0; c < 3; c++)
@@ -243,71 +386,64 @@ public static class BodyRigBaker
         }
     }
 
-    private static void BuildMaps(BodyRigData rig, BodyRigHuman human, List<int> order, int facing, BodyRigBaked baked)
+    private static void BuildMaps(BodyRigData rig, BodyRigHuman human, List<int> order, int facing, BodyRigBaked baked, BodyRigDrawn drawn)
     {
         var canvas = rig.Canvas;
         var scale = baked.Scale;
         var size = canvas * canvas;
+        var solids = new bool[]?[rig.Parts.Count];
 
-        // The distance from every canvas pixel to each part's pixels that the slot sees. Kept from slot to slot, as
-        // they are mostly the same.
-        List<int> kept = new();
-        var shown = Array.Empty<int>();
-        var near = Array.Empty<BodyRigDistance.Field>();
+        // For the parts that wear cloth beyond their own pixels, the squared distance from every canvas pixel to what shows of
+        // them. Kept from slot to slot, as most show the same in all.
+        var near = new (bool[] Shown, int[] Squared)?[rig.Parts.Count];
 
-        void Keep(List<int> seen, int slot)
+        int[] Near(int[] shown, int part)
         {
-            var owners = Owners(rig, seen, facing);
-            Hang(rig, seen, facing, slot, owners);
-            if (kept.SequenceEqual(seen) && shown.SequenceEqual(owners))
-                return;
-
-            (kept, shown) = (seen, owners);
-            near = new BodyRigDistance.Field[kept.Count];
-            for (var k = 0; k < kept.Count; k++)
+            var mask = new bool[size];
+            for (var i = 0; i < size; i++)
             {
-                var mask = new bool[size];
-                for (var i = 0; i < size; i++)
-                {
-                    mask[i] = shown[i] == kept[k];
-                }
-
-                near[k] = BodyRigDistance.Compute(mask, canvas, canvas);
+                mask[i] = shown[i] == part;
             }
+
+            if (near[part] is not { } known || !known.Shown.AsSpan().SequenceEqual(mask))
+                near[part] = known = (mask, BodyRigDistance.Compute(mask, canvas, canvas).Squared);
+
+            return known.Squared;
         }
 
         // Each part's silhouette fitted to a human part's; kept, as most parts wear the same one in every slot.
-        var made = new Dictionary<(int, BodyRigWear), (int[] X, int[] Y)?>();
+        var made = new Dictionary<(int, BodyRigWear, (int, int)), (int[] X, int[] Y)?>();
 
-        (int[] X, int[] Y)? FitTo(int index, BodyRigWear wear)
+        // Fitted to the human part as it is seen from the side the cloth is from, turned as the cloth is.
+        (int[] X, int[] Y)? FitTo(int index, BodyRigWear wear, int slot)
         {
-            if (made.TryGetValue((index, wear), out var known))
+            var side = rig.Parts[index].Cloth.Of(slot, facing);
+            if (made.TryGetValue((index, wear, side), out var known))
                 return known;
 
-            var part = rig.Parts[index];
-            var target = new bool[size];
-            for (var i = 0; i < size; i++)
-            {
-                target[i] = BodyRigRules.Opaque(part, canvas, facing, i % canvas, i / canvas);
-            }
-
+            var (from, turn) = side;
             var source = new bool[size];
-            var humanMask = human.Full[facing][(int) wear - 1];
+            var humanMask = human.Full[from][(int) wear - 1];
             for (var y = 0; y < Frame; y++)
             {
                 for (var x = 0; x < Frame; x++)
                 {
-                    source[(y + rig.FrameY) * canvas + x + rig.FrameX] = humanMask[y * Frame + x];
+                    source[(y + rig.FrameY) * canvas + x + rig.FrameX] = humanMask[Unturned(x, y, turn)];
                 }
             }
 
-            return made[(index, wear)] = Fit(target, source, canvas);
+            return made[(index, wear, side)] = Fit(solids[index]!, source, canvas);
         }
 
         for (var s = 0; s < BodyRigRules.WarpedSlots.Length; s++)
         {
+            if (!drawn.HasSlot(s))
+                continue;
+
             // Clothing goes over a part under it as if it weren't there.
-            Keep(order.FindAll(index => rig.Parts[index].Wears[s] != BodyRigWear.Under), s);
+            var kept = order.FindAll(index => rig.Parts[index].Wears[s] != BodyRigWear.Under);
+            var shown = Owners(rig, kept, facing, solids);
+            Hang(rig, kept, facing, s, shown);
             var byIndex = new List<int>(kept);
             byIndex.Sort();
 
@@ -327,29 +463,57 @@ public static class BodyRigBaker
                 shared[k] = BodyRigRules.Covers(s, wear) && kept.FindAll(other => rig.Parts[other].Wears[s] == wear).Count > 1;
             }
 
-            // Every pixel goes to the nearest part within its reach: one wearing nothing keeps only its own pixels
-            // (so clothing is cut away there), as does one that is wrapped.
-            var claim = new int[size];
-            var best = new double[size];
-            Array.Fill(claim, -1);
-            Array.Fill(best, double.PositiveInfinity);
+            // Every pixel goes to the part that shows there, or else to the nearest within its reach: one wearing nothing
+            // keeps only its own pixels (so clothing is cut away there), as does one that is wrapped.
+            var places = new int[rig.Parts.Count];
             for (var k = 0; k < kept.Count; k++)
             {
-                double reach = 0;
-                if (shared[k])
-                    reach = SharedReach;
-                else if (first[k])
-                    reach = double.PositiveInfinity;
+                places[kept[k]] = k;
+            }
 
+            var claim = new int[size];
+            var best = new int[size];
+            for (var i = 0; i < size; i++)
+            {
+                (claim[i], best[i]) = shown[i] >= 0 ? (places[shown[i]], 0) : (-1, int.MaxValue);
+            }
+
+            for (var k = 0; k < kept.Count; k++)
+            {
+                if (!shared[k] && !first[k])
+                    continue;
+
+                var reach = shared[k] ? SharedReach * SharedReach : int.MaxValue;
+                var squared = Near(shown, kept[k]);
                 for (var i = 0; i < size; i++)
                 {
-                    var distance = near[k].Distance(i % canvas, i / canvas);
-                    if (distance <= reach && distance < best[i])
-                    {
-                        claim[i] = k;
-                        best[i] = distance;
-                    }
+                    if (squared[i] >= best[i] || squared[i] > reach)
+                        continue;
+
+                    claim[i] = k;
+                    best[i] = squared[i];
                 }
+            }
+
+            // The pixels each part claims, one part after another.
+            var starts = new int[kept.Count + 1];
+            foreach (var k in claim)
+            {
+                if (k >= 0)
+                    starts[k + 1]++;
+            }
+
+            for (var k = 0; k < kept.Count; k++)
+            {
+                starts[k + 1] += starts[k];
+            }
+
+            var claimed = new int[starts[^1]];
+            var filled = (int[]) starts.Clone();
+            for (var i = 0; i < size; i++)
+            {
+                if (claim[i] >= 0)
+                    claimed[filled[claim[i]]++] = i;
             }
 
             for (var k = 0; k < kept.Count; k++)
@@ -367,9 +531,17 @@ public static class BodyRigBaker
                             cloth = borrowed;
                     }
 
-                    Write(cloth, baked.Maps[s]);
-                    if (baked.ShortMaps[s] is { } map && !BelowWrapped(kept[k], s))
-                        Write(cloth, map);
+                    var isShort = !BelowWrapped(kept[k], s);
+                    var dark = rig.Parts[kept[k]].Cloth.Dark[BodyRigClothSides.Index(s, facing)];
+                    if (rig.Parts[kept[k]].Cloth.Of(s, facing).From is var from && (from != facing || dark))
+                    {
+                        WriteSide(k, cloth, from, s, isShort, dark);
+                        continue;
+                    }
+
+                    Write(k, cloth, baked.Maps[s]);
+                    if (baked.ShortMaps[s] is { } map && isShort)
+                        Write(k, cloth, map);
                 }
                 else if (worn == BodyRigWear.Wrap && BodyRigRules.Covers(s, worn))
                 {
@@ -377,42 +549,42 @@ public static class BodyRigBaker
                 }
             }
 
-            // What a part wears of a human part: for each pixel it claims, the garment pixel, and whether that is
-            // cloth that shows there on a human, or the nearest to it that does.
-            Dictionary<int, (int Pixel, bool Exact)> Sample(int k, BodyRigWear wear, bool loose)
+            // What a part wears of a human part: for each pixel it claims, the garment pixel times two, or None. It is one more
+            // where that is cloth that shows there on a human, rather than the nearest to it that does.
+            int[] Sample(int k, BodyRigWear wear, bool loose)
             {
-                var cloth = new Dictionary<int, (int, bool)>();
-                if (FitTo(kept[k], wear) is not { } fitted)
+                var cloth = new int[starts[k + 1] - starts[k]];
+                Array.Fill(cloth, None);
+                if (cloth.Length == 0 || FitTo(kept[k], wear, s) is not { } fitted)
                     return cloth;
 
                 var p = (int) wear - 1;
-                var humanNear = human.Near[facing][p];
-                var cell = human.Cell[facing];
-                for (var i = 0; i < size; i++)
+                var (from, turn) = rig.Parts[kept[k]].Cloth.Of(s, facing);
+                var humanNear = human.Near[from][p];
+                var cell = human.Cell[from];
+                for (var n = 0; n < cloth.Length; n++)
                 {
-                    if (claim[i] != k)
-                        continue;
-
+                    var i = claimed[starts[k] + n];
                     var sx = fitted.X[i] - rig.FrameX;
                     var sy = fitted.Y[i] - rig.FrameY;
                     if (sx is < 0 or >= Frame || sy is < 0 or >= Frame)
                         continue;
 
-                    var at = sy * Frame + sx;
+                    var at = Unturned(sx, sy, turn);
                     if (!loose)
                     {
-                        if (humanNear.Distance(sx, sy) <= ExtraReach && cell[at] == p)
-                            cloth[i] = (at, true);
+                        if (humanNear.Squared[at] <= ExtraReach * ExtraReach && cell[at] == p)
+                            cloth[n] = at * 2 + 1;
                     }
                     else if (cell[at] == p)
                     {
-                        cloth[i] = (at, true);
+                        cloth[n] = at * 2 + 1;
                     }
-                    else if (human.Full[facing][p][at] && humanNear.Distance(sx, sy) <= InpaintReach)
+                    else if (human.Full[from][p][at] && humanNear.Squared[at] <= InpaintReach * InpaintReach)
                     {
                         // The cloth this pixel should wear is hidden behind another human part (a sleeve over the
                         // chest in a side view): take the nearest cloth of this part that does show.
-                        cloth[i] = (humanNear.Nearest[at], false);
+                        cloth[n] = humanNear.Nearest[at] * 2;
                     }
                 }
 
@@ -420,28 +592,43 @@ public static class BodyRigBaker
             }
 
             // How much of a part's own pixels found the cloth they should wear.
-            double Found(int k, Dictionary<int, (int Pixel, bool Exact)> cloth)
+            double Found(int k, int[] cloth)
             {
                 int own = 0, found = 0;
-                for (var i = 0; i < size; i++)
+                for (var n = 0; n < cloth.Length; n++)
                 {
-                    if (shown[i] != kept[k])
+                    if (shown[claimed[starts[k] + n]] != kept[k])
                         continue;
 
                     own++;
-                    if (cloth.TryGetValue(i, out var worn) && worn.Exact)
+                    if (cloth[n] % 2 == 1)
                         found++;
                 }
 
                 return own == 0 ? 1 : (double) found / own;
             }
 
-            void Write(Dictionary<int, (int Pixel, bool Exact)> cloth, byte[] map)
+            void WriteSide(int k, int[] cloth, int from, int slot, bool isShort, bool dark)
             {
-                foreach (var (i, (at, _)) in cloth)
+                var sides = baked.Sides[slot] ??= new ushort[BodyRigRules.SheetBytes(canvas) / 4];
+                for (var n = 0; n < cloth.Length; n++)
                 {
-                    var x = i % canvas;
-                    var y = i / canvas;
+                    var i = claimed[starts[k] + n];
+                    if (cloth[n] != None)
+                        sides[BodyRigRules.PixelIndex(canvas, facing, i % canvas, i / canvas) / 4] = BodyRigFabric.Side(from, cloth[n] / 2, isShort, dark);
+                }
+            }
+
+            void Write(int k, int[] cloth, byte[] map)
+            {
+                for (var n = 0; n < cloth.Length; n++)
+                {
+                    if (cloth[n] == None)
+                        continue;
+
+                    var at = cloth[n] / 2;
+                    var x = claimed[starts[k] + n] % canvas;
+                    var y = claimed[starts[k] + n] / canvas;
                     var o = BodyRigRules.PixelIndex(canvas, facing, x, y);
                     map[o] = (byte) (128 + at % Frame - x / scale);
                     map[o + 1] = (byte) (128 + at / Frame - y / scale);
@@ -462,6 +649,19 @@ public static class BodyRigBaker
 
             return false;
         }
+    }
+
+    /// <summary>The pixel of a human frame that lies at a place of it once it is turned clockwise by so many quarters.</summary>
+    private static int Unturned(int x, int y, int quarters)
+    {
+        const int last = Frame - 1;
+        return quarters switch
+        {
+            1 => (last - x) * Frame + y,
+            2 => (last - y) * Frame + last - x,
+            3 => x * Frame + last - y,
+            _ => y * Frame + x,
+        };
     }
 
     /// <summary>
@@ -518,10 +718,10 @@ public static class BodyRigBaker
         return (xs, ys);
     }
 
-    private readonly record struct RowSpans(int Top, int Bottom, int[] First, int[] Last);
+    internal readonly record struct RowSpans(int Top, int Bottom, int[] First, int[] Last);
 
     /// <summary>Each row's first and last column, with empty rows inside the silhouette taking the nearest row's.</summary>
-    private static RowSpans? Rows(bool[] mask, int size)
+    internal static RowSpans? Rows(bool[] mask, int size)
     {
         var filled = new List<int>();
         for (var y = 0; y < size; y++)
@@ -568,7 +768,7 @@ public static class BodyRigBaker
     }
 
     /// <summary>Where a position in start..end falls in sourceStart..sourceEnd, ends meeting ends.</summary>
-    private static int Spread(int position, int start, int end, int sourceStart, int sourceEnd)
+    internal static int Spread(int position, int start, int end, int sourceStart, int sourceEnd)
     {
         if (end == start)
             return (int) Math.Floor((sourceStart + sourceEnd) / 2.0);

@@ -77,23 +77,48 @@ nothing.
 
 What a body may cost in points is `wg.body_rig.budget` (0: anything), and what hands, legs and the large canvas cost is
 `Resources/Prototypes/_WG/BodyRig/costs.yml`, all zero until somebody sets it. An encoded body is at most `wg.body_rig.max_size_kib` (1024 KiB; refusals say how
-large it is), and
+large it is) when it is saved, and
 its loops take at most 128 sheets. A client is sent at most 16 MB of bodies at once and 250 KB a second after that; what
-it doesn't get it asks for again. It keeps 192 MB of baked bodies and 128 MB of poses, and bakes one body a frame.
+it doesn't get it asks for again. It keeps 192 MB of baked bodies and 128 MB of poses, at most 64 MB of each for one body,
+and bakes one body a frame.
 
 A body can have a walking animation, up to `wg.body_rig.max_frames` frames (8; 0 turns animations off) which the player makes
 in the studio: in each, parts are moved or drawn again. Clients play it while the character walks or runs, with
-clothing refitted to each frame. Nothing is animated unless its player made frames. A talking animation is made the same
+clothing refitted to each frame. It can have a run of its own, and a stride, with which its feet keep pace with the ground. Nothing is animated unless its player made frames. A talking animation is made the same
 way and plays while clients hear the character say something out loud and it doesn't walk.
 
 It can also have poses, up to `wg.body_rig.max_poses` (8; 0 turns them off), which the player makes and names as they like.
-In game each is an action with its number on the button: it strikes the pose, and drops it when used again. A pose ends
-when its wearer moves, falls or passes out, unless its player set it to be kept while moving.
+In game each is an action with its number on the button: it leads into the pose from wherever the body is, and back out when used
+again. A pose starts from standing or from another pose, and its frames play backwards on the way out. A body that moves leaves a
+pose by the same way, quickly, unless its player set it to be kept while moving. Falling and passing out end it at once. A pose that is
+kept can have a walk and a run of its own, which play while its wearer moves. Their frames count toward the same limits.
 
 Parts can have loops, up to `wg.body_rig.max_loops` for a body (6; 0 turns them off): frames that change only that part
 and what hangs from it, such as a tail, ears or eyes. Each plays always, while its wearer stands or moves, or with an
-action button like a pose's. A part that wears clothing can't have one, unless it is drawn behind or in front. The
+action button like a pose's. One that starts over can wait a random time between plays, up to five minutes, or start
+with each play of another loop. A part that wears clothing can't have one, unless it is drawn behind or in front. The
 species' own wag action does nothing on a custom body.
+
+Items can be fitted to a body more closely than by moving, turning and flipping them, per facing and in a pose another way
+than standing (`BodyRigFit`). An item can be hidden, or shown again in a pose; go over or under a named part; show another
+side of its art; and go in a box, by what shows of it, so that a small and a large one sit in the same spot, or by where a
+hand grips it, which for cases and bags is the handle. It can be turned by its own long side, so that swords and rifles lie
+alike. Satchels, duffel
+bags, tanks, long weapons, cloaks and scarves can each have a place of their own in their slot, and so can large weapons in a hand and weapons held in
+both. A part can wear the cloth of
+another side of a garment, turned by quarters, and another way in a pose. A frame can turn all that sits on a part. Cloaks can hang over the back and split around a tail, with the hem running up along the slit; what counts as a cloak is told
+from its art. Guns and melee weapons held on a custom body are shown whole: the gaps a human's hands leave in their art are closed, but for
+where the body's own hand is. What can be a weapon is never drawn smaller than it is, hidden from every side
+or put under parts with less than a third of it showing. A place for weapons alone hides them only in the facings where the
+slot hides all items.
+
+Accounts listed in `wg.body_rig.raised_accounts` may have more animation than others (`BodyRigCaps.Raised`): 16 frames
+an animation, 16 loops, 192 frames of walks, talk and poses, 96 of loops, 512 redrawn parts, 192 loop sheets and
+4096 KiB. All else is as for everybody. The list has user ids or names with commas between them; ids are safer, and only
+players signed in to their account count. It isn't sent to clients: each is only told its own limits, and the server looks
+again at every save. Anybody can see such a body, but it can't be shared, and only a listed account's characters wear it. One that is only larger
+can't be shared either; its size isn't looked at again as it is worn.
+Off the list, an account keeps its saved bodies, and its characters spawn with their species' body until it is back.
 
 A library also holds parts (`wg.body_rig.part_limit`): a limb with all that hangs from it, to add to bodies. They are
 stored as bodies without a torso, which no character can wear. A player can share bodies and parts with everyone on
@@ -130,10 +155,10 @@ Entry points:
   hit circle, weight, what limbs take, closed slots), `BodyRigSystem.Admin` and
   `BodyRigAdminEui` (the admin library), `ServerDbBase.BodyRig`.
   The limbs are named as the body's parts are, and `LimbTargeting` tells them apart when several share a zone.
-- Client: `BodyRigSystem` (fetches and bakes bodies, kept as RSIs in `BodyRigResources`), `.Template` (the body a
+- Client: `BodyRigSystem` (fetches and bakes bodies, packed by `BodyRigArt` and loaded as RSIs through `BodyRigResources`), `.Template` (the body a
   custom one starts from), `.Rsi` (reads sprites' pixels, packed ones too), `.Sprite` (hides the
   species' body and draws the composites, wounds and anchors), `.Clothing` (maps and anchors for worn and held
-  items), `.Motion` (which frame a body shows, and its art), `.Wrap` (which garments are long enough to wrap, and the maps that put their cloth around parts) and `.Library`, which also keeps the studio's unsaved bodies for its dolls.
+  items), `.Motion` (plays a body's walk, talk and poses), `.Flow` (which frame a body shows, and which it may next), `.Doll` (the same for a doll that is told how far it goes), `.Frames` (makes frames on another thread, in the order they are wanted, and lets go of them), `.Wrap` (which garments are long enough to wrap, and the maps that put their cloth around parts) and `.Library`, which also keeps the studio's unsaved bodies for its dolls.
 
 `Tools/_WG/BodyRig/rig.py` and `bodies.py` are the offline experiment the design rests on; `wounds.py` makes the
 tiling wound textures.
@@ -160,12 +185,14 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Server/_WG/BodyRig/BodyRigLimbsComponent.cs`](BodyRigLimbsComponent.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigPixels.cs`](BodyRigPixels.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigPresentEvent.cs`](BodyRigPresentEvent.cs)
+- [`Content.Server/_WG/BodyRig/BodyRigRaisedComponent.cs`](BodyRigRaisedComponent.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSaveResult.cs`](BodyRigSaveResult.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.Admin.cs`](BodyRigSystem.Admin.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.Aim.cs`](BodyRigSystem.Aim.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.cs`](BodyRigSystem.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.Limbs.cs`](BodyRigSystem.Limbs.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.Load.cs`](BodyRigSystem.Load.cs)
+- [`Content.Server/_WG/BodyRig/BodyRigSystem.Raised.cs`](BodyRigSystem.Raised.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.Reattach.cs`](BodyRigSystem.Reattach.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.Shape.cs`](BodyRigSystem.Shape.cs)
 - [`Content.Server/_WG/BodyRig/BodyRigSystem.Species.cs`](BodyRigSystem.Species.cs)
@@ -183,13 +210,20 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Shared/_WG/BodyRig/BodyRigApplyEvent.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigApplyEvent.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigBaker.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigBaker.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigBodyEvents.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigBodyEvents.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigCaps.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigCaps.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigCarry.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigCarry.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigClothSides.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigClothSides.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigCodec.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigCodec.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigCostPrototype.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigCostPrototype.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigCVars.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigCVars.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigData.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigData.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigDistance.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigDistance.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigDrape.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigDrape.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigFabric.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigFabric.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigFire.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigFire.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigFit.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigFit.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigFlow.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigFlow.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigGrip.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigGrip.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigHuman.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigHuman.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigLoops.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigLoops.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigMessages.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigMessages.cs)
@@ -197,12 +231,14 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Shared/_WG/BodyRig/BodyRigPosesComponent.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigPosesComponent.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigPoseSystem.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigPoseSystem.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigRules.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigRules.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigSeat.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigSeat.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigSeveredComponent.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigSeveredComponent.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigShapeComponent.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigShapeComponent.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigShapeSystem.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigShapeSystem.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigShapeSystem.Room.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigShapeSystem.Room.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigShapeSystem.Stats.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigShapeSystem.Stats.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigSize.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigSize.cs)
+- [`Content.Shared/_WG/BodyRig/BodyRigSlant.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigSlant.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigSocketsComponent.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigSocketsComponent.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigSurgeryComponents.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigSurgeryComponents.cs)
 - [`Content.Shared/_WG/BodyRig/BodyRigSurgerySystem.cs`](../../../Content.Shared/_WG/BodyRig/BodyRigSurgerySystem.cs)
@@ -224,6 +260,7 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 
 - [`Content.Client/_WG/BodyRig/Admin/BodyRigAdminEui.cs`](../../../Content.Client/_WG/BodyRig/Admin/BodyRigAdminEui.cs)
 - [`Content.Client/_WG/BodyRig/Admin/BodyRigAdminWindow.cs`](../../../Content.Client/_WG/BodyRig/Admin/BodyRigAdminWindow.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigArt.cs`](../../../Content.Client/_WG/BodyRig/BodyRigArt.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigPixels.cs`](../../../Content.Client/_WG/BodyRig/BodyRigPixels.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigResources.cs`](../../../Content.Client/_WG/BodyRig/BodyRigResources.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSpriteView.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSpriteView.cs)
@@ -231,14 +268,24 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Clothing.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Clothing.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Copies.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Copies.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Doll.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Doll.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Drape.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Drape.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Edge.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Edge.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Errors.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Errors.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Fire.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Fire.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Fit.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Fit.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Flow.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Flow.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Frames.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Frames.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Grip.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Grip.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Library.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Library.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Loops.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Loops.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Make.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Make.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Masks.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Masks.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Motion.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Motion.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Overlays.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Overlays.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Rsi.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Rsi.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Severed.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Severed.cs)
+- [`Content.Client/_WG/BodyRig/BodyRigSystem.Slant.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Slant.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Sprite.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Sprite.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Talk.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Talk.cs)
 - [`Content.Client/_WG/BodyRig/BodyRigSystem.Template.cs`](../../../Content.Client/_WG/BodyRig/BodyRigSystem.Template.cs)
@@ -254,12 +301,17 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigAnatomyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigAnatomyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigExtremeBodiesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigExtremeBodiesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigEyewearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigEyewearTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigFlowPlayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigFlowPlayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigFrontLayerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigFrontLayerTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigItemFitHeldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigItemFitHeldTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigItemFitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigItemFitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigLibraryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigLibraryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigLimbsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigLimbsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigLoopsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigLoopsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigMotionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigMotionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigOddBodiesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigOddBodiesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigRaceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigRaceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigRaisedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigRaisedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigReattachTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigReattachTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigSegmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigSegmentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigShapeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BodyRig/BodyRigShapeTest.cs)
@@ -273,11 +325,18 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 
 - [`Content.Tests/_WG/BodyRig/BodyRigAnimationTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigAnimationTest.cs)
 - [`Content.Tests/_WG/BodyRig/BodyRigBakerTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigBakerTest.cs)
+- [`Content.Tests/_WG/BodyRig/BodyRigCapsTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigCapsTest.cs)
+- [`Content.Tests/_WG/BodyRig/BodyRigDrapeTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigDrapeTest.cs)
 - [`Content.Tests/_WG/BodyRig/BodyRigEntryTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigEntryTest.cs)
 - [`Content.Tests/_WG/BodyRig/BodyRigFabricTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigFabricTest.cs)
+- [`Content.Tests/_WG/BodyRig/BodyRigFlowTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigFlowTest.cs)
+- [`Content.Tests/_WG/BodyRig/BodyRigGripTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigGripTest.cs)
+- [`Content.Tests/_WG/BodyRig/BodyRigItemFitTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigItemFitTest.cs)
 - [`Content.Tests/_WG/BodyRig/BodyRigLoopTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigLoopTest.cs)
 - [`Content.Tests/_WG/BodyRig/BodyRigRulesTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigRulesTest.cs)
+- [`Content.Tests/_WG/BodyRig/BodyRigSeatTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigSeatTest.cs)
 - [`Content.Tests/_WG/BodyRig/BodyRigSizeTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigSizeTest.cs)
+- [`Content.Tests/_WG/BodyRig/BodyRigSlantTest.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigSlantTest.cs)
 - [`Content.Tests/_WG/BodyRig/BodyRigTestPixels.cs`](../../../Content.Tests/_WG/BodyRig/BodyRigTestPixels.cs)
 
 ### Prototypes
@@ -297,6 +356,8 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 
 - [`Resources/Textures/_WG/BodyRig/fire.swsl`](../../../Resources/Textures/_WG/BodyRig/fire.swsl)
 - [`Resources/Textures/_WG/BodyRig/inset.swsl`](../../../Resources/Textures/_WG/BodyRig/inset.swsl)
+- [`Resources/Textures/_WG/BodyRig/mask.swsl`](../../../Resources/Textures/_WG/BodyRig/mask.swsl)
+- [`Resources/Textures/_WG/BodyRig/mask_unshaded.swsl`](../../../Resources/Textures/_WG/BodyRig/mask_unshaded.swsl)
 - [`Resources/Textures/_WG/BodyRig/poses.rsi/`](../../../Resources/Textures/_WG/BodyRig/poses.rsi/)
 - [`Resources/Textures/_WG/BodyRig/wounds.rsi/`](../../../Resources/Textures/_WG/BodyRig/wounds.rsi/)
 
@@ -315,6 +376,7 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Client/_Shitmed/Medical/Surgery/SurgeryBui.cs`](../../../Content.Client/_Shitmed/Medical/Surgery/SurgeryBui.cs): reattaching names the limbs that are missing
 - [`Content.Client/Administration/Systems/KillSignSystem.cs`](../../../Content.Client/Administration/Systems/KillSignSystem.cs): a custom body's canvas is larger than what is drawn on it
 - [`Content.Client/Clickable/ClickableSystem.cs`](../../../Content.Client/Clickable/ClickableSystem.cs): what is refitted to a custom body isn't drawn where its art has it
+- [`Content.Client/Clickable/ClickMapManager.cs`](../../../Content.Client/Clickable/ClickMapManager.cs): a state may be another RSI's
 - [`Content.Client/Clothing/ClientClothingSystem.cs`](../../../Content.Client/Clothing/ClientClothingSystem.cs)
   - clothing refitted to a custom body is drawn as for a human
   - was inventory.SpeciesId
@@ -357,6 +419,7 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Client/UserInterface/Systems/Character/Windows/CharacterWindow.xaml`](../../../Content.Client/UserInterface/Systems/Character/Windows/CharacterWindow.xaml)
   - the bodyRig xmlns, for the sprite view below
   - a view that places a custom body's hair and items for the facing it shows, with its xmlns
+- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): tests count ticks until a frame shows, which another thread doesn't keep to; its own tests turn it on
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - player-made bodies and each player's library of them
   - a library entry points at its body, which outlives it
@@ -369,10 +432,14 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Content.Server/Body/Systems/InternalsSystem.cs`](../../Body/Systems/InternalsSystem.cs): a large body takes larger breaths, but a small one burns as much oxygen as any
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs): its own bodies go to every character
 - [`Content.Server/GameTicking/GameTicker.Spawning.cs`](../../GameTicking/GameTicker.Spawning.cs): a character spawns once its custom body is read
+- [`Content.Server/GameTicking/Rules/AntagLoadProfileRuleSystem.cs`](../../GameTicking/Rules/AntagLoadProfileRuleSystem.cs): an account's raised limits hold for its antagonist too
 - [`Content.Server/Hands/Systems/HandsSystem.cs`](../../Hands/Systems/HandsSystem.cs): only an arm that is off takes its hand along, so no other carrier that is keeps one from going on
 - [`Content.Server/Movement/Systems/JetpackSystem.cs`](../../Movement/Systems/JetpackSystem.cs): a large body takes more to move
 - [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs): its custom body is at hand when it spawns
-- [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): the body has its limbs before anything is put on it
+- [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs)
+  - whose character it is, for one that spawns without a session: their account may allow its body more.\</param>
+  - whose limits its custom body goes by
+  - the body has its limbs before anything is put on it
 - [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../Weapons/Melee/MeleeWeaponSystem.cs): a larger body is harder to shove
 - [`Content.Shared/_Goobstation/DoAfter/DoAfterDelayMultiplierSystem.cs`](../../../Content.Shared/_Goobstation/DoAfter/DoAfterDelayMultiplierSystem.cs): each hand multiplies, so a custom body's many count together as two
 - [`Content.Shared/_Onyx/Wounds/FractureEffectsSystem.cs`](../../../Content.Shared/_Onyx/Wounds/FractureEffectsSystem.cs)

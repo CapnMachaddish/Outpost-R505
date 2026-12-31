@@ -68,6 +68,7 @@ public static partial class PoolManager
         ("wg.unstuck.auto_seconds", "0"), // WOLFGATE(Unstuck): tests put players in walls; the unstuck test turns it on
         ("wg.speech.vacuum_whisper", "false"), // WOLFGATE(Speech): test maps have no air; the vacuum speech test turns it on
         ("wg.faction_lock.record", "false"), // WOLFGATE(FactionLock): a faction spawn would lock the pooled character for later tests
+        ("wg.body_rig.frames_ahead", "false"), // WOLFGATE(BodyRig): tests count ticks until a frame shows, which another thread doesn't keep to; its own tests turn it on
         (CCVars.StorageLimit.Name, "1")// Frontier: test failures with multiple storage
     };
 }

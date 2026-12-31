@@ -82,7 +82,7 @@ public sealed partial class CharacterStudioWindow
             if (grow)
                 StudioBody.Resize(edited, BodyRigRules.MaxCanvas);
 
-            _pick = StudioPick.Part(StudioBody.Graft(edited, loose, parent));
+            _pick = StudioPick.Part(StudioBody.Graft(edited, loose, parent, _bodies.Limits.Caps));
         });
         SetAdded(name, grow, StudioBody.Outgrows(_doc.Body!, loose));
     }

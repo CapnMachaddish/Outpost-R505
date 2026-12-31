@@ -99,7 +99,7 @@ public sealed partial class WGAvatarBodySystem : EntitySystem
         // Without the character's persistent items and components: those belong to the character played for real.
         var look = profile.WithPersistentData(profile.Flags, new List<PersistentProfileComponent>(), new List<PersistentProfileItem>());
         var dressed = preset.OutfitLayout != null || preset.Outfit != null;
-        var body = _spawning.SpawnPlayerMob(Transform(observer).Coordinates, dressed ? null : DefaultJob(profile), look, null);
+        var body = _spawning.SpawnPlayerMob(Transform(observer).Coordinates, dressed ? null : DefaultJob(profile), look, null, madeFor: admin);
 
         // One that breathes no oxygen starts with a tank and a mask, which are no part of the outfit.
         if (dressed)

@@ -529,7 +529,7 @@ public sealed class BodyRigRulesTest
         var frame = rig.Animations[0].Frames[0];
         frame.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Penis, Part = 1, Draw = BodyRigDraw.Over, View = { [2] = 1 } });
         Assert.That(Check(rig), Is.Null);
-        Assert.That(rig.Anchors[0].View[0], Is.Zero, "Only anatomy is seen from another side.");
+        Assert.That(rig.Anchors[0].View[0], Is.EqualTo(2), "An item can be seen from another side too.");
         Assert.That(frame.Anchors[0].Part, Is.EqualTo(-1), "It stays on its part in a frame.");
         Assert.That(frame.Anchors[0].Draw, Is.EqualTo(BodyRigDraw.Top));
         Assert.That(BodyRigPose.Carrier(rig, BodyRigAnchorSlot.Penis, -1), Is.EqualTo(1));

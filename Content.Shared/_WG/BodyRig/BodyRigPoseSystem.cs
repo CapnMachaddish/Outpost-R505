@@ -2,10 +2,13 @@ using System.Linq;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Mobs;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Standing;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -13,7 +16,8 @@ namespace Content.Shared._WG.BodyRig;
 
 /// <summary>
 /// Gives a humanoid an action for each pose its player made for its custom body and each loop played by one, and keeps
-/// track of the pose it holds and the loops that play. Both are only looks: the client draws them (its BodyRigSystem).
+/// track of the pose it goes to or holds and the loops that play. Both are only looks: the client draws them (its BodyRigSystem),
+/// and works out the ways between poses by itself (<see cref="BodyRigFlow"/>).
 /// </summary>
 public sealed partial class BodyRigPoseSystem : EntitySystem
 {
@@ -21,6 +25,7 @@ public sealed partial class BodyRigPoseSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
 
@@ -39,7 +44,7 @@ public sealed partial class BodyRigPoseSystem : EntitySystem
         SubscribeLocalEvent<BodyRigPosesComponent, MobStateChangedEvent>(OnMobStateChanged);
     }
 
-    /// <summary>Poses and loops that end by themselves.</summary>
+    /// <summary>Poses and loops that end by themselves, and poses left by moving, which may be possible only a while after the key was pressed.</summary>
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -47,8 +52,20 @@ public sealed partial class BodyRigPoseSystem : EntitySystem
         var query = EntityQueryEnumerator<BodyRigPosesComponent>();
         while (query.MoveNext(out var uid, out var poses))
         {
-            if (Held(poses) is { Ends: { } ends } && _timing.CurTime >= poses.Start + ends)
-                SetPose((uid, poses), -1);
+            // What others do is only known from the server.
+            if (!IsMine(uid))
+                continue;
+
+            if (Held(poses) is { Node: { Play: BodyRigPlay.Once } once })
+            {
+                PointOf(poses, _timing.CurTime, out var over);
+                if (over)
+                    Lead((uid, poses), once.From, false);
+            }
+
+            var goes = poses.Pose >= 0 || (_timing.CurTime - poses.Start).TotalMilliseconds < WayOf(poses).Length;
+            if (goes && IsMoving(uid))
+                Hurry((uid, poses));
 
             for (var i = 0; i < poses.Loops.Count; i++)
             {
@@ -58,10 +75,48 @@ public sealed partial class BodyRigPoseSystem : EntitySystem
         }
     }
 
-    /// <summary>The pose a humanoid holds, or null.</summary>
+    /// <summary>The pose a humanoid holds or is on the way to, or null.</summary>
     public static BodyRigPoseInfo? Held(BodyRigPosesComponent poses)
     {
         return poses.Pose >= 0 && poses.Pose < poses.Poses.Count ? poses.Poses[poses.Pose] : null;
+    }
+
+    /// <summary>The way a body is on, or was last.</summary>
+    public static BodyRigWay WayOf(BodyRigPosesComponent poses)
+    {
+        if (poses.Way is { } known && (known.From, known.Pose, known.Hurries) == (poses.From, poses.Pose, poses.Hurries))
+            return known.Way;
+
+        var way = BodyRigFlow.To(NodesOf(poses), poses.From, poses.Pose, poses.Hurries);
+        poses.Way = (poses.From, poses.Pose, poses.Hurries, way);
+        return way;
+    }
+
+    /// <summary>Where a body is among its poses at some time.</summary>
+    /// <param name="arrived">Whether it is where it goes.</param>
+    public static BodyRigPoint PointOf(BodyRigPosesComponent poses, TimeSpan time, out bool arrived)
+    {
+        return WayOf(poses).At((time - poses.Start).TotalMilliseconds, out arrived);
+    }
+
+    /// <summary>What the ways between a body's poses go by.</summary>
+    public static List<BodyRigNode> NodesOf(BodyRigPosesComponent poses)
+    {
+        return poses.Poses.ConvertAll(pose => pose.Node);
+    }
+
+    /// <summary>Whether a humanoid is told to go somewhere and can.</summary>
+    private bool IsMoving(EntityUid uid)
+    {
+        return TryComp<InputMoverComponent>(uid, out var mover)
+               && (SharedMoverController.GetNormalizedMovement(mover.HeldMoveButtons) & MoveButtons.AnyDirection) != MoveButtons.None
+               && _blocker.CanMove(uid, mover);
+    }
+
+    /// <summary>Whether this side says what a humanoid does: the server, or the client of the one that is played there.</summary>
+    private bool IsMine(EntityUid uid)
+    {
+        return _net.IsServer || _player.LocalEntity == uid;
     }
 
     /// <summary>When one of a body's loops was played with its action, by its place among them all; null while it isn't.</summary>
@@ -72,20 +127,28 @@ public sealed partial class BodyRigPoseSystem : EntitySystem
     }
 
     /// <summary>Gives a humanoid the poses of its body, the loops its player plays and an action for each; none for no body.</summary>
-    public void SetPoses(EntityUid uid, BodyRigData? rig)
+    /// <param name="raised">Whether its player's account has the raised limits, which go past the settings.</param>
+    public void SetPoses(EntityUid uid, BodyRigData? rig, bool raised = false)
     {
         var infos = new List<BodyRigPoseInfo>();
         var loops = new List<BodyRigLoopInfo>();
         var loop = 0;
         var animated = _cfg.GetCVar(BodyRigCVars.MaxFrames) > 0;
-        var mostLoops = animated ? Math.Min(_cfg.GetCVar(BodyRigCVars.MaxLoops), BodyRigRules.MaxLoopsCap) : 0;
-        var mostPoses = animated ? Math.Min(_cfg.GetCVar(BodyRigCVars.MaxPoses), BodyRigRules.MaxPosesCap) : 0;
+        // One with more than an ordinary account may have was made with them, whoever wears it.
+        var caps = (BodyRigRules.Limits.Default with
+        {
+            MaxLoops = _cfg.GetCVar(BodyRigCVars.MaxLoops),
+            MaxPoses = _cfg.GetCVar(BodyRigCVars.MaxPoses),
+            Raised = raised || rig != null && BodyRigCaps.Ordinary.IsExceededBy(rig),
+        }).Caps;
+        var mostLoops = animated ? caps.Loops : 0;
+        var mostPoses = animated ? caps.Poses : 0;
         foreach (var animation in rig?.Animations ?? new List<BodyRigAnimation>())
         {
             var name = animation.Name.Replace("[", "").Replace("]", "").Trim();
             TimeSpan? ends = animation.Play == BodyRigPlay.Once ? TimeSpan.FromMilliseconds(animation.Length) : null;
             if (animation.Trigger == BodyRigTrigger.Pose && infos.Count < mostPoses)
-                infos.Add(new BodyRigPoseInfo(name, animation.Stays, ends));
+                infos.Add(new BodyRigPoseInfo(name, animation.Stays, BodyRigNode.Of(animation)));
 
             if (animation.Trigger != BodyRigTrigger.Loop)
                 continue;
@@ -161,13 +224,15 @@ public sealed partial class BodyRigPoseSystem : EntitySystem
             return;
         }
 
-        SetPose(ent, ent.Comp.Pose == args.Pose ? -1 : args.Pose);
+        var goal = ent.Comp.Pose == args.Pose ? ent.Comp.Poses[args.Pose].Node.From : args.Pose;
+        var moves = IsMoving(ent);
+        Lead(ent, moves ? Kept(ent.Comp, goal) : goal, moves);
     }
 
     private void OnMoveInput(Entity<BodyRigPosesComponent> ent, ref MoveInputEvent args)
     {
-        if (args.HasDirectionalMovement && _blocker.CanMove(ent))
-            End(ent);
+        if (args.HasDirectionalMovement && IsMine(ent) && _blocker.CanMove(ent))
+            Hurry(ent);
     }
 
     private void OnDowned(Entity<BodyRigPosesComponent> ent, ref DownedEvent args)
@@ -185,26 +250,64 @@ public sealed partial class BodyRigPoseSystem : EntitySystem
         if (args.NewMobState == MobState.Alive)
             return;
 
-        SetPose(ent, -1);
+        Drop(ent);
         for (var i = 0; i < ent.Comp.Loops.Count; i++)
         {
             SetLoop(ent, i, false);
         }
     }
 
-    /// <summary>Drops the pose held, unless it stays whatever the body does.</summary>
+    /// <summary>Has a body that falls or gets up stand at once, unless its pose stays whatever it does.</summary>
     private void End(Entity<BodyRigPosesComponent> ent)
     {
-        if (Held(ent.Comp) is { Stays: false })
-            SetPose(ent, -1);
+        if (Held(ent.Comp) is not { Stays: true })
+            Drop(ent);
     }
 
-    private void SetPose(Entity<BodyRigPosesComponent> ent, int pose)
+    /// <summary>The nearest pose that is kept while the body moves, from one on towards the standing body; -1 for that.</summary>
+    public static int Kept(BodyRigPosesComponent poses, int pose)
     {
-        if (ent.Comp.Pose == pose)
+        for (var steps = 0; steps < poses.Poses.Count && pose >= 0 && pose < poses.Poses.Count; steps++)
+        {
+            if (poses.Poses[pose].Stays)
+                return pose;
+
+            pose = poses.Poses[pose].Node.From;
+        }
+
+        return -1;
+    }
+
+    /// <summary>Has a body that moves go where it can walk, quickly.</summary>
+    private void Hurry(Entity<BodyRigPosesComponent> ent)
+    {
+        Lead(ent, Kept(ent.Comp, ent.Comp.Pose), true);
+    }
+
+    /// <summary>Has a body go to a pose from wherever it is.</summary>
+    private void Lead(Entity<BodyRigPosesComponent> ent, int pose, bool hurries)
+    {
+        var at = PointOf(ent.Comp, _timing.CurTime, out var arrived);
+        if (ent.Comp.Pose == pose && (arrived || ent.Comp.Hurries == hurries))
             return;
 
+        Set(ent, at, pose, hurries, false);
+    }
+
+    /// <summary>Has a body stand, without a way there.</summary>
+    private void Drop(Entity<BodyRigPosesComponent> ent)
+    {
+        PointOf(ent.Comp, _timing.CurTime, out var arrived);
+        if (ent.Comp.Pose >= 0 || !arrived)
+            Set(ent, BodyRigPoint.Standing, -1, false, true);
+    }
+
+    private void Set(Entity<BodyRigPosesComponent> ent, BodyRigPoint from, int pose, bool hurries, bool atOnce)
+    {
+        ent.Comp.From = from;
         ent.Comp.Pose = pose;
+        ent.Comp.Hurries = hurries;
+        ent.Comp.AtOnce = atOnce;
         ent.Comp.Start = _timing.CurTime;
         Dirty(ent);
         for (var i = 0; i < ent.Comp.Actions.Count && i < ent.Comp.Poses.Count; i++)

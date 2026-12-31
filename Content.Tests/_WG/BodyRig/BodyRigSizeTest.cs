@@ -113,6 +113,19 @@ public sealed class BodyRigSizeTest
         Assert.That(BodyRigSize.Dimensions(rig).Pixels, Is.EqualTo(area));
     }
 
+    /// <summary>The walk of a pose counts as the standing body's does.</summary>
+    [Test]
+    public void WalksOfPosesCount()
+    {
+        var rig = new BodyRigData();
+        rig.Parts.Add(Part(BodyRigKind.Torso, 100));
+        rig.Animations.Add(new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Stays = true, Frames = { new BodyRigFrame() } });
+        var frame = new BodyRigFrame();
+        frame.Ensure(0).Pixels = Part(BodyRigKind.Torso, 900).Pixels;
+        rig.Animations.Add(new BodyRigAnimation { Pose = 0, Frames = { frame } });
+        Assert.That(BodyRigSize.Dimensions(rig).Pixels, Is.EqualTo(900), "The largest frame of the walk counts.");
+    }
+
     /// <summary>A human needs and carries what it always did; a large body needs more, and a small one carries less.</summary>
     [TestCase(1f, 1f, 1f, 1f)]
     [TestCase(2f, 1.12f, 1.3f, 0.82f)]

@@ -158,7 +158,11 @@ public sealed class BodyRigData
     [NonSerialized]
     public CharacterSize.BodyMeasurements? Measurements;
 
-    /// <summary>What the body does while something happens to it: a walk at most, and any poses and loops.</summary>
+    /// <summary>Whether it is over the limits of ordinary accounts, as the server found when it read it.</summary>
+    [NonSerialized]
+    public bool Raised;
+
+    /// <summary>What the body does while something happens to it: a walk, a run and a talk at most, and any poses, each with a walk and a run at most, and loops.</summary>
     public List<BodyRigAnimation> Animations = new();
 
     public BodyRigData Clone()
@@ -174,16 +178,105 @@ public sealed class BodyRigData
         };
     }
 
-    /// <summary>The animation of a trigger, by its place among those; null when the body has none there.</summary>
+    /// <summary>
+    /// The animation of a trigger, by its place among those; null when the body has none there. The standing body's walk
+    /// is always number 0, and a pose's has the number <see cref="WalkOf"/> gives.
+    /// </summary>
     public BodyRigAnimation? Animation(BodyRigTrigger trigger, int number = 0)
     {
         foreach (var animation in Animations)
         {
-            if (animation.Trigger == trigger && number-- == 0)
+            if (animation.Trigger != trigger)
+                continue;
+
+            if (trigger == BodyRigTrigger.Walk ? WalkOf(animation.Pose, animation.Gait) == number : number-- == 0)
                 return animation;
         }
 
         return null;
+    }
+
+    /// <summary>The numbers of runs are those of the walks of the same poses and this.</summary>
+    private const int RunNumbers = 64;
+
+    /// <summary>The number of a pose's walk, by the pose's place among the poses; 0 for the standing body's, which is -1.</summary>
+    public static int WalkOf(int pose, BodyRigGait gait = BodyRigGait.Walk)
+    {
+        return pose + 1 + (gait == BodyRigGait.Run ? RunNumbers : 0);
+    }
+
+    /// <summary>The pose that the walk of a number is for, or -1 for the standing body.</summary>
+    public static int PoseOf(int walk)
+    {
+        return walk % RunNumbers - 1;
+    }
+
+    public static BodyRigGait GaitOf(int walk)
+    {
+        return walk >= RunNumbers ? BodyRigGait.Run : BodyRigGait.Walk;
+    }
+
+    /// <summary>The number of the walk that a body in a pose plays at a gait, which is that of the other when it has only that; null for none.</summary>
+    public int? WalkFor(int pose, BodyRigGait gait)
+    {
+        foreach (var number in new[] { WalkOf(pose, gait), WalkOf(pose, gait == BodyRigGait.Run ? BodyRigGait.Walk : BodyRigGait.Run) })
+        {
+            if (Animation(BodyRigTrigger.Walk, number) != null)
+                return number;
+        }
+
+        return null;
+    }
+
+    /// <summary>What the ways between the body's poses go by.</summary>
+    public List<BodyRigNode> Nodes()
+    {
+        return Animations.FindAll(animation => animation.Trigger == BodyRigTrigger.Pose).ConvertAll(BodyRigNode.Of);
+    }
+
+    /// <summary>
+    /// Takes animations away, and with a pose its walks. The walks left still belong to the poses they were made for, and loops
+    /// still follow the same ones, or none when theirs is gone. What was struck from a pose is struck from where that was.
+    /// </summary>
+    public void RemoveAnimations(Predicate<BodyRigAnimation> gone)
+    {
+        var before = Animations.FindAll(animation => animation.Trigger == BodyRigTrigger.Pose);
+        var loops = Animations.FindAll(animation => animation.Trigger == BodyRigTrigger.Loop);
+        Animations.RemoveAll(gone);
+        var kept = Animations.FindAll(animation => animation.Trigger == BodyRigTrigger.Loop);
+        foreach (var loop in kept)
+        {
+            // One of a loop that was never there stays wrong, to be cleared.
+            if (loop.Follows >= 0 && loop.Follows < loops.Count)
+                loop.Follows = kept.IndexOf(loops[loop.Follows]);
+        }
+
+        var after = Animations.FindAll(animation => animation.Trigger == BodyRigTrigger.Pose);
+        if (before.Count == after.Count)
+            return;
+
+        foreach (var pose in after)
+        {
+            var from = pose.From;
+            for (var steps = 0; from >= 0 && from < before.Count && !after.Contains(before[from]) && steps < before.Count; steps++)
+            {
+                from = before[from].From;
+            }
+
+            // One from a pose that was never there stays wrong too.
+            pose.From = from >= 0 && from < before.Count ? after.IndexOf(before[from]) : from;
+        }
+
+        // One of a pose that was never there stays wrong, to be refused.
+        bool IsPoseWalk(BodyRigAnimation animation) =>
+            animation.Trigger == BodyRigTrigger.Walk && animation.Pose >= 0 && animation.Pose < before.Count;
+
+        Animations.RemoveAll(animation => IsPoseWalk(animation) && !after.Contains(before[animation.Pose]));
+        foreach (var animation in Animations)
+        {
+            if (IsPoseWalk(animation))
+                animation.Pose = after.IndexOf(before[animation.Pose]);
+        }
     }
 
     /// <summary>The frames shown for a trigger, or null when the body has none.</summary>
@@ -192,7 +285,7 @@ public sealed class BodyRigData
         return Animation(trigger, number)?.Frames;
     }
 
-    /// <summary>How many animations of a trigger the body has.</summary>
+    /// <summary>How many animations of a trigger the body has; of walks, the standing body's and the poses' together.</summary>
     public int Count(BodyRigTrigger trigger)
     {
         var count = 0;
@@ -206,15 +299,22 @@ public sealed class BodyRigData
     }
 
     /// <summary>The anchor for a slot, or for a part's held item or gear mount; null when the body has none.</summary>
-    public BodyRigAnchor? GetAnchor(BodyRigAnchorSlot slot, int part = -1)
+    /// <param name="kind">The items it has to be for; one for all of them doesn't count for a kind.</param>
+    public BodyRigAnchor? GetAnchor(BodyRigAnchorSlot slot, int part = -1, BodyRigItemKind kind = BodyRigItemKind.Any)
     {
         foreach (var anchor in Anchors)
         {
-            if (anchor.Slot == slot && (!BodyRigRules.IsPartAnchor(slot) || anchor.Part == part))
+            if (anchor.Slot == slot && anchor.Kind == kind && (!BodyRigRules.IsPartAnchor(slot) || anchor.Part == part))
                 return anchor;
         }
 
         return null;
+    }
+
+    /// <summary>The anchor an item of a kind goes by: its kind's own, or else the one for all.</summary>
+    public BodyRigAnchor? AnchorFor(BodyRigAnchorSlot slot, int part, BodyRigItemKind kind)
+    {
+        return (kind != BodyRigItemKind.Any ? GetAnchor(slot, part, kind) : null) ?? GetAnchor(slot, part);
     }
 }
 
@@ -258,6 +358,9 @@ public sealed class BodyRigPart
     public bool Visor;
     // WOLFGATE END
 
+    /// <summary>The sides of garments its cloth is taken from.</summary>
+    public BodyRigClothSides Cloth = new();
+
     /// <summary>The part this one is attached to, -1 for none. Losing a part hides everything attached to it.</summary>
     public int Parent = -1;
 
@@ -295,6 +398,7 @@ public sealed class BodyRigPart
             Side = Side,
             Parent = Parent,
             Wears = Wears,
+            Cloth = Cloth,
             Depth = Depth,
             Order = Order,
         };
@@ -304,6 +408,7 @@ public sealed class BodyRigPart
     {
         var clone = With((byte[]) Pixels.Clone());
         clone.Wears = (BodyRigWear[]) Wears.Clone();
+        clone.Cloth = Cloth.Clone();
         clone.Depth = (BodyRigDepth[]) Depth.Clone();
         clone.Order = (int[]) Order.Clone();
         return clone;
@@ -322,6 +427,9 @@ public sealed class BodyRigAnchor
     /// <summary>The part a held item's or gear mount's anchor is for, or the part that carries anatomy or a garment; -1 otherwise.</summary>
     public int Part = -1;
 
+    /// <summary>Which of the slot's items it is for (<see cref="BodyRigFit.KindsOf"/>).</summary>
+    public BodyRigItemKind Kind;
+
     /// <summary>What anatomy is drawn over. Nothing else uses it, nor does a frame.</summary>
     public BodyRigDraw Draw;
 
@@ -337,11 +445,25 @@ public sealed class BodyRigAnchor
     /// <summary>Whether it isn't drawn, per facing.</summary>
     public bool[] Hides = new bool[BodyRigRules.Facings];
 
+    /// <summary>In a frame, whether it is drawn, per facing, though the standing body hides it.</summary>
+    public bool[] Shows = new bool[BodyRigRules.Facings];
+
+    /// <summary>Whether an item is turned by its own long side first, per facing, so that <see cref="Turn"/> goes from there.</summary>
+    public BodyRigLevel[] Levels = new BodyRigLevel[BodyRigRules.Facings];
+
     /// <summary>Whether it is flipped left to right, per facing. It is flipped first and turned after.</summary>
     public bool[] Flips = new bool[BodyRigRules.Facings];
 
-    /// <summary>The facing whose art anatomy shows, plus one, per facing; 0 for the facing's own. Nothing else uses it.</summary>
+    /// <summary>The facing whose art anatomy or an item shows, plus one, per facing; 0 for the facing's own.</summary>
     public int[] View = new int[BodyRigRules.Facings];
+
+    /// <summary>Where an item is drawn among the parts, per facing, and the part that is over or under; -1 for none.</summary>
+    public BodyRigOrder[] Orders = new BodyRigOrder[BodyRigRules.Facings];
+
+    public int[] Beside = { -1, -1, -1, -1 };
+
+    /// <summary>The box an item goes in by what shows of it, per facing. <see cref="X"/> and <see cref="Y"/> move it from there.</summary>
+    public BodyRigBox[] Boxes = new BodyRigBox[BodyRigRules.Facings];
 
     /// <summary>How large it is drawn in every facing, in percent of its own size. Only the standing body's counts.</summary>
     public int Scale = BodyRigRules.FullScale;
@@ -365,7 +487,31 @@ public sealed class BodyRigAnchor
     /// <summary>Whether it changes nothing.</summary>
     public bool IsEmpty => Array.TrueForAll(X, x => x == 0) && Array.TrueForAll(Y, y => y == 0)
                            && Array.TrueForAll(Turn, turn => turn == 0) && !Array.Exists(Hides, hides => hides)
-                           && !IsFlippedOrViewed && !IsScaled;
+                           && !IsFlippedOrViewed && !IsScaled && !IsFitted;
+
+    /// <summary>Whether it does anything that only the last version can hold.</summary>
+    public bool IsFitted => ShowsAny
+                            || Kind != BodyRigItemKind.Any
+                            || Array.Exists(Orders, order => order != BodyRigOrder.None)
+                            || Array.Exists(Levels, level => level != BodyRigLevel.None)
+                            || Array.Exists(Boxes, box => box.IsSet || box.IsNoBox);
+
+    /// <summary>Has the parts it names go by other numbers. What is beside one without a number is as if it never was.</summary>
+    public void Renumber(Func<int, int> to)
+    {
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (Beside[f] < 0)
+                continue;
+
+            Beside[f] = to(Beside[f]);
+            if (Beside[f] < 0)
+                Orders[f] = BodyRigOrder.None;
+        }
+    }
+
+    /// <summary>Whether it shows anything that the standing body may hide.</summary>
+    public bool ShowsAny => Array.Exists(Shows, shows => shows);
 
     /// <summary>Degrees as they are stored: from 0 up to a full turn.</summary>
     public static int CleanTurn(int degrees)
@@ -373,30 +519,37 @@ public sealed class BodyRigAnchor
         return (degrees % 360 + 360) % 360;
     }
 
-    /// <summary>Keeps its moves on a canvas.</summary>
+    /// <summary>Keeps its moves and its boxes on a canvas. One with nothing left on it is none.</summary>
     public void Clamp(int canvas)
     {
         for (var f = 0; f < BodyRigRules.Facings; f++)
         {
+            Boxes[f] = Boxes[f].Moved(0, 0, canvas);
             X[f] = Math.Clamp(X[f], -canvas, canvas);
             Y[f] = Math.Clamp(Y[f], -canvas, canvas);
         }
     }
 
     /// <summary>Copies what it does in one facing to another, flipped left to right if wanted.</summary>
-    public void CopyFacing(int from, int to, bool flip)
+    /// <param name="axis">Twice how far from the left of the canvas the middle is that a box is flipped about.</param>
+    public void CopyFacing(int from, int to, bool flip, int axis = BodyRigRules.FrameSize)
     {
+        Levels[to] = Levels[from];
+        Orders[to] = Orders[from];
+        Beside[to] = Beside[from];
+        Boxes[to] = flip ? Boxes[from].Mirrored(axis) : Boxes[from];
         X[to] = flip ? -X[from] : X[from];
         Y[to] = Y[from];
         Turn[to] = CleanTurn(flip ? -Turn[from] : Turn[from]);
         Hides[to] = Hides[from];
+        Shows[to] = Shows[from];
         // Art of the facing copied to is drawn flipped already.
         Flips[to] = Flips[from];
         View[to] = flip ? OtherSide(View[from]) : View[from];
     }
 
     /// <summary>The view of the side across from a side's; the front and the back are seen the same from both.</summary>
-    private static int OtherSide(int view)
+    public static int OtherSide(int view)
     {
         return view switch
         {
@@ -407,7 +560,8 @@ public sealed class BodyRigAnchor
     }
 
     /// <summary>Flips it left to right, with east and west swapped.</summary>
-    public void Mirror()
+    /// <param name="axis">Twice how far from the left of the canvas the middle is that a box is flipped about.</param>
+    public void Mirror(int axis = BodyRigRules.FrameSize)
     {
         var from = Clone();
         int[] facings = { 0, 1, 3, 2 };
@@ -417,8 +571,13 @@ public sealed class BodyRigAnchor
             Y[f] = from.Y[facings[f]];
             Turn[f] = CleanTurn(-from.Turn[facings[f]]);
             Hides[f] = from.Hides[facings[f]];
+            Shows[f] = from.Shows[facings[f]];
             Flips[f] = from.Flips[facings[f]];
             View[f] = OtherSide(from.View[facings[f]]);
+            Levels[f] = from.Levels[facings[f]];
+            Orders[f] = from.Orders[facings[f]];
+            Beside[f] = from.Beside[facings[f]];
+            Boxes[f] = from.Boxes[facings[f]].Mirrored(axis);
         }
     }
 
@@ -433,8 +592,14 @@ public sealed class BodyRigAnchor
             Y = (int[]) Y.Clone(),
             Turn = (int[]) Turn.Clone(),
             Hides = (bool[]) Hides.Clone(),
+            Shows = (bool[]) Shows.Clone(),
             Flips = (bool[]) Flips.Clone(),
             View = (int[]) View.Clone(),
+            Levels = (BodyRigLevel[]) Levels.Clone(),
+            Orders = (BodyRigOrder[]) Orders.Clone(),
+            Beside = (int[]) Beside.Clone(),
+            Boxes = (BodyRigBox[]) Boxes.Clone(),
+            Kind = Kind,
             Scale = Scale,
         };
     }

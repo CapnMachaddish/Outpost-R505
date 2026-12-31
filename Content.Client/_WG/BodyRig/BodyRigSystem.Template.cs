@@ -99,7 +99,7 @@ public sealed partial class BodyRigSystem
     }
 
     /// <summary>The human reference, read from the shipped human sprites the first time it is needed.</summary>
-    private BodyRigHuman? GetHuman()
+    public BodyRigHuman? GetHuman()
     {
         if (_human != null || _humanFailed)
             return _human;

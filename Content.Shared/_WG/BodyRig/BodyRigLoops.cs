@@ -52,6 +52,79 @@ public sealed class BodyRigSlice
 /// <summary>Which parts of a body loop, and how it is drawn so that they can.</summary>
 public static class BodyRigLoops
 {
+    /// <summary>What shows of a sheet in a facing, or null when nothing does.</summary>
+    public static UIBox2i? Bounds(byte[] sheet, int canvas, int facing)
+    {
+        UIBox2i? bounds = null;
+        for (var y = 0; y < canvas; y++)
+        {
+            for (var x = 0; x < canvas; x++)
+            {
+                if (sheet[BodyRigRules.PixelIndex(canvas, facing, x, y) + 3] != 0)
+                    bounds = Union(bounds, UIBox2i.FromDimensions(x, y, 1, 1));
+            }
+        }
+
+        return bounds;
+    }
+
+    public static UIBox2i? Union(UIBox2i? one, UIBox2i? other)
+    {
+        return one is { } a && other is { } b
+            ? new UIBox2i(Math.Min(a.Left, b.Left), Math.Min(a.Top, b.Top), Math.Max(a.Right, b.Right), Math.Max(a.Bottom, b.Bottom))
+            : one ?? other;
+    }
+
+    /// <summary>Whether none of what shows is on the canvas once it is moved.</summary>
+    public static bool IsOff(UIBox2i? bounds, Vector2i move, int canvas)
+    {
+        return bounds is not { } box
+               || box.Right + move.X <= 0 || box.Bottom + move.Y <= 0 || box.Left + move.X >= canvas || box.Top + move.Y >= canvas;
+    }
+
+    /// <summary>Whether all that shows is on the canvas once it is moved.</summary>
+    public static bool Fits(UIBox2i? bounds, Vector2i move, int canvas)
+    {
+        return bounds is not { } box
+               || box.Left + move.X >= 0 && box.Top + move.Y >= 0 && box.Right + move.X <= canvas && box.Bottom + move.Y <= canvas;
+    }
+
+    /// <summary>Whether a loop starts over by itself, which only then can wait, follow another or be followed. One that always plays does.</summary>
+    public static bool Repeats(BodyRigAnimation loop)
+    {
+        return loop.When == BodyRigWhen.Always || loop.Play == BodyRigPlay.Loop;
+    }
+
+    /// <summary>
+    /// Whether other loops may follow one: it starts over, keeps its own time, and plays without its player asking for it.
+    /// </summary>
+    /// <param name="number">Its place among the body's loops.</param>
+    public static bool CanLead(BodyRigData rig, int number)
+    {
+        return rig.Animation(BodyRigTrigger.Loop, number) is { Follows: < 0 } loop && loop.When != BodyRigWhen.Button && Repeats(loop);
+    }
+
+    /// <summary>Clears what of the loops' waits and followers doesn't apply, and keeps the rest within what is stored.</summary>
+    public static void TidyTiming(BodyRigData rig)
+    {
+        var number = -1;
+        foreach (var animation in rig.Animations)
+        {
+            var loop = animation.Trigger == BodyRigTrigger.Loop;
+            if (loop)
+                number++;
+
+            if (!loop || !Repeats(animation) || animation.Follows == number || animation.Follows < 0 || !CanLead(rig, animation.Follows))
+                animation.Follows = -1;
+
+            if (!loop || !Repeats(animation) || animation.Follows >= 0)
+                animation.ShortestWait = animation.LongestWait = 0;
+
+            animation.ShortestWait = Math.Clamp(animation.ShortestWait, 0, BodyRigRules.MaxLoopWait);
+            animation.LongestWait = Math.Clamp(animation.LongestWait, animation.ShortestWait, BodyRigRules.MaxLoopWait);
+        }
+    }
+
     /// <summary>Whether a part is another one or hangs from it.</summary>
     public static bool IsUnder(BodyRigData rig, int part, int root)
     {
@@ -217,8 +290,7 @@ public static class BodyRigLoops
     /// The body with only those pixels of its looping parts that show in every step, which is what can be counted on:
     /// clothing is cut around them, and a body needs enough of them.
     /// </summary>
-    /// <param name="frame">The frame of another animation the body is in, if any.</param>
-    public static BodyRigData Steady(BodyRigData rig, List<BodyRigLooped> looped, BodyRigFrame? frame = null)
+    public static BodyRigData Steady(BodyRigData rig, List<BodyRigLooped> looped)
     {
         var steady = rig;
         if (looped.Count > 0)
@@ -240,16 +312,25 @@ public static class BodyRigLoops
             }
         }
 
-        if (frame == null)
-            return steady;
+        return steady;
+    }
 
-        steady = BodyRigPose.Apply(steady, frame);
+    /// <summary>The same in a frame of another animation.</summary>
+    /// <param name="standing">What <see cref="Steady(BodyRigData, List{BodyRigLooped})"/> gave, which goes over all the loops' frames and is the same for all others.</param>
+    /// <param name="posed">The body in the frame, if that was made already.</param>
+    public static BodyRigData Steady(BodyRigData rig, List<BodyRigLooped> looped, BodyRigData standing, BodyRigFrame frame, BodyRigData? posed = null)
+    {
+        posed ??= BodyRigPose.Apply(rig, frame);
+        // Nothing loops: it is the body itself.
+        if (ReferenceEquals(standing, rig))
+            return posed;
+
+        var steady = BodyRigPose.Apply(standing, frame, (rig, posed));
         var changed = looped.FindAll(loop => loop.IsChangedBy(frame));
         if (changed.Count == 0)
             return steady;
 
         // In these the loops don't play, so all of the part shows.
-        var posed = BodyRigPose.Apply(rig, frame);
         for (var i = 0; i < rig.Parts.Count; i++)
         {
             if (changed.Exists(loop => loop.Parts[i]))

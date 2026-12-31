@@ -66,6 +66,9 @@ public sealed partial class CharacterStudioWindow
     private OptionButton _anchorSlot = default!;
     private CheckBox _anchorHidden = default!;
     private CheckBox _anchorHides = default!;
+    private Control _anchorHideRow = default!;
+    private Control _anchorSightRow = default!;
+    private OptionButton _anchorSight = default!;
     private CheckBox _anchorFlips = default!;
 
     /// <summary>How large the item is drawn, by percent as the option's id; with its label, for what can't be scaled.</summary>
@@ -162,7 +165,7 @@ public sealed partial class CharacterStudioWindow
         _clothingPanel = BuildClothingPanel();
         _arrangePanel = BuildArrangePanel();
         _organPanel = BuildOrganPanel();
-        var panels = Column(BuildPosePanel(), _organPanel, _arrangePanel, _clothingPanel, _anchorPanel, _speciesPanel, _bodyPanel, _partPanel, _markingPanel);
+        var panels = Column(BuildPosePanel(), _organPanel, _arrangePanel, _clothingPanel, _anchorPanel, _speciesPanel, _bodyPanel, _partPanel, BuildCarryPanel(), _markingPanel);
         panels.HorizontalExpand = true;
         panels.Margin = new Thickness(0, 0, 8, 0);
         var inspector = Card(new ScrollContainer
@@ -178,6 +181,9 @@ public sealed partial class CharacterStudioWindow
         var right = Column(_coloursCard, inspector);
         if (!_statsBeside)
             right.AddChild(_statsCard);
+
+        if (!_movementBeside)
+            right.AddChild(_movementPanel);
 
         right.SeparationOverride = 6;
         right.SetWidth = RightWidth;
@@ -365,6 +371,15 @@ public sealed partial class CharacterStudioWindow
             on => EditAnchor(anchor => anchor.Hidden = on));
         _anchorHides = Check("wg-character-studio-anchor-hides", "wg-character-studio-anchor-hides-tooltip", false,
             on => EditAnchor(anchor => anchor.Hides[Facing] = on));
+        _anchorSight = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-anchor-sight-tooltip") };
+        foreach (var sight in new[] { "standing", "hidden", "shown" })
+        {
+            _anchorSight.AddItem(Loc.GetString($"wg-character-studio-anchor-sight-{sight}"), _anchorSight.ItemCount);
+        }
+
+        _anchorSight.OnItemSelected += args => SetSight(args.Id);
+        _anchorSightRow = Field("wg-character-studio-anchor-sight", _anchorSight);
+        _anchorHideRow = Row(_anchorHides, _anchorHidden);
         _anchorFlips = Check("wg-character-studio-anchor-flips", "wg-character-studio-anchor-flips-tooltip", false,
             on => Repivot(anchor => anchor.Flips[Facing] = on));
         _anchorScale = new OptionButton();
@@ -374,7 +389,13 @@ public sealed partial class CharacterStudioWindow
         _anchorTurn.HorizontalExpand = true;
         _anchorTurn.ToolTip = Loc.GetString("wg-character-studio-anchor-turn-tooltip");
         _anchorReset = TextButton("wg-character-studio-anchor-reset", () =>
-            EditFrame((_, frame) => frame.Anchors.RemoveAll(anchor => (anchor.Slot, anchor.Part) == _pickedAnchor)));
+        {
+            bool IsPicked(BodyRigAnchor anchor) => (anchor.Slot, anchor.Part) == _pickedAnchor && anchor.Kind == KindFor(_pickedAnchor.Slot);
+            if (PoseFrame != null)
+                EditFrame((_, frame) => frame.Anchors.RemoveAll(IsPicked));
+            else if (KindFor(_pickedAnchor.Slot) != BodyRigItemKind.Any)
+                EditBody(body => body.Anchors.RemoveAll(IsPicked));
+        });
         _anchorReset.ToolTip = Loc.GetString("wg-character-studio-anchor-reset-tooltip");
         _anchorNote = Note("wg-character-studio-anchor-note");
         _anchorX = Number(-BodyRigRules.MaxCanvas, BodyRigRules.MaxCanvas, value => EditAnchor(anchor => anchor.X[Facing] = value));
@@ -388,7 +409,7 @@ public sealed partial class CharacterStudioWindow
         }));
         same.ToolTip = Loc.GetString("wg-character-studio-anchor-same-tooltip");
         _anchorMirror = TextButton("wg-character-studio-anchor-mirror", () => EditAnchor(anchor =>
-            anchor.CopyFacing(CustomMarkingArt.East, CustomMarkingArt.West, true)));
+            anchor.CopyFacing(CustomMarkingArt.East, CustomMarkingArt.West, true, _doc.Body!.FrameX * 2 + BodyRigRules.FrameSize)));
         _anchorMirror.ToolTip = Loc.GetString("wg-character-studio-anchor-mirror-tooltip");
 
         _anchorPart = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-anchor-part-tooltip") };
@@ -407,14 +428,15 @@ public sealed partial class CharacterStudioWindow
         _anchorOwn.ToolTip = Loc.GetString("wg-character-studio-anchor-own-tooltip");
         _anchorCarrier = Field("wg-character-studio-anchor-part", _anchorPart);
         _fitGarment = TextButton("wg-underwear-manual", ToggleGarmentFit);
+        var fit = BuildFitPanel();
         _anatomy = Column(
-            Field("wg-character-studio-anchor-view", _anchorView),
             Field("wg-character-studio-anchor-draw", _anchorDraw),
             _anchorOwn);
 
         return Column(
             Heading("wg-character-studio-inspector-anchors"),
             Field("wg-character-studio-anchor", _anchorSlot),
+            BuildKindRow(),
             _fitGarment,
             _anchorCarrier,
             Field("wg-character-studio-anchor-x", _anchorX),
@@ -426,7 +448,9 @@ public sealed partial class CharacterStudioWindow
                 TurnButton("wg-character-studio-anchor-turn-right", RightAngle)),
             _anchorFlips,
             _anchorScaleRow,
-            Row(_anchorHides, _anchorHidden),
+            _anchorHideRow,
+            _anchorSightRow,
+            fit,
             Warning("wg-character-studio-anchor-rules"),
             _anatomy,
             Row(same, _anchorMirror, _anchorReset),
@@ -702,27 +726,31 @@ public sealed partial class CharacterStudioWindow
 
         _anchorSlot.SelectId(_anchorChoices.IndexOf(_pickedAnchor));
         var standing = StandingAnchor(body, _pickedAnchor.Slot, _pickedAnchor.Part);
-        var anchor = PoseFrame is { } frame ? frame.GetAnchor(_pickedAnchor.Slot, _pickedAnchor.Part) : standing;
-        var hidden = PoseFrame != null && standing?.Hides[Facing] == true;
+        var kind = KindFor(_pickedAnchor.Slot);
+        var anchor = PoseFrame is { } frame ? frame.AnchorFor(_pickedAnchor.Slot, _pickedAnchor.Part, kind) : standing;
         var shown = BodyRigRules.MustShow(_pickedAnchor.Slot);
         var last = shown && Enumerable.Range(0, BodyRigRules.Facings)
-            .All(f => f == Facing || standing?.Hides[f] == true || anchor?.Hides[f] == true);
+            .All(f => f == Facing || anchor?.Hides[f] == true || standing?.Hides[f] == true && anchor?.Shows[f] != true);
         _anchorHidden.Pressed = anchor?.Hidden == true && !shown;
-        _anchorHides.Pressed = hidden || (anchor?.Hides[Facing] ?? false);
+        _anchorHides.Pressed = anchor?.Hides[Facing] ?? false;
         var reason = Loc.GetString("wg-character-studio-reason-must-show");
         Allow(_anchorHidden, Loc.GetString("wg-character-studio-anchor-hidden-tooltip"), shown ? reason : null);
         Allow(_anchorHides, Loc.GetString("wg-character-studio-anchor-hides-tooltip"), last && !_anchorHides.Pressed ? reason : null);
-        // What the standing body hides stays hidden in its frames.
-        _anchorHides.Disabled |= hidden;
+        _anchorHideRow.Visible = PoseFrame == null;
+        _anchorSightRow.Visible = PoseFrame != null;
+        _anchorSight.SelectId(anchor?.Hides[Facing] == true ? SightHidden : anchor?.Shows[Facing] == true ? SightShown : 0);
+        _anchorSight.SetItemDisabled(_anchorSight.GetIdx(SightHidden), last);
         _anchorX.OverrideValue(anchor?.X[Facing] ?? 0);
         _anchorY.OverrideValue(anchor?.Y[Facing] ?? 0);
         var turn = anchor?.Turn[Facing] ?? 0;
         _anchorTurn.OverrideValue(turn > 180 ? turn - 360 : turn);
         _anchorFlips.Pressed = anchor?.Flips[Facing] ?? false;
         FillScale(standing);
-        FillAnatomy(body, standing, anchor);
-        _anchorReset.Visible = PoseFrame != null;
-        _anchorReset.Disabled = anchor == null;
+        FillAnatomy(body, standing);
+        FillFit(body, standing, anchor);
+        _anchorReset.Visible = PoseFrame != null || kind != BodyRigItemKind.Any;
+        _anchorReset.Disabled = anchor?.Kind != kind;
+        _anchorReset.ToolTip = Loc.GetString(PoseFrame != null ? "wg-character-studio-anchor-reset-tooltip" : "wg-character-studio-anchor-reset-kind-tooltip");
         _anchorNote.SetMessage(Loc.GetString(PoseFrame != null ? "wg-character-studio-anchor-note-frame" : "wg-character-studio-anchor-note"));
         _fitGarment.Visible = BodyRigRules.IsUnderwear(_pickedAnchor.Slot) && PoseFrame == null;
         if (_fitGarment.Visible)
@@ -730,6 +758,20 @@ public sealed partial class CharacterStudioWindow
             _fitGarment.Text = Loc.GetString(standing == null ? "wg-underwear-manual" : "wg-underwear-auto");
             _anchorNote.SetMessage(Loc.GetString(standing == null ? "wg-underwear-auto-note" : "wg-underwear-manual-note"));
         }
+    }
+
+    /// <summary>What a frame does to whether the picked item is seen in the facing shown, in the list; 0 is nothing.</summary>
+    private const int SightHidden = 1;
+
+    private const int SightShown = 2;
+
+    private void SetSight(int sight)
+    {
+        EditAnchor(anchor =>
+        {
+            anchor.Hides[Facing] = sight == SightHidden;
+            anchor.Shows[Facing] = sight == SightShown;
+        });
     }
 
     /// <summary>Dropping the override also drops frame offsets that belong to that fit.</summary>
@@ -788,7 +830,7 @@ public sealed partial class CharacterStudioWindow
         Allow(_anchorScale, tooltip, PoseFrame != null ? Loc.GetString("wg-character-studio-reason-scale-standing") : null);
     }
 
-    private void FillAnatomy(BodyRigData body, BodyRigAnchor? standing, BodyRigAnchor? anchor)
+    private void FillAnatomy(BodyRigData body, BodyRigAnchor? standing)
     {
         _anatomy.Visible = BodyRigRules.IsAnatomy(_pickedAnchor.Slot);
         _anchorCarrier.Visible = _anatomy.Visible || BodyRigRules.IsUnderwear(_pickedAnchor.Slot) && standing != null;
@@ -804,7 +846,6 @@ public sealed partial class CharacterStudioWindow
         if (standing.Part >= 0 && standing.Part < body.Parts.Count)
             _anchorPart.SelectId(standing.Part);
 
-        _anchorView.SelectId(anchor?.View[Facing] ?? 0);
         _anchorDraw.SelectId((int) standing.Draw);
         // A frame moves it, but the part it is on stays the same.
         _anchorPart.Disabled = PoseFrame != null;
@@ -836,7 +877,10 @@ public sealed partial class CharacterStudioWindow
             // A held item has nowhere to be moved from in a frame without one.
             if (frame != null && (edited.Slot == BodyRigAnchorSlot.Hand || BodyRigRules.IsUnderwear(edited.Slot)))
                 StudioBody.Anchor(body, edited.Slot, edited.Part);
-            var changed = frame == null ? StudioBody.Anchor(body, edited.Slot, edited.Part) : frame.EnsureAnchor(edited.Slot, edited.Part);
+            var kind = KindFor(edited.Slot);
+            var changed = frame == null
+                ? StudioBody.Anchor(body, edited.Slot, edited.Part, kind)
+                : StudioBody.FrameAnchor(frame, edited.Slot, edited.Part, kind);
             edit(body, changed);
             // The boxes take the largest canvas, which this body's may not be.
             changed.Clamp(body.Canvas);
@@ -864,9 +908,19 @@ public sealed partial class CharacterStudioWindow
     {
         EditAnchor(moved, (_, anchor) =>
         {
-            anchor.X[Facing] += by.X;
-            anchor.Y[Facing] += by.Y;
+            var own = Uncarried(moved, by);
+            anchor.X[Facing] += (int) MathF.Round(own.X);
+            anchor.Y[Facing] += (int) MathF.Round(own.Y);
         });
+    }
+
+    /// <summary>A move on the canvas as an item's anchor has it, before the frame shown turns what is on its part.</summary>
+    private Vector2 Uncarried((BodyRigAnchorSlot Slot, int Part) item, Vector2 by)
+    {
+        if (_doc.Body is not { } body || PoseFrame is not { } frame)
+            return by;
+
+        return BodyRigPose.Turned(by, -BodyRigCarry.Of(body, frame, BodyRigPose.Carrier(body, item.Slot, item.Part), Facing).Turn);
     }
 
     /// <summary>Runs an edit of how the picked item is flipped or seen, with the middle of its art left where it was.</summary>
@@ -877,6 +931,13 @@ public sealed partial class CharacterStudioWindow
 
         var (slot, part) = _pickedAnchor;
         var before = PlaceOf(shown, slot, part);
+        if (before.Box.IsSet)
+        {
+            // Its box holds it by what shows of it.
+            EditAnchor(edit);
+            return;
+        }
+
         var standing = PoseFrame == null ? 0 : StandingAnchor(shown, slot, part)?.View[Facing] ?? 0;
         EditAnchor(_pickedAnchor, (body, anchor) =>
         {
@@ -885,7 +946,7 @@ public sealed partial class CharacterStudioWindow
             edit(anchor);
             after.Flip ^= anchor.Flips[Facing];
             after.View = anchor.View[Facing] != 0 ? anchor.View[Facing] : standing;
-            var by = FromMiddle(body, slot, part, before) - FromMiddle(body, slot, part, after);
+            var by = Uncarried(_pickedAnchor, FromMiddle(body, slot, part, before) - FromMiddle(body, slot, part, after));
             anchor.X[Facing] += (int) MathF.Round(by.X);
             anchor.Y[Facing] += (int) MathF.Round(by.Y);
         });
@@ -898,6 +959,12 @@ public sealed partial class CharacterStudioWindow
             return;
 
         var before = PlaceOf(shown, _pickedAnchor.Slot, _pickedAnchor.Part);
+        if (before.Box.IsSet || before.Level == BodyRigLevel.Level)
+        {
+            EditAnchor(anchor => anchor.Turn[Facing] = BodyRigAnchor.CleanTurn(degrees));
+            return;
+        }
+
         EditAnchor(_pickedAnchor, (body, anchor) =>
         {
             var at = new Vector2i(anchor.X[Facing], anchor.Y[Facing]);
@@ -907,7 +974,7 @@ public sealed partial class CharacterStudioWindow
                 : (Vector2) at;
             var after = before;
             after.Turn += degrees - anchor.Turn[Facing];
-            exact += FromMiddle(body, _pickedAnchor.Slot, _pickedAnchor.Part, before) - FromMiddle(body, _pickedAnchor.Slot, _pickedAnchor.Part, after);
+            exact += Uncarried(_pickedAnchor, FromMiddle(body, _pickedAnchor.Slot, _pickedAnchor.Part, before) - FromMiddle(body, _pickedAnchor.Slot, _pickedAnchor.Part, after));
             anchor.Turn[Facing] = BodyRigAnchor.CleanTurn(degrees);
             anchor.X[Facing] = (int) MathF.Round(exact.X);
             anchor.Y[Facing] = (int) MathF.Round(exact.Y);
@@ -924,7 +991,7 @@ public sealed partial class CharacterStudioWindow
 
         var (slot, part) = _pickedAnchor;
         // Picking the size it has would push an empty undo step and add an anchor that changes nothing.
-        if ((_doc.Body?.GetAnchor(slot, part)?.Scale ?? BodyRigRules.FullScale) == scale)
+        if ((_doc.Body?.AnchorFor(slot, part, KindFor(slot))?.Scale ?? BodyRigRules.FullScale) == scale)
             return;
 
         EditAnchor(_pickedAnchor, (body, anchor) =>
@@ -933,7 +1000,10 @@ public sealed partial class CharacterStudioWindow
             {
                 var place = new BodyRigPlace();
                 place.Add(anchor, f);
-                var middle = _samples.Get(slot, part >= 0 ? body.Parts[part] : null, f).Middle
+                if (anchor.Boxes[f].IsSet)
+                    continue;
+
+                var middle = _samples.Get(slot, part >= 0 ? body.Parts[part] : null, f, KindFor(slot)).Middle
                              - new Vector2(BodyRigRules.FrameSize, BodyRigRules.FrameSize) / 2;
                 // Each size's shift is rounded from full size, so going back to a size puts the item back where it was.
                 var by = Shift(place, middle, scale) - Shift(place, middle, anchor.Scale);

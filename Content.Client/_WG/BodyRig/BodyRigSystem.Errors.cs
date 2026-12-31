@@ -11,6 +11,8 @@ public sealed partial class BodyRigSystem
     public string ErrorText(string error, params (string, object)[] more)
     {
         var limits = Limits;
+        var caps = limits.Caps;
+        var size = _cfg.GetCVar(BodyRigCVars.MaxSizeKib);
         var args = new List<(string, object)>(more)
         {
             ("parts", Math.Min(BodyRigRules.MaxPartsCap, limits.MaxParts)),
@@ -20,11 +22,11 @@ public sealed partial class BodyRigSystem
             ("limbs", WGLimbTargeting.MaxLimb),
             ("pixels", limits.MinPixels),
             ("core", BodyRigRules.CoreMinimum(limits.MinPixels)),
-            ("frames", BodyRigRules.MaxTotalFrames),
-            ("loopframes", BodyRigRules.MaxLoopFrames),
-            ("redrawn", BodyRigRules.MaxRedrawn),
+            ("frames", caps.TotalFrames),
+            ("loopframes", caps.LoopFrames),
+            ("redrawn", caps.Redrawn),
             ("budget", limits.Budget),
-            ("maxsize", _cfg.GetCVar(BodyRigCVars.MaxSizeKib)),
+            ("maxsize", limits.Raised ? Math.Max(size, BodyRigCaps.RaisedKib) : size),
         };
         return Loc.GetString(error, args.ToArray());
     }

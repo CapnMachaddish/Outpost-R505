@@ -62,6 +62,17 @@ public sealed class BodyRigResources : IContentRoot
         return Prefix / $"{name}.rsi";
     }
 
+    /// <summary>Puts what was drawn out for a body under a name. Only BodyRigSystem.LoadRsi loads it as it is meant.</summary>
+    public void Store(string name, byte[] packed)
+    {
+        _root.AddOrUpdateFile(Packed(name), packed);
+    }
+
+    private static ResPath Packed(string name)
+    {
+        return new ResPath($"{name}.rsic");
+    }
+
     /// <summary>Puts an RSI of one four-facing state with frames under a name. Each frame is a sheet of RGBA bytes of a canvas.</summary>
     /// <param name="delays">How long each frame shows, in seconds.</param>
     public void Store(string name, string state, int canvas, IReadOnlyList<byte[]> frames, IReadOnlyList<float> delays)
@@ -130,6 +141,7 @@ public sealed class BodyRigResources : IContentRoot
     /// <summary>Forgets an RSI's files. What was loaded from them stays.</summary>
     public void Remove(string name)
     {
+        _root.RemoveFile(Packed(name));
         foreach (var file in new List<ResPath>(_root.FindFiles(new ResPath($"{name}.rsi"))))
         {
             _root.RemoveFile(file);

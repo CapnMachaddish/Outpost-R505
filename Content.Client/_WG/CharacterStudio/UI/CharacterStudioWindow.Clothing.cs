@@ -124,6 +124,7 @@ public sealed partial class CharacterStudioWindow
             Row(_clothingWrap, _clothingUnder, _clothingBare, _clothingAuto),
             _clothingNote,
             _clothingMixed,
+            BuildClothSide(),
             outfits,
             _clothingEach,
             _garments,
@@ -195,6 +196,7 @@ public sealed partial class CharacterStudioWindow
         var part = PickedPart;
         var wears = part == null ? null : _perGarment ? part.Wears[_garment] : StudioBody.DressedAs(body, _pick.Id);
         _garments.Visible = _perGarment;
+        FillClothSide(part);
         _figure.Slot = _perGarment ? _garment : -1;
         _figure.Wears = wears ?? BodyRigWear.None;
         _figure.Locked = part == null;

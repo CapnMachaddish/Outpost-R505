@@ -141,8 +141,8 @@ public sealed partial class BodyRigSystem
         }
 
         var name = $"s{++_severedCount}";
-        _resources.Store(name, rig.Canvas, new List<(string, byte[])> { (BodyRigVariant.BodyState, sheet) }, true);
-        if (LoadRsi(name, $"A limb of custom body {limb.Hash}") is not { } art)
+        var drawn = new BodyRigArt(rig.Canvas, new[] { new BodyRigState(BodyRigVariant.BodyState, new[] { sheet }) }, true);
+        if (LoadRsi(name, $"A limb of custom body {limb.Hash}", drawn) is not { } art)
             return null;
 
         if (_severedArt.Count >= MaxSevered)

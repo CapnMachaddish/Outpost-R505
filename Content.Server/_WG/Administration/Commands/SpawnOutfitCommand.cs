@@ -85,7 +85,7 @@ public sealed partial class SpawnOutfitCommand : LocalizedEntityCommands
         }
 
         var profile = GetProfile(body, player);
-        var mob = _stationSpawning.SpawnPlayerMob(targetXform.Coordinates, null, profile, null);
+        var mob = _stationSpawning.SpawnPlayerMob(targetXform.Coordinates, null, profile, null, madeFor: player);
         SetOutfitCommand.SetOutfit(mob, gear.ID, EntityManager);
 
         // Before the traits, as at a job spawn: an adult one asks its player's setting.

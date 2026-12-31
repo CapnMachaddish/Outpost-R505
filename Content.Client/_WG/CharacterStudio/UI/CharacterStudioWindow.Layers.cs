@@ -394,14 +394,14 @@ public sealed partial class CharacterStudioWindow
     private void CopyPart()
     {
         if (PickedPart != null)
-            AddTo(body => StudioBody.Duplicate(body, _pick.Id, name => Loc.GetString("wg-character-studio-part-copied", ("name", name))),
+            AddTo(body => StudioBody.Duplicate(body, _pick.Id, name => Loc.GetString("wg-character-studio-part-copied", ("name", name)), _bodies.Limits.Caps),
                 StudioBody.Subtree(_doc.Body!, _pick.Id).Count);
     }
 
     private void MirrorPart()
     {
         if (PickedPart != null)
-            AddTo(body => StudioBody.Mirror(body, _pick.Id, name => Loc.GetString("wg-character-studio-part-mirrored", ("name", name))),
+            AddTo(body => StudioBody.Mirror(body, _pick.Id, name => Loc.GetString("wg-character-studio-part-mirrored", ("name", name)), _bodies.Limits.Caps),
                 StudioBody.Subtree(_doc.Body!, _pick.Id).Count);
     }
 

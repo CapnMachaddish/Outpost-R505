@@ -1,0 +1,25 @@
+// mask.swsl for an item that glows: the same, without the lighting.
+
+light_mode unshaded;
+
+uniform sampler2D itemMask;
+uniform highp vec4 itemMaskUV;
+
+varying highp vec2 itemMaskUVOut;
+
+void vertex() {
+    itemMaskUVOut = mix(itemMaskUV.xy, itemMaskUV.zw, tCoord2);
+}
+
+void fragment() {
+#ifdef HAS_DFDX
+    highp vec2 qx = dFdx(UV2);
+    highp vec2 qy = dFdy(UV2);
+    highp vec2 size = (dFdx(UV) * qx + dFdy(UV) * qy) / max(qx * qx + qy * qy, vec2(0.0000000001));
+    highp vec2 inset = 0.5 * TEXTURE_PIXEL_SIZE / max(abs(size), vec2(0.0000000001));
+    COLOR = zTexture(UV + (clamp(UV2, inset, 1.0 - inset) - UV2) * size);
+#else
+    COLOR = zTexture(UV);
+#endif
+    COLOR.a *= texture2D(itemMask, itemMaskUVOut).a;
+}

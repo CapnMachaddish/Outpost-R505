@@ -26,12 +26,10 @@ public static class BodyRigFire
         var canvas = rig.Canvas;
         var scale = canvas / Frame;
         var body = new bool[canvas * canvas];
-        for (var i = 0; i < body.Length; i++)
+        for (var p = 0; p < rig.Parts.Count; p++)
         {
-            for (var p = 0; p < rig.Parts.Count && !body[i]; p++)
-            {
-                body[i] = showing[p] && BodyRigRules.Opaque(rig.Parts[p], canvas, facing, i % canvas, i / canvas);
-            }
+            if (showing[p])
+                BodyRigBaker.AddSilhouette(rig, p, facing, body);
         }
 
         var source = new bool[Frame * Frame];

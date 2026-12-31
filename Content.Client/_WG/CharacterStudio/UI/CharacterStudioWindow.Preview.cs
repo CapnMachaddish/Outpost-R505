@@ -228,7 +228,7 @@ public sealed partial class CharacterStudioWindow
 
         _keptOn = WorkedGarment;
         var old = RegisterBody();
-        foreach (var doll in _dolls.Concat(_outfitDolls))
+        foreach (var doll in _dolls.Concat(_outfitDolls).Append(_mover))
         {
             Dress(doll);
         }
@@ -256,6 +256,7 @@ public sealed partial class CharacterStudioWindow
         _bakedArt = _committed;
         OnBodyShown?.Invoke(); // WOLFGATE(RaceProtogen): the visor window shows the body too
         ShowPoses();
+        FollowMover();
         UpdateStack();
         UpdateDrawing();
     }
@@ -311,8 +312,36 @@ public sealed partial class CharacterStudioWindow
         _keptOn = WorkedGarment;
         var old = RegisterBody();
         _dollsCustom = _doc.Body != null;
-        // The studio puts its own body and markings on them.
-        var bare = _character.WithBodyRig(null).WithCustomMarkings(new List<CustomMarking>());
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            var doll = MakeDoll();
+            _dolls[f] = doll;
+            _views[f].Doll = doll;
+            _bodies.SetFacing(doll, Directions[f]);
+        }
+
+        if (_movementOpen && _doc.Body != null)
+            _mover = MakeDoll();
+
+        MakeOutfitDolls(Bare(_character));
+        _body = _lobby.LoadProfileEntity(Bare(_character), null, false);
+        FinishDolls(old);
+        if (_doc.Body is { } body)
+            FillClothing(body);
+
+        // What anatomy there is to place is read off them.
+        FillAnchors();
+    }
+
+    /// <summary>The character without its own body and markings, as the studio puts those it has open on the dolls.</summary>
+    private static HumanoidCharacterProfile Bare(HumanoidCharacterProfile character)
+    {
+        return character.WithBodyRig(null).WithCustomMarkings(new List<CustomMarking>());
+    }
+
+    /// <summary>Makes a doll in the outfit picked, with the open body and markings on.</summary>
+    private EntityUid MakeDoll()
+    {
         var job = _outfits[_outfit.SelectedId];
         var inventory = _entMan.System<InventorySystem>();
         // The suit would cover the uniform worked on.
@@ -320,34 +349,20 @@ public sealed partial class CharacterStudioWindow
         if (_mode == StudioMode.Clothing && _perGarment && BodyRigRules.WarpedSlots[_garment] != "outerClothing")
             stripped.Add("outerClothing");
 
-        for (var f = 0; f < BodyRigRules.Facings; f++)
+        var doll = _lobby.LoadProfileEntity(Bare(_character!), job, job != null);
+        if (_outfit.SelectedId == PlainOutfit)
+            EquipGear(doll, PlainGear);
+
+        foreach (var slot in stripped)
         {
-            var doll = _lobby.LoadProfileEntity(bare, job, job != null);
-            if (_outfit.SelectedId == PlainOutfit)
-                EquipGear(doll, PlainGear);
-
-            foreach (var slot in stripped)
-            {
-                Strip(inventory, doll, slot);
-            }
-
-            if (_raised.Pressed)
-                Raise(doll, stripped);
-
-            _dolls[f] = doll;
-            _views[f].Doll = doll;
-            Dress(doll);
-            _bodies.SetFacing(doll, Directions[f]);
+            Strip(inventory, doll, slot);
         }
 
-        MakeOutfitDolls(bare);
-        _body = _lobby.LoadProfileEntity(bare, null, false);
-        FinishDolls(old);
-        if (_doc.Body is { } body)
-            FillClothing(body);
+        if (_raised.Pressed)
+            Raise(doll, stripped);
 
-        // What anatomy there is to place is read off them.
-        FillAnchors();
+        Dress(doll);
+        return doll;
     }
 
     private void EquipGear(EntityUid doll, ProtoId<StartingGearPrototype> gear)
@@ -559,6 +574,7 @@ public sealed partial class CharacterStudioWindow
         }
 
         DeleteOutfitDolls();
+        DeleteMover();
         var body = _body;
         _body = null;
         UpdateBody();
@@ -630,7 +646,7 @@ public sealed partial class CharacterStudioWindow
                 ("head", BodyRigRules.Count(body, BodyRigKind.Head)),
                 ("max", MaxParts),
                 ("redrawn", BodyRigRules.CountRedrawn(body)),
-                ("maxredrawn", BodyRigRules.MaxRedrawn),
+                ("maxredrawn", _bodies.Limits.Caps.Redrawn),
                 ("cost", BodyRigRules.Cost(body, _bodies.Limits.Costs)),
                 ("budget", Math.Max(0, _bodies.Limits.Budget)));
 

@@ -186,7 +186,7 @@ public sealed partial class BodyRigSystem
 
         // Read before the legs may go, and kept, so a body later refitted to other legs still moves at its species' speed.
         var speed = LegSpeed((uid, body));
-        _poses.SetPoses(uid, rig);
+        _poses.SetPoses(uid, rig, HasComp<BodyRigRaisedComponent>(uid));
         var limbs = EnsureComp<BodyRigLimbsComponent>(uid);
         limbs.Speed ??= speed;
 

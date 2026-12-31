@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Content.Client._WG.BodyRig;
 using Content.Shared._WG.BodyRig;
@@ -69,7 +70,7 @@ public sealed class StudioDraft
         WriteText(stream, Character);
         WriteInt(stream, (int) (Time.Ticks >> 32));
         WriteInt(stream, unchecked((int) Time.Ticks));
-        WriteBytes(stream, Body == null ? null : BodyRigCodec.Encode(Body, false));
+        WriteBytes(stream, Body == null ? null : BodyRigCodec.Encode(Body, BodyRigCaps.Ordinary.IsExceededBy(Body) ? BodyRigForm.Packed : BodyRigForm.Raw));
         WriteText(stream, BodyName);
         WriteInt(stream, BodyEntry);
         WriteText(stream, BodyHash);
@@ -130,7 +131,11 @@ public sealed class StudioDraft
             if (ReadBytes(bytes, ref at) is { } body)
             {
                 draft.Body = BodyRigCodec.Decode(body, BodyRigPixels.Read, true);
-                if (draft.Body == null || !Holds(draft.Body))
+                if (draft.Body == null)
+                    return null;
+
+                Mend(draft.Body);
+                if (!Holds(draft.Body))
                     return null;
             }
 
@@ -209,6 +214,17 @@ public sealed class StudioDraft
         };
     }
 
+    /// <summary>Puts right where items go off the canvas, and drops what says nothing that could be: that is no reason to lose the rest.</summary>
+    private static void Mend(BodyRigData body)
+    {
+        var lists = body.Animations.SelectMany(animation => animation.Frames).Select(frame => frame.Anchors).Append(body.Anchors);
+        foreach (var anchors in lists)
+        {
+            anchors.ForEach(anchor => anchor.Clamp(body.Canvas));
+            anchors.RemoveAll(anchor => !Holds(body, anchor));
+        }
+    }
+
     /// <summary>Whether the studio can work on a body: unfinished is fine, out of bounds isn't.</summary>
     private static bool Holds(BodyRigData body)
     {
@@ -220,7 +236,7 @@ public sealed class StudioDraft
             return false;
 
         // How much new art there is is checked last too.
-        if (BodyRigRules.CheckAnimations(StudioDocument.Copy(body), BodyRigRules.MaxFramesCap) is not (null or "wg-body-rig-error-redrawn"))
+        if (BodyRigRules.CheckAnimations(StudioDocument.Copy(body), BodyRigCaps.Raised) is not (null or "wg-body-rig-error-redrawn"))
             return false;
 
         var fault = BodyRigRules.Validate(StudioDocument.Copy(body), BodyRigRules.Limits.Widest);
@@ -233,7 +249,8 @@ public sealed class StudioDraft
     {
         if (!Enum.IsDefined(anchor.Slot) || !Enum.IsDefined(anchor.Draw)
             || Array.Exists(anchor.View, view => view is < 0 or > BodyRigRules.Facings)
-            || !BodyRigRules.IsScale(anchor.Slot, anchor.Scale))
+            || !BodyRigRules.IsScale(anchor.Slot, anchor.Scale)
+            || !BodyRigRules.IsFitting(body, anchor, true))
             return false;
 
         if ((BodyRigRules.IsAnatomy(anchor.Slot) || BodyRigRules.IsUnderwear(anchor.Slot)) && anchor.Part >= body.Parts.Count)

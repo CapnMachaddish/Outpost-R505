@@ -73,6 +73,7 @@ public sealed partial class BodyRigSystem : EntitySystem
         _player.PlayerStatusChanged += OnPlayerStatusChanged;
 
         InitializeLoad();
+        InitializeRaised();
         InitializeLimbs();
         InitializeShape();
         PurgeUnused();
@@ -138,7 +139,7 @@ public sealed partial class BodyRigSystem : EntitySystem
         {
             var rows = await Retry(() => _db.GetBodyRigsAsync(session.UserId));
             if (session.Status != SessionStatus.Disconnected)
-                RaiseNetworkEvent(new BodyRigLibraryEvent(rows.ConvertAll(ToEntry)), session);
+                RaiseNetworkEvent(new BodyRigLibraryEvent(rows.ConvertAll(ToEntry), TellRaised(session)), session);
         }
         catch (Exception e)
         {
@@ -197,14 +198,15 @@ public sealed partial class BodyRigSystem : EntitySystem
 
         string? hash = null;
         byte[]? data = null;
-        if (msg.Body is { } body)
+        var unshare = false;
+        if (msg.Body is { } packed)
         {
-            var limits = Limits with { Loose = msg.Part };
-            var maxBytes = _cfg.GetCVar(BodyRigCVars.MaxSizeKib) * 1024;
-            string? error;
+            var limits = LimitsOf(session) with { Loose = msg.Part };
+            var maxBytes = MaxBytesOf(session);
+            Prepared prepared;
             try
             {
-                (error, hash, data) = await Task.Run(() => Prepare(body, limits, maxBytes));
+                prepared = await Task.Run(() => Prepare(packed, limits, maxBytes));
             }
             catch (Exception e)
             {
@@ -212,11 +214,14 @@ public sealed partial class BodyRigSystem : EntitySystem
                 return BodyRigSaveResult.Fail("wg-body-rig-error-invalid");
             }
 
-            if (error != null)
-                return BodyRigSaveResult.Fail(error, data?.Length ?? 0);
+            if (prepared.Error != null || prepared.Body is not { } body)
+                return BodyRigSaveResult.Fail(prepared.Error ?? "wg-body-rig-error-invalid", prepared.Size);
 
             if (_mounts.UnknownMount(body) >= 0)
                 return BodyRigSaveResult.Fail("wg-body-rig-error-mount");
+
+            (hash, data) = (prepared.Hash, prepared.Data);
+            unshare = BodyRigCaps.Ordinary.IsExceededBy(body) || prepared.Size > MostSharedBytes;
         }
 
         var name = BodyRigRules.CleanName(msg.Name);
@@ -228,7 +233,7 @@ public sealed partial class BodyRigSystem : EntitySystem
         {
             result = await _db.SaveBodyRigAsync(session.UserId, msg.Id, name, hash, data,
                 _cfg.GetCVar(msg.Part ? BodyRigCVars.PartLimit : BodyRigCVars.LibraryLimit),
-                _cfg.GetCVar(BodyRigCVars.DailyLimit), msg.Slot, msg.Part, WornBodies());
+                _cfg.GetCVar(BodyRigCVars.DailyLimit), msg.Slot, msg.Part, WornBodies(), unshare);
         }
         catch (Exception e)
         {
@@ -248,17 +253,25 @@ public sealed partial class BodyRigSystem : EntitySystem
     }
 
     /// <summary>
-    /// A body checked, encoded and hashed, off the main thread as large ones take a while. One too large keeps its data,
-    /// which tells how large it is.
+    /// A body read, checked, encoded and hashed, off the main thread as large ones take a while. Its size and the counts
+    /// it gives are checked against its player's limits before the rest of it is read.
     /// </summary>
-    private static (string? Error, string? Hash, byte[]? Data) Prepare(BodyRigData body, BodyRigRules.Limits limits, int maxBytes)
+    private static Prepared Prepare(byte[] packed, BodyRigRules.Limits limits, int maxBytes)
     {
-        if (BodyRigRules.Validate(body, limits) is { } error)
-            return (error, null, null);
+        if (BodyRigCodec.Unpack(packed, limits.Caps, out var error) is not { } body)
+            return new Prepared(error, Size: packed.Length);
+
+        if (BodyRigRules.Validate(body, limits) is { } wrong)
+            return new Prepared(wrong);
 
         var data = BodyRigCodec.Encode(body, true);
-        return data.Length > maxBytes ? ("wg-body-rig-error-size", null, data) : (null, Hash(body), data);
+        return data.Length > maxBytes
+            ? new Prepared("wg-body-rig-error-size", Size: data.Length)
+            : new Prepared(null, body, Hash(body), data, data.Length);
     }
+
+    /// <summary>What came of a body sent to be saved.</summary>
+    private readonly record struct Prepared(string? Error, BodyRigData? Body = null, string? Hash = null, byte[]? Data = null, int Size = 0);
 
     /// <summary>The bodies somebody in the round has, paused and stored ones included.</summary>
     private HashSet<string> WornBodies()
@@ -282,7 +295,27 @@ public sealed partial class BodyRigSystem : EntitySystem
             if (msg.Published && !(Enabled && _cfg.GetCVar(BodyRigCVars.Sharing)))
                 return;
 
-            var (hash, error) = await _db.SetBodyRigPublishedAsync(session.UserId, msg.Id, msg.Published);
+            string? looked = null;
+            if (msg.Published)
+            {
+                looked = (await Retry(() => _db.GetBodyRigsAsync(session.UserId))).Find(row => row.Id == msg.Id)?.BodyHash;
+                // One that isn't there may be by the time the database looks, and nobody looked at its body.
+                var refused = looked == null ? "wg-body-rig-error-missing" : await IsRaised(looked) switch
+                {
+                    null => "wg-body-rig-error-failed",
+                    true => "wg-body-rig-error-share-raised",
+                    _ => null,
+                };
+                if (refused != null)
+                {
+                    if (session.Status != SessionStatus.Disconnected)
+                        _chat.DispatchServerMessage(session, Loc.GetString(refused));
+
+                    return;
+                }
+            }
+
+            var (hash, error) = await _db.SetBodyRigPublishedAsync(session.UserId, msg.Id, msg.Published, looked, MostSharedBytes);
             if (hash != null)
             {
                 _adminLog.Add(LogType.Identity, LogImpact.Low,
@@ -521,6 +554,7 @@ public sealed partial class BodyRigSystem : EntitySystem
         if (args.NewStatus != SessionStatus.Disconnected)
             return;
 
+        _toldRaised.Remove(args.Session);
         _nextSave.Remove(args.Session);
         _requestBudgetFull.Remove(args.Session);
         _byteBudgetFull.Remove(args.Session);

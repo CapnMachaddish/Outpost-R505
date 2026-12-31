@@ -117,6 +117,7 @@ public static partial class StudioBody
 
             var copy = anchor.Clone();
             copy.Part = parts.IndexOf(anchor.Part);
+            copy.Renumber(parts.IndexOf);
             loose.Anchors.Add(copy);
         }
 
@@ -128,7 +129,9 @@ public static partial class StudioBody
     /// Adds another body's parts to this one, over what is there, their frames in the same place and those attached
     /// to nothing attached to a part. A second torso or head becomes decoration. Returns where the first one went.
     /// </summary>
-    public static int Graft(BodyRigData body, BodyRigData loose, int parent)
+    /// <param name="caps">How much animation the body may have; by default what every account may.</param>
+    /// <param name="leaders">For parts of the same body, the loop that each of theirs follows; its copy goes first, if that is there.</param>
+    public static int Graft(BodyRigData body, BodyRigData loose, int parent, BodyRigCaps? caps = null, List<int>? leaders = null)
     {
         loose = StudioDocument.Copy(loose);
         var first = body.Parts.Count;
@@ -159,11 +162,11 @@ public static partial class StudioBody
                 continue;
 
             anchor.Part += first;
-            anchor.Clamp(body.Canvas);
+            Regraft(body, loose, anchor, first);
             body.Anchors.Add(anchor);
         }
 
-        GraftFrames(body, loose, first);
+        GraftFrames(body, loose, first, caps ?? BodyRigCaps.Ordinary, leaders);
         return first;
     }
 
@@ -279,9 +282,9 @@ public static partial class StudioBody
     /// that it can be seen and dragged from there. Returns the copy.
     /// </summary>
     /// <param name="name">What a copy is called, by what it copies.</param>
-    public static int Duplicate(BodyRigData body, int index, Func<string, string> name)
+    public static int Duplicate(BodyRigData body, int index, Func<string, string> name, BodyRigCaps? caps = null)
     {
-        var copies = AddCopies(body, index, name);
+        var copies = AddCopies(body, index, name, caps);
         Move(body, copies, CopyOffset(body, copies));
         return copies[0];
     }
@@ -291,9 +294,9 @@ public static partial class StudioBody
     /// and right swapped. Returns the twin.
     /// </summary>
     /// <param name="name">What a twin is called, by what it mirrors.</param>
-    public static int Mirror(BodyRigData body, int index, Func<string, string> name)
+    public static int Mirror(BodyRigData body, int index, Func<string, string> name, BodyRigCaps? caps = null)
     {
-        var twins = AddCopies(body, index, name);
+        var twins = AddCopies(body, index, name, caps);
         foreach (var twin in twins)
         {
             var part = body.Parts[twin];
@@ -315,8 +318,10 @@ public static partial class StudioBody
             foreach (var anchor in body.Anchors)
             {
                 if (anchor.Part == twin)
-                    anchor.Mirror();
+                    Mirror(body, anchor);
             }
+
+            part.Cloth.Mirror();
         }
 
         // Where a part was the near one it is the far one now, so its facings' orders were swapped above.
@@ -328,11 +333,15 @@ public static partial class StudioBody
     /// Adds a copy of a part and all that hangs from it, each drawn right under the one it copies. Returns the copies,
     /// the part's first.
     /// </summary>
-    private static List<int> AddCopies(BodyRigData body, int index, Func<string, string> name)
+    private static List<int> AddCopies(BodyRigData body, int index, Func<string, string> name, BodyRigCaps? caps)
     {
         var originals = Subtree(body, index);
         var parent = body.Parts[index].Parent;
-        var first = Graft(body, Extract(body, index), parent);
+        var leaders = body.Animations
+            .Where(loop => loop.Trigger == BodyRigTrigger.Loop && originals.Contains(loop.Part))
+            .Select(loop => loop.Follows)
+            .ToList();
+        var first = Graft(body, Extract(body, index), parent, caps, leaders);
         body.Parts[first].Parent = parent;
         var copies = Enumerable.Range(first, originals.Count).ToList();
         Renumber(body);
@@ -474,7 +483,38 @@ public static partial class StudioBody
         {
             if (anchor.Part > index)
                 anchor.Part--;
+
+            anchor.Renumber(part => part == index ? -1 : part > index ? part - 1 : part);
         }
+    }
+
+    /// <summary>Twice how far the middle of the human frame is from the left of the canvas, which twins are flipped about.</summary>
+    private static int Axis(BodyRigData body)
+    {
+        return body.FrameX * 2 + BodyRigRules.FrameSize;
+    }
+
+    /// <summary>Flips an anchor about the middle of the human frame, which needn't be the canvas'.</summary>
+    private static void Mirror(BodyRigData body, BodyRigAnchor anchor)
+    {
+        anchor.Mirror(Axis(body));
+        anchor.Clamp(body.Canvas);
+    }
+
+    private static void MoveBoxes(BodyRigAnchor anchor, int dx, int dy, int canvas)
+    {
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            anchor.Boxes[f] = anchor.Boxes[f].Moved(dx, dy, canvas);
+        }
+    }
+
+    /// <summary>Has an anchor of parts added to a body fit its canvas and name its parts.</summary>
+    private static void Regraft(BodyRigData body, BodyRigData loose, BodyRigAnchor anchor, int first)
+    {
+        anchor.Renumber(part => part + first);
+        MoveBoxes(anchor, body.FrameX - loose.FrameX, body.FrameY - loose.FrameY, body.Canvas);
+        anchor.Clamp(body.Canvas);
     }
 
     /// <summary>Whether a part is only a drawing on another, so that it can become part of that one's art.</summary>
@@ -530,6 +570,8 @@ public static partial class StudioBody
         {
             if (anchor.Part == index)
                 anchor.Part = parent;
+
+            anchor.Renumber(part => part == index ? parent : part);
         }
 
         Remove(body, index);
@@ -605,6 +647,7 @@ public static partial class StudioBody
         foreach (var anchor in body.Anchors)
         {
             anchor.Part = order.IndexOf(anchor.Part);
+            anchor.Renumber(order.IndexOf);
         }
 
         ReorderFrames(body, order);
@@ -631,6 +674,7 @@ public static partial class StudioBody
         ResizeFrames(body, canvas, frameX - body.FrameX, frameY - body.FrameY);
         foreach (var anchor in body.Anchors)
         {
+            MoveBoxes(anchor, frameX - body.FrameX, frameY - body.FrameY, canvas);
             anchor.Clamp(canvas);
         }
 
@@ -911,10 +955,19 @@ public static partial class StudioBody
     }
 
     /// <summary>The anchor for a slot, a held item or a gear mount, added if the body has none.</summary>
-    public static BodyRigAnchor Anchor(BodyRigData body, BodyRigAnchorSlot slot, int part)
+    /// <param name="kind">The items it is for. One for a kind starts as the one for all.</param>
+    public static BodyRigAnchor Anchor(BodyRigData body, BodyRigAnchorSlot slot, int part, BodyRigItemKind kind = BodyRigItemKind.Any)
     {
-        if (body.GetAnchor(slot, part) is { } anchor)
+        if (body.GetAnchor(slot, part, kind) is { } anchor)
             return anchor;
+
+        if (kind != BodyRigItemKind.Any)
+        {
+            anchor = body.GetAnchor(slot, part)?.Clone() ?? new BodyRigAnchor { Slot = slot, Part = part };
+            anchor.Kind = kind;
+            body.Anchors.Add(anchor);
+            return anchor;
+        }
 
         if (BodyRigRules.IsUnderwear(slot))
             part = BodyRigRules.GarmentPart(body, slot);
@@ -923,6 +976,18 @@ public static partial class StudioBody
         anchor = BodyRigRules.IsAnatomy(slot) ? BodyRigAnatomy.Default(body, slot) : new BodyRigAnchor { Slot = slot, Part = part };
         body.Anchors.Add(anchor);
         return anchor;
+    }
+
+    /// <summary>What a frame does to an item, added if it does nothing. What it does to a kind starts as what it does to all.</summary>
+    public static BodyRigAnchor FrameAnchor(BodyRigFrame frame, BodyRigAnchorSlot slot, int part, BodyRigItemKind kind)
+    {
+        if (kind == BodyRigItemKind.Any || frame.GetAnchor(slot, part, kind) != null || frame.GetAnchor(slot, part) is not { } all)
+            return frame.EnsureAnchor(slot, part, kind);
+
+        var added = all.Clone();
+        added.Kind = kind;
+        frame.Anchors.Add(added);
+        return added;
     }
 
     /// <summary>Where the middle of a part's art is in a facing, in pixels; null when it draws nothing there.</summary>

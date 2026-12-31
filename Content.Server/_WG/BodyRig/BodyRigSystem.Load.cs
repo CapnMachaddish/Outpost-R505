@@ -67,16 +67,27 @@ public sealed partial class BodyRigSystem
     /// Makes a humanoid's limbs those of its profile's custom body, or of its species if it has none. All that gives a
     /// profile's body to a humanoid goes through here, and there is nothing to wait for after.
     /// </summary>
-    public void Apply(EntityUid uid, HumanoidCharacterProfile profile, HumanoidAppearanceComponent? humanoid = null)
+    /// <param name="player">Who it is made for, if anybody: their account may allow it more, and they are told if it is refused.</param>
+    public void Apply(EntityUid uid, HumanoidCharacterProfile profile, HumanoidAppearanceComponent? humanoid = null, ICommonSession? player = null)
     {
         if (!Resolve(uid, ref humanoid, false))
             return;
+
+        if (player != null)
+            SetWearer(uid, player);
 
         _awaiting.Remove(uid);
         var hash = _humanoid.ProfileBodyRig(profile);
         BodyRigData? rig = null;
         if (hash != null && !_decoded.TryGetValue(hash, out rig))
             AwaitBody(uid, profile, hash);
+
+        if (rig != null && !MayWear(uid, rig))
+        {
+            rig = null;
+            if (player != null)
+                _chat.DispatchServerMessage(player, Loc.GetString("wg-body-rig-raised-not-worn"));
+        }
 
         if (hash == null || rig == null)
         {
@@ -279,6 +290,8 @@ public sealed partial class BodyRigSystem
         var rig = BodyRigCodec.Decode(data, BodyRigPixels.Read);
         if (rig == null || BodyRigRules.Validate(rig, BodyRigRules.Limits.Widest) != null)
             return null;
+
+        rig.Raised = BodyRigCaps.Ordinary.IsExceededBy(rig);
 
         // Only clients draw it, and the art of many bodies is a lot to keep.
         BodyRigSize.Measure(rig);

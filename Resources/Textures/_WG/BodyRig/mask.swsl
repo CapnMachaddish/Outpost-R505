@@ -1,0 +1,23 @@
+// An item on a custom body without what the parts over it hide. The mask lies on the item pixel for pixel. The sample stays
+// half a texel inside its own frame, as in inset.swsl, for an item that is turned off the square.
+uniform sampler2D itemMask;
+uniform highp vec4 itemMaskUV;
+
+varying highp vec2 itemMaskUVOut;
+
+void vertex() {
+    itemMaskUVOut = mix(itemMaskUV.xy, itemMaskUV.zw, tCoord2);
+}
+
+void fragment() {
+#ifdef HAS_DFDX
+    highp vec2 qx = dFdx(UV2);
+    highp vec2 qy = dFdy(UV2);
+    highp vec2 size = (dFdx(UV) * qx + dFdy(UV) * qy) / max(qx * qx + qy * qy, vec2(0.0000000001));
+    highp vec2 inset = 0.5 * TEXTURE_PIXEL_SIZE / max(abs(size), vec2(0.0000000001));
+    COLOR = zTexture(UV + (clamp(UV2, inset, 1.0 - inset) - UV2) * size);
+#else
+    COLOR = zTexture(UV);
+#endif
+    COLOR.a *= texture2D(itemMask, itemMaskUVOut).a;
+}

@@ -258,6 +258,197 @@ public sealed class BodyRigLoopTest
         Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-small-frame"));
     }
 
+    /// <summary>The body with a tail whose first loop waits, and a second that follows the third.</summary>
+    private BodyRigData Waiter()
+    {
+        var rig = Body();
+        rig.Animations.Add(Loop(_tail, "Sway", BodyRigWhen.Always, Moved(_tail), Moved(_tip)));
+        rig.Animations.Add(Loop(_tail, "Glow", BodyRigWhen.Standing, Moved(_tip)));
+        rig.Animations.Add(Loop(_tail, "Puff", BodyRigWhen.Standing, Moved(_tail)));
+        (rig.Animations[0].ShortestWait, rig.Animations[0].LongestWait) = (1500, 300000);
+        rig.Animations[1].Follows = 2;
+        return rig;
+    }
+
+    private static IEnumerable<(string, int, int, int)> Timing(BodyRigData rig)
+    {
+        return rig.Animations.Select(loop => (loop.Name, loop.ShortestWait, loop.LongestWait, loop.Follows));
+    }
+
+    [Test]
+    public void StoresWaitsAndFollowers([Values] BodyRigForm form)
+    {
+        var rig = Waiter();
+        Assert.That(Check(rig), Is.Null, "It is a good body.");
+        BodyRigData Read(byte[] data) => form == BodyRigForm.Packed
+            ? BodyRigCodec.Unpack(data, BodyRigCaps.Ordinary, out _)
+            : BodyRigCodec.Decode(data, BodyRigTestPixels.Read);
+        var bytes = BodyRigCodec.Encode(rig, form);
+        Assert.That(bytes[4], Is.EqualTo(13), "It needs that version.");
+        var expected = new[] { ("Sway", 1500, 300000, -1), ("Glow", 0, 0, 2), ("Puff", 0, 0, -1) };
+        Assert.That(Timing(Read(bytes)!), Is.EqualTo(expected), "They are read back.");
+        Assert.That(Timing(rig.Clone()), Is.EqualTo(expected), "A copy has them.");
+
+        // Neither changes anything for a body without: what is stored of it, and so its hash, stays.
+        var plain = Waiter();
+        plain.Animations[0].ShortestWait = plain.Animations[0].LongestWait = 0;
+        plain.Animations[1].Follows = -1;
+        Assert.That(BodyRigCodec.Encode(plain, form)[4], Is.EqualTo(7), "Loops alone are stored as before.");
+        plain.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Back, Orders = new BodyRigOrder[] { BodyRigOrder.Top, 0, 0, 0 } });
+        rig.Anchors.Add(plain.Anchors[0].Clone());
+        var (timed, without) = (BodyRigCodec.Encode(rig, form), BodyRigCodec.Encode(plain, form));
+        Assert.That(without[4], Is.EqualTo(13), "Something else needs the version.");
+        Assert.That(timed, Has.Length.EqualTo(without.Length + 7), "Two waits and a loop's number are all there is more.");
+
+        // Values that no body has are refused.
+        var at = Enumerable.Range(0, timed.Length - 7).First(i => timed[i] == 1 && timed[i + 2] == 1500 >> 8 && timed[i + 3] == (1500 & 255) && timed[i + 4] == 300000 >> 16);
+        Bad(at, 3, "A mark there is none of.");
+        Bad(at + 1, 5, "The shortest wait is over the longest.");
+        Bad(at + 4, 5, "The longest is over what may be.");
+        Bad(Enumerable.Range(at, timed.Length - at).Last(i => timed[i] == 2 && timed[i + 1] == 2) + 1, 3, "It follows a loop there isn't.");
+        var none = (byte[]) timed.Clone();
+        Array.Clear(none, at + 1, 6);
+        Assert.That(Read(none), Is.Null, "Waits of nothing aren't written.");
+        for (var length = at; length < timed.Length; length += 3)
+        {
+            Assert.That(Read(timed.AsSpan(0, length).ToArray()), Is.Null, $"Cut at {length}.");
+        }
+
+        void Bad(int index, byte value, string why)
+        {
+            var broken = (byte[]) timed.Clone();
+            broken[index] = value;
+            Assert.That(Read(broken), Is.Null, why);
+        }
+    }
+
+    /// <summary>Waits and followers are kept within bounds, and cleared where they don't apply.</summary>
+    [Test]
+    public void TidiesWaitsAndFollowers()
+    {
+        void Becomes(Action<BodyRigData> change, int number, (int, int, int) expected, string why)
+        {
+            var rig = Waiter();
+            change(rig);
+            Assert.That(Check(rig), Is.Null, why);
+            var loop = rig.Animation(BodyRigTrigger.Loop, number)!;
+            Assert.That((loop.ShortestWait, loop.LongestWait, loop.Follows), Is.EqualTo(expected), why);
+            var again = BodyRigCodec.Encode(rig, false);
+            Assert.That(Check(rig), Is.Null, why);
+            Assert.That(BodyRigCodec.Encode(rig, false), Is.EqualTo(again), $"It stays so: {why}");
+        }
+
+        Becomes(rig => (rig.Animations[0].ShortestWait, rig.Animations[0].LongestWait) = (-5, 300001), 0, (0, 300000, -1), "They have bounds.");
+        Becomes(rig => (rig.Animations[0].ShortestWait, rig.Animations[0].LongestWait) = (900, 0), 0, (900, 900, -1), "The longest isn't under the shortest.");
+        Becomes(rig => (rig.Animations[1].ShortestWait, rig.Animations[1].LongestWait) = (1, 2), 1, (0, 0, 2), "One that follows has no waits.");
+        Becomes(rig => rig.Animations[1].Follows = 1, 1, (0, 0, -1), "It can't follow itself.");
+        Becomes(rig => rig.Animations[1].Follows = 7, 1, (0, 0, -1), "Nor what isn't there.");
+        Becomes(rig => rig.Animations[1].Follows = -9, 1, (0, 0, -1), "Nor anything else.");
+        Becomes(rig => rig.Animations[2].Follows = 0, 1, (0, 0, -1), "Nor one that follows another.");
+        Becomes(rig => rig.Animations[2].Follows = 0, 2, (0, 0, 0), "Which that one may.");
+        Becomes(rig => rig.Animations[2].When = BodyRigWhen.Button, 1, (0, 0, -1), "Nor one with a button.");
+        Becomes(rig => rig.Animations[2].Play = BodyRigPlay.Once, 1, (0, 0, -1), "Nor one that ends.");
+        Becomes(rig => rig.Animations[1].Play = BodyRigPlay.Hold, 1, (0, 0, -1), "One that ends follows none.");
+        Becomes(rig => (rig.Animations[0].When, rig.Animations[0].Play) = (BodyRigWhen.Moving, BodyRigPlay.Once), 0, (0, 0, -1), "Nor does it wait.");
+        Becomes(rig => (rig.Animations[0].When, rig.Animations[0].Play) = (BodyRigWhen.Button, BodyRigPlay.Loop), 0, (1500, 300000, -1), "One with a button may wait.");
+        Becomes(rig => rig.Animations[1].When = BodyRigWhen.Button, 1, (0, 0, 2), "And follow.");
+
+        var pose = Body();
+        pose.Animations.Add(new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Nod", Frames = { new BodyRigFrame() }, ShortestWait = 5, LongestWait = 9, Follows = 0 });
+        Assert.That(Check(pose), Is.Null, "It is a good body.");
+        Assert.That(Timing(pose), Is.EqualTo(new[] { ("Nod", 0, 0, -1) }), "Only loops have any of it.");
+        Assert.That(BodyRigCodec.Encode(pose, false)[4], Is.EqualTo(6), "It is stored as before.");
+    }
+
+    /// <summary>Whatever happens to a body's loops and parts, one that follows another follows the same one, or none.</summary>
+    [Test]
+    public void EditsKeepFollowersRight()
+    {
+        string Leader(BodyRigData rig, string name) => rig.Animations.Find(loop => loop.Name == name) is { Follows: >= 0 } loop
+            ? rig.Animation(BodyRigTrigger.Loop, loop.Follows)!.Name
+            : "";
+
+        // A loop of its own on another part, before the others.
+        BodyRigData Mixed()
+        {
+            var rig = Waiter();
+            rig.Parts.Add(Block("Ear", BodyRigKind.None, _torso, 9, 2, 3, 3, 40));
+            rig.Animations.Insert(0, Loop(rig.Parts.Count - 1, "Flick", BodyRigWhen.Always, Moved(rig.Parts.Count - 1)));
+            rig.Animations[2].Follows = 3;
+            Assert.That(Leader(rig, "Glow"), Is.EqualTo("Puff"), "It starts right.");
+            return rig;
+        }
+
+        var body = Mixed();
+        body.RemoveAnimations(loop => loop.Name == "Sway");
+        Assert.That(Leader(body, "Glow"), Is.EqualTo("Puff"), "Another loop is gone.");
+        body.RemoveAnimations(loop => loop.Name == "Puff");
+        Assert.That(body.Animations.Find(loop => loop.Name == "Glow")!.Follows, Is.EqualTo(-1), "So is the one it followed.");
+
+        body = Mixed();
+        body.Animations.Find(loop => loop.Name == "Puff")!.Frames.Clear();
+        Assert.That(Check(body), Is.Null, "It is a good body.");
+        Assert.That(Leader(body, "Glow"), Is.Empty, "A loop without frames goes too.");
+
+        body = Mixed();
+        StudioBody.Remove(body, body.Parts.Count - 1);
+        Assert.That(body.Count(BodyRigTrigger.Loop), Is.EqualTo(3), "The part took its loop along.");
+        Assert.That(Leader(body, "Glow"), Is.EqualTo("Puff"), "It follows the same one.");
+        body = Mixed();
+        StudioBody.Reorder(body, _tail, 2);
+        Assert.That(Leader(body, "Glow"), Is.EqualTo("Puff"), "Parts changed places.");
+        body = Mixed();
+        body.Animations.Insert(0, new BodyRigAnimation { Trigger = BodyRigTrigger.Talk, Frames = { Moved(_tail) } });
+        body.Animations.Add(new BodyRigAnimation { Frames = { Moved(_tail) } });
+        Assert.That(Check(body), Is.Null, "It is a good body.");
+        Assert.That(Leader(body, "Glow"), Is.EqualTo("Puff"), "Animations were put in order.");
+
+        // Kept as a part, and given to a body with loops of its own.
+        var loose = StudioBody.Extract(Mixed(), _tail);
+        Assert.That(loose.Animations.ConvertAll(loop => loop.Name), Is.EqualTo(new[] { "Sway", "Glow", "Puff" }), "The ear's stays behind.");
+        Assert.That(Leader(loose, "Glow"), Is.EqualTo("Puff"), "It follows its copy.");
+        body = Body();
+        body.Animations.Add(Loop(_tail, "First", BodyRigWhen.Always, Moved(_tail)));
+        StudioBody.Graft(body, loose, _torso);
+        Assert.That(Leader(body, "Glow"), Is.EqualTo("Puff"), "And again.");
+        Assert.That(body.Animations.Find(loop => loop.Name == "Sway")!.LongestWait, Is.EqualTo(300000), "Waits go along.");
+        Assert.That(Check(body), Is.Null, "It is a good body.");
+
+        // Without room for the one it follows, or without its part, it follows none.
+        body = Body();
+        for (var i = 0; i < BodyRigRules.MaxLoopsCap - 2; i++)
+        {
+            body.Animations.Add(Loop(_tail, $"Own {i}", BodyRigWhen.Always, Moved(_tail)));
+        }
+
+        StudioBody.Graft(body, StudioBody.Extract(Mixed(), _tail), _torso);
+        Assert.That(body.Animations[^1].Name, Is.EqualTo("Glow"), "There is room for two.");
+        Assert.That(body.Animations[^1].Follows, Is.EqualTo(-1), "The third isn't there.");
+        body = Mixed();
+        body.Animations[2].Follows = 0;
+        Assert.That(Leader(StudioBody.Extract(body, _tail), "Glow"), Is.Empty, "The ear's loop stays behind.");
+
+        // A copy on the same body follows what its original does: that one's copy, or else the same loop.
+        StudioBody.Duplicate(body, _tail, name => name + " 2");
+        Assert.That(Leader(body, "Glow 2"), Is.EqualTo("Flick"), "The ear's loop is there to follow.");
+        body = Mixed();
+        StudioBody.Mirror(body, _tail, name => name + " 2", BodyRigCaps.Raised);
+        Assert.That(Leader(body, "Glow 2"), Is.EqualTo("Puff 2"), "It has a copy.");
+        Assert.That(Leader(body, "Glow"), Is.EqualTo("Puff"), "The original stays as it was.");
+        body = Mixed();
+        StudioBody.Duplicate(body, _tail, name => name + " 2");
+        Assert.That(body.Count(BodyRigTrigger.Loop), Is.EqualTo(BodyRigRules.MaxLoopsCap), "There is no room for the last.");
+        Assert.That(Leader(body, "Glow 2"), Is.EqualTo("Puff"), "It has no copy, so the original leads.");
+
+        // An edit clears what doesn't apply any more, and undoing it brings that back.
+        var document = new StudioDocument();
+        document.NewBody(Mixed(), "Body");
+        document.EditBody(edited => edited.Animations.Find(loop => loop.Name == "Puff")!.When = BodyRigWhen.Button);
+        Assert.That(Leader(document.Body!, "Glow"), Is.Empty, "One with a button isn't followed.");
+        document.Undo();
+        Assert.That(Leader(document.Body!, "Glow"), Is.EqualTo("Puff"), "It is as before.");
+    }
+
     [Test]
     public void TidiesLoops()
     {
@@ -345,6 +536,9 @@ public sealed class BodyRigLoopTest
         // In a frame of an animation the runs are the same, at rest only.
         var frame = Moved(_torso);
         var moving = BodyRigBaker.Bake(rig, _human, BodyRigRules.AllPresent(rig), frame);
+        var known = BodyRigBaker.Bake(rig, _human, BodyRigRules.AllPresent(rig), frame, baked);
+        Assert.That((known.Body, known.Behind, known.Front), Is.EqualTo((moving.Body, moving.Behind, moving.Front)), "What is known of the standing body changes nothing.");
+        Assert.That(known.Maps, Is.EqualTo(moving.Maps), "Nor of its clothing.");
         Assert.That(moving.Slices.ConvertAll(slice => (slice.Depth, slice.Index)), Is.EqualTo(baked.Slices.ConvertAll(slice => (slice.Depth, slice.Index))));
         Assert.That(moving.Slices, Is.All.Matches<BodyRigSlice>(slice => slice.Sheets.Count == 1));
         Assert.That(Stack(moving, BodyRigDepth.Behind, 0, 0), Is.EqualTo(Bake(BodyRigPose.Apply(still, frame)).Behind));

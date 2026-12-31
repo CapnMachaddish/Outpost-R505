@@ -68,7 +68,7 @@ public sealed partial class SpawnOutfitGhostCommand : LocalizedEntityCommands
         var profile = _preferences.GetPreferencesOrNull(player.UserId)?.SelectedCharacter as HumanoidCharacterProfile
                       ?? HumanoidCharacterProfile.RandomWithSpecies();
 
-        var mob = _stationSpawning.SpawnPlayerMob(ghostXform.Coordinates, null, profile, null);
+        var mob = _stationSpawning.SpawnPlayerMob(ghostXform.Coordinates, null, profile, null, madeFor: player);
         SetOutfitCommand.SetOutfit(mob, gear.ID, EntityManager);
         // Before the traits, as at a job spawn: an adult one asks its player's setting.
         _mind.ControlMob(player.UserId, mob);

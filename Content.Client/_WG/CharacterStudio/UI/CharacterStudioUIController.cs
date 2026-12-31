@@ -9,6 +9,9 @@ namespace Content.Client._WG.CharacterStudio.UI;
 /// <summary>Opens the character studio, one at a time, for everything in the character creator that leads to it.</summary>
 public sealed partial class CharacterStudioUIController : UIController
 {
+    /// <summary>What was chosen last for the view of the body moving.</summary>
+    public readonly StudioMovement Movement = new();
+
     [Dependency] private IBaseClient _client = default!;
 
     private CharacterStudioWindow? _studio;

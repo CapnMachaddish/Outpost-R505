@@ -1,17 +1,25 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared._WG.BodyRig;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Client.GameObjects;
+using Robust.Shared.Random;
 
 namespace Content.Client._WG.BodyRig;
 
 // Parts that loop by themselves. The composites stop at the first of them, and what draws from there on are layers of
 // their own, which take the loops' steps from the standing body's RSI whatever frame the rest is in. A frame that changes
-// the part itself shows it as drawn there, and its loops wait until that is over.
+// the part itself shows it as drawn there, and its loops wait until that is over. BodyRigSystem.Edge.cs has those that a frame
+// carries over the edge of the canvas.
 public sealed partial class BodyRigSystem
 {
-    /// <summary>The time of a loop that doesn't play.</summary>
+    [Dependency] private IRobustRandom _random = default!;
+
+    /// <summary>The time of a loop that has stopped. One that is about to play for the first time counts up to 0.</summary>
+    private const float Stopped = float.NegativeInfinity;
+
+    /// <summary>What a loop that shows nothing is at.</summary>
     private const float Resting = -1;
 
     private bool _loop;
@@ -65,6 +73,9 @@ public sealed partial class BodyRigSystem
         if (posed.Changes[looped])
             return new BodyRigStep(posed, 0, Vector2.Zero);
 
+        if (SticksOut(worn, looped))
+            return new BodyRigStep(Within(worn, looped), 0, Vector2.Zero);
+
         var root = worn.Variant.Baked.Looped[looped].Root;
         return new BodyRigStep(null, worn.Steps[looped], ToOffset(posed.Moves[root][worn.Facing]));
     }
@@ -94,10 +105,18 @@ public sealed partial class BodyRigSystem
     private void ShowSlices(Entity<SpriteComponent?> sprite, Worn worn)
     {
         var variant = worn.Variant;
+        CutSteps(sprite.Owner, worn);
         foreach (var (slice, key) in worn.Slices)
         {
             var owner = slice.Owner[worn.Facing];
             var step = owner < 0 ? new BodyRigStep(worn.Posed, 0, Vector2.Zero) : StepOf(worn, owner);
+            var nothing = step.Posed is { Body: null };
+            if (_sprite.LayerMapTryGet(sprite, key, out var index, false) && sprite.Comp![index].Visible == nothing)
+                _sprite.LayerSetVisible(sprite, index, !nothing);
+
+            if (nothing)
+                continue;
+
             SetArt(sprite, key, step.Posed?.Body ?? variant.Body, BodyRigVariant.SliceState(slice, step.Step));
             _sprite.LayerSetOffset(sprite, key, BodyOffset(variant.Rig) + step.Move);
         }
@@ -111,10 +130,10 @@ public sealed partial class BodyRigSystem
         var changed = false;
         TryComp<BodyRigPosesComponent>(uid, out var poses);
         var plays = _animate && _loop && (!TryComp<MobStateComponent>(uid, out var mob) || mob.CurrentState == MobState.Alive);
-        bool? moves = null;
+        RunLoops(uid, worn, plays, poses, frameTime * 1000);
         for (var i = 0; i < worn.Steps.Length; i++)
         {
-            var step = StepFor(uid, worn, worn.Variant.Baked.Looped[i], plays, poses, ref moves, frameTime * 1000);
+            var step = StepFor(worn, worn.Variant.Baked.Looped[i]);
             // A frame that changes the part shows it as it is drawn there.
             if (worn.Posed?.Changes[i] == true)
                 step = 0;
@@ -132,14 +151,13 @@ public sealed partial class BodyRigSystem
     }
 
     /// <summary>The step a looping part should show: that of the loop that goes first of those that play.</summary>
-    private int StepFor(EntityUid uid, Worn worn, BodyRigLooped looped, bool plays, BodyRigPosesComponent? poses, ref bool? moves, float time)
+    private static int StepFor(Worn worn, BodyRigLooped looped)
     {
         var found = 0;
         var rank = -1;
         foreach (var (loop, number, first) in looped.Loops)
         {
-            var at = PlayedFor(uid, worn, loop, number, plays, poses, ref moves, time);
-            worn.LoopTimes[number] = at;
+            var at = worn.Loops[number].At;
             // What the player plays goes before what moving or standing does, and that before what always plays.
             var order = loop.When switch
             {
@@ -157,71 +175,166 @@ public sealed partial class BodyRigSystem
         return found;
     }
 
-    /// <summary>How long a loop has played after some more time, in milliseconds, or <see cref="Resting"/>.</summary>
-    private float PlayedFor(
-        EntityUid uid,
-        Worn worn,
-        BodyRigAnimation loop,
-        int number,
-        bool plays,
-        BodyRigPosesComponent? poses,
-        ref bool? moves,
-        float time)
+    /// <summary>
+    /// Takes a body's loops some time on. Each keeps its own time or goes by that of the one it follows, which runs while either
+    /// plays, so that what goes together stays together whichever of them shows.
+    /// </summary>
+    private void RunLoops(EntityUid uid, Worn worn, bool plays, BodyRigPosesComponent? poses, float time)
     {
-        var played = worn.LoopTimes[number];
-        var next = played < 0 ? 0 : played + time;
-        if (loop.Play == BodyRigPlay.Loop)
-            next %= Math.Max(1, loop.Length);
+        if (_shown.TryGetValue(uid, out var shown) && shown is { } doll && doll.Trigger == BodyRigTrigger.Loop)
+        {
+            for (var i = 0; i < worn.Loops.Length; i++)
+            {
+                RehearseLoop(worn.Loops[i], i == doll.Number, doll.Frame, time);
+            }
+
+            return;
+        }
+
+        bool? moves = null;
+        for (var i = 0; i < worn.Loops.Length; i++)
+        {
+            worn.Loops[i].Plays = IsPlayed(uid, worn, worn.Loops[i].Loop.When, i, plays, poses, ref moves);
+            worn.Loops[i].Runs = false;
+        }
+
+        foreach (var loop in worn.Loops)
+        {
+            if (loop.Plays)
+                (Leader(worn, loop) ?? loop).Runs = true;
+        }
+
+        for (var i = 0; i < worn.Loops.Length; i++)
+        {
+            var loop = worn.Loops[i];
+            if (!loop.Runs)
+                loop.Time = Stopped;
+            else if (loop.Loop.When == BodyRigWhen.Button && loop.Loop.LongestWait == 0)
+                loop.Time = Math.Max(0, (float) (_timing.CurTime - BodyRigPoseSystem.PlayedSince(poses!, i)!.Value).TotalMilliseconds);
+            else
+                Advance(loop, time);
+        }
+
+        foreach (var loop in worn.Loops)
+        {
+            var leader = Leader(worn, loop);
+            var at = (leader ?? loop).Time;
+            var rests = (leader != null || loop.Loop.LongestWait > 0) && at >= loop.Length;
+            loop.At = loop.Plays && at >= 0 && !rests ? at : Resting;
+        }
+    }
+
+    /// <summary>The loop another one goes by the time of, or null for one that keeps its own.</summary>
+    private static WornLoop? Leader(Worn worn, WornLoop loop)
+    {
+        return loop.Loop.Follows is >= 0 and var number && number < worn.Loops.Length && worn.Loops[number].Loop.When != BodyRigWhen.Button
+            ? worn.Loops[number]
+            : null;
+    }
+
+    /// <summary>Whether a loop is one that its wearer, or a doll, plays now.</summary>
+    private bool IsPlayed(EntityUid uid, Worn worn, BodyRigWhen when, int number, bool plays, BodyRigPosesComponent? poses, ref bool? moves)
+    {
+        // On the way from one pose to another it neither stands nor walks.
+        if (!worn.Flow.Arrived && when is BodyRigWhen.Standing or BodyRigWhen.Moving)
+            return false;
+
+        if (_walked.ContainsKey(uid))
+            return when is BodyRigWhen.Always or BodyRigWhen.Moving;
+
         if (_shown.TryGetValue(uid, out var shown))
         {
-            if (shown is not { } doll)
-                return Resting;
-
             // A doll that plays something else does what its wearer would meanwhile.
-            if (doll.Trigger != BodyRigTrigger.Loop)
-            {
-                var meanwhile = doll.Trigger == BodyRigTrigger.Walk ? BodyRigWhen.Moving : BodyRigWhen.Standing;
-                return doll.Frame == null && (loop.When == BodyRigWhen.Always || loop.When == meanwhile) ? next : Resting;
-            }
-
-            if (doll.Number != number)
-                return Resting;
-
-            if (doll.Frame is { } only)
-            {
-                var before = 0;
-                for (var i = 0; i < only && i < loop.Frames.Count; i++)
-                {
-                    before += loop.Frames[i].Time;
-                }
-
-                return before;
-            }
-
-            // A loop that ends is played again for the player to see.
-            return loop.Play != BodyRigPlay.Loop && next > loop.Length + Pause ? 0 : next;
+            var meanwhile = shown?.Trigger == BodyRigTrigger.Walk ? BodyRigWhen.Moving : BodyRigWhen.Standing;
+            return shown is { } doll && doll.Frame == null && (when == BodyRigWhen.Always || when == meanwhile);
         }
 
         if (!plays)
-            return Resting;
+            return false;
 
-        if (loop.When == BodyRigWhen.Button)
+        if (when == BodyRigWhen.Button)
+            return poses != null && BodyRigPoseSystem.PlayedSince(poses, number) != null;
+
+        if (when == BodyRigWhen.Always)
+            return true;
+
+        moves ??= IsMoving(uid, out _, out _);
+        return moves == (when == BodyRigWhen.Moving);
+    }
+
+    /// <summary>Takes a loop that keeps its own time on. After each play of one that starts over comes another wait.</summary>
+    private void Advance(WornLoop loop, float time)
+    {
+        var (shortest, longest) = (loop.Loop.ShortestWait, loop.Loop.LongestWait);
+        if (loop.Time == Stopped)
         {
-            return poses != null && BodyRigPoseSystem.PlayedSince(poses, number) is { } start
-                ? Math.Max(0, (float) (_timing.CurTime - start).TotalMilliseconds)
-                : Resting;
+            // Within the longest, so that not all of a body's loops begin at once. One with a button answers it at once.
+            loop.Time = loop.Loop.When == BodyRigWhen.Button ? 0 : -_random.NextFloat(0, longest);
+            loop.Wait = _random.NextFloat(shortest, longest);
+            return;
         }
 
-        if (loop.When == BodyRigWhen.Always)
-            return next;
+        loop.Time += time;
+        var over = loop.Time - loop.Length - loop.Wait;
+        if (loop.Loop.Play != BodyRigPlay.Loop || over < 0)
+            return;
 
-        moves ??= IsMoving(uid, out _);
-        return moves == (loop.When == BodyRigWhen.Moving) ? next : Resting;
+        loop.Wait = _random.NextFloat(shortest, longest);
+        loop.Time = over % Math.Max(1, loop.Length + loop.Wait);
+    }
+
+    /// <summary>Has a doll play one loop by itself, or show one of its frames.</summary>
+    private static void RehearseLoop(WornLoop loop, bool shows, int? frame, float time)
+    {
+        loop.Plays = loop.Runs = shows;
+        if (!shows)
+            loop.Time = Stopped;
+        else if (frame is { } only)
+            loop.Time = loop.Loop.Frames.Take(only).Sum(before => before.Time);
+        else if (loop.Time < 0)
+            loop.Time = 0;
+        else if (loop.Loop.Play == BodyRigPlay.Loop)
+            loop.Time = (loop.Time + time) % Math.Max(1, loop.Length);
+        else
+            // One that ends is played again for the player to see.
+            loop.Time = loop.Time + time > loop.Length + Pause ? 0 : loop.Time + time;
+
+        loop.At = shows ? loop.Time : Resting;
+    }
+
+    /// <summary>A loop of a body that is worn, and where it is.</summary>
+    private sealed class WornLoop
+    {
+        public readonly BodyRigAnimation Loop;
+
+        /// <summary>How long all of its frames take, in milliseconds.</summary>
+        public readonly int Length;
+
+        /// <summary>How long ago its last play began, in milliseconds; less than 0 before the first, and <see cref="Stopped"/>.</summary>
+        public float Time = Stopped;
+
+        /// <summary>How long it waits after that play.</summary>
+        public float Wait;
+
+        /// <summary>Whether its wearer has it play now.</summary>
+        public bool Plays;
+
+        /// <summary>Whether its time goes on, for itself or for one that follows it.</summary>
+        public bool Runs;
+
+        /// <summary>The time whose frame it shows, or <see cref="Resting"/>.</summary>
+        public float At = Resting;
+
+        public WornLoop(BodyRigAnimation loop)
+        {
+            Loop = loop;
+            Length = loop.Length;
+        }
     }
 }
 
 /// <summary>How a looping part is drawn now.</summary>
-/// <param name="Posed">The frame of an animation that changes it, if one is shown: it is as it is there.</param>
+/// <param name="Posed">The frame of an animation that changes it, or would carry some of it off the canvas, if one is shown: it is as it is there.</param>
 /// <param name="Step">Otherwise the step of its loops, 0 at rest.</param>
 /// <param name="Move">And how far the frame shown carries it.</param>
 public readonly record struct BodyRigStep(BodyRigPosed? Posed, int Step, Vector2 Move);

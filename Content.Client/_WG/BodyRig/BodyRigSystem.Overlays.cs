@@ -86,7 +86,7 @@ public sealed partial class BodyRigSystem
             return;
         }
 
-        if (AnchorOf(worn.Variant.Rig, slot) is { } anchor)
+        if (BodyRigSeat.AnchorOf(worn.Variant.Rig, slot) is { } anchor)
             PlaceAt(sprite, worn, key, anchor, overlay.Base);
 
         // One whose anchor is hidden is veiled: its owner's say over whether it shows comes back as the body comes off.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Content.Client._WG.BodyRig;
 using Content.Client._WG.CharacterStudio;
 using Content.Shared._WG.BodyRig;
@@ -106,6 +107,17 @@ public sealed class BodyRigAnimationTest
         var doc = new StudioDocument();
         doc.NewBody(rig, "Body");
         Assert.That(doc.CanDetachGarment(Torso), Is.False);
+        // An item that a pose puts beside it would lose its place.
+        doc.EditBody(body =>
+        {
+            var frame = new BodyRigFrame();
+            var pack = frame.EnsureAnchor(BodyRigAnchorSlot.Back);
+            (pack.Orders[0], pack.Beside[0]) = (BodyRigOrder.Over, index);
+            body.Animations.Add(new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Bow", Frames = { frame } });
+        });
+        Assert.That(doc.CanDetachGarment(index), Is.False, "A pose goes by it.");
+        Assert.That(doc.Undo(), Is.True, "That is undone.");
+        Assert.That(doc.CanDetachGarment(index), Is.True, "Nothing does now.");
         Assert.That(doc.DetachGarment(index, CustomMarkingPlacement.Skin, 0), Is.Null);
         var key = doc.DetachGarment(index, CustomMarkingPlacement.UndergarmentBottom, 0);
         Assert.That(key, Is.Not.Null);
@@ -440,6 +452,337 @@ public sealed class BodyRigAnimationTest
         var first = StudioBody.Graft(other, StudioBody.Extract(Poser(), Foot), Leg);
         Assert.That(BodyRigPose.Moves(other, other.Frames(BodyRigTrigger.Pose, 1)![0])[first][0], Is.EqualTo(Vector2i.Zero));
         Assert.That(Check(other), Is.Null);
+    }
+
+    /// <summary>The poser with a second kept pose after the one that ends, and a walk of two frames for each kept one.</summary>
+    private static BodyRigData PoseWalker()
+    {
+        var rig = Poser();
+        rig.Animations[1].Frames[1].Parts.Add(new BodyRigFramePart { Part = Foot, Pixels = Sheet(12, 23, 6, 2) });
+        rig.Animations.Add(new BodyRigAnimation
+        {
+            Trigger = BodyRigTrigger.Pose,
+            Name = "Crouch",
+            Stays = true,
+            Frames = { new BodyRigFrame { Parts = { new BodyRigFramePart { Part = Torso, Y = new[] { 3, 3, 3, 3 } } } } },
+        });
+        // Made out of order, to be put in it.
+        foreach (var pose in new[] { 2, 0 })
+        {
+            var walk = BodyRigData.WalkOf(pose);
+            StudioBody.AddFrame(rig, BodyRigTrigger.Walk, -1, walk);
+            StudioBody.AddFrame(rig, BodyRigTrigger.Walk, 0, walk);
+            rig.Frames(BodyRigTrigger.Walk, walk)![1].Ensure(Leg).X = new[] { 1, 1, 1, 1 };
+        }
+
+        return rig;
+    }
+
+    [Test]
+    [TestCase(false)]
+    [TestCase(true)]
+    public void StoresWalksOfPoses(bool png)
+    {
+        var rig = PoseWalker();
+        Assert.That(Check(rig), Is.Null, "A kept pose may have a walk.");
+        Assert.That(rig.Animations.ConvertAll(animation => (animation.Trigger, animation.Pose)), Is.EqualTo(new[]
+        {
+            (BodyRigTrigger.Walk, -1), (BodyRigTrigger.Walk, 0), (BodyRigTrigger.Walk, 2),
+            (BodyRigTrigger.Pose, -1), (BodyRigTrigger.Pose, -1), (BodyRigTrigger.Pose, -1),
+        }), "The standing walk goes first, and the others in the order of their poses.");
+
+        var bytes = BodyRigCodec.Encode(rig, png);
+        Assert.That(bytes[4], Is.EqualTo(13), "The version that holds them.");
+        var read = BodyRigCodec.Decode(bytes, BodyRigTestPixels.Read)!;
+        Assert.That(read, Is.Not.Null, "It is read again.");
+        Assert.That(BodyRigCodec.Encode(read, false), Is.EqualTo(BodyRigCodec.Encode(rig, false)), "Nothing is lost.");
+        Assert.Multiple(() =>
+        {
+            Assert.That(read.Animation(BodyRigTrigger.Walk)!.Pose, Is.EqualTo(-1), "Number 0 is the standing walk.");
+            Assert.That(read.Animation(BodyRigTrigger.Walk, 1)!.Pose, Is.Zero, "The first pose's walk.");
+            Assert.That(read.Animation(BodyRigTrigger.Walk, 2), Is.Null, "The pose that ends has none.");
+            Assert.That(read.Animation(BodyRigTrigger.Walk, 3)!.Pose, Is.EqualTo(2), "The third pose's walk.");
+            Assert.That(read.Clone().Animation(BodyRigTrigger.Walk, 3)?.Frames, Has.Count.EqualTo(2), "A copy keeps it.");
+        });
+        for (var length = BodyRigCodec.Encode(Body(), png).Length; length < bytes.Length; length += 7)
+        {
+            Assert.That(BodyRigCodec.Decode(bytes.AsSpan(0, length).ToArray(), BodyRigTestPixels.Read), Is.Null, $"Cut at {length}.");
+        }
+
+        // The version implies the fields of all before it.
+        rig.Parts.Add(Block(BodyRigKind.None, Torso, 12, 8, 4, 2));
+        rig.Parts[^1].Visor = true;
+        rig.Parts[^1].Tint = BodyRigTint.Custom;
+        rig.Parts[^1].Colour = 0x123456;
+        rig.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Head, Scale = 150, Turn = new[] { 90, 0, 0, 0 } });
+        read = BodyRigCodec.Decode(BodyRigCodec.Encode(rig, png), BodyRigTestPixels.Read)!;
+        Assert.That(read, Is.Not.Null, "With what other versions added, it is read too.");
+        Assert.That(read.Parts[^1].Visor, Is.True, "The visor is kept.");
+        Assert.That(read.Parts[^1].Colour, Is.EqualTo(0x123456), "The colour is kept.");
+        Assert.That(read.Anchors[0].Scale, Is.EqualTo(150), "The size is kept.");
+        Assert.That(BodyRigCodec.Encode(read, false), Is.EqualTo(BodyRigCodec.Encode(rig, false)), "Nothing of it is lost.");
+    }
+
+    /// <summary>A body without a pose's walk is stored as before, whatever pose is noted on what isn't a walk.</summary>
+    [Test]
+    public void OnlyWalksOfPosesNeedTheirVersion()
+    {
+        Assert.That(BodyRigCodec.Encode(Poser(), false)[4], Is.EqualTo(6), "Poses and a standing walk need no more than before.");
+        var walks = PoseWalker();
+        StudioBody.RemoveWalk(walks, 0);
+        StudioBody.RemoveWalk(walks, 2);
+        var bytes = BodyRigCodec.Encode(walks, false);
+        Assert.That(bytes[4], Is.EqualTo(6), "Without them it goes back to the version it had.");
+        Assert.That(BodyRigCodec.Decode(bytes, BodyRigTestPixels.Read)!.Animations.TrueForAll(animation => animation.Pose == -1), Is.True,
+            "An older version has no walks of poses.");
+
+        var stray = Poser();
+        stray.Animations[1].Pose = 1;
+        Assert.That(BodyRigCodec.Encode(stray, false), Is.EqualTo(BodyRigCodec.Encode(Poser(), false)), "Only a walk is of a pose.");
+        Assert.That(Check(stray), Is.Null, "It is put right.");
+        Assert.That(stray.Animations[1].Pose, Is.EqualTo(-1), "It is put right.");
+    }
+
+    [Test]
+    public void RejectsBadWalksOfPoses()
+    {
+        Bad("wg-body-rig-error-pose-walk", rig => rig.Animation(BodyRigTrigger.Walk, 3)!.Pose = 3, "There is no such pose.");
+        Bad("wg-body-rig-error-pose-walk", rig => rig.Animation(BodyRigTrigger.Walk, 3)!.Pose = -2, "Nor such a number.");
+        Bad("wg-body-rig-error-pose-walk", rig => rig.Animation(BodyRigTrigger.Walk, 3)!.Pose = 1, "That pose isn't kept.");
+        Bad("wg-body-rig-error-pose-walk", rig => rig.Animation(BodyRigTrigger.Pose)!.Stays = false, "The pose is kept no more.");
+        Bad("wg-body-rig-error-invalid", rig => rig.Animation(BodyRigTrigger.Walk, 3)!.Pose = 0, "A pose has one walk.");
+        Bad("wg-body-rig-error-invalid", rig => rig.Animation(BodyRigTrigger.Walk, 3)!.Pose = -1, "The standing body has one walk.");
+        Bad("wg-body-rig-error-frames", rig =>
+        {
+            while (rig.Frames(BodyRigTrigger.Walk, 1)!.Count <= BodyRigRules.MaxFramesCap)
+            {
+                StudioBody.AddFrame(rig, BodyRigTrigger.Walk, 0, 1);
+            }
+        }, "It has as many frames as any animation.");
+        Assert.That(Check(PoseWalker(), 0), Is.EqualTo("wg-body-rig-error-frames-off"), "Animations are off.");
+
+        // Bytes that name a pose that isn't there are refused as they are read.
+        var missing = PoseWalker();
+        missing.Animation(BodyRigTrigger.Walk, 3)!.Pose = 3;
+        Assert.That(BodyRigCodec.Decode(BodyRigCodec.Encode(missing, false), BodyRigTestPixels.Read), Is.Null, "There are three poses.");
+
+        // A body may have no walk but a pose's.
+        var only = PoseWalker();
+        only.Animations.RemoveAt(0);
+        Assert.That(Check(only), Is.Null, "A standing walk isn't needed.");
+        Assert.That(only.Frames(BodyRigTrigger.Walk), Is.Null, "A pose's walk isn't the standing one.");
+
+        // A pose without frames is dropped with its walk, and the others stay with theirs.
+        var empty = PoseWalker();
+        empty.Animation(BodyRigTrigger.Pose)!.Frames.Clear();
+        Assert.That(Check(empty), Is.Null, "What is empty is dropped.");
+        Assert.That(empty.Animation(BodyRigTrigger.Walk, 1), Is.Null, "Its walk goes with it.");
+        Assert.That(empty.Animation(BodyRigTrigger.Walk, 2), Is.Not.Null, "The other's is renumbered.");
+
+        static void Bad(string error, Action<BodyRigData> spoil, string why)
+        {
+            var rig = PoseWalker();
+            spoil(rig);
+            Assert.That(Check(rig), Is.EqualTo(error), why);
+        }
+    }
+
+    [Test]
+    public void EditsKeepTheWalksOfPosesRight()
+    {
+        // The first frame is the pose's last, art and all, and is changed by itself.
+        var rig = PoseWalker();
+        var last = rig.Frames(BodyRigTrigger.Pose)![1];
+        var first = rig.Frames(BodyRigTrigger.Walk, 1)![0];
+        Assert.That(first.Get(Torso)!.Y, Is.EqualTo(last.Get(Torso)!.Y), "It moves as the pose does.");
+        Assert.That(first.Get(Foot)!.Pixels, Is.EqualTo(Sheet(12, 23, 6, 2)), "What is drawn anew comes along.");
+        Assert.That(first.Time, Is.EqualTo(BodyRigFrame.DefaultTime), "It shows as long as a step does.");
+        first.Get(Torso)!.Y[0] = 9;
+        Assert.That(last.Get(Torso)!.Y[0], Is.EqualTo(2), "The pose stays as it is.");
+        Assert.That(StudioBody.AddFrame(rig, BodyRigTrigger.Walk, -1, 1), Is.EqualTo(2), "One more goes at the end.");
+        Assert.That(rig.Frames(BodyRigTrigger.Walk, 1)![2].Get(Torso)!.Y[0], Is.EqualTo(2), "It starts from the pose too.");
+        Assert.That(rig.Frames(BodyRigTrigger.Walk), Has.Count.EqualTo(2), "The standing walk has the frames it had.");
+
+        // Taken out, a pose takes its walk along, and the later one keeps its own.
+        StudioBody.RemoveFrame(rig, BodyRigTrigger.Pose, 0);
+        Assert.That(rig.Animation(BodyRigTrigger.Walk, 1), Is.Not.Null, "The pose has a frame left.");
+        StudioBody.RemoveFrame(rig, BodyRigTrigger.Pose, 0);
+        Assert.That(rig.Animation(BodyRigTrigger.Pose, 1)!.Name, Is.EqualTo("Crouch"), "The poses move up.");
+        Assert.That(rig.Animation(BodyRigTrigger.Walk, 1), Is.Null, "Its walk is gone.");
+        Assert.That(rig.Frames(BodyRigTrigger.Walk, 2)![0].Get(Torso)!.Y[0], Is.EqualTo(3), "Crouch has its walk still.");
+        Assert.That(rig.Frames(BodyRigTrigger.Walk), Has.Count.EqualTo(2), "The standing walk stays.");
+        Assert.That(Check(rig), Is.Null, "It is a good body.");
+        var wave = rig.Animation(BodyRigTrigger.Pose);
+        rig.RemoveAnimations(animation => animation == wave);
+        Assert.That(rig.Frames(BodyRigTrigger.Walk, 1)![0].Get(Torso)!.Y[0], Is.EqualTo(3), "Nor does it lose it to one without.");
+        StudioBody.RemoveFrame(rig, BodyRigTrigger.Walk, 0, 1);
+        StudioBody.RemoveFrame(rig, BodyRigTrigger.Walk, 0, 1);
+        Assert.That(rig.Animations, Has.Count.EqualTo(2), "The walk goes with its last frame, and nothing else.");
+
+        // Parts bring what they do in it along where both bodies have the same pose there.
+        foreach (var (name, moves) in new[] { ("Kneel", 1), ("Bow", 0) })
+        {
+            var other = PoseWalker();
+            other.Animation(BodyRigTrigger.Pose)!.Name = name;
+            var leg = StudioBody.Graft(other, StudioBody.Extract(PoseWalker(), Leg), Torso);
+            Assert.That(BodyRigPose.Moves(other, other.Frames(BodyRigTrigger.Walk, 1)![1])[leg][0].X, Is.EqualTo(moves), $"Into {name}.");
+            Assert.That(BodyRigPose.Moves(other, other.Frames(BodyRigTrigger.Walk, 3)![1])[leg][0].X, Is.EqualTo(1), "Into the same pose.");
+            Assert.That(Check(other), Is.Null, "It is a good body.");
+        }
+
+        // Reordered parts keep what they do.
+        var moved = PoseWalker();
+        var at = StudioBody.Reorder(moved, Leg, 3);
+        Assert.That(moved.Frames(BodyRigTrigger.Walk, 1)![1].Get(at)!.X, Is.All.EqualTo(1), "The leg moves still.");
+    }
+
+    /// <summary>
+    /// Written by the build of 2026-12-30 (c6661d4242e), whose bodies are saved: a walk, a pose with a walk of its own, one that ends, a
+    /// loop that waits and a bag in a box.
+    /// </summary>
+    private const string Saved =
+        "V0dCUg0BIAAAAwABAAAAAAAAAAAAAAABAAEAAQABAAEAAOUAAACJUE5HDQoaCgAAAA1JSERSAAAAQAAAAEAIBgAAAKppcd4AAAAJcEhZcwAADsQAAA7EAZUrDhsAAACXSURBVHic7doxDYAwFADRI0"
+        + "EMEtCCQLQgATdgoSSwcPfmnza5/KFDZ+QKgFwBkCvA6OCxLdeTg9f9nHjRV/e3AcgVALkCIFcA5AowOvj2y+6pr+5vA5ArAHIFQK4AyBUAuQIgVwDkCoBcAZArAHIFGB3sf8BPFQC5AiBXAOQKgFz/"
+        + "A5ArAHIFQK4AyBUAuQIgVwDkCoDcDUcbF93Qi+LAAAAAAElFTkSuQmCCAAUCAQAAAAAAAAAAAAEAAQABAAEAAQAA5gAAAIlQTkcNChoKAAAADUlIRFIAAABAAAAAQAgGAAAAqmlx3gAAAAlwSFlzAA"
+        + "AOxAAADsQBlSsOGwAAAJhJREFUeJzt2rENgzAUANFDYhhGYBYGzCwZgW2gpbUUXOTudS6+LJ2+5MYrcgVArgDIFQC5AiBXAOQKgFwBkCvA6MD32K7nef+cCxP9+v42ALkCIFcA5AowOjD73X/7/jYA"
+        + "uQIgVwDkCoBcAZArAHIFQK4AyBUAuQIgVwDkCjA60P+AP1MA5AqAXAGQ638AcgVArgDIFQC5G6gzF93/ww71AAAAAElFTkSuQmCCAAcCAQAAAAAAAAAAAAIAAgACAAIAAQAA5gAAAIlQTkcNChoKAA"
+        + "AADUlIRFIAAABAAAAAQAgGAAAAqmlx3gAAAAlwSFlzAAAOxAAADsQBlSsOGwAAAJhJREFUeJzt2rEJhEAUANERLMYSrMUCr5YrwW40NxKOXThmXrjBXxh++FfkCoBcAZArAHIFGDX4e2zX823/nAuT"
+        + "vP2/DUBuWICZ6/7L/20AcgVArgDIFQC5AiBXAOQKgFwBkCsAcgVArgDIFQC5AiBXAOS6D0CuAKMGdx/wJwqAXAGQKwByBUCuAMgVALkCIFcA5AqAnD7ADQwoF90GlHWMAAAAAElFTkSuQmCCAQYAAA"
+        + "AAAAAAAAAAAAAAAAAAAAAAAAAAAABkAAAAAAAAAAACCAQKDAAABQAAAAAAAAACWgABAQABAAEAAQABAAAAlgABAQD/AP8A/wD/AAAAAAAAAAAAAQJ4AAEBAAEBAQEBAQEBAAB4AAEBAP8B/wH/Af8B"
+        + "AAABB1JlYXIgVXABAQAAAAJkAAEAAAABAAEAAQABAAAsAQIAAAACAAIAAgACBB4AAAABAQAAAAAAAAAAAOcAAACJUE5HDQoaCgAAAA1JSERSAAAAQAAAAEAIBgAAAKppcd4AAAAJcEhZcwAADsQAAA"
+        + "7EAZUrDhsAAACZSURBVHic7dqxDYMwFADRQ2IYRmAWBswsGYFtoKW1FFzk7nUuviydvuTGK3IFQK4AyBUAuQIgVwDkCoBcAZArAHLDAb7Hdj3P++dcmOjX97cByBUAuQIgV4DRgdnv/tv3twHIFQC5"
+        + "AiBXAOQKgFwBkCsAcgVArgDIFQC5AiBXgNGB/gf8mQIgVwDkCoBc/wOQKwByBUBOH+AGs/4X3Xj9/lEAAAAASUVORK5CYIIAAQRXYXZlAgAAAAAByAABAQACAAIAAgACAAAAAgNXYWcAAAMAAQAH0A"
+        + "AjKAJkAAECAAD/AP8A/wD/AABkAAECAAABAAEAAQABAAA=";
+
+    /// <summary>What that build saved is read as it was: poses are struck from the standing body, and walks go by time.</summary>
+    [Test]
+    public void SavedBodiesAreReadAsBefore()
+    {
+        var bytes = Convert.FromBase64String(Saved);
+        var rig = BodyRigCodec.Decode(bytes, BodyRigTestPixels.Read);
+        Assert.That(rig, Is.Not.Null, "It is read.");
+        Assert.That(BodyRigRules.Validate(rig, BodyRigRules.Limits.Default), Is.Null, "It is a good body.");
+        var raw = BodyRigCodec.Encode(rig!, false);
+        Assert.That(raw[4], Is.EqualTo(13), "It needs no more than it did.");
+        Assert.That(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)).ToLowerInvariant(),
+            Is.EqualTo("b7b399fc7c576238d3d120e4bd76531e6ed6565a784198d43df5d10b7ecdd517"), "Its hash is what it was.");
+        Assert.That(rig.Animations.ConvertAll(animation => (animation.Trigger, animation.Pose, animation.From, animation.Stride, animation.Gait)), Is.EqualTo(new[]
+        {
+            (BodyRigTrigger.Walk, -1, -1, 0, BodyRigGait.Walk), (BodyRigTrigger.Walk, 0, -1, 0, BodyRigGait.Walk), (BodyRigTrigger.Pose, -1, -1, 0, BodyRigGait.Walk),
+            (BodyRigTrigger.Pose, -1, -1, 0, BodyRigGait.Walk), (BodyRigTrigger.Loop, -1, -1, 0, BodyRigGait.Walk),
+        }), "Nothing of it is new.");
+        Assert.That((rig.Animations[4].ShortestWait, rig.Animations[4].LongestWait, rig.Anchors[0].Boxes[2].IsSet), Is.EqualTo((2000, 9000, true)), "All of it is there.");
+    }
+
+    /// <summary>Where poses start, strides and runs are stored in a version of their own, and only for bodies with any.</summary>
+    [Test]
+    [TestCase(BodyRigForm.Raw)]
+    [TestCase(BodyRigForm.Png)]
+    [TestCase(BodyRigForm.Packed)]
+    public void StoresTheFlow(BodyRigForm form)
+    {
+        foreach (var change in new Action<BodyRigData>[]
+                 {
+                     rig => rig.Animation(BodyRigTrigger.Pose, 2)!.From = 0,
+                     rig => rig.Animation(BodyRigTrigger.Walk)!.Stride = BodyRigRules.MaxStride,
+                     rig => rig.Animation(BodyRigTrigger.Walk, 1)!.Gait = BodyRigGait.Run,
+                 })
+        {
+            var rig = PoseWalker();
+            change(rig);
+            Assert.That(Check(rig), Is.Null, "It is a good body.");
+            var bytes = BodyRigCodec.Encode(rig, form);
+            Assert.That(bytes[4], Is.EqualTo(14), "It needs the version that holds it.");
+            var read = form == BodyRigForm.Packed ? BodyRigCodec.Unpack(bytes, BodyRigCaps.Ordinary, out _) : BodyRigCodec.Decode(bytes, BodyRigTestPixels.Read);
+            Assert.That(read, Is.Not.Null, "It is read.");
+            Assert.That(read!.Animations.ConvertAll(animation => (animation.From, animation.Stride, animation.Gait)),
+                Is.EqualTo(rig.Animations.ConvertAll(animation => (animation.From, animation.Stride, animation.Gait))), "Nothing is lost.");
+            Assert.That(BodyRigCodec.Encode(read, false), Is.EqualTo(BodyRigCodec.Encode(rig, false)), "Its hash stays.");
+            Assert.That(BodyRigCodec.Encode(rig.Clone(), false), Is.EqualTo(BodyRigCodec.Encode(rig, false)), "A copy is the same.");
+        }
+
+        Assert.That(BodyRigCodec.Encode(PoseWalker(), form)[4], Is.EqualTo(13), "Without any it is as before.");
+    }
+
+    [Test]
+    public void RejectsBadFlow()
+    {
+        const string from = "wg-body-rig-error-pose-from";
+        Bad(from, rig => rig.Animation(BodyRigTrigger.Pose)!.From = 0, "From itself.");
+        Bad(from, rig => (rig.Animation(BodyRigTrigger.Pose)!.From, rig.Animation(BodyRigTrigger.Pose, 2)!.From) = (2, 0), "In a circle.");
+        Bad(from, rig => rig.Animation(BodyRigTrigger.Pose, 2)!.From = 3, "From one that isn't there.");
+        Bad(from, rig => rig.Animation(BodyRigTrigger.Pose, 2)!.From = -2, "Nor such a number.");
+        Bad(from, rig => rig.Animation(BodyRigTrigger.Pose, 2)!.From = 1, "From one that ends.");
+        Bad("wg-body-rig-error-invalid", rig => rig.Animation(BodyRigTrigger.Walk)!.Stride = BodyRigRules.MaxStride + 1, "Too far.");
+        Bad("wg-body-rig-error-invalid", rig => rig.Animation(BodyRigTrigger.Walk)!.Stride = -1, "Backwards.");
+        Bad("wg-body-rig-error-invalid", rig => rig.Animation(BodyRigTrigger.Walk)!.Gait = (BodyRigGait) 2, "No such gait.");
+        Bad(null, rig => rig.Animations.Add(new BodyRigAnimation { Pose = 2, Gait = BodyRigGait.Run, Frames = { new BodyRigFrame() } }), "A pose may have both.");
+        Bad("wg-body-rig-error-invalid", rig =>
+        {
+            rig.Animations.Add(new BodyRigAnimation { Pose = 2, Gait = BodyRigGait.Run, Frames = { new BodyRigFrame() } });
+            rig.Animations.Add(new BodyRigAnimation { Pose = 2, Gait = BodyRigGait.Run, Frames = { new BodyRigFrame() } });
+        }, "But one of each.");
+
+        // A stranger's bytes are refused as they are read.
+        var missing = PoseWalker();
+        missing.Animation(BodyRigTrigger.Pose, 2)!.From = 3;
+        Assert.That(BodyRigCodec.Decode(BodyRigCodec.Encode(missing, false), BodyRigTestPixels.Read), Is.Null, "There are three poses.");
+
+        // What says nothing on another animation is dropped.
+        var stray = PoseWalker();
+        (stray.Animation(BodyRigTrigger.Pose)!.Stride, stray.Animation(BodyRigTrigger.Walk)!.From) = (9, 1);
+        Assert.That(Check(stray), Is.Null, "It is put right.");
+        Assert.That(BodyRigCodec.Encode(stray, false), Is.EqualTo(BodyRigCodec.Encode(Checked(), false)), "Nothing of it is left.");
+
+        static BodyRigData Checked()
+        {
+            var rig = PoseWalker();
+            Check(rig);
+            return rig;
+        }
+
+        static void Bad(string error, Action<BodyRigData> spoil, string why)
+        {
+            var rig = PoseWalker();
+            spoil(rig);
+            Assert.That(Check(rig), Is.EqualTo(error), why);
+        }
+    }
+
+    /// <summary>What was struck from a pose that goes, or that ends now, is struck from where that was.</summary>
+    [Test]
+    public void EditsKeepTheTreeOfPoses()
+    {
+        static BodyRigData Tree()
+        {
+            var rig = Body();
+            foreach (var (name, from) in new[] { ("Lie", -1), ("Roll", 0), ("Stretch", 1), ("Sit", -1) })
+            {
+                rig.Animations.Add(new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = name, From = from, Play = BodyRigPlay.Hold, Frames = { new BodyRigFrame(), new BodyRigFrame() } });
+            }
+
+            Assert.That(Check(rig), Is.Null, "It is a good body.");
+            return rig;
+        }
+
+        static List<(string, int)> Of(BodyRigData rig) => rig.Animations.ConvertAll(pose => (pose.Name, pose.From));
+
+        var gone = Tree();
+        gone.RemoveAnimations(pose => pose.Name == "Roll");
+        Assert.That(Of(gone), Is.EqualTo(new[] { ("Lie", -1), ("Stretch", 0), ("Sit", -1) }), "One goes from the middle.");
+        gone = Tree();
+        gone.RemoveAnimations(pose => pose.Name is "Lie" or "Roll");
+        Assert.That(Of(gone), Is.EqualTo(new[] { ("Stretch", -1), ("Sit", -1) }), "Two do.");
+        Assert.That(Check(gone), Is.Null, "It is a good body.");
+
+        var ends = Tree();
+        StudioBody.SetPlay(ends, 1, BodyRigPlay.Once);
+        Assert.That(Of(ends), Is.EqualTo(new[] { ("Lie", -1), ("Roll", 0), ("Stretch", 0), ("Sit", -1) }), "Nothing starts from one that ends.");
+        Assert.That(Check(ends), Is.Null, "It is a good body still.");
+
+        var tree = Tree();
+        Assert.That(new[] { -1, 0, 1, 2, 3 }.Where(from => StudioBody.CanStartFrom(tree, 0, from)), Is.EqualTo(new[] { -1, 3 }), "Not from what starts from it.");
+        Assert.That(new[] { -1, 0, 1, 2, 3 }.Where(from => StudioBody.CanStartFrom(ends, 3, from)), Is.EqualTo(new[] { -1, 0, 2 }), "Nor from what ends.");
     }
 
     /// <summary>What a part holds goes with it when it is moved, though another holds on its side before it.</summary>

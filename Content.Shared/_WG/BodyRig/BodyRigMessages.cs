@@ -40,9 +40,15 @@ public sealed class BodyRigLibraryRequestEvent : EntityEventArgs;
 
 /// <summary>Server sends a player's library.</summary>
 [Serializable, NetSerializable]
-public sealed class BodyRigLibraryEvent(List<BodyRigEntry> entries) : EntityEventArgs
+public sealed class BodyRigLibraryEvent(List<BodyRigEntry> entries, bool raised = false) : EntityEventArgs
 {
     public readonly List<BodyRigEntry> Entries = entries;
+
+    /// <summary>
+    /// Whether this player's bodies may have more animation (<see cref="BodyRigCaps.Raised"/>). It only tells the studio:
+    /// the server looks again at every save.
+    /// </summary>
+    public readonly bool Raised = raised;
 }
 
 /// <summary>
@@ -50,13 +56,15 @@ public sealed class BodyRigLibraryEvent(List<BodyRigEntry> entries) : EntityEven
 /// entry belongs to the character in <see cref="Slot"/>, or to every character when null; a part has no slot.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class BodyRigSaveEvent(int request, int id, string name, BodyRigData? body, int? slot = null, bool part = false) : EntityEventArgs
+public sealed class BodyRigSaveEvent(int request, int id, string name, byte[]? body, int? slot = null, bool part = false) : EntityEventArgs
 {
     /// <summary>Chosen by the client to match the result to the save.</summary>
     public readonly int Request = request;
     public readonly int Id = id;
     public readonly string Name = name;
-    public readonly BodyRigData? Body = body;
+
+    /// <summary>The body as <see cref="BodyRigForm.Packed"/>, so that the server knows its size before it reads it.</summary>
+    public readonly byte[]? Body = body;
     public readonly int? Slot = slot;
     public readonly bool Part = part;
 }

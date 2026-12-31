@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using Content.Client._WG.BodyRig;
 using Content.Client._WG.CharacterStudio;
 using Content.Client.Atmos.EntitySystems;
@@ -370,6 +371,191 @@ public sealed class BodyRigLoopsTest : InteractionTest
         });
     }
 
+    private static BodyRigAnimation Waits(BodyRigAnimation loop, int shortest, int longest)
+    {
+        (loop.ShortestWait, loop.LongestWait) = (shortest, longest);
+        return loop;
+    }
+
+    /// <summary>The steps some looping parts show in each of some ticks.</summary>
+    private async Task<List<int[]>> Record(int ticks, params int[] looped)
+    {
+        var steps = new List<int[]>();
+        for (var i = 0; i < ticks; i++)
+        {
+            await RunTicks(1);
+            await Client.WaitPost(() => steps.Add(looped.Select(part => _bodies.StepOf(CPlayer, part)).ToArray()));
+        }
+
+        return steps;
+    }
+
+    /// <summary>How many ticks in a row each step was shown for, without the first and the last, which are cut short.</summary>
+    private static List<(int Step, int Ticks)> Runs(IEnumerable<int> steps)
+    {
+        var runs = new List<(int Step, int Ticks)>();
+        foreach (var step in steps)
+        {
+            if (runs.Count > 0 && runs[^1].Step == step)
+                runs[^1] = (step, runs[^1].Ticks + 1);
+            else
+                runs.Add((step, 1));
+        }
+
+        return runs.Skip(1).SkipLast(1).ToList();
+    }
+
+    /// <summary>A loop with waits rests between its plays, each time for another time between the two it has.</summary>
+    [Test]
+    public async Task LoopsWaitBetweenPlays()
+    {
+        await Wear(Array.Empty<string>(), Waits(Loop("Twitch", BodyRigWhen.Always, Moved(_tail, 1, 0), Moved(_tail, 2, 0)), 200, 600));
+        var runs = Runs((await Record(200, 0)).Select(steps => steps[0]));
+        var rests = runs.Where(run => run.Step == 0).Select(run => run.Ticks).ToList();
+        Assert.That(rests, Has.Count.GreaterThan(4), "It plays again and again.");
+        Assert.That(rests, Is.All.InRange(5, 19), "It rests for 200 to 600 milliseconds.");
+        Assert.That(rests.Distinct().Count(), Is.GreaterThan(1), "Not for the same time each time.");
+        Assert.That(runs.Where(run => run.Step != 0).Select(run => run.Ticks), Is.All.InRange(2, 4), "Each frame shows for as long as it has.");
+        for (var i = 1; i < runs.Count; i++)
+        {
+            Assert.That(runs[i].Step, Is.EqualTo((runs[i - 1].Step + 1) % 3), "The frames play in order, then it rests.");
+        }
+
+        // It waits before its first play too, up to the longest.
+        await Wear(Array.Empty<string>(), Waits(Loop("Twitch", BodyRigWhen.Always, Moved(_tail, 1, 0)), 500, 500));
+        var first = new List<int>();
+        for (var i = 0; i < 8; i++)
+        {
+            await Client.WaitPost(() => _bodies.Stand(CPlayer));
+            await RunTicks(2);
+            await Client.WaitPost(() => _bodies.Idle(CPlayer));
+            first.Add((await Record(18, 0)).FindIndex(steps => steps[0] == 1));
+        }
+
+        Assert.That(first, Is.All.GreaterThanOrEqualTo(0), "It plays within the longest wait.");
+        Assert.That(first.Distinct().Count(), Is.GreaterThan(1), "The first wait is random.");
+    }
+
+    /// <summary>A loop for a body that stands rests on the way from one pose to another. One that always plays goes on.</summary>
+    [Test]
+    public async Task StandingLoopsWaitOnTheWay()
+    {
+        var pose = new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Bow", Play = BodyRigPlay.Hold, Frames = { Moved(_head, 0, 1, 500), Moved(_head, 0, 2, 500), Moved(_head, 0, 3, 500) } };
+        await Wear(Array.Empty<string>(), pose, Loop("Sway", BodyRigWhen.Standing, Moved(_tail, 1, 0)), Loop("Breathe", BodyRigWhen.Always, Moved(_tail, 2, 0)));
+        Assert.That(await Watch(5), Is.EquivalentTo(new[] { 1 }), "It stands.");
+        await Client.WaitPost(() =>
+        {
+            var used = CEntMan.GetComponent<BodyRigPosesComponent>(CPlayer).Actions[0];
+            CEntMan.RaisePredictiveEvent(new RequestPerformActionEvent(CEntMan.GetNetEntity(used)));
+        });
+        await RunTicks(5);
+        Assert.That(await Watch(15), Is.EquivalentTo(new[] { 2 }), "It is on its way.");
+        await RunTicks(30);
+        Assert.That(await Watch(5), Is.EquivalentTo(new[] { 1 }), "It is there, and stands in its pose.");
+    }
+
+    /// <summary>A loop with a button plays as soon as that is used, and waits between plays while it is on.</summary>
+    [Test]
+    public async Task ButtonLoopsWait()
+    {
+        async Task Use()
+        {
+            await Client.WaitPost(() =>
+            {
+                var used = CEntMan.GetComponent<BodyRigPosesComponent>(CPlayer).Actions[0];
+                CEntMan.RaisePredictiveEvent(new RequestPerformActionEvent(CEntMan.GetNetEntity(used)));
+            });
+            await RunTicks(5);
+        }
+
+        await Wear(Array.Empty<string>(), Waits(Loop("Wag", BodyRigWhen.Button, Moved(_tail, 1, 0, 3000)), 60000, 60000));
+        await Use();
+        Assert.That(await Watch(5), Is.EquivalentTo(new[] { 1 }), "It answers its button at once, however long it waits later.");
+        await Use();
+
+        await Wear(Array.Empty<string>(), Waits(Loop("Wag", BodyRigWhen.Button, Moved(_tail, 1, 0)), 100, 300));
+        Assert.That(await Watch(20), Is.EquivalentTo(new[] { 0 }), "Its button is off.");
+        await Use();
+        var rests = Runs((await Record(90, 0)).Select(steps => steps[0])).Where(run => run.Step == 0).Select(run => run.Ticks).ToList();
+        Assert.That(rests, Has.Count.GreaterThan(2), "It plays again and again.");
+        Assert.That(rests, Is.All.InRange(2, 10), "It rests in between.");
+        await Use();
+        Assert.That(await Watch(20), Is.EquivalentTo(new[] { 0 }), "Its button is off again.");
+    }
+
+    /// <summary>A loop that follows another starts with each of its plays, runs its own frames and rests until the next.</summary>
+    [Test]
+    public async Task LoopsPlayWithOthers([Values] bool before)
+    {
+        // Something else that loops, on the head.
+        var wisp = _rig.Parts.Count;
+        var part = _rig.Parts[_tail].Clone();
+        (part.Name, part.Kind, part.Parent) = ("Wisp", BodyRigKind.None, _head);
+        _rig.Parts.Add(part);
+
+        async Task<List<int[]>> Play(BodyRigWhen leads, BodyRigWhen follows, int ticks)
+        {
+            var glow = Waits(Loop("Glow", leads, Moved(_tail, 1, 0)), 300, 700);
+            var rise = Loop("Rise", follows, Moved(wisp, 0, 1), Moved(wisp, 0, 2));
+            rise.Part = wisp;
+            rise.Follows = before ? 1 : 0;
+            await Wear(Array.Empty<string>(), before ? new[] { rise, glow } : new[] { glow, rise });
+            var parts = Array.Empty<int>();
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(_bodies.TryGetWorn(CPlayer, out var variant), Is.True, "It is drawn.");
+                var roots = variant!.Baked.Looped.Select(looped => looped.Root).ToList();
+                parts = new[] { roots.IndexOf(_tail), roots.IndexOf(wisp) };
+            });
+            Assert.That(parts, Is.All.GreaterThanOrEqualTo(0), "Both loop.");
+            return await Record(ticks, parts);
+        }
+
+        var steps = await Play(BodyRigWhen.Always, BodyRigWhen.Standing, 150);
+        var plays = 0;
+        for (var i = 1; i < steps.Count; i++)
+        {
+            Assert.That(steps[i][1] == 1, Is.EqualTo(steps[i][0] == 1), $"Its first frame shows with the other's only one, as long as that is. Tick {i}.");
+            if (steps[i][1] == 2 && steps[i - 1][1] != 2)
+                Assert.That(steps[i - 1][1], Is.EqualTo(1), "Its second comes after its first, while the other rests.");
+
+            if (steps[i][1] == 1 && steps[i - 1][1] != 1)
+            {
+                plays++;
+                Assert.That(steps[i - 1][1], Is.Zero, "It had rested, too.");
+            }
+        }
+
+        Assert.That(plays, Is.GreaterThan(3), "They stay together play after play.");
+        Assert.That(steps.Select(step => step[1]), Does.Contain(2), "It has a frame more.");
+
+        // One that doesn't show still leads.
+        steps = await Play(BodyRigWhen.Moving, BodyRigWhen.Always, 90);
+        Assert.That(steps.Select(step => step[0]), Is.All.Zero, "It is for walking.");
+        var rests = Runs(steps.Select(step => step[1])).Where(run => run.Step == 0).Select(run => run.Ticks).ToList();
+        Assert.That(rests, Has.Count.GreaterThan(1), "The other plays again and again.");
+        Assert.That(rests, Is.All.InRange(5, 19), "It rests for the wait less its frame more.");
+
+        // And one that follows only plays when it would by itself.
+        steps = await Play(BodyRigWhen.Always, BodyRigWhen.Moving, 60);
+        Assert.That(steps.Select(step => step[0]), Does.Contain(1), "It plays.");
+        Assert.That(steps.Select(step => step[1]), Is.All.Zero, "The other is for walking.");
+    }
+
+    /// <summary>While a loop waits, another on the same part shows, and gives way as the first plays.</summary>
+    [Test]
+    public async Task WaitingLoopsLetOthersShow()
+    {
+        await Wear(Array.Empty<string>(),
+            Waits(Loop("Twitch", BodyRigWhen.Standing, Moved(_tail, 1, 0)), 200, 400),
+            Loop("Sway", BodyRigWhen.Always, Moved(_tail, 2, 0)));
+        Assert.That(await Watch(60), Is.EquivalentTo(new[] { 1, 2 }), "One of a lower rank.");
+        await Wear(Array.Empty<string>(),
+            Waits(Loop("Twitch", BodyRigWhen.Always, Moved(_tail, 1, 0)), 200, 400),
+            Loop("Sway", BodyRigWhen.Always, Moved(_tail, 2, 0)));
+        Assert.That(await Watch(60), Is.EquivalentTo(new[] { 1, 2 }), "And one of the same.");
+    }
+
     /// <summary>A frame that carries the tail along leaves it looping; one that changes it shows it as it is there.</summary>
     [Test]
     public async Task PosesCarryLoopsOrEndThem()
@@ -417,6 +603,137 @@ public sealed class BodyRigLoopsTest : InteractionTest
         }
 
         Assert.That(carried && replaced, Is.True);
+    }
+
+    /// <summary>
+    /// A looping part that a frame carries over the edge of the canvas isn't drawn there: it is cut while some of it sticks out, gone
+    /// while all of it is off, and loops as before once it is back. So in a pose as in a walk, and for the wounds and markings on it.
+    /// </summary>
+    [Test]
+    [TestCase(BodyRigTrigger.Pose)]
+    [TestCase(BodyRigTrigger.Walk)]
+    public async Task LoopsStayOnTheCanvas(BodyRigTrigger trigger)
+    {
+        // The tail is 2 pixels from the edge, and 6 wide.
+        var (off, partly, inside) = (Moved(_tail, -_rig.Canvas, 0, 400), Moved(_tail, -4, 0, 400), Moved(_tail, 1, 0, 400));
+        await Wear(new[] { Marking },
+            new BodyRigAnimation { Trigger = trigger, Name = trigger == BodyRigTrigger.Pose ? "Edge" : "", Play = BodyRigPlay.Loop, Frames = { off, partly, inside } },
+            Loop("Sway", BodyRigWhen.Always, Moved(_tail, 1, 0), Moved(_tail, -1, 0)));
+        await Server.WaitPost(() =>
+        {
+            var wounds = SEntMan.EnsureComponent<BodyRigWoundsComponent>(SPlayer);
+            wounds.Tiers = Enumerable.Repeat(3, _rig.Parts.Count * 2).Select(tier => (byte) tier).ToList();
+            SEntMan.Dirty(SPlayer, wounds);
+            SEntMan.GetComponent<BodyRigLimbsComponent>(SPlayer).NextWoundUpdate = TimeSpan.MaxValue;
+        });
+        await RunTicks(5);
+        var piece = CustomMarkingSystem.OnLoop(CustomMarkingSystem.LayerKey(0), 0);
+        var wound = $"wg-body-rig-wound-{_tail}-0";
+        var rests = new Dictionary<string, Vector2>();
+        await Client.WaitPost(() =>
+        {
+            // Without what the loop moves them by.
+            rests[Slice] = Layer(ClientBodyRigSystem.BodyKey).Offset;
+            rests[wound] = Layer(ClientBodyRigSystem.BodyKey).Offset;
+            rests[piece] = Layer(CustomMarkingSystem.LayerKey(0)).Offset;
+            _bodies.ShowFrames(CPlayer, trigger);
+        });
+        var seen = new Dictionary<int, HashSet<int>>();
+        var cuts = new HashSet<object>();
+        for (var i = 0; i < 150; i++)
+        {
+            await RunTicks(1);
+            await Client.WaitAssertion(() =>
+            {
+                if (_bodies.PoseOf(CPlayer) is not { } posed)
+                    return;
+
+                Assert.That(_bodies.TryGetWorn(CPlayer, out var variant), Is.True, "It is drawn.");
+                var layer = Layer(Slice);
+                var step = _bodies.StepOf(CPlayer, 0);
+                if (!seen.TryGetValue(posed.Index, out var steps))
+                    seen[posed.Index] = steps = new HashSet<int>();
+
+                steps.Add(step);
+                if (posed.Index == 2)
+                {
+                    Assert.That(layer.ActualRsi, Is.SameAs(variant!.Body), "It loops there.");
+                    Assert.That((layer.Offset - rests[Slice] - new Vector2(1, 0) / 32).Length(), Is.LessThan(0.001f), "It is carried along.");
+                    return;
+                }
+
+                Assert.That(layer.ActualRsi, Is.Not.SameAs(variant!.Body), "It isn't the whole of it.");
+                foreach (var (key, rest) in rests)
+                {
+                    Assert.That((Layer(key).Offset - rest).Length(), Is.LessThan(0.001f), $"{key} is where nothing can stick out.");
+                }
+
+                if (layer.ActualRsi != posed.Body)
+                    cuts.Add(layer.ActualRsi!);
+
+                if (posed.Index == 0)
+                    Assert.That(Layer(piece).Visible, Is.False, "Nothing of a marking is left.");
+            });
+        }
+
+        Assert.That(seen.Keys, Is.EquivalentTo(new[] { 0, 1, 2 }), "All frames were shown.");
+        Assert.That(seen[1], Is.SupersetOf(new[] { 1, 2 }), "It loops while it sticks out.");
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_bodies.TryGetWorn(CPlayer, out var variant), Is.True, "It is drawn.");
+            Assert.That(variant!.Cuts, Has.Count.EqualTo(2), "Each step has one picture for the frame it sticks out in.");
+            Assert.That(cuts, Is.SubsetOf(variant.Cuts.Values.Select(cut => cut?.Body)), "They are what is shown.");
+            foreach (var (key, cut) in variant.Cuts)
+            {
+                var shows = BodyRigLoops.Bounds(cut!.Frame.Get(_tail)!.Pixels!, _rig.Canvas, 0);
+                var by = key.Step == 1 ? 1 : -1;
+                Assert.That(shows, Is.EqualTo(new UIBox2i(0, 20, 4 + by, 24)), "It is cut at the edge.");
+            }
+        });
+        await Client.WaitPost(() => _bodies.Stand(CPlayer));
+    }
+
+    /// <summary>
+    /// Looping parts that a frame puts off the canvas altogether take no pictures there, however many they are. One that sticks out
+    /// partly still has its own, but for a step that is off too: that isn't shown.
+    /// </summary>
+    [Test]
+    public async Task PartsKeptOffTheCanvasTakeNoPictures()
+    {
+        const int kept = 4;
+        var frame = Moved(_tail, -4, 0, 400);
+        var loops = new List<BodyRigAnimation> { Loop("Dart", BodyRigWhen.Always, Moved(_tail, 1, 0), Moved(_tail, -6, 0)) };
+        for (var i = 0; i < kept; i++)
+        {
+            var part = _rig.Parts.Count;
+            var spare = _rig.Parts[_tail].Clone();
+            (spare.Name, spare.Kind) = ($"Spare {i}", BodyRigKind.None);
+            _rig.Parts.Add(spare);
+            frame.Ensure(part).X = Enumerable.Repeat(-_rig.Canvas, BodyRigRules.Facings).ToArray();
+            loops.Add(new BodyRigAnimation { Trigger = BodyRigTrigger.Loop, Name = spare.Name, Part = part, When = BodyRigWhen.Always, Frames = { Moved(part, 1, 0), Moved(part, 0, 1) } });
+        }
+
+        loops.Insert(0, new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Edge", Play = BodyRigPlay.Loop, Frames = { frame } });
+        await Wear(Array.Empty<string>(), loops.ToArray());
+        await Client.WaitPost(() => _bodies.ShowFrames(CPlayer, BodyRigTrigger.Pose));
+        await RunTicks(5);
+        var shown = new HashSet<(int, bool)>();
+        for (var i = 0; i < 40; i++)
+        {
+            await RunTicks(1);
+            await Client.WaitPost(() => shown.Add((_bodies.StepOf(CPlayer, 0), Layer(Slice).Visible)));
+        }
+
+        Assert.That(shown, Is.EquivalentTo(new[] { (1, true), (2, false) }), "The step that is off isn't shown, and the other is.");
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_bodies.TryGetWorn(CPlayer, out var variant), Is.True, "It is drawn.");
+            Assert.That(variant!.Baked.Looped, Has.Count.EqualTo(kept + 1), "All of them loop.");
+            Assert.That(variant.Cuts.Keys.Select(key => (key.Looped, key.Step)), Is.EqualTo(new[] { (0, 1) }), "Only what is cut has a picture.");
+        });
+        await Client.WaitPost(() => _bodies.Stand(CPlayer));
+        await RunTicks(5);
+        await Client.WaitAssertion(() => Assert.That(Layer(Slice).Visible, Is.True, "It is back."));
     }
 
     /// <summary>What lies on a looping part moves with it: things at its anchor and the part of a marking on it.</summary>
@@ -536,6 +853,181 @@ public sealed class BodyRigLoopsTest : InteractionTest
         }
 
         Assert.That(seen, Is.SupersetOf(new[] { 1, 2 }));
+    }
+
+    /// <summary>
+    /// Wounds stay on a part that a frame draws anew somewhere else: they are cut to its art there, in a pose and in a step
+    /// of a loop, and are gone where nothing of it shows.
+    /// </summary>
+    [Test]
+    public async Task WoundsStayOnRedrawnParts()
+    {
+        var clicks = Client.ResolveDependency<Content.Client.Clickable.IClickMapManager>();
+        var low = new BodyRigFrame();
+        low.Ensure(_torso).Pixels = BodyRigPose.Shift(_rig.Parts[_torso].Pixels, _rig.Canvas, Enumerable.Repeat(new Vector2i(3, 6), BodyRigRules.Facings).ToArray());
+        // What a frame also says of the part's move is for what is on it.
+        low.Ensure(_torso).Y = new[] { 9, 9, 9, 9 };
+        var gone = new BodyRigFrame();
+        gone.Ensure(_torso).Pixels = new byte[BodyRigRules.SheetBytes(_rig.Canvas)];
+        gone.Ensure(_head).Y = new[] { 2, 2, 2, 2 };
+        var wag = new BodyRigFrame { Time = 5000 };
+        wag.Ensure(_tail).Pixels = BodyRigPose.Shift(_rig.Parts[_tail].Pixels, _rig.Canvas, Enumerable.Repeat(new Vector2i(0, -9), BodyRigRules.Facings).ToArray());
+        await Wear(Array.Empty<string>(),
+            new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Low", Play = BodyRigPlay.Hold, Frames = { low } },
+            new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Gone", Play = BodyRigPlay.Hold, Frames = { gone } },
+            Loop("Wag", BodyRigWhen.Button, wag));
+        await Server.WaitPost(() =>
+        {
+            var wounds = SEntMan.EnsureComponent<BodyRigWoundsComponent>(SPlayer);
+            wounds.Tiers = Enumerable.Repeat(3, _rig.Parts.Count * 2).Select(tier => (byte) tier).ToList();
+            SEntMan.Dirty(SPlayer, wounds);
+            SEntMan.GetComponent<BodyRigLimbsComponent>(SPlayer).NextWoundUpdate = TimeSpan.MaxValue;
+        });
+        await RunTicks(5);
+
+        // Where the wounds of a part are drawn on the canvas, by facing.
+        async Task<HashSet<(int Facing, int X, int Y)>> Wounds(int part, int type)
+        {
+            var found = new HashSet<(int, int, int)>();
+            await Client.WaitAssertion(() =>
+            {
+                var layer = Layer($"wg-body-rig-wound-{part}-{type}");
+                var by = (layer.Offset - Layer(ClientBodyRigSystem.BodyKey).Offset) * 32;
+                for (var i = 0; i < _rig.Canvas * _rig.Canvas * BodyRigRules.Facings; i++)
+                {
+                    var (f, x, y) = (i / (_rig.Canvas * _rig.Canvas), i % _rig.Canvas, i / _rig.Canvas % _rig.Canvas);
+                    if (clicks.IsOpaque(layer.ActualRsi!, layer.State, (RsiDirection) f, 0, new Vector2i(x, y)))
+                        found.Add((f, x + (int) MathF.Round(by.X), y - (int) MathF.Round(by.Y)));
+                }
+            });
+            return found;
+        }
+
+        async Task Pose(int number)
+        {
+            await Client.WaitPost(() => _bodies.ShowFrames(CPlayer, BodyRigTrigger.Pose, 0, number));
+            await RunTicks(10);
+        }
+
+        // They are on the part's art, and the same marks are at the same places of it where both show.
+        void Follow(HashSet<(int Facing, int X, int Y)> standing, HashSet<(int Facing, int X, int Y)> moved, byte[] art, int dx, int dy)
+        {
+            Assert.That(standing, Is.Not.Empty, "It is hurt.");
+            Assert.That(moved, Is.Not.Empty, "The wounds still show.");
+            Assert.That(moved.All(at => art[BodyRigRules.PixelIndex(_rig.Canvas, at.Facing, at.X, at.Y) + 3] > 0), Is.True, "They are on it.");
+            Assert.That(moved.Count(at => standing.Contains((at.Facing, at.X - dx, at.Y - dy))), Is.GreaterThan(moved.Count / 2), "They went along with it.");
+        }
+
+        for (var type = 0; type < 2; type++)
+        {
+            await Client.WaitPost(() => _bodies.Stand(CPlayer));
+            await RunTicks(10);
+            var standing = await Wounds(_torso, type);
+            await Pose(0);
+            Follow(standing, await Wounds(_torso, type), low.Get(_torso)!.Pixels!, 3, 6);
+            await Pose(1);
+            Assert.That(await Wounds(_torso, type), Is.Empty, "Without a trunk there is nothing to be hurt.");
+        }
+
+        await Client.WaitPost(() => _bodies.Stand(CPlayer));
+        await RunTicks(10);
+        var tail = await Wounds(_tail, 1);
+        await Client.WaitPost(() => _bodies.ShowFrames(CPlayer, BodyRigTrigger.Loop, 0, 0));
+        await RunTicks(10);
+        await Client.WaitAssertion(() => Assert.That(_bodies.StepOf(CPlayer, 0), Is.EqualTo(1), "It wags."));
+        Follow(tail, await Wounds(_tail, 1), wag.Get(_tail)!.Pixels!, 0, -9);
+    }
+
+    /// <summary>Of the wounds on parts that a frame draws anew, a few are made each time the screen is drawn, until all are there.</summary>
+    /// <param name="busy">Whether as many masks are made as may be, which has nothing to do with it.</param>
+    [Test]
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task WoundsAreMadeAFewAtATime(bool busy)
+    {
+        var variant = await WearHurtAnew();
+        var most = 0;
+        await Make(busy ? 0 : 4);
+        try
+        {
+            await Client.WaitPost(() => _bodies.ShowFrames(CPlayer, BodyRigTrigger.Pose, 0));
+            for (var i = 0; i < 40; i++)
+            {
+                var before = variant.FrameWounds.Count;
+                await RunTicks(1);
+                most = Math.Max(most, variant.FrameWounds.Count - before);
+            }
+        }
+        finally
+        {
+            await Make(4);
+        }
+
+        Assert.That(most, Is.InRange(1, 5), "A few at a time.");
+        await AllShow(variant);
+
+        Task Make(int masks) => Client.WaitPost(() => typeof(ClientBodyRigSystem).GetField("_mostMade", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(_bodies, masks));
+    }
+
+    /// <summary>A body that leaves sight before its wounds are made shows them once it is back.</summary>
+    [Test]
+    public async Task WoundsWaitOutOfSight()
+    {
+        var variant = await WearHurtAnew();
+        var meta = CEntMan.System<MetaDataSystem>();
+        // The client by itself: no word comes of somebody out of sight.
+        await Client.WaitRunTicks(10);
+        await Client.WaitPost(() => _bodies.ShowFrames(CPlayer, BodyRigTrigger.Pose, 0));
+        for (var i = 0; i < 40 && variant.FrameWounds.Count == 0; i++)
+        {
+            await Client.WaitRunTicks(1);
+        }
+
+        await Client.WaitPost(() => meta.AddFlag(CPlayer, MetaDataFlags.Detached));
+        await Client.WaitRunTicks(2);
+        var made = variant.FrameWounds.Count;
+        await Client.WaitRunTicks(10);
+        Assert.That(variant.FrameWounds, Has.Count.EqualTo(made).And.Count.LessThan(variant.WoundParts.Count * 2), "No more are made for one that nobody sees.");
+        await Client.WaitPost(() => meta.RemoveFlag(CPlayer, MetaDataFlags.Detached));
+        await RunTicks(40);
+        await AllShow(variant);
+    }
+
+    /// <summary>Whether every wound of a body in a frame that draws all of it anew has its picture and shows it.</summary>
+    private async Task AllShow(BodyRigVariant variant)
+    {
+        Assert.That(variant.FrameWounds, Has.Count.EqualTo(variant.WoundParts.Count * 2), "All are there.");
+        await Client.WaitAssertion(() =>
+        {
+            foreach (var ((_, part, type), (art, _)) in variant.FrameWounds)
+            {
+                Assert.That(art, Is.Not.Null, $"Part {part} has a picture of its wound {type}.");
+                var layer = Layer($"wg-body-rig-wound-{part}-{type}");
+                Assert.That((layer.Visible, ReferenceEquals(layer.ActualRsi, art)), Is.EqualTo((true, true)), $"Part {part} shows its wound {type}.");
+            }
+        });
+    }
+
+    /// <summary>Has the player wear a body that is hurt everywhere, with a pose that draws all of it anew.</summary>
+    private async Task<BodyRigVariant> WearHurtAnew()
+    {
+        var anew = new BodyRigFrame();
+        for (var part = 0; part < _rig.Parts.Count; part++)
+        {
+            anew.Ensure(part).Pixels = BodyRigPose.Shift(_rig.Parts[part].Pixels, _rig.Canvas, Enumerable.Repeat(new Vector2i(1, 0), BodyRigRules.Facings).ToArray());
+        }
+
+        await Wear(Array.Empty<string>(), new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Anew", Play = BodyRigPlay.Hold, Frames = { anew } });
+        await Server.WaitPost(() =>
+        {
+            var wounds = SEntMan.EnsureComponent<BodyRigWoundsComponent>(SPlayer);
+            wounds.Tiers = Enumerable.Repeat(3, _rig.Parts.Count * 2).Select(tier => (byte) tier).ToList();
+            SEntMan.Dirty(SPlayer, wounds);
+            SEntMan.GetComponent<BodyRigLimbsComponent>(SPlayer).NextWoundUpdate = TimeSpan.MaxValue;
+        });
+        await RunTicks(5);
+        Assert.That(_bodies.TryGetWorn(CPlayer, out var variant), Is.True, "It is drawn.");
+        return variant;
     }
 
     /// <summary>Brute wounds are drawn in the wearer's blood, which the server sends with them; burns keep their own colours.</summary>
@@ -759,8 +1251,18 @@ public sealed class BodyRigLoopsTest : InteractionTest
         await RunTicks(10);
         await Client.WaitAssertion(() =>
         {
-            Assert.That(_bodies.PoseOf(CPlayer)?.Maps, Is.Not.Null);
-            Assert.That(Layer(map).ActualRsi, Is.EqualTo(_bodies.PoseOf(CPlayer)!.Maps));
+            var posed = _bodies.PoseOf(CPlayer);
+            Assert.That(posed?.Maps, Is.Not.Null);
+            Assert.That(posed!.Drawn & BodyRigDrawn.Fire, Is.EqualTo(BodyRigDrawn.None), "Nothing burns, so there is no map for it.");
+            Assert.That(Layer(map).ActualRsi, Is.Not.EqualTo(posed.Maps));
+            Assert.That(Layer(map).ActualRsi!.TryGetState(BodyRigVariant.FireState, out _), Is.True);
+            _sprites.LayerSetVisible((CPlayer, Sprite), FireVisualLayers.Fire, true);
+        });
+
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Layer(map).ActualRsi, Is.EqualTo(_bodies.PoseOf(CPlayer)!.Maps), "Once it does, there is, in the frame shown.");
             // Again, as after a limb is lost.
             _bodies.Refresh(CPlayer);
             Assert.That(Fire(FireVisualLayers.Fire).Scale, Is.EqualTo(new Vector2(2, 2)));
@@ -914,7 +1416,7 @@ public sealed class BodyRigLoopsTest : InteractionTest
 
         await Client.WaitPost(() => _bodies.ShowFrames(CPlayer, BodyRigTrigger.Loop, 0, 0));
         var sway = Moved(_tail, 1, 0);
-        Array.Fill(sway.EnsureAnchor(BodyRigAnchorSlot.Hand, _tail).Turn, 45);
+        Array.Fill(sway.EnsureAnchor(BodyRigAnchorSlot.Hand, _tail).Turn, 40);
         _rig.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Hand, Part = _tail });
         await Wear(Array.Empty<string>(), Loop("Sway", BodyRigWhen.Always, sway));
         await Server.WaitAssertion(() =>
@@ -926,7 +1428,7 @@ public sealed class BodyRigLoopsTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             var keys = HeldLayers();
-            Assert.That(keys.Select(key => Layer(key).Rotation.Degrees), Has.All.EqualTo(-45).Within(0.01));
+            Assert.That(keys.Select(key => Layer(key).Rotation.Degrees), Has.All.EqualTo(-40).Within(0.01));
         });
 
         async Task Pose(int number)

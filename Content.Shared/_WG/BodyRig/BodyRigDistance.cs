@@ -63,16 +63,24 @@ public static class BodyRigDistance
             }
         }
 
-        // Pass 2: per row, the lower envelope of the parabolas the columns give.
+        // Pass 2: per row, the lower envelope of the parabolas the columns give. Those with nothing set never reach it.
+        var columns = new List<int>();
+        for (var x = 0; x < width; x++)
+        {
+            if (g[x] < infinity)
+                columns.Add(x);
+        }
+
         var sites = new int[width];
         var starts = new int[width];
         for (var y = 0; y < height; y++)
         {
             var count = 0;
-            sites[0] = 0;
+            sites[0] = columns[0];
             starts[0] = 0;
-            for (var u = 1; u < width; u++)
+            for (var c = 1; c < columns.Count; c++)
             {
+                var u = columns[c];
                 while (count >= 0 && F(starts[count], sites[count], g, y, width) > F(starts[count], u, g, y, width))
                 {
                     count--;
@@ -112,22 +120,23 @@ public static class BodyRigDistance
         return new Field(width, squared, nearest);
     }
 
-    private static long F(int x, int i, int[] g, int y, int width)
+    // Whole numbers of 32 bits hold these for grids far larger than any body, and divide several times faster.
+    private static int F(int x, int i, int[] g, int y, int width)
     {
-        long gi = g[y * width + i];
-        return (long) (x - i) * (x - i) + gi * gi;
+        var gi = g[y * width + i];
+        return (x - i) * (x - i) + gi * gi;
     }
 
     private static int Sep(int i, int u, int[] g, int y, int width)
     {
-        long gu = g[y * width + u];
-        long gi = g[y * width + i];
-        var numerator = (long) u * u - (long) i * i + gu * gu - gi * gi;
-        var denominator = 2L * (u - i);
+        var gu = g[y * width + u];
+        var gi = g[y * width + i];
+        var numerator = u * u - i * i + gu * gu - gi * gi;
+        var denominator = 2 * (u - i);
         var quotient = numerator / denominator;
         if (numerator % denominator != 0 && numerator < 0)
             quotient--;
 
-        return (int) quotient;
+        return quotient;
     }
 }

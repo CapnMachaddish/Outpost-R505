@@ -1,7 +1,12 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Content.Client._WG.BodyRig;
 using Content.Shared._WG.BodyRig;
 using NUnit.Framework;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Tests._WG.BodyRig;
 
@@ -159,8 +164,73 @@ public sealed class BodyRigBakerTest
         // What isn't finished yet may have more of it.
         walk.Frames.Add(new BodyRigFrame { Parts = { new BodyRigFramePart { Part = 0, Pixels = noise } } });
         var over = BodyRigCodec.Encode(rig, true);
-        Assert.That(BodyRigCodec.Decode(over, BodyRigTestPixels.Read), Is.Null);
+        Assert.That(BodyRigCodec.Decode(over, BodyRigTestPixels.Read, caps: BodyRigCaps.Ordinary), Is.Null, "It is over what every account may have.");
+        Assert.That(BodyRigCodec.Decode(over, BodyRigTestPixels.Read), Is.Not.Null, "It may be of an account with more.");
         Assert.That(BodyRigCodec.Decode(over, BodyRigTestPixels.Read, true), Is.Not.Null);
+    }
+
+    /// <summary>What is drawn out of a body by itself is what the whole has, and the rest is left out.</summary>
+    [Test]
+    public void PartsOfABakeAreAsInTheWhole([Values(false, true)] bool posed)
+    {
+        var rig = LargeHuman();
+        rig.Parts[0].WearAll(BodyRigWear.Wrap);
+        var present = BodyRigRules.AllPresent(rig);
+        var standing = BodyRigBaker.Bake(rig, _human, present);
+        var frame = posed ? new BodyRigFrame { Parts = { new BodyRigFramePart { Part = 1, X = new[] { 2, 2, 2, 2 } } } } : null;
+        var whole = BodyRigBaker.Bake(rig, _human, present, frame, standing);
+        foreach (var drawn in new[] { BodyRigDrawn.Body, BodyRigDrawn.Fire, BodyRigDrawn.Masks, BodyRigBaker.SlotOf(0), BodyRigBaker.SlotOf(1) | BodyRigBaker.SlotOf(3) })
+        {
+            var some = BodyRigBaker.Bake(rig, _human, present, frame, standing, drawn);
+            Assert.That(some.Body, Is.EqualTo((drawn & BodyRigDrawn.Body) != 0 ? whole.Body : Array.Empty<byte>()), $"{drawn}");
+            Assert.That(some.Fire, Is.EqualTo((drawn & BodyRigDrawn.Fire) != 0 ? whole.Fire : Array.Empty<byte>()), $"{drawn}");
+            Assert.That(some.Masks.Keys, Is.EquivalentTo((drawn & BodyRigDrawn.Masks) != 0 ? whole.Masks.Keys.ToArray() : Array.Empty<int>()), $"{drawn}");
+            for (var s = 0; s < BodyRigRules.WarpedSlots.Length; s++)
+            {
+                Assert.That(some.Maps[s], Is.EqualTo(drawn.HasSlot(s) ? whole.Maps[s] : Array.Empty<byte>()), $"{drawn} {s}");
+                Assert.That(some.ShortMaps[s], Is.EqualTo(drawn.HasSlot(s) ? whole.ShortMaps[s] : null), $"{drawn} {s}");
+                Assert.That(some.Tones[s], Is.EqualTo(drawn.HasSlot(s) ? whole.Tones[s] : null), $"{drawn} {s}");
+            }
+        }
+    }
+
+    /// <summary>The file of a body's art can be read, has every picture where it says, and each only once.</summary>
+    [Test]
+    public void ArtIsPackedOnce()
+    {
+        var rig = LargeHuman();
+        var baked = BodyRigBaker.Bake(rig, _human, BodyRigRules.AllPresent(rig));
+        var empty = new byte[baked.Body.Length];
+        var states = new BodyRigState[]
+        {
+            new("body", new[] { baked.Body }), new("nothing", new[] { empty }), new("again", new[] { baked.Body }),
+            new("two", new[] { baked.Maps[1], empty }, new[] { 0.4f, 0.2f }),
+        };
+        var art = new BodyRigArt(rig.Canvas, states, true);
+        using var image = Image.Load<Rgba32>(new MemoryStream(art.Data));
+        var pixels = BodyRigTestPixels.Read(image);
+        foreach (var state in states)
+        {
+            for (var f = 0; f < BodyRigRules.Facings; f++)
+            {
+                for (var i = 0; i < state.Frames.Count; i++)
+                {
+                    var corner = art.Corners[state.Name][f][i];
+                    for (var y = 0; y < rig.Canvas; y++)
+                    {
+                        var there = pixels.AsSpan(((corner.Y + y) * image.Width + corner.X) * 4, rig.Canvas * 4);
+                        Assert.That(there.SequenceEqual(state.Frames[i].AsSpan(BodyRigRules.PixelIndex(rig.Canvas, f, 0, y), rig.Canvas * 4)), Is.True,
+                            $"{state.Name} facing {f} frame {i} row {y}");
+                    }
+                }
+            }
+        }
+
+        Assert.That(art.Corners.Values.SelectMany(corners => corners).SelectMany(frames => frames).Distinct().Count(), Is.EqualTo(6), "Four of the body, nothing, and one of the map, which is the same all around for a human.");
+        Assert.That(art.Bytes, Is.EqualTo(image.Width * image.Height * 4), "What it takes up.");
+        Assert.That(art.Prints["body"], Is.EqualTo(art.Prints["again"]).And.EqualTo(BodyRigArt.PrintOf(baked.Body, rig.Canvas)));
+        Assert.That(art.Prints["body"], Is.Not.EqualTo(art.Prints["nothing"]));
+        Assert.That(art.Prints.ContainsKey("two"), Is.False);
     }
 
     [Test]

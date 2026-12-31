@@ -169,8 +169,7 @@ public sealed partial class BodyRigSystem
             return variant.Organs[key] = none;
 
         var name = $"{variant.Name}-organ-{++_organCount}";
-        _resources.Store(name, OrganState, variant.Canvas, frames, art.Delays);
-        var made = LoadRsi(name, $"Anatomy on custom body {variant.Key}");
+        var made = LoadRsi(name, $"Anatomy on custom body {variant.Key}", new Drawing(OrganState, frames, art.Delays).Pack(variant.Canvas));
         if (nothing)
             variant.Organs[blank] = made;
 
@@ -214,15 +213,16 @@ public sealed partial class BodyRigSystem
         {
             var place = new BodyRigPlace();
             place.Add(anchor, f);
-            foreach (var frame in new[] { loop, posed?.Frame })
+            // In the order of every other item, as the last that shows or hides it decides.
+            foreach (var frame in new[] { posed?.Frame, loop })
             {
                 if (frame == null)
                     continue;
 
                 place.Add(frame.GetAnchor(organ.Slot), f);
-                place.Move += BodyRigPose.Moves(rig, frame)[anchor.Part][f];
             }
 
+            place.CarryBy(rig, anchor.Slot, BodyRigCarry.Of(rig, new[] { loop, posed?.Frame }, anchor.Part, f));
             if (place.Hidden || !organ.Behind && front != (rig.Parts[anchor.Part].Depth[f] == BodyRigDepth.Front))
                 continue;
 

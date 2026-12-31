@@ -113,6 +113,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         IoCManager.InjectDependencies(this);
         _markings = _entMan.System<CustomMarkingSystem>();
         _bodies = _entMan.System<BodyRigSystem>();
+        _samples.Whole = _bodies.WholeOf;
         _lobby = UserInterfaceManager.GetUIController<LobbyUIController>();
         _profile = profile;
         _character = profile();
@@ -127,12 +128,16 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         InitializeDrawing();
         InitializeFrames();
         InitializeStats(screen);
+        InitializeMovement(screen);
 
         var columns = Row(BuildLayers(), BuildCentre(), BuildRight());
         columns.SeparationOverride = 6;
         columns.VerticalExpand = true;
         if (_statsBeside)
             columns.AddChild(_statsCard);
+
+        if (_movementBeside)
+            columns.AddChild(_movementPanel);
 
         // In the title bar, as a small screen has no height to spare for it. The title is short and takes the rest.
         var rules = Warning("wg-character-studio-rules");
@@ -761,6 +766,12 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
                 return true;
             case Keyboard.Key.Num3:
                 SetLayer(ArtLayer.Glow);
+                return true;
+            case Keyboard.Key.T when _posePanel.Visible || _movementOpen:
+                ShowMovement(!_movementOpen);
+                return true;
+            case Keyboard.Key.Space when shift && _movementPanel.VisibleInTree:
+                _movementPlay.Pressed = _choices.Plays = !_choices.Plays;
                 return true;
             case Keyboard.Key.Space when Art.Frames > 1:
                 SetPlaying(!_playing);

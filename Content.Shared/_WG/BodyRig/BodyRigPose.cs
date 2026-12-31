@@ -22,8 +22,31 @@ public struct BodyRigPlace
     /// <summary>How large it is drawn, in percent of its own size; 0 for as drawn.</summary>
     public int Scale;
 
+    /// <summary>Where it is drawn among the parts, and the part it is drawn over or under.</summary>
+    public BodyRigOrder Order;
+
+    public int Beside;
+
+    /// <summary>Whether its long side is level before it is turned.</summary>
+    public BodyRigLevel Level;
+
+    /// <summary>The box it goes in, if any, until <see cref="BodyRigFit.Settle"/> has put it there.</summary>
+    public BodyRigBox Box;
+
+    /// <summary>What its box multiplies its width and height by, instead of <see cref="Factor"/>; zero for nothing.</summary>
+    public Vector2 Stretch;
+
+    /// <summary>The side of its art that is seen in a facing.</summary>
+    public int Side(int facing)
+    {
+        return View > 0 ? View - 1 : facing;
+    }
+
     /// <summary>What its size is multiplied by.</summary>
     public float Factor => Scale > 0 ? Scale / (float) BodyRigRules.FullScale : 1;
+
+    /// <summary>What its width and height are multiplied by.</summary>
+    public Vector2 Size => Stretch == Vector2.Zero ? new Vector2(Factor, Factor) : Stretch;
 
     /// <summary>Puts what an anchor does to the item on top.</summary>
     public void Add(BodyRigAnchor? anchor, int facing)
@@ -33,20 +56,59 @@ public struct BodyRigPlace
 
         Move += new Vector2i(anchor.X[facing], anchor.Y[facing]);
         Turn += anchor.Turn[facing];
-        Hidden |= anchor.Hides[facing];
+        Hidden = HiddenBy(anchor, facing, Hidden);
         Flip ^= anchor.Flips[facing];
         if (anchor.View[facing] != 0)
             View = anchor.View[facing];
 
         if (anchor.IsScaled)
             Scale = anchor.Scale;
+
+        if (anchor.Orders[facing] != BodyRigOrder.None)
+            (Order, Beside) = (anchor.Orders[facing], anchor.Beside[facing]);
+
+        if (anchor.Levels[facing] != BodyRigLevel.None)
+            Level = anchor.Levels[facing];
+
+        if (anchor.Boxes[facing].IsNoBox)
+            Box = default;
+        else if (anchor.Boxes[facing].IsSet)
+            Box = anchor.Boxes[facing];
+    }
+
+    /// <summary>Has it go along with the part it is on.</summary>
+    public void CarryBy(BodyRigData rig, BodyRigAnchorSlot slot, BodyRigCarry carry)
+    {
+        if (carry == default)
+            return;
+
+        var middle = BodyRigFit.Middle(rig);
+        var to = carry.Put(middle + (Vector2) Move) - middle;
+        Move = new Vector2i((int) MathF.Round(to.X), (int) MathF.Round(to.Y));
+        if (carry.Turn == 0)
+            return;
+
+        Turn += carry.Turn;
+        // A turn about a place far off can throw an item where nothing of the body goes.
+        if (BodyRigRules.MustShow(slot))
+            Move = BodyRigRules.Reach(rig, Move);
+    }
+
+    /// <summary>Whether an item is hidden once an anchor had its say, if it has any: the last one that does decides.</summary>
+    private static bool HiddenBy(BodyRigAnchor anchor, int facing, bool hidden)
+    {
+        return !anchor.Shows[facing] && (hidden || anchor.Hides[facing]);
     }
 
     /// <summary>
     /// How an item sits in a facing with all that its anchors do to it, the standing body's first. One that must be seen
     /// is neither moved off nor hidden in every facing.
     /// </summary>
-    public static BodyRigPlace Of(BodyRigData rig, BodyRigAnchorSlot slot, int facing, List<BodyRigAnchor?> anchors)
+    /// <param name="all">
+    /// For a kind that only weapons are: what the same place has for all items. A body can't hide weapons where it shows
+    /// everything else, which would give nobody a sign of it.
+    /// </param>
+    public static BodyRigPlace Of(BodyRigData rig, BodyRigAnchorSlot slot, int facing, List<BodyRigAnchor?> anchors, List<BodyRigAnchor?>? all = null)
     {
         var place = new BodyRigPlace();
         foreach (var anchor in anchors)
@@ -54,37 +116,49 @@ public struct BodyRigPlace
             place.Add(anchor, facing);
         }
 
+        place.Hidden = Hides(facing);
         if (!BodyRigRules.MustShow(slot))
             return place;
 
         place.Move = BodyRigRules.Reach(rig, place.Move);
-        place.Hidden = place.Hidden && !IsHidden(anchors);
-        return place;
-    }
+        if (!place.Hidden)
+            return place;
 
-    /// <summary>Whether anchors hide what they are for in every facing between them.</summary>
-    private static bool IsHidden(List<BodyRigAnchor?> anchors)
-    {
         for (var f = 0; f < BodyRigRules.Facings; f++)
         {
-            if (!anchors.Exists(anchor => anchor?.Hides[f] == true))
-                return false;
+            if (!Hides(f))
+                return place;
         }
 
-        return true;
+        place.Hidden = false;
+        return place;
+
+        bool Hides(int f) => HiddenBetween(anchors, f) && (all == null || HiddenBetween(all, f));
+    }
+
+    /// <summary>Whether anchors hide what they are for in a facing between them.</summary>
+    private static bool HiddenBetween(List<BodyRigAnchor?> anchors, int facing)
+    {
+        var hidden = false;
+        foreach (var anchor in anchors)
+        {
+            hidden = anchor != null ? HiddenBy(anchor, facing, hidden) : hidden;
+        }
+
+        return hidden;
     }
 
     /// <summary>Where a point from the middle of the item's sprite ends up from there, before it is moved. Down is positive.</summary>
     public Vector2 Put(Vector2 point)
     {
-        point *= Factor;
+        point *= Size;
         return BodyRigPose.Turned(Flip ? new Vector2(-point.X, point.Y) : point, Turn);
     }
 
     /// <summary>The point of the item's sprite that <see cref="Put"/> puts there.</summary>
     public Vector2 Find(Vector2 there)
     {
-        var point = BodyRigPose.Turned(there, -Turn) / Factor;
+        var point = BodyRigPose.Turned(there, -Turn) / Size;
         return Flip ? new Vector2(-point.X, point.Y) : point;
     }
 }
@@ -119,17 +193,33 @@ public static class BodyRigPose
     }
 
     /// <summary>The body as it is in a frame, without its animations. What didn't change is shared with it.</summary>
-    public static BodyRigData Apply(BodyRigData rig, BodyRigFrame frame)
+    /// <param name="alike">A body that has some of the same parts, and what it is in the frame, to share those with.</param>
+    public static BodyRigData Apply(BodyRigData rig, BodyRigFrame frame, (BodyRigData Rig, BodyRigData Posed)? alike = null)
     {
         var moves = Moves(rig, frame);
         var posed = new BodyRigData { Canvas = rig.Canvas, FrameX = rig.FrameX, FrameY = rig.FrameY, Anchors = rig.Anchors };
         for (var i = 0; i < rig.Parts.Count; i++)
         {
             var part = rig.Parts[i];
-            if (frame.Get(i)?.Pixels is { } drawn)
+            if (alike is { } other && ReferenceEquals(part, other.Rig.Parts[i]))
+            {
+                posed.Parts.Add(other.Posed.Parts[i]);
+                continue;
+            }
+
+            var changed = frame.Get(i);
+            if (changed?.Pixels is { } drawn)
                 part = part.With(drawn);
             else if (!Array.TrueForAll(moves[i], move => move == Vector2i.Zero))
                 part = part.With(Shift(part.Pixels, rig.Canvas, moves[i]));
+
+            if (changed?.Cloth is { } cloth)
+            {
+                if (ReferenceEquals(part, rig.Parts[i]))
+                    part = part.With(part.Pixels);
+
+                part.Cloth = part.Cloth.With(cloth);
+            }
 
             posed.Parts.Add(part);
         }
