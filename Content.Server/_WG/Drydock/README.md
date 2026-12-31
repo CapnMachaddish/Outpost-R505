@@ -122,9 +122,12 @@ three times the power, so a fully converted ship hovers on the power it already 
 parts, so it stacks with the thruster line. A single-tier line can name its tier with `mark` (the keys' "to Mk II")
 and `lamp` (the lamp's numeral).
 
-Three lines are `WGHullPlatingRefit` (`WGHullPlatingRefitSystem`), each one tier that replaces walls in place: Reinforced
-walls (solid to reinforced, 1,000 cr a wall, so its plasteel can't be had cheaper than from cargo), Plastitanium walls (reinforced to plastitanium, 900) and Durasteel plating.
-A plating line can be bought for the whole ship or for its front, back, left or right as seen from the helm
+Fixed and mobile drydocks offer two single-tier plating upgrades (`WGHullPlatingRefit`, `WGHullPlatingRefitSystem`).
+Reinforced walls replace solid walls at 1,000 cr per wall to keep recovered plasteel from undercutting cargo.
+Durasteel plating requires existing plastitanium walls. The reinforced-to-plastitanium refit (`WGRefitPlastitanium`)
+is still defined in `refits.yml` but disabled in `consoles.yml`.
+
+Either upgrade can be bought for the whole ship or for its front, back, left or right as seen from the helm
 (`WGRefitSideOrder`, `WGDrydockSystem.Sides.cs`): the hull is cut corner to corner, so each wall is on one side, and a
 side costs what its walls cost. The order travels as a refit id, `<line>@<side>`. A ship doesn't own a plating line
 (`WGShipRefitEffect.Owned`): the line reads the walls as they stand, so sides can be bought one after another and

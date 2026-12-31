@@ -185,6 +185,10 @@
       - BorgModuleClowning
     # Refused even where nothing marks them contraband. Each entry covers its variants too.
     refused:
+    - name: safety-deposit-refused-materials
+      prototypes:
+      - SheetPlastitanium
+      - SheetUraniumFissile
     - name: safety-deposit-refused-launchers
       prototypes:
       - BaseWeaponLauncher # rocket and grenade launchers, Anubis included

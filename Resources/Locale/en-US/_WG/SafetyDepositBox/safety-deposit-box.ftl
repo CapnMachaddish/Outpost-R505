@@ -121,6 +121,7 @@ safety-deposit-refused-component-organ = Organs and cybernetic implants
 safety-deposit-refused-component-emag = Emags and access breakers
 
 # Guidebook names of the allow list's refusal groups and allowances
+safety-deposit-refused-materials = Plastitanium and fissile uranium
 safety-deposit-refused-launchers = Rocket and grenade launchers
 safety-deposit-refused-viper-hardsuits = Viper Group hardsuits above the BROOD mk.I
 safety-deposit-refused-elite-hardsuits = Commander, ERT leader, elite and death squad hardsuits
