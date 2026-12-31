@@ -19424,3 +19424,12 @@ Entries:
   id: 110219
   time: '2026-12-31T15:53:15.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1582
+- author: jdeuce22
+  changes:
+    - type: Add
+      message: >-
+        the TSFMC Longma dropship, a planetary craft for the marines and their
+        tanks!
+  id: 110220
+  time: '2026-12-31T17:25:33.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1139
