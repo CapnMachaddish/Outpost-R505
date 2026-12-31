@@ -19433,3 +19433,25 @@ Entries:
   id: 110220
   time: '2026-12-31T17:25:33.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1139
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The character studio is sorted into five rooms: Paint, Build, Dress,
+        Animate and Check. Each shows only its own tools, with rarely used
+        settings under More.
+    - type: Add
+      message: >-
+        Find a Tool in the character studio finds any tool by its new name, its
+        old name or what it does.
+    - type: Tweak
+      message: >-
+        One Wear It button in the character studio saves and wears a body. Save
+        to Library and Save a Copy are in its menu.
+    - type: Tweak
+      message: The character studio's organs are in Build, under Abilities.
+    - type: Tweak
+      message: The character studio fits smaller screens.
+  id: 110221
+  time: '2026-12-31T19:24:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1587
