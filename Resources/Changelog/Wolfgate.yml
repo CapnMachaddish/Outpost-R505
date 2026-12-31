@@ -19498,3 +19498,19 @@ Entries:
   id: 110223
   time: '2026-12-31T19:43:11.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1580
+- author: mnemosynium
+  changes:
+    - type: Fix
+      message: >-
+        Thaven now have the extra neck, balaclava, armband, helmet cover and
+        helmet attachment slots other species have.
+  id: 110224
+  time: '2026-12-31T19:43:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1579
+- author: mnemosynium
+  changes:
+    - type: Fix
+      message: Body cameras now work in any neck slot.
+  id: 110225
+  time: '2026-12-31T19:44:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1581
