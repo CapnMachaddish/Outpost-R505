@@ -699,7 +699,11 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Prototypes/_Impstation/Entities/Mobs/Player/thaven.yml`](../../../Resources/Prototypes/_Impstation/Entities/Mobs/Player/thaven.yml): PotentialPsionic dropped - Wolfgate has no psionics system.
 - [`Resources/Prototypes/_Impstation/Entities/Mobs/Species/thaven.yml`](../../../Resources/Prototypes/_Impstation/Entities/Mobs/Species/thaven.yml): HardLight's GalacticCommon is TauCetiBasic here
 - [`Resources/Prototypes/_Impstation/Flavors/flavors.yml`](../../../Resources/Prototypes/_Impstation/Flavors/flavors.yml): ported from HardLight
-- [`Resources/Prototypes/_Impstation/InventoryTemplates/thaven_inventory_template.yml`](../../../Resources/Prototypes/_Impstation/InventoryTemplates/thaven_inventory_template.yml): HardLight's ACCESSORY/ACCESSORYALT slots are removed
+- [`Resources/Prototypes/_Impstation/InventoryTemplates/thaven_inventory_template.yml`](../../../Resources/Prototypes/_Impstation/InventoryTemplates/thaven_inventory_template.yml)
+  - HardLight's ACCESSORY/ACCESSORYALT slots are removed
+  - the extra neck slots other species have
+  - suit storage needs no outer garment, as for other species
+  - the Mono slots other species have
 - [`Resources/Prototypes/_Impstation/Reagents/biological.yml`](../../../Resources/Prototypes/_Impstation/Reagents/biological.yml): ported from HardLight.
 - [`Resources/Prototypes/_Impstation/Species/thaven.yml`](../../../Resources/Prototypes/_Impstation/Species/thaven.yml)
   - was 5, more marking slots
