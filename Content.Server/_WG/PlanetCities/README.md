@@ -36,6 +36,23 @@ Templates are written by `python Tools/_WG/PlanetCities/templates.py` into
 `Resources/Maps/_WG/PlanetCities/Templates`; `--preview DIR` also draws them as PNGs. Copy one to start a new plot;
 don't edit the templates in place, the script overwrites them.
 
+## Hubs
+
+A hub is a whole place around a clearing, for servers where people wake up in one. `WGHubPlanner` works it out from two
+numbers, without a server or a map; nothing builds one yet.
+
+- **The middle** (`PlanCentre`) comes from the season's number, so people can learn it: a clearing with a ragged outline,
+  the road along it, ten plots of 12 by 12 for players' shops and five ways out. `WGHubCentreSettings` has the measures.
+- **Everything beyond** (`Plan`) is new for each number. Streets repeat the outline of the clearing further out, so there is
+  no grid. Building lots fill what the streets leave, square to the world and nearest to the clearing first; the leftover
+  corners become yards.
+- **A form** (`wgHubForm`, `Resources/Prototypes/_WG/PlanetCities/hubs.yml`) says what kind of place it is: a dense city, a tent
+  camp, a wreck yard. It has either lots or things that stand about, such as tents and hulls. A new form is one entry.
+- **Who is there** is given apart from the form. With only players in it a hub has no shops, and its homes are shut.
+
+`HubPlannerTest` checks for many numbers that nothing overlaps, leaves the ground or stands in the clearing, and that every
+building, every shop plot and all four edges can be reached on foot.
+
 ## Plots
 
 A plot is one building, one map file per floor, in `Resources/Maps/_WG/PlanetCities/Plots/<district>/`:
@@ -84,6 +101,9 @@ wade) and catwalks where it turns.
 
 ### Server
 
+- [`Content.Server/_WG/PlanetCities/WGHubFormPrototype.cs`](WGHubFormPrototype.cs)
+- [`Content.Server/_WG/PlanetCities/WGHubPlan.cs`](WGHubPlan.cs)
+- [`Content.Server/_WG/PlanetCities/WGHubPlanner.cs`](WGHubPlanner.cs)
 - [`Content.Server/_WG/PlanetCities/WGPlanetCitiesComponent.cs`](WGPlanetCitiesComponent.cs)
 - [`Content.Server/_WG/PlanetCities/WGPlanetCitySystem.cs`](WGPlanetCitySystem.cs)
 - [`Content.Server/_WG/PlanetCities/WGPlanetPoiSystem.Cities.cs`](WGPlanetPoiSystem.Cities.cs)
@@ -101,10 +121,12 @@ wade) and catwalks where it turns.
 - [`Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusAirTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusAirTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusLevelsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusLevelsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetCities/FixedCityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/FixedCityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/PlanetCities/HubPlannerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/HubPlannerTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/PlanetCities/crocus.yml`](../../../Resources/Prototypes/_WG/PlanetCities/crocus.yml)
+- [`Resources/Prototypes/_WG/PlanetCities/hubs.yml`](../../../Resources/Prototypes/_WG/PlanetCities/hubs.yml)
 - [`Resources/Prototypes/_WG/PlanetCities/markers.yml`](../../../Resources/Prototypes/_WG/PlanetCities/markers.yml)
 - [`Resources/Prototypes/_WG/PlanetCities/residents.yml`](../../../Resources/Prototypes/_WG/PlanetCities/residents.yml)
 - [`Resources/Prototypes/_WG/PlanetCities/turrets.yml`](../../../Resources/Prototypes/_WG/PlanetCities/turrets.yml)
@@ -112,6 +134,7 @@ wade) and catwalks where it turns.
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/PlanetCities/cities.ftl`](../../../Resources/Locale/en-US/_WG/PlanetCities/cities.ftl)
+- [`Resources/Locale/en-US/_WG/PlanetCities/hubs.ftl`](../../../Resources/Locale/en-US/_WG/PlanetCities/hubs.ftl)
 
 ### Maps
 
@@ -154,6 +177,7 @@ wade) and catwalks where it turns.
 ## Non-modular edits
 
 - [`Content.Client/_CE/ZLevels/Core/Overlays/CEZLevelShadowOverlay.cs`](../../../Content.Client/_CE/ZLevels/Core/Overlays/CEZLevelShadowOverlay.cs): a city's upper floors are buildings, roofed already, not a ship overhead.
+- [`Content.Client/Entry/EntryPoint.cs`](../../../Content.Client/Entry/EntryPoint.cs): only the server plans hubs
 - [`Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker.yml): dockworkers spawn with a bag, headset, PDA, survival box and wallet
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/dockworker.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/dockworker.yml): dockworkers keep Common so they can talk to anyone
 
