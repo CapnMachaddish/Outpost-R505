@@ -55,7 +55,7 @@ back (`CustomMarkingScopeEvent`). The creator offers a character only its own an
 entries, so no drawing is lost. Both kinds count towards the one library limit.
 
 Entry points: the server `CustomMarkingSystem` (library, saving, art requests, admin controls), the client
-`CustomMarkingSystem` (fetches art, draws the layers), `CustomMarkingResources` (fetched art as in-memory RSIs),
+`CustomMarkingSystem` (fetches art, draws the layers), `CustomMarkingResources` (fetched art and its sprites),
 `CustomMarkingQuickList` and `CustomMarkingLibraryWindow` (creator UI), `CustomMarkingCanvas` and
 `CustomMarkingFrameStrip` (what the studio draws on), `CustomMarkingArt`,
 `CustomMarkingErase` and `CustomMarkingRules` (the art, its erase and glow masks and the limits, shared).
@@ -82,12 +82,12 @@ nothing uses is kept, 0 to keep it forever).
   ImageSharp ignores all three, so such art used to look washed out. Profiles built on lookup tables are read as is.
 - The worn list rides on `HumanoidAppearanceComponent`, so anything that copies an appearance (cloning, polymorphs)
   copies the markings. Blocked art isn't filtered there; it is simply never sent.
-- The client can't build an RSI in memory, so art is written into a mounted `MemoryContentRoot` as a `meta.json`
-  and a PNG, and loads through the resource cache like a shipped sprite. The layers are rebuilt after every
+- The client can't build an RSI in memory by itself, so its sprite is made by `WGMadeSprites` (module `MadeSprites`) and
+  kept in `CustomMarkingResources`, which outlives a reconnect. The layers are rebuilt after every
   humanoid marking rebuild (`HumanoidMarkingsAppliedEvent`), each just under the first layer that draws over its
   placement.
-- Sprites made from art (cut, moved with a body's frames and loops, glowing) and drafts are loaded outside the resource
-  cache, which never drops anything (`CustomMarkingSystem.Made.cs`). Past 512, the ones not shown for the longest go
+- Sprites made from art (cut, moved with a body's frames and loops, glowing) and drafts aren't kept with those of whole
+  art, which never go (`CustomMarkingSystem.Made.cs`). Past 512, the ones not shown for the longest go
   with their click maps, but none a body shows or goes back to; one that went is made again when it is next shown.
 - With `body_reach` on, a marking only shows on the wearer's body, on the sprites of the markings the body shows
   (a tail, ears, hair) and on a two-pixel margin around them. Off, it shows everywhere except on hidden parts. Each of its pixels belongs to what it lies on, the margin to the nearest

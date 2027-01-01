@@ -1,6 +1,7 @@
 using Content.Client._WG.Shuttles.Systems;
 using Content.Client.UserInterface.Controls;
 using System.Numerics;
+using Content.Shared._WG.Audio.InternetSound;
 using Content.Shared._WG.ShipPa;
 using Robust.Client.Audio;
 using Robust.Client.Graphics;
@@ -237,7 +238,7 @@ public sealed partial class ShipPaMeshSystem : EntitySystem
 
                 var candidate = new Candidate(grid, uid, broadcast, score);
                 var hasAsset = !string.IsNullOrEmpty(broadcast.Path)
-                               && _resources.ContentFileExists(new ResPath(broadcast.Path));
+                               && InternetSoundResources.Exists(_resources, new ResPath(broadcast.Path));
                 // Do not query the resource cache before the file arrives: its missing-file cache would
                 // otherwise poison later playback. An incomplete download must not block other audio.
                 if (!broadcast.IsActive(_timing.CurTime) || !hasAsset)

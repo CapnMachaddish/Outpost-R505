@@ -180,7 +180,7 @@ public sealed partial class BodyRigSystem
     /// <summary>The stored maps that move nothing.</summary>
     private RSI PlainMaps()
     {
-        return _resCache.GetResource<RSIResource>(BodyRigResources.PathFor(PlaceholderMaps)).RSI;
+        return _resCache.GetResource<RSIResource>(BodyRigResources.PlainMaps).RSI;
     }
 
     /// <summary>A garment as the body wears it in the frame shown, made the first time; null where a map does.</summary>

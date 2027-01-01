@@ -16,12 +16,15 @@ namespace Content.Shared._WG.EngineCompat;
 /// <summary>
 /// Reads <see cref="PrototypeFlags{T}"/> from a list or a single ID. Engine v289 kept the type but removed its serializer.
 /// </summary>
+/// <remarks>
+/// No <see cref="ITypeCopier{T}"/>: for one the engine makes the target itself, which it refuses for its own types on a
+/// sandboxed client (299.2.5).
+/// </remarks>
 [TypeSerializer]
 public sealed class PrototypeFlagsTypeSerializer<T> :
     ITypeSerializer<PrototypeFlags<T>, SequenceDataNode>,
     ITypeSerializer<PrototypeFlags<T>, ValueDataNode>,
-    ITypeCopyCreator<PrototypeFlags<T>>,
-    ITypeCopier<PrototypeFlags<T>>
+    ITypeCopyCreator<PrototypeFlags<T>>
     where T : class, IPrototype
 {
     public ValidationNode Validate(ISerializationManager serializationManager, SequenceDataNode node,
@@ -60,11 +63,5 @@ public sealed class PrototypeFlagsTypeSerializer<T> :
         IDependencyCollection dependencies, SerializationHookContext hookCtx, ISerializationContext? context = null)
     {
         return new PrototypeFlags<T>(source);
-    }
-
-    public void CopyTo(ISerializationManager serializationManager, PrototypeFlags<T> source, ref PrototypeFlags<T> target,
-        IDependencyCollection dependencies, SerializationHookContext hookCtx, ISerializationContext? context = null)
-    {
-        target = new PrototypeFlags<T>(source);
     }
 }

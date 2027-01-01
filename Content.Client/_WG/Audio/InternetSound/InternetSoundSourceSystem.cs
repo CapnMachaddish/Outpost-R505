@@ -132,7 +132,7 @@ public sealed partial class InternetSoundSourceSystem : EntitySystem
     private void StartVoice(EntityUid uid, InternetSoundSourceComponent source, float gain)
     {
         // Querying the cache before the file arrives would cache it as missing and poison later playback.
-        if (source.Path is not { } path || !_resources.ContentFileExists(new ResPath(path)))
+        if (source.Path is not { } path || !InternetSoundResources.Exists(_resources, new ResPath(path)))
             return;
 
         AudioResource resource;

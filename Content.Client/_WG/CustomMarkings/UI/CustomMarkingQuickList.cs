@@ -200,11 +200,8 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
 
     private void AddTile(CustomMarking marking, string name, CustomMarkingEntry? entry)
     {
-        // The art's RSI can only be named once it is here; until then the tile is blank.
-        SpriteSpecifier[]? sprites = null;
-        var loaded = _system.TryGetArt(marking.Hash, out _);
-        if (loaded)
-            sprites = new SpriteSpecifier[] { new SpriteSpecifier.Rsi(CustomMarkingResources.PathFor(marking.Hash), CustomMarkingResources.State) };
+        // The tile is blank until the art is here.
+        var loaded = _system.TryGetArt(marking.Hash, out var sprite);
 
         var placement = Loc.GetString(CustomMarkingPlacementNames.Name(marking.Placement));
         var worn = _worn.Contains(marking);
@@ -221,7 +218,7 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
             lines.Add(Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)));
         lines.Add(Loc.GetString(loaded ? "wg-custom-marking-tile-edit" : "wg-custom-marking-reason-loading"));
 
-        var tile = new WolfgateMarkingTile(null, name, sprites, _direction)
+        var tile = new WolfgateMarkingTile(null, name, new WolfgateMarkingIcon(sprite, CustomMarkingResources.State, _direction))
         {
             Pressed = worn,
             Disabled = full,

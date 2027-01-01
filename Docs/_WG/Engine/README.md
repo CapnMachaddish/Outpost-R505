@@ -35,6 +35,9 @@ What it means for content:
   engine has. The Test Packaging workflow checks this with `Tools/_WG/Engine/OfficialEngineCheck`: it downloads the
   official client of the pinned version, following the manifest's redirects, runs that engine's own assembly check on the
   packaged client, and names each missing type or member.
+- `Content.Client` and `Content.Shared` can't add files to the game's at run time (`IResourceManager.AddRoot`, blocked for
+  them since 299.2.5). Sprites from memory come from `WGMadeSprites` (module `MadeSprites`), and sounds are decoded with
+  `IAudioManager` and put in the resource cache.
 - Lupine's own API is for `Content.Server`. `Content.Client` can look a Lupine setting up by name, after
   `IsCVarRegistered`.
 

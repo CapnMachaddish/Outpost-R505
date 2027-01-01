@@ -97,6 +97,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/EngineV291RegressionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/EngineV291RegressionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/SandboxedCopierTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/SandboxedCopierTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs)

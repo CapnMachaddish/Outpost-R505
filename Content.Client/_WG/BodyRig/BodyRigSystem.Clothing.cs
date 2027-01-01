@@ -72,7 +72,7 @@ public sealed partial class BodyRigSystem
             {
                 [BodyRigRules.FrameSize] = new()
                 {
-                    RsiPath = BodyRigResources.PathFor(PlaceholderMaps).ToString(),
+                    RsiPath = BodyRigResources.PlainMaps.ToString(),
                     State = BodyRigRules.WarpedSlots[warped],
                 },
             },

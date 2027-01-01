@@ -1,4 +1,5 @@
 using System.IO;
+using Content.Client._WG.UploadCache;
 using Content.Client.Administration.Managers;
 using Content.Shared._WG.Guidebook.Editing;
 using Content.Shared.Administration;
@@ -18,6 +19,7 @@ public sealed partial class WGGuideEditClientSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceManager _res = default!;
     [Dependency] private WGGuidebookPages _pages = default!;
+    [Dependency] private WGUploadCacheManager _uploads = default!;
 
     /// <summary>How long a changed page waits for its new uploaded copy before it is dropped anyway, in seconds.</summary>
     public const float ChangeWaitSeconds = 60f;
@@ -181,16 +183,13 @@ public sealed partial class WGGuideEditClientSystem : EntitySystem
             return true;
 
         var path = WGGuidebookPages.UploadPath(entry);
-        if (!_res.TryContentFileRead(path, out var stream))
+        if (_uploads.Read(path) is not { } text)
             return hash == null;
 
         if (hash == null)
-        {
-            stream.Dispose();
             return false;
-        }
 
-        using var reader = new StreamReader(stream);
+        using var reader = new StreamReader(new MemoryStream(text, false));
         return WGGuideTextHash.ContentHash(reader.ReadToEnd()) == hash;
     }
 

@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using Content.Client._WG.UploadCache;
 using Content.Client.Guidebook.Richtext;
 using Content.Shared._WG.Guidebook.Editing;
 using Content.Shared.Guidebook;
@@ -19,6 +21,7 @@ public sealed partial class WGGuidebookPages : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceManager _res = default!;
     [Dependency] private IReflectionManager _reflection = default!;
+    [Dependency] private WGUploadCacheManager _uploads = default!;
 
     /// <summary>Where uploaded page text lives, one <c>&lt;EntryId&gt;.md</c> or <c>.xml</c> per entry.</summary>
     public static readonly ResPath UploadRoot = new("/Uploaded/guidebook");
@@ -60,7 +63,7 @@ public sealed partial class WGGuidebookPages : EntitySystem
     public WGGuidePage Get(GuideEntry entry)
     {
         var upload = UploadPath(entry);
-        var uploaded = _res.ContentFileExists(upload);
+        var uploaded = _uploads.Read(upload) != null;
         if (!uploaded)
             _refused.Remove(entry.Id);
 
@@ -148,7 +151,9 @@ public sealed partial class WGGuidebookPages : EntitySystem
     {
         try
         {
-            using var reader = _res.ContentFileReadText(source);
+            using var reader = uploaded && _uploads.Read(source) is { } bytes
+                ? new StreamReader(new MemoryStream(bytes, false))
+                : _res.ContentFileReadText(source);
             return new WGGuidePage(id, reader.ReadToEnd(), source, uploaded);
         }
         catch (Exception e)

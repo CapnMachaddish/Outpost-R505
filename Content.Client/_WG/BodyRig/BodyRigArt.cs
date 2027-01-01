@@ -1,9 +1,13 @@
 using System.Buffers.Binary;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Content.Client._WG.MadeSprites;
 using Content.Shared._WG.BodyRig;
+using Robust.Client.Graphics;
+using Robust.Shared.Utility;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Client._WG.BodyRig;
 
@@ -16,15 +20,12 @@ public readonly record struct BodyRigState(string Name, IReadOnlyList<byte[]> Fr
 public readonly record struct BodyRigPrint(ulong South, ulong North, ulong East, ulong West);
 
 /// <summary>
-/// States of an RSI as the one file the engine loads them from, which only has to be read and handed to the graphics card
-/// then. All that takes long is done here, on any thread. A picture that is there several times, such as an empty facing,
-/// is in the file once: <see cref="Corners"/> says where, as the file itself can't.
+/// States of an RSI as one picture, which only has to be read and handed to the graphics card then. All that takes long is
+/// done here, on any thread. A frame that is there several times, such as an empty facing, is in the picture once:
+/// <see cref="Corners"/> says where.
 /// </summary>
 public sealed class BodyRigArt
 {
-    /// <summary>The field of a packed RSI's PNG that its manifest is in (RsiLoading.RsicPngField).</summary>
-    private const string ManifestField = "robusttoolbox_rsic_meta";
-
     /// <summary>The most bytes in a block of data that isn't compressed.</summary>
     private const int MostStored = ushort.MaxValue;
 
@@ -34,11 +35,20 @@ public sealed class BodyRigArt
 
     private static readonly uint[] Checks = MakeChecks();
 
-    /// <summary>The file.</summary>
+    /// <summary>The picture, as a PNG.</summary>
     public readonly byte[] Data;
+
+    /// <summary>Width and height of a facing.</summary>
+    public readonly int Canvas;
+
+    /// <summary>False for data, such as displacement maps, that must reach the shader as stored.</summary>
+    public readonly bool Srgb;
 
     /// <summary>Where the picture of each frame is, by state, facing and frame.</summary>
     public readonly Dictionary<string, Vector2i[][]> Corners = new();
+
+    /// <summary>How long each frame shows, in seconds, by state; null for one with a single frame.</summary>
+    private readonly Dictionary<string, IReadOnlyList<float>?> _delays = new();
 
     /// <summary>What each of its states shows, for those with one frame.</summary>
     public readonly Dictionary<string, BodyRigPrint> Prints = new();
@@ -50,12 +60,16 @@ public sealed class BodyRigArt
     /// <param name="srgb">False for data, such as displacement maps, that must reach the shader as stored.</param>
     public BodyRigArt(int canvas, IReadOnlyCollection<BodyRigState> states, bool srgb)
     {
+        Canvas = canvas;
+        Srgb = srgb;
+
         // The pictures that differ, by what they show, each with its place in the file.
         var pictures = new List<(byte[] Sheet, int Facing)>();
         var known = new Dictionary<ulong, List<int>>();
         var places = new Dictionary<string, int[][]>();
         foreach (var state in states)
         {
+            _delays[state.Name] = state.Delays;
             var at = places[state.Name] = new int[BodyRigRules.Facings][];
             var prints = new ulong[BodyRigRules.Facings];
             for (var f = 0; f < at.Length; f++)
@@ -80,7 +94,7 @@ public sealed class BodyRigArt
         }
 
         Bytes = (long) across * down * canvas * canvas * 4;
-        Data = Pack(pictures, canvas, across, down, Manifest(canvas, states, srgb));
+        Data = Pack(pictures, canvas, across, down);
 
         int PlaceOf(byte[] sheet, int facing, ulong print)
         {
@@ -97,6 +111,14 @@ public sealed class BodyRigArt
             pictures.Add((sheet, facing));
             return pictures.Count - 1;
         }
+    }
+
+    /// <summary>Makes a sprite of it, on the main thread.</summary>
+    public RSI Make(WGMadeSprites maker, ResPath path)
+    {
+        using var sheet = Image.Load<Rgba32>(new MemoryStream(Data, false));
+        var states = Corners.Select(state => new WGMadeState(state.Key, state.Value, _delays[state.Key]));
+        return maker.Make(path, new Vector2i(Canvas, Canvas), sheet, states, Srgb);
     }
 
     /// <summary>What a sheet shows, by facing.</summary>
@@ -137,47 +159,10 @@ public sealed class BodyRigArt
         return true;
     }
 
-    private static string Manifest(int canvas, IReadOnlyCollection<BodyRigState> states, bool srgb)
-    {
-        var json = new StringBuilder();
-        json.Append("{\"version\":1,\"license\":\"CC-BY-SA-3.0\",\"copyright\":\"Made by a player\",\"size\":{\"x\":")
-            .Append(canvas).Append(",\"y\":").Append(canvas).Append('}');
-        if (!srgb)
-            json.Append(",\"load\":{\"srgb\":false}");
-
-        json.Append(",\"states\":[");
-        var first = true;
-        foreach (var state in states)
-        {
-            json.Append(first ? "" : ",").Append("{\"name\":\"").Append(state.Name).Append("\",\"directions\":4");
-            first = false;
-            if (state.Delays is { } delays)
-            {
-                json.Append(",\"delays\":[");
-                for (var f = 0; f < BodyRigRules.Facings; f++)
-                {
-                    json.Append(f > 0 ? ",[" : "[");
-                    for (var i = 0; i < delays.Count; i++)
-                    {
-                        json.Append(i > 0 ? "," : "").Append(delays[i].ToString("0.###", CultureInfo.InvariantCulture));
-                    }
-
-                    json.Append(']');
-                }
-
-                json.Append(']');
-            }
-
-            json.Append('}');
-        }
-
-        return json.Append("]}").ToString();
-    }
-
     /// <summary>
     /// The pictures side by side as a PNG that isn't compressed: it is gone again a moment later, and is read much faster.
     /// </summary>
-    private static byte[] Pack(List<(byte[] Sheet, int Facing)> pictures, int canvas, int across, int down, string manifest)
+    private static byte[] Pack(List<(byte[] Sheet, int Facing)> pictures, int canvas, int across, int down)
     {
         // Each row begins with how it is filtered: not at all.
         var stride = across * canvas * 4 + 1;
@@ -197,11 +182,10 @@ public sealed class BodyRigArt
         // Eight bits a channel, RGBA.
         (header[8], header[9]) = (8, 6);
 
-        var text = Encoding.UTF8.GetBytes($"{ManifestField}\0{manifest}");
-        var stream = new MemoryStream(rows.Length + text.Length + 256);
+        var stream = new MemoryStream(rows.Length + 256);
         stream.Write(Signature, 0, Signature.Length);
         WriteChunk(stream, "IHDR", header);
-        WriteChunk(stream, "tEXt", text);
+
         WriteChunk(stream, "IDAT", Store(rows));
         WriteChunk(stream, "IEND", Array.Empty<byte>());
         return stream.ToArray();

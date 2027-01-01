@@ -156,7 +156,7 @@ public sealed partial class WGCompanyTest
                 Assert.That(client.GetRankIconPath(topRank), Is.Not.Null);
                 Assert.That(icons.StatusIcons, Has.Count.GreaterThan(1), "The rank icon joins the job icon.");
                 Assert.That(icons.StatusIcons[0], Is.SameAs(job), "The job icon stays.");
-                Assert.That(icons.StatusIcons[1].Icon, Is.EqualTo(new Robust.Shared.Utility.SpriteSpecifier.Texture(client.GetRankIconPath(topRank)!.Value)));
+                Assert.That(icons.StatusIcons[1].Icon, Is.EqualTo(new Robust.Shared.Utility.SpriteSpecifier.Rsi(client.GetRankIconPath(topRank)!.Value, Content.Client._WG.Companies.WGCompanyClientSystem.IconState)));
             });
             await pair.RunTicksSync(pair.SecondsToTicks(1.5f));
             await server.WaitAssertion(() =>

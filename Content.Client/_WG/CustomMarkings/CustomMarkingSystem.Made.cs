@@ -9,7 +9,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.CustomMarkings;
 
 // Sprites made from art: cut to a body, moved along with its frames and loops, or its glowing pixels alone. A body that
-// moves needs many, so they are loaded outside the resource cache, which never drops what it loaded, and the ones not
+// moves needs many, so they aren't kept with the art, which never drops what it loaded, and the ones not
 // shown for the longest go when there are too many.
 public sealed partial class CustomMarkingSystem
 {
@@ -47,7 +47,7 @@ public sealed partial class CustomMarkingSystem
         if (!_made.TryGetValue(name, out var made))
         {
             _resources.Store(name, art.ToPng(), art.GetFrameTimes(), pingPong: art.PingPongs);
-            if (LoadOutsideCache(name) is not { } rsi)
+            if (MakeSprite(name) is not { } rsi)
             {
                 _resources.Remove(name);
                 return null;
@@ -63,13 +63,11 @@ public sealed partial class CustomMarkingSystem
     }
 
     /// <summary>Loads what is stored under a name as an RSI that goes when nothing refers to it any more.</summary>
-    private RSI? LoadOutsideCache(string name)
+    private RSI? MakeSprite(string name)
     {
         try
         {
-            var resource = new RSIResource();
-            resource.Load(IoCManager.Instance!, CustomMarkingResources.PathFor(name));
-            return resource.RSI;
+            return _resources.Make(name, _maker);
         }
         catch (Exception e)
         {

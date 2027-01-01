@@ -413,7 +413,7 @@ One pull request each. Stop after each for review.
   indexer.
 - **Subscriptions.** Only one system may subscribe a given (component, event) pair. Hands, legs and markings already
   have listeners; grep before subscribing.
-- **Storage.** `MemoryContentRoot` can't be unmounted, and the resource cache never forgets. Keep loading baked RSIs
-  outside the cache, as BodyRig does, and cap what the studio's live rebakes leave behind.
+- **Storage.** The resource cache never forgets. Keep baked RSIs outside of it, as BodyRig does, and cap what the
+  studio's live rebakes leave behind.
 - **Preview dolls.** A `SpriteView`'s direction override is invisible to systems. Set the sprite's own direction
   override on the studio's dolls and canvas, as the builder does now.

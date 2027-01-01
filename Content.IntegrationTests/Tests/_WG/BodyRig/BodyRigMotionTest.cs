@@ -668,7 +668,7 @@ public sealed class BodyRigMotionTest : InteractionTest
         bool Known(RSI rsi)
         {
             var clicks = Client.ResolveDependency<Content.Client.Clickable.IClickMapManager>();
-            return ((System.Collections.IDictionary) clicks.GetType().GetField("_rsiMaps", Private)!.GetValue(clicks)!).Contains(rsi);
+            return ((System.Collections.IDictionary) clicks.GetType().GetField("_madeStates", Private)!.GetValue(clicks)!).Contains(rsi);
         }
     }
 

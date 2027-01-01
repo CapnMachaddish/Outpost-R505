@@ -155,7 +155,7 @@ Entry points:
   hit circle, weight, what limbs take, closed slots), `BodyRigSystem.Admin` and
   `BodyRigAdminEui` (the admin library), `ServerDbBase.BodyRig`.
   The limbs are named as the body's parts are, and `LimbTargeting` tells them apart when several share a zone.
-- Client: `BodyRigSystem` (fetches and bakes bodies, packed by `BodyRigArt` and loaded as RSIs through `BodyRigResources`), `.Template` (the body a
+- Client: `BodyRigSystem` (fetches and bakes bodies, packed by `BodyRigArt` and made into RSIs by `WGMadeSprites`, module `MadeSprites`), `.Template` (the body a
   custom one starts from), `.Rsi` (reads sprites' pixels, packed ones too), `.Sprite` (hides the
   species' body and draws the composites, wounds and anchors), `.Clothing` (maps and anchors for worn and held
   items), `.Motion` (plays a body's walk, talk and poses), `.Flow` (which frame a body shows, and which it may next), `.Doll` (the same for a doll that is told how far it goes), `.Frames` (makes frames on another thread, in the order they are wanted, and lets go of them), `.Wrap` (which garments are long enough to wrap, and the maps that put their cloth around parts) and `.Library`, which also keeps the studio's unsaved bodies for its dolls.
@@ -358,6 +358,7 @@ outfits on every body, and asserts that every garment comes out unchanged on the
 - [`Resources/Textures/_WG/BodyRig/inset.swsl`](../../../Resources/Textures/_WG/BodyRig/inset.swsl)
 - [`Resources/Textures/_WG/BodyRig/mask.swsl`](../../../Resources/Textures/_WG/BodyRig/mask.swsl)
 - [`Resources/Textures/_WG/BodyRig/mask_unshaded.swsl`](../../../Resources/Textures/_WG/BodyRig/mask_unshaded.swsl)
+- [`Resources/Textures/_WG/BodyRig/plain_maps.rsi/`](../../../Resources/Textures/_WG/BodyRig/plain_maps.rsi/)
 - [`Resources/Textures/_WG/BodyRig/poses.rsi/`](../../../Resources/Textures/_WG/BodyRig/poses.rsi/)
 - [`Resources/Textures/_WG/BodyRig/wounds.rsi/`](../../../Resources/Textures/_WG/BodyRig/wounds.rsi/)
 

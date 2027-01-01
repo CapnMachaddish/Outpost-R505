@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
+using Content.Client._WG.MadeSprites;
 using Content.Client.Clickable;
 using Content.Shared._WG.BodyRig;
 using Content.Shared.Humanoid;
@@ -15,19 +16,17 @@ namespace Content.Client._WG.BodyRig;
 
 /// <summary>
 /// Draws custom bodies. A body is fetched from the server once per hash, baked (composites, masks, clothing maps
-/// and wound overlays, <see cref="BodyRigBaker"/>) once per set of parts still attached, and kept as RSIs in
-/// <see cref="BodyRigResources"/>. Bodies whose data hasn't arrived yet are drawn when it does.
+/// and wound overlays, <see cref="BodyRigBaker"/>) once per set of parts still attached, and kept as RSIs that
+/// <see cref="WGMadeSprites"/> makes. Bodies whose data hasn't arrived yet are drawn when it does.
 /// </summary>
 public sealed partial class BodyRigSystem : EntitySystem
 {
     [Dependency] private IResourceCache _resCache = default!;
-    [Dependency] private IResourceManager _resManager = default!;
+    [Dependency] private WGMadeSprites _maker = default!;
     [Dependency] private IClickMapManager _clickMaps = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
 
-    /// <summary>The stored RSI of identity maps that displacement layers load before they get a body's own.</summary>
-    public const string PlaceholderMaps = "maps";
 
     /// <summary>Most baked variants kept, and the most bytes of art in them; the least recently used that nobody in sight wears goes first.</summary>
     private const int MaxVariants = 64;
@@ -42,7 +41,6 @@ public sealed partial class BodyRigSystem : EntitySystem
 
     private const int MaxRequested = 16;
 
-    private BodyRigResources _resources = default!;
     /// <summary>Wound textures that tile, brute then burn; null where they didn't load.</summary>
     private byte[]?[]? _woundTextures;
 
@@ -91,8 +89,7 @@ public sealed partial class BodyRigSystem : EntitySystem
         // What moves is where it is drawn by then.
         UpdatesAfter.Add(typeof(TransformSystem));
 
-        _resources = BodyRigResources.For(_resManager);
-        StorePlaceholderMaps();
+
         SubscribeNetworkEvent<BodyRigArtEvent>(OnArt);
         InitializeSprite();
         InitializeClothing();
@@ -502,7 +499,7 @@ public sealed partial class BodyRigSystem : EntitySystem
     {
         return Make(drawn == null ? variant.Wounds : variant.FrameWounds, (drawn, part, type), drawn == null ? int.MaxValue : MaxFrameWounds, variant, null, "wound",
             () => GetWoundTextures()[type] is { } texture
-                ? new Drawing(BodyRigVariant.WoundState(part, type), new List<byte[]> { Wound(variant, drawn, part, texture) }, new float[1])
+                ? new Drawing(BodyRigVariant.WoundState, new List<byte[]> { Wound(variant, drawn, part, texture) }, new float[1])
                 : null);
     }
 
@@ -609,77 +606,20 @@ public sealed partial class BodyRigSystem : EntitySystem
         return (body, maps, prints, bodyArt.Bytes + mapArt.Bytes + KeepCloth(cloth, baked));
     }
 
-    /// <summary>
-    /// Loads what was drawn out as an RSI; null if it couldn't be. It is loaded outside the resource cache, which can't
-    /// drop RSIs, so an evicted variant is freed once nothing draws it.
-    /// </summary>
+    /// <summary>Makes a sprite of what was drawn out; null if it couldn't be. It is freed once nothing draws it.</summary>
     /// <param name="what">What it is, for the log.</param>
     private RSI? LoadRsi(string name, string what, BodyRigArt art)
     {
-        var path = BodyRigResources.PathFor(name);
-        _resources.Store(name, art.Data);
-        _resCache.OnRsiLoaded += Loaded;
         try
         {
-            var resource = new RSIResource();
-            resource.Load(IoCManager.Instance!, path);
-            return resource.RSI;
+            return art.Make(_maker, BodyRigResources.PathFor(name));
         }
         catch (Exception e)
         {
             Log.Error($"{what} didn't load: {e.Message}");
             return null;
         }
-        finally
-        {
-            _resCache.OnRsiLoaded -= Loaded;
-            _resources.Remove(name);
-        }
-
-        // Puts every frame where its picture is, for the sprite and for clicks. The engine takes them to be one after another.
-        void Loaded(RsiLoadedEventArgs args)
-        {
-            if (args.Path != path)
-                return;
-
-            var rsi = args.Resource.RSI;
-            foreach (var (name, corners) in art.Corners)
-            {
-                if (!rsi.TryGetState(name, out var state) || !args.AtlasOffsets.TryGetValue(name, out var offsets))
-                    continue;
-
-                for (var f = 0; f < corners.Length; f++)
-                {
-                    for (var i = 0; i < Math.Min(corners[f].Length, state.Icons[f].Length); i++)
-                    {
-                        offsets[f][i] = corners[f][i];
-                        state.Icons[f][i] = new AtlasTexture(state.Icons[f][i].SourceTexture, UIBox2.FromDimensions(corners[f][i], rsi.Size));
-                    }
-                }
-            }
-        }
     }
-
-    /// <summary>Stores the stand-in map that displacement layers load by path before they get a body's own maps.</summary>
-    private void StorePlaceholderMaps()
-    {
-        var sheet = new byte[BodyRigRules.SheetBytes(BodyRigRules.FrameSize)];
-        for (var i = 0; i < sheet.Length; i += 4)
-        {
-            sheet[i] = 128;
-            sheet[i + 1] = 128;
-            sheet[i + 3] = 255;
-        }
-
-        var states = new List<(string, byte[])>();
-        foreach (var slot in BodyRigRules.WarpedSlots)
-        {
-            states.Add((slot, sheet));
-        }
-
-        _resources.Store(PlaceholderMaps, BodyRigRules.FrameSize, states, false);
-    }
-
     /// <summary>A tiling texture cut to where a part shows, every facing taking a different part of the tile.</summary>
     private static byte[] Wound(BodyRigVariant variant, BodyRigFrame? drawn, int part, byte[] texture)
     {
@@ -841,10 +781,7 @@ public sealed class BodyRigVariant
     /// <summary>The map of the flames, among those of clothing.</summary>
     public const string FireState = "fire";
 
-    public static string WoundState(int part, int type)
-    {
-        return $"wound-{part}-{type}";
-    }
+    public const string WoundState = "wound";
 
     /// <summary>What a run of parts over a depth's composite shows in a step of what loops in it; 0 for rest.</summary>
     public static string SliceState(BodyRigSlice slice, int step)

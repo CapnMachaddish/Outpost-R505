@@ -235,7 +235,7 @@ public sealed partial class CustomMarkingSystem
 
         try
         {
-            return _eraseSprites[name] = _resCache.GetResource<RSIResource>(CustomMarkingResources.PathFor(name), false).RSI;
+            return _eraseSprites[name] = _resources.Load(name, _maker);
         }
         catch (Exception e)
         {

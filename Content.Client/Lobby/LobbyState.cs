@@ -1,5 +1,6 @@
 using Content.Client._NF.LateJoin;
 using Content.Client._WG.RoundSetup; // WOLFGATE(RoundSetup)
+using Content.Client._WG.UploadCache; // WOLFGATE(UploadCache)
 using Content.Shared._WG.TitleScreen; // WOLFGATE(TitleScreen)
 using Content.Client.Audio;
 using Content.Client.Eui;
@@ -28,6 +29,7 @@ namespace Content.Client.Lobby
         [Dependency] private IClientConsoleHost _consoleHost = default!;
         [Dependency] private IEntityManager _entityManager = default!;
         [Dependency] private IResourceCache _resourceCache = default!;
+        [Dependency] private WGUploadCacheManager _uploads = default!; // WOLFGATE(UploadCache)
         [Dependency] private IUserInterfaceManager _userInterfaceManager = default!;
         [Dependency] private IGameTiming _gameTiming = default!;
         [Dependency] private IVoteManager _voteManager = default!;
@@ -279,13 +281,11 @@ namespace Content.Client.Lobby
         {
             if (Lobby == null || _gameTicker.LobbyBackground != path)
                 return;
-            // Asked of the cache only once the file is here: a miss is remembered by the cache, and it would then
-            // refuse the file for the rest of the session even after it arrived.
-            if (SymphonyWait.Arrived(_resourceCache, path) && _resourceCache.TryGetResource<TextureResource>(new ResPath(path), out var texture))
+            if (_uploads.GetPicture(new ResPath(path)) is { } sheet)
             {
                 // A sheet made from a GIF plays as an animation over the still background, which is cleared.
                 var animated = SymphonyAnimatedBackground.IsAnimated(path);
-                Robust.Client.Graphics.Texture sheet = texture;
+
                 Lobby.Background.Texture = animated ? null : sheet;
                 Lobby.AnimatedBackground.Play(animated ? sheet : null, animated ? path : null);
                 return;

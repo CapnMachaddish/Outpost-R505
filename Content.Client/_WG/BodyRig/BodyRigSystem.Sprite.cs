@@ -1070,7 +1070,7 @@ public sealed partial class BodyRigSystem
             if (!TryGetTop(sprite, front ? FrontKey : BodyKey, out var top))
                 return;
 
-            index = _sprite.AddRsiLayer(sprite, BodyRigVariant.WoundState(part, type), art, top + 1);
+            index = _sprite.AddRsiLayer(sprite, BodyRigVariant.WoundState, art, top + 1);
             _sprite.LayerMapSet(sprite, key, index);
             worn.Wounds.Add(key, (part, type, front));
         }
@@ -1102,7 +1102,7 @@ public sealed partial class BodyRigSystem
             var ready = drawn == null || variant.FrameWounds.ContainsKey((drawn, part, type)) || MayMake(sprite.Owner, ref _madeWounds, MaxMadeWounds, _unmadeWounds);
             var art = ready ? WoundArt(variant, drawn, part, type) : null;
             if (art != null && layer.ActualRsi != art)
-                _sprite.LayerSetRsi(sprite, index, art, BodyRigVariant.WoundState(part, type));
+                _sprite.LayerSetRsi(sprite, index, art, BodyRigVariant.WoundState);
 
             _sprite.LayerSetOffset(sprite, index, BodyOffset(variant.Rig) + move);
             _sprite.LayerSetVisible(sprite, index, art != null && variant.Rig.Parts[part].Depth[worn.Facing] == BodyRigDepth.Front == front);

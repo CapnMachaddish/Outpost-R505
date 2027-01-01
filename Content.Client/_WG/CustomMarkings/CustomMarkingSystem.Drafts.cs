@@ -3,7 +3,7 @@ using Content.Shared._WG.CustomMarkings;
 namespace Content.Client._WG.CustomMarkings;
 
 // Markings being drawn and not saved, for the character studio's dolls to wear. Each lives under a key only this
-// client knows, loaded outside the resource cache, which can't drop what it loaded, so forgetting one frees it.
+// client knows, and forgetting one frees its sprite.
 public sealed partial class CustomMarkingSystem
 {
     private const string DraftPrefix = "draft-";
@@ -17,7 +17,7 @@ public sealed partial class CustomMarkingSystem
     {
         var key = $"{DraftPrefix}{++_draftCount}";
         Store(key, art.ToPng(), art.GetFrameTimes(), art.Erase, art.PingPongs, art.HasGlow() ? art.Glow : null);
-        if (LoadOutsideCache(key) is not { } rsi)
+        if (MakeSprite(key) is not { } rsi)
         {
             _resources.Remove(key);
             return null;

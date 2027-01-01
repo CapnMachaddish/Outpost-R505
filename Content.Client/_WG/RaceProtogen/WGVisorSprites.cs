@@ -1,9 +1,10 @@
 using System.Linq;
 using Content.Client._WG.BodyRig;
+using Content.Client._WG.MadeSprites;
 using Content.Client.Clickable;
 using Content.Shared._WG.RaceProtogen.Visor;
 using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
+
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.RaceProtogen;
@@ -23,10 +24,9 @@ public sealed class WGVisorSprite(RSI? lit, RSI? glow, int detail, long bytes)
 }
 
 /// <summary>
-/// Turns visors into sprites and keeps the ones shown last. They are loaded outside the resource cache, which never drops
-/// anything, so one that is gone from here goes once no body wears it.
+/// Turns visors into sprites and keeps the ones shown last. One that is gone from here goes once no body wears it.
 /// </summary>
-public sealed class WGVisorSprites(IPrototypeManager prototypes, BodyRigResources resources, IClickMapManager clicks, ISawmill log)
+public sealed class WGVisorSprites(IPrototypeManager prototypes, WGMadeSprites maker, IClickMapManager clicks, ISawmill log)
 {
     /// <summary>The one state of each sprite.</summary>
     public const string State = "visor";
@@ -169,19 +169,13 @@ public sealed class WGVisorSprites(IPrototypeManager prototypes, BodyRigResource
     {
         try
         {
-            resources.Store(FileName, State, size, frames, delays);
-            var resource = new RSIResource();
-            resource.Load(IoCManager.Instance!, BodyRigResources.PathFor(FileName));
-            return resource.RSI;
+            var art = new BodyRigArt(size, new[] { new BodyRigState(State, frames, frames.Count > 1 ? delays : null) }, true);
+            return art.Make(maker, BodyRigResources.PathFor(FileName));
         }
         catch (Exception e)
         {
             log.Error($"A visor didn't load: {e.Message}");
             return null;
-        }
-        finally
-        {
-            resources.Remove(FileName);
         }
     }
 

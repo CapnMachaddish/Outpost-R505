@@ -156,10 +156,10 @@ Where the code differs from the plan below, and why:
   that wraps has two maps. The client takes the second (`ShortMaps`), in which the legs on wrapped parts are bare too,
   for an item whose worn states cover less than `WrapCover` of a human's legs by their click maps: coats, skirts, vests.
   Of an item with several layers only those that cover the legs are wrapped, so a light or a badge isn't cloth.
-- **No RSI in the resource cache.** The engine can't drop an RSI from the cache, so baked variants are loaded with
-  their own `RSIResource` and their click maps are forgotten on eviction (`ClickMapManager.BodyRig.cs`). A
-  displacement layer loads a stored stand-in map by path, and the clothing hook swaps in the body's own RSI.
-  At most 64 variants are kept. The files a sprite was loaded from are removed as soon as it is.
+- **No RSI in the resource cache.** The engine can't drop an RSI from the cache, so baked variants are made by
+  `WGMadeSprites` and their click maps are forgotten on eviction (`ClickMapManager.BodyRig.cs`). A
+  displacement layer loads a shipped stand-in map by path (`plain_maps.rsi`), and the clothing hook swaps in the body's
+  own RSI. At most 64 variants are kept.
 - **Copies.** A clone's limbs are fitted at `CloningEvent`, and one grown from a genetic record once the record is
   applied (`FitStored`): the record has the body itself, and a clone of somebody whose body was blocked since has none. A polymorph's are fitted when it gets its
   `PolymorphedEntityComponent`, before the items are handed over, so its mounts and extra hands take what the body
@@ -701,5 +701,5 @@ every human-shaped screen and decide for each whether it gets a generic part lis
   pixel, and measure a 24-part 64x64 body before step 2 merges.
 - Only one system may subscribe a given component and event pair. Rebuild the layers after
   `HumanoidMarkingsAppliedEvent`, as CustomMarkings does, and check who already listens.
-- A `MemoryContentRoot` can't be unmounted and the resource cache keeps what it loaded. Cap the cached variants.
+- The resource cache keeps what it loaded. Cap the cached variants.
 - A displacement map must never point outside the garment's own frame: neighbouring frames share the texture.

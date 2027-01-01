@@ -144,6 +144,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
         base.Initialize();
 
         _resources = InternetSoundResources.For(_resourceManager);
+        _resourceManager.AddRoot(InternetSoundResources.Prefix, _resources.Files);
 
         // Send-only here; clients register the receiving side.
         _transfer.RegisterTransferMessage(InternetSoundProtocol.TransferKey);

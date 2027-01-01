@@ -18,6 +18,12 @@ public sealed class WolfgateMarkingTile : ContainerButton
     public string? MarkingId { get; }
 
     public WolfgateMarkingTile(string? markingId, string name, IReadOnlyList<SpriteSpecifier>? sprites, Direction direction)
+        : this(markingId, name, new WolfgateMarkingIcon(sprites, direction))
+    {
+    }
+
+    /// <summary>A tile with an icon of its own, such as one of a sprite that has no path.</summary>
+    public WolfgateMarkingTile(string? markingId, string name, WolfgateMarkingIcon icon)
     {
         MarkingId = markingId;
         AddStyleClass(StyleClassTile);
@@ -25,7 +31,7 @@ public sealed class WolfgateMarkingTile : ContainerButton
         ToolTip = name;
         MinSize = new Vector2(TileWidth - 4, 96);
 
-        _icon = new WolfgateMarkingIcon(sprites, direction);
+        _icon = icon;
 
         // Two lines for every tile, so a long name wraps instead of clipping and the grid stays even.
         var label = new WolfgateTileCaption(name, StyleWolfgate.StyleClassCreatorFieldLabel)

@@ -35,7 +35,7 @@ public sealed class CustomMarkingMadeTest
     /// <summary>How many sprites of a hash or a draft the click map, which keeps all it knows, holds on to.</summary>
     private static int Known(IClickMapManager clicks, string hash)
     {
-        var maps = (IDictionary) clicks.GetType().GetField("_rsiMaps", Private)!.GetValue(clicks)!;
+        var maps = (IDictionary) clicks.GetType().GetField("_madeStates", Private)!.GetValue(clicks)!;
         return maps.Keys.Cast<RSI>().Count(rsi => rsi.Path.ToString().Contains($"/{hash}"));
     }
 

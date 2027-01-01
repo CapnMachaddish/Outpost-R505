@@ -38,9 +38,10 @@ public sealed partial class BodyRigSystem
     }
 
     /// <summary>What a weapon's art is shown as on a custom body; null for as it is.</summary>
-    public RSI.State? WholeOf(RSI.State state)
+    /// <returns>The state with its sprite, which has its size: a made state's own is that of the blank it came from.</returns>
+    public (RSI Rsi, RSI.State State)? WholeOf(RSI rsi, RSI.State state)
     {
-        return WholeOf(state.RSI, state.StateId)?.Rsi.TryGetState(WholeState, out var whole) == true ? whole : null;
+        return WholeOf(rsi, state.StateId) is { } made && made.Rsi.TryGetState(WholeState, out var whole) ? (made.Rsi, whole) : null;
     }
 
     private Whole? WholeOf(RSI rsi, RSI.StateId id)

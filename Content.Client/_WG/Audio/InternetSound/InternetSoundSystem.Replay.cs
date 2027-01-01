@@ -2,7 +2,6 @@ using System.Linq;
 using Content.Shared._WG.Audio.InternetSound;
 using Content.Shared._WG.ShipPa;
 using Robust.Client.Replays.Playback;
-using Robust.Client.ResourceManagement;
 using Robust.Shared.Replays;
 using Robust.Shared.Serialization.Markdown.Mapping;
 
@@ -111,8 +110,6 @@ public sealed partial class InternetSoundSystem
                 if (!_replayMounted.Add(asset.Id))
                     continue;
                 _resources.Store(asset.Id, asset.Audio);
-                // Replace a silent cache entry left by release or a previous replay position.
-                _resourceCache.ReloadResource<AudioResource>(broadcast.Path);
             }
         }
         foreach (var id in _replayMounted.ToArray())

@@ -37,7 +37,7 @@ public sealed partial class WGCompanyRankHudSystem : EntitySystem
             // The same row as the job icon and shown when it is. On the Mod layer it takes no slot in the icon column.
             icon = new StatusIconData
             {
-                Icon = new SpriteSpecifier.Texture(path), Priority = job.Priority, VisibleToGhosts = job.VisibleToGhosts,
+                Icon = new SpriteSpecifier.Rsi(path, WGCompanyClientSystem.IconState), Priority = job.Priority, VisibleToGhosts = job.VisibleToGhosts,
                 HideInContainer = job.HideInContainer, HideOnStealth = job.HideOnStealth, ShowTo = job.ShowTo,
                 LocationPreference = job.LocationPreference, Layer = StatusIconLayer.Mod, Offset = job.Offset, IsShaded = job.IsShaded,
                 WgOffsetX = BesideJob,

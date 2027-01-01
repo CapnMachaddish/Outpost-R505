@@ -75,6 +75,7 @@ namespace Content.Client.IoC
             collection.Register<_WG.GameHub.WGGameDataManager>(); // WOLFGATE(GameHub): downloads and caches game data
             collection.Register<_WG.MameArcade.MameArcadeNetManager>(); // WOLFGATE(MameArcade): relays 2-player inputs
             collection.Register<_WG.UploadCache.WGUploadCacheManager>(); // WOLFGATE(UploadCache): keeps shared files on disk across joins
+            collection.Register<_WG.MadeSprites.WGMadeSprites>(); // WOLFGATE(MadeSprites): makes sprites from pictures in memory
         }
     }
 }

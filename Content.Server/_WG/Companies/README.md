@@ -57,8 +57,8 @@ highlights a company). Members also get Overview, Members, Ranks, Ledger and Set
 (pencil, fill, colour pick, palette and the character creator's colour picker, PNG import averaged down to fit) for
 ranks with Design, and the Ranks tab the same editor at 8x8 for each rank's job icon. A member's ID carries their rank
 (`WGCompanyRankIconComponent`; the owner shows the top rank's), every spawned body gets `WGCompanyRankHudComponent`,
-and the client's `WGCompanyRankHudSystem` draws the rank icon beside the HUD job icon, from an in-memory content
-root (`WGCompanyIconResources`). Icons are raw RGBA on the rank row and pushed to every client when they change; logos are raw RGBA in the company row, sent to clients by version on request (`companyart` wipes or
+and the client's `WGCompanyRankHudSystem` draws the rank icon beside the HUD job icon, as a sprite the client put in
+its resource cache (`MadeSprites`). Icons are raw RGBA on the rank row and pushed to every client when they change; logos are raw RGBA in the company row, sent to clients by version on request (`companyart` wipes or
 locks them). Overview links to Crew Setup to find or start company crews, and Crew Setup offers the company when
 creating a crew and on the crew's front page.
 
@@ -209,7 +209,6 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Client/_WG/Companies/HumanoidProfileEditor.Companies.cs`](../../../Content.Client/_WG/Companies/HumanoidProfileEditor.Companies.cs)
 - [`Content.Client/_WG/Companies/WGCompanyApplyWindow.cs`](../../../Content.Client/_WG/Companies/WGCompanyApplyWindow.cs)
 - [`Content.Client/_WG/Companies/WGCompanyClientSystem.cs`](../../../Content.Client/_WG/Companies/WGCompanyClientSystem.cs)
-- [`Content.Client/_WG/Companies/WGCompanyIconResources.cs`](../../../Content.Client/_WG/Companies/WGCompanyIconResources.cs)
 - [`Content.Client/_WG/Companies/WGCompanyJoinActions.cs`](../../../Content.Client/_WG/Companies/WGCompanyJoinActions.cs)
 - [`Content.Client/_WG/Companies/WGCompanyLoadoutWindow.cs`](../../../Content.Client/_WG/Companies/WGCompanyLoadoutWindow.cs)
 - [`Content.Client/_WG/Companies/WGCompanyLogoCanvas.cs`](../../../Content.Client/_WG/Companies/WGCompanyLogoCanvas.cs)
