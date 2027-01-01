@@ -9,6 +9,7 @@ using Content.Shared.Actions;
 using Content.Shared.Humanoid;
 using Content.Shared.Movement.Components;
 using Content.Shared.Standing;
+using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
@@ -317,6 +318,89 @@ public sealed class BodyRigFlowPlayTest : InteractionTest
             entMan.EnsureComponent<NoRotateOnMoveComponent>(uid);
             entMan.System<SharedTransformSystem>().SetLocalRotation(uid, faces.ToAngle());
         }
+    }
+
+    /// <summary>One that turns round and goes the other way steps on, though it is drawn while it still turns.</summary>
+    [Test]
+    public async Task TurningRoundIsNoStepBack()
+    {
+        await Pave();
+        await SetMovementKey(DirectionFlag.East, BoundKeyState.Down);
+        await RunTicks(40);
+        await SetMovementKey(DirectionFlag.East, BoundKeyState.Up);
+        await RunTicks(30);
+        Assert.That(Shown, Is.Null, "It stands, or it would slide backwards for a moment.");
+        await SetMovementKey(DirectionFlag.West, BoundKeyState.Down);
+        var transforms = CEntMan.System<TransformSystem>();
+        var (round, back) = (0.0, 0.0);
+        await Client.WaitPost(() => round = Round());
+        for (var i = 0; i < 20; i++)
+        {
+            await RunTicks(1);
+            await Client.WaitPost(() =>
+            {
+                // The screen is drawn several times a tick.
+                var (remainder, simulates) = (CTiming.TickRemainder, CTiming.InSimulation);
+                CTiming.InSimulation = false;
+                for (var part = 1; part < 4; part++)
+                {
+                    CTiming.TickRemainder = CTiming.TickPeriod * (part / 4.0);
+                    transforms.FrameUpdate(0.008f);
+                    _bodies.FrameUpdate(0.008f);
+                    var now = Round();
+                    // The shorter way round, as a round ends where the next begins.
+                    back = Math.Min(back, now - round - Math.Round(now - round));
+                    round = now;
+                }
+
+                (CTiming.TickRemainder, CTiming.InSimulation) = (remainder, simulates);
+            });
+        }
+
+        Assert.That(CEntMan.GetComponent<TransformComponent>(CPlayer).LocalRotation.GetCardinalDir(), Is.EqualTo(Direction.West), "It went the other way.");
+        Assert.That(back, Is.GreaterThan(-0.001), "It took no step back.");
+        await SetMovementKey(DirectionFlag.West, BoundKeyState.Up);
+
+    }
+
+    /// <summary>One that the server keeps pulling back a little goes on at its gait, and its feet no faster than it gets on.</summary>
+    [Test]
+    public async Task CorrectionsAreNoSteps([Values] bool slowly)
+    {
+        await Pave();
+        await SetKey(EngineKeyFunctions.Walk, slowly ? BoundKeyState.Down : BoundKeyState.Up);
+        await SetMovementKey(DirectionFlag.East, BoundKeyState.Down);
+        await RunTicks(30);
+        await Client.WaitAssertion(() =>
+        {
+            var xforms = CEntMan.System<SharedTransformSystem>();
+            var xform = CEntMan.GetComponent<TransformComponent>(CPlayer);
+            var (round, back, steps) = (Round(), 0.0, 0.0);
+            var start = xform.LocalPosition;
+            for (var i = 0; i < 200; i++)
+            {
+                // A tick's way in four draws, and back by most of it with the next.
+                xforms.SetLocalPositionNoLerp(CPlayer, xform.LocalPosition + new Vector2(i % 5 == 4 ? -0.12f : 0.05f, 0), xform);
+                // Once the screen hangs.
+                _bodies.FrameUpdate(i == 100 ? 0.3f : 0.007f);
+                Assert.That(Shown?.Number, Is.EqualTo(slowly ? 0 : Runs), $"It goes as it did, drawn {i} times.");
+                var gone = Round() - round - Math.Round(Round() - round);
+                (back, steps, round) = (Math.Min(back, gone), steps + gone, Round());
+            }
+
+            Assert.That(back, Is.GreaterThan(-0.001), "It took no step back.");
+            Assert.That(steps, Is.EqualTo((xform.LocalPosition - start).Length() * 32 / (slowly ? WalkStride : RunStride)).Within(0.15), "It made the steps that the ground takes.");
+        });
+        await SetMovementKey(DirectionFlag.East, BoundKeyState.Up);
+        await SetKey(EngineKeyFunctions.Walk, BoundKeyState.Up);
+    }
+
+    /// <summary>How much of a round of its walk the body has done.</summary>
+    private double Round()
+    {
+        var worn = ((IDictionary) typeof(ClientBodyRigSystem).GetField("_worn", Private)!.GetValue(_bodies)!)[CPlayer]!;
+        var flow = worn.GetType().GetField("Flow")!.GetValue(worn)!;
+        return (double) flow.GetType().GetField("Round")!.GetValue(flow)!;
     }
 
     /// <summary>The frames to be made ahead are all of the player's own body, each once: its way first, and the walks before other poses.</summary>
