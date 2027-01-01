@@ -53,7 +53,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
             var hudSystem = entities.System<WolfmedSyntheticHudSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             Assert.That(hudSystem.IsMechanicalBody(body), Is.True);
 
             var torso = Part(entities, body, BodyPartType.Torso);
@@ -121,7 +121,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var hudSystem = entities.System<WolfmedSyntheticHudSystem>();
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, human, BodyPartType.Torso);
             entities.System<WoundSystem>().CreateOrMergeWound(torso, "WGWolfmedGunshotWound", FixedPoint2.New(30));
 
@@ -292,25 +292,28 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
     }
 
     /// <summary>
-    /// The readout draws in the viewport control's own coordinates. <c>ViewportBounds</c> arrives in global
-    /// physical pixels while the handle is already translated to the control's top-left, so a viewport that
-    /// does not start at the window origin used to throw both corner blocks off the screen; and the text
-    /// scale has to carry the UI scale, because those pixels are physical ones.
+    /// The readout draws in window pixels. The engine resets a screen-space overlay's handle to the window's
+    /// origin, so <c>ViewportBounds</c> is used as it comes: a viewport away from the origin, such as a console's
+    /// cockpit view, keeps its own position. A picture stretched wider than its control is cropped to the control.
+    /// The text scale carries the UI scale, because those pixels are physical ones.
     /// </summary>
     [Test]
     public void LayoutFollowsTheViewportControlTest()
     {
         Assert.Multiple(() =>
         {
+            var cropped = WolfmedSyntheticHudLayout.Screen(new UIBox2i(-200, 0, 2120, 1080), new UIBox2i(0, 0, 1920, 1080));
+            Assert.That(cropped, Is.EqualTo(new UIBox2(0f, 0f, 1920f, 1080f)), "a picture wider than its control was not cropped to it.");
+
             foreach (var (x, y, width, height) in new[] { (0, 0, 1920, 1080), (260, 140, 1280, 720), (96, 0, 1600, 900) })
             {
                 var bounds = new UIBox2i(x, y, x + width, y + height);
 
                 foreach (var ui in new[] { 1f, 1.25f, 2f })
                 {
-                    var screen = WolfmedSyntheticHudLayout.Screen(bounds, new Vector2(x, y));
-                    Assert.That(screen.Left, Is.EqualTo(0f), "the readout kept the viewport's global origin.");
-                    Assert.That(screen.Top, Is.EqualTo(0f), "the readout kept the viewport's global origin.");
+                    var screen = WolfmedSyntheticHudLayout.Screen(bounds, bounds);
+                    Assert.That(screen.Left, Is.EqualTo((float) x), "the readout lost the viewport's place in the window.");
+                    Assert.That(screen.Top, Is.EqualTo((float) y), "the readout lost the viewport's place in the window.");
                     Assert.That(screen.Width, Is.EqualTo((float) width));
                     Assert.That(screen.Height, Is.EqualTo((float) height));
 
@@ -368,7 +371,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
             var mobState = entities.System<MobStateSystem>();
             var damage = entities.System<DamageableSystem>();
 
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var hud = entities.EnsureComponent<WolfmedSyntheticHudComponent>(body);
 
             // Small hits spread over the chassis, under the finishing damage so nothing is severed. While
@@ -400,7 +403,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
 
             // The cause the spec names, on a fresh chassis: the micro pump out of it, and that one does
             // stop the machine rather than only telling it that it stopped.
-            var down = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var down = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var downHud = entities.EnsureComponent<WolfmedSyntheticHudComponent>(down);
             shut = down;
 
@@ -459,7 +462,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var hudSystem = entities.System<WolfmedSyntheticHudSystem>();
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var hud = entities.EnsureComponent<WolfmedSyntheticHudComponent>(body);
             hudSystem.Refresh((body, hud));
             Assert.Multiple(() =>
@@ -532,7 +535,8 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
                          (0, 0, 1920, 1080), (0, 0, 1280, 720), (0, 0, 2560, 1351), (96, 40, 1600, 900),
                      })
             {
-                var screen = WolfmedSyntheticHudLayout.Screen(new UIBox2i(x, y, x + width, y + height), new Vector2(x, y));
+                var bounds = new UIBox2i(x, y, x + width, y + height);
+                var screen = WolfmedSyntheticHudLayout.Screen(bounds, bounds);
 
                 foreach (var ui in new[] { 1f, 1.25f })
                 {

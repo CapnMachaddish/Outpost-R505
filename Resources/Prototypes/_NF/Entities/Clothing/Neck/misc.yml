@@ -27,6 +27,7 @@
   name: ascended cultist amulet
   description: "Every time you gaze upon it, you feel as if it is gazing back at you. Summons a drained one that follows the user for a brief period of time. Has a cooldown."
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Item
     size: Tiny
   - type: Sprite
@@ -68,6 +69,7 @@
       color: "#a9b6bd"
       shader: unshaded
   - type: Clothing
+    slots: [ NECK, ARMBANDLEFT, ARMBANDRIGHT ] # WOLFGATE(Clothing): strobes also go in either armband slot
     sprite: _NF/Clothing/Neck/Misc/mercenary_iff.rsi
     clothingVisuals:
       neck:
@@ -75,6 +77,18 @@
       - state: equipped-NECK-on
         color: "#a9b6bd"
         shader: unshaded
+      # WOLFGATE(Clothing) START: worn in an armband slot, the strobe looks the same
+      leftarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#a9b6bd"
+        shader: unshaded
+      rightarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#a9b6bd"
+        shader: unshaded
+      # WOLFGATE END
   - type: Tag
     tags:
     - PetWearable
@@ -99,6 +113,18 @@
       - state: equipped-NECK-on
         color: "#33cc00"
         shader: unshaded
+      # WOLFGATE(Clothing) START: worn in an armband slot, the strobe looks the same
+      leftarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#33cc00"
+        shader: unshaded
+      rightarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#33cc00"
+        shader: unshaded
+      # WOLFGATE END
   - type: Tag
     tags:
     - PetWearable
@@ -123,6 +149,18 @@
       - state: equipped-NECK-on
         color: "#990000"
         shader: unshaded
+      # WOLFGATE(Clothing) START: worn in an armband slot, the strobe looks the same
+      leftarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#990000"
+        shader: unshaded
+      rightarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#990000"
+        shader: unshaded
+      # WOLFGATE END
   - type: Tag
     tags:
     - PetWearable
@@ -147,6 +185,18 @@
       - state: equipped-NECK-on
         color: "#0055cc"
         shader: unshaded
+      # WOLFGATE(Clothing) START: worn in an armband slot, the strobe looks the same
+      leftarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#0055cc"
+        shader: unshaded
+      rightarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#0055cc"
+        shader: unshaded
+      # WOLFGATE END
   - type: Tag
     tags:
     - PetWearable
@@ -171,6 +221,18 @@
       - state: equipped-NECK-on
         color: "#47f8ff"
         shader: unshaded
+      # WOLFGATE(Clothing) START: worn in an armband slot, the strobe looks the same
+      leftarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#47f8ff"
+        shader: unshaded
+      rightarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#47f8ff"
+        shader: unshaded
+      # WOLFGATE END
   - type: Tag
     tags:
     - PetWearable
@@ -195,6 +257,18 @@
       - state: equipped-NECK-on
         color: "#ff8227"
         shader: unshaded
+      # WOLFGATE(Clothing) START: worn in an armband slot, the strobe looks the same
+      leftarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#ff8227"
+        shader: unshaded
+      rightarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#ff8227"
+        shader: unshaded
+      # WOLFGATE END
   - type: Tag
     tags:
     - PetWearable
@@ -219,6 +293,18 @@
       - state: equipped-NECK-on
         color: "#9c0de1"
         shader: unshaded
+      # WOLFGATE(Clothing) START: worn in an armband slot, the strobe looks the same
+      leftarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#9c0de1"
+        shader: unshaded
+      rightarmband:
+      - state: equipped-NECK-off
+      - state: equipped-NECK-on
+        color: "#9c0de1"
+        shader: unshaded
+      # WOLFGATE END
   - type: Tag
     tags:
     - PetWearable

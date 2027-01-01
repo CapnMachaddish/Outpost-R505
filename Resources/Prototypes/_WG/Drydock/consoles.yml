@@ -5,6 +5,8 @@
   id: WGComputerDrydock
   name: drydock console
   components:
+  - type: StationAiWhitelist
+    wgNeedsCamera: true
   - type: Sprite
     sprite: _NF/Structures/Machines/computers.rsi
     layers:
@@ -26,6 +28,8 @@
     - WGRefitGyroscopes
     - WGRefitPower
     - WGRefitLandingThrusters
+    - WGRefitReinforced
+    # - WGRefitPlastitanium # commenting out for balance reasons - being able to go from r-walls to durasteel on any vessel was not ideal
     - WGRefitDurasteel
   - type: DeviceLinkSource
     ports:

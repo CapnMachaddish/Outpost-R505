@@ -38,11 +38,10 @@ namespace Content.Server._WG.Feedback;
 public sealed partial class FeedbackSystem
 {
     /// <summary>Version of the context JSON. Bump it when a field changes meaning or goes away.</summary>
-    public const int ContextSchema = 1;
+    public const int ContextSchema = 2;
 
     private const float NearbyRange = 5f;
     private const int NearbyGroups = 80;
-    private const int ServerLogLines = 40;
     private const int ContainerDepth = 6;
 
     [Dependency] private IPlayerManager _players = default!;
@@ -65,7 +64,52 @@ public sealed partial class FeedbackSystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
-    private JsonObject BuildContext(ICommonSession session, FeedbackSubmitEvent ev, bool screenshot)
+    /// <summary>
+    /// The context but for the admin log, which has to be waited for. The server's half is the one taken when the form was
+    /// opened, if it still has that, and is taken now otherwise.
+    /// </summary>
+    private JsonObject BuildContext(
+        ICommonSession session,
+        FeedbackSubmitEvent ev,
+        FeedbackMoments.Moment? moment,
+        FeedbackLogSlice log,
+        DateTime submitted,
+        bool screenshot)
+    {
+        var captured = moment?.Snapshot is { } held ? JsonNode.Parse(held) as JsonObject : null;
+        var root = captured ?? BuildSnapshot(session);
+        var opened = moment?.OpenedUtc ?? submitted;
+
+        Section(root, "moment", () => new JsonObject
+        {
+            ["captured"] = captured != null ? "open" : "submit",
+            ["opened_utc"] = moment != null ? FeedbackLogJson.Time(moment.OpenedUtc) : null,
+            ["submitted_utc"] = FeedbackLogJson.Time(submitted),
+            ["when"] = ev.Kind == FeedbackKind.Bug ? ev.When.ToString().ToLowerInvariant() : null,
+            ["round_id"] = captured != null && moment != null ? moment.RoundId : _ticker.RoundId,
+            ["round_id_submitted"] = _ticker.RoundId,
+            ["server_started_utc"] = FeedbackLogJson.Time(_startedUtc),
+        });
+
+        var windows = new JsonObject();
+        root["log_window"] = windows;
+        Section(root, "server_log", () =>
+        {
+            var part = FeedbackLogJson.Server(log, opened);
+            windows["server"] = part.Window;
+            return part.Lines;
+        });
+        Section(root, "client", () =>
+        {
+            var part = FeedbackLogJson.Client(ev.ClientLog, opened, submitted);
+            windows["client"] = part.Window;
+            return ClientInfo(ev, part.Lines, screenshot);
+        });
+        return root;
+    }
+
+    /// <summary>The server's half of the context: what the game looks like around the player now.</summary>
+    private JsonObject BuildSnapshot(ICommonSession session)
     {
         var body = session.AttachedEntity is { } attached && Exists(attached) ? attached : (EntityUid?) null;
         var root = new JsonObject { ["schema"] = ContextSchema };
@@ -75,8 +119,6 @@ public sealed partial class FeedbackSystem
         Section(root, "reporter", () => ReporterInfo(session));
         Section(root, "character", () => body is { } uid ? CharacterInfo(uid, session) : null);
         Section(root, "nearby", () => body is { } uid ? NearbyInfo(uid) : null);
-        Section(root, "server_log", ServerLogInfo);
-        Section(root, "client", () => ClientInfo(ev, screenshot));
         return root;
     }
 
@@ -384,26 +426,8 @@ public sealed partial class FeedbackSystem
         };
     }
 
-    private JsonNode ServerLogInfo()
-    {
-        var lines = new JsonArray();
-        foreach (var entry in _buffer.Latest(ServerLogLines))
-        {
-            lines.Add(new JsonObject
-            {
-                ["time_utc"] = entry.Time.ToString("o"),
-                ["level"] = entry.Level,
-                ["sawmill"] = entry.Sawmill,
-                ["message"] = Clean(entry.Message, 4000),
-                ["repeats"] = entry.Repeats,
-            });
-        }
-
-        return lines;
-    }
-
     /// <summary>What the client said about itself, cut to size. None of it is checked.</summary>
-    private static JsonNode ClientInfo(FeedbackSubmitEvent ev, bool screenshot)
+    private static JsonNode ClientInfo(FeedbackSubmitEvent ev, JsonArray log, bool screenshot)
     {
         var info = new JsonObject();
         foreach (var (key, value) in ev.ClientInfo.Take(FeedbackRules.MaxClientInfoEntries))
@@ -411,12 +435,6 @@ public sealed partial class FeedbackSystem
             var name = Clean(key, FeedbackRules.MaxClientInfoKey, false);
             if (name.Length > 0)
                 info[name] = Clean(value, FeedbackRules.MaxClientInfoValue, false);
-        }
-
-        var log = new JsonArray();
-        foreach (var line in ev.ClientLog.Take(FeedbackRules.MaxClientLogLines))
-        {
-            log.Add(Clean(line, FeedbackRules.MaxClientLogLine));
         }
 
         return new JsonObject

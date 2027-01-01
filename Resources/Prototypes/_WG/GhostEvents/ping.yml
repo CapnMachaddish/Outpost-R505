@@ -1,0 +1,11 @@
+# Where a ghost called the others to, when nothing is there. Only ghosts are ever sent it.
+- type: entity
+  id: WGGhostPingSpot
+  name: ghost ping
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Visibility
+    layer: 2
+  - type: TimedDespawn
+    lifetime: 3600

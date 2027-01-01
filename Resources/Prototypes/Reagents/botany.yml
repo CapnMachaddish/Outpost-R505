@@ -5,6 +5,7 @@
   desc: reagent-desc-e-z-nutrient
   flavor: bitter
   color: "#664330"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   physicalDesc: reagent-physical-desc-thick
   plantMetabolism:
     - !type:PlantAdjustNutrition
@@ -16,6 +17,12 @@
         conditions:
         - !type:OrganType
           type: Plant
+      # WOLFGATE(BloodChemistry) START: restores the blood chemistries that name it; Food, which a diona's stomach takes up
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+      # WOLFGATE END
 
 - type: reagent
   id: Left4Zed
@@ -203,6 +210,7 @@
   physicalDesc: reagent-physical-desc-pungent
   flavor: bitter
   color: "#77b58e"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: -33.0
   meltingPoint: -77.7
   plantMetabolism:
@@ -220,9 +228,20 @@
           type: Avali
           shouldHave: false
         # WOLFGATE END
+        # WOLFGATE(BloodChemistry) START: ammonia doesn't burn the bodies it restores
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
         damage:
           types:
             Caustic: 1
+      # WOLFGATE(BloodChemistry) START: ammonia restores Ammonoglobin at half rate, the slower alternative to Amoxla
+      # In Poison so the heart doesn't clear it faster.
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.2
+      # WOLFGATE END
       # WOLFGATE(Species) START: ammonia heals Avali airloss (Starlight); kept in the Poison group so nobody else metabolises it faster
       - !type:HealthChange
         conditions:

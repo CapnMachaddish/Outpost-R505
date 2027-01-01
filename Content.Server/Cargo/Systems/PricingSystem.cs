@@ -34,11 +34,13 @@ public sealed partial class PricingSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private VendingMachinePurchaseSystem _vendingPurchase = default!; // Mono
+    [Dependency] private Content.Server._WG.LazyParts.WGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     /// <inheritdoc/>
     public override void Initialize()
     {
         SubscribeLocalEvent<MobPriceComponent, PriceCalculationEvent>(CalculateMobPrice);
+        WgInitializeFinitePrices(); // WOLFGATE(Shipyard)
 
         _consoleHost.RegisterCommand("appraisegrid",
             "Calculates the total value of the given grids.",
@@ -78,11 +80,11 @@ public sealed partial class PricingSystem : EntitySystem
                     mostValuable.Pop();
             });
 
-            shell.WriteLine($"Grid {gid} appraised to {value} spesos.");
+            shell.WriteLine($"Grid {gid} appraised to {value} thalers.");
             shell.WriteLine($"The top most valuable items were:");
             foreach (var (price, ent) in mostValuable)
             {
-                shell.WriteLine($"- {ToPrettyString(ent)} @ {price} spesos");
+                shell.WriteLine($"- {ToPrettyString(ent)} @ {price} thalers");
             }
         }
     }
@@ -104,7 +106,10 @@ public sealed partial class PricingSystem : EntitySystem
         var totalPartsPresent = partList.Sum(_ => 1);
         var totalParts = partList.Count;
 
-        var partRatio = totalPartsPresent / (double) totalParts;
+        // WOLFGATE: a mob with no body parts, such as a Remade, has none missing
+        // 0/0 is not a number, and that spread to every sum the mob was part of.
+        // var partRatio = totalPartsPresent / (double) totalParts;
+        var partRatio = totalParts == 0 ? 1.0 : totalPartsPresent / (double) totalParts;
         var partPenalty = component.Price * (1 - partRatio) * component.MissingBodyPartPenalty;
 
         args.Price += (component.Price - partPenalty) * (_mobStateSystem.IsAlive(uid, state) ? 1.0 : component.DeathPenalty) * (HasComp<LabGrownComponent>(uid) ? 1.0 : component.LabGrownPenalty); // Frontier - LabGrown
@@ -117,7 +122,8 @@ public sealed partial class PricingSystem : EntitySystem
 
         var price = 0.0;
 
-        foreach (var (_, soln) in _solutionContainerSystem.EnumerateSolutions((entity.Owner, entity.Comp)))
+        price += GetSolutionPrice(entity.Comp, true); // WOLFGATE(LazySolutions): solutions still left as data are priced without making them
+        foreach (var (_, soln) in _solutionContainerSystem.EnumerateSolutions((entity.Owner, entity.Comp), wgMake: false)) // WOLFGATE(LazySolutions)
         {
             var solution = soln.Comp.Solution;
             foreach (var (reagent, quantity) in solution.Contents)
@@ -133,19 +139,21 @@ public sealed partial class PricingSystem : EntitySystem
         return price;
     }
 
-    private double GetSolutionPrice(SolutionContainerManagerComponent component)
+    private double GetSolutionPrice(SolutionContainerManagerComponent component, bool wgHeld = false) // WOLFGATE(LazySolutions): wgHeld leaves out what would overflow
     {
         var price = 0.0;
 
         foreach (var (_, prototype) in _solutionContainerSystem.EnumerateSolutions(component))
         {
+            // WOLFGATE(LazySolutions): one filled past its size loses the rest when it is made
+            var wgShare = wgHeld && prototype.Volume > prototype.MaxVolume ? prototype.MaxVolume.Double() / prototype.Volume.Double() : 1;
             foreach (var (reagent, quantity) in prototype.Contents)
             {
                 if (!_prototypeManager.TryIndex<ReagentPrototype>(reagent.Prototype, out var reagentProto))
                     continue;
 
                 // TODO check ReagentData for price information?
-                price += (float) quantity * reagentProto.PricePerUnit * prototype.GetPriceFactor(reagent.Prototype); // WOLFGATE(WolfChem): a reagent is worth its grade
+                price += (float) quantity * reagentProto.PricePerUnit * prototype.GetPriceFactor(reagent.Prototype) * wgShare; // WOLFGATE(WolfChem): a reagent is worth its grade
             }
         }
 
@@ -253,7 +261,7 @@ public sealed partial class PricingSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev);
 
         if (ev.Handled)
-            return WgBargainPrice(uid, ev.Price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+            return WgFinitePrice(uid, WgBargainPrice(uid, ev.Price)); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
 
         var price = ev.Price;
         //TODO: Add an OpaqueToAppraisal component or similar for blocking the recursive descent into containers, or preventing material pricing.
@@ -271,6 +279,7 @@ public sealed partial class PricingSystem : EntitySystem
         }
 
         price = WgBargainPrice(uid, price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+        price = WgFinitePrice(uid, price); // WOLFGATE(Shipyard): one bad price doesn't zero the sum
 
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {
@@ -280,6 +289,8 @@ public sealed partial class PricingSystem : EntitySystem
                 {
                     price += GetPrice(ent);
                 }
+
+                price = _wgLazyParts.AddUnmadePrice(uid, container.ID, price); // WOLFGATE(LazyParts): parts never made are worth as much
             }
         }
 
@@ -301,7 +312,7 @@ public sealed partial class PricingSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev);
 
         if (ev.Handled)
-            return WgBargainPrice(uid, ev.Price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+            return WgFinitePrice(uid, WgBargainPrice(uid, ev.Price)); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
 
         var price = ev.Price;
         price += GetMaterialsPrice(uid);
@@ -309,7 +320,8 @@ public sealed partial class PricingSystem : EntitySystem
 
         // Can't use static price with stackprice
         var oldPrice = price;
-        price += GetStackPrice(uid);
+        // price += GetStackPrice(uid);
+        price += WgStackPrice(uid, currentGrid); // WOLFGATE(ScratchTickets): tickets resell at half price where they were bought, in a pile too
 
         if (oldPrice.Equals(price))
         {
@@ -318,6 +330,7 @@ public sealed partial class PricingSystem : EntitySystem
         }
 
         price = WgBargainPrice(uid, price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+        price = WgFinitePrice(uid, price); // WOLFGATE(Shipyard): one bad price doesn't zero the sum
 
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {
@@ -327,6 +340,8 @@ public sealed partial class PricingSystem : EntitySystem
                 {
                     price += GetPriceWithVendingDiscount(ent, currentGrid);
                 }
+
+                price = _wgLazyParts.AddUnmadePrice(uid, container.ID, price); // WOLFGATE(LazyParts): parts never made are worth as much
             }
         }
 
@@ -356,6 +371,8 @@ public sealed partial class PricingSystem : EntitySystem
                 {
                     price += GetPriceConditional(ent, true, predicate);
                 }
+
+                price = _wgLazyParts.AddUnmadePrice(uid, container.ID, price); // WOLFGATE(LazyParts): parts never made are worth as much
             }
         }
         return price;

@@ -196,7 +196,7 @@
   parent: BaseMilitaryPowerCell
   components:
   - type: Item
-    size: Tiny
+    size: Small # WOLFGATE(Weapons)
   - type: Sprite
     sprite: _Goobstation/Objects/Weapons/Guns/Ammunition/Magazine/energy_cell_revolver.rsi
   - type: Battery
@@ -238,8 +238,16 @@
             state: lethal
             shader: null
   - type: HitscanBatteryAmmoProvider
-    proto: MediumRedLaser
+    proto: WGTaroIRBeam # WOLFGATE(Weapons)
     fireCost: 62.5
+  # WOLFGATE(Weapons): adjusting the sounds a lil
+  - type: WGCellShot
+    sound:
+      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        pitch: 0.95
+        volume: 1
+        variation: 0.03
 
 - type: entity
   name: x-ray revolver power cell
@@ -264,8 +272,16 @@
             state: xray
             shader: null
   - type: HitscanBatteryAmmoProvider
-    proto: MediumXrayLaser
+    proto: WGTaroXrayBeam # WOLFGATE(Weapons)
     fireCost: 62.5
+  # WOLFGATE(Weapons): adjusting the sounds a lil
+  - type: WGCellShot
+    sound:
+      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        pitch: 1.20
+        volume: 0
+        variation: 0.03
 
 - type: entity
   name: overclocked revolver power cell
@@ -290,8 +306,17 @@
             state: overcharge
             shader: null
   - type: HitscanBatteryAmmoProvider
-    proto: MediumOverchargedLaser
+    proto: WGTaroOverchargedBeam # WOLFGATE(Weapons)
     fireCost: 125
+  # WOLFGATE(Weapons): overclocked is Mateba-adjacent damage-wise so it gets an equally adjacent cooldown
+  - type: WGCellShot
+    delayMultiplier: 2.5
+    sound:
+      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        pitch: 0.70
+        volume: 4
+        variation: 0.03
 
 - type: entity
   name: pulse revolver power cell
@@ -300,6 +325,12 @@
   suffix: Full
   parent: BaseMilitaryPowerCellRevolver
   components:
+  # WOLFGATE(Weapons): No Pulse cells in deposit boxes.
+  - type: Tag
+    tags:
+    - MilitaryPowerCellRevolver
+    - MilitaryPowerCell
+    - SafetyDepositBlacklist
   - type: Sprite
     layers:
     - map: [ "base" ]
@@ -316,8 +347,16 @@
             state: pulse
             shader: null
   - type: HitscanBatteryAmmoProvider
-    proto: MediumPulseLaser
+    proto: WGTaroPulseBeam # WOLFGATE(Weapons)
     fireCost: 62.5
+  # WOLFGATE(Weapons): adjusting the sounds a lil
+  - type: WGCellShot
+    sound:
+      path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+      params:
+        pitch: 0.85
+        volume: 2
+        variation: 0.03
 
 - type: entity
   id: MilitaryPowerCellLMG

@@ -33,7 +33,7 @@
       slotTexture: shoes
       slotFlags: FEET
       stripTime: 3
-      uiWindowPos: 1,0
+      uiWindowPos: 1,1
       strippingWindowPos: 1,3
       displayName: Shoes
     - name: jumpsuit
@@ -47,7 +47,7 @@
       slotTexture: suit
       slotFlags: OUTERCLOTHING
       stripTime: 6
-      uiWindowPos: 1,1
+      uiWindowPos: 1,2
       strippingWindowPos: 1,2
       displayName: Suit
     - name: gloves
@@ -59,14 +59,30 @@
     - name: neck
       slotTexture: neck
       slotFlags: NECK
-      uiWindowPos: 0,2
+      uiWindowPos: 0,3
       strippingWindowPos: 0,1
       displayName: Neck
       offset: 0, 0.03125
+    # WOLFGATE(Species) START: the extra neck slots other species have
+    - name: neck2
+      slotTexture: neck
+      slotFlags: NECK
+      uiWindowPos: 3,4
+      strippingWindowPos: 2,1
+      displayName: Neck2
+      offset: 0, 0.03125
+    - name: neck3
+      slotTexture: neck
+      slotFlags: NECK
+      uiWindowPos: 3,5
+      strippingWindowPos: 3,5
+      displayName: Neck3
+      offset: 0, 0.03125
+    # WOLFGATE END
     - name: mask
       slotTexture: mask
       slotFlags: MASK
-      uiWindowPos: 1,2
+      uiWindowPos: 1,3
       strippingWindowPos: 1,1
       displayName: Mask
       offset: 0, 0.0625
@@ -74,7 +90,7 @@
       slotTexture: glasses
       slotFlags: EYES
       stripTime: 3
-      uiWindowPos: 0,3
+      uiWindowPos: 0,4
       strippingWindowPos: 0,0
       displayName: Eyes
       offset: 0, 0.0625
@@ -82,14 +98,14 @@
       slotTexture: ears
       slotFlags: EARS
       stripTime: 3
-      uiWindowPos: 2,2
+      uiWindowPos: 2,3
       strippingWindowPos: 2,0
       displayName: Ears
       offset: 0, 0.0625
     - name: head
       slotTexture: head
       slotFlags: HEAD
-      uiWindowPos: 1,3
+      uiWindowPos: 1,4
       strippingWindowPos: 1,0
       displayName: Head
       offset: 0, 0.0625
@@ -122,9 +138,7 @@
       stripTime: 3
       uiWindowPos: 2,0
       strippingWindowPos: 2,5
-      dependsOn: outerClothing
-      dependsOnComponents:
-      - type: AllowSuitStorage
+      # WOLFGATE(Species): suit storage needs no outer garment, as for other species
       displayName: Suit Storage
     - name: id
       slotTexture: id
@@ -162,8 +176,50 @@
       slotTexture: wallet
       slotFlags: WALLET
       stripTime: 6
-      uiWindowPos: 2,0
+      uiWindowPos: 1,0
       strippingWindowPos: 2,3
       dependsOn: jumpsuit
       displayName: Wallet
     # End Frontier: wallet slot
+    # WOLFGATE(Species) START: the Mono slots other species have
+    - name: balaclava
+      slotTexture: balaclava
+      slotFlags: BALACLAVA
+      stripTime: 6
+      uiWindowPos: 2,4
+      strippingWindowPos: 3,0
+      displayName: Balaclava
+      offset: 0, 0.0625
+    - name: leftarmband
+      slotTexture: armband_left
+      slotFlags: ARMBANDLEFT
+      stripTime: 6
+      uiWindowPos: 2,2
+      strippingWindowPos: 3,1
+      displayName: Left_armband
+    - name: rightarmband
+      slotTexture: armband_right
+      slotFlags: ARMBANDRIGHT
+      stripTime: 6
+      uiWindowPos: 0,2
+      strippingWindowPos: 3,2
+      displayName: Right_armband
+    - name: helmetcover
+      slotTexture: helmet_cover
+      slotFlags: HELMETCOVER
+      stripTime: 3
+      uiWindowPos: 1,5
+      strippingWindowPos: 3,3
+      dependsOn: head
+      displayName: Helmet cover
+      offset: 0, 0.0625
+    - name: helmetattachment
+      slotTexture: helmet_attachment
+      slotFlags: HELMETATTACHMENT
+      stripTime: 3
+      uiWindowPos: 0,5
+      strippingWindowPos: 3,4
+      dependsOn: head
+      displayName: Helmet_attachment
+      offset: 0, 0.0625
+    # WOLFGATE END

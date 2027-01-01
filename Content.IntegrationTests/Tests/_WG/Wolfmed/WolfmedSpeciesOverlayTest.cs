@@ -50,7 +50,7 @@ public sealed class WolfmedSpeciesOverlayTest : WolfmedGameTest
                     continue;
                 }
 
-                var uid = SEntMan.SpawnEntity(s.Prototype, map.GridCoords);
+                var uid = SEntMan.SpawnAttachedTo(s.Prototype, map.GridCoords);
                 // The species' default markings: the fur, scales or feathers that covered the wounds in play.
                 SEntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(uid, HumanoidCharacterProfile.DefaultWithSpecies(s.ID));
                 bodies[s.ID] = uid;

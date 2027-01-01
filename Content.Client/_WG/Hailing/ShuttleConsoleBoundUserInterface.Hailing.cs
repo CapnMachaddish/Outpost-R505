@@ -1,4 +1,5 @@
 using Content.Client._WG.Hailing;
+using Content.Shared._WG.AdBeacon;
 using Content.Shared._WG.Hailing;
 using Robust.Client.UserInterface;
 
@@ -15,6 +16,8 @@ public sealed partial class ShuttleConsoleBoundUserInterface
 
         _window.HailTargetsRequested += () => SendMessage(new HailTargetsRequestMessage());
         _window.HailRequested += ship => SendMessage(new HailRequestMessage(ship));
+        _window.BroadcastDismissed += id => SendMessage(new WGBroadcastDismissMessage(id));
+        _window.BlockAdsRequested += blocked => SendMessage(new WGShipBlockAdsMessage(blocked));
         _window.HailAnswerRequested += accept => SendMessage(new HailAnswerMessage(accept));
         _window.HailEndRequested += () => SendMessage(new HailEndMessage());
         _window.HailSayRequested += text => SendMessage(new HailSayMessage(text));

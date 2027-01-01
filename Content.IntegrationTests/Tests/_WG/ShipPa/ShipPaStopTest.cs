@@ -22,7 +22,7 @@ public sealed class ShipPaStopTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            var speaker = SEntMan.SpawnEntity("WGWallmountShipPaSpeaker",
+            var speaker = SEntMan.SpawnAttachedTo("WGWallmountShipPaSpeaker",
                 MapData.GridCoords);
             SEntMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
         });

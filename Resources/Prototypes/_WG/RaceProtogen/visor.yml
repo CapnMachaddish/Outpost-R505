@@ -1,0 +1,246 @@
+- type: entity
+  id: WGActionVisorMood
+  name: Hold a Mood
+  description: Hold a mood on your face, or blank it to hide what you feel. Unless it is blank, a laugh, a cry, a scream or a growl shows by itself for a few seconds.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/masks-theater.svg.192dpi.png
+    iconColor: "#86d6cc"
+    event: !type:WGVisorMoodActionEvent
+
+# The moods a visor or a screen can show. One with a name is on the wheel, in this order. One with a label has a face in the visor editor;
+# "face" is the one it starts with there: the eyes, the mouth and two extras.
+- type: wgVisorMood
+  id: WGVisorRest
+  label: wg-visor-mood-rest
+  icon: face-meh
+  order: 0
+  face:
+    parts:
+    - shape: WGVisorGlyphOval
+      pair: true
+      drop: -1
+    - shape: WGVisorGlyphFlat
+      drop: 4
+
+- type: wgVisorMood
+  id: WGVisorCalm
+  name: wg-protogen-visor-calm
+  label: wg-protogen-visor-calm
+  examine: wg-protogen-visor-examine-calm
+  icon: spa
+  order: 1
+  color: "#7fcdb8"
+  face:
+    parts:
+    - shape: WGVisorGlyphHalf
+      pair: true
+      drop: -1
+      size: 9
+    - shape: WGVisorGlyphSmile
+      drop: 4
+      size: 8
+
+- type: wgVisorMood
+  id: WGVisorHappy
+  name: wg-protogen-visor-happy
+  label: wg-protogen-visor-happy
+  examine: wg-protogen-visor-examine-happy
+  icon: face-laugh-beam
+  order: 2
+  color: "#e8cd7a"
+  face:
+    parts:
+    - shape: WGVisorGlyphArcUp
+      pair: true
+      spacing: 3
+      drop: -1
+    - shape: WGVisorGlyphSmile
+      drop: 3
+
+- type: wgVisorMood
+  id: WGVisorSad
+  name: wg-protogen-visor-sad
+  label: wg-protogen-visor-sad
+  examine: wg-protogen-visor-examine-sad
+  icon: face-sad-tear
+  order: 3
+  color: "#7da3dc"
+  face:
+    parts:
+    - shape: WGVisorGlyphSleepy
+      pair: true
+      turn: -2
+    - shape: WGVisorGlyphFrown
+      drop: 4
+      size: 8
+
+- type: wgVisorMood
+  id: WGVisorWorried
+  name: wg-protogen-visor-worried
+  label: wg-protogen-visor-worried
+  examine: wg-protogen-visor-examine-worried
+  icon: face-grimace
+  order: 4
+  color: "#b99ad6"
+  face:
+    parts:
+    - shape: WGVisorGlyphRound
+      pair: true
+      drop: -1
+    - shape: WGVisorGlyphWobble
+      drop: 4
+      size: 9
+
+- type: wgVisorMood
+  id: WGVisorAngry
+  name: wg-protogen-visor-angry
+  label: wg-protogen-visor-angry
+  examine: wg-protogen-visor-examine-angry
+  icon: face-angry
+  order: 5
+  color: "#d98080"
+  face:
+    parts:
+    - shape: WGVisorGlyphAngled
+      pair: true
+      drop: -1
+    - shape: WGVisorGlyphFrown
+      drop: 4
+      size: 8
+
+- type: wgVisorMood
+  id: WGVisorBlank
+  name: wg-protogen-visor-blank
+  label: wg-protogen-visor-blank
+  examine: wg-protogen-visor-examine-blank
+  icon: eye-slash
+  order: 6
+  color: "#5b6168"
+  hides: true
+  face:
+    parts:
+    - {}
+    - shape: WGVisorGlyphFlat
+      size: 15
+
+# Shown for a moment by an emote. Each one looks like the mood it belongs to, but for a visor the player made.
+- type: wgVisorMood
+  id: WGVisorLaugh
+  label: wg-visor-mood-laugh
+  examine: wg-protogen-visor-examine-happy
+  like: WGVisorHappy
+  icon: face-grin-tears
+  order: 7
+  color: "#e8cd7a"
+  emotes:
+  - Laugh
+  face:
+    parts:
+    - shape: WGVisorGlyphSquint
+      pair: true
+      drop: -1
+    - shape: WGVisorGlyphOpen
+      drop: 4
+      size: 12
+
+- type: wgVisorMood
+  id: WGVisorCry
+  label: wg-visor-mood-cry
+  examine: wg-protogen-visor-examine-sad
+  like: WGVisorSad
+  icon: face-sad-cry
+  order: 8
+  color: "#7da3dc"
+  emotes:
+  - Crying
+  - Whine
+  face:
+    parts:
+    - shape: WGVisorGlyphArcDown
+      pair: true
+      drop: -2
+    - shape: WGVisorGlyphFrown
+      drop: 4
+      size: 6
+    - shape: WGVisorGlyphUpright
+      pair: true
+      spacing: 5
+      drop: 2
+
+- type: wgVisorMood
+  id: WGVisorScream
+  label: wg-visor-mood-scream
+  examine: wg-protogen-visor-examine-worried
+  like: WGVisorWorried
+  icon: face-surprise
+  order: 9
+  color: "#b99ad6"
+  emotes:
+  - Scream
+  - Gasp
+  face:
+    parts:
+    - shape: WGVisorGlyphDot
+      pair: true
+      drop: -2
+    - shape: WGVisorGlyphOval
+      drop: 3
+      size: 12
+
+- type: wgVisorMood
+  id: WGVisorGrowl
+  label: wg-visor-mood-growl
+  examine: wg-protogen-visor-examine-angry
+  like: WGVisorAngry
+  icon: face-angry
+  order: 10
+  color: "#d98080"
+  emotes:
+  - Growl
+  - Snarl
+  face:
+    parts:
+    - shape: WGVisorGlyphAngled
+      pair: true
+      drop: -2
+    - shape: WGVisorGlyphZigzag
+      drop: 4
+      size: 9
+
+# Shown by itself while the owner is asleep.
+- type: wgVisorMood
+  id: WGVisorSleep
+  label: wg-visor-mood-sleep
+  examine: wg-protogen-visor-examine-dark
+  icon: moon
+  order: 11
+  dim: 0.4
+  face:
+    parts:
+    - shape: WGVisorGlyphArcDown
+      pair: true
+      drop: 2
+    - {}
+    - shape: WGVisorGlyphDoze
+      side: 3
+      drop: -3
+
+# Shown by itself while the owner is knocked out or dead.
+- type: wgVisorMood
+  id: WGVisorDark
+  label: wg-visor-mood-dark
+  examine: wg-protogen-visor-examine-dark
+  icon: power-off
+  order: 12
+  dim: 0.4
+  face:
+    parts:
+    - shape: WGVisorGlyphCross
+      pair: true
+      size: 9

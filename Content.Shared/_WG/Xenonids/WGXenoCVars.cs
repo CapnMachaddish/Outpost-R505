@@ -7,6 +7,29 @@ namespace Content.Shared._WG.Xenonids;
 [CVarDefs]
 public sealed class WGXenoCVars : CVars
 {
+    /// <summary>Seconds from round start that Aerumna's natural cores stay hardened.</summary>
+    public static readonly CVarDef<int> HiveMaturationSeconds =
+        CVarDef.Create("wg.xeno_hive_maturation_seconds", 3600, CVar.SERVER | CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether weeds from nodes no hive owns, such as a wild drone's, are put away on planet ground nobody is near and
+    /// laid again before anyone sees them.
+    /// </summary>
+    public static readonly CVarDef<bool> WeedsPutAway =
+        CVarDef.Create("wg.xeno_weeds_put_away", true, CVar.SERVER | CVar.SERVERONLY);
+
+    /// <summary>The same for a hive's nodes. One that dies while its weeds are away leaves none for its neighbours to keep.</summary>
+    public static readonly CVarDef<bool> WeedsPutAwayHives =
+        CVarDef.Create("wg.xeno_weeds_put_away_hives", false, CVar.SERVER | CVar.SERVERONLY);
+
+    /// <summary>Seconds nobody has to be near a node before its weeds are put away.</summary>
+    public static readonly CVarDef<float> WeedsPutAwaySeconds =
+        CVarDef.Create("wg.xeno_weeds_put_away_seconds", 120f, CVar.SERVER | CVar.SERVERONLY);
+
+    /// <summary>Weed nodes within a wild drone's reach of its home past which it plants no more; 0 for no limit.</summary>
+    public static readonly CVarDef<int> WildNodeLimit =
+        CVarDef.Create("wg.xeno_wild_node_limit", 0, CVar.SERVER | CVar.SERVERONLY);
+
     public static readonly CVarDef<float> CMXenoDamageDealtMultiplier =
         CVarDef.Create("rmc.xeno_damage_dealt_multiplier", 1f, CVar.REPLICATED | CVar.SERVER);
 

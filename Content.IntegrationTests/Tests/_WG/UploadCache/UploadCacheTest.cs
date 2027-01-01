@@ -38,11 +38,7 @@ public sealed class UploadCacheTest
         await client.WaitAssertion(() =>
         {
             var path = WGUploadCache.Root / relative;
-            Assert.That(clientResources.ContentFileExists(path), Is.True, "the client never mounted the shared file");
-            using var stream = clientResources.ContentFileRead(path);
-            using var copy = new MemoryStream();
-            stream.CopyTo(copy);
-            Assert.That(copy.ToArray(), Is.EqualTo(data));
+            Assert.That(clientCache.Read(path), Is.EqualTo(data), "the client never got the shared file");
             Assert.That(clientResources.UserData.Exists(new ResPath("/wolfgate/upload_cache") / hash), Is.True,
                 "the client did not keep the file on disk");
 
@@ -50,9 +46,8 @@ public sealed class UploadCacheTest
             var manifest = new WGUploadManifestEvent();
             manifest.Files.Add(new WGUploadEntry { Path = "Test/again.bin", Hash = hash, Size = data.Length });
             Assert.That(clientCache.Apply(manifest), Is.Empty, "a cached file was asked for again");
-            Assert.That(clientResources.ContentFileExists(WGUploadCache.Root / "Test/again.bin"), Is.True);
-            Assert.That(clientResources.ContentFileExists(WGUploadCache.Root / relative), Is.False,
-                "a file the list no longer names stayed mounted");
+            Assert.That(clientCache.Read(WGUploadCache.Root / "Test/again.bin"), Is.EqualTo(data));
+            Assert.That(clientCache.Read(path), Is.Null, "a file the list no longer names stayed in memory");
         });
 
         // The server stops sharing it: the client drops it from memory and disk.
@@ -60,7 +55,7 @@ public sealed class UploadCacheTest
         await pair.RunTicksSync(10);
         await client.WaitAssertion(() =>
         {
-            Assert.That(clientResources.ContentFileExists(WGUploadCache.Root / "Test/again.bin"), Is.False);
+            Assert.That(clientCache.Read(WGUploadCache.Root / "Test/again.bin"), Is.Null);
             Assert.That(clientResources.UserData.Exists(new ResPath("/wolfgate/upload_cache") / hash), Is.False);
         });
 

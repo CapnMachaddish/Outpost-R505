@@ -1,5 +1,6 @@
 #nullable enable annotations
 
+using System.Collections.Generic;
 using System.Numerics;
 using Content.Server.Power.Components;
 using Content.Server.Shuttles.Components;
@@ -42,7 +43,7 @@ public sealed class WGFtlDriveTest
 
             AssertStatus(WGFtlDriveStatus.Missing);
 
-            var first = entities.SpawnEntity(Drive, map.GridCoords);
+            var first = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var firstPower = entities.GetComponent<ApcPowerReceiverComponent>(first);
             firstPower.Powered = false;
             AssertStatus(WGFtlDriveStatus.Unpowered);
@@ -50,7 +51,7 @@ public sealed class WGFtlDriveTest
             firstPower.Powered = true;
             AssertStatus(WGFtlDriveStatus.Ready);
 
-            var second = entities.SpawnEntity(Drive, map.GridCoords);
+            var second = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var secondPower = entities.GetComponent<ApcPowerReceiverComponent>(second);
             secondPower.Powered = false;
             AssertStatus(WGFtlDriveStatus.Ready);
@@ -65,7 +66,7 @@ public sealed class WGFtlDriveTest
             entities.DeleteEntity(second);
             AssertStatus(WGFtlDriveStatus.Missing);
 
-            var elsewhere = entities.SpawnEntity(Drive, other.GridCoords);
+            var elsewhere = entities.SpawnAttachedTo(Drive, other.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(elsewhere).Powered = true;
             AssertStatus(WGFtlDriveStatus.Missing);
             entities.DeleteEntity(elsewhere);
@@ -83,8 +84,8 @@ public sealed class WGFtlDriveTest
         {
             var helms = entities.System<ShuttleConsoleSystem>();
             var ui = entities.System<SharedUserInterfaceSystem>();
-            var console = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var console = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             WGFtlDriveStatus Reported()
             {
@@ -97,7 +98,7 @@ public sealed class WGFtlDriveTest
             Assert.That(Reported(), Is.EqualTo(WGFtlDriveStatus.Missing), "A ship with no drive reports none.");
             ui.CloseUi(console, ShuttleConsoleUiKey.Key, actor);
 
-            var drive = entities.SpawnEntity(Drive, map.GridCoords);
+            var drive = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(drive);
             power.Powered = false;
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
@@ -116,7 +117,7 @@ public sealed class WGFtlDriveTest
             helms.Update(0.3f);
             Assert.That(Reported(), Is.EqualTo(WGFtlDriveStatus.Missing), "A drive removed from the ship reaches an open helm.");
 
-            drive = entities.SpawnEntity(Drive, map.GridCoords);
+            drive = entities.SpawnAttachedTo(Drive, map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(drive).Powered = true;
             helms.Update(0.3f);
             Assert.That(Reported(), Is.EqualTo(WGFtlDriveStatus.Ready), "A drive built on the ship reaches an open helm.");
@@ -139,8 +140,8 @@ public sealed class WGFtlDriveTest
         await pair.Server.WaitAssertion(() =>
         {
             var ui = entities.System<SharedUserInterfaceSystem>();
-            var console = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var console = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var grid = map.Grid.Owner;
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
 
@@ -155,7 +156,7 @@ public sealed class WGFtlDriveTest
             RequestJump();
             Assert.That(entities.HasComponent<FTLComponent>(grid), Is.False, "A ship with no drive must not jump.");
 
-            var drive = entities.SpawnEntity(Drive, map.GridCoords);
+            var drive = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(drive);
             power.Powered = false;
             RequestJump();
@@ -165,6 +166,70 @@ public sealed class WGFtlDriveTest
             RequestJump();
             Assert.That(entities.HasComponent<FTLComponent>(grid), Is.True,
                 "The same request must start a jump once the drive works, or the refusals above prove nothing.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A ship under the mass threshold stops a jump only from close by, however near its own helm is to it.</summary>
+    [Test]
+    public async Task SmallShipsBlockAJumpOnlyFromCloseBy()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.EntMan;
+        var xform = entities.System<SharedTransformSystem>();
+        EntityUid console = default, actor = default, other = default;
+
+        EntityUid SpawnPowered(string id, EntityCoordinates coords)
+        {
+            var uid = entities.SpawnAttachedTo(id, coords);
+            var power = entities.GetComponent<ApcPowerReceiverComponent>(uid);
+            power.NeedsPower = false;
+            power.Powered = true;
+            return uid;
+        }
+
+        void RequestJump() => entities.System<SharedUserInterfaceSystem>().RaiseUiMessage(console, ShuttleConsoleUiKey.Key,
+            new ShuttleConsoleFTLPositionMessage
+            {
+                Coordinates = new MapCoordinates(new Vector2(200, 0), map.MapId),
+                Angle = Angle.Zero,
+                Actor = actor,
+            });
+
+        await pair.Server.WaitPost(() =>
+        {
+            console = SpawnPowered("ComputerShuttle", map.GridCoords);
+            SpawnPowered(Drive, map.GridCoords);
+            actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+
+            // Four tiles, about 2 mass: it blocks within some 30 m of the 1536 m a big ship does.
+            var maps = entities.System<SharedMapSystem>();
+            var grid = maps.CreateGridEntity(map.MapId);
+            other = grid.Owner;
+            maps.SetTiles(grid.Owner, grid.Comp, new List<(Vector2i, Tile)>
+            {
+                (new Vector2i(0, 0), new Tile(1)), (new Vector2i(1, 0), new Tile(1)),
+                (new Vector2i(0, 1), new Tile(1)), (new Vector2i(1, 1), new Tile(1)),
+            });
+            SpawnPowered("ComputerShuttle", new EntityCoordinates(other, new Vector2(0.5f, 0.5f)));
+            xform.SetWorldPosition(other, new Vector2(-15, 0));
+        });
+        await pair.RunTicksSync(5);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            entities.System<SharedUserInterfaceSystem>().OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            RequestJump();
+            Assert.That(entities.HasComponent<FTLComponent>(map.Grid.Owner), Is.False, "A small ship close by must stop the jump.");
+            xform.SetWorldPosition(other, new Vector2(-500, 0));
+        });
+        await pair.RunTicksSync(5);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            RequestJump();
+            Assert.That(entities.HasComponent<FTLComponent>(map.Grid.Owner), Is.True, "A small ship far off must not stop the jump.");
         });
         await pair.CleanReturnAsync();
     }

@@ -293,7 +293,8 @@ public sealed partial class GhostRoleSystem : EntitySystem
     private void RemoveRaffleAndUpdateEui(EntityUid entityUid, GhostRoleRaffleComponent raffle)
     {
         _ghostRoleRaffles.Remove(raffle.Identifier);
-        RemComp(entityUid, raffle);
+        if (!raffle.Deleted) // WOLFGATE(Cyborgs): the winner taking the role already removed it, and removing it again logs a warning
+            RemComp(entityUid, raffle);
         UpdateAllEui();
     }
 
@@ -315,6 +316,11 @@ public sealed partial class GhostRoleSystem : EntitySystem
     {
         if (_ghostRoles.ContainsValue(role))
             return;
+
+        // WOLFGATE(Ghost) START: a role already being removed never unregisters again, and its entry broke the count once its body was gone
+        if (role.Comp.LifeStage > ComponentLifeStage.Running)
+            return;
+        // WOLFGATE END
 
         _ghostRoles[role.Comp.Identifier = GetNextRoleIdentifier()] = role;
         UpdateAllEui();

@@ -1,4 +1,5 @@
 using Content.Server.Shuttles.Components;
+using Content.Shared._WG.LazyParts;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.Database;
 using Content.Shared.Doors;
@@ -284,7 +285,8 @@ public sealed partial class WGShipAccessServerSystem
         var children = Transform(grid).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
-            if (_accessReader.GetMainAccessReader(child, out var reader))
+            // Electronics that were never made were never written to.
+            if (!HasComp<WGUnmadeBoardComponent>(child) && _accessReader.GetMainAccessReader(child, out var reader))
                 RestoreReader(reader.Value);
 
             RemComp<WGDoorCodeComponent>(child);

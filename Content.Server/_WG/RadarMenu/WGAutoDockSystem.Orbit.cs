@@ -25,6 +25,12 @@ public sealed partial class WGAutoDockSystem
     private void InitializeOrbit()
     {
         SubscribeLocalEvent<WGAutoOrbitComponent, ShuttleConsoleAutopilotPositionMessage>(OnOrbitOtherAutopilot);
+        SubscribeLocalEvent<WGAutoOrbitComponent, ComponentShutdown>(OnOrbitShutdown);
+    }
+
+    private void OnOrbitShutdown(Entity<WGAutoOrbitComponent> ent, ref ComponentShutdown args)
+    {
+        UnpinShip(_orbitPins, "auto-orbit", ent);
     }
 
     private void OnOrbitRequest(Entity<ShuttleConsoleComponent> ent, ref WGAutoOrbitRequestMessage args)
@@ -39,6 +45,9 @@ public sealed partial class WGAutoDockSystem
     /// </summary>
     public bool TryStartOrbit(Entity<ShuttleConsoleComponent> console, EntityUid planet, bool confirmed, EntityUid? pilot)
     {
+        if (RefusesPilot(console, pilot))
+            return false;
+
         if (!TryComp<WGSectorPlanetComponent>(planet, out var sector) || OrbitRange(sector) is not { } range
             || Transform(console).GridUid is not { } ship || Transform(ship).MapID != Transform(planet).MapID)
         {
@@ -52,6 +61,8 @@ public sealed partial class WGAutoDockSystem
             Tell(console, pilot, "wg-orbit-unsanctioned-unconfirmed", ("planet", Name(planet)));
             return false;
         }
+
+        EndStation(console);
 
         // A new trip replaces a docking.
         if (HasComp<WGAutoDockComponent>(console))
@@ -76,6 +87,7 @@ public sealed partial class WGAutoDockSystem
         htn.Blackboard.SetValue(console.Comp.AutopilotRotationKey, _xform.GetWorldRotation(ship) + MathF.PI);
 
         var request = EnsureComp<WGAutoOrbitComponent>(console);
+        PinShip(_orbitPins, "auto-orbit", console, ship);
         request.Planet = planet;
         request.Pilot = pilot;
         request.NextCheck = _timing.CurTime;

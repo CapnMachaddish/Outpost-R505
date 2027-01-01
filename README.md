@@ -1,7 +1,7 @@
 <!-- WOLFGATE(Branding) START: rebrand from Monolith to Wolfgate -->
 <p align="center"><img alt="Wolfgate" width="800" height="266" src="Resources/Textures/_WG/Branding/Logo/logo.png" /></p>
 
-Wolfgate is a fork of [Monolith](https://github.com/Monolith-Station/Monolith), itself a fork of [Frontier Station 14](https://github.com/new-frontiers-14/frontier-station-14), running on the [Robust Toolbox](https://github.com/space-wizards/RobustToolbox) engine written in C#.
+Wolfgate is an independent project that began from the code of [Monolith](https://github.com/Monolith-Station/Monolith), itself a fork of [Frontier Station 14](https://github.com/new-frontiers-14/frontier-station-14). It runs on the [Robust Toolbox](https://github.com/space-wizards/RobustToolbox) engine written in C#.
 
 This is the primary repo for Wolfgate.
 
@@ -19,13 +19,13 @@ If you want to host or create content for Wolfgate, this is the repo you need. I
 ## Contributing
 
 <!-- WOLFGATE(Branding) START: rebrand contributing section -->
-Contributions are welcome. Wolfgate-specific code lives in `_WG` folders, and edits to upstream files are marked with `// WOLFGATE` comments so they are easy to find when merging from Monolith.
+Contributions are welcome. Wolfgate's own code lives in `_WG` folders, one folder per feature, and edits to files outside them are marked with `// WOLFGATE` comments that name the feature they serve.
 
 We are not accepting translations on this repository.
 <!-- WOLFGATE END -->
 
 <!-- WOLFGATE(Contributing): link the AI content policy -->
-AI use in contributions is covered by the [AI-generated content policy](Docs/_WG/Contributing/AI_POLICY.md).
+AI use in contributions is covered by the [AI policy](Docs/_WG/Contributing/AI_POLICY.md).
 
 ## Building
 
@@ -67,7 +67,7 @@ The scripts below make the job easier.
 ## License
 
 <!-- WOLFGATE(Branding) START: reworded license section for Wolfgate branding -->
-See the REUSE headers for detailed licensing information for each file. The work as a whole is licensed under the GNU Affero General Public License version 3.0.
+Files that carry a REUSE (SPDX) header give their own license. Wolfgate's files under `_WG` carry none and are under the AGPL-3.0 unless their module README says otherwise. The work as a whole is licensed under the GNU Affero General Public License version 3.0.
 
 Licensing inherited from Monolith and Frontier:
 

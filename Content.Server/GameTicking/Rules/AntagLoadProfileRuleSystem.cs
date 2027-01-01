@@ -44,6 +44,10 @@ public sealed partial class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoa
         }
 
         args.Entity = Spawn(species.Prototype);
+        // WOLFGATE(BodyRig) START: an account's raised limits hold for its antagonist too
+        if (args.Session != null)
+            EntityManager.System<Content.Server._WG.BodyRig.BodyRigSystem>().SetWearer(args.Entity.Value, args.Session);
+        // WOLFGATE END
         _humanoid.LoadProfile(args.Entity.Value, profile?.WithSpecies(species.ID));
     }
 }

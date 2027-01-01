@@ -16,7 +16,7 @@ reagent-desc-bicaridine = An analgesic which is highly effective at treating bru
 # Frontier: consistent cryogenics descriptors
 reagent-name-cryoxadone = cryoxadone
 # WOLFGATE(Wolfmed): its bloodloss healing is bookkeeping on a wound host; lost blood is the blood level, which it never raises.
-reagent-desc-cryoxadone = A cryogenics chemical. Useful in treating asphyxiation, but only works in temperatures under 213K. It can treat and rejuvenate plants when applied in small doses. Works regardless of the patient being alive or dead.
+reagent-desc-cryoxadone = A cryogenics chemical. Treats most wounds and asphyxiation and slowly closes bleeds, cut arteries included, but only works in temperatures under 213K. It does not replace lost blood. It can treat and rejuvenate plants when applied in small doses. Works regardless of the patient being alive or dead.
 
 reagent-name-doxarubixadone = doxarubixadone
 reagent-desc-doxarubixadone = A cryogenics chemical. Heals certain types of cellular damage done by Slimes and improper use of other chemicals. Works regardless of the patient being alive or dead.

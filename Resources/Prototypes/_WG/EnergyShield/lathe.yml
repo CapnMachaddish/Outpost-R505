@@ -1,0 +1,57 @@
+# The civilian emitter prints on any autolathe, the tactical one on faction techfabs, the patrol one on the TSF and
+# Caelestinus security techfabs. Each pack is added to those lathes' staticPacks with a WOLFGATE(EnergyShield) marker.
+
+- type: latheRecipe
+  id: WGEnergyShieldCivilian
+  result: WGEnergyShieldCivilian
+  categories:
+  - Tools
+  completetime: 8
+  materials:
+    Steel: 500
+    Plastic: 300
+    Glass: 300
+    Gold: 100
+
+- type: latheRecipe
+  id: WGEnergyShieldMilitary
+  result: WGEnergyShieldMilitary
+  categories:
+  - Tools
+  completetime: 12
+  materials:
+    Steel: 1000
+    Plastic: 600
+    Plasteel: 500
+    Silver: 300
+    Gold: 300
+
+- type: latheRecipePack
+  id: WGEnergyShieldStatic
+  recipes:
+  - WGEnergyShieldCivilian
+
+- type: latheRecipePack
+  id: WGEnergyShieldMilitaryStatic
+  recipes:
+  - WGEnergyShieldCivilian
+  - WGEnergyShieldMilitary
+
+- type: latheRecipe
+  id: WGEnergyShieldPatrol
+  result: WGEnergyShieldPatrol
+  categories:
+  - Tools
+  completetime: 12
+  materials:
+    Steel: 1000
+    Plastic: 600
+    Plasteel: 500
+    Silver: 300
+    Gold: 300
+
+- type: latheRecipePack
+  id: WGEnergyShieldPatrolStatic
+  recipes:
+  - WGEnergyShieldCivilian
+  - WGEnergyShieldPatrol

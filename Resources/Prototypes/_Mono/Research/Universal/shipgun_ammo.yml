@@ -10,7 +10,7 @@
   - CharonApheSlugUniversal
   - CharonEmpSlugUniversal
   technologyPrerequisites:
-  - UniversalPlastitaniumCore
+  - UniversalMaterialResearchT2
   position: 0, -19
 
 - type: technology
@@ -39,7 +39,7 @@
   - ASM220TorpedoHESACLOSUniversal
   - ASM220TorpedoECMUniversal
   technologyPrerequisites:
-  - UniversalPlastitaniumCore
+  - UniversalMaterialResearchT2
   position: 1, -18
 
 - type: technology
@@ -108,5 +108,5 @@
   - QuasarAcceleratorUniversal
   technologyPrerequisites:
   - UniversalLightFighterOrdinance
-  - UniversalPlastitaniumCore
+  - UniversalMaterialResearchT2
   position: 0, -20

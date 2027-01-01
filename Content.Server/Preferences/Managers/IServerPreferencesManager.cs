@@ -7,7 +7,7 @@ using Robust.Shared.Player;
 
 namespace Content.Server.Preferences.Managers
 {
-    public interface IServerPreferencesManager
+    public partial interface IServerPreferencesManager // WOLFGATE(VgContracts): declare payment methods in the contract module
     {
         void Init();
 
@@ -22,6 +22,9 @@ namespace Content.Server.Preferences.Managers
         bool HavePreferencesLoaded(ICommonSession session);
         Task RefreshPreferencesAsync(ICommonSession session, CancellationToken cancel);
         void ResendPreferences(NetUserId userId); // WOLFGATE(Feedback): push a server-side change such as the bank balance to the client
+        // WOLFGATE(BioAugments): settle chemical deposits and withdrawals after the character slot is saved
+        Task<bool> TryChangeChemicalBalance(NetUserId user, int slot, HumanoidCharacterProfile expected,
+            Content.Shared._WG.BioAugments.WGBankedChemical chemical, int delta);
         Task SetProfile(NetUserId userId, int slot, ICharacterProfile profile,
             bool authoritative = true); // Mono
     }

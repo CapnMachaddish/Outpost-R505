@@ -1,0 +1,8 @@
+# A Canine asks someone into its pack.
+- type: alert
+  id: WGPackAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+  name: wg-canine-pack-alert-name
+  description: wg-canine-pack-alert-desc

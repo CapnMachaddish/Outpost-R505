@@ -1,14 +1,18 @@
 using System.Numerics;
+using Content.Client._WG.BodyRig;
+using Content.Shared.Holopad;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Map;
 using Robust.Shared.Timing;
 
 namespace Content.Client._WG.Hailing;
 
 /// <summary>
 /// The hail window's viewscreen: the person on the other end from the waist up behind scanlines, or
-/// static with a caption while there is nobody to show.
+/// static with a caption while there is nobody to show. An AI is shown as the hologram it picked.
 /// </summary>
 public sealed class HailScreen : Control
 {
@@ -26,7 +30,14 @@ public sealed class HailScreen : Control
     private readonly Label _nameLabel;
     private readonly Label _captionLabel;
 
+    private readonly IEntityManager _entities = IoCManager.Resolve<IEntityManager>();
+
     private bool _feed;
+    private NetEntity? _person;
+
+    /// <summary>The stand-in that carries an AI's hologram, and the layers it was made from.</summary>
+    private EntityUid? _hologram;
+    private PrototypeLayerData[]? _hologramLayers;
     private string _noVisual = string.Empty;
 
     public HailScreen()
@@ -45,7 +56,7 @@ public sealed class HailScreen : Control
         });
 
         // Taller than the screen on purpose, so the legs run off the bottom edge.
-        AddChild(_view = new SpriteView
+        AddChild(_view = new BodyRigSpriteView
         {
             OverrideDirection = Direction.South,
             Scale = new Vector2(SpriteScale, SpriteScale),
@@ -99,12 +110,74 @@ public sealed class HailScreen : Control
         _shipLabel.Text = ship;
         _nameLabel.Text = name;
 
-        if (person is { } target)
+        _person = person;
+        if (!UpdateHologram())
+            ShowPerson();
+
+        _view.Visible = true;
+    }
+
+    private void ShowPerson()
+    {
+        if (_person is { } target)
             _view.SetEntity(target);
         else
             _view.SetEntity(null);
+    }
 
-        _view.Visible = true;
+    /// <summary>
+    /// Shows the hologram of whoever is on the call, if they have one. False if they don't, or haven't reached this
+    /// client yet.
+    /// </summary>
+    private bool UpdateHologram()
+    {
+        if (!_entities.TryGetEntity(_person, out var person)
+            || !_entities.TryGetComponent(person, out HolographicAvatarComponent? avatar)
+            || avatar.LayerData is not { Length: > 0 } layers)
+        {
+            ClearHologram();
+            return false;
+        }
+
+        if (_hologram is { } shown && _entities.EntityExists(shown) && _hologramLayers == layers)
+        {
+            _view.SetEntity(shown);
+            return true;
+        }
+
+        ClearHologram();
+        // Kept before anything is put on it, so that it is deleted again whatever goes wrong below.
+        var hologram = _entities.Spawn(null, MapCoordinates.Nullspace);
+        _hologram = hologram;
+        var sprite = _entities.EnsureComponent<SpriteComponent>(hologram);
+        var sprites = _entities.System<SpriteSystem>();
+        foreach (var layer in layers)
+        {
+            sprites.AddLayer((hologram, sprite), layer, null);
+        }
+
+        _hologramLayers = layers;
+        _view.SetEntity(hologram);
+        return true;
+    }
+
+    private void ClearHologram()
+    {
+        if (_hologram is not { } hologram)
+            return;
+
+        _hologram = null;
+        _hologramLayers = null;
+        _view.SetEntity(null);
+        // It can be on its way out already, with every other entity, as the client leaves a server.
+        if (_entities.TryGetComponent(hologram, out MetaDataComponent? meta) && meta.EntityLifeStage < EntityLifeStage.Terminating)
+            _entities.DeleteEntity(hologram);
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+        ClearHologram();
     }
 
     /// <summary>
@@ -113,6 +186,7 @@ public sealed class HailScreen : Control
     public void ShowDivine(string name)
     {
         _feed = false;
+        ClearHologram();
         _view.Visible = false;
         _view.SetEntity(null);
         _shipLabel.Text = string.Empty;
@@ -128,6 +202,7 @@ public sealed class HailScreen : Control
     public void ShowStatic(string caption, string ship = "")
     {
         _feed = false;
+        ClearHologram();
         _view.Visible = false;
         _view.SetEntity(null);
         _shipLabel.Text = ship;
@@ -145,6 +220,11 @@ public sealed class HailScreen : Control
 
         if (!_feed)
             return;
+
+        // An AI can reach this client after the call opens, and can change its figure during it.
+        var hadHologram = _hologram != null;
+        if (!UpdateHologram() && hadHologram)
+            ShowPerson();
 
         var live = _view.Entity != null;
         _noise.Static = !live;

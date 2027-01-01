@@ -1,0 +1,37 @@
+# The Quiet Circle: words without a sound between a Skrell and up to three others.
+- type: collectiveMind
+  id: WGQuietCircle
+  name: wg-quiet-circle-name
+  keycode: 'q'
+  color: "#8fd6c8"
+
+- type: entity
+  id: WGActionQuietCircle
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    # The power checks the distance itself, so that someone far away can still be let go.
+    range: 12
+    checkCanAccess: false
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+    event: !type:WGSkrellCircleActionEvent
+
+- type: alert
+  id: WGQuietCircleAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+  name: wg-quiet-circle-ask-name
+  description: wg-quiet-circle-ask-desc
+
+# Shown to everyone in a circle. A click leaves it.
+- type: alert
+  id: WGQuietCircle
+  clickEvent: !type:WGLeaveCircleAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/brain.svg.192dpi.png
+  name: wg-quiet-circle-alert-name
+  description: wg-quiet-circle-alert-desc

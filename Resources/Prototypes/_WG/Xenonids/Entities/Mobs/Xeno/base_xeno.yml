@@ -41,6 +41,7 @@
     whitelist:
       components:
       - EntityStorage
+  - type: GravityAffected
   - type: Damageable
     damageContainer: Xeno
   - type: Destructible
@@ -52,12 +53,17 @@
     - Alive
     - Critical
     - Dead
-  # WOLFGATE: RMC's Language is cut; every xeno speaks and understands what the crew does, so a lesser drone is heard by the hive
+  # WOLFGATE: RMC's Language is cut; every xeno speaks and understands what the crew does, so a lesser drone is heard by the hive.
+  # It starts out in the first one spoken, and can switch to its own to talk aloud in private.
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
+    - Xeno
     understands:
     - TauCetiBasic
+    - Xeno
+  # WOLFGATE: an evolved xeno or a queued larva is never made sentient, and without this it understands no language
+  - type: LanguageSpeaker
   - type: MobThresholds
     thresholds:
       0: Alive
@@ -94,6 +100,7 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.2
     baseSprintSpeed: 4
+    weightlessAcceleration: 1.5 # Slightly more maneuverable in space.
   - type: Climbing
   - type: Insulated
   - type: Input
@@ -241,6 +248,8 @@
     relayOverlay: false
     action: ActionToggleNightVision
     lightingColor: "#FFFFFF32"
+  # RMC's night vision overlay: with night vision on, hive structures and mobs show through walls
+  - type: WGXenoVision
   - type: ParalyzeOnPullAttemptImmune
   - type: InfectOnPullAttemptImmune
   - type: GhostTakeoverAvailable
@@ -291,7 +300,10 @@
   - type: AffectableByWeeds
   - type: ComplexInteraction
   - type: UserLimitHits
-  - type: MovementIgnoreGravity
+  - type: MovementAlwaysTouching
+  - type: WGXenoGrip
+  - type: WGXenoVacuum
+  - type: WGXenoSpoils # butchered for chitin or dissected for its heart, by tier
   # WOLFGATE: cut DisableConstruction
   - type: XenoAnnounceDeath
     message: cm-xeno-death
@@ -304,7 +316,51 @@
     - Xeno
   - type: RMCNightVisionVisible
   # WOLFGATE: cut CrashLandable
-  # WOLFGATE: cut UserBlacklistActivatableUI
+  # WOLFGATE: stands in for RMC's UserBlacklistActivatableUI. Whatever isn't listed is closed to xenos: add only what they need
+  - type: WGXenoEquipment
+    hive:
+      components:
+      - Xeno
+      - XenoFriendly
+      - HiveMember
+      - XenoEgg
+      - DestroyedXenoEgg
+      - XenoFruit
+      - XenoWeeds
+      - XenoWallWeeds
+      - XenoConstruct
+      - XenoNest
+      - XenoNestSurface
+      - XenoTunnel
+      - XenoResinHole
+      - XenoSensor
+      - XenoAcidHole
+      - EggMorpher
+      - HiveConstructionNode
+      - RepairableXenoStructure
+      - DesignNode
+      - HiveCore
+      - HivePylon
+      - HiveCluster
+      - RecoveryNode
+      - PlasmaTree
+      - AcidPillar
+      - WGHiveHeart
+    handled:
+      components:
+      - MobState
+      - Door
+      - VentEntrance
+      - XenoAcidHoleWall
+      - VehicleEnter
+      - VehicleExit
+    furniture:
+      components:
+      - EntityStorage
+      - Strap
+    machines:
+      components:
+      - ApcPowerReceiver
   - type: ActiveInputMover
   - type: HiveTracker
     trackerModes:
@@ -376,6 +432,8 @@
   id: CMXenoPuller
   components:
   - type: Puller
+  # Wolfmed: a Downed body can't struggle out of a xeno's grip
+  - type: WolfmedInescapableGrip
 
 - type: entity
   abstract: true
@@ -383,7 +441,7 @@
   components:
   - type: CombatMode
     canDisarm: true
-    disarmFailChance: 0
+    disarmFailChance: 0.10 # one shove doesn't always land
   - type: MeleeWeapon
     autoAttack: true
     widePrimary: true
@@ -393,8 +451,9 @@
       collection: RCMXenoClaw
     animation: RMCWeaponArcXenoClaw
     damage:
-      groups:
-        Brute: 12
+      types:
+        Slash: 9.6
+        Piercing: 2.4
     soundSwing:
       path: /Audio/_WG/Xenonids/Weapons/alien_claw_swipe.ogg
       params:
@@ -406,6 +465,9 @@
       - Xeno
   - type: Tackle
   - type: XenoClaws
+  # Wolfmed: claw and tail hits are Claw hits, which leave the claw laceration
+  - type: WolfmedDamageCause
+    cause: Claw
 
 - type: entity
   abstract: true
@@ -474,8 +536,8 @@
   components:
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
     tailRange: 2.5
 
 - type: entity

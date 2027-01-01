@@ -23,7 +23,7 @@ public readonly record struct WGAugmentIconLayer(RSI.State State, Color Color);
 /// A sprite cropped to its opaque pixels and scaled to fill the control, so a limb that takes a corner of its frame
 /// reads as large as an item that fills it.
 /// </summary>
-public sealed class WGAugmentIcon : Control
+public sealed partial class WGAugmentIcon : Control
 {
     [Dependency] private IResourceManager _resources = default!;
 
@@ -96,7 +96,7 @@ public sealed class WGAugmentIcon : Control
 }
 
 /// <summary>Finds the sprite that stands for an augment, a style or a natural part in the creator.</summary>
-public sealed class WGAugmentIcons
+public sealed partial class WGAugmentIcons
 {
     private static readonly IReadOnlyList<WGAugmentIconLayer> None = Array.Empty<WGAugmentIconLayer>();
 
@@ -165,7 +165,8 @@ public sealed class WGAugmentIcons
         return layers;
     }
 
-    private IReadOnlyList<WGAugmentIconLayer> Of(SpriteSpecifier specifier)
+    /// <summary>Resolve an explicit icon from a procedure or augment prototype.</summary>
+    public IReadOnlyList<WGAugmentIconLayer> Of(SpriteSpecifier specifier)
     {
         switch (specifier)
         {
@@ -181,15 +182,18 @@ public sealed class WGAugmentIcons
     }
 
     /// <summary>The visible sprite layers of an entity as it spawns.</summary>
-    private IReadOnlyList<WGAugmentIconLayer> Of(EntProtoId id)
+    public IReadOnlyList<WGAugmentIconLayer> Of(EntProtoId id)
     {
-        if (Entities.TryGetValue(id.Id, out var cached))
-            return cached;
+        lock (Entities)
+        {
+            if (Entities.TryGetValue(id.Id, out var cached))
+                return cached;
+        }
 
         var layers = new List<WGAugmentIconLayer>();
         if (_proto.HasIndex(id))
         {
-            var dummy = _entities.SpawnEntity(id, MapCoordinates.Nullspace);
+            var dummy = _entities.Spawn(id, MapCoordinates.Nullspace);
             if (_entities.TryGetComponent(dummy, out SpriteComponent? sprite))
             {
                 foreach (var spriteLayer in sprite.AllLayers)
@@ -203,7 +207,11 @@ public sealed class WGAugmentIcons
             _entities.DeleteEntity(dummy);
         }
 
-        Entities[id.Id] = layers;
+        lock (Entities)
+        {
+            Entities[id.Id] = layers;
+        }
+
         return layers;
     }
 

@@ -14,6 +14,7 @@ public sealed partial class ClickableSystem : EntitySystem
     [Dependency] private IClickMapManager _clickMapManager = default!;
     [Dependency] private SharedTransformSystem _transforms = default!;
     [Dependency] private SpriteSystem _sprites = default!;
+    [Dependency] private Content.Client._WG.BodyRig.BodyRigSystem _wgBodies = default!; // WOLFGATE(BodyRig)
 
     private EntityQuery<ClickableComponent> _clickableQuery;
     private EntityQuery<TransformComponent> _xformQuery;
@@ -92,6 +93,11 @@ public sealed partial class ClickableSystem : EntitySystem
                 continue;
             }
 
+            // WOLFGATE(BodyRig) START: what is refitted to a custom body isn't drawn where its art has it
+            if (_wgBodies.IsRefitted(entity.Owner, layer))
+                continue;
+            // WOLFGATE END
+
             // Check the layer's texture, if it has one
             if (layer.Texture != null)
             {
@@ -114,7 +120,7 @@ public sealed partial class ClickableSystem : EntitySystem
             var layerLocal = Vector2.Transform(localPos, inverseMatrix);
 
             // Convert to image coordinates
-            var layerImagePos = (Vector2i) (layerLocal * EyeManager.PixelsPerMeter * new Vector2(1, -1) + rsiState.Size / 2f);
+            var layerImagePos = (Vector2i) (layerLocal * EyeManager.PixelsPerMeter * new Vector2(1, -1) + rsi.Size / 2f); // WOLFGATE(MadeSprites): a made state keeps the size of the blank it came from
 
             // Next, to get the right click map we need the "direction" of this layer that is actually being used to draw the sprite on the screen.
             // This **can** differ from the dir defined before, but can also just be the same.

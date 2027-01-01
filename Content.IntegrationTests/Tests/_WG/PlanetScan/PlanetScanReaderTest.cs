@@ -127,6 +127,8 @@ public sealed class PlanetScanReaderTest
 
             Assert.That(reader.TryRead(carcinoma, null, reading), Is.True);
             Assert.That(reading.Sanctioned, Is.False);
+            // Report 3034: its header tag says so, above the rest of the hazards.
+            Assert.That(reading.Quarantined, Is.True, "Carcinoma doesn't read as quarantined.");
             Assert.That(reading.Hazards, Does.Contain(new LocId("wg-planet-scan-hazard-unsanctioned")));
             // Its air is mostly carbon dioxide (_WG/PlanetVents).
             Assert.That(reading.Breathable, Is.False, "Carcinoma's carbon dioxide reads as breathable.");
@@ -164,6 +166,7 @@ public sealed class PlanetScanReaderTest
             Assert.That(reading.Radius, Is.EqualTo(radius).Within(0.01f));
             Assert.That(reading.Surface, Is.True);
             Assert.That(reading.Sanctioned, Is.True);
+            Assert.That(reading.Quarantined, Is.False);
             Assert.That(reading.Climate, Is.EqualTo(new LocId("wg-planet-scan-climate-verda")));
             Assert.That(reading.Gravity, Is.EqualTo(1f).Within(0.01f));
             Assert.That(reading.Temperature, Is.EqualTo(288.15f).Within(0.01f));

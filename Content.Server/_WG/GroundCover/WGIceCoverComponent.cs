@@ -13,7 +13,10 @@ public sealed partial class WGIceCoverComponent : Component
 /// <summary>One chunk's water and how far its ice has spread in from the shore, or thawed back out.</summary>
 public sealed class WGIceChunk
 {
-    /// <summary>Each water tile's water entity, by its index in the chunk.</summary>
+    /// <summary>Natural lake cells, independent of mapped legacy water entities.</summary>
+    public readonly List<int> Terrain = new();
+
+    /// <summary>Mapped water entities by index in the chunk.</summary>
     public readonly Dictionary<int, EntityUid> Waters = new();
 
     /// <summary>Tiles from each water tile to the nearest shore: 1 at the edge, 0 where there's no water.</summary>

@@ -230,6 +230,13 @@
     - InsectBlood
     - AmmoniaBlood
     - ZombieBlood
+    - WGChlorocruorinBlood
+    - WGHaemerythrinBlood
+    - WGPinnaglobinBlood
+    - WGMelanocruorinBlood
+    - WGCoboglobinBlood
+    - WGHaemovanadinBlood
+    - WGCryoglobinBlood
 
 - type: Tag
   id: WGRemade

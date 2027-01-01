@@ -10,7 +10,9 @@ namespace Content.Client._WG.ShipAdmin;
 /// </summary>
 public sealed class WGShipAdminCompass : Control
 {
-    private static readonly Color ArrowColour = Color.FromHex("#D9A441");
+    /// <summary>The colour of the arrow and the dot.</summary>
+    public Color Colour = Color.FromHex("#D9A441");
+
     private readonly List<Vector2> _arrow = new() { default, default, default };
 
     private Vector2? _direction;
@@ -52,7 +54,7 @@ public sealed class WGShipAdminCompass : Control
         var radius = MathF.Min(PixelSize.X, PixelSize.Y) / 2f;
         if (_here)
         {
-            handle.DrawCircle(centre, radius * 0.4f, ArrowColour);
+            handle.DrawCircle(centre, radius * 0.4f, Colour);
             return;
         }
 
@@ -63,6 +65,6 @@ public sealed class WGShipAdminCompass : Control
         _arrow[0] = centre + along * radius;
         _arrow[1] = centre - along * radius * 0.7f + across * radius * 0.65f;
         _arrow[2] = centre - along * radius * 0.7f - across * radius * 0.65f;
-        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _arrow, ArrowColour);
+        handle.DrawPrimitives(DrawPrimitiveTopology.TriangleList, _arrow, Colour);
     }
 }

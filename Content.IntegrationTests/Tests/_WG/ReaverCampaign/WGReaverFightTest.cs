@@ -330,6 +330,47 @@ public sealed class WGReaverFightTest : WGReaverTestBase
         });
     }
 
+    /// <summary>A patrol called back to a stronghold that did not send it defends that one: it goes for the ship shelling it, then circles it.</summary>
+    [Test]
+    public async Task APatrolDefendsTheStrongholdThatCalledIt()
+    {
+        await StartCampaign();
+        await Server.WaitAssertion(() =>
+        {
+            var campaign = Server.System<WGReaverCampaignSystem>();
+            var transform = Server.System<SharedTransformSystem>();
+            var near = Home.Neighbour(1);
+            var sender = FoundAt(Home);
+            var caller = FoundAt(near);
+            Assert.That(campaign.TryLaunchPatrol(sender), Is.True);
+            var patrol = campaign.Patrols().Single().Owner;
+            var comp = SEntMan.GetComponent<WGReaverPatrolComponent>(patrol);
+            transform.SetWorldPosition(Hull(patrol, "lead"), CentreOf(near) + new Vector2(0f, -1500f));
+            var ship = SpawnGrid(CentreOf(near) + new Vector2(0f, 4000f), "Test Gunship");
+            Board(ship);
+
+            // No sortie can be sent, so the patrol called back answers the shelling.
+            SEntMan.GetComponent<WGReaverStrongholdComponent>(caller).NextSortie = STiming.CurTime + TimeSpan.FromHours(1);
+            ShootAt(caller, "lead", ship);
+            campaign.CheckStrongholds();
+            Assert.That(comp.Recalled, Is.True);
+            Assert.That(comp.Stronghold, Is.EqualTo(sender), "It is still the sender's patrol.");
+            Assert.That(comp.Intercepting, Is.EqualTo(ship));
+
+            campaign.CheckIntercepts();
+            Assert.That(comp.Intercepting, Is.EqualTo(ship), "Its leash is measured from the stronghold it defends.");
+
+            // The crew has lost its target, so the chase is over.
+            Assert.That(Server.System<WGEncounterSystem>().SetOrders(patrol, "lead",
+                new List<WGCrewObjective> { new() { Kind = WGCrewObjectiveKind.GoTo, Position = comp.Home, Range = 600f } }), Is.True);
+            campaign.CheckIntercepts();
+            Assert.That(comp.Intercepting, Is.Null);
+            var orders = Orders(patrol, "lead");
+            Assert.That(orders.Select(order => order.Kind), Is.EqualTo(new[] { WGCrewObjectiveKind.GoTo, WGCrewObjectiveKind.Circle }));
+            Assert.That(orders[1].Target, Is.EqualTo(SEntMan.GetNetEntity(Hull(caller, "lead"))));
+        });
+    }
+
     /// <summary>A hub with a reinforcement docked, or hit from beyond a sortie's reach, sends no pack.</summary>
     [Test]
     public async Task NoSortieWithReinforcementsDockedOrAnAttackerOutOfReach()

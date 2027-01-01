@@ -26,7 +26,7 @@ rmc-xeno-dancer-description = You trade your spit, acid ball, acid spray, corros
    - Tail Lance, which can be used as a normal tail stab or one that has 1/3rd the cooldown, much less damage, but ignores armor.
    - Impale an enemy for your base slash damage and pierce some armor, hitting twice on marked.
    - Trip an enemy to disarm them, or stun them if marked.
-   - Cause critical marks on nearby enemies if you crit or kill an enemy. These act like normal marks, but impale and tail trip will have no cooldown if used on a critical marked enemy. Additionally, hitting an critical marked enemy with your slash or tail lash will end the cooldowns of both impale and tail trip.
+   - Cause critical marks on nearby enemies if you crit or kill an enemy. These act like normal marks, but impale and tail trip will have no cooldown if used on a critical marked enemy. Hitting a critical marked enemy with your slash or tail lash ends the cooldowns of both impale and tail trip.
    - Gain a temporary speed boost that allows you to move through enemies and allies, as well as dodge every 3rd projectile instead of every 6th.
 rmc-xeno-dancer-popup = A performance fit for a Queen, this one will become my instrument of death.
 
@@ -73,7 +73,7 @@ rmc-xeno-gardener-description = You trade your choice of resin secretions, corro
 rmc-xeno-gardener-popup = The glory of gardening: hands in the weeds, head in the dark, heart with resin.
 
 rmc-xeno-healer-name = Healer
-rmc-xeno-healer-description = You lose your choice of resin secretions, a chunk of your slash damage, and you will experience a slighty-increased difficulty in tackling hosts in exchange for strong pheromones, and the ability to heal your sisters wounds.
+rmc-xeno-healer-description = You lose your choice of resin secretions, a chunk of your slash damage, and you will experience a slightly increased difficulty in tackling hosts in exchange for strong pheromones, and the ability to heal your sisters wounds.
     You gain the ability to:
     - Plant up to 3 lesser resin fruits
     - Heal sisters by using plasma and some of your health.
@@ -85,7 +85,7 @@ rmc-xeno-resin-whisperer-description = You lose:
   - Your ability to secrete thick resin
   - Your ability to reinforce resin secretions
   - Your ability to plant weed nodes outside of weeds
-  - A fifth of your plasma reserves to.
+  - A fifth of your plasma reserves.
   You gain the ability to:
   - Remotely place resin secretions including weed nodes up to a distance of twelve paces!
   - Enhance your vision and gain a stronger connection to the resin.
@@ -103,7 +103,7 @@ rmc-xeno-steelcrest-name = Steelcrest
 rmc-xeno-steelcrest-description = You trade your tail sweep and a small amount of slash damage for increased headbutt damage and fortified mobility to become a moving tank.
    You gain the ability to:
    - Move while fortified. Being fortified gives less armor and more directional armor, and no longer protects you from explosion stun.
-   - Headbutt while fortified. Headbutt doesn't lose damage and keeps it's higher range with high knockback.
+   - Headbutt while fortified. Headbutt doesn't lose damage and keeps its higher range with high knockback.
    - Soak in damage for 6 seconds for a small heal that also refreshes your tail slam.
 rmc-xeno-steelcrest-popup = This one, like my will, is indomitable. It will become my steel crest against all that defy me.
 
@@ -135,7 +135,7 @@ rmc-xeno-berserker-name = Berserker
 rmc-xeno-berserker-description = You lose:
   - Your empower, charge, and scissor cut.
   - Some health.
-  - The ability to fully benefit from 'strong' or better frenzy pheromones 
+  - The ability to fully benefit from 'strong' or better frenzy pheromones
   You gain:
   - Movement speed, a slight increase in armor, and gain a new set of abilities that make you a terrifying melee monster.
   - The ability to heal when you slash and gain a stack of rage that increases your armor, movement speed, and your heals per slash, to a maximum of six rage.
@@ -170,7 +170,7 @@ rmc-xeno-hedgehog-description = You lose:
   - Some movement speed and attack speed.
   - Your plasma system is replaced with bone shards (max 300).
   You gain:
-  - Increased health and armor that scales with shard count (+2.5 armor per 50 shards).
+  - Armor that scales with shard count (up to 9 extra armor at 300 shards).
   - Fire Spikes: Launch 8 spikes that embed in targets, slowing them. (75 shards, 10s cooldown).
   - Spike Shield: Temporary shield that damages nearby enemies when hit (150 shards, 2s duration, 11s cooldown).
   - Spike Shed: Launch all shards in all directions for massive damage, gain speed boost but lose shard generation for 30s (min 50 shards, 30s cooldown).
@@ -201,3 +201,10 @@ rmc-xeno-designer-popup = You are hive's designer, go and expand the hive beyond
 rmc-xeno-magicalgirl-name = Magical Girl
 rmc-xeno-magicalgirl-description = Receive your Plasma Wand from The Queen Mother and transform into your Magical Girl form to combat the forces of evil!
 rmc-xeno-magicalgirl-popup = With the power of Plasma and Resin! Transform!
+
+rmc-xeno-destrain-choice = Destrain: {$caste}
+rmc-xeno-destrain-success = We shed our specialization and return to our original form.
+rmc-xeno-destrain-cooldown = We lack the strength to reset our strain. We will be able to reset it in {$minutes} {$minutes ->
+    [one] minute
+   *[other] minutes
+}.

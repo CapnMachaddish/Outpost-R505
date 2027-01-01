@@ -138,7 +138,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return false;
         }
 
-        var price = _pricing.AppraiseGrid(shuttleGrid.Value, null);
+        // var price = _pricing.AppraiseGrid(shuttleGrid.Value, null); // WOLFGATE(Performance): only logged, and it priced every entity aboard on the purchase tick
         var targetGrid = _station.GetLargestGrid((stationUid, stationData));
 
         if (targetGrid == null) //how are we even here with no station grid
@@ -148,7 +148,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return false;
         }
 
-        _sawmill.Info($"Shuttle {shuttlePath} was purchased at {ToPrettyString(stationUid)} for {price:f2}");
+        // WOLFGATE(Performance) START: logged without the appraisal; the console's admin log records the price paid
+        // _sawmill.Info($"Shuttle {shuttlePath} was purchased at {ToPrettyString(stationUid)} for {price:f2}");
+        _sawmill.Info($"Shuttle {shuttlePath} was purchased at {ToPrettyString(stationUid)}");
+        // WOLFGATE END
         var ev = new ShipBoughtEvent();
         RaiseLocalEvent(shuttleGrid.Value, ev);
         //can do TryFTLDock later instead if we need to keep the shipyard map paused
@@ -169,7 +172,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         if (ShipyardMap == null)
             return false;
 
-        if (!_mapLoader.TryLoadGrid(ShipyardMap.Value, shuttlePath, out var grid, offset: new Vector2(500f + _shuttleIndex, 1f)))
+        // WOLFGATE(Performance) START: a purchase that waited for its hull takes the one loaded for it the tick before
+        // if (!_mapLoader.TryLoadGrid(ShipyardMap.Value, shuttlePath, out var grid, offset: new Vector2(500f + _shuttleIndex, 1f)))
+        if (!WGLoadHull(shuttlePath, new Vector2(500f + _shuttleIndex, 1f), out var grid))
+        // WOLFGATE END
         {
             _sawmill.Error($"Unable to spawn shuttle {shuttlePath}");
             return false;
@@ -191,6 +197,15 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     {
         ShipyardSaleResult result = new ShipyardSaleResult();
         bill = 0;
+        _wgStasis.Wake(shuttleUid); // WOLFGATE(ColdStorage): the organics check, appraisal and clean-up need the hull awake
+
+        // WOLFGATE(Shipyard) START: a sold hull waits some ticks to be taken apart, and isn't sold twice
+        if (_wgHullRetire.IsRetiring(shuttleUid))
+        {
+            result.Error = ShipyardSaleError.InvalidShip;
+            return result;
+        }
+        // WOLFGATE END
 
         // WOLFGATE(Companies) START: company hangar ships belong to the company and can't be sold
         if (HasComp<Content.Server._WG.Companies.WGCompanyHangarShipComponent>(shuttleUid))
@@ -235,7 +250,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
                 break;
         }
 
-        if (!isDocked)
+        // WOLFGATE(ShiftEnd) START: the shift-end panel's shipyard sells a ship wherever it is
+        // if (!isDocked)
+        if (!isDocked && !HasComp<Content.Shared._WG.ShiftEnd.WGShiftEndShipyardComponent>(consoleUid))
+        // WOLFGATE END
         {
             _sawmill.Warning($"shuttle is not docked to that station");
             result.Error = ShipyardSaleError.Undocked;
@@ -299,6 +317,13 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
         foreach (var ent in entitiesToPreserve)
         {
+            // WOLFGATE(Shipyard): the ID card of a cyborg sold with the ship goes with it, not to the salesman's counter
+            if (WGGoesWithCyborg(ent))
+            {
+                Del(ent);
+                continue;
+            }
+
             // Teleport this item and all its children to the floor (or space).
             _transform.SetCoordinates(ent, new EntityCoordinates(destination, 0, 0));
             _transform.AttachToGridOrMap(ent);
@@ -335,6 +360,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     // returns false if it has ShipyardPreserveOnSaleComponent, true otherwise
     private bool LacksPreserveOnSaleComp(EntityUid uid)
     {
+        if (WGHoldsNarcotics(uid)) // WOLFGATE(WolfChem): a hull sale pays nothing for narcotics, which sell at a pallet under heat
+            return false; // WOLFGATE(WolfChem)
         return !TryComp<ShipyardSellConditionComponent>(uid, out var comp) || comp.PreserveOnSale == false;
     }
     private void CleanupShipyard()
@@ -371,9 +398,11 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             return false;
 
         var shuttle = shuttleDeed.ShuttleUid;
-        if (shuttle != null
-             && _station.GetOwningStation(shuttle.Value) is { Valid: true } shuttleStation)
+        // WOLFGATE(Shipyard) START: a ship without a station, such as some used ones, is renamed as well
+        if (shuttle != null && !TerminatingOrDeleted(shuttle.Value))
         {
+            var station = _station.GetOwningStation(shuttle.Value);
+            // WOLFGATE END
             // Update the primary deed
             shuttleDeed.ShuttleName = newName;
             shuttleDeed.ShuttleNameSuffix = newSuffix;
@@ -397,9 +426,14 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             }
 
             var fullName = GetFullName(shuttleDeed);
-            _station.RenameStation(shuttleStation, fullName, loud: false);
             _metaData.SetEntityName(shuttle.Value, fullName);
-            _metaData.SetEntityName(shuttleStation, fullName);
+            // WOLFGATE(Shipyard) START: only a ship that has a station
+            if (station is { Valid: true } shuttleStation)
+            {
+                _station.RenameStation(shuttleStation, fullName, loud: false);
+                _metaData.SetEntityName(shuttleStation, fullName);
+            }
+            // WOLFGATE END
         }
         else
         {

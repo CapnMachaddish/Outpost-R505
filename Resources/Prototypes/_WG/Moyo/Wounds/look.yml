@@ -1,0 +1,36 @@
+# What an examine sees of a Moyo wound, stage by stage: the same membrane as a slime's, leaking deep-blue.
+- type: wolfmedWoundLook
+  id: WGMoyoLookBlunt
+  wound: WGMoyoBluntWound
+  stages:
+    Minor: { description: wg-moyo-look-blunt-minor, label: wg-moyo-look-blunt-minor-short }
+    Moderate: { description: wg-moyo-look-blunt-moderate, label: wg-moyo-look-blunt-moderate-short }
+    Severe: { description: wg-moyo-look-blunt-severe, label: wg-moyo-look-blunt-severe-short }
+    Critical: { description: wg-moyo-look-blunt-critical, label: wg-moyo-look-blunt-critical-short }
+
+- type: wolfmedWoundLook
+  id: WGMoyoLookSlash
+  wound: WGMoyoSlashWound
+  stages:
+    Minor: { description: wg-moyo-look-slash-minor, label: wg-moyo-look-slash-minor-short }
+    Moderate: { description: wg-moyo-look-slash-moderate, label: wg-moyo-look-slash-moderate-short }
+    Severe: { description: wg-moyo-look-slash-severe, label: wg-moyo-look-slash-severe-short }
+    Critical: { description: wg-moyo-look-slash-critical, label: wg-moyo-look-slash-critical-short }
+
+- type: wolfmedWoundLook
+  id: WGMoyoLookPiercing
+  wound: WGMoyoPiercingWound
+  stages:
+    Minor: { description: wg-moyo-look-piercing-minor, label: wg-moyo-look-piercing-minor-short }
+    Moderate: { description: wg-moyo-look-piercing-moderate, label: wg-moyo-look-piercing-moderate-short }
+    Severe: { description: wg-moyo-look-piercing-severe, label: wg-moyo-look-piercing-severe-short }
+    Critical: { description: wg-moyo-look-piercing-critical, label: wg-moyo-look-piercing-critical-short }
+
+- type: wolfmedWoundLook
+  id: WGMoyoLookBurn
+  wound: WGMoyoBurnWound
+  stages:
+    Minor: { description: wg-moyo-look-burn-minor, label: wg-moyo-look-burn-minor-short }
+    Moderate: { description: wg-moyo-look-burn-moderate, label: wg-moyo-look-burn-moderate-short }
+    Severe: { description: wg-moyo-look-burn-severe, label: wg-moyo-look-burn-severe-short }
+    Critical: { description: wg-moyo-look-burn-critical, label: wg-moyo-look-burn-critical-short }

@@ -239,6 +239,8 @@
   parent: TableBase
   id: ShiptestTableEmptycomputer
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/desks.rsi
     state: emptycomputer
@@ -291,6 +293,8 @@
   parent: TableBase
   id: BubberTableWoodCabinet
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/desks_32x48.rsi
     state: wood_table
@@ -316,6 +320,8 @@
   parent: TableBase
   id: GoonWoodRegalBookshelf
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/desks_goonstation.rsi
     state: bookshelf_desk

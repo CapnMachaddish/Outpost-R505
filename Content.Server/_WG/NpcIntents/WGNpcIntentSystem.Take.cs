@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.NpcIntents;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Part;
@@ -8,6 +9,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Stacks;
+using Content.Shared.Storage;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
@@ -38,7 +40,14 @@ public sealed partial class WGNpcIntentSystem
         var there = _transform.GetMapCoordinates(victim);
         var near = there.MapId == here.MapId ? Vector2.Distance(here.Position, there.Position) : float.MaxValue;
 
-        if (near <= comp.TakeRange)
+        if (WindsUp(comp, out var set))
+        {
+            TickHarvest(ent, victim, set, near, now);
+            return;
+        }
+
+        // A brain with the intent tree walks up and takes as a step of it (its Taking step); this is for the rest.
+        if (near <= comp.TakeRange && !TreeRuns(ent))
         {
             Take(ent, victim);
             return;
@@ -54,11 +63,42 @@ public sealed partial class WGNpcIntentSystem
         }
     }
 
+    /// <summary>
+    /// The intent tree's step: takes from the downed victim once the NPC stands within reach of them, or starts the
+    /// wind-up of a harvest that has one.
+    /// </summary>
+    public void Take(EntityUid npc)
+    {
+        if (!TryComp(npc, out WGNpcIntentComponent? comp) || Ready((npc, comp)) is not { } victim)
+            return;
+
+        if (!WindsUp(comp, out var set))
+            Take((npc, comp), victim);
+        else if (!Harvesting(npc) && !Floored(npc) && IsDowned(victim))
+            StartWindup((npc, comp), victim, set);
+    }
+
+    /// <summary>The victim, when the NPC is at the taking and close enough to them.</summary>
+    private EntityUid? Ready(Entity<WGNpcIntentComponent> ent)
+    {
+        if (ent.Comp.Phase != WGNpcIntentPhase.Taking || ent.Comp.Target is not { } victim
+            || TerminatingOrDeleted(victim) || _mobState.IsDead(victim))
+            return null;
+
+        var here = _transform.GetMapCoordinates(ent);
+        var there = _transform.GetMapCoordinates(victim);
+        return there.MapId == here.MapId && Vector2.Distance(here.Position, there.Position) <= ent.Comp.TakeRange
+            ? victim
+            : null;
+    }
+
     /// <summary>Takes what the endpoint is after off a downed victim, says so, and leaves.</summary>
     public void Take(Entity<WGNpcIntentComponent> ent, EntityUid victim)
     {
         var set = _proto.Index(ent.Comp.Set);
         var took = ent.Comp.Active == WGNpcIntentKind.Harvest ? Harvest(ent, victim, set) : Mug(ent, victim, set);
+        if (took && WindsUp(ent.Comp, out _))
+            Splatter(ent, victim, set);
         if (took)
             Say(ent, ent.Comp.Active == WGNpcIntentKind.Harvest ? set.HarvestLines : set.MugLines);
 
@@ -166,6 +206,10 @@ public sealed partial class WGNpcIntentSystem
             }
         }
 
+        // A custom body may have none of those, and something else to take.
+        if (limbs.Count == 0 && set.HarvestLimbs.Count > 0 && _body.WgHasCustomBody(victim))
+            limbs.AddRange(_body.WgSeverable(victim).ConvertAll(part => part.Id));
+
         while (limbs.Count > 0)
         {
             var limb = _random.PickAndTake(limbs);
@@ -210,8 +254,13 @@ public sealed partial class WGNpcIntentSystem
         if (depth > 3 || !TryComp(item, out ContainerManagerComponent? manager))
             return;
 
+        // A MODsuit's core and modules are behind its maintenance panel, so only what it carries can be taken.
+        var modsuit = HasComp<ModSuitComponent>(item);
         foreach (var container in manager.Containers.Values)
         {
+            if (modsuit && container.ID != StorageComponent.ContainerId)
+                continue;
+
             foreach (var inner in container.ContainedEntities)
             {
                 _carried.Add((inner, false));

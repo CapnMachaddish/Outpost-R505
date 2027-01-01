@@ -21,7 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine.Video
 {
-    public class OpeningSequenceRenderer
+    public sealed class OpeningSequenceRenderer
     {
         private DrawScreen screen;
         private Renderer parent;

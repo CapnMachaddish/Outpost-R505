@@ -1,0 +1,81 @@
+# Reactions for the Avali cuisine. SS13 fermented kiri in a barrel; Wolfgate has no fermenting barrel yet, so kiri
+# jelly ferments with enzyme instead, the way SS14 makes other fruit wines. The cocktails are mixed as usual.
+
+- type: reaction
+  id: WGPiruDough
+  impact: Low
+  quantized: true
+  conserveEnergy: false
+  reactants:
+    WGPiruFlour:
+      amount: 15
+    WGMuliJuice:
+      amount: 10
+  effects:
+  - !type:CreateEntityReactionEffect
+    entity: WGFoodPiruDough
+
+- type: reaction
+  id: WGCaramel
+  impact: Low
+  minTemp: 410
+  reactants:
+    Sugar:
+      amount: 10
+  products:
+    WGCaramel: 10
+
+- type: reaction
+  id: WGShakiri
+  impact: Low
+  conserveEnergy: false
+  reactants:
+    WGKiriJelly:
+      amount: 10
+    Enzyme:
+      amount: 5
+      catalyst: true
+  products:
+    WGShakiri: 10
+
+- type: reaction
+  id: WGShakiriSpritz
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    WGShakiri:
+      amount: 1
+    SodaWater:
+      amount: 1
+    JuiceOrange:
+      amount: 1
+  products:
+    WGShakiriSpritz: 3
+
+- type: reaction
+  id: WGCrimsonHurricane
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    WGShakiri:
+      amount: 1
+    Rum:
+      amount: 2
+    Grenadine:
+      amount: 1
+    JuiceLime:
+      amount: 1
+  products:
+    WGCrimsonHurricane: 5
+
+- type: reaction
+  id: WGShakiriRogers
+  reactants:
+    WGShakiri:
+      amount: 1
+    Cola:
+      amount: 5
+    Ice:
+      amount: 2
+  products:
+    WGShakiriRogers: 10

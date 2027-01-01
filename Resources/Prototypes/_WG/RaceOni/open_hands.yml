@@ -1,0 +1,95 @@
+# What two empty Oni hands can do. The attack mode key goes round Plain Hands and the two schools a character knows. Light
+# punches are the same in all of them.
+- type: wgMeleeMode
+  id: WGMeleeModePlainHands
+  name: wg-melee-mode-plain-hands
+  description: wg-melee-mode-plain-hands-desc
+  color: "#a9c4ff"
+  mark: Strike
+  staggerStamina: 0.2
+  clashMultiplier: 1.1
+  woundRules:
+    WGWolfmedRuleConcussion: 0.8
+    WGWolfmedRuleDislocation: 0.8
+    WGWolfmedRuleCrushInjury: 0.9
+
+# A palm push. It moves people and hurts nobody.
+- type: wgMeleeMode
+  id: WGMeleeModeMountain
+  name: wg-melee-mode-mountain
+  description: wg-melee-mode-mountain-desc
+  color: "#9fb87a"
+  mark: Strike
+  ring: Triangle
+  heavyOnly: true
+  bareHanded: true
+  rooted: true
+  damageMultiplier: 0
+  staminaMultiplier: 1.2
+  pushDistance: 2
+  staggerStamina: 0.2
+  clashMultiplier: 1.1
+  woundRules:
+    WGWolfmedRuleConcussion: 0.8
+    WGWolfmedRuleDislocation: 0.8
+    WGWolfmedRuleCrushInjury: 0.9
+
+# Catches the arm of a parried light blow, and throws whoever is held.
+- type: wgMeleeMode
+  id: WGMeleeModeRiver
+  name: wg-melee-mode-river
+  description: wg-melee-mode-river-desc
+  color: "#6fb7d9"
+  mark: Slash
+  ring: Wave
+  heavyOnly: true
+  bareHanded: true
+  catches: true
+  damageMultiplier: 0.5
+  staminaMultiplier: 2
+  throwDistance: 3
+  staggerStamina: 0.2
+  clashMultiplier: 1.1
+  woundRules:
+    WGWolfmedRuleConcussion: 0.8
+    WGWolfmedRuleDislocation: 0.8
+    WGWolfmedRuleCrushInjury: 0.9
+
+# Two fists on a guard. A guard pays by damage, so with half the damage four times the drain is twice the usual price.
+- type: wgMeleeMode
+  id: WGMeleeModeBell
+  name: wg-melee-mode-bell
+  description: wg-melee-mode-bell-desc
+  color: "#d9a441"
+  mark: Sunder
+  ring: Bell
+  heavyOnly: true
+  bareHanded: true
+  deflectable: false
+  damageMultiplier: 0.5
+  guardDrainMultiplier: 4
+  staminaMultiplier: 1.8
+  windupMultiplier: 1.54 # one second
+  staggerStamina: 0.2
+  clashMultiplier: 1.1
+  woundRules:
+    WGWolfmedRuleConcussion: 0.8
+    WGWolfmedRuleDislocation: 0.8
+    WGWolfmedRuleCrushInjury: 0.9
+
+# Only while really drunk on sake from a gourd (WGSakeSystem). An ordinary heavy punch, on one side or the other.
+- type: wgMeleeMode
+  id: WGMeleeModeDrunk
+  name: wg-melee-mode-drunk
+  description: wg-melee-mode-drunk-desc
+  color: "#c98bd9"
+  mark: Strike
+  ring: Broken
+  bareHanded: true
+  sways: true
+  staggerStamina: 0.2
+  clashMultiplier: 1.1
+  woundRules:
+    WGWolfmedRuleConcussion: 0.8
+    WGWolfmedRuleDislocation: 0.8
+    WGWolfmedRuleCrushInjury: 0.9

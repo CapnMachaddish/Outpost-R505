@@ -45,7 +45,8 @@ trait-hemophilia-desc = Your body's ability to form blood clots is impaired. You
 trait-voracious-name = Voracious
 trait-voracious-desc = Nothing gets between you and your food. Your endless consumption of food and drinks is twice as fast.
 
-trait-bionic-spinarette-name = Bionic Spinarette
+# WOLFGATE(Traits): renamed due to misspelling (Spinarette) - not changing the internal name to avoid the trait being deselected on existing characters
+trait-bionic-spinarette-name = Bionic Spinneret
 trait-bionic-spinarette-desc = This vatgrown organ--trademarked and patented by the Quark Corporation--is marketed as a highly utilitarian enhancement, and sold in clinics all across known space. It consists of a module that is traditionally implanted right below the wrist, which absorbs bodily lipids to convert into all-natural silk. A small opening in the palm allows the user to 'spin' this thread.
 
 trait-feeble-name = Feeble
@@ -58,7 +59,7 @@ trait-self-aware-name = Self-Aware
 trait-self-aware-desc = You possess a keen intuition of your body and senses. You can accurately examine the severity of your wounds and burns like a health analyzer, and can gauge if you have toxin or airloss damage.
 
 trait-liquor-lifeline-name = Liquor Lifeline
-trait-liquor-lifeline-desc = Forget the doctor — just hit the bar for your "ethanol prescription"! While drunk, you slowly heal Brute, Heat, Shock, and Cold damage, scaling with how drunk you are. Your liver is replaced with a sturdy dwarven one, granting the benefits of alcohol tolerance.
+trait-liquor-lifeline-desc = Forget the doctor, just hit the bar for your "ethanol prescription"! Your liver is replaced with a sturdy dwarven one. With enough alcohol in your blood it slowly heals Brute damage, and it never poisons you or makes you vomit as your old one did.
 
 trait-redshirt-name = Redshirt
 trait-redshirt-desc = "They said this air would be breathable. Get in, get out again, and no one gets hurt. Something is pulling me up the hill. I look down in my red shirt. I look down in my red shirt." Reduces your damage threshold for becoming Dead by 100 points.
@@ -67,16 +68,17 @@ trait-striking-calluses-name = Striking Calluses
 trait-striking-calluses-desc = An iconic enhancement from the world of cyber-enhanced martial arts. Bony dermal deposits (or hard plastic shells for prosthetics) reinforce your knuckles. Increases your unarmed strike base damage by 2, but provides no benefit to armed melee.
 
 trait-steadfast-name = Steadfast
-trait-steadfast-desc = When others would buckle from the weight of your injuries, you still march forward unrelentingly. For most species, this reduces your movement slow: 25% at 60 damage becomes 17% at 70 damage, and 45% at 80 damage becomes 30% at 90 damage.
+trait-steadfast-desc = When others would buckle from the weight of your injuries, you still march forward unrelentingly. For most species, this reduces your movement slow: 30% at 60 damage becomes 17% at 70 damage, and 50% at 80 damage becomes 30% at 90 damage.
 
 trait-dermal-armor-name = Dermal Armor
 trait-dermal-armor-desc = Your skin has been replaced with a flexible, yet sturdy, hard-polymer shell wrapped in a layer of synthetic flesh. Provides 3.5 flat reduction to Blunt, Slash, and Piercing damage, but you take 25% more Shock damage.
 
 trait-ironman-name = Ironman
-trait-ironman-desc = You live strictly on hard cash. You can't withdraw from your bank account, but you start the shift with a Baeg Voucher to make your way.
+# WOLFGATE(Companies): the trait also bars player companies, which it has to say
+trait-ironman-desc = You live strictly on hard cash. You can't withdraw from your bank account or join player companies, but you start the shift with a Baeg Voucher to make your way.
 
 trait-temperature-tolerance-name = Temperature Tolerance
-trait-temperature-tolerance-desc = You have a notable tolerance for lower temperatures. You can stand for extended periods in conditions just below freezing, like a walk-in fridge or the sunlit slopes of Glacier.
+trait-temperature-tolerance-desc = You have a notable tolerance for lower temperatures. You can stand for extended periods in conditions just below freezing, like a walk-in fridge or the sunlit slopes of Glacier. It adds to fur and warm clothes.
 
 trait-alcohol-tolerance-name = Alcohol Tolerance
 trait-alcohol-tolerance-desc = Your body shrugs off the visual effects of booze. Drinks blur your vision far less, but this does not affect alcohol poisoning or how drunk you become.
@@ -94,4 +96,7 @@ trait-helmsmanship-name = Helmsmanship
 trait-helmsmanship-desc = Engines and stabilizers rumble in harmony under your yoke. Ships under your control turn and accelerate 10% faster.
 
 trait-heretic-name = Heretic
-trait-heretic-desc = You've wronged the Phaethon Dynasty, or at the very least the Sultanate thinks you have. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+# WOLFGATE(LoreBook) START: heresy now means the Choir's song
+# trait-heretic-desc = You've wronged the Phaethon Dynasty, or at the very least the Sultanate thinks you have. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+trait-heretic-desc = You've wronged the Phaethon Dynasty, or at least the Sultanate thinks you have, perhaps by listening too long to a song you shouldn't have heard. You are liable (50% chance) to be marked for death by the Sultanate and hunted down by the PDV as a result.
+# WOLFGATE END

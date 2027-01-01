@@ -158,26 +158,6 @@
     - !type:HTNCompoundTask
       task: IdleCompound
 
-# Shoots and fights in melee, cocoons corpses when nothing is left to fight.
-- type: htnCompound
-  id: FaunaRangedCorpseEaterCompound
-  branches:
-  - tasks:
-    - !type:HTNCompoundTask
-      task: FaunaAdjacentMeleeCompound
-  - tasks:
-    - !type:HTNCompoundTask
-      task: FaunaInnateRangedCombatCompound
-  - tasks:
-    - !type:HTNCompoundTask
-      task: MeleeCombatCompound
-  - tasks:
-    - !type:HTNCompoundTask
-      task: FaunaEatCorpseCompound
-  - tasks:
-    - !type:HTNCompoundTask
-      task: IdleCompound
-
 # Nearest reachable food lying free.
 - type: utilityQuery
   id: FaunaNearbyFood
@@ -245,20 +225,6 @@
         rangeKey: MeleeRange
     - !type:HTNPrimitiveTask
       operator: !type:FaunaEatCorpseOperator
-
-# Fights in melee while hostile, otherwise eats whitelisted items such as ore.
-- type: htnCompound
-  id: FaunaItemEaterCompound
-  branches:
-  - tasks:
-    - !type:HTNCompoundTask
-      task: MeleeCombatCompound
-  - tasks:
-    - !type:HTNCompoundTask
-      task: FaunaEatItemCompound
-  - tasks:
-    - !type:HTNCompoundTask
-      task: IdleCompound
 
 # Fights in melee while hostile, otherwise eats food, then corpses.
 - type: htnCompound

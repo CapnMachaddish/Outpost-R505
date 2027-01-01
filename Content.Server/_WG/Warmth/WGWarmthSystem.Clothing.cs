@@ -1,4 +1,5 @@
 using Content.Server.Temperature.Components;
+using Content.Shared._WG.Warmth;
 using Content.Shared.Examine;
 using Content.Shared.Temperature;
 
@@ -46,6 +47,15 @@ public sealed partial class WGWarmthSystem
             args.PushMarkup(celsius <= DeepColdCelsius
                 ? Loc.GetString("wg-warmth-clothing-deep-cold")
                 : Loc.GetString("wg-warmth-clothing-warm-to", ("celsius", (int) (MathF.Round(celsius / 5f) * 5f))));
+        }
+
+        // The heat lines read the air around the body; one that cooks in its own heat hears what matters to it.
+        if (TryComp<WGWarmthComponent>(args.Examiner, out var examiner)
+            && examiner.OwnHeatTrapped is { } ownHeat
+            && cooling < examiner.OwnHeatBelow)
+        {
+            args.PushMarkup(Loc.GetString(ownHeat));
+            return;
         }
 
         var heating = ent.Comp.HeatingCoefficient;

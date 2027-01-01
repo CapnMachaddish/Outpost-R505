@@ -11,7 +11,7 @@ public sealed partial class GoobCVars
     ///     Whether or not players can use mech guns outside of mechs.
     /// </summary>
     public static readonly CVarDef<bool> MechGunOutsideMech =
-        CVarDef.Create("mech.gun_outside_mech", true, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("mech.gun_outside_mech", false, CVar.SERVER | CVar.REPLICATED); // WOLFGATE(Cyborgs): off, as it always played, since only a change to it is ever read
 
     #endregion
 }

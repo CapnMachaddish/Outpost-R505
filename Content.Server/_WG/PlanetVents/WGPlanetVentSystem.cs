@@ -10,7 +10,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.PlanetVents;
 
 /// <summary>Runs <see cref="WGPlanetVentComponent"/>: rest, inhale, exhale, on a timer per vent.</summary>
-public sealed class WGPlanetVentSystem : EntitySystem
+public sealed partial class WGPlanetVentSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -91,7 +91,7 @@ public sealed class WGPlanetVentSystem : EntitySystem
         SetPhase((uid, vent), WGPlanetVentPhase.Exhale);
         _audio.PlayPvs(vent.ExhaleSound, uid, AudioParams.Default.WithVariation(0.1f));
         if (vent.Puff is { } puff)
-            Spawn(puff, xform.Coordinates);
+            SpawnAttachedTo(puff, xform.Coordinates);
 
         if (_atmos.GetTileMixture((uid, xform), excite: true) is not { Immutable: false } air)
             return;

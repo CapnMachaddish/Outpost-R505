@@ -1,7 +1,7 @@
 - type: guideEntry
   id: WGPlanetFlight
   name: guide-entry-wg-planet-flight
-  text: "/ServerInfo/_WG/Planets/Guidebook/PlanetFlight.xml"
+  text: "/ServerInfo/_WG/Planets/Guidebook/PlanetFlight.md"
   priority: 0
   children:
   - WGPlanetComms

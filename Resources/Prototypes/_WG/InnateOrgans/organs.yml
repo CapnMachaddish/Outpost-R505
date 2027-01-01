@@ -1,0 +1,378 @@
+# Organs players can pick. What one gives its body is under WGInnateOrgan.grants, not the organ's onAdd, which
+# survives the loss of the limb it is in. None has a price: they are free to pick, so they must not be worth thalers.
+
+- type: entity
+  parent: BaseItem
+  id: WGBaseInnateOrgan
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/organs.rsi
+    state: muscle
+  - type: Item
+    size: Small
+  - type: EmitSoundOnPickup
+    sound:
+      collection: OrganInteraction
+  - type: EmitSoundOnDrop
+    sound:
+      collection: OrganInteraction
+  - type: Organ
+    toolName: an organ
+  - type: WGInnateOrgan
+  - type: WolfmedOrgan
+    destructionWound: InternalBleedingWound
+    destructionWoundSeverity: 25
+  - type: OrganDamage
+    selectionWeight: 0.5
+    damageMultipliers:
+      Blunt: 0.1
+      Slash: 0.3
+      Piercing: 0.4375
+      Heat: 0.15
+      Cold: 0.05
+      Shock: 0.25
+
+# Lungs
+
+- type: entity
+  parent: OrganHumanLungs
+  id: WGOrganNitrogenLungs
+  name: nitrogen lungs
+  description: Pale, ribbed lungs. They breathe nitrogen and burn in oxygen.
+  components:
+  - type: Lung
+    alert: LowNitrogen
+  - type: Metabolizer
+    metabolizerTypes: [ Vox ]
+  - type: WGInnateOrgan
+    grants:
+    - type: WGHeldBreath
+      capacity: 20
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: OrganHumanLungs
+  id: WGOrganVerdantLungs
+  name: verdant lungs
+  description: Green on the inside. They breathe CO2 as well as oxygen.
+  components:
+  - type: Metabolizer
+    metabolizerTypes: [ Plant ]
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: OrganHumanLungs
+  id: WGOrganPlasmaLungs
+  name: plasma lungs
+  description: Purple and glassy. They breathe plasma and burn in oxygen.
+  components:
+  - type: Lung
+    alert: WGLowPlasma
+  - type: Metabolizer
+    metabolizerTypes: [ WGPlasma ]
+  - type: WGInnateOrgan
+    grants:
+    - type: WGHeldBreath
+      capacity: 20
+  - type: StaticPrice
+    price: 0
+
+# The type Feroxi lungs have: oxygen in air, and water below the surface.
+- type: entity
+  parent: OrganHumanLungs
+  id: WGOrganGills
+  name: gilled lungs
+  description: Lungs with a row of gills down each side. They breathe air and water.
+  components:
+  - type: Metabolizer
+    metabolizerTypes: [ Feroxi ]
+  - type: StaticPrice
+    price: 0
+
+- type: metabolizerType
+  id: WGPlasma
+  name: metabolizer-type-wg-plasma
+
+- type: alert
+  id: WGLowPlasma
+  category: Breathing
+  icons:
+  - sprite: /Textures/_Crescent/Interface/Alerts/breathing.rsi
+    state: not_enough_tox
+  name: alerts-wg-low-plasma-name
+  description: alerts-wg-low-plasma-desc
+
+# Senses
+
+- type: entity
+  parent: OrganHumanEyes
+  id: WGOrganNightEyes
+  name: night eyes
+  description: They shine when the light hits them. Good in the dark, bad with flashes.
+  components:
+  - type: WGInnateOrgan
+    grants:
+    - type: NightVision
+      action: ActionToggleNightVision
+    - type: WGMoyoAbyssalSight
+      flashMultiplier: 2
+    - type: WGLightBlindEyes
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: OrganHumanEyes
+  id: WGOrganSonarDome
+  name: sonar dome
+  description: A smooth, fatty lump that sits where the eyes would be.
+  components:
+  - type: WGInnateOrgan
+    grants:
+    - type: WGEchoEars
+      action: WGActionSonarClick
+      range: 14
+    - type: WGSonarSight
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganEchoEars
+  name: echo ears
+  description: Big, folded inner ears. Loud noises hurt them.
+  components:
+  - type: Organ
+    slotId: wg_innate_echo
+  - type: Sprite
+    state: ears
+  - type: WGEchoOrgan
+  - type: WGInnateOrgan
+    grants:
+    - type: WGEchoEars
+
+# Claws. The stages are the Reptilians' own; WGClawOrgan adds the way they swing.
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganClaws
+  name: claw roots
+  description: The part of a claw that keeps growing.
+  components:
+  - type: Organ
+    slotId: wg_innate_claws
+  - type: WGClawOrgan
+    damage:
+      types:
+        Blunt: 3
+    attackRate: 1.5
+    hitSound:
+      collection: AlienClaw
+    animation: WeaponArcClaw
+  - type: WGInnateOrgan
+    grants:
+    - type: Claws
+      clawStage: ReptilianTinyClaws
+      clawGrowthNotification: claws-growth
+      claws:
+        -1: ReptilianDeclawed
+        0: ReptilianTinyClaws
+        1: ReptilianSmallClaws
+        2: ReptilianMediumClaws
+        3: ReptilianBigClaws
+        4: ReptilianHugeClaws
+
+# Glands
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganVenomGland
+  name: venom gland
+  description: A sac of venom with a barb on the end. Careful.
+  components:
+  - type: Organ
+    slotId: wg_innate_venom
+  - type: SolutionContainerManager
+    solutions:
+      venom:
+        maxVol: 15
+  - type: MeleeChemicalInjector
+    solution: venom
+    transferAmount: 5
+  - type: WGStrikeGland
+    reagent: WGVenomSlow
+    action: WGActionReadyStrike
+    readySound:
+      path: /Audio/Animals/snake_hiss.ogg
+    strikeSound:
+      path: /Audio/Effects/bite.ogg
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganProducerGland
+  name: producer gland
+  description: Turns food into something else. Sticks to everything.
+  components:
+  - type: Organ
+    slotId: wg_innate_producer
+  - type: SolutionContainerManager
+    solutions:
+      product:
+        maxVol: 30
+  - type: WGProducerGland
+    liquids:
+      Milk: Milk
+      Honey: Honey
+  - type: WGInnateOrgan
+    grants:
+    - type: Sericulture
+      action: ActionSericulture
+      productionLength: 2
+      entityProduced: MaterialWebSilk1
+      hungerCost: 4
+    - type: WGWebSpinner
+
+# Flight. CEZFlyer has to come before CEControllableFlight, which gives no actions without it.
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganFlightMuscles
+  name: flight muscles
+  description: Thick muscle for flapping a pair of wings.
+  components:
+  - type: Organ
+    slotId: wg_innate_flight
+  - type: WGFlightMuscles
+  - type: WGInnateOrgan
+    grants:
+    - type: CEZFlyer
+      flightSpeed: 0.35
+      flightMoveSpeedModifier: 0.35
+      hoverStaminaDrain: 4
+    - type: CEControllableFlight
+      startFlightDoAfter: 2
+    - type: WGWingedFlyer
+      needsWings: true
+
+# A species that flies by nature needs no wings that show, as it never did.
+- type: entity
+  parent: WGOrganFlightMuscles
+  id: WGOrganNativeFlightMuscles
+  components:
+  - type: WGInnateOrgan
+    grants:
+    - type: CEZFlyer
+      flightSpeed: 0.35
+      flightMoveSpeedModifier: 0.35
+      hoverStaminaDrain: 4
+    - type: CEControllableFlight
+      startFlightDoAfter: 2
+    - type: WGWingedFlyer
+
+- type: entity
+  parent: WGOrganFlightMuscles
+  id: WGOrganHarpyFlightMuscles
+  components:
+  - type: WGInnateOrgan
+    grants:
+    - type: CEZFlyer
+      flightSpeed: 0.5
+      flightMoveSpeedModifier: 0.5
+      hoverStaminaDrain: 5
+    - type: CEControllableFlight
+      startFlightDoAfter: 1.5
+    - type: WGWingedFlyer
+
+# Liver, marrow and spleen
+
+- type: entity
+  parent: OrganDwarfLiver
+  id: WGOrganDwarfLiver
+  components:
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganMendingMarrow
+  name: mending marrow
+  description: Dark red marrow. It clots over while you look at it.
+  components:
+  - type: Organ
+    slotId: wg_innate_marrow
+  - type: WGMarrow
+  - type: WGInnateOrgan
+    grants:
+    - type: PlateletFactories
+      intervalSeconds: 1
+      damagePerInterval:
+        groups:
+          Brute: -0.15
+          Burn: -0.15
+      critMultiplier: 0.25
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganFilterSpleen
+  name: filtering spleen
+  description: Twice the size it should be.
+  components:
+  - type: Organ
+    slotId: wg_innate_spleen
+  - type: Sprite
+    state: liver
+  - type: WGSpleen
+  - type: WGInnateOrgan
+    grants:
+    - type: DamageProtectionBuff
+      modifiers:
+        spleen:
+          id: WGFilterSpleen
+          flatReductions:
+            Radiation: 1
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganRadSpleen
+  name: black spleen
+  description: Black all the way through.
+  components:
+  - type: Organ
+    slotId: wg_innate_spleen
+  - type: Sprite
+    state: liver
+  - type: WGSpleen
+  - type: WGInnateOrgan
+    grants:
+    - type: DamageProtectionBuff
+      modifiers:
+        spleen:
+          id: WGRadSpleen
+          coefficients:
+            Radiation: 0
+
+# Skin
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganGlowSkin
+  name: light gland
+  description: It glows on its own, a little less every minute.
+  components:
+  - type: Organ
+    slotId: wg_innate_glow
+  - type: WGGlowOrgan
+
+# DarkLight keeps it out of how lit its owner is, or it would blur night eyes and burn a Shadekin.
+- type: entity
+  id: WGGlowLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    radius: 2.5
+    energy: 1.2
+    softness: 4
+    castShadows: false
+  - type: DarkLight

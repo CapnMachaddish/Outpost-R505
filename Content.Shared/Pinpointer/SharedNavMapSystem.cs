@@ -159,6 +159,7 @@ public abstract partial class SharedNavMapSystem : EntitySystem
         }
 
         chunks = new();
+        if (component.WGLastChunkUpdate >= args.FromTick) // WOLFGATE(Performance): no chunk changed since
         foreach (var (origin, chunk) in component.Chunks)
         {
             if (chunk.LastUpdate < args.FromTick)

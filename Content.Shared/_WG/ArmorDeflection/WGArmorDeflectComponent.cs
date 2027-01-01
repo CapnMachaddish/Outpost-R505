@@ -8,7 +8,7 @@ namespace Content.Shared._WG.ArmorDeflection;
 
 /// <summary>
 /// Worn armour that light rounds ricochet off: a projectile whose damage of one type is at or under the threshold
-/// bounces away unharmed and can hit someone else. Armour-piercing rounds always get through.
+/// bounces away unharmed and can hit someone else. A round that pierces armour well always gets through.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class WGArmorDeflectComponent : Component
@@ -24,6 +24,14 @@ public sealed partial class WGArmorDeflectComponent : Component
     /// <summary>A round with at least this much armour penetration always gets through.</summary>
     [DataField]
     public float PenetratingArmorPenetration = 0.3f;
+
+    /// <summary>Projectiles light enough to bounce that graze through instead, for <see cref="GrazingDamage"/> of their damage.</summary>
+    [DataField]
+    public HashSet<EntProtoId> Grazing = new();
+
+    /// <summary>Share of its damage a <see cref="Grazing"/> round keeps, before the suit's armour.</summary>
+    [DataField]
+    public float GrazingDamage = 0.5f;
 
     /// <summary>Spread of the ricochet around the direction the round came from.</summary>
     [DataField]

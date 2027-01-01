@@ -132,6 +132,11 @@
   - type: ShowElectrocutionHUD
   - type: ActionGrant
     actions:
+    - WGActionAiHologram # WOLFGATE(Cyborgs): the AI picks its hologram
+    - WGActionAiSystems # WOLFGATE(Cyborgs): the ship's consoles and alarms in one menu
+    - WGActionAiFind # WOLFGATE(AiCockpit): search the ship by name
+    - WGActionAiViewAlarm # WOLFGATE(Cyborgs): moves the AI's view to the latest alarm
+    - WGActionShipBody # WOLFGATE(ShipBody): the ship speaks with its lamps, doors and hull
     - ActionJumpToCore
     - ActionSurvCameraLights
     - ActionAIViewLaws
@@ -144,6 +149,12 @@
         type: SiliconLawBoundUserInterface
       enum.RemoteDeviceUiKey.Key: # Corvax-Next-AiRemoteControl
         type: RemoteDevicesBoundUserInterface
+      enum.RadialSelectorUiKey.Key: # WOLFGATE(Cyborgs): the hologram menu
+        type: RadialSelectorMenuBUI
+      enum.WGAiSystemsUiKey.Key: # WOLFGATE(Cyborgs): the ship systems menu
+        type: WGAiSystemsBoundUserInterface
+      enum.WGAiFindUiKey.Key: # WOLFGATE(AiCockpit): the search of the ship
+        type: WGAiFindBoundUserInterface
   - type: IntrinsicUI
     uis:
       enum.RadarConsoleUiKey.Key:
@@ -227,11 +238,11 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Azaziba
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Azaziba
   - type: BorgChassis
     maxModules: 10
@@ -313,7 +324,7 @@
       - BorgModuleConstruction
       - BorgModuleCable
       - BorgModuleRedactedRCD
-      - BorgModuleGPS
+      # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   - type: ItemSlots
     slots:
       cell_slot:
@@ -360,7 +371,8 @@
 
 - type: entity
   id: PlayerStationAiRedacted
-  parent: PlayerStationAiEmpty
+  # WOLFGATE(AiCores): ship and player-built cores can be destroyed
+  parent: [ WGBaseShipAiCore, PlayerStationAiEmpty ]
   suffix: Ghost Role, Remnant
   components:
   - type: ContainerComp
@@ -396,12 +408,12 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Draconic
     - Azaziba
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Draconic
     - Azaziba
   - type: Access
@@ -430,11 +442,13 @@
     - Common
     - Remnants
     - Traffic
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
     - Remnants
     - Traffic
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -442,12 +456,12 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Draconic
     - Azaziba
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Draconic
     - Azaziba
 
@@ -455,9 +469,11 @@
 
 - type: entity
   id: PlayerStationAiVessel
-  parent: PlayerStationAiEmpty
+  # WOLFGATE(AiCores): ship and player-built cores can be destroyed
+  parent: [ WGBaseShipAiCore, PlayerStationAiEmpty ]
   suffix: Ghost Role, Vessel
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): a machine person can move in
   - type: ContainerComp
     proto: AiHeldVessel
     container: station_ai_mind_slot
@@ -511,6 +527,7 @@
     - Supply
     - Engineering
     - Medical
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -519,6 +536,7 @@
     - Supply
     - Engineering
     - Medical
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -531,6 +549,10 @@
   parent: PlayerStationAiEmpty
   suffix: Ghost Role, TSFMC
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): one of its own machine people can move in
+    company: TSF
+  - type: WGAiCoreCell # WOLFGATE(AiCoreCell): its own people move it
+    unwrenchAccess: [ Tsfmc ]
   - type: ContainerComp
     proto: AiHeldTSFMC
     container: station_ai_mind_slot
@@ -577,11 +599,11 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - SolCommon
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - SolCommon
   - type: Access
     tags:
@@ -606,6 +628,7 @@
     - Medical
     - Nfsd
     - Command
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -616,6 +639,7 @@
     - Medical
     - Nfsd
     - Command
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -628,6 +652,10 @@
   parent: PlayerStationAiEmpty
   suffix: Ghost Role, PDV
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): one of its own machine people can move in
+    company: PDV
+  - type: WGAiCoreCell # WOLFGATE(AiCoreCell): its own people move it
+    unwrenchAccess: [ PDV ]
   - type: ContainerComp
     proto: AiHeldPDV
     container: station_ai_mind_slot
@@ -674,11 +702,11 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Freespeak
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     - Freespeak
   - type: Access
     tags:
@@ -700,6 +728,7 @@
     - Engineering
     - Medical
     - Freelance
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -709,6 +738,7 @@
     - Engineering
     - Medical
     - Freelance
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -759,6 +789,10 @@
   parent: PlayerStationAiVessel
   suffix: Ghost Role, Security
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): Cent-Sec keeps its core to itself
+    barred: true
+  - type: WGAiCoreCell # WOLFGATE(AiCoreCell): its own people move it
+    unwrenchAccess: [ Security ]
   - type: ContainerComp
     proto: AiHeldSec
 
@@ -777,6 +811,7 @@
     - Medical
     - Security
     - Service
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -787,6 +822,7 @@
     - Medical
     - Security
     - Service
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -972,10 +1008,10 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
 
 - type: entity
   id: AiHeldXenoborg
@@ -988,12 +1024,14 @@
     - Traffic
     - Xenoborg
     - Mothership
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
     - Traffic
     - Xenoborg
     - Mothership
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -1009,6 +1047,12 @@
         type: RemoteDevicesBoundUserInterface
       enum.SurveillanceCameraMonitorUiKey.Key:
         type: SurveillanceCameraMonitorBoundUserInterface
+      enum.RadialSelectorUiKey.Key:
+        type: RadialSelectorMenuBUI
+      enum.WGAiSystemsUiKey.Key:
+        type: WGAiSystemsBoundUserInterface
+      enum.WGAiFindUiKey.Key: # WOLFGATE(AiCockpit): the search of the ship
+        type: WGAiFindBoundUserInterface
   - type: IntrinsicUI
     uis:
       enum.RadarConsoleUiKey.Key:

@@ -19,6 +19,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell.Components;
+using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Content.Shared.Wires;
@@ -55,6 +56,7 @@ public sealed partial class ModSuitSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private TagSystem _tags = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedWiresSystem _wires = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
@@ -400,7 +402,7 @@ public sealed partial class ModSuitSystem : EntitySystem
     private void RefreshSpeed(Entity<ModSuitComponent> ent)
     {
         if (ent.Comp.Wearer is { } wearer)
-            _movementSpeed.RefreshMovementSpeedModifiers(wearer);
+            _movementSpeed.RefreshMovementSpeedModifiers(wearer, alsoFriction: true);
     }
 
     private bool CanAccessInternals(EntityUid suit)

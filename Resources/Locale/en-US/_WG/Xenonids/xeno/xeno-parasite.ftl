@@ -23,3 +23,10 @@ rmc-xeno-parasite-ghost-carrier-reserved = {THE($xeno)} has reserved the remaini
 rmc-xeno-parasite-ghost-carrier-dead = {THE($xeno)} is dead and all {POSS-ADJ($xeno)} children died with {OBJECT($xeno)}.
 
 rmc-xeno-parasite-carrier-death = The chittering mass of tiny aliens try to escape {THE($xeno)}!
+
+# On a sealed helmet that keeps parasites off the wearer's face.
+wg-parasite-resistance-examine = { $count ->
+    [0] [color=red]It is too battered to keep another parasite off your face.[/color]
+    [one] While sealed, it can keep [color=green]one[/color] more parasite off your face.
+   *[other] While sealed, it can keep [color=green]{ $count }[/color] more parasites off your face.
+}

@@ -1,0 +1,26 @@
+- files: ["ambience.ogg", "collapse.ogg", "laser_charge.ogg", "laser_fire.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "From Paragon-Moon's chrome pyramid (modular_paragon/sound_library, PR #33), converted to mono Ogg; original source to confirm"
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["shatter_explosion1.ogg", "shatter_explosion2.ogg", "shatter_explosion3.ogg", "shatter_explosion_small1.ogg", "shatter_explosion_small2.ogg", "shatter_explosion_small3.ogg", "shatter_explosionfar.ogg", "shatter_explosionsmallfar.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "vgstation at c5edbfd7179288080f081e2b8ac2496b7e4455db, warped for Wolfgate (pitched down, vibrato, phaser, flanger, chorus)"
+  source: "https://github.com/vgstation-coders/vgstation13/tree/c5edbfd7179288080f081e2b8ac2496b7e4455db/sound/effects"
+
+# All below are made by Tools/_WG/Pyramid/warp_sounds.py from sounds already in the game: reversed, repitched,
+# crushed, phased and echoed.
+- files: ["antimatter1.ogg", "antimatter2.ogg", "antimatter3.ogg", "antimatter_far.ogg", "swarm_launch.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "vgstation explosions at c5edbfd7179288080f081e2b8ac2496b7e4455db, tesla_consume.ogg by egomassive (CC0, freesound 536741) and Paragon-Moon's chrome pyramid laser, warped for Wolfgate"
+  source: "https://github.com/vgstation-coders/vgstation13/tree/c5edbfd7179288080f081e2b8ac2496b7e4455db/sound/effects"
+
+- files: ["shear1.ogg", "shear2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Wolfgate's ship shield impacts (Audio/_WG/ShipShields) and tesla_consume.ogg by egomassive (CC0, freesound 536741), warped for Wolfgate"
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["flicker1.ogg", "flicker2.ogg", "arrive.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "seeing.ogg (Audio/_WG/Fragments), created by Drift for Wolfgate, warped for the Pyramid"
+  source: "https://github.com/VanguardControl/Wolfgate"

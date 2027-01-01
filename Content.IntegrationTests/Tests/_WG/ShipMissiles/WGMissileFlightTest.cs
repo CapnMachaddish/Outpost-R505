@@ -40,7 +40,7 @@ public sealed class WGMissileFlightTest
             foreach (var id in Flown)
             {
                 offset += 200f;
-                var uid = em.SpawnEntity(id, new EntityCoordinates(map.MapUid, new Vector2(offset, 2000f)));
+                var uid = em.SpawnAttachedTo(id, new EntityCoordinates(map.MapUid, new Vector2(offset, 2000f)));
 
                 var seeker = em.GetComponent<TargetSeekingComponent>(uid);
                 var flight = em.GetComponent<WGMissileFlightComponent>(uid);
@@ -80,11 +80,11 @@ public sealed class WGMissileFlightTest
         await pair.Server.WaitAssertion(() =>
         {
             // A hull carrying a seeker target, off the missile's line of fire but inside its cone.
-            var painted = em.SpawnEntity(null, map.GridCoords);
+            var painted = em.SpawnAttachedTo(null, map.GridCoords);
             xform.AnchorEntity(painted);
             em.AddComponent<TargetSeekingTargetComponent>(painted);
 
-            missile = em.SpawnEntity("ShipMissileASM150",
+            missile = em.SpawnAttachedTo("ShipMissileASM150",
                 new EntityCoordinates(map.MapUid, new Vector2(-600f, -100f)));
             xform.SetWorldRotation(missile, Angle.FromDegrees(90)); // +x
         });
@@ -132,11 +132,11 @@ public sealed class WGMissileFlightTest
         await pair.Server.WaitAssertion(() =>
         {
             // The painted hull sits on the grid at its origin; the missile is 600 m out, 45 degrees off the bearing.
-            var painted = em.SpawnEntity(null, map.GridCoords);
+            var painted = em.SpawnAttachedTo(null, map.GridCoords);
             xform.AnchorEntity(painted);
             em.AddComponent<TargetSeekingTargetComponent>(painted);
 
-            missile = em.SpawnEntity("MissileProjectile50mmHE",
+            missile = em.SpawnAttachedTo("MissileProjectile50mmHE",
                 new EntityCoordinates(map.MapUid, new Vector2(-424f, -424f)));
             xform.SetWorldRotation(missile, Angle.FromDegrees(90)); // +x: a quarter turn in world angles
         });

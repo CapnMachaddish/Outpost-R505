@@ -28,7 +28,7 @@ public sealed class StructureIntegrityTest
             var xforms = server.System<SharedTransformSystem>();
             var examine = server.System<ExamineSystemShared>();
 
-            var wall = em.SpawnEntity("WallSolid", map.GridCoords);
+            var wall = em.SpawnAttachedTo("WallSolid", map.GridCoords);
             var ent = new Entity<DestructibleComponent>(wall, em.GetComponent<DestructibleComponent>(wall));
             Assert.That(em.GetComponent<TransformComponent>(wall).Anchored, "The wall should spawn anchored.");
 
@@ -37,7 +37,7 @@ public sealed class StructureIntegrityTest
             Assert.That(max, Is.EqualTo(destroyedAt));
             Assert.That(current, Is.EqualTo(max));
 
-            var examiner = em.SpawnEntity("MobHuman", map.GridCoords);
+            var examiner = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(examine.GetExamineText(wall, examiner).ToMarkup(), Does.Contain($"[color=lime]{max}/{max}[/color]"));
 
             damageable.TryChangeDamage(wall, new DamageSpecifier { DamageDict = { ["Blunt"] = 37 } }, ignoreResistances: true);

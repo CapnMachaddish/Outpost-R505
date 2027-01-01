@@ -5,7 +5,7 @@ namespace Content.Server._WG.Chimera;
 
 /// <summary>
 /// When this mob dies or is gibbed while it is a polymorph, the body it was made from falls out of it and takes back
-/// the mind. The mob's own corpse stays.
+/// the mind. The mob's own corpse loses its organs and bursts.
 /// </summary>
 [RegisterComponent, Access(typeof(DropOriginalBodyOnDeathSystem))]
 public sealed partial class DropOriginalBodyOnDeathComponent : Component
@@ -27,4 +27,8 @@ public sealed partial class DropOriginalBodyOnDeathComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan TurnCooldown = TimeSpan.FromMinutes(3);
+
+    /// <summary>The mind that last left the mob, which goes into its brain when it loses its head.</summary>
+    [ViewVariables]
+    public EntityUid? LastMind;
 }

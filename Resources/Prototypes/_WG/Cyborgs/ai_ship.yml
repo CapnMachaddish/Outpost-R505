@@ -1,0 +1,80 @@
+# Cyborgs an AI ship is sold with: a network device in place of a brain, so the ship's AI can take one over from its
+# Remote Devices list and pick its type. Mobs aren't saved in map files, so a ship's map holds the spawner.
+- type: entity
+  id: WGBorgAiShip
+  parent: BorgChassisSelectable
+  suffix: AI remote, Battery
+  components:
+  - type: WGShipCyborg
+    modules:
+    - WGBorgModuleMunitions # loads the ship's guns
+    # What the ships' prices were raised for: the modules of a generic cyborg. The rest resell for nothing.
+    priced:
+    - BorgModuleTool
+    - WGBorgModuleGripper
+    - WGBorgModuleMunitions
+  - type: AiRemoteController
+  - type: ContainerFill
+    containers:
+      borg_brain:
+      - AiRemoteBrain
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellHigh
+  - type: PowerCellDraw
+    enabled: false # keeps its charge until an AI takes it
+
+- type: entity
+  id: WGBorgAiShipTSF
+  parent: BorgChassisSelectableTSF
+  suffix: AI remote, Battery
+  components:
+  - type: WGShipCyborg
+    modules:
+    - WGBorgModuleMunitions
+  - type: AiRemoteController
+  - type: ContainerFill
+    containers:
+      borg_brain:
+      - AiRemoteBrain
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellCombat
+  - type: PowerCellDraw
+    enabled: false # keeps its charge until an AI takes it
+  - type: RandomMetadata
+    nameSegments: [MonoTSFBorgNameset]
+
+- type: entity
+  id: WGSpawnBorgAiShip
+  parent: MarkerBase
+  name: AI ship cyborg spawner
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - WGBorgAiShip
+    offset: 0
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Mobs/Silicon/chassis.rsi
+      state: robot
+
+- type: entity
+  id: WGSpawnBorgAiShipTSF
+  parent: MarkerBase
+  name: AI ship TSF cyborg spawner
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - WGBorgAiShipTSF
+    offset: 0
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _Mono/Mobs/Silicon/TSFMC/tsfchassis.rsi
+      state: empty

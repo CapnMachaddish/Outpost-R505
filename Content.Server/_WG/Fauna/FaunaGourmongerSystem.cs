@@ -163,7 +163,7 @@ public sealed partial class FaunaGourmongerSystem : EntitySystem
             return;
 
         if (ent.Comp.Heart is { } heart && _random.Prob(ent.Comp.HeartChance))
-            Spawn(heart, Transform(ent).Coordinates);
+            SpawnAttachedTo(heart, Transform(ent).Coordinates);
     }
 
     private void OnMobStateChanged(Entity<FaunaGourmongerComponent> ent, ref MobStateChangedEvent args)
@@ -201,7 +201,7 @@ public sealed partial class FaunaGourmongerSystem : EntitySystem
         var coords = Transform(ent).Coordinates;
         for (var i = 0; i < ent.Comp.SplitInto; i++)
         {
-            var offspring = Spawn(proto.ID, coords);
+            var offspring = SpawnAttachedTo(proto.ID, coords);
             if (TryComp<FaunaGourmongerComponent>(offspring, out var gour))
                 gour.Kcal += ent.Comp.Kcal * ent.Comp.OffspringKcalShare;
         }
@@ -218,7 +218,7 @@ public sealed partial class FaunaGourmongerSystem : EntitySystem
         var left = ent.Comp.Kcal / ent.Comp.KcalPerNutriment;
         do
         {
-            var meat = Spawn(ent.Comp.Meat, coords);
+            var meat = SpawnAttachedTo(ent.Comp.Meat, coords);
             var add = MathF.Min(ent.Comp.NutrimentPerMeat, left);
             left -= add;
             if (add <= 0 || !TryComp<FoodComponent>(meat, out var food) ||

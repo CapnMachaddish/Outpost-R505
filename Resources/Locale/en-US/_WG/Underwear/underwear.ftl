@@ -1,0 +1,14 @@
+wg-underwear-title = Underwear
+wg-underwear-start-shown = Show this slot at spawn
+wg-underwear-draw = Draw or edit
+wg-character-studio-anchor-undershirt = Undershirt
+wg-character-studio-anchor-bottoms = Underwear (bottoms)
+wg-character-studio-anchor-socks = Socks
+wg-underwear-auto-note = Automatic fit uses the uniform or shoe shape. Move the sample to switch to a manual fit. Check the preview for the actual garment.
+wg-underwear-manual-note = Manual fit moves with the selected part. Restoring automatic fit also clears this garment's frame adjustments.
+wg-underwear-wait = Wait for the body to load, then select Draw or edit again.
+wg-underwear-detach = Turn Into Underwear...
+wg-underwear-detach-tip = Take this decoration off the body and keep its drawing in the selected slot. Undo puts it back.
+wg-underwear-check-top = The undershirt may not show, as the chest wears no torso clothing
+wg-underwear-check-bottom = The underpants may not show, as the lower body wears no torso clothing
+wg-underwear-check-socks = The socks may not show, as no part wears shoes

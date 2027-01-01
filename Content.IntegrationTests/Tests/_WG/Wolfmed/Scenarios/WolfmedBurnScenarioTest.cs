@@ -15,6 +15,7 @@ using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Consciousness;
+using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Part;
@@ -134,7 +135,7 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitPost(() =>
@@ -202,12 +203,15 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
     /// growing, nothing is destroyed, the faints are short, the patient breathes, blood falls with no puddle and
     /// the heart stops on blood inside the window the measured burns predict. Treated at 60 s (extinguished,
     /// dressed, 60 u): fluid loss falls to a quarter, a graft stops it, the patient is stable at 10 min, and an
-    /// opiate stands them up.
+    /// opiate reduces pain without erasing the severe residual burns.
     /// </summary>
     [Test]
     public async Task BurnScenarioTest()
     {
         await Pin();
+        // The fire's hits overflow into the organs of whichever part they pile on: the lungs fail and the arrest is on
+        // oxygen, or the head's brain reaches 0 and the treated patient dies. This scenario measures the burn route alone.
+        await OverrideCVar(Side.Server, WolfmedCVars.OrganDamageScale, 0f);
         var map = await CreateTestMap();
         var s = new WolfmedScenario(SEntMan);
         EntityUid a = default;
@@ -218,9 +222,9 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            a = SEntMan.SpawnEntity(WolfmedScenario.BurnPatient, map.GridCoords);
+            a = SEntMan.SpawnAttachedTo(WolfmedScenario.BurnPatient, map.GridCoords);
             // Far enough apart that neither body can set the other alight again.
-            b = SEntMan.SpawnEntity(WolfmedScenario.BurnPatient, new MapCoordinates(new Vector2(40f, 40f), map.MapId));
+            b = SEntMan.Spawn(WolfmedScenario.BurnPatient, new MapCoordinates(new Vector2(40f, 40f), map.MapId));
         });
         await RunSeconds(2);
 
@@ -306,14 +310,6 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
                     if (MathF.Abs(now - 60f) < 0.1f)
                     {
                         SEntMan.System<FlammableSystem>().Extinguish(b);
-                        // Where the fire's hits pile up on one part, its organs take the overflow; a chest's leaves the lungs
-                        // short of air at random. The treatment checked here is for the burns, so the organs start it whole.
-                        foreach (var (organ, _) in SEntMan.System<SharedBodySystem>().GetBodyOrgans(b))
-                        {
-                            if (SEntMan.TryGetComponent<WolfmedOrganComponent>(organ, out var health))
-                                SEntMan.System<Content.Shared._Onyx.Body.Systems.OrganHealthSystem>().SetHealth((organ, health), health.MaxHealth);
-                        }
-
                         Fluid.Tick(0f);
                         rateBeforeDressing = Fluid.GetRate(b);
                         foreach (var part in Parts(b))
@@ -379,33 +375,20 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
                 Assert.That(s.Blood(b), Is.GreaterThanOrEqualTo(bloodB540 - 0.005f), "the treated patient's blood is still falling.");
             });
 
-            // The fire's organ hits can leave the brain under its Downed line, which only surgery lifts; this step is
-            // about what the opiate does to the burns' pain, so the brain is put back first.
-            if (s.Life.GetBrainOrgan(b) is { } brain)
-                SEntMan.System<Content.Shared._Onyx.Body.Systems.OrganHealthSystem>().SetHealth(brain, brain.Comp.MaxHealth);
-
             SEntMan.System<BloodstreamSystem>().TryAddToChemicals(b, new Solution("WGWolfmedOpiate", FixedPoint2.New(5)));
         });
 
-        var stood = false;
-        for (var i = 0; i < 30 && !stood; i++)
+        await RunSeconds(5);
+        await Server.WaitAssertion(() =>
         {
-            await RunSeconds(1);
-            await Server.WaitPost(() => stood = s.State(b) == WolfmedConsciousness.Up);
-        }
-
-        var why = "";
-        await Server.WaitPost(() =>
-        {
-            var vitals = s.Vitals(b);
-            var chem = SEntMan.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>();
-            var stream = SEntMan.GetComponent<BloodstreamComponent>(b);
-            var opiate = chem.TryGetSolution(b, stream.ChemicalSolutionName, out _, out var sol)
-                ? sol.GetTotalPrototypeQuantity("WGWolfmedOpiate").Float() : -1f;
-            why = $" state {vitals.State}, cause {vitals.Cause}/{vitals.CauseSource}, opiate left {opiate:0.0} u, " +
-                  $"vomits {SEntMan.GetComponentOrNull<Content.Server._WG.Wolfmed.Life.WolfmedConditionEmoteComponent>(b)?.VomitCount ?? 0}";
+            var relief = SEntMan.System<WolfmedPainReliefSystem>().GetStrongRelief(b);
+            Assert.That(relief, Is.EqualTo(55f).Within(0.01f), "the opiate did not take effect");
+            Assert.That(SEntMan.System<WolfmedBodyPainSystem>().TryGetDerivedPain(b, out var raw), Is.True);
+            var cap = SEntMan.GetComponent<PainComponent>(b).SoftPainCap.Float();
+            Assert.That(raw.Float() - relief, Is.GreaterThan(cap * 0.95f), "the burns should exceed the dose");
+            Assert.That(s.State(b), Is.EqualTo(WolfmedConsciousness.Downed));
+            Assert.That(s.Vitals(b).Cause, Is.EqualTo(WolfmedCause.Pain));
         });
-        Assert.That(stood, Is.True, "an opiate did not stand the treated burn patient up." + why);
     }
 
     /// <summary>
@@ -426,9 +409,9 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            sat = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            fresh = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            sat = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            fresh = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             satTorso = s.Part(sat, BodyPartType.Torso);
             freshTorso = s.Part(fresh, BodyPartType.Torso);
 
@@ -535,7 +518,7 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            admin = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            admin = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<PainNumbnessComponent>(admin);
         });
         await RunSeconds(1);
@@ -565,7 +548,7 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         EntityUid burning = default, burningArm = default;
         await Server.WaitAssertion(() =>
         {
-            burning = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            burning = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<PainNumbnessComponent>(burning);
             burningArm = s.Part(burning, BodyPartType.Arm, BodyPartSymmetry.Left);
             var burnAtCeiling = 0f;
@@ -586,7 +569,7 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         // --- A corpse stops at the corpse ceiling. ---
         await Server.WaitAssertion(() =>
         {
-            var corpse = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var corpse = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
             Assert.That(SEntMan.System<MobStateSystem>().IsDead(corpse), Is.True);
             for (var i = 0; i < 60; i++)
@@ -612,8 +595,8 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         {
             await Server.WaitAssertion(() =>
             {
-                var capped = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-                var open = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                var capped = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                var open = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 var cappedArm = s.Part(capped, BodyPartType.Arm, BodyPartSymmetry.Left);
                 var openArm = s.Part(open, BodyPartType.Arm, BodyPartSymmetry.Left);
                 var parts = SEntMan.System<WolfmedBodyPartSystem>();
@@ -673,11 +656,11 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var burns = new List<EntityUid>();
             foreach (var dressed in new[] { false, true })
             {
-                var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 var torso = s.Part(body, BodyPartType.Torso);
                 Routing.TryApplyPartDamage(body, torso, Spec("Heat", 40), attacker, ignoreResistances: true);
                 var burn = SEntMan.System<WoundSystem>().GetWounds(torso).First(w => w.Comp.Prototype.Id == "BurnWound");
@@ -725,7 +708,7 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<PainNumbnessComponent>(body);
             hand = s.Part(body, BodyPartType.Hand, BodyPartSymmetry.Left);
             arm = s.Part(body, BodyPartType.Arm, BodyPartSymmetry.Right);
@@ -809,7 +792,7 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            a = SEntMan.SpawnEntity(WolfmedScenario.BurnPatient, map.GridCoords);
+            a = SEntMan.SpawnAttachedTo(WolfmedScenario.BurnPatient, map.GridCoords);
         });
         await RunSeconds(1);
         await Server.WaitPost(() => SEntMan.System<FlammableSystem>().SetFireStacks(a, 10, ignite: true));

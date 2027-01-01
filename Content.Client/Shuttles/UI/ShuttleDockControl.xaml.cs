@@ -100,6 +100,7 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
         WgBeginCockpitDockDraw(); // WOLFGATE(Cockpit): reset compact port callout placement for this frame.
 
         if (_coordinates == null ||
+            !_coordinates.Value.IsValid(EntManager) || // WOLFGATE: the viewed dock's grid can be gone until the next state
             _angle == null ||
             DockState == null ||
             !EntManager.TryGetComponent<TransformComponent>(GridEntity, out var gridXform))

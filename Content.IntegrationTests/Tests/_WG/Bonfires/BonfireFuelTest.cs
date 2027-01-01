@@ -37,7 +37,7 @@ public sealed class BonfireFuelTest
         {
             GroundCoverTest.LayOpenGround(pair, map.Grid);
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, GroundCoverTest.Air(250f));
-            fire = server.EntMan.SpawnEntity("Bonfire", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            fire = server.EntMan.SpawnAttachedTo("Bonfire", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             var comp = server.EntMan.GetComponent<WGBonfireFuelComponent>(fire);
             Assert.That(comp.Lit, Is.True, "A bonfire placed in a map should start lit.");
             Assert.That(comp.Fuel, Is.GreaterThan(0f), "A bonfire placed in a map should start fuelled.");
@@ -85,11 +85,11 @@ public sealed class BonfireFuelTest
         await server.WaitPost(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            fire = server.EntMan.SpawnEntity("Bonfire", coords);
-            user = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
-            plank = server.EntMan.SpawnEntity("MaterialWoodPlank10", coords);
-            log = server.EntMan.SpawnEntity("Log", coords);
-            lighter = server.EntMan.SpawnEntity("Lighter", coords);
+            fire = server.EntMan.SpawnAttachedTo("Bonfire", coords);
+            user = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
+            plank = server.EntMan.SpawnAttachedTo("MaterialWoodPlank10", coords);
+            log = server.EntMan.SpawnAttachedTo("Log", coords);
+            lighter = server.EntMan.SpawnAttachedTo("Lighter", coords);
             var comp = server.EntMan.GetComponent<WGBonfireFuelComponent>(fire);
             comp.Fuel = 0f;
             server.System<WGBonfireFuelSystem>().SetLit((fire, comp), false);
@@ -139,8 +139,8 @@ public sealed class BonfireFuelTest
 
         await server.WaitPost(() =>
         {
-            decor = server.EntMan.SpawnEntity("LegionnaireBonfire", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
-            camp = server.EntMan.SpawnEntity("WGCavernCampfire", new EntityCoordinates(map.Grid, new Vector2(2.5f, 0.5f)));
+            decor = server.EntMan.SpawnAttachedTo("LegionnaireBonfire", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            camp = server.EntMan.SpawnAttachedTo("WGCavernCampfire", new EntityCoordinates(map.Grid, new Vector2(2.5f, 0.5f)));
             server.EntMan.GetComponent<WGBonfireFuelComponent>(decor).Fuel = 0f;
             server.EntMan.GetComponent<WGBonfireFuelComponent>(camp).Fuel = 0f;
         });

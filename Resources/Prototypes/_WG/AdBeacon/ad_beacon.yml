@@ -1,0 +1,106 @@
+- type: entity
+  parent: [ BaseMachinePowered, ConstructibleMachine ]
+  id: WGAdBeacon
+  name: ad beacon
+  description: An ADV-1 advertisement array that sends your offers to nearby ships. Runs on thalers.
+  components:
+  - type: Sprite
+    sprite: _WG/AdBeacon/ad_beacon.rsi
+    noRot: true
+    layers:
+    - state: base
+    - state: no-power
+      map: [ "enum.WGAdBeaconVisualLayers.NoPower" ]
+    - state: off-unshaded
+      shader: unshaded
+      visible: false
+      map: [ "enum.WGAdBeaconVisualLayers.Screen" ]
+    - state: panel
+      visible: false
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+  - type: Appearance
+  - type: WiresVisuals
+  - type: GenericVisualizer
+    visuals:
+      enum.WGAdBeaconVisuals.Screen:
+        enum.WGAdBeaconVisualLayers.NoPower:
+          NoPower: { visible: true }
+          Off: { visible: false }
+          On: { visible: false }
+          Sending: { visible: false }
+          OutOfFunds: { visible: false }
+        enum.WGAdBeaconVisualLayers.Screen:
+          NoPower: { visible: false }
+          Off: { visible: true, state: off-unshaded }
+          On: { visible: true, state: on-unshaded }
+          Sending: { visible: true, state: sending-unshaded }
+          OutOfFunds: { visible: true, state: out-of-funds-unshaded }
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: Machine
+    board: WGAdBeaconMachineCircuitboard
+  - type: WiresPanel
+  - type: WGAdBeacon
+  - type: GuideHelp
+    guides:
+    - WGAdBeacon
+  - type: ActivatableUI
+    key: enum.WGAdBeaconUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.WGAdBeaconUiKey.Key:
+        type: WGAdBeaconBoundUserInterface
+  - type: CreditReceiver
+    cashSlot:
+      name: wg-ad-beacon-cash-slot
+      ejectOnBreak: true
+      whitelist:
+        components:
+        - Cash
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      cash_slot: !type:ContainerSlot
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: WGAdBeaconMachineCircuitboard
+  name: ad beacon machine board
+  description: A machine printed circuit board for an ad beacon.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: WGAdBeacon
+    requirements:
+      Capacitor: 1
+    stackRequirements:
+      Cable: 2
+      Glass: 1
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: WGAdBeaconMachineCircuitboard
+  result: WGAdBeaconMachineCircuitboard
+
+- type: latheRecipePack
+  id: WGAdBeaconBoardsStatic
+  recipes:
+  - WGAdBeaconMachineCircuitboard
+
+- type: entity
+  parent: BaseNFFlatpack
+  id: WGAdBeaconFlatpack
+  name: ad beacon flatpack
+  description: A flatpack used for constructing an ad beacon.
+  components:
+  - type: Flatpack
+    entity: WGAdBeacon
+  - type: Sprite
+    layers:
+    - state: service_music
+  - type: StaticPrice
+    price: 80
+    vendPrice: 2000

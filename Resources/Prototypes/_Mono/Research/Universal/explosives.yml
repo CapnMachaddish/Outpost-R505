@@ -14,5 +14,5 @@
   - PrintableBombCollar
   - PrintableBombCollarSealer
   technologyPrerequisites:
-  - UniversalPlastitaniumCore
+  - UniversalMaterialResearchT2 # WOLFGATE(Weapons): the armor-piercing ammunition technology it followed was removed
   position: 0, -21

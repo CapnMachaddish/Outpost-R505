@@ -1,3 +1,4 @@
+using Content.Shared._WG.Performance;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -5,7 +6,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._WG.Xenonids.Parasite;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(SharedXenoParasiteSystem))]
+[Access(typeof(SharedXenoParasiteSystem), typeof(WGStaleRefSweepSystem))]
 public sealed partial class XenoParasiteComponent : Component
 {
     [DataField, AutoNetworkedField]

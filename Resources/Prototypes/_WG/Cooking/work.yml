@@ -1,0 +1,14 @@
+# Work by hand on the prep board (wgBoardWork): what can be kneaded and what can be whisked, each in its own minigame.
+# The care it adds shows as a finer grade in what the thing is cooked or put together into. Rolling needs no entry:
+# anything whose construction graph has a rolling-pin step can be rolled out on the board with a pin in hand, and any
+# unbaked dish of poured ingredients alone (pancake batter) can be whisked.
+
+- type: wgBoardWork
+  id: WGKneadDough
+  work: Knead
+  inputs: [ FoodDough, FoodDoughCornmeal, FoodDoughCotton, FoodRiceDough ]
+
+- type: wgBoardWork
+  id: WGWhiskBatter
+  work: Whisk
+  inputs: [ FoodCakeBatter ]

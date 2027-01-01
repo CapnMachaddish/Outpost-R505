@@ -35,6 +35,8 @@
                 StyleClasses="ButtonSquare"
                 Margin="4 4 4 4"/>
         </PanelContainer>
+        <!-- WOLFGATE(BioAugments): withdraw stored chemicals -->
+        <BoxContainer Name="ChemicalReserves" Access="Internal" Orientation="Vertical" Margin="6 0"/>
     </BoxContainer>
     </PanelContainer>
     </BoxContainer>

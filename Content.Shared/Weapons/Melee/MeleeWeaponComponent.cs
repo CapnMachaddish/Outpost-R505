@@ -184,7 +184,10 @@ public sealed partial class MeleeWeaponComponent : Component
     ///     Shitmed Change: Part damage is multiplied by this amount for heavy swings
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float HeavyPartDamageMultiplier = 0.5f;
+    // WOLFGATE(MeleeCombat) START: a heavy lands whole; on a wound host the part's share is all the damage, and HeavyDamageMultiplier sets the bonus
+    // public float HeavyPartDamageMultiplier = 0.5f;
+    public float HeavyPartDamageMultiplier = 1f;
+    // WOLFGATE END
 
     // Shitmed Change End
 

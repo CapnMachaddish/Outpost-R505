@@ -29,6 +29,9 @@
       # WOLFGATE(TradeGoods): names the station for its role in the sector economy
       - type: WGTradeStation
         id: Frontier
+      # WOLFGATE(SafeZones): warns ships that fire in the safe zone and carries out those that go on
+      - type: WGSafeZone
+        radius: 256
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Caelestinus Central'
@@ -50,7 +53,7 @@
           availableJobs:
             Contractor: [ -1, -1 ]
             # Pilot: [ -1, -1 ]
-            # Mercenary: [ -1, -1 ]
+            Mercenary: [ 3, 3 ] # WOLFGATE(StationRoles): a few mercenaries may start on Caelestinus
             Borg: [ -1, -1 ]
             StationRepresentative: [ 1, 1 ]
             #StationTrafficController: [ 2, 2 ]

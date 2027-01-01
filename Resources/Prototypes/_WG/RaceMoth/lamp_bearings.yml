@@ -1,0 +1,13 @@
+# Feeling where lamps and fires burn (WGLampBearingsSystem).
+- type: entity
+  id: WGActionLampBearings
+  name: Feel for Light
+  description: Keep still for 3 seconds. For 10 seconds, lit lamps, flares and fires within 30 tiles glow through the dark and through walls. You can do it once a minute. A flash blinds you twice as long while you look.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/lightbulb.svg.192dpi.png
+    iconColor: "#FFD98A"
+    event: !type:WGLampBearingsActionEvent

@@ -1,0 +1,13 @@
+- type: entity
+  id: WGActionTapHull
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 5
+    range: 1.5
+    canTargetSelf: false
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/ear-listen.svg.192dpi.png
+    event: !type:WGTapHullActionEvent

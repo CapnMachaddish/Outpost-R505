@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._WG.Caverns;
 using Content.Server._WG.Planets;
@@ -30,7 +31,7 @@ public sealed partial class WGPlanetPoiSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IRobustRandom _sharedRandom = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private BiomeSystem _biome = default!;
     [Dependency] private DungeonSystem _dungeon = default!;
@@ -46,6 +47,16 @@ public sealed partial class WGPlanetPoiSystem : EntitySystem
 
     private static readonly TimeSpan RevealInterval = TimeSpan.FromSeconds(1);
     private TimeSpan _nextReveal;
+
+    /// <summary>
+    /// The running placement's own generator, seeded once from the shared one when it starts. Placement spreads over
+    /// ticks by a wall-clock budget, and other systems draw from the shared generator in between, so drawing from it
+    /// directly gave a different world for the same seed on a slower machine.
+    /// </summary>
+    private readonly AsyncLocal<IRobustRandom?> _placementRandom = new();
+
+    /// <summary>The placement's generator inside a placement, the shared one elsewhere.</summary>
+    private IRobustRandom _random => _placementRandom.Value ?? _sharedRandom;
 
     public override void Initialize()
     {
@@ -81,19 +92,24 @@ public sealed partial class WGPlanetPoiSystem : EntitySystem
     }
 
     /// <summary>The marker on the orbit layer over a site, unidentified until someone on the ground reaches it.</summary>
-    private EntityUid SpawnSignal(EntityUid ground, EntityUid orbit, Vector2i origin, WGPlanetPoiEntry entry, WGPlanetPoiTablePrototype table)
+    private EntityUid SpawnSignal(EntityUid ground, EntityUid orbit, Vector2i origin, WGPlanetPoiEntry entry, WGPlanetPoiTablePrototype table) =>
+        SpawnSignal(ground, orbit, origin, entry.Name, table.RevealRange);
+
+    /// <summary>Mark an isolated site on a world that has no road network or procedural site table.</summary>
+    public EntityUid SpawnSignal(EntityUid ground, EntityUid orbit, Vector2i origin, LocId name, float? revealRange = null)
     {
         if (TerminatingOrDeleted(orbit))
             return EntityUid.Invalid;
 
-        var signal = Spawn(SignalProto, new EntityCoordinates(orbit, new Vector2(origin.X + 0.5f, origin.Y + 0.5f)));
+        var signal = SpawnAttachedTo(SignalProto, new EntityCoordinates(orbit, new Vector2(origin.X + 0.5f, origin.Y + 0.5f)));
         _meta.SetEntityName(signal, Loc.GetString("wg-poi-unknown-signal"));
 
         var comp = EnsureComp<WGPoiSignalComponent>(signal);
         comp.Ground = ground;
         comp.Origin = origin;
-        comp.Name = entry.Name;
-        comp.RevealRange = table.RevealRange;
+        comp.Name = name;
+        if (revealRange is { } range)
+            comp.RevealRange = range;
         return signal;
     }
 

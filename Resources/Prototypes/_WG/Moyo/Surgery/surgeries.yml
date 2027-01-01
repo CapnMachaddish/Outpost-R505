@@ -1,0 +1,77 @@
+# Surgeries for the vent, the Moyo torso organ Wolfmed and Shitmed know nothing about, on the Wolfmed kidney
+# precedent (Resources/Prototypes/_WG/Wolfmed/Surgery/surgeries.yml): heal it in place, take it out, put one in.
+# The autodoc's lists are not touched; these are hand surgeries.
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryHealVent
+  name: Heal Vent
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenRibcage
+    steps:
+    - WGSurgeryStepHealVent
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+  - type: WolfmedSurgeryOrganDamagedCondition
+    slot: vent
+    mechanical: false
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveVent
+  name: Remove Vent
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenRibcage
+    steps:
+    - SurgeryStepSawBones
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Torso
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGMoyoVent
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertVent
+  name: Insert Vent
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenRibcage
+    steps:
+    - SurgeryStepSawBones
+    - WGSurgeryStepInsertVent
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: vent
+  - type: SurgeryPartCondition
+    part: Torso
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGMoyoVent
+    inverse: true
+    reattaching: true
+
+# Steps. Healing is 3 a pass, as Wolfmed's organs are; inserting a vent heals nothing by itself, the vent does
+# its own clearing once it is in.
+- type: entity
+  parent: WGSurgeryStepHealOrganBase
+  id: WGSurgeryStepHealVent
+  name: Heal the vent
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WolfmedSurgeryOrganHealEffect
+    slot: vent
+    amount: 3
+
+- type: entity
+  parent: SurgeryStepInsertOrgan
+  id: WGSurgeryStepInsertVent
+  name: Add a vent
+  categories: [ HideSpawnMenu ]

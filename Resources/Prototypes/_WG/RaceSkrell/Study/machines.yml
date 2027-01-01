@@ -1,0 +1,140 @@
+# What someone who studied machines can tell. An entity's note goes for everything that inherits from it.
+- type: wgStudyNote
+  id: WGStudyMachinesAme
+  field: Machines
+  text: wg-study-machines-ame
+  entities:
+  - AmeController
+
+- type: wgStudyNote
+  id: WGStudyMachinesSingularity
+  field: Machines
+  text: wg-study-machines-singularity
+  entities:
+  - SingularityGenerator
+
+- type: wgStudyNote
+  id: WGStudyMachinesTeg
+  field: Machines
+  text: wg-study-machines-teg
+  entities:
+  - TegCenter
+
+- type: wgStudyNote
+  id: WGStudyMachinesRtg
+  field: Machines
+  text: wg-study-machines-rtg
+  entities:
+  - GeneratorRTG
+
+- type: wgStudyNote
+  id: WGStudyMachinesPortable
+  field: Machines
+  text: wg-study-machines-portable
+  entities:
+  - PortableGeneratorBase
+
+- type: wgStudyNote
+  id: WGStudyMachinesSmes
+  field: Machines
+  text: wg-study-machines-smes
+  entities:
+  - BaseSMES
+
+- type: wgStudyNote
+  id: WGStudyMachinesApc
+  field: Machines
+  text: wg-study-machines-apc
+  entities:
+  - BaseAPC
+
+- type: wgStudyNote
+  id: WGStudyMachinesGyroscope
+  field: Machines
+  text: wg-study-machines-gyroscope
+  entities:
+  - Gyroscope
+
+- type: wgStudyNote
+  id: WGStudyMachinesThruster
+  field: Machines
+  text: wg-study-machines-thruster
+  entities:
+  - Thruster
+
+- type: wgStudyNote
+  id: WGStudyMachinesGravity
+  field: Machines
+  text: wg-study-machines-gravity
+  entities:
+  - GravityGenerator
+
+- type: wgStudyNote
+  id: WGStudyMachinesFtl
+  field: Machines
+  text: wg-study-machines-ftl
+  entities:
+  - MachineFTLDrive
+
+- type: wgStudyNote
+  id: WGStudyMachinesLathe
+  field: Machines
+  text: wg-study-machines-lathe
+  entities:
+  - BaseLathe
+
+- type: wgStudyNote
+  id: WGStudyMachinesTelecom
+  field: Machines
+  text: wg-study-machines-telecom
+  entities:
+  - TelecomServer
+
+- type: wgStudyNote
+  id: WGStudyMachinesTesla
+  field: Machines
+  text: wg-study-machines-tesla
+  entities:
+  - TeslaCoil
+
+- type: wgStudyNote
+  id: WGStudyMachinesEmitter
+  field: Machines
+  text: wg-study-machines-emitter
+  entities:
+  - Emitter
+
+- type: wgStudyNote
+  id: WGStudyMachinesAirlock
+  field: Machines
+  text: wg-study-machines-airlock
+  entities:
+  - Airlock
+
+- type: wgStudyNote
+  id: WGStudyMachinesFirelock
+  field: Machines
+  text: wg-study-machines-firelock
+  entities:
+  - Firelock
+
+- type: wgStudyNote
+  id: WGStudyMachinesHydroponics
+  field: Machines
+  text: wg-study-machines-hydroponics
+  entities:
+  - hydroponicsTray
+
+- type: wgStudyNote
+  id: WGStudyMachinesCloning
+  field: Machines
+  text: wg-study-machines-cloning
+  entities:
+  - CloningPod
+
+- type: wgStudyNote
+  id: WGStudyMachinesRecycler
+  field: Machines
+  text: wg-study-machines-recycler
+  entities:
+  - Recycler

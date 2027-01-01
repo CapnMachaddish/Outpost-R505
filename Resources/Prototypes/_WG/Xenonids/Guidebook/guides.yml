@@ -1,7 +1,7 @@
 - type: guideEntry
   id: RMCGuideXenonids
   name: guide-entry-xeno-xenonids
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.md"
   priority: 9
   children:
   - RMCGuideRoleDrone
@@ -12,14 +12,14 @@
   id: RMCGuideRoleDrone
   priority: 2
   name: guide-entry-xeno-drone
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleDrone.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleDrone.md"
 
 # Xenonid roles
 - type: guideEntry
   id: RMCGuideXenonidRoles
   name: guide-entry-xeno-xenonid-roles
   priority: 4
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.md"
   children:
   - RMCGuideXenonidT1
   - RMCGuideXenonidT2
@@ -32,7 +32,7 @@
   id: RMCGuideXenonidT1
   name: guide-entry-xeno-xenonid-t1
   priority: 1
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.md"
   children:
   - RMCGuideRoleDefender
   - RMCGuideRoleSentinel
@@ -42,26 +42,26 @@
   id: RMCGuideRoleDefender
   priority: 1
   name: guide-entry-xeno-defender
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleDefender.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleDefender.md"
 
 - type: guideEntry
   id: RMCGuideRoleSentinel
   priority: 2
   name: guide-entry-xeno-sentinel
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleSentinel.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleSentinel.md"
 
 - type: guideEntry
   id: RMCGuideRoleRunner
   priority: 3
   name: guide-entry-xeno-runner
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleRunner.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleRunner.md"
 
 # Xenonid roles - T2
 - type: guideEntry
   id: RMCGuideXenonidT2
   name: guide-entry-xeno-xenonid-t2
   priority: 2
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.md"
   children:
   - RMCGuideRoleWarrior
   - RMCGuideRoleSpitter
@@ -74,19 +74,19 @@
   id: RMCGuideRoleWarrior
   priority: 1
   name: guide-entry-xeno-warrior
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleWarrior.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleWarrior.md"
 
 - type: guideEntry
   id: RMCGuideRoleSpitter
   priority: 2
   name: guide-entry-xeno-spitter
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleSpitter.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleSpitter.md"
 
 - type: guideEntry
   id: RMCGuideRoleLurker
   priority: 3
   name: guide-entry-xeno-lurker
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleLurker.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleLurker.md"
   children:
   - RMCGuideRoleVampire
 
@@ -95,13 +95,13 @@
   id: RMCGuideRoleVampire
   priority: 1
   name: guide-entry-xeno-vampire
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleVampire.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleVampire.md"
 
 - type: guideEntry
   id: RMCGuideRoleHivelord
   priority: 4
   name: guide-entry-xeno-hivelord
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleHivelord.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleHivelord.md"
   children:
   - RMCGuideRoleDesigner
 
@@ -109,19 +109,19 @@
   id: RMCGuideRoleDesigner
   priority: 1
   name: guide-entry-xeno-designer
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideDesignerHivelord.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideDesignerHivelord.md"
 
 - type: guideEntry
   id: RMCGuideRoleBurrower
   priority: 5
   name: guide-entry-xeno-burrower
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleBurrower.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleBurrower.md"
 
 - type: guideEntry
   id: RMCGuideRoleCarrier
   priority: 6
   name: guide-entry-xeno-carrier
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleCarrier.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleCarrier.md"
   children:
   - RMCGuideRoleEggsac
 
@@ -130,14 +130,14 @@
   id: RMCGuideRoleEggsac
   priority: 1
   name: guide-entry-xeno-eggsac
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleEggsac.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleEggsac.md"
 
 # Xenonid roles - T3
 - type: guideEntry
   id: RMCGuideXenonidT3
   name: guide-entry-xeno-xenonid-t3
   priority: 3
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideXenonidRoles.md"
   children:
   - RMCGuideRoleCrusher
   - RMCGuideRolePraetorian
@@ -148,13 +148,13 @@
   id: RMCGuideRoleCrusher
   priority: 1
   name: guide-entry-xeno-crusher
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleCrusher.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleCrusher.md"
 
 - type: guideEntry
   id: RMCGuideRolePraetorian
   priority: 2
   name: guide-entry-xeno-praetorian
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRolePraetorian.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRolePraetorian.md"
   children:
   - RMCGuideRoleValkyrie
   - RMCGuideRoleOppressor
@@ -165,31 +165,31 @@
   id: RMCGuideRoleValkyrie
   priority: 1
   name: guide-entry-xeno-valkyrie
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleValkyrie.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleValkyrie.md"
 
 - type: guideEntry
   id: RMCGuideRoleOppressor
   priority: 2
   name: guide-entry-xeno-oppressor
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleOppressor.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleOppressor.md"
 
 - type: guideEntry
   id: RMCGuideRoleVanguard
   priority: 3
   name: guide-entry-xeno-vanguard
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleVanguard.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleVanguard.md"
 
 - type: guideEntry
   id: RMCGuideRoleRavager
   priority: 3
   name: guide-entry-xeno-ravager
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleRavager.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleRavager.md"
 
 - type: guideEntry
   id: RMCGuideRoleBoiler
   priority: 4
   name: guide-entry-xeno-boiler
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleBoiler.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleBoiler.md"
   children:
   - RMCGuideRoleSapper
 
@@ -197,25 +197,25 @@
   id: RMCGuideRoleSapper
   priority: 1
   name: guide-entry-xeno-sapper
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleSapper.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleSapper.md"
 
 - type: guideEntry
   id: RMCGuideRoleQueen
   priority: 4
   name: guide-entry-xeno-queen
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleQueen.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleQueen.md"
 
 - type: guideEntry
   id: RMCGuideRoleParasite
   priority: 5
   name: guide-entry-xeno-parasite
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleParasite.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideRoleParasite.md"
 
 # Xenonid structures
 - type: guideEntry
   id: RMCGuideXenonidStructures
   name: guide-entry-xeno-xenonid-structures
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideHiveStructures.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideHiveStructures.md"
   priority: 5
   children:
   - RMCGuideHiveStructures
@@ -225,10 +225,10 @@
   id: RMCGuideHiveStructures
   priority: 1
   name: guide-entry-xeno-hive-structures
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideHiveStructures.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideHiveStructures.md"
 
 - type: guideEntry
   id: RMCGuideResinHoles
   priority: 2
   name: guide-entry-xeno-resin-holes
-  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideResinHoles.xml"
+  text: "/ServerInfo/_WG/Xenonids/Guides/RMCGuideResinHoles.md"

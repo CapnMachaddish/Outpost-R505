@@ -8,7 +8,7 @@ can close the channel, and it drops if a pilot leaves the console, a console los
 
 A ship can be hailed if it has a powered shuttle console and this console's radar would show it: same map, inside
 `wg.hailing.range`, not cloaked. A ship hiding its label is listed, and announced to the ship it hails, as an unknown
-vessel. Tuning is in `HailingCVars`.
+vessel. Tuning is in `HailingCVars`. An active admin can hail again without waiting out the console's cooldown.
 
 Entry points: the server `HailingSystem`, which keeps the hail as a `HailConsoleComponent` on each console involved
 (only while it is hailing, ringing or connected) and sends each operator the other one past PVS range for the
@@ -20,6 +20,15 @@ the console is hidden behind the cockpit) is the lamp: its caption and tint foll
 comes in. In the cockpit a `HailStrip` rides the caption row of the COMMUNICATIONS housing, which was empty beside
 its title: one clipped line of status and the keys to hail, answer, decline, view or end. It reports no height, so
 the chat below keeps all of its room.
+
+Adverts from ad beacons (module `AdBeacon`) arrive as broadcasts, which are not hails: they never add a
+`HailConsoleComponent`, so the console stays free to ring. For 30 seconds the key reads BROADCAST, flashing at first, and
+the strip shows the sender and text with a READ key. Both then open the window on its list, not the last call's log. Any
+hail state, and the word about why one ended, takes both over. A broadcast that
+arrives during a hail or call makes no sound and goes only to the list. The hail window lists the last five under the
+ships in range, with Hail and Dismiss, below the ship's Block Ads switch. A ship, or a station's beacon, has one entry:
+its next advert replaces the last. Hail works only while the ship is on the list of ships in range and free, and an
+unnamed advert has no Hail button.
 
 Admins get a **Hail as God** verb on every shuttle console (`AdminHailSystem`, Fun flag). It rings that ship as
 "God" with a choir instead of the chime, PA included, from no ship at all: a stand-in entity carries the admin's
@@ -116,6 +125,7 @@ A station with a shuttle console should get `PreventPilot` so it can't be flown.
 
 - [`Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.Npc.cs`](../../../Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.Npc.cs)
+- [`Content.IntegrationTests/Tests/_WG/Hailing/HailScreenHologramTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Hailing/HailScreenHologramTest.cs)
 
 ### Localization
 
@@ -124,6 +134,7 @@ A station with a shuttle console should get `PreventPilot` so it can't be flown.
 ### Audio
 
 - [`Resources/Audio/_WG/Hailing/attributions.yml`](../../../Resources/Audio/_WG/Hailing/attributions.yml)
+- [`Resources/Audio/_WG/Hailing/hail_broadcast.ogg`](../../../Resources/Audio/_WG/Hailing/hail_broadcast.ogg)
 - [`Resources/Audio/_WG/Hailing/hail_calling.ogg`](../../../Resources/Audio/_WG/Hailing/hail_calling.ogg)
 - [`Resources/Audio/_WG/Hailing/hail_close.ogg`](../../../Resources/Audio/_WG/Hailing/hail_close.ogg)
 - [`Resources/Audio/_WG/Hailing/hail_god.ogg`](../../../Resources/Audio/_WG/Hailing/hail_god.ogg)

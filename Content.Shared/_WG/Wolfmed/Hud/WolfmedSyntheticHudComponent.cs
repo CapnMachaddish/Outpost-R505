@@ -63,13 +63,14 @@ public sealed partial class WolfmedSyntheticHudComponent : Component
     public float CoreTemperature = -1f;
 }
 
-/// <summary>One line of the DIAGNOSTICS block: which part, what it says, and how loud.</summary>
+/// <summary>One line of the DIAGNOSTICS block: which part, what it says, how loud, and what a custom body calls the limb.</summary>
 [Serializable, NetSerializable]
 public readonly record struct WolfmedSyntheticFault(
     TargetBodyPart Part,
     string Line,
     WolfmedSyntheticSeverity Severity,
-    string Advice);
+    string Advice,
+    string Name = "");
 
 /// <summary>The tag a fault line carries, in the order the readout sorts them.</summary>
 [Serializable, NetSerializable]

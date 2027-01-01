@@ -107,13 +107,11 @@ entities:
           decals:
             11: -2,-11
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ConcreteTrimInnerNe
           decals:
             24: 1,-9
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ConcreteTrimInnerNw
           decals:

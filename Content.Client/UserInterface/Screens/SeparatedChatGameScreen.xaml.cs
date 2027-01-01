@@ -34,11 +34,15 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
             OnChatResized?.Invoke(new Vector2(ScreenContainer.SplitFraction, 0));
 
         ViewportContainer.OnResized += ResizeActionContainer;
+        Alerts.OnResized += ResizeActionContainer; // WOLFGATE(UserInterface): the alerts column widens as it wraps
     }
 
     private void ResizeActionContainer()
     {
-        float indent = 20;
+        // WOLFGATE(UserInterface) START: wrap before the alerts column, which draws over the view's right edge
+        // float indent = 20;
+        var indent = 30 + Alerts.Size.X; // both screen margins, the column and a gap
+        // WOLFGATE END
         Actions.ActionsContainer.MaxGridWidth = Math.Max(ViewportContainer.Size.X - indent, 1); // WOLFGATE(Cockpit): Hidden HUD containers can briefly have zero width while borrowed.
     }
 

@@ -4,6 +4,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Cargo.Systems;
 using Content.Server.Stack;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
 using Content.Shared.Database;
 using Content.Shared.Hands.EntitySystems;
@@ -15,6 +16,7 @@ using Content.Shared.Popups;
 using Content.Shared.Prototypes;
 using Content.Shared.SubFloor;
 using Content.Shared._Mono.Traits.Physical;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ShipCommand;
 using Content.Shared._WG.VehicleShop;
 using Content.Shared._WG.Vehicles.Base;
@@ -24,7 +26,9 @@ using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
 using Robust.Shared.Physics;
+using Robust.Shared.Player;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 
@@ -34,7 +38,7 @@ namespace Content.Server._WG.VehicleShop;
 /// Vehicle purchase terminals: a vehicle is paid for from the customer's bank and delivered onto the terminal's pad, and
 /// a vehicle standing on the pad is repaired, or bought back for a share of its value.
 /// </summary>
-public sealed class WGVehicleShopSystem : EntitySystem
+public sealed partial class WGVehicleShopSystem : EntitySystem
 {
     /// <summary>The key handed over with every vehicle bought.</summary>
     private static readonly EntProtoId VehicleKey = "RMCVehicleKey";
@@ -45,6 +49,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private VehicleLockSystem _locks = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -54,6 +59,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private ISharedPlayerManager _players = default!;
 
     private const string CashStack = "Credit";
 
@@ -131,7 +137,15 @@ public sealed class WGVehicleShopSystem : EntitySystem
         }
 
         var price = _shipServices.Quote(ent, user, WGShipServiceKind.Vehicles, listing.Price, out var rule);
-        if (price > 0 && !_bank.TryBankWithdraw(user, price))
+        var paid = price <= 0;
+        if (!paid)
+        {
+            var bought = _proto.TryIndex(listing.Vehicle, out var vehicleProto) ? vehicleProto.Name : listing.Vehicle.Id;
+            using (_ledger.Reason(WGBankLedgerKind.Purchase, bought))
+                paid = _bank.TryBankWithdraw(user, price);
+        }
+
+        if (!paid)
         {
             _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-no-funds"), ent, user);
             UpdateUi(ent, user);
@@ -141,7 +155,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         _shipServices.Record(ent, user, WGShipServiceKind.Vehicles, listing.Vehicle.Id, listing.Price, price, rule);
         if (pad is not { } deliverTo)
         {
-            var item = Spawn(listing.Vehicle, Transform(user).Coordinates);
+            var item = SpawnAttachedTo(listing.Vehicle, Transform(user).Coordinates);
             _shipServices.MarkBargainGoods(item, listing.Price, price);
             _hands.PickupOrDrop(user, item);
             var handed = new WGVehicleShopPurchasedEvent(user, ent);
@@ -153,12 +167,13 @@ public sealed class WGVehicleShopSystem : EntitySystem
             return;
         }
 
-        var vehicle = Spawn(listing.Vehicle, Transform(deliverTo).Coordinates);
+        var vehicle = SpawnAttachedTo(listing.Vehicle, Transform(deliverTo).Coordinates);
         _shipServices.MarkBargainGoods(vehicle, listing.Price, price);
         _transform.SetLocalRotation(vehicle, Angle.Zero);
+        MarkBuyer(vehicle, user, ent);
 
         // The buyer gets the vehicle's key; without one it can't be started.
-        var key = Spawn(VehicleKey, Transform(user).Coordinates);
+        var key = SpawnAttachedTo(VehicleKey, Transform(user).Coordinates);
         _locks.BindKey((key, EnsureComp<VehicleKeyComponent>(key)), _locks.EnsureVehicleKeyId(vehicle), vehicle);
         _hands.PickupOrDrop(user, key);
         var delivered = new WGVehicleShopPurchasedEvent(user, ent);
@@ -196,6 +211,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         QueueDel(vehicleUid);
 
         // An Ironman's account is frozen: the money comes out as cash.
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Sale, name);
         if (price > 0 && (HasComp<IronmanComponent>(user) || !_bank.TryBankDeposit(user, price)))
             _stack.Spawn(price, CashStack, Transform(ent).Coordinates);
 
@@ -224,6 +240,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         }
 
         var price = _shipServices.Quote(ent, user, WGShipServiceKind.Vehicles, basePrice, out var rule);
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-vehicle-repair"));
         if (price > 0 && !_bank.TryBankWithdraw(user, price))
         {
             _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-no-funds"), ent, user);
@@ -391,7 +408,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         Box2? bounds = null;
         foreach (var vehicle in vehicles)
         {
-            if (!_proto.Index(vehicle).TryGetComponent<Robust.Shared.Physics.FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
+            if (!_proto.Index(vehicle).TryComp<Robust.Shared.Physics.FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
                 continue;
 
             foreach (var fixture in fixtures.Fixtures.Values)
@@ -442,6 +459,98 @@ public sealed class WGVehicleShopSystem : EntitySystem
 
         var cost = _pricing.GetUndiscountedPrice(vehicle) * ent.Comp.RepairFraction * (missing / max);
         return Math.Max(MinRepairPrice, (int) Math.Ceiling(cost));
+    }
+
+    /// <summary>Notes who bought a delivered vehicle and where, so it can be sold back from afar.</summary>
+    private void MarkBuyer(EntityUid vehicle, EntityUid user, EntityUid terminal)
+    {
+        if (!_players.TryGetSessionByEntity(user, out var session))
+            return;
+
+        var buyer = EnsureComp<WGVehicleBuyerComponent>(vehicle);
+        buyer.Buyer = session.UserId;
+        buyer.Terminal = terminal;
+    }
+
+    /// <summary>Every vehicle still in the world that a player bought at a terminal.</summary>
+    public List<EntityUid> VehiclesBoughtBy(NetUserId user)
+    {
+        var found = new List<EntityUid>();
+        var query = EntityQueryEnumerator<WGVehicleBuyerComponent>();
+        while (query.MoveNext(out var uid, out var buyer))
+        {
+            if (buyer.Buyer == user && !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid))
+                found.Add(uid);
+        }
+
+        return found;
+    }
+
+    /// <summary>The terminal that prices a vehicle sold back from afar: the one it came from, or any other.</summary>
+    private Entity<WGVehicleShopComponent>? PricingTerminal(EntityUid vehicle)
+    {
+        if (TryComp<WGVehicleBuyerComponent>(vehicle, out var buyer)
+            && buyer.Terminal is { } terminal
+            && TryComp<WGVehicleShopComponent>(terminal, out var shop))
+        {
+            return new Entity<WGVehicleShopComponent>(terminal, shop);
+        }
+
+        var query = EntityQueryEnumerator<WGVehicleShopComponent>();
+        if (query.MoveNext(out var any, out var anyShop))
+            return new Entity<WGVehicleShopComponent>(any, anyShop);
+
+        return null;
+    }
+
+    /// <summary>What selling a vehicle back from afar would pay, or null when nothing can price it.</summary>
+    public int? RemoteSellPrice(EntityUid vehicle)
+    {
+        return PricingTerminal(vehicle) is { } terminal ? SellPrice(terminal, vehicle) : null;
+    }
+
+    /// <summary>
+    /// Sells a vehicle the user bought back at a terminal's rate without bringing it to the pad, as the shift-end panel
+    /// does. Refused while anyone is inside. The money goes to the bank, or into the user's hands as cash.
+    /// </summary>
+    public bool TryRemoteSell(EntityUid user, EntityUid vehicle, out string? refusal)
+    {
+        refusal = null;
+        if (!_players.TryGetSessionByEntity(user, out var session)
+            || !TryComp<WGVehicleBuyerComponent>(vehicle, out var buyer)
+            || buyer.Buyer != session.UserId
+            || TerminatingOrDeleted(vehicle)
+            || EntityManager.IsQueuedForDeletion(vehicle))
+        {
+            refusal = Loc.GetString("wg-vehicle-shop-remote-not-yours");
+            return false;
+        }
+
+        if (IsOccupied(vehicle))
+        {
+            refusal = Loc.GetString("wg-vehicle-shop-occupied");
+            return false;
+        }
+
+        if (PricingTerminal(vehicle) is not { } terminal)
+        {
+            refusal = Loc.GetString("wg-vehicle-shop-remote-no-terminal");
+            return false;
+        }
+
+        var price = SellPrice(terminal, vehicle);
+        var name = Name(vehicle);
+        _adminLog.Add(LogType.ShipYardUsage, LogImpact.Low,
+            $"{ToPrettyString(user):actor} sold {ToPrettyString(vehicle)} for {price} from afar");
+        QueueDel(vehicle);
+
+        // An Ironman's account is frozen: the money comes out as cash.
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Sale, name);
+        if (price > 0 && (HasComp<IronmanComponent>(user) || !_bank.TryBankDeposit(user, price)))
+            _hands.PickupOrDrop(user, _stack.Spawn(price, CashStack, Transform(user).Coordinates));
+
+        _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-sold", ("vehicle", name), ("price", price)), user, user);
+        return true;
     }
 
     /// <summary>Whether anyone, or anything dragged in, is still inside the vehicle.</summary>

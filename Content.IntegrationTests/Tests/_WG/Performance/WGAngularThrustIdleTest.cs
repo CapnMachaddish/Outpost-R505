@@ -53,7 +53,7 @@ public sealed class WGAngularThrustIdleTest
 
         Entity<ThrusterComponent> Gyroscope()
         {
-            var uid = entMan.SpawnEntity(null, map.GridCoords);
+            var uid = entMan.SpawnAttachedTo(null, map.GridCoords);
 #pragma warning disable RA0002
             var comp = new ThrusterComponent { Type = ThrusterType.Angular };
 #pragma warning restore RA0002

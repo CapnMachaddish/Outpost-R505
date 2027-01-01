@@ -1,0 +1,15 @@
+// A layer turned off the square samples half a texel inside its own frame, so its edge can't pick up the next frame
+// in its sheet, which drew a stray line along it.
+void fragment() {
+#ifdef HAS_DFDX
+    // UV crosses the frame as UV2 goes from 0 to 1 over the quad; their slopes on screen give the frame's size in UV.
+    highp vec2 qx = dFdx(UV2);
+    highp vec2 qy = dFdy(UV2);
+    // The shader parser takes no exponents; the floors only keep a degenerate quad from dividing by zero.
+    highp vec2 size = (dFdx(UV) * qx + dFdy(UV) * qy) / max(qx * qx + qy * qy, vec2(0.0000000001));
+    highp vec2 inset = 0.5 * TEXTURE_PIXEL_SIZE / max(abs(size), vec2(0.0000000001));
+    COLOR = zTexture(UV + (clamp(UV2, inset, 1.0 - inset) - UV2) * size);
+#else
+    COLOR = zTexture(UV);
+#endif
+}

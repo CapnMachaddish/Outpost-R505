@@ -1,0 +1,11 @@
+- type: entity
+  parent: DrinkGlass
+  id: DrinkPomegranateJuiceGlass
+  suffix: pomegranate juice
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        reagents:
+        - ReagentId: JuicePomegranate
+          Quantity: 30

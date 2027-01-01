@@ -20,7 +20,7 @@ namespace Content.Server._WG.Augments;
 /// starts the charge, after which a bolt flies at the spot that was clicked. Firing drops optical camouflage, and an
 /// EMP folds the cannon away and locks the action for a while.
 /// </summary>
-public sealed class WGShoulderCannonSystem : EntitySystem
+public sealed partial class WGShoulderCannonSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -164,7 +164,7 @@ public sealed class WGShoulderCannonSystem : EntitySystem
         if (direction.LengthSquared() < 0.01f)
             direction = _transform.GetWorldRotation(ent).ToWorldVec();
 
-        var bolt = Spawn(ent.Comp.Bolt, Transform(ent).Coordinates);
+        var bolt = SpawnAttachedTo(ent.Comp.Bolt, Transform(ent).Coordinates);
         _gun.ShootProjectile(bolt, direction, _physics.GetMapLinearVelocity(ent), ent, ent, ent.Comp.BoltSpeed);
         _audio.PlayPvs(ent.Comp.FireSound, ent);
         _camo.Reveal(ent.Owner);

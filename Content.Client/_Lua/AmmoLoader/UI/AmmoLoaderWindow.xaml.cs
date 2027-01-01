@@ -72,8 +72,10 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
     private bool _dragFromTurretSlot;
     private bool _dragFromEmpty;
     private int _dragQuickSlot = -1;
-    public event Action<EntProtoId, bool>? OnUnloadOne;
-    public event Action<NetEntity, EntProtoId>? OnLoadTurret;
+    // WOLFGATE(AmmoLoader) START: the last value says whether it was the part-used tile
+    public event Action<EntProtoId, bool, bool>? OnUnloadOne;
+    public event Action<NetEntity, EntProtoId, bool>? OnLoadTurret;
+    // WOLFGATE END
     public event Action<NetEntity>? OnUnloadTurret;
 
     public AmmoLoaderWindow()
@@ -133,6 +135,7 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         BuildQuickUnloadSlots();
         RefreshQuickUnloadVisuals();
         AddTurretPlaceholders();
+        InitSort(); // WOLFGATE(AmmoLoader): the sort order
     }
     protected override void EnteredTree()
     {
@@ -154,6 +157,7 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        ApplyHeldState(); // WOLFGATE(AmmoLoader): an update that came during a drag or a click
         _dragHelper.Update(args.DeltaSeconds);
         if (!_dragMouseHeld) return;
         if (_input.IsKeyDown(Key.MouseLeft)) return;
@@ -172,12 +176,12 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
             else if (_dragFromTurretSlot)
             { if (overStorage) TryUnloadSelectedTurret(); }
             else if (overTurretDrop)
-            { if (!_dragFromEmpty) TryLoadSelectedTurret(dragged); }
+            { if (!_dragFromEmpty) TryLoadSelectedTurret(dragged, _dragFromPartUsed); } // WOLFGATE(AmmoLoader): part-used tiles
             else if (overQuick)
-            { TryStageQuickUnload(dragged); }
+            { TryStageQuickUnload(dragged, _dragFromPartUsed); } // WOLFGATE(AmmoLoader): part-used tiles
         }
         else if (!wasDragging && !_dragFromQuick && !_dragFromTurretSlot && dragged != null && _selectedTurret != null && _infoMode is (InfoMode.Turret or InfoMode.TurretLoadedAmmo))
-        { SelectStorageAmmo(new EntProtoId(dragged), _dragFromEmpty); }
+        { SelectStorageAmmo(new EntProtoId(dragged), _dragFromEmpty, _dragFromPartUsed); } // WOLFGATE(AmmoLoader): part-used tiles
         _dragFromQuick = false;
         _dragFromTurretSlot = false;
         _dragFromEmpty = false;
@@ -187,8 +191,10 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
 
     public void UpdateState(AmmoLoaderBoundUserInterfaceState state)
     {
+        if (HoldState(state)) return; // WOLFGATE(AmmoLoader): unchanged, or the mouse is held on the window
         _groups.Clear();
         _groups.AddRange(state.Groups);
+        SortGroups(); // WOLFGATE(AmmoLoader): in the order picked
         _linkedTurrets.Clear();
         if (state.LinkedTurrets != null) _linkedTurrets.AddRange(state.LinkedTurrets);
         _maxConnections = Math.Max(1, state.MaxConnections > 0 ? state.MaxConnections : DefaultTurretColumns);
@@ -198,10 +204,11 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         _turretPanels.Clear();
         AmmoGrid.DisposeAllChildren();
         TurretGrid.DisposeAllChildren();
-        if (_selectedAmmo is { } selectedAmmo && !_groups.Exists(g => g.PrototypeId.Id == selectedAmmo.Id && g.IsEmpty == _selectedEmpty))
+        if (_selectedAmmo is { } selectedAmmo && !_groups.Exists(g => g.PrototypeId.Id == selectedAmmo.Id && g.IsEmpty == _selectedEmpty && g.IsPartUsed == _selectedPartUsed)) // WOLFGATE(AmmoLoader): part-used tiles
         {
             _selectedAmmo = null;
             _selectedEmpty = false;
+            _selectedPartUsed = false; // WOLFGATE(AmmoLoader): part-used tiles
         }
         if (_selectedTurret is { } selectedTurret && !_linkedTurrets.Exists(t => t.Turret == selectedTurret))
         {
@@ -209,7 +216,7 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
             if (_infoMode is InfoMode.Turret or InfoMode.TurretLoadedAmmo) _infoMode = InfoMode.None;
         }
         if (_selectedAmmo == null && _selectedTurret == null && _infoMode == InfoMode.None && _groups.Count > 0)
-        { SelectStorageAmmo(_groups[0].PrototypeId, _groups[0].IsEmpty); }
+        { SelectStorageAmmo(_groups[0].PrototypeId, _groups[0].IsEmpty, _groups[0].IsPartUsed); } // WOLFGATE(AmmoLoader): part-used tiles
         foreach (var group in _groups) AmmoGrid.AddChild(CreateGroupSlot(group));
         AddStoragePlaceholders();
         foreach (var turret in _linkedTurrets) TurretGrid.AddChild(CreateTurretSlot(turret));
@@ -231,16 +238,16 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
             TryUnloadSelectedTurret();
             return;
         }
-        if (_selectedAmmo is { } selected) OnUnloadOne?.Invoke(selected, _selectedEmpty);
+        if (_selectedAmmo is { } selected) OnUnloadOne?.Invoke(selected, _selectedEmpty, _selectedPartUsed); // WOLFGATE(AmmoLoader): part-used tiles
     }
 
-    private void TryLoadSelectedTurret(string prototypeId)
+    private void TryLoadSelectedTurret(string prototypeId, bool partUsed) // WOLFGATE(AmmoLoader): part-used tiles
     {
         if (_selectedTurret is not { } turret) return;
         var turretState = GetSelectedTurretState();
         if (turretState is not { CanModifyAmmo: true }) return;
-        if (GetAvailableCount(prototypeId) <= 0) return;
-        OnLoadTurret?.Invoke(turret, new EntProtoId(prototypeId));
+        if (GetAvailableCount(prototypeId, partUsed) <= 0) return; // WOLFGATE(AmmoLoader): part-used tiles
+        OnLoadTurret?.Invoke(turret, new EntProtoId(prototypeId), partUsed); // WOLFGATE(AmmoLoader): part-used tiles
     }
 
     private void TryUnloadSelectedTurret()
@@ -317,7 +324,7 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         var name = group.PrototypeId.Id;
         if (_prototypes.TryIndex(group.PrototypeId, out var proto)) name = proto.Name;
         var slotName = GetStorageSlotName(group.PrototypeId, name);
-        var selected = _selectedAmmo?.Id == group.PrototypeId.Id && _selectedEmpty == group.IsEmpty && _infoMode == InfoMode.StorageAmmo;
+        var selected = _selectedAmmo?.Id == group.PrototypeId.Id && _selectedEmpty == group.IsEmpty && _selectedPartUsed == group.IsPartUsed && _infoMode == InfoMode.StorageAmmo; // WOLFGATE(AmmoLoader): part-used tiles
         var panel = new PanelContainer
         {
             MinSize = SlotSize,
@@ -381,8 +388,11 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         LayoutContainer.SetAnchorAndMarginPreset(titleBar, LayoutContainer.LayoutPreset.TopWide, margin: 0);
         var countLabel = new Label
         {
-            Text = FormatGroupCount(group),
-            FontColorOverride = group.IsEmpty ? Color.FromHex("#8a93a3") : Color.FromHex("#e8eef6"),
+            // WOLFGATE(AmmoLoader) START: part-used tiles
+            Text = group.IsPartUsed ? Loc.GetString("wg-ammo-loader-part-used-tile", ("count", group.Count)) : FormatGroupCount(group),
+            Align = Label.AlignMode.Right,
+            FontColorOverride = group.IsPartUsed ? PartUsedColor : group.IsEmpty ? Color.FromHex("#8a93a3") : Color.FromHex("#e8eef6"),
+            // WOLFGATE END
             MouseFilter = MouseFilterMode.Ignore,
             Margin = new Thickness(0, 0, 3, 2),
         };
@@ -393,13 +403,15 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         _slotTitles[groupKey] = title;
         var protoId = group.PrototypeId;
         var isEmpty = group.IsEmpty;
+        var isPartUsed = group.IsPartUsed; // WOLFGATE(AmmoLoader): part-used tiles
         iconArea.OnKeyBindDown += args =>
         {
             if (args.Function != EngineKeyFunctions.UIClick) return;
-            if (_selectedTurret == null || _infoMode is not (InfoMode.Turret or InfoMode.TurretLoadedAmmo)) SelectStorageAmmo(protoId, isEmpty);
+            if (_selectedTurret == null || _infoMode is not (InfoMode.Turret or InfoMode.TurretLoadedAmmo)) SelectStorageAmmo(protoId, isEmpty, isPartUsed); // WOLFGATE(AmmoLoader): part-used tiles
             _dragFromQuick = false;
             _dragFromTurretSlot = false;
             _dragFromEmpty = isEmpty;
+            _dragFromPartUsed = isPartUsed; // WOLFGATE(AmmoLoader): part-used tiles
             _dragQuickSlot = -1;
             _dragMouseHeld = true;
             _dragHelper.MouseDown(protoId.Id);
@@ -420,8 +432,8 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         };
         unloadButton.OnPressed += _ =>
         {
-            SelectStorageAmmo(protoId, isEmpty);
-            OnUnloadOne?.Invoke(protoId, isEmpty);
+            SelectStorageAmmo(protoId, isEmpty, isPartUsed); // WOLFGATE(AmmoLoader): part-used tiles
+            OnUnloadOne?.Invoke(protoId, isEmpty, isPartUsed); // WOLFGATE(AmmoLoader): part-used tiles
         };
         content.AddChild(unloadButton);
         LayoutContainer.SetAnchorAndMarginPreset(unloadButton, LayoutContainer.LayoutPreset.BottomWide, margin: 0);
@@ -502,13 +514,14 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         return index >= 0 ? value.Remove(index, token.Length) : value;
     }
 
-    private void SelectStorageAmmo(EntProtoId prototypeId, bool empty = false)
+    private void SelectStorageAmmo(EntProtoId prototypeId, bool empty = false, bool partUsed = false) // WOLFGATE(AmmoLoader): part-used tiles
     {
         _selectedAmmo = prototypeId;
         _selectedEmpty = empty;
+        _selectedPartUsed = partUsed; // WOLFGATE(AmmoLoader): part-used tiles
         _infoMode = InfoMode.StorageAmmo;
         RefreshTurretSelectionBorders();
-        var selectedKey = GetGroupKey(prototypeId, empty);
+        var selectedKey = GetGroupKey(prototypeId, empty, partUsed); // WOLFGATE(AmmoLoader): part-used tiles
         foreach (var (id, panel) in _slotPanels)
         {
             var isSelected = id == selectedKey;
@@ -571,7 +584,7 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         }
         TurretLoadedSection.Visible = false;
         InfoHeadingLabel.Text = Loc.GetString("ammo-loader-window-item-info");
-        if (_selectedAmmo is not { } selected || !_groups.Exists(g => g.PrototypeId.Id == selected.Id && g.IsEmpty == _selectedEmpty))
+        if (_selectedAmmo is not { } selected || !_groups.Exists(g => g.PrototypeId.Id == selected.Id && g.IsEmpty == _selectedEmpty && g.IsPartUsed == _selectedPartUsed)) // WOLFGATE(AmmoLoader): part-used tiles
         {
             SelectedNameMarquee.Text = Loc.GetString("ammo-loader-window-no-selection");
             SelectedDescLabel.SetMessage(string.Empty);
@@ -580,7 +593,7 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
             UnloadOneButton.Disabled = true;
             return;
         }
-        var group = _groups.Find(g => g.PrototypeId.Id == selected.Id && g.IsEmpty == _selectedEmpty);
+        var group = _groups.Find(g => g.PrototypeId.Id == selected.Id && g.IsEmpty == _selectedEmpty && g.IsPartUsed == _selectedPartUsed); // WOLFGATE(AmmoLoader): part-used tiles
         if (group == null)
         {
             SelectedNameMarquee.Text = Loc.GetString("ammo-loader-window-no-selection");
@@ -657,14 +670,15 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         UpdateEjectButtonState();
     }
 
-    private bool TryStageQuickUnload(string prototypeId)
+    private bool TryStageQuickUnload(string prototypeId, bool partUsed) // WOLFGATE(AmmoLoader): part-used tiles
     {
-        if (IsTypeStaged(prototypeId)) return false;
-        if (GetAvailableCount(prototypeId) <= 0) return false;
+        if (IsTypeStaged(prototypeId, partUsed)) return false; // WOLFGATE(AmmoLoader): part-used tiles
+        if (GetAvailableCount(prototypeId, partUsed) <= 0) return false; // WOLFGATE(AmmoLoader): part-used tiles
         for (var i = 0; i < _quickQueue.Length; i++)
         {
             if (_quickQueue[i] != null) continue;
             _quickQueue[i] = prototypeId;
+            _quickPartUsed[i] = partUsed; // WOLFGATE(AmmoLoader): part-used tiles
             RefreshQuickUnloadVisuals();
             UpdateEjectButtonState();
             return true;
@@ -674,17 +688,14 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
 
     private void EjectQuickUnloadQueue()
     {
-        var stagedTypes = new List<string>();
-        foreach (var id in _quickQueue)
+        // WOLFGATE(AmmoLoader) START: a type's full and part-used magazines are staged apart, each at most once
+        for (var slot = 0; slot < _quickQueue.Length; slot++)
         {
-            if (id == null || stagedTypes.Contains(id)) continue;
-            stagedTypes.Add(id);
+            if (_quickQueue[slot] is not { } type) continue;
+            var count = GetAvailableCount(type, _quickPartUsed[slot]);
+            for (var i = 0; i < count; i++) OnUnloadOne?.Invoke(new EntProtoId(type), false, _quickPartUsed[slot]);
         }
-        foreach (var type in stagedTypes)
-        {
-            var count = GetAvailableCount(type);
-            for (var i = 0; i < count; i++) OnUnloadOne?.Invoke(new EntProtoId(type), false);
-        }
+        // WOLFGATE END
         Array.Clear(_quickQueue);
         RefreshQuickUnloadVisuals();
         UpdateEjectButtonState();
@@ -696,7 +707,7 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         {
             var id = _quickQueue[i];
             if (id == null) continue;
-            if (GetAvailableCount(id) <= 0) _quickQueue[i] = null;
+            if (GetAvailableCount(id, _quickPartUsed[i]) <= 0) _quickQueue[i] = null; // WOLFGATE(AmmoLoader): part-used tiles
         }
     }
 
@@ -777,19 +788,21 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
         EjectAllButton.Disabled = !hasStaged;
     }
 
-    private bool IsTypeStaged(string prototypeId)
+    // WOLFGATE(AmmoLoader) START: part-used tiles
+    private bool IsTypeStaged(string prototypeId, bool partUsed)
     {
-        foreach (var id in _quickQueue)
-        { if (id == prototypeId) return true; }
+        for (var i = 0; i < _quickQueue.Length; i++)
+        { if (_quickQueue[i] == prototypeId && _quickPartUsed[i] == partUsed) return true; }
         return false;
     }
 
-    private int GetAvailableCount(string prototypeId)
+    private int GetAvailableCount(string prototypeId, bool partUsed)
+    // WOLFGATE END
     {
         foreach (var group in _groups)
         {
             if (group.IsEmpty) continue;
-            if (group.PrototypeId.Id == prototypeId) return group.Count;
+            if (group.PrototypeId.Id == prototypeId && group.IsPartUsed == partUsed) return group.Count; // WOLFGATE(AmmoLoader): part-used tiles
         }
         return 0;
     }
@@ -798,13 +811,16 @@ public sealed partial class AmmoLoaderWindow : FancyWindow
     {
         if (group.IsEmpty)
         { return group.Count > 1 ? Loc.GetString("ammo-loader-window-empty-count", ("count", group.Count)) : Loc.GetString("ammo-loader-window-empty"); }
+        if (group.IsPartUsed) return Loc.GetString("wg-ammo-loader-part-used", ("count", group.Count)); // WOLFGATE(AmmoLoader): part-used tiles
         return Loc.GetString("ammo-loader-window-count", ("count", group.Count));
     }
 
     private static string GetGroupKey(AmmoLoaderInventoryGroup group)
-    { return GetGroupKey(group.PrototypeId, group.IsEmpty); }
-    private static string GetGroupKey(EntProtoId prototypeId, bool empty)
-    { return empty ? $"{prototypeId.Id}#empty" : prototypeId.Id; }
+    // WOLFGATE(AmmoLoader) START: part-used tiles
+    { return GetGroupKey(group.PrototypeId, group.IsEmpty, group.IsPartUsed); }
+    private static string GetGroupKey(EntProtoId prototypeId, bool empty, bool partUsed)
+    { return empty ? $"{prototypeId.Id}#empty" : partUsed ? $"{prototypeId.Id}#part-used" : prototypeId.Id; }
+    // WOLFGATE END
     private static void ConfigurePrototypeIcon(EntityPrototypeView view)
     {
         view.Scale = Vector2.One;

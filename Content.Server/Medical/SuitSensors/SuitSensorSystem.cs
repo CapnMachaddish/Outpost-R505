@@ -31,6 +31,9 @@ using Content.Server._Mono.Radar; // Monolith
 using Content.Server.Explosion.EntitySystems;
 using Content.Server._NF.Medical.SuitSensors; // Frontier modification
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared._WG.Wolfmed.Consciousness; // WOLFGATE(Wolfmed)
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
+using Content.Server._WG.NpcCrew; // WOLFGATE(NpcCrew)
 
 namespace Content.Server.Medical.SuitSensors;
 
@@ -52,6 +55,11 @@ public sealed partial class SuitSensorSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
+    // WOLFGATE(Performance) START: every sensor is looked over twice a second, and those due are spread over the ticks between
+    private const int WGWalkTicks = 15;
+    private readonly WGTickBuckets _wgDue = new();
+    // WOLFGATE END
+
     public override void Initialize()
     {
         base.Initialize();
@@ -72,17 +80,36 @@ public sealed partial class SuitSensorSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        // WOLFGATE(Performance): finding what's due walks every sensor; NextUpdate keeps the rate
-        if (_gameTiming.CurTick.Value % 3 != 1)
-            return;
-
         var curTime = _gameTiming.CurTime;
-        //var sensors = EntityManager.EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent>(); // Frontier modification
-        var sensors = EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent, TransformComponent>(); // Frontier modification
+        // WOLFGATE(Performance) START: a walk files the sensors due before the next one, each under its own tick
 
-        while (sensors.MoveNext(out var uid, out var sensor, out var device, out var xform)) // Frontier modification
+        var wgWalk = _gameTiming.TickPeriod * WGWalkTicks;
+        if (_wgDue.Begin(_gameTiming.CurTick, WGWalkTicks))
         {
-            if (device.TransmitFrequency is null)
+            var wgSensors = EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent>();
+            while (wgSensors.MoveNext(out var wgUid, out var wgSensor, out var wgDevice))
+            {
+                if (WgFrequency(wgSensor, wgDevice) is not null && wgSensor.NextUpdate <= curTime + wgWalk) // WOLFGATE(SuitSensors): a cyborg's device is set to another frequency
+                    _wgDue.Add(wgUid);
+            }
+        }
+        // WOLFGATE END
+
+        //var sensors = EntityManager.EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent>(); // Frontier modification
+        // WOLFGATE(Performance) START: only the sensors filed for this tick
+        // var sensors = EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent, TransformComponent>(); // Frontier modification
+        //
+        // while (sensors.MoveNext(out var uid, out var sensor, out var device, out var xform)) // Frontier modification
+        foreach (var uid in _wgDue.Due)
+        {
+            if (!TryComp(uid, out SuitSensorComponent? sensor) || !TryComp(uid, out DeviceNetworkComponent? device) ||
+                !TryComp(uid, out TransformComponent? xform) || Paused(uid))
+                continue;
+        // WOLFGATE END
+
+            // WOLFGATE(SuitSensors): a cyborg's device is set to another frequency
+            // if (device.TransmitFrequency is null)
+            if (WgFrequency(sensor, device) is not { } wgFrequency)
                 continue;
 
             // check if sensor is ready to update
@@ -95,7 +122,9 @@ public sealed partial class SuitSensorSystem : EntitySystem
             */
 
             // TODO: This would cause imprecision at different tick rates.
-            sensor.NextUpdate = curTime + sensor.UpdateRate;
+            // WOLFGATE(Performance): half a walk early, as a sensor is looked at within half a walk of when it is due
+            // sensor.NextUpdate = curTime + sensor.UpdateRate;
+            sensor.NextUpdate = curTime + sensor.UpdateRate - wgWalk / 2;
 
             // WOLFGATE(Performance) START: the status is built below, once a server is known to be there to take it.
             // // get sensor status
@@ -103,6 +132,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
             // if (status == null)
             //     continue;
             // WOLFGATE END
+
+            // WOLFGATE(NpcCrew): only bodies that still hold a player's mind show on the crew monitor (#626)
+            if (sensor.User is not { } wgUser || !WGPlayerBodySystem.IsPlayerBody(EntityManager, wgUser))
+                continue;
 
             //Retrieve active server address if the sensor isn't connected to a server
             if (sensor.ConnectedServer == null)
@@ -136,7 +169,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
             var payload = SuitSensorToPacket(status);
             // WOLFGATE END
 
-            _deviceNetworkSystem.QueuePacket(uid, sensor.ConnectedServer, payload, device: device);
+            _deviceNetworkSystem.QueuePacket(uid, sensor.ConnectedServer, payload, wgFrequency, device: device); // WOLFGATE(SuitSensors): was the device's own frequency
         }
     }
 
@@ -188,6 +221,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
         // Fallback
         component.StationId ??= _stationSystem.GetOwningStation(uid);
         */
+
+        // WOLFGATE(SuitSensors): a cyborg wears its own sensors
+        if (component.WGBuiltIn)
+            component.User = uid;
 
         // generate random mode
         if (component.RandomMode)
@@ -249,6 +286,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
         if (component.ControlsLocked)
             return;
 
+        // WOLFGATE(SuitSensors): a cyborg's own sensors are nobody else's to switch
+        if (component.WGBuiltIn && args.User != uid)
+            return;
+
         // standard interaction checks
         if (!args.CanInteract || args.Hands == null)
             return;
@@ -290,6 +331,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
     private void OnEmpPulse(EntityUid uid, SuitSensorComponent component, ref EmpPulseEvent args)
     {
+        // WOLFGATE(SuitSensors): disabling this entity would switch the whole cyborg's radio off, not just its sensors
+        if (component.WGBuiltIn)
+            return;
+
         args.Affected = true;
         args.Disabled = true;
 
@@ -302,6 +347,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
     private void OnEmpFinished(EntityUid uid, SuitSensorComponent component, ref EmpDisabledRemovedEvent args)
     {
+        // WOLFGATE(SuitSensors): a built-in sensor saved nothing in OnEmpPulse
+        if (component.WGBuiltIn)
+            return;
+
         SetSensor((uid, component), component.PreviousMode, null);
         component.ControlsLocked = component.PreviousControlsLocked;
     }
@@ -380,7 +429,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
         if (userUid != null)
         {
-            var msg = Loc.GetString("suit-sensor-mode-state", ("mode", GetModeName(mode)));
+            var msg = Loc.GetString(comp.WGBuiltIn ? "wg-suit-sensors-mode-state-cyborg" : "suit-sensor-mode-state", ("mode", GetModeName(mode))); // WOLFGATE(SuitSensors): a cyborg wears no suit
             _popupSystem.PopupEntity(msg, sensors, userUid.Value);
         }
     }
@@ -414,6 +463,14 @@ public sealed partial class SuitSensorSystem : EntitySystem
                 userJobDepartments.Add(Loc.GetString(_proto.Index(department).Name));
         }
 
+        // WOLFGATE(SuitSensors): a cyborg goes by its own name, whatever card is in its hand
+        if (sensor.WGBuiltIn)
+        {
+            card = default;
+            userJobDepartments.Clear();
+            (userName, userJob, userJobIcon) = WgCyborgIdentity(uid);
+        }
+
         // get health mob state
         var isAlive = false;
         if (EntityManager.TryGetComponent(sensor.User.Value, out MobStateComponent? mobState))
@@ -429,9 +486,22 @@ public sealed partial class SuitSensorSystem : EntitySystem
         if (_mobThresholdSystem.TryGetThresholdForState(sensor.User.Value, MobState.Critical, out var critThreshold))
             totalDamageThreshold = critThreshold.Value.Int();
 
+        // WOLFGATE(Wolfmed) START: use functional reserve for vitals and legacy percentage consumers.
+        WolfmedReading? reading = null;
+        if (sensor.Mode is SuitSensorMode.SensorVitals or SuitSensorMode.SensorCords &&
+            TryComp<WolfmedConsciousnessComponent>(sensor.User.Value, out var consciousness) &&
+            EntityManager.System<SharedWolfmedConsciousnessSystem>().OwnsMobState(sensor.User.Value))
+        {
+            reading = consciousness.Reading;
+            totalDamage = 100 - consciousness.Reading.Reserve;
+            totalDamageThreshold = 100;
+        }
+        // WOLFGATE END
+
         // finally, form suit sensor status
         // will additonally check the grid and name if it exists, as well if its expedition
         var status = new SuitSensorStatus(GetNetEntity(uid), userName, userJob, userJobIcon, userJobDepartments, userLocationName);
+        status.Reading = reading; // WOLFGATE(Wolfmed): no reading in binary mode
         // WOLFGATE(Companies) START: the company rank on the ID, for its custom job icon
         if (card.Owner.Valid && TryComp<Content.Shared._WG.Companies.WGCompanyRankIconComponent>(card, out var wgRankIcon))
             status.WGCompanyRank = wgRankIcon.RankId;
@@ -514,6 +584,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
             [SuitSensorConstants.NET_SUIT_SENSOR_UID] = status.SuitSensorUid,
         };
 
+        // WOLFGATE(Wolfmed) START: keep the optional reading out of binary packets.
+        if (status.Reading is { } reading && status.TotalDamage != null)
+            payload.Add(SuitSensorConstants.NET_WOLFMED, reading);
+        // WOLFGATE END
         if (status.TotalDamage != null)
             payload.Add(SuitSensorConstants.NET_TOTAL_DAMAGE, status.TotalDamage);
         if (status.TotalDamageThreshold != null)
@@ -558,6 +632,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
             TotalDamageThreshold = totalDamageThreshold,
             Coordinates = coords,
         };
+        // WOLFGATE(Wolfmed) START: old packets still work without the reading.
+        if (totalDamage != null && payload.TryGetValue(SuitSensorConstants.NET_WOLFMED, out WolfmedReading reading))
+            status.Reading = reading;
+        // WOLFGATE END
         if (payload.TryGetValue(SuitSensorConstants.NET_WG_COMPANY_RANK, out int wgCompanyRank)) // WOLFGATE(Companies)
             status.WGCompanyRank = wgCompanyRank; // WOLFGATE(Companies)
         return status;

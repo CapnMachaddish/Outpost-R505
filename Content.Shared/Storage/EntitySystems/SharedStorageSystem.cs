@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._NF.Interaction.Systems; // WOLFGATE(Cyborgs)
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
@@ -68,6 +69,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
     [Dependency] protected SharedTransformSystem TransformSystem = default!;
     [Dependency] protected SharedUserInterfaceSystem UI = default!;
     [Dependency] protected UseDelaySystem UseDelay = default!;
+    [Dependency] private   HandPlaceholderSystem _wgPlaceholders = default!; // WOLFGATE(Cyborgs)
 
     private EntityQuery<ItemComponent> _itemQuery;
     private EntityQuery<StackComponent> _stackQuery;
@@ -540,6 +542,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
                     || !_itemQuery.TryGetComponent(entity, out var itemComp) // Need comp to get item size to get weight
                     || !_prototype.TryIndex(itemComp.Size, out var itemSize)
                     || !CanInsert(uid, entity, out _, storageComp, item: itemComp)
+                    || _whitelistSystem.IsWhitelistFail(storageComp.Whitelist, entity) // WOLFGATE(Cleaning): a sweep leaves what goes in only by hand
                     || !_interactionSystem.InRangeUnobstructed(args.User, entity))
                 {
                     continue;
@@ -707,6 +710,21 @@ public abstract partial class SharedStorageSystem : EntitySystem
             return;
         }
 
+        // WOLFGATE(Cyborgs) START: a cyborg takes an item out with any empty gripper hand that fits it
+        if (_wgPlaceholders.WgTakeStored(player, storage, item, out var wgTaken))
+        {
+            if (!wgTaken)
+                return;
+
+            _adminLog.Add(LogType.Storage, LogImpact.Low,
+                $"{ToPrettyString(player):player} took {ToPrettyString(item):item} out of {ToPrettyString(storage):storage}");
+            if (storage.Comp.StorageRemoveSound != null)
+                Audio.PlayPredicted(storage.Comp.StorageRemoveSound, storage, player, _audioParams);
+
+            return;
+        }
+        // WOLFGATE END
+
         _adminLog.Add(
             LogType.Storage,
             LogImpact.Low,
@@ -839,7 +857,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
     }
     // End Frontier: cherry-pick upstream#37075
 
-    private void OnBoundUIAttempt(BoundUserInterfaceMessageAttempt args)
+    private void OnBoundUIAttempt(ref BoundUserInterfaceMessageAttempt args) // WOLFGATE(EngineCompat): engine v292 made the event by-ref
     {
         if (args.UiKey is not StorageComponent.StorageUiKey.Key ||
             _openStorageLimit == -1 ||
@@ -904,6 +922,11 @@ public abstract partial class SharedStorageSystem : EntitySystem
         {
             if (!TryGetAvailableGridSpace((entity.Owner, entity.Comp), (args.Entity, null), out var location))
             {
+                // WOLFGATE(SafetyDepositBox) START: the server already placed it, and its position comes with the storage's state
+                if (Timing.ApplyingState)
+                    return;
+                // WOLFGATE END
+
                 ContainerSystem.Remove(args.Entity, args.Container, force: true);
                 return;
             }
@@ -1040,7 +1063,12 @@ public abstract partial class SharedStorageSystem : EntitySystem
             return false;
         }
 
-        if (_whitelistSystem.IsWhitelistFail(storageComp.Whitelist, insertEnt) ||
+        // WOLFGATE(Cleaning) START: some items go in only by hand
+        // if (_whitelistSystem.IsWhitelistFail(storageComp.Whitelist, insertEnt) ||
+        if (_whitelistSystem.IsWhitelistFail(storageComp.Whitelist, insertEnt)
+            && !(TryComp<Content.Shared._WG.Cleaning.WGHandInsertComponent>(uid, out var byHand)
+                && _whitelistSystem.IsWhitelistPass(byHand.Whitelist, insertEnt)) ||
+            // WOLFGATE END
             _whitelistSystem.IsBlacklistPass(storageComp.Blacklist, insertEnt))
         {
             reason = "comp-storage-invalid-container";
@@ -1063,6 +1091,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         }
 
         if (TryComp<StorageComponent>(insertEnt, out var insertStorage)
+            && !HasComp<Content.Shared._WG.Cooking.WGStowableKitComponent>(insertEnt) // WOLFGATE(Cooking): a mess kit packs by its own size
             && GetMaxItemSize((insertEnt, insertStorage)) >= maxSize)
         {
             reason = "comp-storage-too-big";
@@ -1236,7 +1265,8 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
         if (!CanInsert(ent, toInsert.Value, out var reason, ent.Comp))
         {
-            _popupSystem.PopupClient(Loc.GetString(reason ?? "comp-storage-cant-insert"), ent, player);
+            // WOLFGATE(SafetyDepositBox): a deposit box names what it refuses inside the item
+            _popupSystem.PopupClient(WGRefusalMessage(ent, toInsert.Value) ?? Loc.GetString(reason ?? "comp-storage-cant-insert"), ent, player);
             return false;
         }
 
@@ -1264,7 +1294,8 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
         if (!Insert(uid, toInsert, out _, user: player, uid.Comp, playSound: playSound))
         {
-            _popupSystem.PopupClient(Loc.GetString("comp-storage-cant-insert"), uid, player);
+            // WOLFGATE(SafetyDepositBox): a deposit box names what it refuses inside the item
+            _popupSystem.PopupClient(WGRefusalMessage(uid, toInsert) ?? Loc.GetString("comp-storage-cant-insert"), uid, player);
             return false;
         }
         return true;
@@ -1331,23 +1362,8 @@ public abstract partial class SharedStorageSystem : EntitySystem
             }
         }
 
-        for (var y = storageBounding.Bottom; y <= storageBounding.Top; y++)
-        {
-            for (var x = storageBounding.Left; x <= storageBounding.Right; x++)
-            {
-                for (var angle = startAngle; angle <= Angle.FromDegrees(360 - startAngle); angle += Math.PI / 2f)
-                {
-                    var location = new ItemStorageLocation(angle, (x, y));
-                    if (ItemFitsInGridLocation(itemEnt, storageEnt, location))
-                    {
-                        storageLocation = location;
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+        // WOLFGATE(Performance): the same spots in the same order, with the stored items marked once and not asked about every square
+        return WGFindFreeSpot((storageEnt.Owner, storageEnt.Comp), (itemEnt.Owner, itemEnt.Comp), storageBounding, startAngle, out storageLocation);
     }
 
     /// <summary>

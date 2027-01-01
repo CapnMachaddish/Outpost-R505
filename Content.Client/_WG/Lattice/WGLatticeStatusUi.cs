@@ -1,7 +1,9 @@
 using System.Numerics;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Fragments;
+using Content.Shared.Guidebook;
 using Robust.Client.UserInterface;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.Lattice;
 
@@ -50,5 +52,6 @@ public sealed class WGLatticeStatusWindow : FancyWindow
         SetSize = new Vector2(720, 520);
         MinSize = new Vector2(420, 460);
         ContentsContainer.AddChild(Panel);
+        HelpGuidebookIds = new List<ProtoId<GuideEntryPrototype>> { "WGLatticeGuide" };
     }
 }

@@ -6,10 +6,12 @@
   price: 174669
   purchasable: false
   category: Medium
-  group: Sr
+  group: custom
   access: Caelestinus
   mapchecker_group_override: Security
   shuttlePath: /SharedMaps/_WG/TractorBeam/Shuttles/roswell.yml
+  tags:
+  - WGAdminOnlyVessel
   guidebookPage: null
   class:
   - Patrol
@@ -32,12 +34,3 @@
           !type:NanotrasenNameGenerator
           prefixCreator: '14'
 
-- type: entity
-  parent: ShipVoucherFrontierGuard
-  id: WGShipVoucherRoswell
-  name: Judge Roswell ship voucher
-  description: Redeem for a Roswell-class arrestor at the Frontier Staff Shipyard.
-  components:
-  - type: ShipyardVoucher
-    vessels:
-    - WGRoswell

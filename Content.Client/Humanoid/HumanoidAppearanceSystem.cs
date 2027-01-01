@@ -1,6 +1,8 @@
 using System.Numerics;
+using Content.Client._WG.Biotype; // WOLFGATE(Biotype)
 using Content.Client._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Client._WG.LegStyle; // WOLFGATE(LegStyle)
+using Content.Client._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Shared._WG.Genitals.Events; // WOLFGATE(Genitals)
 using Content.Shared.Humanoid;
@@ -18,8 +20,10 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private MarkingManager _markingManager = default!;
+    [Dependency] private WGBiotypeSystem _wgBiotype = default!; // WOLFGATE(Biotype): a doll has what shows on a body of its biotype
     [Dependency] private GenitalsVisualizerSystem _genitalsVisuals = default!; // WOLFGATE(Genitals): anatomy undergarment hiding
     [Dependency] private LegStyleSystem _legStyle = default!; // WOLFGATE(LegStyle): leg markings follow the picked legs
+    [Dependency] private BodyRigSystem _bodyRig = default!; // WOLFGATE(BodyRig): a custom body takes the species' place
 
     public override void Initialize()
     {
@@ -35,10 +39,13 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 
     private void UpdateSprite(EntityUid uid, HumanoidAppearanceComponent component, SpriteComponent sprite) // WOLFGATE(Genitals): entity id for the anatomy hooks
     {
+        ReserveWingsLayer(uid, sprite); // WOLFGATE(Species): wings picked with Mismatched Parts have a layer to draw on
         UpdateLayers(component, sprite);
         ApplyMarkingSet(uid, component, sprite); // WOLFGATE(Genitals)
 
         sprite[sprite.LayerMapReserveBlank(HumanoidVisualLayers.Eyes)].Color = component.EyeColor;
+        ApplyEyeGlow(component, sprite); // WOLFGATE(MarkingGlow): before the event, so erasing the eyes keeps their glow
+        _bodyRig.Apply(uid, component, sprite); // WOLFGATE(BodyRig): a custom body replaces the species' layers just rebuilt
 
         // WOLFGATE(Genitals): anatomy visuals follow marking rebuilds (GenitalsVisualizerSystem)
         RaiseLocalEvent(uid, new HumanoidMarkingsAppliedEvent());
@@ -55,8 +62,9 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
     }
     // WOLFGATE END
 
-    private static bool IsHidden(HumanoidAppearanceComponent humanoid, HumanoidVisualLayers layer)
-        => humanoid.HiddenLayers.ContainsKey(layer) || humanoid.PermanentlyHidden.Contains(layer);
+    // WOLFGATE(Humanoid): a marking such as a naga's tail stands in for the legs
+    private bool IsHidden(HumanoidAppearanceComponent humanoid, HumanoidVisualLayers layer)
+        => humanoid.HiddenLayers.ContainsKey(layer) || humanoid.PermanentlyHidden.Contains(layer) || MarkingReplaces(humanoid, layer);
 
     private void UpdateLayers(HumanoidAppearanceComponent component, SpriteComponent sprite)
     {
@@ -216,6 +224,13 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 
         humanoid.MarkingSet = markings;
         humanoid.CustomMarkings = ProfileCustomMarkings(profile); // WOLFGATE(CustomMarkings): the doll wears the profile's custom markings
+        humanoid.BodyRig = ProfileBodyRig(profile); // WOLFGATE(BodyRig): the doll has the profile's custom body
+        humanoid.BodyRigUnderwear = profile.BodyRigUnderwear; // WOLFGATE(BodyRig): whether underwear shows on it
+        humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig)
+        profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): preview the saved visibility
+        humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): the doll glows as the profile says
+        humanoid.Visor = profile.Visor; // WOLFGATE(RaceProtogen): the doll wears the visor the player made
+        _wgBiotype.DressDoll(uid, profile); // WOLFGATE(Biotype): such as that visor on a synthetic body of a species that is flesh
         humanoid.PermanentlyHidden = new HashSet<HumanoidVisualLayers>();
         humanoid.HiddenLayers = new Dictionary<HumanoidVisualLayers, SlotFlags>();
         humanoid.CustomBaseLayers = customBaseLayers;
@@ -248,15 +263,24 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
         // I am lazy and I CBF resolving the previous mess, so I'm just going to nuke the markings.
         // Really, markings should probably be a separate component altogether.
         ClearAllMarkings(humanoid, sprite);
+        var pregnancy = _genitalsVisuals.PregnancyOverlay(uid); // WOLFGATE(Intimacy): select the stage this viewer can see
 
         foreach (var markingList in humanoid.MarkingSet.Markings.Values)
         {
             foreach (var marking in markingList)
             {
+                if (_genitalsVisuals.HideMarking(marking.MarkingId, pregnancy != null)) // WOLFGATE(Genitals): respect the server switch for adult overlays
+                    continue; // WOLFGATE(Genitals)
+
                 if (_markingManager.TryGetMarking(marking, out var markingPrototype))
                     ApplyMarking(uid, markingPrototype, marking.MarkingColors, marking.Visible, humanoid, sprite); // WOLFGATE(Genitals)
             }
         }
+
+        // WOLFGATE(Intimacy) START: draw the pregnancy overlay once under clothing
+        if (pregnancy != null)
+            ApplyMarking(uid, pregnancy, new[] { humanoid.SkinColor }, true, humanoid, sprite);
+        // WOLFGATE END
 
         humanoid.ClientOldMarkings = new MarkingSet(humanoid.MarkingSet);
     }
@@ -388,16 +412,41 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
                 var layer = sprite.AddLayer(markingSprite, targetLayer + slotOffset + 1); // WOLFGATE(Genitals): per-layer slot offset
                 sprite.LayerMapSet(layerId, layer);
                 humanoid.ClientMarkingLayers.Add(layerId); // WOLFGATE(Species): removed on the next rebuild whatever drew it
+                rsi = _legStyle.SwapMarking(humanoid, layerSlot, rsi); // WOLFGATE(LegStyle): leg markings redrawn for the picked legs
                 sprite.LayerSetSprite(layerId, rsi);
-                _legStyle.FitMarking((uid, humanoid, sprite), layerSlot, layerId, rsi.RsiPath); // WOLFGATE(LegStyle): reshape leg markings like clothing
+                // WOLFGATE(CharacterSize) START: fit native wing sheets wider than the largest character frame
+                var layerScale = Content.Shared._WG.CharacterSize.CharacterFrame.Layer(rsi.RsiPath).LayerScale;
+                if (layerScale < 1f)
+                    EntityManager.System<SpriteSystem>().LayerSetScale((uid, sprite), layer, new Vector2(layerScale));
+                // WOLFGATE END
+                _legStyle.FitMarking((uid, humanoid, sprite), layerSlot, layerId, rsi.RsiPath, markingPrototype.ID); // WOLFGATE(LegStyle): reshape leg markings like clothing
             }
 		    // impstation edit begin - check if there's a shader defined in the markingPrototype's shader datafield, and if there is...
 			if (markingPrototype.Shader != null)
 			{
 			// use spriteComponent's layersetshader function to set the layer's shader to that which is specified.
-				sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				// WOLFGATE(MarkingGlow) START: an unshaded marking that was reshaped keeps its shape, as one the player made glow does
+				// sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				if (markingPrototype.Shader == SpriteSystem.UnshadedId.Id)
+					ApplyMarkingGlow(sprite, layerId);
+				else
+					sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				// WOLFGATE END
 			}
 			// impstation edit end
+            // WOLFGATE(Moyo) START: a sprite's own shader, as the Moyo antennae and tail tips have
+            if (markingPrototype.LayerShaders != null
+                && markingPrototype.LayerShaders.TryGetValue(rsi.RsiState, out var layerShader))
+            {
+                if (layerShader == SpriteSystem.UnshadedId.Id)
+                    ApplyMarkingGlow(sprite, layerId);
+                else
+                    sprite.LayerSetShader(layerId, layerShader);
+            }
+            // WOLFGATE END
+            // WOLFGATE(MarkingGlow): a marking, or a colour of it, the player made glow
+            if (MarkingGlows(humanoid, markingPrototype, j))
+                ApplyMarkingGlow(sprite, layerId);
             sprite.LayerSetVisible(layerId, visible);
 
             // WOLFGATE(Species) START: mismatched parts are coloured without a species layer
@@ -467,6 +516,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
         ref bool dirty)
     {
         base.SetLayerVisibility(ent, layer, visible, slot, ref dirty);
+        visible &= !MarkingReplaces(ent.Comp, layer); // WOLFGATE(Humanoid): legs under a naga's tail stay hidden
 
         var sprite = Comp<SpriteComponent>(ent);
         if (!sprite.LayerMapTryGet(layer, out var index))
@@ -482,16 +532,37 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 
         spriteLayer.Visible = visible;
 
+        // WOLFGATE(Humanoid) START: a tail that comes off or back changes the layers it stands in for
+        if (layer == HumanoidVisualLayers.Tail && WearsReplacingTail(ent.Comp))
+        {
+            RefreshMarkings(ent.Owner);
+            return;
+        }
+        // WOLFGATE END
+
         // I fucking hate this. I'll get around to refactoring sprite layers eventually I swear
         // Just a week away...
+
+        // WOLFGATE(Intimacy) START: keep the runtime overlay in sync when clothing changes chest visibility
+        var pregnancy = _genitalsVisuals.PregnancyOverlay(ent.Owner);
+        if (pregnancy != null && pregnancy.BodyPart == layer)
+            ApplyMarking(ent.Owner, pregnancy, new[] { ent.Comp.SkinColor }, true, ent, sprite);
+        // WOLFGATE END
 
         foreach (var markingList in ent.Comp.MarkingSet.Markings.Values)
         {
             foreach (var marking in markingList)
             {
-                if (_markingManager.TryGetMarking(marking, out var markingPrototype) && markingPrototype.BodyPart == layer)
+                // WOLFGATE(Intimacy): avoid restoring a hidden or replaced marking on a partial redraw
+                if (!_genitalsVisuals.HideMarking(marking.MarkingId, pregnancy != null)
+                    && _markingManager.TryGetMarking(marking, out var markingPrototype) && markingPrototype.BodyPart == layer)
                     ApplyMarking(ent.Owner, markingPrototype, marking.MarkingColors, marking.Visible, ent, sprite); // WOLFGATE(Genitals)
             }
         }
+
+        // WOLFGATE(RaceProtogen) START: a visor goes and comes back with the layer it is on, before the server confirms it
+        var redrawn = new Content.Client._WG.RaceProtogen.WGLayerRedrawnEvent(layer);
+        RaiseLocalEvent(ent.Owner, ref redrawn);
+        // WOLFGATE END
     }
 }

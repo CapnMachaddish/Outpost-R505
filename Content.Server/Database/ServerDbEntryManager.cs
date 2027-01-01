@@ -26,7 +26,8 @@ public sealed partial class ServerDbEntryManager
     /// This value is cached when first requested. Do not re-use this entity; if you need data like the rounds,
     /// request it manually with <see cref="IServerDbManager.AddOrGetServer"/>.
     /// </remarks>
-    public Task<Server> ServerEntity => _serverEntityTask ??= GetServerEntity();
+    // WOLFGATE(Dials): a lookup that failed is made again, or whoever tries later gets the same failure for good
+    public Task<Server> ServerEntity => _serverEntityTask is { IsFaulted: false, IsCanceled: false } task ? task : (_serverEntityTask = GetServerEntity());
 
     private async Task<Server> GetServerEntity()
     {

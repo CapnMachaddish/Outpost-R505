@@ -1,0 +1,8 @@
+- type: guideEntry
+  id: WGMentorHelpGuide
+  name: guide-entry-wg-mentor-help
+  text: "/ServerInfo/_WG/MentorHelp/Guidebook/GettingHelp.md"
+  priority: 0
+  children:
+  - WGMentorCodeOfConduct
+  - WGMentorStaffGuide

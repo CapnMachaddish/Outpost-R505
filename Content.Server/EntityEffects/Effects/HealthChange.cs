@@ -70,6 +70,8 @@ namespace Content.Server.EntityEffects.Effects
             }
 
             damageSpec = entSys.GetEntitySystem<DamageableSystem>().ApplyUniversalAllModifiers(damageSpec);
+            // WOLFGATE(Wolfmed): the guidebook lists digested reagents only, whose damage reaches a body as toxin
+            damageSpec = entSys.GetEntitySystem<WolfmedReagentDamageSystem>().ForGuidebook(damageSpec);
 
             foreach (var group in prototype.EnumeratePrototypes<DamageGroupPrototype>())
             {

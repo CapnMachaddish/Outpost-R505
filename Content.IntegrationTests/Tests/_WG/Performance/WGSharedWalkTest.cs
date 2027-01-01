@@ -34,13 +34,13 @@ public sealed class WGSharedWalkTest
 
         await server.WaitPost(() =>
         {
-            onA = entMan.SpawnEntity(null, new MapCoordinates(1, 2, mapA.MapId));
+            onA = entMan.Spawn(null, new MapCoordinates(1, 2, mapA.MapId));
             entMan.AddComponent<PhysicsComponent>(onA);
             entMan.AddComponent<RadarBlipComponent>(onA).Enabled = true;
-            onB = entMan.SpawnEntity(null, new MapCoordinates(3, 4, mapB.MapId));
+            onB = entMan.Spawn(null, new MapCoordinates(3, 4, mapB.MapId));
             entMan.AddComponent<PhysicsComponent>(onB);
             entMan.AddComponent<RadarBlipComponent>(onB).Enabled = true;
-            off = entMan.SpawnEntity(null, new MapCoordinates(5, 6, mapA.MapId));
+            off = entMan.Spawn(null, new MapCoordinates(5, 6, mapA.MapId));
             entMan.AddComponent<PhysicsComponent>(off);
             entMan.AddComponent<RadarBlipComponent>(off).Enabled = false;
         });

@@ -13,6 +13,7 @@ fabrication-silo-reagent-stock = {$reagent}: {NATURALFIXED($amount, 2)}u
 
 fabrication-silo-part-rejected = This item is not a component used in a fabrication recipe.
 fabrication-silo-full = The parts silo is full.
+fabrication-silo-upgrade-capacity = Capacity
 fabrication-silo-insertion-failed = The silo could not accept these contents.
 fabrication-silo-dump-verb = Load components into {$silo}
 fabrication-silo-parts-left = Items that are not fabrication components stay in the container.
@@ -35,6 +36,9 @@ fabrication-silo-withdraw-hint = Move this chemical, and only this chemical, int
 fabrication-silo-withdraw-blocked = Insert a container with free space to withdraw.
 fabrication-silo-discard = Discard
 fabrication-silo-discard-hint = Delete all of this chemical from the silo. Click again to confirm.
+
+signal-port-name-automation-slot-parts = Item: Parts
+signal-port-description-automation-slot-parts = An automation slot for inserting fabrication parts into a parts silo.
 
 fabrication-silo-no-container = Insert a beaker to withdraw into.
 fabrication-silo-container-full = {CAPITALIZE(THE($container))} is full.

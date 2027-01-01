@@ -439,7 +439,9 @@ namespace Content.Server.Voting.Managers
 
                 if (eligibility == VoterEligibility.GhostMinimumPlaytime)
                 {
-                    var playtime = _playtimeManager.GetPlayTimes(player);
+                    // WOLFGATE(SideServer): one whose data still waits for another server has no vote, and stops nobody else's
+                    if (_playtimeManager is not Content.Server.Players.PlayTimeTracking.PlayTimeTrackingManager wgTimes || !wgTimes.TryGetTrackerTimes(player, out var playtime))
+                        return false;
                     if (!playtime.TryGetValue(PlayTimeTrackingShared.TrackerOverall, out TimeSpan overallTime) || overallTime < TimeSpan.FromHours(_cfg.GetCVar(CCVars.VotekickEligibleVoterPlaytime)))
                         return false;
 
@@ -450,7 +452,9 @@ namespace Content.Server.Voting.Managers
 
             if (eligibility == VoterEligibility.MinimumPlaytime)
             {
-                var playtime = _playtimeManager.GetPlayTimes(player);
+                // WOLFGATE(SideServer): one whose data still waits for another server has no vote, and stops nobody else's
+                if (_playtimeManager is not Content.Server.Players.PlayTimeTracking.PlayTimeTrackingManager wgTimes || !wgTimes.TryGetTrackerTimes(player, out var playtime))
+                    return false;
                 if (!playtime.TryGetValue(PlayTimeTrackingShared.TrackerOverall, out TimeSpan overallTime) || overallTime < TimeSpan.FromHours(_cfg.GetCVar(CCVars.VotekickEligibleVoterPlaytime)))
                     return false;
             }

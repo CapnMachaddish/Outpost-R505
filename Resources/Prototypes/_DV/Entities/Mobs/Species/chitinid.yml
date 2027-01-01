@@ -37,6 +37,16 @@
     damageContainer: Biological
     damageModifierSet: Chitinid
 
+  # WOLFGATE(Species) START: the language is written for them
+  - type: LanguageKnowledge
+    speaks:
+    - TauCetiBasic
+    - Chittin
+    understands:
+    - TauCetiBasic
+    - Chittin
+  # WOLFGATE END
+
   - type: Speech
     speechVerb: Chitinid
     allowedEmotes: ['Chitter', 'Click', 'Hiss']

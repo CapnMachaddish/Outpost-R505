@@ -81,16 +81,16 @@ public sealed class WolfmedMedicLinesTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            up = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pain = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            faint = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pale = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bledOut = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            hypoxic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            arrest = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            dead = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            up = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pain = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            faint = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pale = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bledOut = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            hypoxic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            arrest = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            dead = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             // The charge loop skips a chassis with no mind.
             var minds = SEntMan.System<SharedMindSystem>();

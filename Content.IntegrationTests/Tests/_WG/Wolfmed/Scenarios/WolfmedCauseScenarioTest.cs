@@ -122,10 +122,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
     }
 
     /// <summary>
-    /// The pain loop (plan §3.1, OD4, OD5, OD9): a faint of fixed length that nothing extends, breathing all
-    /// the while; no second faint on a steady injury; a fresh rise faints again but never inside the cooldown,
-    /// and pain added during a faint never counts toward the rise; an opiate ends a faint and stands the
-    /// patient up; the pain shock no longer does; a machine is Downed by pain and never knocked out.
+    /// Small changes leave a faint alone. Major new injuries can interrupt recovery.
     /// </summary>
     [Test]
     public async Task PainScenarioTest()
@@ -140,7 +137,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid); // M1b: the ten-minute stretch outlived Mono's grid cleanup in full runs.
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -168,7 +165,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
             });
         });
 
-        // Hits during the faint never lengthen it: 20 more pain ten seconds in.
+        // Below the rise threshold: 20 more pain ten seconds in.
         await RunSeconds(10);
         await Server.WaitPost(() => SetPain(a, BodyPartType.Arm, 20, BodyPartSymmetry.Left));
 
@@ -192,13 +189,12 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
 
         var refaint = await WaitFor(() => Consc(a).State == WolfmedConsciousness.Unconscious, Cooldown + 5f);
         Assert.That(refaint, Is.Not.Null, "a +40 rise over the pain at waking never fainted again.");
-        Assert.That(refaint!.Value, Is.GreaterThanOrEqualTo(Cooldown - 1f), "a faint started inside the cooldown.");
-        Assert.That(refaint.Value, Is.LessThanOrEqualTo(Cooldown + 1.5f), "the cooldown ran long.");
+        Assert.That(refaint!.Value, Is.LessThan(2f), "major new pain did not bypass the cooldown.");
 
-        // Pain added during this faint does not count: the baseline is the pain at waking.
         await RunSeconds(5);
         await Server.WaitPost(() => SetPain(a, BodyPartType.Leg, 45, BodyPartSymmetry.Left));
-        Assert.That(await WaitFor(() => Consc(a).State != WolfmedConsciousness.Unconscious, 20f), Is.Not.Null);
+        var secondWake = await WaitFor(() => Consc(a).State != WolfmedConsciousness.Unconscious, 23f);
+        Assert.That(secondWake, Is.InRange(18f, 22f), "major new pain should extend the faint once.");
 
         // Steady for ten minutes: no faint, no suffocation, no arrest.
         for (var second = 0; second < 600; second += 5)
@@ -219,11 +215,11 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
             Assert.That(s.Life.GetOxygenation(a), Is.EqualTo(1f).Within(0.001f), "a pain patient lost oxygen.");
         });
 
-        // --- An opiate ends a faint and stands the patient up. ---
+        // --- An opiate ends a moderate faint but severe pain keeps the patient down. ---
         EntityUid b = default;
         await Server.WaitAssertion(() =>
         {
-            b = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            b = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
@@ -234,15 +230,15 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
             SEntMan.System<BloodstreamSystem>().TryAddToChemicals(b, new Solution("WGWolfmedOpiate", FixedPoint2.New(5)));
         });
 
-        var stood = await WaitFor(() => Consc(b).State == WolfmedConsciousness.Up, 8f);
-        Assert.That(stood, Is.Not.Null, "an opiate did not end the faint and stand the patient up.");
+        var stood = await WaitFor(() => Consc(b).State == WolfmedConsciousness.Downed, 8f);
+        Assert.That(stood, Is.Not.Null, "the opiate should leave the patient conscious but down.");
         Assert.That(stood!.Value, Is.LessThan(FaintSeconds / 2f), "the faint ended on its timer, not the opiate.");
 
         // --- The pain shock no longer stands a Downed patient up (OD5). ---
         EntityUid c = default;
         await Server.WaitAssertion(() =>
         {
-            c = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            c = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
@@ -288,9 +284,9 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
                 "adrenaline did not lift exactly the Downed do-after penalty.");
         });
 
-        // --- A machine: heavy chassis damage Downs it and never knocks it out (OD9). ---
+        // --- A machine: pain past the faint line reboots it for wolfmed.reboot_faint_seconds, then Downs it (OD9 b). ---
         EntityUid ipc = default;
-        await Server.WaitPost(() => ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords));
+        await Server.WaitPost(() => ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords));
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
         {
@@ -307,14 +303,25 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
                 "the chassis never reached the faint line, so the test proves nothing.");
         });
 
-        for (var second = 0; second < 30; second += 2)
+        var reboot = WolfmedCVars.RebootFaintSeconds.DefaultValue;
+        Assert.That(reboot, Is.LessThan(FaintSeconds), "a reboot is meant to be shorter than a flesh faint.");
+        await RunSeconds(2);
+        await Server.WaitAssertion(() =>
         {
-            await RunSeconds(2);
+            Assert.That(Consc(ipc).State, Is.EqualTo(WolfmedConsciousness.Unconscious), "pain past the faint line did not reboot the machine.");
+            Assert.That(Consc(ipc).Cause, Is.EqualTo(WolfmedCause.PainFaint));
+        });
+
+        // Back up after the reboot, and a steady injury never reboots it twice.
+        await RunSeconds(reboot + 5);
+        for (var second = 0; second < 20; second += 2)
+        {
             await Server.WaitAssertion(() =>
             {
-                Assert.That(Consc(ipc).State, Is.EqualTo(WolfmedConsciousness.Downed), "a machine was knocked out by pain.");
+                Assert.That(Consc(ipc).State, Is.EqualTo(WolfmedConsciousness.Downed), "the machine stayed out past its reboot.");
                 Assert.That(Consc(ipc).Cause, Is.EqualTo(WolfmedCause.Pain));
             });
+            await RunSeconds(2);
         }
 
         await Server.WaitAssertion(() =>
@@ -326,9 +333,8 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
     }
 
     /// <summary>
-    /// The per-encounter budget (plan §2.3): a 10-stack fire and a weapon hit every 2 s for 2 minutes. At
-    /// most 40 s Critical, Downed for the rest once down; no faint over 20 s; none inside the cooldown (the
-    /// shipped 50 s since M1b).
+    /// A sustained fire can progress from a timed faint to trauma. Only the faint has a wake timer. Each blow lets the
+    /// fire's pain skip the cooldown, so up to three faints fit in before the trauma holds the patient.
     /// </summary>
     [Test]
     public async Task SustainedFireFaintTest()
@@ -342,7 +348,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitPost(() => SEntMan.System<FlammableSystem>().SetFireStacks(a, 10, ignite: true));
@@ -356,8 +362,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         var critical = 0f;
         var wentDown = false;
         float? faintStart = null;
-        float? lastWake = null;
-        TimeSpan? cooldownUntil = null;
+        var traumaSeconds = 0f;
         var faints = new List<(float Start, float Length)>();
         var causes = new HashSet<WolfmedCause>();
 
@@ -392,31 +397,25 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
                 {
                     critical += dt;
                     causes.Add(comp.Cause);
-                    if (faintStart == null)
-                    {
-                        faintStart = t;
-                        // M1b: the rule itself, on the server's clock, and the sampled gap within a poll.
-                        if (cooldownUntil is { } until)
-                            Assert.That(SGameTiming.CurTime, Is.GreaterThanOrEqualTo(until),
-                                "a faint started inside the cooldown.");
-                        if (lastWake is { } wake)
-                            Assert.That(t - wake, Is.GreaterThanOrEqualTo(ShippedCooldown - 1f),
-                                $"a faint started {t - wake:0.0} s after waking.");
-                    }
                 }
-                else
-                {
-                    if (faintStart is { } start)
-                    {
-                        faints.Add((start, t - start));
-                        lastWake = t;
-                        cooldownUntil = comp.PainFaintCooldownUntil;
-                        faintStart = null;
-                    }
+                else if (wentDown)
+                    Assert.That(comp.State, Is.EqualTo(WolfmedConsciousness.Downed),
+                        $"the burning, beaten patient stood up at {t} s.");
 
-                    if (wentDown)
-                        Assert.That(comp.State, Is.EqualTo(WolfmedConsciousness.Downed),
-                            $"the burning, beaten patient stood up at {t} s.");
+                if (comp.Cause == WolfmedCause.Trauma)
+                {
+                    traumaSeconds += dt;
+                    Assert.That(comp.TraumaLocked, Is.True);
+                    Assert.That(s.Consciousness.GetWakeWindow(a), Is.Null);
+                    Assert.That(comp.Reading.Condition, Is.EqualTo(WolfmedCondition.Incapacitated));
+                }
+
+                if (comp.Cause == WolfmedCause.PainFaint)
+                    faintStart ??= t;
+                else if (faintStart is { } start)
+                {
+                    faints.Add((start, t - start));
+                    faintStart = null;
                 }
 
                 wentDown |= comp.State != WolfmedConsciousness.Up;
@@ -429,15 +428,10 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(faints.Count + (faintStart != null ? 1 : 0), Is.GreaterThan(0), "the encounter never fainted.");
-            // The budget is two 20 s faints. Each is seen from the sample after it starts to the one after the
-            // half-second poll that ends it, so each can read up to a second long.
-            Assert.That(faints.Count + (faintStart != null ? 1 : 0), Is.LessThanOrEqualTo(2),
-                "more than two faints in two minutes.");
-            Assert.That(critical, Is.LessThanOrEqualTo(2 * (FaintSeconds + 1f)), "more than 40 s helpless in two minutes.");
-            Assert.That(faints.All(f => f.Length <= FaintSeconds + 1f), Is.True, "a faint ran past 20 s.");
-            Assert.That(causes, Is.EquivalentTo(new[] { WolfmedCause.PainFaint }),
-                "something other than a pain faint held the patient under.");
+            Assert.That(traumaSeconds, Is.GreaterThan(0f), "sustained severe wounds never caused trauma");
+            Assert.That(faints.All(f => f.Length <= FaintSeconds + 6f), Is.True, "a faint extended more than once");
+            Assert.That(critical - traumaSeconds, Is.LessThanOrEqualTo(3 * (FaintSeconds + 6f)), "more than three faints before trauma");
+            Assert.That(causes, Is.SubsetOf(new[] { WolfmedCause.PainFaint, WolfmedCause.Trauma }));
         });
     }
 
@@ -457,7 +451,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         var map = await CreateTestMap();
         EntityUid a = default;
 
-        await Server.WaitPost(() => a = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Server.WaitPost(() => a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await RunSeconds(1);
 
         await Server.WaitAssertion(() =>
@@ -506,11 +500,11 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
             Assert.That(pain.GetPain(a).Float(), Is.EqualTo(135f - 70f).Within(0.011f));
             pain.ClearPainSuppression(a);
 
-            // Wolfmed relief comes off the Downed reading once: (135 - 70) / 128.25.
+            // Wolfmed relief comes off the Downed reading before the body cap: (sum - 70) / 128.25.
             SEntMan.System<WolfmedPainReliefSystem>().AddDose(a, "opiate", WolfmedPainReliefTier.Strong, 70f,
                 TimeSpan.FromSeconds(60), 0f);
             SEntMan.System<WolfmedConsciousnessSystem>().Refresh(a);
-            Assert.That(Consc(a).DownLevel, Is.EqualTo((135f - 70f) / (135f * 0.95f)).Within(0.01f));
+            Assert.That(Consc(a).DownLevel, Is.EqualTo((Sum() - 70f) / (135f * 0.95f)).Within(0.01f));
         });
     }
 
@@ -531,8 +525,8 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            b = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            b = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -617,7 +611,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, false);
-            c = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            c = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             // A sedating dose that holds sedation at 1.0 while it lasts. M2: a target past full, reached in 20 s.
             SEntMan.System<WolfmedPainReliefSystem>().AddDose(c, "overdose", WolfmedPainReliefTier.Strong, 0f,
                 TimeSpan.FromSeconds(600), 1.5f);
@@ -679,7 +673,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         EntityUid cell = default;
         await Server.WaitPost(() =>
         {
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc); // the charge loop runs only on a chassis with a mind
         });
@@ -760,7 +754,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             // The charge loop skips a chassis with no mind, so this one has one.
             var minds = SEntMan.System<SharedMindSystem>();
@@ -854,7 +848,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         EntityUid burning = default;
         await Server.WaitPost(() =>
         {
-            burning = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            burning = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(1);
         await Server.WaitPost(() => SEntMan.System<FlammableSystem>().SetFireStacks(burning, 10, ignite: true));

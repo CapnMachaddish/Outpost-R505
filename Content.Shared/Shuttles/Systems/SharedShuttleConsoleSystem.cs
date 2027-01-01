@@ -5,6 +5,7 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Serialization;
+using Robust.Shared.Timing; // WOLFGATE(Cyborgs)
 
 namespace Content.Shared.Shuttles.Systems
 {
@@ -12,6 +13,7 @@ namespace Content.Shared.Shuttles.Systems
     {
         [Dependency] protected ActionBlockerSystem ActionBlockerSystem = default!;
         [Dependency] private SharedMoverController _mover = default!;
+        [Dependency] private IGameTiming _wgTiming = default!; // WOLFGATE(Cyborgs)
 
         public override void Initialize()
         {
@@ -27,7 +29,7 @@ namespace Content.Shared.Shuttles.Systems
             public NetEntity? Console { get; } = uid;
         }
 
-        protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ComponentShutdown args)
+        protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             ActionBlockerSystem.UpdateCanMove(uid);
 
@@ -37,13 +39,23 @@ namespace Content.Shared.Shuttles.Systems
                 Dirty(uid, inputMover);
             }
 
+            // WOLFGATE(Cyborgs) START: the state that ends the piloting on a client also takes the pause off and sends the relay
+            // A pilot that is being deleted, such as an AI at the helm, can take no relay either.
+            if (_wgTiming.ApplyingState || TerminatingOrDeleted(uid))
+                return;
+            // WOLFGATE END
+
             if (!TryComp<PausedPilotingRelayComponent>(uid, out var pausedRelay))
                 return;
 
-            if (pausedRelay.RelayTarget.IsValid() && Exists(pausedRelay.RelayTarget))
+            // WOLFGATE(Cyborgs) START: a relay set during the piloting, such as to an AI's new eye, replaces the paused one
+            // if (pausedRelay.RelayTarget.IsValid() && Exists(pausedRelay.RelayTarget))
+            //     _mover.SetRelay(uid, pausedRelay.RelayTarget);
+            // else
+            //     RemComp<RelayInputMoverComponent>(uid);
+            if (!HasComp<RelayInputMoverComponent>(uid) && !TerminatingOrDeleted(pausedRelay.RelayTarget))
                 _mover.SetRelay(uid, pausedRelay.RelayTarget);
-            else
-                RemComp<RelayInputMoverComponent>(uid);
+            // WOLFGATE END
 
             RemComp<PausedPilotingRelayComponent>(uid);
         }

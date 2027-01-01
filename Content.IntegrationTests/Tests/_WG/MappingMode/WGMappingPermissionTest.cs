@@ -10,7 +10,6 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
-using Robust.Shared.Network.Messages;
 using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using static Content.IntegrationTests.Tests._WG.MappingMode.WGMappingModeTestUtil;
@@ -38,18 +37,15 @@ public sealed class WGMappingPermissionTest
   abstract: true
 ";
 
-    private static MsgPlacement Place(NetCoordinates coords, string prototype) => new()
+    private static RequestPlaceEntitiesEvent Place(NetCoordinates coords, string prototype) => new()
     {
-        PlaceType = PlacementManagerMessage.RequestPlacement,
-        EntityTemplateName = prototype,
-        NetCoordinates = coords,
-        Align = "None",
+        Prototype = prototype,
+        Coordinates = new List<NetCoordinates> { coords },
     };
 
-    private static MsgPlacement Erase(NetEntity target) => new()
+    private static RequestEraseEntityEvent Erase(NetEntity target) => new()
     {
-        PlaceType = PlacementManagerMessage.RequestEntRemove,
-        EntityUid = target,
+        Entity = target,
     };
 
     [Test]
@@ -77,6 +73,10 @@ public sealed class WGMappingPermissionTest
 
         NetCoordinates On(Entity<MapGridComponent> grid, float x, float y) =>
             entMan.GetNetCoordinates(new EntityCoordinates(grid, new Vector2(x, y)));
+
+        // The engine's event for one tile set on an existing grid.
+        PlacementTileEvent TilePlaced(Tile tile, EntityUid grid, Vector2i cell, ICommonSession placer) =>
+            new(tile, new List<PlacementGridTiles> { new(grid, false, new List<Vector2i> { cell }) }, placer.UserId);
 
         await server.WaitAssertion(() =>
         {
@@ -107,9 +107,9 @@ public sealed class WGMappingPermissionTest
             });
 
             // Erasing: things on their map yes; other maps, nullspace, players and maps no.
-            var item = entMan.SpawnEntity("WGMappingModeTestItem", new EntityCoordinates(ownGrid, new Vector2(1.5f, 0.5f)));
-            var foreign = entMan.SpawnEntity("WGMappingModeTestItem", new EntityCoordinates(otherGrid, new Vector2(1.5f, 0.5f)));
-            var nowhere = entMan.SpawnEntity("WGMappingModeTestItem", MapCoordinates.Nullspace);
+            var item = entMan.SpawnAttachedTo("WGMappingModeTestItem", new EntityCoordinates(ownGrid, new Vector2(1.5f, 0.5f)));
+            var foreign = entMan.SpawnAttachedTo("WGMappingModeTestItem", new EntityCoordinates(otherGrid, new Vector2(1.5f, 0.5f)));
+            var nowhere = entMan.Spawn("WGMappingModeTestItem", MapCoordinates.Nullspace);
             Assert.Multiple(() =>
             {
                 Assert.That(mapping.AllowPlacement(a, Erase(entMan.GetNetEntity(item))), Is.True);
@@ -158,14 +158,13 @@ public sealed class WGMappingPermissionTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(otherGrid, new Vector2(0.5f, 0.5f));
-            forced = entMan.SpawnEntity("WGMappingModeTestItem", coords);
+            forced = entMan.SpawnAttachedTo("WGMappingModeTestItem", coords);
             entMan.EventBus.RaiseEvent(EventSource.Local,
-                new PlacementEntityEvent(forced, coords, PlacementEventAction.Create, a.UserId));
+                new PlacementEntityEvent(new List<PlacementEntityChange> { new(forced, coords) }, PlacementEventAction.Create, a.UserId));
 
             var cell = new Vector2i(5, 5);
             mapSys.SetTile(otherGrid, otherGrid, cell, plating);
-            entMan.EventBus.RaiseEvent(EventSource.Local,
-                new PlacementTileEvent(plating.TypeId, new EntityCoordinates(otherGrid, new Vector2(5.5f, 5.5f)), a.UserId));
+            entMan.EventBus.RaiseEvent(EventSource.Local, TilePlaced(plating, otherGrid, cell, a));
             Assert.That(HasTile(otherGrid, 5, 5), Is.False, "The tile is put back as it was.");
         });
 
@@ -177,14 +176,12 @@ public sealed class WGMappingPermissionTest
         await server.WaitAssertion(() =>
         {
             mapSys.SetTile(otherGrid, otherGrid, new Vector2i(2, 0), plating);
-            entMan.EventBus.RaiseEvent(EventSource.Local,
-                new PlacementTileEvent(0, new EntityCoordinates(ownGrid, new Vector2(7.5f, 7.5f)), a.UserId));
+            entMan.EventBus.RaiseEvent(EventSource.Local, TilePlaced(Tile.Empty, ownGrid, new Vector2i(7, 7), a));
             Assert.That(HasTile(otherGrid, 2, 0), Is.True, "Another session's tile stays.");
 
             // Nor one laid on another cell of their own grid.
             mapSys.SetTile(ownGrid, ownGrid, new Vector2i(2, 2), plating);
-            entMan.EventBus.RaiseEvent(EventSource.Local,
-                new PlacementTileEvent(plating.TypeId, new EntityCoordinates(ownGrid, new Vector2(0.5f, 2.5f)), a.UserId));
+            entMan.EventBus.RaiseEvent(EventSource.Local, TilePlaced(plating, ownGrid, new Vector2i(0, 2), a));
             Assert.That(HasTile(ownGrid, 2, 2), Is.True);
         });
 
@@ -193,8 +190,7 @@ public sealed class WGMappingPermissionTest
         await pair.RunTicksSync(1);
         await server.WaitAssertion(() =>
         {
-            entMan.EventBus.RaiseEvent(EventSource.Local,
-                new PlacementTileEvent(plating.TypeId, new EntityCoordinates(otherGrid, new Vector2(3.5f, 0.5f)), a.UserId));
+            entMan.EventBus.RaiseEvent(EventSource.Local, TilePlaced(plating, otherGrid, new Vector2i(3, 0), a));
             Assert.That(HasTile(otherGrid, 3, 0), Is.True);
         });
 

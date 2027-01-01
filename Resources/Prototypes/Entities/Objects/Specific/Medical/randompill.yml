@@ -57,7 +57,7 @@
       weight: 10.5
       reagents:
       - MuteToxin
-      - Pax
+      # WOLFGATE(WolfChem): Pax can no longer be obtained in play
       - Fresium
       - Cryptobiolin
     - quantity: 10

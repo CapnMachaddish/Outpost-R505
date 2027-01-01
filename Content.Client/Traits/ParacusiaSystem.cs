@@ -69,7 +69,7 @@ public sealed partial class ParacusiaSystem : SharedParacusiaSystem
         var newCoords = Transform(uid).Coordinates.Offset(randomOffset);
 
         // Play the sound
-        paracusia.Stream = _audio.PlayStatic(paracusia.Sounds, uid, newCoords)?.Entity;
+        paracusia.Stream = _audio.PlayStatic(PickSound(paracusia, _random.NextFloat()), uid, newCoords)?.Entity; // WOLFGATE(Traits): was paracusia.Sounds
     }
 
 }

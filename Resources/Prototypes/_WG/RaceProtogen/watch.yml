@@ -1,0 +1,14 @@
+- type: entity
+  id: WGActionNightWatch
+  name: Night Watch
+  description: Leave your sensors awake when you sleep. A soft ping tells you that someone runs close by or says your name, and not who or where. A bed heals you no faster than if you were awake.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/ear-listen.svg.192dpi.png
+    iconColor: "#7da3dc"
+    event: !type:WGNightWatchActionEvent

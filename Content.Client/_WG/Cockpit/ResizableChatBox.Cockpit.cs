@@ -15,6 +15,11 @@ public sealed partial class ResizableChatBox
             _wgCockpitDocked = value;
             if (!value)
                 ClampAfterDelay();
+
+            // The cockpit shows the log even while the chat is collapsed, and the box fits itself again as it leaves
+            // (Content.Client/_WG/ChatTabs).
+            WgApplyCollapse();
+            WgFit();
         }
     }
 }

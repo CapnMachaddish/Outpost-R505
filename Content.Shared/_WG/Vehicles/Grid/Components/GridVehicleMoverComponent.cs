@@ -242,6 +242,12 @@ public sealed partial class GridVehicleMoverComponent : Component
     public VehicleWeightClass WeightClass = VehicleWeightClass.Weak;
 
     /// <summary>
+    /// whether this vehicle smashes what the smash rules cover; one that can't stops at it as at a wall
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool CanSmash = true;
+
+    /// <summary>
     /// whether this vehicle can push other grid vehicles
     /// </summary>
     [DataField, AutoNetworkedField]
@@ -313,6 +319,12 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// </summary>
     [AutoNetworkedField]
     public TimeSpan SmashSlowdownUntil;
+
+    /// <summary>Limit on forward and reverse speed while a swarm clings to the hull.</summary>
+    [AutoNetworkedField] public float SwarmSpeedMultiplier = 1f;
+
+    /// <summary>When the vehicle shakes off its last attackers.</summary>
+    [AutoNetworkedField] public TimeSpan SwarmSlowdownUntil;
 }
 
 /// <summary>How heavy a vehicle is; decides what it can smash or push through.</summary>

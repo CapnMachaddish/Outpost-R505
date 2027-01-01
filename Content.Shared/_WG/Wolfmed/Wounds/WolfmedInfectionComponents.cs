@@ -152,3 +152,10 @@ public sealed partial class WolfmedTourniquetComponent : Component
     [DataField]
     public float? SlipDamage;
 }
+
+/// <summary>
+/// A wound its body has sealed: nothing gets into it, so <c>WolfmedInfectionSystem</c> never attaches to it, drops any
+/// infection it carried and ignores contamination. A Moyo's membrane seals a stump once it has stopped bleeding.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class WolfmedSealedWoundComponent : Component;

@@ -1,10 +1,11 @@
+using System.Numerics;
+using Content.Client._WG.MadeSprites;
 using Content.Shared._WG.Companies;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Graphics;
-using System.IO;
 using Robust.Client.ResourceManagement;
-using Robust.Shared.ContentPack;
+using Robust.Client.UserInterface;
 using Robust.Shared.Utility;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -15,9 +16,15 @@ namespace Content.Client._WG.Companies;
 public sealed partial class WGCompanyClientSystem : EntitySystem
 {
     [Dependency] private IClyde _clyde = default!;
-    [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private WGMadeSprites _maker = default!;
     [Dependency] private SpriteSystem _sprites = default!;
     [Dependency] private IResourceCache _cache = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
+
+    /// <summary>The state of a rank icon's sprite.</summary>
+    public const string IconState = "icon";
+
+    private static readonly ResPath IconPrefix = ResPath.Root / "WGCompanyIcons";
 
     /// <summary>The latest snapshot for this connection.</summary>
     public WGCompanyState? State { get; private set; }
@@ -31,9 +38,10 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
     public event Action<WGCompanyProfileEvent>? ProfileReceived;
 
     private WGCompanyWindow? _window;
+    private WGIconPixelReader? _iconReader;
     private readonly Dictionary<int, (int Version, Texture? Texture, byte[]? Pixels)> _logos = new();
     private readonly HashSet<(int, int)> _requested = new();
-    private readonly Dictionary<int, (int Version, ResPath? Path, byte[]? Pixels)> _rankIcons = new();
+    private readonly Dictionary<int, (int Version, ResPath? Path, Texture? Texture, byte[]? Pixels)> _rankIcons = new();
     private readonly HashSet<int> _requestedIcons = new();
 
     public override void Initialize()
@@ -49,6 +57,8 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
     {
         base.Shutdown();
         _window?.Close();
+        _iconReader?.Orphan();
+        _iconReader = null;
     }
 
     private void OnState(WGCompanyState state)
@@ -75,31 +85,46 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
 
     private void OnRankIcon(WGCompanyRankIconEvent args)
     {
-        ResPath? path = null;
+        (ResPath, Texture)? icon = null;
         if (args.Icon is { Length: WGCompanyPolicy.IconBytes } pixels)
         {
             using var image = new Image<Rgba32>(WGCompanyPolicy.IconSize, WGCompanyPolicy.IconSize);
             for (var i = 0; i < WGCompanyPolicy.IconSize * WGCompanyPolicy.IconSize; i++)
                 image[i % WGCompanyPolicy.IconSize, i / WGCompanyPolicy.IconSize] = new Rgba32(pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2], pixels[i * 4 + 3]);
-            using var stream = new MemoryStream();
-            image.SaveAsPng(stream);
-            path = WGCompanyIconResources.For(_resources).Store($"rank{args.RankId}-{args.Version}", stream.ToArray());
+            icon = StoreRankIcon($"rank{args.RankId}-{args.Version}", image);
         }
-        _rankIcons[args.RankId] = (args.Version, path, args.Icon);
+        _rankIcons[args.RankId] = (args.Version, icon?.Item1, icon?.Item2, args.Icon);
         LogosChanged?.Invoke();
     }
 
-    /// <summary>The path of a rank's job icon, asking the server once if it isn't known; null when it has none.</summary>
-    public ResPath? GetRankIconPath(int rankId)
+    /// <summary>Puts an icon in the resource cache as a sprite, since the HUD draws icons by path. There is no file under it.</summary>
+    private (ResPath, Texture) StoreRankIcon(string name, Image<Rgba32> image)
+    {
+        var path = IconPrefix / $"{name}.rsi";
+        var texture = _clyde.LoadTextureFromImage(image, path.ToString(), TextureLoadParameters.Default);
+        var sprite = _maker.Blank("rank");
+        if (sprite.RSI.TryGetState(IconState, out var state))
+            state.Icons[0][0] = new AtlasTexture(texture, UIBox2.FromDimensions(Vector2.Zero, texture.Size));
+        _cache.CacheResource(path, sprite);
+        return (path, texture);
+    }
+
+    /// <summary>
+    /// The path of a rank's job icon in the resource cache, where it is the <see cref="IconState"/> of a sprite, asking the
+    /// server once if it isn't known; null when it has none.
+    /// </summary>
+    public ResPath? GetRankIconPath(int rankId) => FindRankIcon(rankId)?.Path;
+
+    private (int Version, ResPath? Path, Texture? Texture, byte[]? Pixels)? FindRankIcon(int rankId)
     {
         if (_rankIcons.TryGetValue(rankId, out var known))
-            return known.Path;
+            return known;
         if (_requestedIcons.Add(rankId))
             Send(new WGCompanyRequest(WGCompanyAction.RequestRankIcon) { RankId = rankId });
         return null;
     }
 
-    /// <summary>A rank's job icon as a texture for the window, fetched like <see cref="GetRankIconPath"/>.</summary>
+    /// <summary>A rank's job icon as a texture for the window, fetched like its path.</summary>
     public Texture? GetRankIcon(int rankId, int version)
     {
         if (version == 0)
@@ -109,12 +134,11 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
             _rankIcons.Remove(rankId);
             _requestedIcons.Remove(rankId);
         }
-        return GetRankIconPath(rankId) is { } path ? _cache.GetResource<TextureResource>(path).Texture : null;
+        return FindRankIcon(rankId)?.Texture;
     }
 
     /// <summary>A rank's current job icon, fetched once and kept current by change broadcasts; null when it has none.</summary>
-    public Texture? GetRankIconLatest(int rankId) =>
-        GetRankIconPath(rankId) is { } path ? _cache.GetResource<TextureResource>(path).Texture : null;
+    public Texture? GetRankIconLatest(int rankId) => FindRankIcon(rankId)?.Texture;
 
     /// <summary>A rank icon's pixels, if they have arrived; for the editor.</summary>
     public byte[]? GetRankIconPixels(int rankId) => _rankIcons.TryGetValue(rankId, out var known) ? known.Pixels : null;
@@ -137,28 +161,21 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
 
     public void Send(WGCompanyRequest request) => RaiseNetworkEvent(request);
 
-    /// <summary>A job icon's top-left icon-sized corner as raw RGBA, or null if it's too small. Read from the loaded texture:
-    /// packaged clients pack RSIs into one file and packaged servers don't have textures at all.</summary>
-    public byte[]? ReadIconPreset(SpriteSpecifier icon)
+    /// <summary>Hands over a job icon's top-left icon-sized corner as raw RGBA once it has been drawn, or returns false if
+    /// the icon is too small. Read from the loaded texture: packaged clients pack RSIs into one file and packaged servers
+    /// don't have textures at all.</summary>
+    public bool ReadIconPreset(SpriteSpecifier icon, Action<byte[]> read)
     {
         var texture = _sprites.Frame0(icon);
-        var size = WGCompanyPolicy.IconSize;
-        if (texture.Width < size || texture.Height < size)
-            return null;
-        var pixels = new byte[WGCompanyPolicy.IconBytes];
-        for (var y = 0; y < size; y++)
+        if (texture.Width < WGCompanyPolicy.IconSize || texture.Height < WGCompanyPolicy.IconSize)
+            return false;
+        if (_iconReader == null)
         {
-            for (var x = 0; x < size; x++)
-            {
-                var pixel = texture.GetPixel(x, y);
-                var i = (y * size + x) * 4;
-                pixels[i] = pixel.RByte;
-                pixels[i + 1] = pixel.GByte;
-                pixels[i + 2] = pixel.BByte;
-                pixels[i + 3] = pixel.AByte;
-            }
+            _iconReader = new WGIconPixelReader();
+            _ui.RootControl.AddChild(_iconReader);
         }
-        return pixels;
+        _iconReader.Read(texture, read);
+        return true;
     }
 
     /// <summary>Opens the Company window, or brings it forward.</summary>

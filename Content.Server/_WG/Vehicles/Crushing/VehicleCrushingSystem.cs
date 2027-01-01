@@ -91,9 +91,12 @@ public sealed partial class VehicleCrushingSystem : EntitySystem
 
         _nextPopup[ent] = now + PopupInterval;
 
-        var key = args.Reason == VehicleSmashBlockReason.DoorPowered
-            ? "wg-vehicle-crush-door-powered"
-            : "wg-vehicle-crush-too-light";
+        var key = args.Reason switch
+        {
+            VehicleSmashBlockReason.DoorPowered => "wg-vehicle-crush-door-powered",
+            VehicleSmashBlockReason.CantSmash => "wg-vehicle-crush-cant-smash",
+            _ => "wg-vehicle-crush-too-light",
+        };
 
         _popup.PopupEntity(Loc.GetString(key, ("vehicle", ent.Owner), ("target", args.Target)), ent, driver, PopupType.Small);
     }

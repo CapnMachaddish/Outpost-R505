@@ -15,7 +15,7 @@ namespace Content.Server._WG.Lattice;
 /// crewed ship, and flesh creeps out from it across the floor and up the walls. Burn it or cut it back; kill the node
 /// and its flesh dies. Out of the Coda nodes stop growing and wither away, and a drydock's Clean Drift strips them.
 /// </summary>
-public sealed class WGCodaFleshSystem : EntitySystem
+public sealed partial class WGCodaFleshSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -62,7 +62,7 @@ public sealed class WGCodaFleshSystem : EntitySystem
         if (!_hazards.TryFindQuietFloor(grid, crew, out var at))
             return false;
 
-        var node = Spawn("WGCodaFleshNode", at);
+        var node = SpawnAttachedTo("WGCodaFleshNode", at);
         var comp = EnsureComp<WGCodaFleshNodeComponent>(node);
         comp.Grid = grid.Owner;
         if (_corruption.GrowLoose(at) is { } first)

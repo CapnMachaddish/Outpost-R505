@@ -39,10 +39,10 @@ public sealed class ExpeditionShipThrusterTest
             for (var x = 0; x < 3; x++)
                 maps.SetTile(ship.Owner, ship.Comp, new Vector2i(x, 0), floor);
 
-            linear = entMan.SpawnEntity("Thruster", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
-            gyro = entMan.SpawnEntity("Gyroscope", new EntityCoordinates(ship.Owner, 1.5f, 0.5f));
+            linear = entMan.SpawnAttachedTo("Thruster", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+            gyro = entMan.SpawnAttachedTo("Gyroscope", new EntityCoordinates(ship.Owner, 1.5f, 0.5f));
             if (console)
-                entMan.SpawnEntity("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 2.5f, 0.5f));
+                entMan.SpawnAttachedTo("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 2.5f, 0.5f));
 
             var ev = new ShipBoughtEvent();
             entMan.EventBus.RaiseLocalEvent(ship.Owner, ev);
@@ -85,8 +85,8 @@ public sealed class ExpeditionShipThrusterTest
             for (var x = 0; x < 2; x++)
                 maps.SetTile(ship.Owner, ship.Comp, new Vector2i(x, 0), floor);
 
-            entMan.SpawnEntity("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 1.5f, 0.5f));
-            linear = entMan.SpawnEntity("Thruster", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 1.5f, 0.5f));
+            linear = entMan.SpawnAttachedTo("Thruster", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
         });
 
         // The sweep runs every two seconds.

@@ -1,0 +1,691 @@
+# The organs players can pick, see Docs/_WG/InnateOrgans/DESIGN.md. A new one that uses existing components needs only an
+# organ, an option here and its strings. No slot may contain another organ slot's id, or a body would mix them up.
+
+- type: wgOrganOption
+  id: WGNitrogenLungs
+  name: wg-organ-nitrogen-lungs
+  description: wg-organ-nitrogen-lungs-desc
+  limit: wg-organ-nitrogen-lungs-limit
+  note: wg-organ-note-nitrogen-lungs
+  organ: WGOrganNitrogenLungs
+  slot: lungs
+  group: Breathing
+  order: 0
+  cost: -1
+  moveCost: 1
+  vital: true
+  breathes: Nitrogen
+  speciesBlacklist: [ SlimePerson, Vox ]
+  icon: lungs
+
+- type: wgOrganOption
+  id: WGVerdantLungs
+  name: wg-organ-verdant-lungs
+  description: wg-organ-verdant-lungs-desc
+  limit: wg-organ-verdant-lungs-limit
+  note: wg-organ-note-verdant-lungs
+  organ: WGOrganVerdantLungs
+  slot: lungs
+  group: Breathing
+  order: 2
+  cost: 2
+  moveCost: 1
+  vital: true
+  breathes: Oxygen
+  speciesBlacklist: [ Diona ]
+  icon: leaf
+
+- type: wgOrganOption
+  id: WGPlasmaLungs
+  name: wg-organ-plasma-lungs
+  description: wg-organ-plasma-lungs-desc
+  limit: wg-organ-plasma-lungs-limit
+  note: wg-organ-note-plasma-lungs
+  organ: WGOrganPlasmaLungs
+  slot: lungs
+  group: Breathing
+  order: 3
+  cost: -2
+  moveCost: 1
+  vital: true
+  breathes: Plasma
+  icon: fire
+
+- type: wgOrganOption
+  id: WGGills
+  name: wg-organ-gills
+  description: wg-organ-gills-desc
+  limit: wg-organ-gills-limit
+  note: wg-organ-note-gills
+  organ: WGOrganGills
+  slot: lungs
+  group: Breathing
+  order: 4
+  cost: 1
+  moveCost: 1
+  vital: true
+  breathes: Oxygen
+  # They have them by nature.
+  speciesBlacklist: [ Feroxi ]
+  icon: fish
+
+- type: wgOrganOption
+  id: WGSmallStomach
+  name: wg-organ-small-stomach
+  description: wg-organ-small-stomach-desc
+  limit: wg-organ-small-stomach-limit
+  note: wg-organ-note-small-stomach
+  slot: stomach
+  group: Digestion
+  order: 0
+  cost: -1
+  moveCost: 1
+  organComponents:
+  - type: WGStomachShare
+    share: 0.5
+  biotypes: [ Organic, Synthetic ]
+  icon: utensils
+
+- type: wgOrganOption
+  id: WGNightEyes
+  name: wg-organ-night-eyes
+  description: wg-organ-night-eyes-desc
+  limit: wg-organ-night-eyes-limit
+  note: wg-organ-note-night-eyes
+  organ: WGOrganNightEyes
+  slot: eyes
+  hosts: [ Head ]
+  home: Head
+  group: Senses
+  order: 0
+  cost: 3
+  speciesBlacklist: [ WGMoyo ]
+  icon: eye
+
+- type: wgOrganOption
+  id: WGEchoEars
+  name: wg-organ-echo-ears
+  description: wg-organ-echo-ears-desc
+  limit: wg-organ-echo-ears-limit
+  note: wg-organ-note-echo-ears
+  organ: WGOrganEchoEars
+  slot: wg_innate_echo
+  hosts: [ Head ]
+  home: Head
+  group: Senses
+  order: 1
+  cost: 3
+  active: true
+  icon: ear-listen
+
+- type: wgOrganOption
+  id: WGSonarSight
+  name: wg-organ-sonar-sight
+  description: wg-organ-sonar-sight-desc
+  limit: wg-organ-sonar-sight-limit
+  note: wg-organ-note-sonar-sight
+  organ: WGOrganSonarDome
+  slot: eyes
+  hosts: [ Head ]
+  home: Head
+  group: Senses
+  order: 2
+  cost: 3
+  speciesBlacklist: [ WGMoyo ]
+  excludes: [ WGEchoEars ]
+  active: true
+  icon: eye-slash
+
+- type: wgOrganOption
+  id: WGVenomGland
+  name: wg-organ-venom-gland
+  description: wg-organ-venom-gland-desc
+  limit: wg-organ-venom-gland-limit
+  organ: WGOrganVenomGland
+  slot: wg_innate_venom
+  delivery: Strike
+  group: Glands
+  order: 0
+  cost: 4
+  active: true
+  exclusive: Strike
+  settings:
+  - id: venom
+    options: [ WGVenomSlow, WGVenomNumb, WGVenomCramp, WGVenomDream, WGVenomHush ]
+  icon: skull-crossbones
+
+- type: wgOrganOption
+  id: WGProducerGland
+  name: wg-organ-producer-gland
+  description: wg-organ-producer-gland-desc
+  limit: wg-organ-producer-gland-limit
+  organ: WGOrganProducerGland
+  slot: wg_innate_producer
+  group: Glands
+  order: 1
+  cost: 2
+  active: true
+  settings:
+  - id: product
+    options: [ Silk, Milk, Honey ]
+  icon: jar
+
+- type: wgOrganOption
+  id: WGFlightMuscles
+  name: wg-organ-flight-muscles
+  description: wg-organ-flight-muscles-desc
+  limit: wg-organ-flight-muscles-limit
+  organ: WGOrganFlightMuscles
+  slot: wg_innate_flight
+  hosts: [ Torso, Segment ]
+  group: Movement
+  order: 0
+  cost: 5
+  active: true
+  needsWings: true
+  icon: feather
+
+- type: wgOrganOption
+  id: WGClaws
+  name: wg-organ-claws
+  description: wg-organ-claws-desc
+  limit: wg-organ-claws-limit
+  organ: WGOrganClaws
+  slot: wg_innate_claws
+  hosts: [ Arm, Hand ]
+  home: RightHand
+  group: Weapons
+  order: 0
+  cost: 2
+  speciesBlacklist: [ Reptilian ]
+  icon: paw
+
+- type: wgOrganOption
+  id: WGStrongLiver
+  name: wg-organ-strong-liver
+  description: wg-organ-strong-liver-desc
+  limit: wg-organ-strong-liver-limit
+  note: wg-organ-note-strong-liver
+  slot: liver
+  group: Digestion
+  order: 1
+  cost: 1
+  moveCost: 1
+  grants:
+  - type: AlcoholTolerance
+    visualScaleMultiplier: 0.35
+  traitBlacklist: [ LightweightDrunk ]
+  icon: beer-mug-empty
+
+- type: wgOrganOption
+  id: WGDwarfLiver
+  name: wg-organ-dwarf-liver
+  description: wg-organ-dwarf-liver-desc
+  limit: wg-organ-dwarf-liver-limit
+  note: wg-organ-note-dwarf-liver
+  organ: WGOrganDwarfLiver
+  slot: liver
+  group: Digestion
+  order: 2
+  cost: 3
+  moveCost: 1
+  speciesBlacklist: [ Dwarf ]
+  icon: whiskey-glass
+
+# A hemophage's condition, free as the trait it was before. Its powers don't count as organs with an ability.
+- type: wgOrganOption
+  id: WGHemophageTumor
+  name: wg-organ-hemophage-tumor
+  description: wg-organ-hemophage-tumor-desc
+  limit: wg-organ-hemophage-tumor-limit
+  organ: WGOrganHemophageTumor
+  slot: heart
+  hosts: [ Torso ]
+  group: Blood
+  order: 9
+  vital: true
+  nativeBlood: WGBloodChemistryHaemoglobin # the tumor only grows in ordinary Blood
+  speciesBlacklist: [ Asakim, Skeleton ]
+  excludes: [ WGMendingMarrow, WGThinBlood ]
+  settings:
+  - id: diet
+    options: [ Strict, Masquerade ]
+  icon: droplet
+
+- type: wgOrganOption
+  id: WGMendingMarrow
+  name: wg-organ-mending-marrow
+  description: wg-organ-mending-marrow-desc
+  limit: wg-organ-mending-marrow-limit
+  organ: WGOrganMendingMarrow
+  slot: wg_innate_marrow
+  group: Blood
+  order: 0
+  cost: 4
+  speciesBlacklist: [ WGMoyo ]
+  traitBlacklist:
+  - ShadekinRegeneration
+  - ExtremeShadekinRegeneration
+  icon: bone
+
+- type: wgOrganOption
+  id: WGFilterSpleen
+  name: wg-organ-filter-spleen
+  description: wg-organ-filter-spleen-desc
+  limit: wg-organ-filter-spleen-limit
+  organ: WGOrganFilterSpleen
+  slot: wg_innate_spleen
+  group: Blood
+  order: 1
+  cost: 2
+  icon: filter
+
+- type: wgOrganOption
+  id: WGRadSpleen
+  name: wg-organ-rad-spleen
+  description: wg-organ-rad-spleen-desc
+  limit: wg-organ-rad-spleen-limit
+  organ: WGOrganRadSpleen
+  slot: wg_innate_spleen
+  group: Blood
+  order: 2
+  cost: 5
+  icon: radiation
+
+- type: wgOrganOption
+  id: WGGlowSkin
+  name: wg-organ-glow-skin
+  description: wg-organ-glow-skin-desc
+  limit: wg-organ-glow-skin-limit
+  organ: WGOrganGlowSkin
+  slot: wg_innate_glow
+  hosts: [ Torso ]
+  group: Skin
+  order: 0
+  cost: 1
+  # They light up by nature.
+  speciesBlacklist: [ WGMoyo, Chitinid ]
+  settings:
+  - id: glow
+    options: [ Blue, Cyan, Green, Yellow, Orange, Red, Pink, Purple, White ]
+  icon: lightbulb
+
+# What a synthetic can have in their place. They come out of and go into the chassis bay, not under a surgeon's knife.
+
+- type: wgOrganOption
+  id: WGLowLightOptics
+  name: wg-organ-low-light-optics
+  description: wg-organ-low-light-optics-desc
+  limit: wg-organ-low-light-optics-limit
+  note: wg-organ-note-night-eyes
+  slot: eyes
+  hosts: [ Head ]
+  home: Head
+  group: Senses
+  order: 0
+  cost: 3
+  biotypes: [ Synthetic ]
+  grants:
+  - type: NightVision
+    action: ActionToggleNightVision
+  - type: WGMoyoAbyssalSight
+    flashMultiplier: 2
+  - type: WGLightBlindEyes
+  icon: eye
+
+- type: wgOrganOption
+  id: WGSonar
+  name: wg-organ-sonar
+  description: wg-organ-sonar-desc
+  limit: wg-organ-sonar-limit
+  note: wg-organ-note-echo-ears
+  organ: WGOrganSonar
+  slot: wg_innate_sonar
+  hosts: [ Head ]
+  home: Head
+  group: Senses
+  order: 1
+  cost: 3
+  biotypes: [ Synthetic ]
+  active: true
+  icon: satellite-dish
+
+- type: wgOrganOption
+  id: WGSonarArray
+  name: wg-organ-sonar-array
+  description: wg-organ-sonar-array-desc
+  limit: wg-organ-sonar-array-limit
+  note: wg-organ-note-sonar-sight
+  slot: eyes
+  hosts: [ Head ]
+  home: Head
+  group: Senses
+  order: 2
+  cost: 3
+  biotypes: [ Synthetic ]
+  excludes: [ WGSonar ]
+  active: true
+  grants:
+  - type: WGEchoEars
+    action: WGActionSonarClick
+    range: 14
+  - type: WGSonarSight
+  icon: eye-slash
+
+- type: wgOrganOption
+  id: WGRepairNanites
+  name: wg-organ-repair-nanites
+  description: wg-organ-repair-nanites-desc
+  limit: wg-organ-repair-nanites-limit
+  organ: WGOrganRepairNanites
+  slot: wg_innate_nanites
+  group: Blood
+  order: 0
+  cost: 4
+  biotypes: [ Synthetic ]
+  traitBlacklist:
+  - ShadekinRegeneration
+  - ExtremeShadekinRegeneration
+  icon: screwdriver-wrench
+
+- type: wgOrganOption
+  id: WGRadShielding
+  name: wg-organ-rad-shielding
+  description: wg-organ-rad-shielding-desc
+  limit: wg-organ-rad-shielding-limit
+  organ: WGOrganRadShielding
+  slot: wg_innate_plating
+  group: Blood
+  order: 1
+  cost: 2
+  biotypes: [ Synthetic ]
+  icon: shield-halved
+
+- type: wgOrganOption
+  id: WGInjector
+  name: wg-organ-injector
+  description: wg-organ-injector-desc
+  limit: wg-organ-injector-limit
+  organ: WGOrganInjector
+  slot: wg_innate_injector
+  group: Glands
+  order: 0
+  cost: 4
+  biotypes: [ Synthetic ]
+  delivery: Strike
+  exclusive: Strike
+  settings:
+  - id: venom
+    options: [ WGVenomSlow, WGVenomNumb, WGVenomCramp, WGVenomDream, WGVenomHush ]
+  active: true
+  icon: syringe
+
+- type: wgOrganOption
+  id: WGThreadSpinner
+  name: wg-organ-thread-spinner
+  description: wg-organ-thread-spinner-desc
+  limit: wg-organ-thread-spinner-limit
+  organ: WGOrganThreadSpinner
+  slot: wg_innate_spinner
+  group: Glands
+  order: 1
+  cost: 2
+  biotypes: [ Synthetic ]
+  active: true
+  icon: spider
+
+- type: wgOrganOption
+  id: WGTalons
+  name: wg-organ-talons
+  description: wg-organ-talons-desc
+  limit: wg-organ-talons-limit
+  organ: WGOrganTalons
+  slot: wg_innate_talons
+  hosts: [ Arm, Hand ]
+  home: RightHand
+  group: Weapons
+  order: 0
+  cost: 2
+  biotypes: [ Synthetic ]
+  icon: paw
+
+- type: wgOrganOption
+  id: WGWingActuators
+  name: wg-organ-wing-actuators
+  description: wg-organ-wing-actuators-desc
+  limit: wg-organ-wing-actuators-limit
+  organ: WGOrganWingActuators
+  slot: wg_innate_actuators
+  hosts: [ Torso, Segment ]
+  group: Movement
+  order: 0
+  cost: 5
+  biotypes: [ Synthetic ]
+  active: true
+  needsWings: true
+  icon: feather
+
+- type: wgOrganOption
+  id: WGGlowStrips
+  name: wg-organ-glow-strips
+  description: wg-organ-glow-strips-desc
+  limit: wg-organ-glow-strips-limit
+  organ: WGOrganGlowStrips
+  slot: wg_innate_strips
+  hosts: [ Torso ]
+  group: Skin
+  order: 0
+  cost: 1
+  biotypes: [ Synthetic ]
+  settings:
+  - id: glow
+    options: [ Blue, Cyan, Green, Yellow, Orange, Red, Pink, Purple, White ]
+  icon: lightbulb
+
+# Drawbacks. Each changes an organ the body needs, so that nobody takes the points and has it cut out for free.
+
+- type: wgOrganOption
+  id: WGThinBlood
+  name: wg-organ-thin-blood
+  description: wg-organ-thin-blood-desc
+  limit: wg-organ-thin-blood-limit
+  note: wg-organ-note-thin-blood
+  slot: liver
+  group: Drawbacks
+  order: 0
+  cost: -2
+  moveCost: 1
+  grants:
+  - type: WGThinBlood
+  icon: droplet
+
+- type: wgOrganOption
+  id: WGColdBlood
+  name: wg-organ-cold-blood
+  description: wg-organ-cold-blood-desc
+  limit: wg-organ-cold-blood-limit
+  note: wg-organ-note-cold-blood
+  slot: heart
+  group: Drawbacks
+  order: 1
+  cost: -1
+  moveCost: 1
+  vital: true
+  grants:
+  - type: WGNoShiver
+  # Cold-blooded already, or made for a cold they never shiver in.
+  speciesBlacklist: [ Reptilian, Asakim, Avali, Resomi, WGMoyo ]
+  icon: temperature-arrow-down
+
+- type: wgOrganOption
+  id: WGGlassBones
+  name: wg-organ-glass-bones
+  description: wg-organ-glass-bones-desc
+  limit: wg-organ-glass-bones-limit
+  note: wg-organ-note-glass-bones
+  slot: kidneys
+  group: Drawbacks
+  order: 2
+  cost: -2
+  moveCost: 1
+  grants:
+  - type: WGGlassBones
+  # Nothing in them to break.
+  speciesBlacklist: [ SlimePerson, Diona, WGMoyo ]
+  icon: bone
+
+# An IPC has a pump and a synth a coolant pump in place of a heart. The studio lists the one the chassis has.
+- type: wgOrganOption
+  id: WGLeakyPump
+  name: wg-organ-leaky-pump
+  description: wg-organ-leaky-pump-desc
+  limit: wg-organ-leaky-pump-limit
+  note: wg-organ-note-leaky-pump
+  slot: pump
+  group: Drawbacks
+  order: 0
+  cost: -2
+  moveCost: 1
+  vital: true
+  biotypes: [ Synthetic ]
+  grants:
+  - type: WGLeakyPump
+  icon: faucet-drip
+
+- type: wgOrganOption
+  id: WGLeakyCoolantPump
+  name: wg-organ-leaky-pump
+  description: wg-organ-leaky-pump-desc
+  limit: wg-organ-leaky-pump-limit
+  note: wg-organ-note-leaky-pump
+  slot: heart
+  group: Drawbacks
+  order: 0
+  cost: -2
+  moveCost: 1
+  vital: true
+  biotypes: [ Synthetic ]
+  grants:
+  - type: WGLeakyPump
+  icon: faucet-drip
+
+- type: wgOrganOption
+  id: WGHungryCell
+  name: wg-organ-hungry-cell
+  description: wg-organ-hungry-cell-desc
+  limit: wg-organ-hungry-cell-limit
+  note: wg-organ-note-hungry-cell
+  slot: radcollector
+  group: Drawbacks
+  order: 1
+  cost: -2
+  moveCost: 1
+  biotypes: [ Synthetic ]
+  grants:
+  - type: WGHungryCell
+  icon: battery-quarter
+
+# It replaces nothing the body has, so the module can't be pulled instead.
+- type: wgOrganOption
+  id: WGNoisyServos
+  name: wg-organ-noisy-servos
+  description: wg-organ-noisy-servos-desc
+  limit: wg-organ-noisy-servos-limit
+  organ: WGOrganNoisyServos
+  slot: wg_innate_servos
+  hosts: [ Leg ]
+  home: LeftLeg
+  group: Drawbacks
+  order: 2
+  cost: -1
+  biotypes: [ Synthetic ]
+  icon: volume-high
+
+# The body's own organs, put elsewhere.
+
+- type: wgOrganOption
+  id: WGMovedPump
+  name: wg-organ-moved-pump
+  description: wg-organ-moved-pump-desc
+  limit: wg-organ-moved-pump-limit
+  slot: pump
+  hosts: [ Arm, Hand, Leg, Foot, Tail, Segment, Head ]
+  group: Placement
+  order: 0
+  cost: 0
+  moveCost: 1
+  vital: true
+  biotypes: [ Synthetic ]
+  icon: heart-pulse
+
+- type: wgOrganOption
+  id: WGMovedHeart
+  name: wg-organ-moved-heart
+  description: wg-organ-moved-heart-desc
+  limit: wg-organ-moved-heart-limit
+  slot: heart
+  hosts: [ Arm, Hand, Leg, Foot, Tail, Segment, Head ]
+  group: Placement
+  order: 0
+  cost: 0
+  moveCost: 1
+  biotypes: [ Organic, Synthetic ]
+  icon: heart-pulse
+  vital: true
+
+- type: wgOrganOption
+  id: WGMovedLungs
+  name: wg-organ-moved-lungs
+  description: wg-organ-moved-lungs-desc
+  limit: wg-organ-moved-lungs-limit
+  slot: lungs
+  hosts: [ Arm, Hand, Leg, Foot, Tail, Segment, Head ]
+  group: Placement
+  order: 1
+  cost: 0
+  moveCost: 1
+  biotypes: [ Organic, Synthetic ]
+  icon: lungs
+  vital: true
+
+- type: wgOrganOption
+  id: WGMovedLiver
+  name: wg-organ-moved-liver
+  description: wg-organ-moved-liver-desc
+  limit: wg-organ-moved-liver-limit
+  slot: liver
+  hosts: [ Arm, Hand, Leg, Foot, Tail, Segment, Head ]
+  group: Placement
+  order: 2
+  cost: 0
+  moveCost: 1
+  biotypes: [ Organic, Synthetic ]
+  icon: flask
+
+- type: wgOrganOption
+  id: WGMovedStomach
+  name: wg-organ-moved-stomach
+  description: wg-organ-moved-stomach-desc
+  limit: wg-organ-moved-stomach-limit
+  slot: stomach
+  hosts: [ Arm, Hand, Leg, Foot, Tail, Segment, Head ]
+  group: Placement
+  order: 3
+  cost: 0
+  moveCost: 1
+  biotypes: [ Organic, Synthetic ]
+  icon: utensils
+
+- type: wgOrganOption
+  id: WGMovedKidneys
+  name: wg-organ-moved-kidneys
+  description: wg-organ-moved-kidneys-desc
+  limit: wg-organ-moved-kidneys-limit
+  slot: kidneys
+  hosts: [ Arm, Hand, Leg, Foot, Tail, Segment, Head ]
+  group: Placement
+  order: 4
+  cost: 0
+  moveCost: 1
+  biotypes: [ Organic, Synthetic ]
+  icon: droplet

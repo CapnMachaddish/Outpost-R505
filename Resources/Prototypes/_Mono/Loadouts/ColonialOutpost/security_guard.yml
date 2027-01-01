@@ -133,6 +133,12 @@
   loadouts:
   - MonoSecJumpsuitRed
   - MonoSecJumpsuitMaroon
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssBasic
+  - WGLoadoutMoyoAbyssCommoner
+  - WGLoadoutMoyoAbyssCartel
+  - WGLoadoutMoyoAbyssSailor
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingUnderAkulaWetsuitJobSecurity
   - WGMeridianLoadoutClothingUnderRankSecurityArmadyne
@@ -170,6 +176,10 @@
   - WGMeridianLoadoutClothingUnderRankSecurityWardenNovaSuitBlue
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   # WOLFGATE(Judges) START: additional security jumpsuits for judges
   - WGMeridianLoadoutClothingUnderRankSecurityHeadOfSecurityBunnysuit

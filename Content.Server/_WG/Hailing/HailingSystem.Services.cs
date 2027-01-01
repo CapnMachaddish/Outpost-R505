@@ -138,7 +138,12 @@ public sealed partial class HailingSystem
         }
 
         if (args.Message is OpenBoundInterfaceMessage)
+        {
+            // The window is for the person on the call.
+            if (!TryComp<HailConsoleComponent>(ent, out var hail) || hail.OperatorUid != args.Actor)
+                args.Cancel();
             return;
+        }
 
         args.Cancel();
         var message = args.Message;

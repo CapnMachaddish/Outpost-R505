@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
+using Content.Shared.Materials.OreSilo; // WOLFGATE(Performance)
 using Content.Shared.Mobs;
 using Content.Shared.Stacks;
 using Content.Shared.Whitelist;
@@ -106,6 +107,9 @@ public abstract partial class SharedMaterialStorageSystem : EntitySystem
     {
         if (!Resolve(uid, ref component))
             return 0; //you have nothing
+        // WOLFGATE(Performance): only a silo's client has more than it holds, so nothing else needs the copy and the event
+        if (!HasComp<OreSiloClientComponent>(uid)) return component.Storage.GetValueOrDefault(material, 0);
+
         return GetStoredMaterials((uid, component), localOnly).GetValueOrDefault(material, 0);
     }
 

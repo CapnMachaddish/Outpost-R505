@@ -18,6 +18,7 @@
         stomach: OrganMothStomach
         liver: OrganAnimalLiver
         kidneys: OrganHumanKidneys
+        wg_innate_flight: WGOrganNativeFlightMuscles # WOLFGATE(InnateOrgans): flies between z-levels with its own flight muscles, not by being the species
       connections:
       - right arm
       - left arm

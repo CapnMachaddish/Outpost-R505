@@ -1,0 +1,177 @@
+- type: entity
+  id: WGInteractionWand
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Wand
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/stunbaton.rsi
+    state: stunbaton_nocell
+    color: "#FFA9DB"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionBrush
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Brush
+  - type: Sprite
+    sprite: _WG/Avali/feather.rsi
+    state: feather
+    color: "#FDC69A"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionBeads
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Beads
+  - type: Sprite
+    sprite: _WG/MeridianClothing/Neck/beads.rsi
+    state: icon
+    color: "#CB95FC"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionKey
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Key
+  - type: Sprite
+    sprite: _WG/Vehicles/Objects/vehicle_key.rsi
+    state: key
+    color: "#F8D38B"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionBelt
+  parent: Clothing
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Belt
+  - type: Sprite
+    sprite: Clothing/Belt/utility.rsi
+    state: icon
+    color: "#9B75CD"
+  - type: Item
+    size: Small
+  - type: Clothing
+    sprite: Clothing/Belt/utility.rsi
+    slots: [belt]
+
+- type: entity
+  id: WGInteractionBell
+  parent: WGMeridianClothingNeckCollarBell
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Bell
+
+- type: entity
+  id: WGInteractionPaddle
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Paddle
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/stunprod.rsi
+    state: stunprod_off
+    color: "#E88295"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionFlogger
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Flogger
+  - type: Sprite
+    sprite: _WG/MeridianClothing/Masks/leatherwhip.rsi
+    state: icon
+    color: "#FAADFF"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionBullet
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Bullet
+  - type: Sprite
+    sprite: Objects/Tools/flashlight.rsi
+    state: flashlight
+    color: "#FF99C0"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionProbe
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Probe
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/stunbaton.rsi
+    state: stunbaton_off
+    color: "#8DF3E4"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGInteractionRoller
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGInteractionGear
+    kind: Roller
+  - type: Sprite
+    sprite: Objects/Devices/door_remote.rsi
+    state: door_remotebase
+    color: "#C6ACFF"
+  - type: Item
+    size: Small
+
+- type: entity
+  id: WGLustVendor
+  parent: BaseMachinePowered
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGLustTerminal
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/vendomat.rsi
+    layers:
+    - state: off
+      color: "#F298C2"
+    - state: normal-unshaded
+      shader: unshaded
+      color: "#F488BC"
+  - type: ApcPowerReceiver
+    powerLoad: 200
+
+- type: entity
+  id: WGLustVendorFlatpack
+  parent: VendingMachineBoozeFlatpack
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGLustTerminal
+    packed: true
+  - type: Flatpack
+    entity: WGLustVendor

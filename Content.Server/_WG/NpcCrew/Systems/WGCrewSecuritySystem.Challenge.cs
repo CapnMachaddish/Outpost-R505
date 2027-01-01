@@ -8,8 +8,8 @@ using Robust.Shared.Player;
 namespace Content.Server._WG.NpcCrew.Systems;
 
 /// <summary>
-/// The crew challenge a trespasser aloud: the crewman who sees him names him and where he stands, points him out and
-/// gives him his time; a last warning near the end; and "engaging" when the fighters turn on him.
+/// The crew challenge a trespasser aloud: the crewman who sees it names it and where it stands, points it out and
+/// gives it its time; a last warning near the end; and "engaging" when the fighters turn on it.
 /// </summary>
 public sealed partial class WGCrewSecuritySystem
 {
@@ -44,7 +44,7 @@ public sealed partial class WGCrewSecuritySystem
         }
     }
 
-    /// <summary>Called as the fighters turn on a stranger who stayed: one of the crew who sees him says so.</summary>
+    /// <summary>Called as the fighters turn on a stranger who stayed: one of the crew who sees it says so.</summary>
     private void Engaging((EntityUid Grid, string Group, EntityUid Visitor) key)
     {
         if (Seer(key) is { } crew)

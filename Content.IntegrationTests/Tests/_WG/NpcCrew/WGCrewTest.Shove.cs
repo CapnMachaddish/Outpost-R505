@@ -4,6 +4,7 @@ using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared._WG.ShipPa;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -31,6 +32,8 @@ public sealed partial class WGCrewTest
             crew = crewSystem.SpawnCrewman(WGCrewRoles.Deckhand,
                 new EntityCoordinates(deck, new Vector2(2.5f, 4.5f)), "shove")!.Value;
             SEntMan.GetComponent<WGCrewComponent>(crew).PostRange = 0.25f;
+            RemoveCrewJetpack(crew);
+            SEntMan.EnsureComponent<ShipAlertComponent>(deck).GeneralQuarters = true;
             crewSystem.SetPost(crew, new EntityCoordinates(deck, new Vector2(6.5f, 4.5f)));
             // Set after the post, which applies the crew defaults to the blackboard.
             var htn = SEntMan.GetComponent<HTNComponent>(crew);

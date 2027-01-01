@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Clothing;
+using Content.Client._WG.BodyRig;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
@@ -13,6 +14,7 @@ public sealed partial class ModSuitVisualizerSystem : VisualizerSystem<ModSuitSe
 {
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private ClientClothingSystem _clothing = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!;
 
     public override void Initialize()
     {
@@ -35,6 +37,7 @@ public sealed partial class ModSuitVisualizerSystem : VisualizerSystem<ModSuitSe
 
         if (TryComp(args.Equipee, out InventoryComponent? inventory)
             && inventory.SpeciesId != null
+            && !_bodyRig.Refits(args.Equipee, ent, args.Slot)
             && ent.Comp.ClothingVisuals.TryGetValue($"{args.Slot}-{inventory.SpeciesId}", out var speciesLayers)
             && (!TryComp(ent, out ClothingComponent? clothing) || _clothing.SpeciesStatesExist(ent, clothing, speciesLayers)))
             layers = speciesLayers;

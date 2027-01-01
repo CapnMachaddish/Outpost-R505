@@ -22,6 +22,9 @@ public sealed class WGTradeRow
 
     /// <summary>When the good last turned scarce here, or null if it isn't.</summary>
     public TimeSpan? ScarceSince;
+
+    /// <summary>Whether a shortage opened here that sales haven't filled yet; see <c>WGTradeMarketSystem.Refilling</c>.</summary>
+    public bool Filling;
 }
 
 /// <summary>One station's market, on the grid its chutes stand on. Added on the first quote.</summary>
@@ -67,6 +70,13 @@ public sealed partial class WGMaterialPriceLagComponent : Component
     /// <summary>Changes in stock still to reach prices, and when they do.</summary>
     [ViewVariables]
     public List<(string Good, int Change, TimeSpan Due)> Pending = new();
+
+    /// <summary>
+    /// Units of each material sold here that the station's faction kept, used up at the rate the shelf is. They aren't for
+    /// sale, but pallets pay by them.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<string, double> Kept = new();
 }
 
 /// <summary>A chute's sale in flight: the amount quoted when the crate went in, paid when the chute dispenses.</summary>

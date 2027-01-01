@@ -113,7 +113,9 @@ Live testing is the step before the export: Test map in the menu bar (`WGMapping
 session's levels with the library's save code into a scratch folder, loads the copy back onto fresh maps registered to
 the session as test maps (a CE z-network when there are several), runs `FixAtmos` on the copy, gives the ship grid
 what the shipyard gives a purchased one (`ShuttleComponent`, IFF, the session's name) and places the test range named
-by `test_range` 60 tiles east of it, then initializes and unpauses the maps so power, atmos, doors and gravity run. The
+by `test_range` 60 tiles east of it, then initializes and unpauses the maps so power, atmos, doors and gravity run. A
+tick later the ship is appraised with `PricingSystem.AppraiseGrid`, so map init's fills and machine contents count,
+and the value goes to every tester as a popup and on the banner (`WGMappingTesterComponent.Appraisal`). The
 mapper is spawned as their selected character (`StationSpawningSystem.SpawnPlayerMob`) at a spawn point on the ship,
 else the tile in front of the first shuttle console, else the free floor tile nearest the grid's centre, and their mind
 moves across; the observer is parked in nullspace with its place recorded. The tester carries
@@ -325,20 +327,26 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 - Permissions: `CanMap(session)` is true for a present member or a Mapping admin, and `CanEdit(session, map)` for a
   level of the player's session or any map for a Mapping admin. MappingTools asks through `WGMappingCanUseEvent` and
   `WGMappingCanEditEvent` (`WGMappingPermissionEvents.cs`), which nothing cancels outside the mode. Engine placement
-  goes through the placement check in `SandboxSystem`, which calls `WGMappingModeSystem.AllowPlacement` for
-  non-admins. Decal requests have their own handlers, ordered between MappingTools and the decal system. The client
+  goes through `SandboxSystem`'s `PlacementRequestAttemptEvent` handler, which only names the player and the kind of
+  request; for non-admins it asks `WGMappingModeSystem.AllowPlacement(player, type)`. That claims the verdict of
+  `WGMappingModeSystem.Placement`, whose network handlers run before the engine's `PlacementSystem` on each request:
+  they check every coordinate and the prototype, drop what fails (one refusal per request), route tiles off every
+  grid, and give admins' tiles the same routing and their entities the won't-be-saved warning. Decal requests have
+  their own handlers, ordered between MappingTools and the decal system. The client
   learns it is mapping from `WGMappingObserverComponent` on its entity, never from admin data.
 - Guard: the placement gate refuses off-session and over-limit requests before the engine acts. A backstop on
-  `PlacementEntityEvent` and `PlacementTileEvent` deletes an entity or reverts a tile that still landed off the
-  session's maps, and deletes a grid made past the cap. Erasures can't be reverted there: the engine deletes the
-  entity on the line after the event, so the gate is the only place to refuse them. The engine's area erase
-  (`RequestRectRemove`) is refused for mappers outright, since it takes everything in its box but actors; Erase mode
+  `PlacementEntityEvent` and `PlacementTileEvent` (one event per request, listing every entity, or every grid with
+  its cells) deletes entities or reverts tiles that still landed off the session's maps, and deletes a grid the
+  placement made past the cap. Tiles are reverted from the tile changes seen this tick. Erasures can't be reverted
+  there: the engine deletes the entities after the event, so the gate is the only place to refuse them. The engine's
+  area erase (`RequestEraseRectEvent`) is refused for mappers outright, since it takes everything in its box but actors; Erase mode
   sends `MappingDrawOp.EraseEntities` instead. Admins keep the engine's.
 - Protected entities: `MappingProtectionSystem` (in MappingTools) is the one rule for what no edit touches: a player
   (`ActorComponent`), a ghost (admin ghosts included), a mapping observer with or without its player, a body whose
   `MindContainer` holds a mind, and anything parented under one. Single erase, every MappingTools selection, area
   erase, pipe replacement, undo and redo, purge and the map entity are refused or skip them, and a grid, z-level or
-  entity being deleted hands any of them on to the map, the next level or the grid underneath first.
+  entity being deleted hands any of them on to the map, the next level or the grid underneath first. In a normal round
+  too, a grid whose last tile goes leaves its players, ghosts and minds on the map before the engine deletes it.
 - Deny set: a prototype or entity carrying a component that reaches past the session or its paused map is refused at
   placement, draw and paste (the clipboard's prototypes, contents included) and stripped at reference load, upload
   and library open, with a count shown. Always: `SingularityDistortion`, `Singularity`, `EventHorizon`,
@@ -457,6 +465,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Grids.cs`](WGMappingModeSystem.Grids.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Guard.cs`](WGMappingModeSystem.Guard.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Limits.cs`](WGMappingModeSystem.Limits.cs)
+- [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Placement.cs`](WGMappingModeSystem.Placement.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Reference.cs`](WGMappingModeSystem.Reference.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Registry.cs`](WGMappingModeSystem.Registry.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Riders.cs`](WGMappingModeSystem.Riders.cs)
@@ -600,6 +609,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/MappingMode/WGEmptiedGridTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGEmptiedGridTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAdminTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAdminTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAtmosFixTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAtmosFixTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingDenyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingDenyTest.cs)
@@ -621,6 +631,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingPlaceSpamTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingPlaceSpamTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingProtectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingProtectionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingReferenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingReferenceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingScopeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingScopeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingScreenTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingScreenTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingSessionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingSessionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingShipTest.cs)
@@ -656,6 +667,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/MappingMode/ame.yml`](../../../Resources/Prototypes/_WG/MappingMode/ame.yml)
 - [`Resources/Prototypes/_WG/MappingMode/guidebook.yml`](../../../Resources/Prototypes/_WG/MappingMode/guidebook.yml)
 - [`Resources/Prototypes/_WG/MappingMode/observer.yml`](../../../Resources/Prototypes/_WG/MappingMode/observer.yml)
 
@@ -684,20 +696,20 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.xml)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.md)
 
 ### Docs
 
@@ -738,9 +750,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
   - mapping mode loads no game map or preset rule
   - mapping mode never starts a round
 - [`Content.Server/Physics/Controllers/MoverController.cs`](../../Physics/Controllers/MoverController.cs): mapping observers move on their paused session maps like admin ghosts
-- [`Content.Server/Sandbox/SandboxSystem.cs`](../../Sandbox/SandboxSystem.cs)
-  - admins who map get the won't-be-saved warning and tile routing too
-  - mappers place, erase and lay tiles on their own session's maps
+- [`Content.Server/Sandbox/SandboxSystem.cs`](../../Sandbox/SandboxSystem.cs): mappers place, erase and lay tiles on their own session's maps
 - [`Content.Shared/Input/ContentKeyFunctions.cs`](../../../Content.Shared/Input/ContentKeyFunctions.cs): Escape drops a reference grid being placed
 - [`Content.Shared/Verbs/SharedVerbSystem.cs`](../../../Content.Shared/Verbs/SharedVerbSystem.cs): mapping observers without admin data get no verbs; admins keep theirs
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml)

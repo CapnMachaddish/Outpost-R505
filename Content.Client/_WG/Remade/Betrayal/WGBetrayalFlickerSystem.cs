@@ -23,7 +23,7 @@ public sealed partial class WGBetrayalFlickerSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _player = default!;
 
-    private const string Prototype = "WGRemadeGlimpse";
+    private new const string Prototype = "WGRemadeGlimpse";
 
     private readonly record struct Live(EntityUid Target, EntityUid Stand, bool WasVisible, TimeSpan End);
 
@@ -81,7 +81,7 @@ public sealed partial class WGBetrayalFlickerSystem : EntitySystem
         }
 
         var glimpse = WGDreadGlimpses.All[ev.Sprite];
-        var stand = Spawn(Prototype, new EntityCoordinates(target.Value, Vector2.Zero));
+        var stand = SpawnAttachedTo(Prototype, new EntityCoordinates(target.Value, Vector2.Zero));
         var sprite = Comp<SpriteComponent>(stand);
         sprite.LayerSetRSI(0, new ResPath(glimpse.Rsi));
         sprite.LayerSetState(0, WGDreadGlimpses.State);

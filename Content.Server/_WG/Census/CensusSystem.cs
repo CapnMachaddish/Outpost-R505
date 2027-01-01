@@ -19,7 +19,7 @@ namespace Content.Server._WG.Census;
 /// and census. Players get the open censuses and whether they answered each, nothing more. The window opens for
 /// a player in the lobby once per census and connection; one in a round gets a chat line instead.
 /// </summary>
-public sealed class CensusSystem : EntitySystem
+public sealed partial class CensusSystem : EntitySystem
 {
     private static readonly TimeSpan CloseCheckInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ListInterval = TimeSpan.FromSeconds(1);

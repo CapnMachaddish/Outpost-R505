@@ -1,6 +1,6 @@
-wg-typing-bubble-label = Typing bubble
-wg-typing-bubble-species = Species default
-wg-typing-bubble-species-named = Species default ({$name})
+wg-typing-bubble-label = Typing Bubble
+wg-typing-bubble-species = Species Default
+wg-typing-bubble-species-named = Species Default ({$name})
 wg-typing-bubble-default = Plain
 wg-typing-bubble-robot = Robot
 wg-typing-bubble-xenoborg = Xenoborg
@@ -22,4 +22,3 @@ wg-typing-bubble-feroxi = Feroxi
 wg-typing-bubble-resomi = Resomi
 wg-typing-bubble-goblin = Goblin
 wg-typing-bubble-pal = Pal
-wg-typing-bubble-hydrakin = Hydrakin

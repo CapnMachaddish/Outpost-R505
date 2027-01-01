@@ -120,6 +120,10 @@ public sealed class GenitalLogicTest
         var customBack = GenitalProfileJson.Deserialize(GenitalProfileJson.Serialize(custom), log, 2);
         var emptyBack = GenitalProfileJson.Deserialize(GenitalProfileJson.Serialize(GenitalProfile.Empty), log, 3);
 
+        var under = FullProfile().WithVagina(new VaginaProfile(VaginaHuman, visibility: GenitalVisibility.ShowUnderClothing));
+        var underJson = GenitalProfileJson.Serialize(under);
+        var underBack = GenitalProfileJson.Deserialize(underJson, log, 12);
+
         var notJson = GenitalProfileJson.Deserialize("{not json", log, 4);
         var notObject = GenitalProfileJson.Deserialize("[1, 2]", log, 5);
         var badOrgan = GenitalProfileJson.Deserialize(
@@ -156,6 +160,12 @@ public sealed class GenitalLogicTest
             Assert.That(fullBack?.LoadFailed, Is.False);
             Assert.That(customBack?.MemberwiseEquals(custom), Is.True);
             Assert.That(emptyBack?.MemberwiseEquals(GenitalProfile.Empty), Is.True);
+
+            // Under clothing is Normal to a build that doesn't know it, which can't read an unknown name.
+            Assert.That(underBack?.MemberwiseEquals(under), Is.True);
+            Assert.That(underJson, Does.Not.Contain(nameof(GenitalVisibility.ShowUnderClothing)));
+            Assert.That(underJson, Does.Contain("\"underClothing\":true"));
+            Assert.That(fullJson, Does.Not.Contain("underClothing"));
 
             // Not JSON, or not an object: nothing readable.
             Assert.That(notJson?.LoadFailed, Is.True);

@@ -33,8 +33,8 @@ public sealed class AirAlarmModeEchoTest
         EntityUid a = default, b = default;
         await server.WaitPost(() =>
         {
-            a = entities.SpawnEntity("AirAlarm", map.GridCoords);
-            b = entities.SpawnEntity("AirAlarm", map.GridCoords);
+            a = entities.SpawnAttachedTo("AirAlarm", map.GridCoords);
+            b = entities.SpawnAttachedTo("AirAlarm", map.GridCoords);
             foreach (var alarm in new[] { a, b })
             {
                 entities.GetComponent<ApcPowerReceiverComponent>(alarm).NeedsPower = false;
@@ -95,9 +95,9 @@ public sealed class AirAlarmModeEchoTest
         EntityUid a = default, b = default, c = default;
         await server.WaitPost(() =>
         {
-            a = entities.SpawnEntity("AirAlarm", map.GridCoords);
-            b = entities.SpawnEntity("AirAlarm", map.GridCoords);
-            c = entities.SpawnEntity("AirAlarm", map.GridCoords);
+            a = entities.SpawnAttachedTo("AirAlarm", map.GridCoords);
+            b = entities.SpawnAttachedTo("AirAlarm", map.GridCoords);
+            c = entities.SpawnAttachedTo("AirAlarm", map.GridCoords);
             foreach (var alarm in new[] { a, b, c })
             {
                 entities.GetComponent<ApcPowerReceiverComponent>(alarm).NeedsPower = false;

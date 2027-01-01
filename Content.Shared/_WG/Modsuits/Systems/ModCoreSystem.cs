@@ -208,7 +208,7 @@ public sealed partial class ModCoreSystem : EntitySystem
         }
         else
         {
-            PredictedQueueDel(args.Used);
+            QueueDel(args.Used);
         }
 
         _battery.ChangeCharge(battery.AsNullable(), used * ent.Comp.ChargePerFuel);

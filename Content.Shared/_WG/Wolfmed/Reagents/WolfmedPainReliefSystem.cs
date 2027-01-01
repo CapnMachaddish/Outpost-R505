@@ -53,7 +53,8 @@ public sealed partial class WolfmedPainReliefSystem : EntitySystem
     {
         var armor = new Content.Shared._WG.Wolfmed.Wounds.WolfmedArmorPainReliefEvent();
         RaiseLocalEvent(body, ref armor);
-        return (Resolve(body, ref body.Comp, false) ? body.Comp.Relief : 0f) + armor.Relief;
+        var relief = Resolve(body, ref body.Comp, false) ? body.Comp.Relief : 0f;
+        return MathF.Max(armor.Relief, relief) + 0.25f * MathF.Min(armor.Relief, relief);
     }
 
     /// <summary>Pain units discounted from the Unconscious test. A weak painkiller never reaches this.</summary>
@@ -65,7 +66,8 @@ public sealed partial class WolfmedPainReliefSystem : EntitySystem
     /// <summary>A stimulant or an emergency pen: pain decides nothing about staying on your feet.</summary>
     public bool LiftsDowned(Entity<WolfmedPainReliefComponent?> body)
     {
-        return GetTier(body) >= WolfmedPainReliefTier.Stimulant;
+        // A stimulant cannot combine with an opiate to bypass both pain checks.
+        return LiftsUnconscious(body) || GetTier(body) == WolfmedPainReliefTier.Stimulant && !EndsFaint(body);
     }
 
     /// <summary>Inside an emergency window: pain decides nothing at all. Blood and airloss still do.</summary>
@@ -75,8 +77,7 @@ public sealed partial class WolfmedPainReliefSystem : EntitySystem
     }
 
     /// <summary>
-    /// M1a: a strong or emergency painkiller is in the body. It ends a pain faint at once and stops a new one
-    /// starting, whatever tier a stimulant on top reports (plan §3.1).
+    /// A strong dose can end a faint if its remaining pain is below the faint threshold.
     /// </summary>
     public bool EndsFaint(Entity<WolfmedPainReliefComponent?> body)
     {
@@ -219,8 +220,10 @@ public sealed partial class WolfmedPainReliefSystem : EntitySystem
         var comp = EnsureComp<WolfmedPainReliefComponent>(body);
         if (tier == WolfmedPainReliefTier.Emergency)
         {
-            // One window per pen, and never during the crash the last one left behind.
-            if (comp.EmergencyEnds > _timing.CurTime || comp.CrashEnds > _timing.CurTime)
+            // Metabolism refreshes a dose each tick. Require a break before another emergency window.
+            var locked = comp.EmergencyLockUntil > _timing.CurTime;
+            comp.EmergencyLockUntil = _timing.CurTime + TimeSpan.FromSeconds(15);
+            if (locked || comp.EmergencyEnds > _timing.CurTime || comp.CrashEnds > _timing.CurTime)
                 return;
 
             comp.EmergencyEnds = _timing.CurTime + duration;
@@ -291,7 +294,8 @@ public sealed partial class WolfmedPainReliefSystem : EntitySystem
             _consciousness.Refresh(body);
 
         if (body.Comp.Doses.Count == 0 && body.Comp.Sedation <= 0f &&
-            body.Comp.EmergencyEnds == null && body.Comp.CrashEnds == null && body.Comp.ReversalEnds == null)
+            body.Comp.EmergencyEnds == null && body.Comp.CrashEnds == null && body.Comp.ReversalEnds == null &&
+            body.Comp.EmergencyLockUntil <= now)
             _finished.Add(body);
     }
 
@@ -426,7 +430,7 @@ public sealed partial class WolfmedPainReliefSystem : EntitySystem
 
     /// <summary>The strongest single dose, plus <paramref name="share"/> of everything else.</summary>
     private static float Cap(float best, float total, float share) =>
-        best + MathF.Max(total - best, 0f) * Math.Clamp(share, 0f, 1f);
+        best + MathF.Min(best * 0.35f, MathF.Max(total - best, 0f) * Math.Clamp(share, 0f, 1f));
 
     private void OnRefreshSpeed(EntityUid uid, WolfmedPainReliefComponent component,
         RefreshMovementSpeedModifiersEvent args)

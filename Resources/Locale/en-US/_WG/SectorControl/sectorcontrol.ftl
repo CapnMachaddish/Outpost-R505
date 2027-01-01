@@ -4,9 +4,9 @@ sector-control-notice-entered = WARNING: entering {$faction} controlled space ({
 sector-control-notice-left = Leaving {$faction} controlled space. Now in open space at {$callsign}.
 
 # Sector map: the top-bar button and key, the game menu entry and its window; distance is km from the sector centre
-wg-sector-map-button = Sector map
+wg-sector-map-button = Sector Map
 wg-sector-map-button-tooltip = Open the sector map.
-ui-options-function-open-sector-map = Open sector map
+ui-options-function-open-sector-map = Open Sector Map
 wg-sector-map-window-title = Sector map
 wg-sector-map-centre-on-me = Centre on me
 wg-sector-map-whole-sector = Whole sector

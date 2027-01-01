@@ -56,16 +56,16 @@ public sealed class VehicleClientTest
                          "CMUActionCargoVehicleReturn", "CMUActionCargoVehicleToggleBay", "CMUActionCargoVehicleSelfDestruct" })
             {
                 var action = pair.Client.ProtoMan.Index<EntityPrototype>(id);
-                Assert.That(action.TryGetComponent<Content.Shared.Actions.InstantActionComponent>(out var data, factory), Is.True, id);
+                Assert.That(action.TryComp<Content.Shared.Actions.InstantActionComponent>(out var data, factory), Is.True, id);
                 Assert.That(data!.AutoPopulate, Is.False, $"{id} belongs in the vehicle panel, not the hotbar.");
             }
             var checkedVehicles = 0;
             foreach (var proto in pair.Client.ProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
                 if (proto.Abstract || VehicleSpawnDefaultsTest.IsTestVehicle(proto.ID) ||
-                    !proto.TryGetComponent<VehicleSpotlightComponent>(out _, factory))
+                    !proto.TryComp<VehicleSpotlightComponent>(out _, factory))
                     continue;
-                Assert.That(proto.TryGetComponent<PointLightComponent>(out var light, factory), Is.True, proto.ID);
+                Assert.That(proto.TryComp<PointLightComponent>(out var light, factory), Is.True, proto.ID);
                 Assert.That(light!.LightMask?.Id, Is.EqualTo("ConeSingle"), proto.ID);
                 Assert.That(light.MaskAutoRotate, Is.True, proto.ID);
                 checkedVehicles++;
@@ -83,7 +83,7 @@ public sealed class VehicleClientTest
         {
             var em = pair.Client.EntMan;
             em.System<SharedMapSystem>().CreateMap(out var map);
-            var vehicle = em.SpawnEntity("WGVehicleTestChassis", new Robust.Shared.Map.MapCoordinates(0, 0, map));
+            var vehicle = em.Spawn("WGVehicleTestChassis", new Robust.Shared.Map.MapCoordinates(0, 0, map));
             var audio = em.AddComponent<WGVehicleEngineAudioComponent>(vehicle);
             var mover = em.GetComponent<GridVehicleMoverComponent>(vehicle);
             var system = pair.Client.System<WGVehicleAudioSystem>();
@@ -121,7 +121,7 @@ public sealed class VehicleClientTest
         {
             var em = pair.Client.EntMan;
             em.System<SharedMapSystem>().CreateMap(out var map);
-            var vehicle = em.SpawnEntity("WGVehicleTestChassis", new Robust.Shared.Map.MapCoordinates(0, 0, map));
+            var vehicle = em.Spawn("WGVehicleTestChassis", new Robust.Shared.Map.MapCoordinates(0, 0, map));
             var engine = em.EnsureComponent<WGVehicleEngineComponent>(vehicle);
             engine.Electrics = engine.Running = true;
             var audio = em.EnsureComponent<WGVehicleEngineAudioComponent>(vehicle);
@@ -152,9 +152,9 @@ public sealed class VehicleClientTest
         var vehicle = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            var body = server.EntMan.SpawnEntity("MobObserver", map.GridCoords);
+            var body = server.EntMan.SpawnAttachedTo("MobObserver", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
-            vehicle = server.EntMan.SpawnEntity("WGVehicleTestChassis", map.GridCoords.Offset(new System.Numerics.Vector2(3f, 0f)));
+            vehicle = server.EntMan.SpawnAttachedTo("WGVehicleTestChassis", map.GridCoords.Offset(new System.Numerics.Vector2(3f, 0f)));
             var engine = server.EntMan.EnsureComponent<WGVehicleEngineComponent>(vehicle);
             engine.Electrics = engine.Running = true;
             server.EntMan.Dirty(vehicle, engine);

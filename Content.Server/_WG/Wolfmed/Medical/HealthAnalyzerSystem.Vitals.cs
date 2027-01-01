@@ -47,6 +47,7 @@ public sealed partial class HealthAnalyzerSystem
             Source = consciousness.CauseSource,
             Blockers = consciousness.Blockers,
             Mechanical = mechanical,
+            Rebooting = consciousness.Reading.Condition == WolfmedCondition.Rebooting,
             LowPower = HasComp<Content.Shared._WG.Synthetics.WGLowPowerComponent>(body),
             Sedation = CompOrNull<WolfmedPainReliefComponent>(body)?.Sedation ?? 0f,
             PumpRunning = mechanical && _shutdown.HasPump(body),
@@ -54,6 +55,7 @@ public sealed partial class HealthAnalyzerSystem
             // words always agree with the blood % on the same line.
             BloodBand = _life.GetBloodBand(body),
             Heartless = consciousness.Heartless, // M4 (OD16)
+            Words = consciousness.Words,
         };
         (report.Breathing, report.BreathingSource) = _vitalsBreathing.Assess(body);
         report.Lungless = _vitalsBreathing.HasNoLungs(body);
@@ -115,6 +117,8 @@ public sealed partial class HealthAnalyzerSystem
                 : down >= 1f ? WolfmedToxinBand.High
                 : WolfmedToxinBand.Low;
             report.Liver = _vitalsToxin.GetLiver(body);
+            if (report.Liver == WolfmedLiverState.None)
+                report.ClearanceSlot = _vitalsToxin.GetClearanceSlot(body);
         }
 
         var radiation = _vitalsRadiation.GetRadiation(body);
@@ -182,11 +186,12 @@ public sealed partial class HealthAnalyzerSystem
         var found = new List<(int Order, WolfmedOrganReading Reading)>();
         foreach (var (organ, component) in _bodySystem.GetBodyOrgans(body))
         {
-            if (!TryComp(organ, out WolfmedOrganComponent? health) || health.Band == WolfmedOrganBand.Ok)
+            if (!TryComp(organ, out WolfmedOrganComponent? health) || health.Band == WolfmedOrganBand.Ok
+                || HasComp<Content.Shared._WG.Intimacy.WGIntimateOrganComponent>(organ))
                 continue;
 
             var slot = component.SlotId ?? string.Empty;
-            found.Add((OrganOrder(slot), new WolfmedOrganReading(slot, health.Band)));
+            found.Add((OrganOrder(slot), new WolfmedOrganReading(slot, health.Band, health.Name?.Id, Name(organ))));
         }
 
         found.Sort((left, right) => left.Order.CompareTo(right.Order));

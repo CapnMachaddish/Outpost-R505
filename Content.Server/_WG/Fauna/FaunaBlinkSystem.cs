@@ -99,8 +99,8 @@ public sealed partial class FaunaBlinkSystem : EntitySystem
 
         if (ent.Comp.Effect is { } effect)
         {
-            Spawn(effect, from);
-            Spawn(effect, to);
+            SpawnAttachedTo(effect, from);
+            SpawnAttachedTo(effect, to);
         }
 
         if (ent.Comp.Fade)

@@ -19,10 +19,10 @@ public sealed class HitscanJumpShooterTest
         await pair.Server.WaitAssertion(() =>
         {
             // First target ahead, second target behind the shooter: the jump from the first to the second crosses the shooter.
-            var shooter = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
-            var ahead = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(3.5f, 0.5f)));
-            var behind = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(-0.5f, 0.5f)));
-            var beam = em.SpawnEntity("RedHeavyLaser", map.GridCoords);
+            var shooter = em.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            var ahead = em.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(3.5f, 0.5f)));
+            var behind = em.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(-0.5f, 0.5f)));
+            var beam = em.SpawnAttachedTo("RedHeavyLaser", map.GridCoords);
 
             var ev = new HitscanTraceEvent
             {

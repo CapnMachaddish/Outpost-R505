@@ -1339,7 +1339,7 @@ entities:
     - type: Transform
       pos: -1.5,5.5
       parent: 292
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 288
     components:
@@ -1396,7 +1396,7 @@ entities:
     missingComponents:
     - Destructible
     - Construction
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 286
     components:

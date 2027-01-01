@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._WG.Wolfmed.Explosion;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._Shitmed.Medical.Surgery.Steps;
+using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Surgery;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -71,13 +73,13 @@ public sealed class WolfmedExplosionTest : WolfmedGameTest
             var routing = entities.System<WoundDamageRoutingSystem>();
             var inventory = entities.System<InventorySystem>();
 
-            var plated = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var vest = entities.SpawnEntity("WolfmedPlateVest", map.GridCoords);
+            var plated = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var vest = entities.SpawnAttachedTo("WolfmedPlateVest", map.GridCoords);
             Assert.That(inventory.TryEquip(plated, vest, "outerClothing", force: true));
             Assert.That(entities.HasComponent<Content.Shared.Armor.ArmorPlateProtectedComponent>(plated), Is.True,
                 "equipping a carrier with an active plate is what arms the protection handler.");
 
-            var bare = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var bare = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Routing-API level, the same style phase 3's T-AMP-EXPLOSION uses - no live grenade. Blunt rather
             // than Piercing because the per-part finishing minimum for Blunt is the host default 50, so a ~4
@@ -103,11 +105,11 @@ public sealed class WolfmedExplosionTest : WolfmedGameTest
             // all, and its plate protection is the vanilla path, unchanged by phase 4. WolfmedSurgeryControlBody
             // is WolfmedWoundSurgeryTest's non-host fixture: the same body graph, no WoundHost.
             var damageable = entities.System<DamageableSystem>();
-            var platedControl = entities.SpawnEntity("WolfmedSurgeryControlBody", map.GridCoords);
-            var controlVest = entities.SpawnEntity("WolfmedPlateVest", map.GridCoords);
+            var platedControl = entities.SpawnAttachedTo("WolfmedSurgeryControlBody", map.GridCoords);
+            var controlVest = entities.SpawnAttachedTo("WolfmedPlateVest", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(platedControl), Is.False);
             Assert.That(inventory.TryEquip(platedControl, controlVest, "outerClothing", force: true));
-            var bareControl = entities.SpawnEntity("WolfmedSurgeryControlBody", map.GridCoords);
+            var bareControl = entities.SpawnAttachedTo("WolfmedSurgeryControlBody", map.GridCoords);
 
             // Vanilla, unrouted: the damage lands on the BODY's own Damageable rather than being split across
             // parts, so this half is measured there.
@@ -145,7 +147,7 @@ public sealed class WolfmedExplosionTest : WolfmedGameTest
             var graph = entities.System<SharedBodySystem>();
 
             explosion.ForcedRoll = 1f; // no limb loss here, this test counts damaged parts.
-            var host = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var host = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(host), Is.True);
             Assert.That(explosion.TryApplyExplosionDamage(host, Spec("Blunt", 40)), Is.True,
                 "a wound host must be handled by the wrapper, which is what makes ExplosionSystem skip its own call.");
@@ -157,7 +159,7 @@ public sealed class WolfmedExplosionTest : WolfmedGameTest
                 "the blast must spread across limbs instead of landing on one random part.");
             explosion.ForcedRoll = null;
 
-            var control = entities.SpawnEntity("WolfmedSurgeryControlBody", map.GridCoords);
+            var control = entities.SpawnAttachedTo("WolfmedSurgeryControlBody", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(control), Is.False);
 
             Assert.Multiple(() =>
@@ -191,13 +193,13 @@ public sealed class WolfmedExplosionTest : WolfmedGameTest
             server.ResolveDependency<IRobustRandom>().SetSeed(20260927);
 
             explosion.ForcedRoll = 0f;
-            var small = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var small = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var before = Limbs(small);
             explosion.TryApplyExplosionDamage(small, Spec("Blunt", 25));
             Assert.That(Limbs(small), Is.EqualTo(before), "a blast under the minimum never severs.");
 
             // 200 is past the full mark of 150: two limbs are rolled, and the forced roll lands both.
-            var big = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var big = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             explosion.TryApplyExplosionDamage(big, Spec("Blunt", 200));
             Assert.Multiple(() =>
             {
@@ -207,12 +209,71 @@ public sealed class WolfmedExplosionTest : WolfmedGameTest
             });
 
             explosion.ForcedRoll = 0.99f;
-            var lucky = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var lucky = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             explosion.TryApplyExplosionDamage(lucky, Spec("Blunt", 200));
             Assert.That(Limbs(lucky), Is.EqualTo(before), "a failed roll leaves every limb on.");
             explosion.ForcedRoll = null;
         });
         await server.WaitPost(() => explosion.ForcedRoll = null);
+    }
+
+    /// <summary>#2794: one blast gives at most 2000 radiation, and its other damage in full.</summary>
+    [Test]
+    public async Task BlastRadiationIsLimitedTest()
+    {
+        Assert.That(WolfmedCVars.BlastRadiationMax.DefaultValue, Is.EqualTo(2000f));
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastRadiationMax, 2000f);
+        await Server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var explosion = SEntMan.System<WolfmedExplosionSystem>();
+
+        await Server.WaitAssertion(() =>
+        {
+            explosion.ForcedRoll = 1f;
+            Assert.That(Taken(30000), Is.EqualTo(2000f).Within(1f), "a fissile uranium blast is held to the limit.");
+            Assert.That(Taken(500), Is.EqualTo(500f).Within(1f), "a smaller dose is given in full.");
+
+            var blast = Spec("Radiation", 30000);
+            blast.DamageDict["Blunt"] = 40;
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            explosion.TryApplyExplosionDamage(body, blast);
+            Assert.That(Total(SEntMan, body), Is.GreaterThan(FixedPoint2.Zero), "the blunt damage still lands.");
+            Assert.That(blast.DamageDict["Radiation"].Float(), Is.EqualTo(30000f),
+                "the blast is shared with everyone else it hits.");
+        });
+        await Server.WaitPost(() => explosion.ForcedRoll = null);
+
+        float Taken(int amount)
+        {
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            explosion.TryApplyExplosionDamage(body, Spec("Radiation", amount));
+            return SEntMan.GetComponent<DamageableComponent>(body).Damage.DamageDict
+                .GetValueOrDefault("Radiation").Float();
+        }
+    }
+
+    /// <summary>Limbs are rolled on the whole blast, not on what the radiation limit leaves of it.</summary>
+    [Test]
+    public async Task LimitedRadiationStillTakesLimbsTest()
+    {
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastRadiationMax, 10f);
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastDismember, true);
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastDismemberMin, 30f);
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastDismemberFull, 150f);
+        await Server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var explosion = SEntMan.System<WolfmedExplosionSystem>();
+
+        await Server.WaitAssertion(() =>
+        {
+            var graph = SEntMan.System<SharedBodySystem>();
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var before = graph.GetBodyChildren(body).Count();
+            explosion.ForcedRoll = 0f;
+            explosion.TryApplyExplosionDamage(body, Spec("Radiation", 200));
+            Assert.That(graph.GetBodyChildren(body).Count(), Is.LessThan(before));
+        });
+        await Server.WaitPost(() => explosion.ForcedRoll = null);
     }
 
     /// <summary>

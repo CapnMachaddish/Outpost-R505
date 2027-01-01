@@ -23,6 +23,7 @@ public abstract partial class SharedInternalsSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedGasTankSystem _gasTank = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
+    [Dependency] private Content.Shared.ActionBlocker.ActionBlockerSystem _wgBlocker = default!; // WOLFGATE(Wolfmed): the alert is the one unguarded path
 
     public override void Initialize()
     {
@@ -134,6 +135,10 @@ public abstract partial class SharedInternalsSystem : EntitySystem
         if (args.Handled)
             return;
 
+        // WOLFGATE(Wolfmed): a dead, critical or unconscious body can't reach for its own valve
+        if (!_wgBlocker.CanConsciouslyPerformAction(ent))
+            return;
+
         args.Handled |= ToggleInternals(ent, ent, false, internals: ent.Comp);
     }
 
@@ -186,7 +191,7 @@ public abstract partial class SharedInternalsSystem : EntitySystem
     public void DisconnectTank(Entity<InternalsComponent> ent, bool forced = false)
     {
         if (TryComp(ent.Comp.GasTankEntity, out GasTankComponent? tank))
-            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank), forced: forced);
+            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank), forced: true); // WOLFGATE(SuitTank): the body lets go either way, so the tank's use delay can't keep it
 
         ent.Comp.GasTankEntity = null;
         Dirty(ent);
@@ -199,7 +204,7 @@ public abstract partial class SharedInternalsSystem : EntitySystem
             return false;
 
         if (TryComp(ent.Comp.GasTankEntity, out GasTankComponent? tank))
-            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank));
+            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank), forced: true); // WOLFGATE(SuitTank): the old tank lets go even inside its use delay
 
         ent.Comp.GasTankEntity = tankEntity;
         Dirty(ent);

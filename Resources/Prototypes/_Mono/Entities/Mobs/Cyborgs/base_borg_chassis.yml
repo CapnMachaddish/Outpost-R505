@@ -85,11 +85,11 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language
     - SolCommon
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language
     - SolCommon
   - type: CollectiveMind
     channels:
@@ -101,6 +101,31 @@
     speechSounds: SyndieBorg
     allowedEmotes:
     - Laugh
+    # WOLFGATE(Cyborgs) START: Harpy noise emotes for TSF cyborgs
+    - Meow
+    - Hiss
+    - Mew
+    - Purr
+    - Growl
+    - Bark
+    - Snarl
+    - Whine
+    - Howl
+    - Awoo
+    - BorgHarpyHonk
+    - HarpyRing
+    - HarpyPew
+    - HarpyBang
+    - BorgHarpyBeep
+    - HarpyRev
+    - HarpyCaw
+    - Squish
+    - Chitter
+    - Squeak
+    - Click
+    - Belch
+    - Bagawk
+    # WOLFGATE END
   - type: Vocal
     sounds:
       Unsexed: UnisexSiliconSyndicate
@@ -145,11 +170,11 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language
     - Freespeak
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language
     - Freespeak
   - type: CollectiveMind
     channels:
@@ -161,6 +186,31 @@
     speechSounds: SyndieBorg
     allowedEmotes:
     - Laugh
+    # WOLFGATE(Cyborgs) START: Harpy noise emotes for PDV cyborgs
+    - Meow
+    - Hiss
+    - Mew
+    - Purr
+    - Growl
+    - Bark
+    - Snarl
+    - Whine
+    - Howl
+    - Awoo
+    - BorgHarpyHonk
+    - HarpyRing
+    - HarpyPew
+    - HarpyBang
+    - BorgHarpyBeep
+    - HarpyRev
+    - HarpyCaw
+    - Squish
+    - Chitter
+    - Squeak
+    - Click
+    - Belch
+    - Bagawk
+    # WOLFGATE END
   - type: Vocal
     sounds:
       Unsexed: UnisexSiliconSyndicate
@@ -244,10 +294,10 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language
   - type: CollectiveMind
     channels:
     - Binary
@@ -260,6 +310,31 @@
     speechSounds: Xenoborg
     allowedEmotes:
     - Laugh
+    # WOLFGATE(Cyborgs) START: Harpy noise emotes for xenoborgs
+    - Meow
+    - Hiss
+    - Mew
+    - Purr
+    - Growl
+    - Bark
+    - Snarl
+    - Whine
+    - Howl
+    - Awoo
+    - BorgHarpyHonk
+    - HarpyRing
+    - HarpyPew
+    - HarpyBang
+    - BorgHarpyBeep
+    - HarpyRev
+    - HarpyCaw
+    - Squish
+    - Chitter
+    - Squeak
+    - Click
+    - Belch
+    - Bagawk
+    # WOLFGATE END
   - type: Vocal
     sounds:
       Unsexed: UnisexSiliconSyndicate

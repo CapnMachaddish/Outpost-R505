@@ -14,7 +14,7 @@
 - type: entity
   id: ActionToggleSneakMode
   name: Toggle sneak mode
-  description: Sneak underneath tables.
+  description: Hide under a table you have climbed onto. # WOLFGATE(Species): it only works from on top of one
   components:
   - type: InstantAction
     itemIconStyle: BigAction

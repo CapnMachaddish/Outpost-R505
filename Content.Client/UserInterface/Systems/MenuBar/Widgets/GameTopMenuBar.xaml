@@ -173,6 +173,16 @@
         AppendStyleClass="{x:Static style:StyleBase.ButtonSquare}"
         />
     <!-- WOLFGATE END -->
+    <!-- WOLFGATE(MentorHelp) START: Mentor Help button beside ahelp -->
+    <ui:MenuButton
+        Name="MentorHelpButton"
+        Access="Internal"
+        ToolTip="{Loc 'wg-mhelp-button-tooltip'}"
+        MinSize="42 64"
+        HorizontalExpand="True"
+        AppendStyleClass="{x:Static style:StyleBase.ButtonSquare}"
+        />
+    <!-- WOLFGATE END -->
     <ui:MenuButton
         Name="AHelpButton"
         Access="Internal"

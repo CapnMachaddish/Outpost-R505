@@ -1,0 +1,12 @@
+# Font Awesome Free; see Content.Client/_WG/FontAwesome/README.md. Rich text can use these as [font="WGFontAwesomeSolid"].
+- type: font
+  id: WGFontAwesomeSolid
+  path: /Fonts/_WG/FontAwesome/fa-solid-900.ttf
+
+- type: font
+  id: WGFontAwesomeRegular
+  path: /Fonts/_WG/FontAwesome/fa-regular-400.ttf
+
+- type: font
+  id: WGFontAwesomeBrands
+  path: /Fonts/_WG/FontAwesome/fa-brands-400.ttf

@@ -20,7 +20,10 @@ nf-adventure-title = Adventure
 nf-adventure-description = Join a ship crew or buy your own and explore, research, salvage, or haul your way to riches!
 
 nf-pirate-title = Arms Race
-nf-pirate-description = The PDV threatens TSF expansion into the sector. A tense cold war between the TSF and USSP also takes place.
+# WOLFGATE(LoreBook) START: war rounds are the Accord breaking
+# nf-pirate-description = The PDV threatens TSF expansion into the sector. A tense cold war between the TSF and USSP also takes place.
+nf-pirate-description = The Caelestinus Accord has broken, and the PDV threatens the TSF in the sector. A tense cold war between the TSF and USSP also takes place.
+# WOLFGATE END
 
 # WOLFGATE(Currency): the currency is thalers
 currency = Thalers
@@ -38,7 +41,8 @@ shuttle-ftl-recharge = FTL drives still spooling down!
 shuttle-ftl-too-many = Too many shuttles already on expedition!
 
 changelog-tab-title-Upstream = Upstream Changelog
-multiauth-already-connected = Already connected to Monolith Official servers.
+# WOLFGATE(Branding): Wolfgate's name instead of Monolith's
+multiauth-already-connected = Already connected to a Wolfgate server.
 
 public-transit-shuttle-name = Bus
 public-transit-departure = Now departing for {$destination}. Estimated travel time: {$flytime} seconds.

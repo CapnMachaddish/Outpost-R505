@@ -1,0 +1,97 @@
+# Kinds of places a hub can be. The planner (WGHubPlanner) fills each in from a number.
+
+- type: wgHubForm
+  id: WGHubDenseCity
+  name: wg-hub-form-dense-city
+  block: 26
+  lots: &cityLots [ "20,16", "16,20", "16,16", "16,12", "12,16", "12,12", "12,8", "8,12", "8,8" ]
+  landmarks: 7
+  uses: &cityUses
+    Home: 74
+    Park: 13
+    Empty: 13
+
+- type: wgHubForm
+  id: WGHubSmallTown
+  name: wg-hub-form-small-town
+  block: 32
+  lots: *cityLots
+  loose: true
+  gardens: 0.52
+  uses: *cityUses
+
+- type: wgHubForm
+  id: WGHubTentCamp
+  name: wg-hub-form-tent-camp
+  wayHalf: 1.6
+  wayBend: 0.5
+  thingCount: 52
+  things:
+  - kind: Tent
+    weight: 64
+    long: 6,9
+    short: 6,6
+  - kind: Fire
+    weight: 20
+    long: 6,6
+    short: 6,6
+    shop: false
+  - kind: Truck
+    weight: 16
+    long: 6,9
+    short: 6,6
+
+- type: wgHubForm
+  id: WGHubEmptyCity
+  name: wg-hub-form-empty-city
+  deserted: true
+  block: 26
+  lots: *cityLots
+  landmarks: 7
+  uses: *cityUses
+
+- type: wgHubForm
+  id: WGHubOvergrownCity
+  name: wg-hub-form-overgrown-city
+  block: 26
+  lots: *cityLots
+  uses:
+    Ruin: 55
+    Park: 27
+    Home: 18
+
+- type: wgHubForm
+  id: WGHubRiverTown
+  name: wg-hub-form-river-town
+  block: 26
+  river: true
+  lots: *cityLots
+  landmarks: 7
+  uses: *cityUses
+
+- type: wgHubForm
+  id: WGHubWreckYard
+  name: wg-hub-form-wreck-yard
+  wayHalf: 1.6
+  wayBend: 0.5
+  thingCount: 14
+  thingRing: 30
+  thingSpread: 12
+  thingGap: 3
+  things:
+  - kind: Hull
+    long: 16,41
+    short: 8,15
+
+- type: wgHubForm
+  id: WGHubLongDeck
+  name: wg-hub-form-long-deck
+  block: 20
+  street: 4
+  wayHalf: 1.6
+  lots: [ "12,12", "16,12", "12,16", "8,12", "12,8", "8,8" ]
+  yards: 0
+  landmarks: 7
+  uses:
+    Home: 87
+    Empty: 13

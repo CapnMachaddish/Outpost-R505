@@ -5,6 +5,8 @@
   description: A square piece of metal standing on four metal legs.
   abstract: true
   components:
+  # WOLFGATE(SprayPainting): tables and counters accept furniture paint.
+  - type: SprayPaintable
   - type: Animateable
   - type: Damageable
     damageContainer: StructuralInorganic
@@ -30,6 +32,7 @@
     key: state
     base: state_
   - type: Climbable
+  - type: WGHopOver # WOLFGATE(RaceResomi): low enough to flutter over
   - type: Bonkable
     bonkDamage:
       types:
@@ -43,6 +46,7 @@
     - ForceFixRotations
   - type: RequireProjectileTarget # Goobstation - Crawling
     ignoreThrow: true
+  - type: WGCrawlTable # WOLFGATE(RaceRodentia): a Rodentia that carries nothing fits under it
   # Mono
   - type: ShipRepairable
     repairTime: 1
@@ -54,6 +58,9 @@
   name: counter
   abstract: true
   components:
+  # WOLFGATE(RaceRodentia): a counter goes down to the floor
+  - type: WGCrawlTable
+    open: false
   - type: Fixtures
     fixtures:
       fix1:

@@ -85,20 +85,6 @@
         Piercing: 50
     armorPenetration: -0.9
 
-#armor-piercing:
-- type: entity
-  id: Bullet762x51mmPlasteelAP
-  parent: BaseBullet
-  name: bullet (7.62x51mm AP)
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 10
-        Structural: 40
-    armorPenetration: 0.8
-
 #anti-structure (heavy balistic turrets):
 - type: entity
   id: Bullet762x51mmAntiMaterial

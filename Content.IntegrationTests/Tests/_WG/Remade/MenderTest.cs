@@ -26,7 +26,7 @@ public sealed class MenderTest
         await pair.Server.WaitPost(() =>
         {
             LayDeck(pair, map);
-            mender = entMan.SpawnEntity(Mender, At(map, 0, 0));
+            mender = entMan.SpawnAttachedTo(Mender, At(map, 0, 0));
         });
 
         await pair.RunTicksSync(5);

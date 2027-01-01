@@ -48,7 +48,6 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
     private static readonly TimeSpan ScanRate = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan FreshFor = TimeSpan.FromMinutes(15);
     private const int WrithingLines = 6;
-    private const int LimbsWhole = 4;
     private const float ReanimateReach = 2f;
 
     private TimeSpan _nextScan;
@@ -73,15 +72,16 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
 
     /// <summary>
     /// Whether this body can still turn: a dead, whole-headed humanoid or animal not already turning.
-    /// <paramref name="once"/> skips the death check, for a body that would turn once it dies.
+    /// <paramref name="once"/> skips the death check, for a body that would turn once it dies;
+    /// <paramref name="ignoreNecrotoxin"/> asks about the body itself, whatever it was dosed with.
     /// </summary>
-    public bool CanConvert(EntityUid uid, bool once = false)
+    public bool CanConvert(EntityUid uid, bool once = false, bool ignoreNecrotoxin = false)
     {
         if (TerminatingOrDeleted(uid)
             || !IsTurnable(uid)
             || !once && !_mobState.IsDead(uid)
             || HasComp<WGRemadeConvertingComponent>(uid)
-            || HasComp<WGNecrotoxinProtectedComponent>(uid))
+            || !ignoreNecrotoxin && HasComp<WGNecrotoxinProtectedComponent>(uid))
         {
             return false;
         }
@@ -165,7 +165,7 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
         }
 
         var coordinates = _transform.GetMoverCoordinates(ent);
-        var remade = Spawn(Pick(ent), coordinates);
+        var remade = SpawnAttachedTo(Pick(ent), coordinates);
         _director.Enlist(remade, ent.Comp.Source ?? _director.NearestMonolith(ent));
         var risen = new WGRemadeRisenEvent(remade, ent);
         RaiseLocalEvent(remade, ref risen, true);
@@ -204,13 +204,7 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
         if (!TryComp<PerishableComponent>(corpse, out var perishable) || perishable.RotAccumulator < FreshFor)
             compatibility += 0.25f;
 
-        if (TryComp<BodyComponent>(corpse, out var body))
-        {
-            var limbs = _body.GetBodyChildrenOfType(corpse, BodyPartType.Arm, body).Count()
-                        + _body.GetBodyChildrenOfType(corpse, BodyPartType.Leg, body).Count();
-            compatibility -= 0.075f * Math.Max(0, LimbsWhole - limbs);
-        }
-
+        compatibility -= 0.075f * _body.WgLostLimbs(corpse);
         return Math.Max(compatibility, 0.1f);
     }
 

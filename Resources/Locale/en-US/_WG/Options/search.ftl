@@ -1,2 +1,3 @@
 wg-options-search = Search settings, keybinds or keys...
 wg-options-search-none = Nothing matches.
+wg-options-setting-path = { $path } › { $title }

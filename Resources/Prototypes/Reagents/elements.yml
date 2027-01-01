@@ -17,8 +17,18 @@
   physicalDesc: reagent-physical-desc-crystalline
   flavor: bitter
   color: "#22282b"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 4200.0
   meltingPoint: 3550.0
+  # WOLFGATE(BloodChemistry) START: carbon restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Chlorine
@@ -59,6 +69,7 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: metallic
   color: "#b05b3c"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2595.0
   meltingPoint: 1083.0
   metabolisms:
@@ -70,9 +81,18 @@
         - !type:OrganType # Goobstation - Yowie
           type: Yowie
           shouldHave: false
+        # WOLFGATE(BloodChemistry) START: copper is harmless to the bodies it restores, not to arachnid organs
+        # - !type:OrganType
+        #   type: Arachnid
+        #   shouldHave: false
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
+        # WOLFGATE(Moyo) START: copper is what a Moyo builds deep-blue from, and no poison to one
         - !type:OrganType
-          type: Arachnid
+          type: WGMoyo
           shouldHave: false
+        # WOLFGATE END
         damage:
           types:
             Poison: 0.1
@@ -80,10 +100,20 @@
       effects:
       - !type:ModifyBloodLevel
         conditions:
-        - !type:OrganType
-          type: Arachnid
-          shouldHave: true
+        # WOLFGATE(BloodChemistry) START: copper restores the blood chemistries that name it, not arachnid organs
+        # - !type:OrganType
+        #   type: Arachnid
+        #   shouldHave: true
+        - !type:WGRestoresBlood
+        # WOLFGATE END
         amount: 0.4
+      # WOLFGATE(Moyo) START: copper rebuilds a living Moyo's deep-blue, at the rate it rebuilds an arachnid's blood
+      - !type:WGMoyoDeepBlueRefill
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+        amount: 0.4
+      # WOLFGATE END
 
 - type: reagent
   id: Fluorine
@@ -125,8 +155,18 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: metallic
   color: "#F7C430"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2700.0
   meltingPoint: 1064.76
+  # WOLFGATE(BloodChemistry) START: gold restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Hydrogen
@@ -147,8 +187,18 @@
   physicalDesc: reagent-physical-desc-dark-brown
   flavor: bitter
   color: "#BC8A00"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 184.3
   meltingPoint: 113.7
+  # WOLFGATE(BloodChemistry) START: iodine restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Iron
@@ -158,6 +208,7 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: metallic
   color: "#434b4d"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2862.0
   meltingPoint: 1538.0
   metabolisms:
@@ -172,14 +223,18 @@
         - !type:OrganType
           type: Arachnid
           shouldHave: true
+        # WOLFGATE(BloodChemistry) START: spares an arachnid whose picked blood iron restores
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
         damage:
           types:
             Poison: 0.1
-      # WOLFGATE(Species) START: iron poisons Avali (Starlight)
+      # WOLFGATE(Species) START: iron poisons a body on Avali blood, whatever its heart (Starlight)
       - !type:HealthChange
         conditions:
-        - !type:OrganType
-          type: Avali
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: true
         damage:
           types:
@@ -189,12 +244,15 @@
       effects:
       - !type:ModifyBloodLevel
         conditions:
-        - !type:OrganType
-          type: Arachnid
-          shouldHave: false
-        # WOLFGATE(Species) START: iron doesn't build Avali blood either; it poisons them
-        - !type:OrganType
-          type: Avali
+        # WOLFGATE(BloodChemistry) START: iron restores the blood chemistries that name it, not every non-arachnid
+        # - !type:OrganType
+        #   type: Arachnid
+        #   shouldHave: false
+        - !type:WGRestoresBlood
+        # WOLFGATE END
+        # WOLFGATE(Species) START: iron doesn't build Avali blood either; it poisons a body on it
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: false
         # WOLFGATE END
         amount: 0.4
@@ -278,6 +336,7 @@
   physicalDesc: reagent-physical-desc-powdery
   flavor: metallic
   color: "#f5da9a"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   meltingPoint: 44.2
   boilingPoint: 280.5
   plantMetabolism:
@@ -287,6 +346,15 @@
       amount: -0.5
     - !type:PlantAdjustWeeds
       amount: -2
+  # WOLFGATE(BloodChemistry) START: phosphorus restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Radium
@@ -330,8 +398,18 @@
   physicalDesc: reagent-physical-desc-reasonably-metallic
   flavor: metallic
   color: "#d0d0d0"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2212.0
   meltingPoint: 960.5
+  # WOLFGATE(BloodChemistry) START: silver restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Sulfur
@@ -341,15 +419,27 @@
   physicalDesc: reagent-physical-desc-powdery
   flavor: bitter
   color: "#fff385"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 445.0
   meltingPoint: 120.0
   metabolisms:
     Poison:
       effects:
       - !type:HealthChange
+        # WOLFGATE(BloodChemistry) START: sulfur doesn't burn the bodies it restores
+        conditions:
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
         damage:
           types:
             Caustic: 0.1
+      # WOLFGATE(BloodChemistry) START: sulfur restores the blood chemistries that name it; in Poison so it isn't cleared faster
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+      # WOLFGATE END
 
 - type: reagent
   id: Sodium
@@ -359,8 +449,18 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: bitter
   color: "#a7b3d6"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   meltingPoint: 97.8
   boilingPoint: 883.0
+  # WOLFGATE(BloodChemistry) START: sodium restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Uranium
@@ -385,7 +485,19 @@
   metabolisms:
     Poison:
       effects:
+      # WOLFGATE(Moyo) START: uranium is food to a Moyo, and does not irradiate one; Radium inherits this
+      - !type:SatiateHunger
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+      # WOLFGATE END
       - !type:HealthChange
+        # WOLFGATE(Moyo) START: uranium does not irradiate a Moyo
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         damage:
           types:
             Radiation: 2

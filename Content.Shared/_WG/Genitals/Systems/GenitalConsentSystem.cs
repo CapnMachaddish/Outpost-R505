@@ -16,6 +16,12 @@ public abstract partial class GenitalConsentSystem : EntitySystem
     [Dependency] private SharedGenitalsSystem _genitals = default!;
     [Dependency] private MobStateSystem _mobState = default!;
 
+    /// <summary>Only a consenting client may show explicit reagent names.</summary>
+    public virtual bool CanNameFluids() => false;
+
+    /// <summary>Urine has a separate opt-in even for viewers of other fluids.</summary>
+    public virtual bool CanNameUrine() => false;
+
     /// <summary>The replicated kill switch wg.anatomy_enabled.</summary>
     public bool AnatomyEnabled => _genitals.AnatomyEnabled;
 
@@ -78,6 +84,15 @@ public abstract partial class GenitalConsentSystem : EntitySystem
         return AnatomyEnabled
                && HasMaster(examiner)
                && (!HasComp<HumanoidAppearanceComponent>(examiner) || _genitals.IsAdult(examiner));
+    }
+
+    /// <summary>
+    /// Whether an adult drug, drink or worn item may do anything to the body: its player is present with Adult content on,
+    /// and the body is an adult humanoid of a species that isn't excluded. Whoever gave it doesn't matter.
+    /// </summary>
+    public bool CanAffect(EntityUid target)
+    {
+        return TargetConsents(target) && _genitals.IsEligible(target);
     }
 
     /// <summary>Whether the examiner may read anatomy lines about the target. Humanoid examiners must be adult.</summary>

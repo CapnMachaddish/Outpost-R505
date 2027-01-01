@@ -1,4 +1,6 @@
+using Content.Server._WG.CustomItems;
 using Content.Server._WG.Genitals;
+using Content.Server._WG.Headshot;
 using Content.Server.Chat.Managers;
 using Content.Shared._WG.ExamineCard;
 using Content.Shared._WG.Genitals.Systems;
@@ -15,11 +17,14 @@ namespace Content.Server._WG.ExamineCard;
 /// <summary>Sends a character's examine card to whoever examined them, and tells the character they were looked at.</summary>
 public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 {
+    [Dependency] private WGCustomItemSystem _customItems = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private GenitalConsentSystem _genitalConsent = default!;
     [Dependency] private Content.Server._WG.Companies.WGCompanySystem _companies = default!;
+    [Dependency] private HeadshotSystem _headshot = default!;
+    [Dependency] private WGRightNowSystem _rightNow = default!;
 
     /// <summary>The same examiner looking again within this time doesn't tell the character twice.</summary>
     private static readonly TimeSpan NoticeCooldown = TimeSpan.FromSeconds(20);
@@ -34,8 +39,15 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
         var card = BuildCard(target, examiner, detailed);
         if (detailed)
         {
-            card.NsfwText = NsfwTextFor(target, examiner);
+            card.RightNow = _rightNow.LineFor(target);
+            if (MayReadNsfw(target, examiner))
+            {
+                card.NsfwText = CompOrNull<NsfwDescriptionComponent>(target)?.Text;
+                card.NsfwHeadshot = _headshot.ShowNsfw(target, session);
+            }
+
             _companies.FillExamineCard(target, card);
+            card.CustomItems = _customItems.InView(target);
         }
 
         RaiseNetworkEvent(card, session);
@@ -43,14 +55,18 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
     }
 
     /// <summary>
-    /// The target's adult description if the examiner may read it: the anatomy rules apply, and like the normal
-    /// description it needs the face to show. Null otherwise.
+    /// Whether the examiner may see the target's adult description and adult headshot: the anatomy rules apply,
+    /// and like the normal description it needs the face to show.
     /// </summary>
+    public bool MayReadNsfw(EntityUid target, EntityUid examiner)
+    {
+        return Identity.Name(target, EntityManager) == Name(target) && _genitalConsent.CanExamine(examiner, target);
+    }
+
+    /// <summary>The target's adult description if the examiner may read it, else null.</summary>
     public string? NsfwTextFor(EntityUid target, EntityUid examiner)
     {
-        if (!TryComp<NsfwDescriptionComponent>(target, out var nsfw)
-            || Identity.Name(target, EntityManager) != Name(target)
-            || !_genitalConsent.CanExamine(examiner, target))
+        if (!TryComp<NsfwDescriptionComponent>(target, out var nsfw) || !MayReadNsfw(target, examiner))
             return null;
 
         return nsfw.Text;

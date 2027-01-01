@@ -82,7 +82,7 @@ public sealed class WolfmedAutodocCareTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftArm, 25);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var blunt = new ProtoId<DamageTypePrototype>("Blunt");
@@ -126,13 +126,13 @@ public sealed class WolfmedAutodocCareTest : WolfmedGameTest
         {
             var autodoc = entities.System<AutodocSystem>();
             var blood = entities.System<BloodstreamSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             blood.TryModifyBloodLevel(body, FixedPoint2.New(-150));
             Assert.That(blood.GetBloodLevelPercentage(body), Is.LessThan(0.8f), "the fixture is not short of blood.");
 
             pod = Pod(entities, map, "WolfmedCareTestAutodoc");
             entities.System<ItemSlotsSystem>().TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[0],
-                entities.SpawnEntity("WolfmedCareTestBloodJug", map.GridCoords), null);
+                entities.SpawnAttachedTo("WolfmedCareTestBloodJug", map.GridCoords), null);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
 
@@ -169,10 +169,10 @@ public sealed class WolfmedAutodocCareTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftArm, 25);
 
-            suit = entities.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            suit = entities.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(entities.System<InventorySystem>().TryEquip(body, suit, "jumpsuit", force: true), Is.True,
                 "the fixture could not dress the patient.");
 
@@ -229,10 +229,10 @@ public sealed class WolfmedAutodocCareTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftArm, 25);
 
-            suit = entities.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            suit = entities.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(entities.System<InventorySystem>().TryEquip(body, suit, "jumpsuit", force: true), Is.True);
 
             pod = Pod(entities, map, "WolfmedCareTestAutodoc");
@@ -277,10 +277,10 @@ public sealed class WolfmedAutodocCareTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftArm, 25);
 
-            suit = entities.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            suit = entities.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(entities.System<InventorySystem>().TryEquip(body, suit, "jumpsuit", force: true), Is.True);
 
             // Unconscious: there is nobody to take the clothes off, so AUTO does it. Pushed through
@@ -311,7 +311,7 @@ public sealed class WolfmedAutodocCareTest : WolfmedGameTest
 
     private static Entity<AutodocComponent> Pod(IEntityManager entities, TestMapData map, string prototype)
     {
-        var pod = entities.SpawnEntity(prototype, map.GridCoords);
+        var pod = entities.SpawnAttachedTo(prototype, map.GridCoords);
         return (pod, entities.GetComponent<AutodocComponent>(pod));
     }
 

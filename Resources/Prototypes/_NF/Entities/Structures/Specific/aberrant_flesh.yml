@@ -4,13 +4,15 @@
   name: assimilation sack
   description: Huh, an assimilation sack? How do I even know this?
   components:
-  - type: TimedSpawner
-    prototypes:
-    - SpawnMobAberrantFleshNewbornExpeditions
+  # WOLFGATE(Carcinoma) START: was a TimedSpawner, which bred without end while nobody was there
+  - type: WGAssimilationSack
+    table: WGCarcinomaNewbornFlesh
+    interval: 240
     chance: 0.85
-    intervalSeconds: 240
-    minimumEntitiesSpawned: 1
-    maximumEntitiesSpawned: 3
+    count: 1,2
+    maxAlive: 3
+    playerRange: 64
+  # WOLFGATE END
   - type: Fixtures
     fixtures:
       fix1:

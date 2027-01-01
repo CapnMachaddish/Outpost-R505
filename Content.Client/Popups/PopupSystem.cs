@@ -1,5 +1,7 @@
 using System.Linq;
+using Content.Client._WG.Intimacy; // WOLFGATE(Intimacy)
 using Content.Client.UserInterface.Systems.Chat;
+using Content.Shared._WG.Intimacy; // WOLFGATE(Intimacy)
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Examine;
@@ -95,9 +97,9 @@ namespace Content.Client.Popups
                 ("count", existingLabel.Repeats));
         }
 
-        private void PopupMessage(string? message, PopupType type, EntityCoordinates coordinates, EntityUid? entity, bool recordReplay)
+        private void PopupMessage(string? message, PopupType type, EntityCoordinates coordinates, EntityUid? entity, bool recordReplay, bool wgInChat = false) // WOLFGATE(Pointing): wgInChat
         {
-            if (message == null)
+            if (message == null || WgOverHidden(entity, coordinates)) // WOLFGATE(GhostHide): nothing pops up over somebody the player hid
                 return;
 
             // Filter out specific messages
@@ -113,7 +115,7 @@ namespace Content.Client.Popups
             }
 
             // WD EDIT START
-            if (_shouldLogInChat &&
+            if (_shouldLogInChat && !wgInChat && // WOLFGATE(Pointing): not a line the server writes to chat itself
                 _playerManager.LocalEntity != null &&
                 _examine.InRangeUnOccluded(_playerManager.LocalEntity.Value, coordinates, 10))
             {
@@ -123,6 +125,12 @@ namespace Content.Client.Popups
                     : "#AEABC4";
 
                 var wrappedMessage = $"[font size={fontsize}][color={fontcolor}]{message}[/color][/font]";
+                // WOLFGATE(Intimacy) START: the words of a trance sway in violet
+                if (type == PopupType.WGTrance)
+                    wrappedMessage = TranceText.Markup(message);
+                else if (type == PopupType.WGLull)
+                    wrappedMessage = LullText.Markup(message);
+                // WOLFGATE END
                 var chatMsg = new ChatMessage(ChatChannel.Emotes, message, wrappedMessage, GetNetEntity(EntityUid.Invalid), null);
                 _uiManager.GetUIController<ChatUIController>().ProcessChatMessage(chatMsg);
             }
@@ -311,7 +319,7 @@ namespace Content.Client.Popups
             var entity = GetEntity(ev.Uid);
 
             if (TryComp(entity, out TransformComponent? transform))
-                PopupMessage(ev.Message, ev.Type, transform.Coordinates, entity, false);
+                PopupMessage(ev.Message, ev.Type, transform.Coordinates, entity, false, ev.WgInChat); // WOLFGATE(Pointing)
         }
 
         private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -324,6 +332,10 @@ namespace Content.Client.Popups
 
         public static float GetPopupLifetime(PopupLabel label)
         {
+            // WOLFGATE(Intimacy) START: the words of a trance linger
+            if (label.Type is PopupType.WGTrance or PopupType.WGLull)
+                return TrancePopup.Lifetime(label.Text);
+            // WOLFGATE END
             return Math.Clamp(PopupLifetimePerCharacter * label.Text.Length,
                 MinimumPopupLifetime,
                 MaximumPopupLifetime);

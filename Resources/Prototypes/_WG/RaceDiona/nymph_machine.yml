@@ -1,0 +1,21 @@
+# Something in the machine (WGNymphMachineSystem).
+- type: entity
+  id: WGActionRattleMachine
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 5
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/bolt.svg.192dpi.png
+    event: !type:WGRattleMachineActionEvent
+
+- type: entity
+  id: WGActionLeaveMachine
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/eject.svg.192dpi.png
+    event: !type:WGLeaveMachineActionEvent

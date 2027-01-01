@@ -44,6 +44,11 @@ public sealed class WGStationSalaryTest
                 Assert.That(salary.Wage, Is.GreaterThan(0), salary.ID);
             }
             Assert.That(prototypes.HasIndex<WGStationSalaryPrototype>(ContractorProto), Is.False);
+            // Wages are paid without drawing on a sector account.
+            foreach (var salary in prototypes.EnumeratePrototypes<WGStationSalaryPrototype>())
+            {
+                Assert.That(salary.Account, Is.EqualTo(SectorBankAccount.Invalid), $"{salary.ID} draws on {salary.Account}.");
+            }
         });
         await pair.CleanReturnAsync();
     }
@@ -59,20 +64,30 @@ public sealed class WGStationSalaryTest
         {
             var station = server.EntMan.Spawn();
             Assert.That(salaries.SalaryFor("Deputy", station)?.ID, Is.EqualTo("Deputy"));
+            int Wage(string job)
+            {
+                var salary = salaries.SalaryFor(job, station);
+                Assert.That(salary, Is.Not.Null, $"{job} earns nothing.");
+                return salary.Wage;
+            }
+
+            Assert.That(Wage("TsfBorg"), Is.EqualTo(Wage("TsfInfantry")), "TSF cyborgs earn what the infantry does.");
+            Assert.That(Wage("PdvBorg"), Is.EqualTo(Wage("PdvInfantry")), "PDV cyborgs earn what the infantry does.");
             Assert.That(salaries.SalaryFor("Contractor", station), Is.Null);
             Assert.That(salaries.SalaryFor(null, station), Is.Null);
             var ship = server.EntMan.Spawn();
             server.EntMan.AddComponent<ExtraShuttleInformationComponent>(ship);
             Assert.That(salaries.SalaryFor("Deputy", ship), Is.Null);
+            Assert.That(salaries.SalaryFor("TsfBorg", ship), Is.Null);
             server.EntMan.DeleteEntity(station);
             server.EntMan.DeleteEntity(ship);
         });
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Paydays come from the job's account with nobody else online, share out a short account and skip the dead.</summary>
+    /// <summary>A full pay period of duty pays the whole wage without touching the faction's account; the dead aren't paid.</summary>
     [Test]
-    public async Task PaysDutyTimeFromTheAccount()
+    public async Task PaysDutyTimeInFull()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
         var server = pair.Server;
@@ -97,7 +112,7 @@ public sealed class WGStationSalaryTest
             ticker.SetGamePreset("Sandbox");
             ticker.StartRound(force: true);
             if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
         });
         await pair.RunTicksSync(5);
         var map = await pair.CreateTestMap();
@@ -108,7 +123,7 @@ public sealed class WGStationSalaryTest
         {
             wage = prototypes.Index<WGStationSalaryPrototype>(DeputyProto).Wage / 4;
             ticker.PlayerJoinGame(worker, silent: true);
-            body = em.SpawnEntity("MobHuman", map.GridCoords);
+            body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(worker.UserId, "Dee Deputy"), body);
             salaries.AssignRole(body, worker, "Deputy", slot);
@@ -128,32 +143,35 @@ public sealed class WGStationSalaryTest
         await server.WaitAssertion(() =>
         {
             start = Balance();
+            // The system's own once-a-minute sample may have run during the ticks above; count from nothing.
+#pragma warning disable RA0002 // The test resets the duty count directly.
+            em.GetComponent<WGStationRoleComponent>(body).UnpaidSeconds = 0;
+#pragma warning restore RA0002
             salaries.SampleDuty(WGStationSalarySystem.PaySeconds - 60);
             Assert.That(Paid(), Is.EqualTo(0), "No salary before a full pay period.");
             salaries.SampleDuty(60);
             Assert.That(Paid(), Is.EqualTo(wage));
-            Assert.That(Balance(), Is.EqualTo(start - wage), "The salary comes out of the job's account.");
+            Assert.That(Balance(), Is.EqualTo(start), "The salary doesn't come out of the faction's account.");
         });
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(bank.TrySectorWithdraw(SectorBankAccount.Nfsd, Balance() - wage / 2, LedgerEntryType.StationWithdrawalOther), Is.True);
+            // An empty faction account doesn't cut the wage.
+            Assert.That(bank.TrySectorWithdraw(SectorBankAccount.Nfsd, Balance(), LedgerEntryType.StationWithdrawalOther), Is.True);
             salaries.SampleDuty(WGStationSalarySystem.PaySeconds);
-            Assert.That(Paid(), Is.EqualTo(wage + wage / 2), "A short account pays out its share.");
-            Assert.That(Balance(), Is.EqualTo(0));
+            Assert.That(Paid(), Is.EqualTo(wage * 2), "An empty account cut the wage.");
 
             var mobs = server.System<MobStateSystem>();
             mobs.ChangeMobState(body, MobState.Dead);
-            bank.TrySectorDeposit(SectorBankAccount.Nfsd, wage * 2, LedgerEntryType.TickingIncome);
             salaries.SampleDuty(WGStationSalarySystem.PaySeconds);
-            Assert.That(Paid(), Is.EqualTo(wage + wage / 2), "The dead aren't on duty.");
+            Assert.That(Paid(), Is.EqualTo(wage * 2), "The dead aren't on duty.");
         });
 
         await server.WaitPost(() =>
         {
             server.CfgMan.SetCVar(CCVars.AutoVoteEnabled, autoVote);
-            if (preset != null)
-                ticker.SetGamePreset(preset);
+            // A null preset is restored too: Sandbox left on the pair starts later lobby tests with its rule.
+            ticker.SetGamePreset(preset);
             ticker.RestartRound();
         });
         await pair.RunTicksSync(5);

@@ -35,11 +35,11 @@ public sealed class ColdWarDeclaratorTest
         await server.WaitAssertion(() =>
         {
             // The war level lives on the sector service entity, which a station's host component brings up.
-            var host = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var host = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<StationSectorServiceHostComponent>(host);
             Assert.That(entMan.HasComponent<WarLevelComponent>(entMan.System<SectorServiceSystem>().GetServiceEntity()));
 
-            var rule = entMan.SpawnEntity(Rule, MapCoordinates.Nullspace);
+            var rule = entMan.Spawn(Rule, MapCoordinates.Nullspace);
             var status = entMan.GetComponent<ManualPortstrikeRuleComponent>(rule).SectorStatus;
             var state = entMan.EnsureComponent<WGColdWarComponent>(rule);
             var cooldown = state.Cooldown;
@@ -47,8 +47,8 @@ public sealed class ColdWarDeclaratorTest
 
             var marine = Member("TSF");
             var vanguard = Member("PDV");
-            var tsf = entMan.SpawnEntity("WarDeclaratorTsf", MapCoordinates.Nullspace);
-            var pdv = entMan.SpawnEntity("WarDeclaratorPdv", MapCoordinates.Nullspace);
+            var tsf = entMan.Spawn("WarDeclaratorTsf", MapCoordinates.Nullspace);
+            var pdv = entMan.Spawn("WarDeclaratorPdv", MapCoordinates.Nullspace);
 
             Assert.That(Hot(), Is.False, "The round opens cold.");
 
@@ -88,7 +88,7 @@ public sealed class ColdWarDeclaratorTest
             Assert.That(Hot(), Is.False);
 
             // A second rule for the same factions follows the first: one use is one change of stance in each.
-            var second = entMan.SpawnEntity(Rule, MapCoordinates.Nullspace);
+            var second = entMan.Spawn(Rule, MapCoordinates.Nullspace);
             var other = entMan.GetComponent<ManualPortstrikeRuleComponent>(second).SectorStatus;
             entMan.EnsureComponent<WGColdWarComponent>(second).Cooldown = TimeSpan.Zero;
             Use(tsf, marine);
@@ -120,7 +120,7 @@ public sealed class ColdWarDeclaratorTest
 
             EntityUid Member(string company)
             {
-                var uid = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                var uid = entMan.Spawn(null, MapCoordinates.Nullspace);
                 entMan.EnsureComponent<CompanyComponent>(uid).CompanyName = company;
                 return uid;
             }

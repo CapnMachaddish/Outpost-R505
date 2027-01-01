@@ -88,12 +88,14 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
 
     private void OnRoundStart(RoundStartingEvent ev)
     {
-        var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
-
-        while (query.MoveNext(out var uid, out _))
-        {
-            QueueDel(uid);
-        }
+        // WOLFGATE(RoundPrebuild) START: atlases loaded in the lobby are kept; nothing changes them, and each was loaded again later
+        // var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
+        //
+        // while (query.MoveNext(out var uid, out _))
+        // {
+        //     QueueDel(uid);
+        // }
+        // WOLFGATE END
 
         if (!_configManager.GetCVar(CCVars.ProcgenPreload))
             return;

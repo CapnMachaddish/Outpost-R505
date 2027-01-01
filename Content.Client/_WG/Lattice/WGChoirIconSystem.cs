@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.Lattice;
 
 /// <summary>Puts the Choir's mark over a member's head; the icon's own rules decide who sees it.</summary>
-public sealed class WGChoirIconSystem : EntitySystem
+public sealed partial class WGChoirIconSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

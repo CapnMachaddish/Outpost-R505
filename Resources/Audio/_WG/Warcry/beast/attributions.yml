@@ -1,0 +1,4 @@
+- files: ["male1.ogg", "male2.ogg", "male3.ogg", "female1.ogg", "female2.ogg", "female3.ogg", "female4.ogg", "female5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "The Roguetown warcry clips in the folder above, filtered for Wolfgate with ffmpeg. For felines, canines and apes: a little lower, with a growl."
+  source: "https://github.com/Endless-Seas/Paragon-Moon/tree/be12e036e209b14407f6bc26740b01ac2f841dd8/sound/vo"

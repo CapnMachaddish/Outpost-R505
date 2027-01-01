@@ -295,6 +295,17 @@ public partial class ShuttleNavControl
                 handle.DrawLine(point - new Vector2(size), point + new Vector2(size), colour);
                 handle.DrawLine(point + new Vector2(size, -size), point + new Vector2(-size, size), colour);
                 break;
+            case WGPlanetMapSiteKind.Hive:
+                // A hexagon round a core.
+                for (var i = 0; i < 6; i++)
+                {
+                    var from = MathF.PI / 3f * i;
+                    var to = from + MathF.PI / 3f;
+                    handle.DrawLine(point + new Vector2(MathF.Cos(from), MathF.Sin(from)) * size * 1.3f,
+                        point + new Vector2(MathF.Cos(to), MathF.Sin(to)) * size * 1.3f, colour);
+                }
+                handle.DrawCircle(point, size * 0.45f, colour);
+                break;
             default:
                 handle.DrawRect(square, colour, false);
                 break;

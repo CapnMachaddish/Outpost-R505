@@ -1,0 +1,37 @@
+# Author Info
+# Macaronicritter, Zydras (Github, Discord)
+- type: vessel
+  id: WGAkula
+  parent: BaseVessel
+  name: 'PPU Akula'
+  description: 'A long range harasser, meant for hit and runs. Comes with a charon, two dravons and a CTLA-25.'
+  price: 106200 # appraised at 84960
+  purchasable: false # voucher only - T2
+  category: Medium # 201 tiles
+  group: Ussp
+  access: USSP
+  shuttlePath: /SharedMaps/_WG/Community/akula.yml
+  guidebookPage: null
+  class:
+  - Patrol
+  engine:
+  - Uranium
+
+- type: gameMap
+  id: WGAkula
+  mapName: 'PPU Akula'
+  mapPath: /SharedMaps/_WG/Community/akula.yml
+  minPlayers: 0
+  stations:
+    WGAkula:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Akula USSP{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+            USSPSergeant: [ 0, 0 ]
+            USSPRifleman: [ 0, 0 ]

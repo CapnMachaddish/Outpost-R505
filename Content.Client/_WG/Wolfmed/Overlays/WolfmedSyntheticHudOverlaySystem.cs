@@ -58,7 +58,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
     private float _scale = 1f;
     private bool _reducedMotion;
 
-    private readonly Dictionary<(TargetBodyPart, string), float> _slides = new();
+    private readonly Dictionary<(TargetBodyPart, string, string), float> _slides = new();
     private float _time;
     private float _spinner;
     private float _nextBlip;
@@ -113,14 +113,16 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
         var consciousness = CompOrNull<WolfmedConsciousnessComponent>(local);
         var depth = consciousness?.Depth ?? 0f;
         var dead = CompOrNull<MobStateComponent>(local)?.CurrentState == MobState.Dead;
-        var standby = !dead && (hud.Shutdown || consciousness?.State == WolfmedConsciousness.Unconscious);
+        var standby = !dead && (hud.Shutdown || consciousness?.State == WolfmedConsciousness.Unconscious ||
+            consciousness?.Reading.Condition == WolfmedCondition.Rebooting);
         var downed = !dead && !standby && consciousness?.State == WolfmedConsciousness.Downed;
 
         var tier = WolfmedSyntheticHudLineSystem.Tier(depth, hud.Integrity);
         var strain = WolfmedSyntheticHudLineSystem.Strain(depth, hud.Integrity);
 
         // Neuroware: a running program shows its faults even on an undamaged chassis.
-        var neuroware = WGNeurowareIntensity(local);
+        var muted = WGSoftwareMuted(local);
+        var neuroware = WGNeurowareIntensity(local, hud, muted);
         if (neuroware > 0f && tier < WolfmedSyntheticTier.Moderate)
             tier = WolfmedSyntheticTier.Moderate;
 
@@ -129,7 +131,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
         BuildSystem(hud, tier);
         UpdateBanner(hud, tier, dead, standby, downed, consciousness);
         UpdateDeath(hud, dead, frameTime);
-        UpdateMotion(tier, strain, standby, frameTime, neuroware);
+        UpdateMotion(tier, strain, standby, frameTime, muted ? 0f : neuroware);
 
         // Playtest 3 (IPC): a healthy chassis sees nothing; the idle "::" glyph read as four stray dots.
         var (system, diagnostics) = WolfmedSyntheticHudLayout.Visible(tier, standby, dead, _hud.Rows.Count);
@@ -154,12 +156,12 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
     private void BuildRows(WolfmedSyntheticHudComponent hud, float frameTime)
     {
         _hud.Rows.Clear();
-        var seen = new HashSet<(TargetBodyPart, string)>();
+        var seen = new HashSet<(TargetBodyPart, string, string)>();
         var fresh = false;
 
         foreach (var fault in hud.Faults)
         {
-            var key = (fault.Part, fault.Line);
+            var key = (fault.Part, fault.Line, fault.Name);
             seen.Add(key);
             if (!_slides.TryGetValue(key, out var slide))
             {
@@ -172,7 +174,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
 
             _hud.Rows.Add(new WolfmedSyntheticHudOverlay.Row(
                 Loc.GetString(Tag(fault.Severity)),
-                Loc.GetString(WolfmedSyntheticHudLineSystem.PartKey(fault.Part)),
+                fault.Name.Length > 0 ? fault.Name.ToUpperInvariant() : Loc.GetString(WolfmedSyntheticHudLineSystem.PartKey(fault.Part)),
                 Loc.GetString(fault.Line),
                 fault.Severity,
                 slide));
@@ -266,8 +268,9 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
             ? Loc.GetString(hud.CauseLine, ("source", (consciousness?.CauseSource ?? WolfmedCauseSource.None).ToString()))
             : null;
         _hud.StandbyTitle = causeLine ?? Loc.GetString("wolfmed-synthetic-banner-standby");
-        _hud.RebootText = Loc.GetString("wolfmed-synthetic-banner-reboot");
-        _hud.RebootVisible = (int) (_time * 1.6f) % 2 == 0;
+        var restarting = consciousness?.Reading.Condition == WolfmedCondition.Rebooting;
+        _hud.RebootText = Loc.GetString(restarting ? "wolfmed-reboot-active" : "wolfmed-reboot-offline");
+        _hud.RebootVisible = !restarting || (int) (_time * 1.6f) % 2 == 0;
 
         if (dead || standby)
         {

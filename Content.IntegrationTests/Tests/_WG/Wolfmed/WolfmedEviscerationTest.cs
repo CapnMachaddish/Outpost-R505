@@ -301,6 +301,53 @@ public sealed class WolfmedEviscerationTest : WolfmedGameTest
     }
 
     /// <summary>
+    /// A cut that leaves flesh behind the ribs still spills the cyberware there: an augment heart and lungs
+    /// come out with the abdomen.
+    /// </summary>
+    [Test]
+    public async Task CutSpillsChestCyberwareTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var bodies = entities.System<SharedBodySystem>();
+            var body = Patient(entities, map.GridCoords, out var torso);
+            var cyberware = new Dictionary<string, EntityUid>();
+            foreach (var (slot, proto) in new[] { ("heart", "OrganHeartSandevistan"), ("lungs", "OrganInternalAirSystem") })
+            {
+                var old = Organs(entities, torso)[slot];
+                Assert.That(bodies.RemoveOrgan(old), Is.True);
+                entities.DeleteEntity(old);
+                var organ = entities.SpawnAttachedTo(proto, map.GridCoords);
+                Assert.That(bodies.InsertOrgan(torso, organ, slot), Is.True, $"{proto} didn't go in the {slot} slot.");
+                cyberware[slot] = organ;
+            }
+
+            Forced(entities, 1f); // Nothing rolled: flesh in these slots would stay.
+            Cut(entities, body, Cap);
+            Cut(entities, body, BigSlash);
+
+            var after = Organs(entities, torso);
+            Assert.Multiple(() =>
+            {
+                foreach (var (slot, organ) in cyberware)
+                {
+                    Assert.That(after.ContainsKey(slot), Is.False, $"the cyberware in the {slot} slot is still in the torso.");
+                    Assert.That(entities.System<SharedContainerSystem>().IsEntityInContainer(organ), Is.False,
+                        $"the cyberware in the {slot} slot is not on the floor.");
+                }
+
+                foreach (var slot in Abdominal)
+                    Assert.That(after.ContainsKey(slot), Is.False, $"and the {slot} with it.");
+            });
+        });
+    }
+
+    /// <summary>
     /// What a medic can and cannot do with items: gauze holds the flow and nothing more, sutures and
     /// brute packs do nothing at all, and the surgery is the only exit.
     /// </summary>
@@ -329,7 +376,7 @@ public sealed class WolfmedEviscerationTest : WolfmedGameTest
             var openRate = bleeding.CurrentRate;
             var severity = entities.GetComponent<WoundComponent>(wound.Value).Severity;
 
-            var gauze = entities.SpawnEntity("Gauze1", map.GridCoords);
+            var gauze = entities.SpawnAttachedTo("Gauze1", map.GridCoords);
             Assert.That(healing.TryApplyHealing(body, torso,
                 (gauze, entities.GetComponent<HealingComponent>(gauze)), body, out _, out _), Is.True);
 
@@ -342,7 +389,7 @@ public sealed class WolfmedEviscerationTest : WolfmedGameTest
 
             foreach (var item in new[] { "MedicatedSuture", "BrutepackAdvanced1" })
             {
-                var topical = entities.SpawnEntity(item, map.GridCoords);
+                var topical = entities.SpawnAttachedTo(item, map.GridCoords);
                 healing.TryApplyHealing(body, torso,
                     (topical, entities.GetComponent<HealingComponent>(topical)), body, out _, out _);
             }
@@ -406,8 +453,8 @@ public sealed class WolfmedEviscerationTest : WolfmedGameTest
 
             // The shipped insertion surgery, driven exactly as WolfmedWoundSurgeryTest drives a step.
             var liver = before["liver"];
-            var surgery = entities.SpawnEntity("SurgeryInsertLiver", map.GridCoords);
-            var step = entities.SpawnEntity("SurgeryStepInsertOrgan", map.GridCoords);
+            var surgery = entities.SpawnAttachedTo("SurgeryInsertLiver", map.GridCoords);
+            var step = entities.SpawnAttachedTo("SurgeryStepInsertOrgan", map.GridCoords);
             var insert = new SurgeryStepEvent(body, body, torso, new List<EntityUid> { liver }, surgery);
             entities.EventBus.RaiseLocalEvent(step, ref insert);
 
@@ -439,7 +486,7 @@ public sealed class WolfmedEviscerationTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
             Raise(entities, body);
             var before = Organs(entities, torso);
@@ -533,7 +580,7 @@ public sealed class WolfmedEviscerationTest : WolfmedGameTest
     /// <summary>A human whose thresholds are lifted out of the way, so a capped torso is still a live patient.</summary>
     private static EntityUid Patient(IEntityManager entities, EntityCoordinates where, out EntityUid torso)
     {
-        var body = entities.SpawnEntity("MobHuman", where);
+        var body = entities.SpawnAttachedTo("MobHuman", where);
         Raise(entities, body);
         torso = Part(entities, body, BodyPartType.Torso);
         return body;

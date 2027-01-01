@@ -9,7 +9,15 @@
   - type: SurgerySpeedModifier # Mono
   - type: Stripping # Mono
   - type: SurgeryTarget # Mono
+  # WOLFGATE(Cyborgs) START: cyborgs aim at limbs to attack and to treat; hits on them are still taken whole
+  - type: Targeting
+    takesLimbHits: false
+  # WOLFGATE END
   - type: Sanitized # Mono
+  # WOLFGATE(Lattice) START: status icons draw on cyborgs, so a Choir cyborg shows the Choir's mark
+  # No fixed bounds: icons and the health bar follow each skin's sprite, so a large one (the Wyvern) isn't shrunk.
+  - type: StatusIcon
+  # WOLFGATE END
   - type: Reactive
     groups:
       Acidic: [Touch]
@@ -114,6 +122,15 @@
     - Traffic
     - Common
     - Science
+  # WOLFGATE(Cyborgs) START: encryption key slots behind the chassis lock and panel, adding to the built-in channels
+  - type: EncryptionKeyHolder
+    keySlots: 8
+    examineWhileLocked: false
+    keysExtractionMethod: Cutting
+    keysUnlocked: false
+    wgBuiltInChannels: [ Trinary ] # WOLFGATE(Trinary): the machines' channel
+  - type: WGBorgRadioKeys
+  # WOLFGATE END
   - type: CollectiveMind
     channels:
     - Binary
@@ -141,17 +158,23 @@
   - type: PowerCellSlot
     cellSlotId: cell_slot
     fitsInCharger: true
+  - type: WGMeleeCellPowered # WOLFGATE(MeleeCombat): melee swings cost cell charge in place of stamina
   # WOLFGATE(Cyborgs) START: recharge from APCs and loose cells, and a bank account for ATMs and pay
   - type: BatteryDrinker
     drinkSpeed: 2
   - type: BankAccount
   # WOLFGATE END
-  # WOLFGATE(Cyborgs) START: buckle into seats and climb onto tables
+  # WOLFGATE(Cyborgs) START: buckle into seats, carry patients, and climb onto tables
   - type: Buckle
+  - type: Strap
+    position: Stand
+    buckleOffset: "0, 0.25"
+    buckleOnInteractHand: false
+    maintainSpriteLayers: true
   - type: Climbing
   # WOLFGATE END
   # WOLFGATE(Cyborgs) START: a built-in PDA with a vagrant's apps, opened from an action
-  # Its slots stay locked: the apps read the cyborg's issued ID card wherever it carries it.
+  # The slots here stay locked: the apps read the cyborg's issued ID card wherever it carries it.
   - type: Pda
     idSlot:
       locked: true
@@ -159,8 +182,13 @@
       locked: true
     paiSlot:
       locked: true
+    diskSlot:
+      locked: true
   - type: WGBorgPda
   - type: WGGameHubInstaller
+  # WOLFGATE(PdaStorage): the built-in PDA gets the app store too
+  - type: PdaAppStoreInstaller
+    program: PdaAppStoreCartridge
   - type: Ringer
   - type: CartridgeLoader
     uiKey: enum.PdaUiKey.Key
@@ -172,8 +200,9 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    # Open to the cyborg itself only (WGBorgCartridgeSlotSystem). It has no free hand to swap a cartridge into.
     cartridgeSlot:
-      locked: true
+      swap: false
       priority: -1
       name: device-pda-slot-component-slot-name-cartridge
       whitelist:
@@ -253,6 +282,32 @@
     - Sigh
     - Crying
     - Whistle
+    # WOLFGATE(Cyborgs) START: Harpy noise emotes for cyborgs
+    - Meow
+    - Hiss
+    - Mew
+    - Purr
+    - Growl
+    - Bark
+    - Snarl
+    - Whine
+    - Howl
+    - Awoo
+    - BorgHarpyHonk
+    - HarpyRing
+    - HarpyPew
+    - HarpyBang
+    - BorgHarpyBeep
+    - HarpyRev
+    - HarpyCaw
+    - Squish
+    - Chitter
+    - Squeak
+    - Click
+    - Belch
+    - Bagawk
+    # WOLFGATE END
+
   - type: Vocal
     sounds:
       Unsexed: UnisexSilicon
@@ -298,6 +353,8 @@
         - borg_brain
         - borg_module
         - cell_slot
+        - key_slots # WOLFGATE(Cyborgs): installed keys drop when the chassis is destroyed
+        - Cartridge-Slot # WOLFGATE(Cyborgs): so does a PDA cartridge
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   #- type: HandheldLight # Mono - Light removal PR: Borg Adjustments
@@ -345,10 +402,10 @@
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
   - type: ProtectedFromStepTriggers
   - type: DamageOnInteractProtection
     damageProtection:
@@ -360,6 +417,15 @@
     blip:
       radarColor: CornflowerBlue
       scale: 0.5
+  # WOLFGATE(SuitSensors) START: sensors the cyborg can switch on for the crew monitor, off at first
+  - type: SuitSensor
+    wgBuiltIn: true
+    randomMode: false
+  # No frequencies here: a transponder (BaseBorgTransponder) sets its own on this component.
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    savableAddress: false
+  # WOLFGATE END
   - type: Magboots
   - type: AccessGrantable
   - type: MovementAlwaysTouching
@@ -502,6 +568,32 @@
     - Crying
     - Whistle
     # end Goobstation - Cyborg emote sounds
+
+    # WOLFGATE(Cyborgs) START: Harpy noise emotes for syndicate, faction, and xenoborgs
+    - Meow
+    - Hiss
+    - Mew
+    - Purr
+    - Growl
+    - Bark
+    - Snarl
+    - Whine
+    - Howl
+    - Awoo
+    - BorgHarpyHonk
+    - HarpyRing
+    - HarpyPew
+    - HarpyBang
+    - BorgHarpyBeep
+    - HarpyRev
+    - HarpyCaw
+    - Squish
+    - Chitter
+    - Squeak
+    - Click
+    - Belch
+    - Bagawk
+    # WOLFGATE END
   - type: Vocal
     sounds:
       Unsexed: UnisexSiliconSyndicate

@@ -194,6 +194,7 @@
   parent:
   - BaseWeaponTurretMagazineFed
   components:
+  - type: WGSentryList # WOLFGATE(Sentries): who set it down can list the IDs and jobs it spares
   - type: NPCImprintingOnSpawnBehaviour
     whitelist:
       components:

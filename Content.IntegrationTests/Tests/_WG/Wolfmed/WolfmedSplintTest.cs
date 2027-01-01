@@ -49,8 +49,8 @@ public sealed class WolfmedSplintTest : WolfmedGameTest
             var fractures = entities.System<WoundFractureSystem>();
             var splints = entities.System<WolfmedSplintSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
 
             var leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
@@ -105,7 +105,7 @@ public sealed class WolfmedSplintTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var splints = entities.System<WolfmedSplintSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var splint = Splint(entities, map, "WGWolfmedSplint");
 
             // The torso is broken on purpose: ribs fracture too, and a splint takes them.
@@ -162,7 +162,7 @@ public sealed class WolfmedSplintTest : WolfmedGameTest
             var fractures = entities.System<WoundFractureSystem>();
             var splints = entities.System<WolfmedSplintSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             var leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
 
@@ -204,7 +204,7 @@ public sealed class WolfmedSplintTest : WolfmedGameTest
             var fractures = entities.System<WoundFractureSystem>();
             var splints = entities.System<WolfmedSplintSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             var leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
             var splint = Splint(entities, map, "WGWolfmedSplint");
@@ -226,7 +226,7 @@ public sealed class WolfmedSplintTest : WolfmedGameTest
 
     private static Entity<WolfmedSplintComponent> Splint(IEntityManager entities, TestMapData map, string prototype)
     {
-        var splint = entities.SpawnEntity(prototype, map.GridCoords);
+        var splint = entities.SpawnAttachedTo(prototype, map.GridCoords);
         return (splint, entities.GetComponent<WolfmedSplintComponent>(splint));
     }
 

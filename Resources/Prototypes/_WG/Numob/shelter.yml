@@ -1,0 +1,32 @@
+- type: mobTrait
+  id: WGShelter
+  layer: Ability
+  slots:
+    WGNumobSlotReflex: [ WGNumobShelterCompound ]
+  components:
+  - type: MobWary
+    reaction: Flee
+    noticeRange: 9
+    reactRange: 7
+    runDistance: 12
+    holdTime: 30
+
+- type: htnCompound
+  id: WGNumobShelterCompound
+  branches:
+  - preconditions:
+    - !type:MobWaryPrecondition
+      states:
+      - Flee
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobHolsterWeaponOperator
+    - !type:HTNCompoundTask
+      task: WGNumobFleeCompound
+  - preconditions:
+    - !type:MobWaryPrecondition
+      states:
+      - Hold
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobCowerOperator

@@ -2,8 +2,8 @@
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       xmlns:ui="clr-namespace:Content.Client._WG.Genitals.UI"
                       Title="{Loc 'wg-anatomy-window-title'}"
-                      MinSize="420 400"
-                      SetSize="520 640">
+                      MinSize="560 400"
+                      SetSize="620 640">
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="8">
         <!-- Shown instead of the controls while the master switch is off or the body has no anatomy. -->
         <PanelContainer Name="GatePanel" StyleClasses="CreatorCard" Visible="False">

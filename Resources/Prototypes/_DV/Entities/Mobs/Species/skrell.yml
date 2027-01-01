@@ -1,7 +1,7 @@
 # WOLFGATE(Species): psionic components (InnatePsionicPowers, PsionicBonusChance) dropped - Wolfgate has no psionics system.
 - type: entity
   save: false
-  parent: BaseMobSpeciesOrganic
+  parent: [ BaseMobSpeciesOrganic, WGSkrellBody ] # WOLFGATE(RaceSkrell): what only a Skrell can do
   id: RMCMobSkrell
   name: Urist R McFrog
   suffix: RMC14
@@ -11,9 +11,11 @@
     speaks:
     - TauCetiBasic # WOLFGATE(Species): HardLight's GalacticCommon is TauCetiBasic here
     - Bubblish
+    - WGSkrellian # WOLFGATE(RaceSkrell): their own language
     understands:
     - TauCetiBasic
     - Bubblish
+    - WGSkrellian # WOLFGATE(RaceSkrell): their own language
   # HardLight end
   - type: HumanoidAppearance
     species: Skrell
@@ -30,18 +32,26 @@
         Cold: 0.1
     heatDamage:
       types:
-        Heat: 1.5
+        Heat: 0.3 # WOLFGATE(RaceSkrell): was 1.5; overheating hurts them no more than a human
   - type: ThermalRegulator
     metabolismHeat: 800
     radiatedHeat: 100
-    implicitHeatRegulation: 250
-    sweatHeatRegulation: 500
-    shiveringHeatRegulation: 500
+    # WOLFGATE(RaceSkrell): were 250, 500 and 500; they sweat and shiver like a human
+    implicitHeatRegulation: 500
+    sweatHeatRegulation: 2000
+    shiveringHeatRegulation: 2000
     normalBodyTemperature: 310.15
     thermalRegulationTemperatureThreshold: 2
   - type: Hunger
   - type: Thirst
-    baseDecayRate: 0.2
+    # WOLFGATE(RaceSkrell): was 0.2, with a human's 600 and 450; half as much water again, lost at half the speed
+    baseDecayRate: 0.1
+    thresholds:
+      OverHydrated: 900
+      Okay: 600
+      Thirsty: 300
+      Parched: 150
+      Dead: 0
   - type: Carriable
   - type: Inventory
     speciesId: skrell
@@ -68,7 +78,7 @@
   - type: Respirator
     damage:
       types:
-        Asphyxiation: 2.0
+        Asphyxiation: 1.0 # WOLFGATE(RaceSkrell): was 2.0; an amphibian suffocates no faster than a human
     damageRecovery:
       types:
         Asphyxiation: -1.0
@@ -82,7 +92,9 @@
         type: SurgeryBui
   - type: Speech
     speechVerb: Skrell
-    allowedEmotes: [ 'RMCSkrellPeep', 'RMCSkrellAnger', 'Trill', 'Warble' ] # WOLFGATE(Species): was RMCSkrellWarble, which shared Warble's trigger words
+    # WOLFGATE(Species): Warble was RMCSkrellWarble, which shared Warble's trigger words
+    # WOLFGATE(RaceSkrell): the last five are their head-tail gestures
+    allowedEmotes: [ 'RMCSkrellPeep', 'RMCSkrellAnger', 'Trill', 'Warble', 'WGSkrellCurl', 'WGSkrellDroop', 'WGSkrellLift', 'WGSkrellWrap', 'WGSkrellFlick' ]
   - type: Vocal
     sounds:
       Male: RMCMaleSkrell

@@ -67,11 +67,20 @@ public sealed partial class ClimbSystem : VirtualController
         SubscribeLocalEvent<ClimbableComponent, DragDropTargetEvent>(OnClimbableDragDrop);
 
         SubscribeLocalEvent<GlassTableComponent, ClimbedOnEvent>(OnGlassClimbed);
+        WGInitializeClimbing(); // WOLFGATE(Performance): the server visits only bodies on their way up
     }
 
     public override void UpdateBeforeSolve(bool prediction, float frameTime)
     {
         base.UpdateBeforeSolve(prediction, frameTime);
+
+        // WOLFGATE(Performance) START: every mob can climb, so the server keeps a list of those that are
+        if (_wgNet.IsServer)
+        {
+            WGStepClimbing(frameTime);
+            return;
+        }
+        // WOLFGATE END
 
         var query = EntityQueryEnumerator<ClimbingComponent>();
         var curTime = _timing.CurTime;
@@ -82,16 +91,23 @@ public sealed partial class ClimbSystem : VirtualController
             if (comp.NextTransition == null)
                 continue;
 
-            if (comp.NextTransition < curTime)
-            {
-                FinishTransition(uid, comp);
-                continue;
-            }
-
-            var xform = _xformQuery.GetComponent(uid);
-            _xformSystem.SetLocalPosition(uid, xform.LocalPosition + comp.Direction * frameTime, xform);
+            WGStepClimb(uid, comp, curTime, frameTime); // WOLFGATE(Performance): the rest of the step is below, for both walks
         }
     }
+
+    // WOLFGATE(Performance) START: one body's step, as it was in the loop above
+    private void WGStepClimb(EntityUid uid, ClimbingComponent comp, TimeSpan curTime, float frameTime)
+    {
+        if (comp.NextTransition < curTime)
+        {
+            FinishTransition(uid, comp);
+            return;
+        }
+
+        var xform = _xformQuery.GetComponent(uid);
+        _xformSystem.SetLocalPosition(uid, xform.LocalPosition + comp.Direction * frameTime, xform);
+    }
+    // WOLFGATE END
 
     private void FinishTransition(EntityUid uid, ClimbingComponent comp)
     {
@@ -207,7 +223,11 @@ public sealed partial class ClimbSystem : VirtualController
         if (ev.Cancelled)
             return false;
 
-        var args = new DoAfterArgs(EntityManager, user, comp.ClimbDelay, new ClimbDoAfterEvent(),
+        // WOLFGATE(CharacterSize) START: scale the climb without changing the obstacle
+        // var args = new DoAfterArgs(EntityManager, user, comp.ClimbDelay, new ClimbDoAfterEvent(),
+        var delay = comp.ClimbDelay * EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Motion(user).Effort;
+        var args = new DoAfterArgs(EntityManager, user, delay, new ClimbDoAfterEvent(),
+        // WOLFGATE END
             entityToMove,
             target: climbable,
             used: entityToMove)
@@ -272,6 +292,7 @@ public sealed partial class ClimbSystem : VirtualController
         {
             var climbDuration = TimeSpan.FromSeconds(distance / climbing.TransitionRate);
             climbing.NextTransition = _timing.CurTime + climbDuration;
+            WGKeepClimbing(uid); // WOLFGATE(Performance): the server's list of bodies on their way up
 
             climbing.Direction = localDirection.Normalized() * climbing.TransitionRate;
             _actionBlockerSystem.UpdateCanMove(uid);

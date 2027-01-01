@@ -7,9 +7,11 @@
   tier: 1
   title: wg-contract-sb-colony-stores
   briefing: wg-contract-sb-colony-stores-brief
-  reward: 10950, 18800
+  reward: 15350, 26300
   minutes: 45
   weight: 4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -32,10 +34,12 @@
   tier: 2
   title: wg-contract-sb-construction
   briefing: wg-contract-sb-construction-brief
-  reward: 21900, 30600
+  reward: 30650, 42850
   deposit: 1000
   minutes: 55
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 3
     premium: 1.5
@@ -60,16 +64,18 @@
   tier: 1
   title: wg-contract-sb-settler-mail
   briefing: wg-contract-sb-settler-mail-brief
-  reward: 4000, 6000
+  reward: 5600, 8400
   minutes: 40
   weight: 2.5
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractParcel
     count: 1, 3
     from: Contractor
     to: Other
-    perPackage: 750
-    perKilometre: 1125
+    perPackage: 1050
+    perKilometre: 1600
 
 - type: wgContract
   id: WGContractSBInboundSupplies
@@ -78,17 +84,26 @@
   tier: 2
   title: wg-contract-sb-inbound-supplies
   briefing: wg-contract-sb-inbound-supplies-brief
-  reward: 12500, 16250
+  reward: 17500, 22750
   deposit: 1500
   minutes: 50
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetLoneRaider
+    at: Destination
+    chance: 0.05
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightSupplies
     count: 2, 4
     from: Board
     to: Contractor
-    perPackage: 2250
-    perKilometre: 1625
+    perPackage: 3150
+    perKilometre: 2300
 
 - type: wgContract
   id: WGContractSBMedicalRelief
@@ -97,17 +112,26 @@
   tier: 2
   title: wg-contract-sb-medical-relief
   briefing: wg-contract-sb-medical-relief-brief
-  reward: 13750, 17500
+  reward: 19250, 24500
   deposit: 1500
   minutes: 50
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetLoneRaider
+    at: Destination
+    chance: 0.05
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightMedical
     count: 2, 3
     from: Other
     to: Contractor
-    perPackage: 2250
-    perKilometre: 1625
+    perPackage: 3150
+    perKilometre: 2300
 
 - type: wgContract
   id: WGContractSBOreQuota
@@ -120,6 +144,8 @@
   minutes: 50
   crewBonus: 0.5
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 1
     premium: 2
@@ -138,10 +164,24 @@
   tier: 1
   title: wg-contract-sb-lost-shuttle
   briefing: wg-contract-sb-lost-shuttle-brief
-  reward: 11250, 15000
+  reward: 15750, 21000
   minutes: 45
   crewBonus: 0.25
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.03
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.03
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     item: WGContractFlightRecorder
     minDistance: 3000
@@ -162,15 +202,17 @@
   tier: 2
   title: wg-contract-sb-foundation
   briefing: wg-contract-sb-foundation-brief
-  reward: 84000, 101500
+  reward: 117600, 142100
   deposit: 2000
   minutes: 90
   minCrew: 2
   crewBonus: 0.35
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.25
-    goodsCap: 30000
+    goodsCap: 42000
     goods:
     - stack: Steel
       count: 180, 260
@@ -193,6 +235,8 @@
   minCrew: 2
   crewBonus: 0.4
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -214,7 +258,7 @@
   tier: 2
   title: wg-contract-sb-scrap-hull
   briefing: wg-contract-sb-scrap-hull-brief
-  reward: 17500, 22500
+  reward: 24500, 31500
   deposit: 1000
   minutes: 60
   crewBonus: 0.25
@@ -224,6 +268,13 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractTow
     range: 150
     minDistance: 2500
@@ -245,17 +296,19 @@
   tier: 1
   title: wg-contract-sb-livestock
   briefing: wg-contract-sb-livestock-brief
-  reward: 7500, 10000
+  reward: 10500, 14000
   deposit: 500
   minutes: 45
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractFreightLivestock
     count: 2, 4
     from: Board
     to: Contractor
-    perPackage: 1500
-    perKilometre: 1250
+    perPackage: 2100
+    perKilometre: 1750
 
 - type: wgContract
   id: WGContractSBSeedBank
@@ -264,9 +317,11 @@
   tier: 1
   title: wg-contract-sb-seed-bank
   briefing: wg-contract-sb-seed-bank-brief
-  reward: 10500, 14900
+  reward: 14700, 20850
   minutes: 50
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.5
     goods:
@@ -284,11 +339,25 @@
   tier: 2
   title: wg-contract-sb-carp-nests
   briefing: wg-contract-sb-carp-nests-brief
-  reward: 18000, 24000
+  reward: 25200, 33600
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractClear
     minDistance: 2500
     maxDistance: 4500
@@ -313,14 +382,16 @@
   tier: 1
   title: wg-contract-sb-census-mail
   briefing: wg-contract-sb-census-mail-brief
-  reward: 5500, 7500
+  reward: 7700, 10500
   minutes: 60
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractMailRun
     package: WGContractParcel
     stops: 3, 4
-    perStop: 1250
-    perKilometre: 750
+    perStop: 1750
+    perKilometre: 1050
 
 - type: wgContract
   id: WGContractSBCommRelays
@@ -329,13 +400,13 @@
   tier: 1
   title: wg-contract-sb-comm-relays
   briefing: wg-contract-sb-comm-relays-brief
-  reward: 5500, 7500
+  reward: 7700, 10500
   minutes: 45
   weight: 1.2
   objective: !type:WGContractDeploy
     buoy: WGContractRelayBuoy
     points: 2, 3
-    perPoint: 1500
+    perPoint: 2100
     minDistance: 1500
     maxDistance: 4000
 
@@ -346,12 +417,14 @@
   tier: 2
   title: wg-contract-sb-planet-homesteaders
   briefing: wg-contract-sb-planet-homesteaders-brief
-  reward: 24000, 30000
+  reward: 65000, 75000
   deposit: 1000
   minutes: 80
   weight: 1.1
   minCrew: 2
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRecovery
     wrecks: []
     item: WGContractStasisBag

@@ -1,0 +1,148 @@
+- type: soundCollection
+  id: WGNoseSniff
+  files:
+  - /Audio/_WG/Wolfmed/Emotes/sniff_male1.ogg
+  - /Audio/_WG/Wolfmed/Emotes/sniff_female1.ogg
+
+# What a nose can tell apart (WGSniffSystem). A reagent goes by its own ID first, then its group, then its flavor.
+
+# Smells that make the nose sneeze and stop working for a while.
+- type: wgSmell
+  id: WGSmellBleach
+  line: wg-smell-bleach
+  role: Harsh
+  reagents: [ Bleach ]
+
+- type: wgSmell
+  id: WGSmellAmmonia
+  line: wg-smell-ammonia
+  role: Harsh
+  reagents: [ Ammonia ]
+
+- type: wgSmell
+  id: WGSmellFuel
+  line: wg-smell-fuel
+  role: Harsh
+  reagents: [ WeldingFuel, Napalm, Phlogiston, NaniteFuel ]
+
+- type: wgSmell
+  id: WGSmellTearGas
+  line: wg-smell-tear-gas
+  role: Harsh
+  reagents: [ TearGas ]
+
+# Never named, only felt under the rest.
+- type: wgSmell
+  id: WGSmellWrong
+  line: wg-smell-wrong
+  role: Wrong
+  groups: [ Toxins ]
+
+# Spices a cook can hide it with.
+- type: wgSmell
+  id: WGSmellSpice
+  line: wg-smell-spice
+  role: Cover
+  reagents: [ Allicin, Blackpepper, CapsaicinOil, Hotsauce, Mustard, WGNakatiSpice ]
+  flavors: [ spicy, peppery, garlic, onion, mustard, curry, WGNakatiSpice ]
+
+- type: wgSmell
+  id: WGSmellBlood
+  line: wg-smell-blood
+  reagents:
+  - AmmoniaBlood
+  - AvaliBlood
+  - Blood
+  - CopperBlood
+  - DarkBlood
+  - GoblinBlood
+  - Ichor
+  - InsectBlood
+  - ShimmeringBlood
+  - WGChlorocruorinBlood
+  - WGCoboglobinBlood
+  - WGCryoglobinBlood
+  - WGHaemerythrinBlood
+  - WGHaemovanadinBlood
+  - WGMelanocruorinBlood
+  - WGPinnaglobinBlood
+  - ZombieBlood
+
+- type: wgSmell
+  id: WGSmellBurnt
+  line: wg-smell-burnt
+  reagents: [ Ash, Carbon ]
+  flavors: [ smokey ]
+
+- type: wgSmell
+  id: WGSmellSweet
+  line: wg-smell-sweet
+  flavors:
+  - sweet
+  - syrupy
+  - fruity
+  - honey
+  - chocolate
+  - icecream
+  - juice
+  - soda
+  - cola
+  - fizzy
+  - berry
+  - cherry
+  - apple
+  - banana
+  - orange
+  - watermelon
+  - pineapple
+  - teaBerry
+  - teaFruit
+
+- type: wgSmell
+  id: WGSmellBitter
+  line: wg-smell-bitter
+  reagents: [ Theobromine ]
+  flavors: [ bitter, coffee, coffeeDecaf, tea, teaGreen, teaChamomile, teaDecafBlack, medicine, chalky ]
+
+- type: wgSmell
+  id: WGSmellSour
+  line: wg-smell-sour
+  flavors: [ sour, tart, acid ]
+
+- type: wgSmell
+  id: WGSmellAlcohol
+  line: wg-smell-alcohol
+  reagents: [ Ethanol ]
+  flavors: [ alcohol, beer, ale, vodka, whiskey, rum, gin, tequila, cognac, vermouth, sake, champagne, shittywine, mead, moonshine, hooch ]
+
+- type: wgSmell
+  id: WGSmellSavory
+  line: wg-smell-savory
+  flavors:
+  - savory
+  - meaty
+  - protein
+  - nutriment
+  - food
+  - fishy
+  - salty
+  - cheesy
+  - creamy
+  - butter
+  - oily
+  - nutty
+  - tomato
+  - mushroom
+  - soy
+  - egg
+  - milk
+
+- type: wgSmell
+  id: WGSmellMetal
+  line: wg-smell-metal
+  flavors: [ metallic ]
+
+- type: wgSmell
+  id: WGSmellFoul
+  line: wg-smell-foul
+  flavors: [ terrible, horrible, trashy, slimy ]

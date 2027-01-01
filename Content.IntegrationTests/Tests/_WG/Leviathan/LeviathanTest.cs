@@ -33,8 +33,8 @@ public sealed class LeviathanTest
         EntityUid worm = default, whale = default;
         await server.WaitPost(() =>
         {
-            worm = entMan.SpawnEntity("WGAerumnaLeviathan", new MapCoordinates(Vector2.Zero, map.MapId));
-            whale = entMan.SpawnEntity("SpaceLeviathan", new MapCoordinates(new Vector2(100, 0), map.MapId));
+            worm = entMan.Spawn("WGAerumnaLeviathan", new MapCoordinates(Vector2.Zero, map.MapId));
+            whale = entMan.Spawn("SpaceLeviathan", new MapCoordinates(new Vector2(100, 0), map.MapId));
         });
         await pair.RunTicksSync(5);
 

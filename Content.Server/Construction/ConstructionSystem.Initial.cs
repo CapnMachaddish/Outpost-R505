@@ -3,6 +3,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Construction.Components;
 using Content.Shared._Goobstation.Construction;
+using Content.Shared._WG.Wolfden; // WOLFGATE(Wolfden)
+using Content.Shared._WG.Billiards; // WOLFGATE(Billiards)
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
@@ -294,6 +296,7 @@ namespace Content.Server.Construction
             {
                 Log.Error($"Initial construction does not have a valid target entity! It is missing a ConstructionComponent.\nGraph: {graph.ID}, Initial Target: {edge.Target}, Ent. Prototype: {newEntityProto}\nCreated Entity {ToPrettyString(newEntity)} will be deleted.");
                 Del(newEntity); // Screw you, make proper construction graphs.
+                FailCleanup(); // WOLFGATE(Cooking): left the material container behind, blocking every later craft
                 return null;
             }
 
@@ -481,6 +484,17 @@ namespace Content.Server.Construction
             var targetNode = constructionGraph.Nodes[constructionPrototype.TargetNode];
             var pathFind = constructionGraph.Path(startNode.Name, targetNode.Name);
 
+            // WOLFGATE(Wolfden) START: some ground is not for building on
+            var wgHere = new WGBuildHereAttemptEvent(user, location);
+            RaiseLocalEvent(ref wgHere);
+            if (wgHere.Refused is { } wgRefused)
+            {
+                _popup.PopupEntity(wgRefused, user, user);
+                RaiseNetworkEvent(new AckStructureConstructionMessage(ack), user);
+                return false;
+            }
+            // WOLFGATE END
+
             if (senderSession is {} session) // Goobstation - ignore check for constructor
             {
                 if (_beingBuilt.TryGetValue(session, out var set))
@@ -546,6 +560,12 @@ namespace Content.Server.Construction
 
             var mapPos = _transformSystem.ToMapCoordinates(location);
             var predicate = GetPredicate(constructionPrototype.CanBuildInImpassable, mapPos);
+
+            // WOLFGATE(Billiards) START: a multi-tile footprint is in reach from its nearest tile
+            var reach = new WGConstructionReachEvent(constructionPrototype, user, location, angle);
+            RaiseLocalEvent(ref reach);
+            mapPos = _transformSystem.ToMapCoordinates(reach.Target);
+            // WOLFGATE END
 
             if (!_interactionSystem.InRangeUnobstructed(user, mapPos, predicate: predicate))
             {

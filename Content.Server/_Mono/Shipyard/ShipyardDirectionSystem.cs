@@ -35,10 +35,10 @@ public sealed partial class ShipyardDirectionSystem : EntitySystem
             return;
 
         var gridOffset = Angle.Zero;
-        var grid = playerTransform.ParentUid;
 
-        if (HasComp<MapGridComponent>(grid))
-            gridOffset = Transform(grid).LocalRotation;
+        // WOLFGATE(Contracts): the grid they are on, as someone seated has the chair for a parent
+        if (playerTransform.GridUid is { } grid)
+            gridOffset = _transformSystem.GetWorldRotation(grid);
 
         // get the world position of ship and player
         var playerPos = _transformSystem.GetWorldPosition(player);

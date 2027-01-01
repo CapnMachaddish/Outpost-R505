@@ -55,7 +55,10 @@
   parent: BaseItem
   suffix: Full
   name: fulton
-  description: Used to extract containers, items, or forcibly recruit people into your base of operations.
+  # WOLFGATE(Fultons) START: people go up only when they are helpless
+  #description: Used to extract containers, items, or forcibly recruit people into your base of operations.
+  description: Used to send containers, items and loose machinery to a linked beacon. It also lifts people who are dead, in critical condition or cuffed.
+  # WOLFGATE END
   components:
   - type: Fulton
   - type: Item

@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Made for Wolfgate by Drift.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "bank"
+        },
+        {
+            "name": "bank_south"
+        },
+        {
+            "name": "bank_north"
+        },
+        {
+            "name": "bank_west"
+        },
+        {
+            "name": "bank_east"
+        },
+        {
+            "name": "sandbags"
+        },
+        {
+            "name": "wire"
+        },
+        {
+            "name": "stakes"
+        }
+    ]
+}

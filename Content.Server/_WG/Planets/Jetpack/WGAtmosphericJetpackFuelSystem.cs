@@ -1,5 +1,6 @@
 using Content.Server.Movement.Systems;
 using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Planets.Jetpack;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
@@ -19,6 +20,7 @@ public sealed partial class WGAtmosphericJetpackFuelSystem : EntitySystem
     [Dependency] private JetpackSystem _jetpack = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private BodyRigShapeSystem _shape = default!;
 
     /// <summary>Vertical speed under which the wearer counts as hovering rather than climbing or sinking.</summary>
     private const float HoverSpeed = 0.05f;
@@ -50,6 +52,7 @@ public sealed partial class WGAtmosphericJetpackFuelSystem : EntitySystem
             if (layer.Gravity > pack.HeavyGravity)
                 rate *= pack.HeavyUsageMultiplier;
 
+            rate *= _shape.Needs(user);
             pack.Burned += rate * frameTime;
 
             if (pack.Burned < pack.BurnStep)

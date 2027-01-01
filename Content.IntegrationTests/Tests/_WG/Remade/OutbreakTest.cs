@@ -35,9 +35,9 @@ public sealed class OutbreakTest
 
         // A wall between the crewman and the vent, so the vent is out of sight.
         for (var y = -3; y <= 3; y++)
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(ship.Owner, new Vector2(4.5f, y + 0.5f)));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ship.Owner, new Vector2(4.5f, y + 0.5f)));
 
-        entMan.SpawnEntity("GasVentPump", new EntityCoordinates(ship.Owner, new Vector2(9.5f, 0.5f)));
+        entMan.SpawnAttachedTo("GasVentPump", new EntityCoordinates(ship.Owner, new Vector2(9.5f, 0.5f)));
         return ship;
     }
 
@@ -57,7 +57,7 @@ public sealed class OutbreakTest
             LayDeck(pair, map);
             ship = OtherShip(entMan, server.ResolveDependency<ITileDefinitionManager>(), map.MapId);
             SpawnCrewman(pair, new EntityCoordinates(ship.Owner, new Vector2(0.5f, 0.5f)));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 0, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 100f;
         });
@@ -110,7 +110,7 @@ public sealed class OutbreakTest
             entMan.System<Content.Shared.Damage.Systems.SharedGodmodeSystem>().EnableGodmode(crewman);
             monoliths.NextSting = TimeSpan.FromHours(10);
             stings = monoliths.StingsPlayed;
-            splinter = entMan.SpawnEntity("WGMonolithSplinter", At(map, 0, 0));
+            splinter = entMan.SpawnAttachedTo("WGMonolithSplinter", At(map, 0, 0));
 
             // Its Director plans nothing, so no Remade comes for the crewman this test watches.
             var director = entMan.GetComponent<WGRemadeDirectorComponent>(splinter);
@@ -166,11 +166,11 @@ public sealed class OutbreakTest
         {
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, 0, 0));
-            var scion = entMan.SpawnEntity("WGMonolithScion", At(map, 6, 0));
+            var scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 6, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 60f;
-            entMan.SpawnEntity("WGMonolithSplinter", At(map, -6, 0));
-            var remade = entMan.SpawnEntity("WGRemadeSlasher", At(map, 10, 10));
+            entMan.SpawnAttachedTo("WGMonolithSplinter", At(map, -6, 0));
+            var remade = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, 10, 10));
             entMan.System<WGRemadeDirectorSystem>().Enlist(remade, scion);
         });
 

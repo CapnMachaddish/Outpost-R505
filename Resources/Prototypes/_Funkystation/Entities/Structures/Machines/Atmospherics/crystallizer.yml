@@ -34,6 +34,11 @@
   - type: Fixtures
     fixtures:
       fix1:
+        # WOLFGATE(EngineCompat) START: engine v298 fixtures need a shape; BaseStructure's
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        # WOLFGATE END
         density: 200
         mask:
           - MachineMask

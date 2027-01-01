@@ -8,6 +8,8 @@ namespace Content.Server.Explosion.EntitySystems;
 
 public sealed partial class TriggerSystem
 {
+    private readonly List<EntityUid> _timedCollideDue = new(); // WOLFGATE(LiveFixes)
+
     private void InitializeTimedCollide()
     {
         SubscribeLocalEvent<TriggerOnTimedCollideComponent, StartCollideEvent>(OnTimerCollide);
@@ -45,15 +47,27 @@ public sealed partial class TriggerSystem
         var query = EntityQueryEnumerator<ActiveTriggerOnTimedCollideComponent, TriggerOnTimedCollideComponent>();
         while (query.MoveNext(out var uid, out _, out var triggerOnTimedCollide))
         {
+            // WOLFGATE(LiveFixes) START: a trigger can end the contact, such as by moving the collider, which threw here
+            _timedCollideDue.Clear();
             foreach (var (collidingEntity, collidingTimer) in triggerOnTimedCollide.Colliding)
             {
-                triggerOnTimedCollide.Colliding[collidingEntity] += frameTime;
+                triggerOnTimedCollide.Colliding[collidingEntity] = collidingTimer + frameTime;
                 if (collidingTimer > triggerOnTimedCollide.Threshold)
                 {
-                    RaiseLocalEvent(uid, new TriggerEvent(uid, collidingEntity), true);
                     triggerOnTimedCollide.Colliding[collidingEntity] -= triggerOnTimedCollide.Threshold;
+                    _timedCollideDue.Add(collidingEntity);
                 }
             }
+
+            foreach (var collidingEntity in _timedCollideDue)
+            {
+                if (triggerOnTimedCollide.Deleted)
+                    break;
+
+                if (triggerOnTimedCollide.Colliding.ContainsKey(collidingEntity))
+                    RaiseLocalEvent(uid, new TriggerEvent(uid, collidingEntity), true);
+            }
+            // WOLFGATE END
         }
     }
 }

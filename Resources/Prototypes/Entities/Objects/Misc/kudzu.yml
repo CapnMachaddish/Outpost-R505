@@ -79,8 +79,8 @@
               Heat: 0.5
     - type: AtmosExposed
     - type: Kudzu
-      growthTickChance: 0.3
-      spreadChance: 0.4
+      growthTickChance: 0.2 # WOLFGATE: was 0.3; three people couldn't keep up with it
+      spreadChance: 0.25 # WOLFGATE: was 0.4; three people couldn't keep up with it
     - type: SpeedModifierContacts
       walkSpeedModifier: 0.2
       sprintSpeedModifier: 0.2
@@ -106,7 +106,7 @@
   suffix: Weak
   components:
     - type: Kudzu
-      spreadChance: 0.3
+      spreadChance: 0.2 # WOLFGATE: was 0.3; still slower than ordinary kudzu
 
 - type: entity
   id: KudzuFlowerFriendly

@@ -16,6 +16,7 @@ using Content.Shared.Physics;
 using Content.Shared.UserInterface;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Log;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -95,7 +96,7 @@ public sealed class CrashScenarioTest
             Assert.That(turf.TryGetTileRef(first, out var tile), Is.True);
             Assert.That(turf.IsSpace(tile!.Value), Is.False);
             Assert.That(turf.IsTileBlocked(tile.Value, CollisionGroup.MobMask), Is.False);
-            actor = em.SpawnEntity("MobHuman", first);
+            actor = em.SpawnAttachedTo("MobHuman", first);
             Assert.That(system.TryGetCountdown(actor, out _), Is.False);
             var helm = FindShuttleConsole(em, hull);
             Assert.That(helm, Is.Not.EqualTo(EntityUid.Invalid));
@@ -173,6 +174,20 @@ public sealed class CrashScenarioTest
             crash.DescendAt = server.ResolveDependency<IGameTiming>().CurTime;
         });
 
+        // Twice in CI an unnamed entity failed to anchor to an overlapping fragment ("Tried to anchor entity  to a grid"),
+        // and it never did locally. This names its prototype, parent and spawner should it come back.
+        var sawmill = server.ResolveDependency<ILogManager>().GetSawmill("test.crash");
+        void NameUnanchored(Entity<MetaDataComponent> ent)
+        {
+            var xform = em.GetComponent<TransformComponent>(ent);
+            if (xform.Anchored || xform.GridUid == null || xform.GridUid == xform.ParentUid
+                || ent.Comp.EntityPrototype is not { } proto
+                || !proto.Components.TryGetValue("Transform", out var entry) || !((TransformComponent) entry.Component).Anchored)
+                return;
+            sawmill.Warning($"{proto.ID} spawned unanchored under {em.ToPrettyString(xform.ParentUid)} on grid {xform.GridUid}:\n{Environment.StackTrace}");
+        }
+        em.EntityInitialized += NameUnanchored;
+
         // Poll the whole scenario, since a breakup moves the impact onto fragments.
         var crashed = EntityUid.Invalid;
         var seconds = 0;
@@ -219,7 +234,7 @@ public sealed class CrashScenarioTest
             Assert.That(em.GetComponent<WGCrashScenarioComponent>(crashed).Crashed, Is.True);
             if (helm != EntityUid.Invalid && em.GetComponent<TransformComponent>(helm).Anchored)
             {
-                var actor = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(helm).Coordinates);
+                var actor = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(helm).Coordinates);
                 var open = new ActivatableUIOpenAttemptEvent(actor);
                 em.EventBus.RaiseLocalEvent(helm, open);
                 Assert.That(open.Cancelled, Is.False,
@@ -233,6 +248,7 @@ public sealed class CrashScenarioTest
             em.DeleteEntity(station);
         });
 
+        em.EntityInitialized -= NameUnanchored;
         await Teardown(pair, layers);
         await pair.CleanReturnAsync();
     }
@@ -307,7 +323,7 @@ public sealed class CrashScenarioTest
             Assert.That(inherited.LobbyId, Is.EqualTo(lobby));
             Assert.That(inherited.DescendAt, Is.EqualTo(original.DescendAt));
             Assert.That(inherited.Started, Is.True);
-            var survivorBody = em.SpawnEntity("MobHuman", new EntityCoordinates(fragment, 0.5f, 0.5f));
+            var survivorBody = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(fragment, 0.5f, 0.5f));
             Assert.That(system.TryGetCountdown(survivorBody, out var inheritedDeadline), Is.True);
             Assert.That(inheritedDeadline, Is.EqualTo(original.DescendAt));
             em.DeleteEntity(first.EntityId);

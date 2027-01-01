@@ -57,7 +57,7 @@ public sealed class MilitaryVehiclesTest
                     if (!catalog.ID.StartsWith("WGMilitary") && !shop.IsCarried(listing.Vehicle))
                         continue;
 
-                    var spawned = entMan.SpawnEntity(listing.Vehicle, new MapCoordinates(x, 200f, map.MapId));
+                    var spawned = entMan.Spawn(listing.Vehicle, new MapCoordinates(x, 200f, map.MapId));
                     x += 20f;
                     var value = pricing.GetPrice(spawned);
                     Assert.That(listing.Price, Is.GreaterThan(value),
@@ -84,7 +84,7 @@ public sealed class MilitaryVehiclesTest
 
         await server.WaitPost(() =>
         {
-            terminal = entMan.SpawnEntity(Counter, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            terminal = entMan.SpawnAttachedTo(Counter, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             payer = DrydockTest.CreatePayer(pair, map.MapId);
             server.System<BankSystem>().TryBankDeposit(payer, 200000, tax: false);
             listings = shop.Listings((terminal, entMan.GetComponent<WGVehicleShopComponent>(terminal)));
@@ -152,7 +152,7 @@ public sealed class MilitaryVehiclesTest
             Assert.That(Count("VehicleTankLTBCannon"), Is.EqualTo(1), "The cannon wasn't handed over.");
 
             // Faction crew start with one, made out to them.
-            var deputy = entMan.SpawnEntity("MobHuman", new MapCoordinates(5, 5, map.MapId));
+            var deputy = entMan.Spawn("MobHuman", new MapCoordinates(5, 5, map.MapId));
             var issued = server.System<WGHeavyVehicleLicenceSystem>().IssueForJob(deputy, "Deputy", "Test Deputy");
             Assert.That(issued, Is.Not.Null, "A deputy wasn't issued a licence.");
             Assert.That(shop.HasLicence(deputy), Is.True, "The deputy doesn't carry the issued licence.");
@@ -198,7 +198,7 @@ public sealed class MilitaryVehiclesTest
             var weapons = new List<(string Id, HardpointItemComponent Item)>();
             foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
-                if (proto.Abstract || !proto.TryGetComponent<HardpointItemComponent>(out var item, factory) || !rule.IsWeapon(proto))
+                if (proto.Abstract || !proto.TryComp<HardpointItemComponent>(out var item, factory) || !rule.IsWeapon(proto))
                     continue;
 
                 weapons.Add((proto.ID, item));
@@ -212,7 +212,7 @@ public sealed class MilitaryVehiclesTest
                     if (proto.Abstract
                         || !proto.HasComponent<RMCVehicleComponent>(factory)
                         || proto.HasComponent<WGMilitaryVehicleComponent>(factory)
-                        || !proto.TryGetComponent<HardpointSlotsComponent>(out var slots, factory))
+                        || !proto.TryComp<HardpointSlotsComponent>(out var slots, factory))
                         continue;
 
                     foreach (var slot in slots.Slots)
@@ -227,10 +227,10 @@ public sealed class MilitaryVehiclesTest
                 }
             }
 
-            var civilian = entMan.SpawnEntity("VehicleHumveeTransport", new MapCoordinates(0, 200, map.MapId));
-            var military = entMan.SpawnEntity("WGMilitaryChassisHumvee", new MapCoordinates(30, 200, map.MapId));
-            var cannon = entMan.SpawnEntity("VehicleHumveeCannon", new MapCoordinates(0, 220, map.MapId));
-            var plating = entMan.SpawnEntity("VehicleTankArmorBallistic", new MapCoordinates(0, 221, map.MapId));
+            var civilian = entMan.Spawn("VehicleHumveeTransport", new MapCoordinates(0, 200, map.MapId));
+            var military = entMan.Spawn("WGMilitaryChassisHumvee", new MapCoordinates(30, 200, map.MapId));
+            var cannon = entMan.Spawn("VehicleHumveeCannon", new MapCoordinates(0, 220, map.MapId));
+            var plating = entMan.Spawn("VehicleTankArmorBallistic", new MapCoordinates(0, 221, map.MapId));
             var fit = new HardpointFitAttemptEvent(cannon, cannon);
             entMan.EventBus.RaiseLocalEvent(civilian, ref fit);
             using (Assert.EnterMultipleScope())

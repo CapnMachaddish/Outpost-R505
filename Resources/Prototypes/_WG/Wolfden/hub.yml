@@ -1,0 +1,118 @@
+# The hub of Wolfden: what it stands on, and what is in its middle.
+
+- type: wgShardKind
+  id: WGShardDenHub
+  keeps: People
+  blinkMinutes: 10
+  halfSize: 104
+  source: !type:WGDenHubSource
+    planet: WGAsclepiuSurface
+    anchor: WGDenAnchorScion
+    components:
+    - type: ProtectedGrid
+      preventFloorRemoval: true
+      preventRCDUse: true
+      preventExplosions: true
+
+- type: wgDenAnchor
+  id: WGDenAnchorScion
+  entity: WGDenScion
+  respect: 7
+  around:
+  - decals: &vines [ CMDecalTangledVines1, CMDecalTangledVines2, CMDecalTangledVines3, CMDecalTangledVines4 ]
+    count: 14
+    reach: 0,2.2
+  - decals: *vines
+    count: 18
+    reach: 2,6.5
+  - things:
+    - CoyoteWildPlantFlowerWhite
+    - CoyoteWildPlantFlowerBlue
+    - CoyoteWildPlantFlowerPurple
+    - CoyoteWildPlantFlowerYellowhite
+    count: 26
+    reach: 1.5,7
+  - things:
+    - CitadelRPFloraTallFern
+    - CitadelRPFloraLargeFern
+    - CitadelRPFloraLeafyBush
+    - CitadelRPFloraBroadleafBush
+    count: 16
+    reach: 3,7.5
+  - things:
+    - CitadelRPFloraMossyRock
+    - CitadelRPFloraMossyRockPile
+    count: 6
+    reach: 4,7.5
+
+- type: entity
+  id: WGDenScion
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.45,0.4,0.45"
+        density: 6000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Sprite
+    noRot: true
+    layers:
+    - map: [ "base" ]
+      sprite: _WG/Remade/Structures/scion.rsi
+      state: marker_normal_dormant
+      offset: 0,0.5
+    - sprite: _WG/DecorImport/Decals/Flora/vines_cmss13.rsi
+      state: tw2
+    - sprite: _WG/DecorImport/Decals/Flora/vines_cmss13.rsi
+      state: tw3
+      offset: 0,0.4
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WGDenStoneVisuals.Mood:
+        base:
+          Asleep: { state: marker_normal_dormant }
+          Restless: { state: marker_normal_pulse }
+          Awake: { state: marker_normal_active }
+      enum.WGDenStoneVisuals.Wear:
+        base:
+          Whole: { color: "#FFFFFF" }
+          Marked: { color: "#D6CCC8" }
+          Scarred: { color: "#AD9A94" }
+  - type: PointLight
+    enabled: false
+    radius: 4
+    energy: 0.8
+    color: "#EC3232"
+  - type: AmbientSound
+    enabled: false
+    range: 8
+    volume: -6
+    sound:
+      path: /Audio/_WG/Remade/monolith/throb.ogg
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: MaxDamage
+    max: 400
+  - type: WGLatticeAnchor
+    strength: 0.3
+    mendsFtl: false
+  - type: WGDenStone
+  - type: WGDenRespect
+    radius: 7

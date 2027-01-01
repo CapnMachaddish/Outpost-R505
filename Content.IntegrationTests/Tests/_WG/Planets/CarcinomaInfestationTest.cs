@@ -55,7 +55,7 @@ public sealed class CarcinomaInfestationTest
             {
                 if (x != 0 && x != 6 && y != 0 && y != 6) continue;
                 var opening = x == 3 && y == 0;
-                var wall = em.SpawnEntity(opening ? "Airlock" : "WallSolid", new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
+                var wall = em.SpawnAttachedTo(opening ? "Airlock" : "WallSolid", new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
                 em.RunMapInit(wall, em.GetComponent<MetaDataComponent>(wall));
                 if (opening) door = wall;
             }
@@ -94,8 +94,16 @@ public sealed class CarcinomaInfestationTest
             Assert.That(attempt.Reason, Does.Contain("tendril"));
             foreach (var tendril in state.Tendrils.ToArray())
             {
+                var transform = em.GetComponent<TransformComponent>(tendril);
+                var maps = server.System<SharedMapSystem>();
+                var grid = em.GetComponent<MapGridComponent>(hull);
+                var edge = maps.TileIndicesFor(hull, grid, transform.Coordinates);
+                var outward = transform.LocalRotation.GetCardinalDir().ToIntVec();
+                Assert.That(!maps.TryGetTileRef(hull, grid, edge + outward, out var tile) || tile.Tile.IsEmpty,
+                    "The tendril's roots point into the hull.");
+
                 var damage = new DamageSpecifier();
-                damage.DamageDict["Slash"] = 50;
+                damage.DamageDict["Slash"] = 40;
                 server.System<DamageableSystem>().TryChangeDamage(tendril, damage, ignoreResistances: true);
             }
         });
@@ -114,6 +122,64 @@ public sealed class CarcinomaInfestationTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>#2846: cutting any tendril holds the next growth back 45 seconds, and never brings it closer.</summary>
+    [Test]
+    public async Task EveryCutDelaysTheNextGrowth()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await EnableFeature(pair);
+        var layers = new List<EntityUid>();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var timing = server.ResolveDependency<IGameTiming>();
+        await server.WaitPost(() =>
+        {
+            var surface = server.ResolveDependency<IPrototypeManager>().Index<WGPlanetSurfacePrototype>(WGSurfaceCarcinomaProto);
+            var network = server.System<WGPlanetNetworkSystem>().BuildNetwork(surface, Vector2.Zero, "Carcinoma", null)!.Value;
+            layers.AddRange(em.GetComponent<WGPlanetNetworkComponent>(network).Layers);
+        });
+        await LayTiles(pair, layers[0], new Vector2i(-8, -8), new Vector2i(20, 20));
+        var hull = await BuildDebris(pair, await MapIdOf(pair, layers[0]), 7);
+        await MapInitHull(pair, hull);
+        await pair.RunSeconds(3);
+        for (var i = 0; i < 3; i++)
+        {
+            await server.WaitPost(() => State().NextGrowth = TimeSpan.Zero);
+            await pair.RunSeconds(2.1f);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(State().Tendrils, Has.Count.EqualTo(3));
+            State().NextGrowth = timing.CurTime + TimeSpan.FromSeconds(1);
+            Cut();
+        });
+        await pair.RunSeconds(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(State().Tendrils, Has.Count.EqualTo(2), "One grew back right after a cut.");
+            Assert.That(State().NextGrowth, Is.GreaterThan(timing.CurTime + TimeSpan.FromSeconds(35)));
+            State().NextGrowth = timing.CurTime + TimeSpan.FromSeconds(80);
+            Cut();
+        });
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(State().Tendrils, Has.Count.EqualTo(1));
+            Assert.That(State().NextGrowth, Is.GreaterThan(timing.CurTime + TimeSpan.FromSeconds(75)), "A cut brought the next growth closer.");
+        });
+        await Teardown(pair, layers);
+        await pair.CleanReturnAsync();
+
+        WGCarcinomaInfestationComponent State() => em.GetComponent<WGCarcinomaInfestationComponent>(hull);
+        void Cut()
+        {
+            var damage = new DamageSpecifier();
+            damage.DamageDict["Slash"] = 40;
+            server.System<DamageableSystem>().TryChangeDamage(State().Tendrils.First(), damage, ignoreResistances: true);
+        }
+    }
+
     [Test]
     public async Task ActualChimeraBiomassSpreadsOnHullButCannotJumpToTerrain()
     {
@@ -129,7 +195,7 @@ public sealed class CarcinomaInfestationTest
         await server.WaitAssertion(() =>
         {
             Assert.That(server.System<WGPlanetBiomassSystem>().IsPlanet(hull), Is.False);
-            flesh = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
+            flesh = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
             em.RunMapInit(flesh, em.GetComponent<MetaDataComponent>(flesh));
             var kudzu = em.GetComponent<KudzuComponent>(flesh);
             kudzu.GrowthLevel = 3;
@@ -161,7 +227,7 @@ public sealed class CarcinomaInfestationTest
         {
             for (var i = 0; i < WGPlanetBiomassSystem.MaxHullBiomass + 8; i++)
             {
-                var extra = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
+                var extra = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
                 em.RunMapInit(extra, em.GetComponent<MetaDataComponent>(extra));
             }
         });
@@ -186,7 +252,7 @@ public sealed class CarcinomaInfestationTest
 
         await server.WaitAssertion(() =>
         {
-            var flesh = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
+            var flesh = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
             em.RunMapInit(flesh, em.GetComponent<MetaDataComponent>(flesh));
             var maps = server.System<SharedMapSystem>();
             var grid = em.GetComponent<MapGridComponent>(hull);
@@ -206,7 +272,7 @@ public sealed class CarcinomaInfestationTest
 
             for (var i = 0; i < WGPlanetBiomassSystem.MaxHullBiomass + 8; i++)
             {
-                var extra = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
+                var extra = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
                 em.RunMapInit(extra, em.GetComponent<MetaDataComponent>(extra));
             }
         });

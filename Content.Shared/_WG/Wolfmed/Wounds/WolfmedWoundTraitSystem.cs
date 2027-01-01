@@ -1,4 +1,6 @@
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.BodyRig;
+using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.FixedPoint;
 using Content.Shared.Movement.Systems;
@@ -100,6 +102,13 @@ public sealed partial class WolfmedWoundTraitSystem : EntitySystem
         (profile.TreatmentCapabilities.Contains(TreatmentCapability.Mechanical) ||
          profile.TreatmentCapabilities.Contains(TreatmentCapability.Electrical));
 
+    /// <summary>
+    /// Whether the part is a machine through and through. Plating over a living body wounds like a machine but holds
+    /// flesh, so whatever reads the torso for what the body is, or for its organs, asks this.
+    /// </summary>
+    public bool IsChassis(Entity<WoundableComponent?> part) =>
+        IsMechanical(part) && !HasComp<WolfmedPlatedPartComponent>(part);
+
     /// <summary>The wound's behavior of this type at its current severity, if its prototype declares one.</summary>
     public bool TryGetBehavior<T>(Entity<WoundComponent?> wound, out T behavior) where T : WoundBehavior
     {
@@ -189,7 +198,7 @@ public sealed partial class WolfmedWoundTraitSystem : EntitySystem
 
     /// <summary>
     /// Playtest 2: the worst wound penalty across the body's hands and arms (manipulation, highest) or legs and feet
-    /// (movement, lowest), and whether a burn is behind it. 1 when nothing slows them.
+    /// (movement, lowest), or whatever a custom body has in their place, and whether a burn is behind it. 1 when nothing slows them.
     /// </summary>
     public float GetBodyLimbPenalty(EntityUid body, bool mobility, out bool burn)
     {
@@ -199,9 +208,12 @@ public sealed partial class WolfmedWoundTraitSystem : EntitySystem
             return worst;
 
         var types = mobility ? host.MobilityParts : host.ManipulationParts;
+        // What a custom body walks on or grasps with, whatever it is.
+        var others = !TryComp(body, out BodyComponent? bodyComp) ? null
+            : mobility ? bodyComp.LegEntities : _body.WgGraspers((body, bodyComp));
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
-            if (!types.Contains(bodyPart.PartType))
+            if (!types.Contains(bodyPart.PartType) && others?.Contains(part) != true)
                 continue;
 
             foreach (var wound in _wounds.GetWounds(part))
@@ -229,8 +241,10 @@ public sealed partial class WolfmedWoundTraitSystem : EntitySystem
         if (!TryGetBehavior(wound, out WolfmedArterialBleedBehavior behavior))
             return true;
 
+        // A segment the torso or head is drawn on is as good as a neck.
         return TryComp(part, out BodyPartComponent? bodyPart) &&
-               behavior.TourniquetableParts.Contains(bodyPart.PartType);
+               behavior.TourniquetableParts.Contains(bodyPart.PartType) &&
+               !(TryComp(part, out BodyRigSocketsComponent? sockets) && sockets.Core);
     }
 
     /// <summary>Whether a tourniquet on this part would stop any of the bleeding it is currently doing.</summary>

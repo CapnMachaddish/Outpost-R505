@@ -104,13 +104,11 @@ entities:
         version: 2
         nodes:
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: Bot
           decals:
             17: -3,1
         - node:
-            cleanable: True
             color: '#CD6B6BFF'
             id: BotGreyscale
           decals:
@@ -158,7 +156,6 @@ entities:
           decals:
             1: 2,-1
         - node:
-            cleanable: True
             color: '#5E7C169B'
             id: TrimWarnNorth
           decals:
@@ -170,7 +167,6 @@ entities:
           decals:
             72: 0,2
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnCornerSmallNE
           decals:
@@ -181,7 +177,6 @@ entities:
           decals:
             71: 0,2
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnCornerSmallNW
           decals:
@@ -192,7 +187,6 @@ entities:
           decals:
             73: 0,2
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnCornerSmallSE
           decals:
@@ -203,19 +197,16 @@ entities:
           decals:
             74: 0,2
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnCornerSmallSW
           decals:
             63: 0,-2
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnEndS
           decals:
             58: 0,-5
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnEndW
           decals:
@@ -226,7 +217,6 @@ entities:
           decals:
             75: 0,1
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnLineE
           decals:
@@ -243,7 +233,6 @@ entities:
             36: 0,12
             37: 0,14
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnLineN
           decals:
@@ -254,7 +243,6 @@ entities:
           decals:
             76: 0,1
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnLineS
           decals:
@@ -271,7 +259,6 @@ entities:
             56: 0,-1
             57: 0,-3
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnLineW
           decals:

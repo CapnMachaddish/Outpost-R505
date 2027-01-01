@@ -1,4 +1,5 @@
 using Content.Shared._WG.Newbie;
+using Content.Shared._WG.StartupPopups;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -53,7 +54,7 @@ public sealed partial class WGNewbieWelcomeSystem : EntitySystem
     /// </summary>
     public void GreetAll()
     {
-        if (!_cfg.GetCVar(WGNewbieCVars.Welcome))
+        if (!_cfg.GetCVar(WGNewbieCVars.Welcome) || !WGStartupPopups.Allowed(_cfg))
             return;
 
         var hours = _cfg.GetCVar(WGNewbieCVars.Hours);

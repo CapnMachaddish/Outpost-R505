@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client._WG.Humanoid;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Client.Stylesheets;
@@ -45,9 +46,21 @@ public sealed partial class StyleWolfgate
     public const string StyleClassSexIconOn = "SexIconOn";
     public const string StyleClassSexIconOff = "SexIconOff";
 
+    /// <summary>A label or icon in one of the skin's hues that tell kinds of thing apart, by its place in <see cref="WolfgateSkin.Spectrum"/>.</summary>
+    public static string StyleClassHue(int hue)
+    {
+        return $"Hue{hue}";
+    }
+
     /// <summary>Rules for the character creator: cards, headings, tabs, primary/toggle/link buttons, slot cards and swatches.</summary>
     private StyleRule[] CreatorRules()
     {
+        var hues = new StyleRule[_skin.Spectrum.Length];
+        for (var i = 0; i < hues.Length; i++)
+        {
+            hues[i] = Element<Label>().Class(StyleClassHue(i)).Prop(Label.StylePropertyFontColor, _skin.Spectrum[i]);
+        }
+
         var card = new StyleBoxFlat
         {
             BackgroundColor = GlassRaised.WithAlpha(0.85f),
@@ -218,6 +231,6 @@ public sealed partial class StyleWolfgate
                 .Prop(Control.StylePropertyModulateSelf, Accent),
             Element<ContainerButton>().Class(WolfgateColorPicker.StyleClassSwatch).Pseudo(ContainerButton.StylePseudoClassPressed)
                 .Prop(Control.StylePropertyModulateSelf, Text),
-        };
+        }.Concat(hues).ToArray();
     }
 }

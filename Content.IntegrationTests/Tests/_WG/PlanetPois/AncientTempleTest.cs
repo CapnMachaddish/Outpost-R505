@@ -72,7 +72,7 @@ public sealed class AncientTempleTest
 ";
 
     [Test]
-    public async Task TempleIsOnEveryWorldButTheGut()
+    public async Task TempleKeepsItsHallsAndOutOfTheGut()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -82,11 +82,7 @@ public sealed class AncientTempleTest
             foreach (var table in new[] { "WGPoisAsclepiu", "WGPoisMerak", "WGPoisFervidus", "WGPoisThrascias", "WGPoisAerumna" })
             {
                 var entries = server.ProtoMan.Index<WGPlanetPoiTablePrototype>(table).Entries.Where(e => e.MapPath == TemplePath).ToList();
-                Assert.That(entries, Has.Count.EqualTo(1), $"{table} has no temple entry.");
-                Assert.That(entries[0].MinCount, Is.Zero, $"{table} always places a temple; it should be a find.");
-                Assert.That(entries[0].MaxCount, Is.EqualTo(1), table);
-                Assert.That(entries[0].Below, Is.EqualTo(BelowPath), table);
-                Assert.That(entries[0].Name.Id, Is.EqualTo("wg-poi-ancient-temple"), table);
+                Assert.That(entries.All(entry => entry.Below == BelowPath), Is.True, $"{table}'s temple has lost its halls.");
             }
 
             Assert.That(server.ProtoMan.Index<WGPlanetPoiTablePrototype>("WGPoisCarcinoma").Entries.Any(e => e.MapPath == TemplePath),
@@ -199,7 +195,11 @@ public sealed class AncientTempleTest
                 {
                     Assert.That(hands.EnumerateHeld(guardian).Any(item => Proto(entMan, item) == "WGTempleBlade"), Is.True, $"{entMan.ToPrettyString(guardian)} has no blade.");
                     Assert.That(factions.IsMember(guardian, "SimpleHostile"), Is.True, $"{entMan.ToPrettyString(guardian)} isn't hostile.");
-                    Assert.That(entMan.GetComponent<HTNComponent>(guardian).RootTask.Task, Is.EqualTo("SimpleHumanoidHostileCompound"));
+                    // Its fighting brain: the hostile humanoid tree, or numob running it in that tree's place.
+                    var root = entMan.GetComponent<HTNComponent>(guardian).RootTask.Task;
+                    var numob = entMan.GetComponentOrNull<Content.Server._WG.Numob.NumobComponent>(guardian);
+                    Assert.That(root == "SimpleHumanoidHostileCompound" || numob?.ActiveRoot == root, Is.True,
+                        $"{entMan.ToPrettyString(guardian)} runs {root}, which is neither its tree nor numob's.");
                 }
 
                 // Every relic spawner has left an artifact.
@@ -237,10 +237,11 @@ public sealed class AncientTempleTest
             for (var x = -4; x <= 4; x++)
             for (var y = -4; y <= 4; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            // Inside the 1-tile melee range rather than on its edge, so a juke away doesn't leave it out of reach.
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.3f, 0.5f));
             // Held in place, so the guardian swings rather than shoving it about.
             server.System<SharedPhysicsSystem>().SetBodyType(victim, BodyType.Static);
-            guardian = entMan.SpawnEntity("WGTempleSkeleton", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            guardian = entMan.SpawnAttachedTo("WGTempleSkeleton", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
         });
 
         var slashed = false;

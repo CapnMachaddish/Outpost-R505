@@ -50,14 +50,14 @@ public sealed class WGFeedbackBatch1104bTest
 
         await server.WaitAssertion(() =>
         {
-            var station = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = em.Spawn(null, MapCoordinates.Nullspace);
             em.EnsureComponent<StationMemberComponent>(map.Grid).Station = station;
             // A spawner off the grid belongs to no station, so the free one gets a tile of its own.
             server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
             var godfather = new Vector2(0.5f, 0.5f);
             var other = new Vector2(1.5f, 0.5f);
-            em.SpawnEntity("SpawnPointGodfather", new EntityCoordinates(map.Grid, godfather));
-            var observer = em.SpawnEntity("SpawnPointObserver", new EntityCoordinates(map.Grid, other));
+            em.SpawnAttachedTo("SpawnPointGodfather", new EntityCoordinates(map.Grid, godfather));
+            var observer = em.SpawnAttachedTo("SpawnPointObserver", new EntityCoordinates(map.Grid, other));
 
             for (var i = 0; i < 12; i++)
             {
@@ -94,13 +94,13 @@ public sealed class WGFeedbackBatch1104bTest
 
         await server.WaitAssertion(() =>
         {
-            var viewer = em.SpawnEntity("MobHuman", map.GridCoords);
+            var viewer = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
-            var reclaimer = em.SpawnEntity("MaterialReclaimer", map.GridCoords);
+            var reclaimer = em.SpawnAttachedTo("MaterialReclaimer", map.GridCoords);
             em.GetComponent<ApcPowerReceiverComponent>(reclaimer).NeedsPower = false;
         });
         await pair.RunTicksSync(10);
-        await server.WaitAssertion(() => trash = em.SpawnEntity("FoodPacketCheesieTrash", map.GridCoords));
+        await server.WaitAssertion(() => trash = em.SpawnAttachedTo("FoodPacketCheesieTrash", map.GridCoords));
         await pair.RunTicksSync(150);
 
         await server.WaitAssertion(() =>
@@ -163,7 +163,7 @@ public sealed class WGFeedbackBatch1104bTest
         await server.WaitPost(() =>
         {
             var em = server.EntMan;
-            body = em.SpawnEntity("MobHuman", map.GridCoords);
+            body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
                 .WithCustomMarkings(new List<CustomMarking> { new(hash, CustomMarkingPlacement.Skin) });
@@ -221,8 +221,8 @@ public sealed class WGFeedbackBatch1104bTest
         await server.WaitPost(() =>
         {
             server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(0, 1), map.Tile.Tile);
-            em.SpawnEntity(wall, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            user = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            em.SpawnAttachedTo(wall, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
         });
         await pair.RunTicksSync(5);
 
@@ -251,13 +251,13 @@ public sealed class WGFeedbackBatch1104bTest
 
         await server.WaitPost(() =>
         {
-            lizard = em.SpawnEntity("MobReptilian", map.GridCoords);
+            lizard = em.SpawnAttachedTo("MobReptilian", map.GridCoords);
             var species = server.ProtoMan.Index<SpeciesPrototype>("Reptilian");
             server.System<WGBiotypeSystem>().Apply(lizard, biotype, species);
             var claws = em.GetComponent<ClawsComponent>(lizard);
             claws.ClawStage = claws.Claws[2];
             em.Dirty(lizard, claws);
-            var cutters = em.SpawnEntity("Wirecutter", map.GridCoords);
+            var cutters = em.SpawnAttachedTo("Wirecutter", map.GridCoords);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(lizard, cutters), Is.True);
             server.System<SharedInteractionSystem>().UserInteraction(lizard, map.GridCoords, lizard);
         });

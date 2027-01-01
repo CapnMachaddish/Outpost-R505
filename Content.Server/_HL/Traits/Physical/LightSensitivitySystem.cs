@@ -1,6 +1,7 @@
 // WOLFGATE(Species): ported from HardLight (Shadekin traits)
 using Content.Server._Starlight;
 using Content.Server._Starlight.Shadekin;
+using Content.Server._WG.Species; // WOLFGATE(Species)
 using Content.Shared._HL.Traits.Physical;
 using Content.Shared._Starlight;
 using Content.Shared._Starlight.Shadekin;
@@ -34,6 +35,7 @@ public sealed class LightSensitivitySystem : EntitySystem
     [Dependency] private readonly ShadekinSystem _shadekin = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IComponentFactory _compFactory = default!;
+    [Dependency] private WGEyewearShadeSystem _wgEyewear = default!; // WOLFGATE(Species)
 
     // Cached thresholds resolved from the shadekin prototype; invalidated on prototype reload.
     private SortedDictionary<FixedPoint2, ShadekinState>? _thresholds;
@@ -58,7 +60,7 @@ public sealed class LightSensitivitySystem : EntitySystem
                 return _thresholds;
 
             if (_proto.TryIndex(ShadekinProto, out var proto)
-                && proto.TryGetComponent<ShadekinComponent>(out var shadekin, _compFactory))
+                && proto.TryComp<ShadekinComponent>(out var shadekin, _compFactory))
             {
                 _thresholds = shadekin.Thresholds;
             }
@@ -67,7 +69,7 @@ public sealed class LightSensitivitySystem : EntitySystem
                 Log.Error($"Could not read light-exposure thresholds from prototype '{ShadekinProto}'; falling back to default curve.");
                 _thresholds = new()
                 {
-                    { FixedPoint2.New(0.8f), ShadekinState.Low },
+                    { FixedPoint2.New(0.4f), ShadekinState.Low }, // WOLFGATE(RaceShadekin): was 0.8, as on MobShadekin
                     { FixedPoint2.New(5), ShadekinState.Annoying },
                     { FixedPoint2.New(10), ShadekinState.High },
                     { FixedPoint2.New(15), ShadekinState.Extreme },
@@ -98,22 +100,26 @@ public sealed class LightSensitivitySystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var comp, out var _))
         {
-            if (HasComp<ShadekinComponent>(uid))
-                continue; // ShadekinSystem handles shadekins
-
+            // WOLFGATE(Performance): the timer is checked before the shadekin lookup
             if (curTime < comp.NextUpdate)
                 continue;
 
             comp.NextUpdate = curTime + comp.UpdateCooldown;
 
+            if (HasComp<ShadekinComponent>(uid))
+                continue; // ShadekinSystem handles shadekins
+
             // Discretize to the 1-5 ShadekinState scale via the shared mapping, off the shadekin's own
             // YAML thresholds, so thresholds (burnThreshold, slowdownThreshold) and the alert behave
             // identically for non-shadekins as they do for shadekins.
             var raw = _shadekin.GetLightExposure(uid);
-            comp.CurrentLightExposure = (int) ShadekinSystem.GetLightExposureLevel(Thresholds, raw);
+            var was = comp.CurrentLightExposure;
+            comp.CurrentLightExposure = (int) _wgEyewear.Felt(uid, ShadekinSystem.GetLightExposureLevel(Thresholds, raw)); // WOLFGATE(Species): covering eyewear lowers it
 
             ApplyBurnDamage(uid, comp);
-            _speed.RefreshMovementSpeedModifiers(uid);
+            // WOLFGATE(Performance): the slowdown depends on nothing else that changes
+            if (comp.CurrentLightExposure != was)
+                _speed.RefreshMovementSpeedModifiers(uid);
             _alerts.ShowAlert(uid, LightExposureAlert, (short) comp.CurrentLightExposure);
         }
     }

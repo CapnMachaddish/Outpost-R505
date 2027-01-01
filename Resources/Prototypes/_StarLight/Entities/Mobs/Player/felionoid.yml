@@ -4,3 +4,12 @@
   name: Urist Felionoid
   parent: BaseMobFelionoid
   id: MobFelionoid
+  # WOLFGATE(RaceFelionoid) START: what a big cat can do
+  components:
+  - type: WGStalker
+    leapSound:
+      collection: FelionoidGrowls
+  - type: WGPrideHost
+    clawSound:
+      collection: WGWolfmedWoundFlesh
+  # WOLFGATE END

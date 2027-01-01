@@ -281,6 +281,6 @@ public sealed partial class WGManifestSystem : EntitySystem
     private void PlayEntry(EntityUid uid, WGEntryStyle style)
     {
         if (style == WGEntryStyle.Bluespace)
-            Spawn(BluespaceEffect, Transform(uid).Coordinates);
+            SpawnAttachedTo(BluespaceEffect, Transform(uid).Coordinates);
     }
 }

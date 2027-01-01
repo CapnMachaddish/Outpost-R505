@@ -1,3 +1,4 @@
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -8,9 +9,8 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Server._WG.Cleaning;
 
-/// <summary>
-/// Washes the cleanable decals off the tile at the target key, as a cleanbot does once it reaches it.
-/// </summary>
+/// <summary>Wash the selected tile.</summary>
+[NumobRequires]
 public sealed partial class WGCleanTileOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;
@@ -25,6 +25,10 @@ public sealed partial class WGCleanTileOperator : HTNOperator
     /// <summary>Reagent units one wash may spend; each decal costs a quarter unit.</summary>
     [DataField]
     public float Budget = 10f;
+
+    /// <summary>Whether the wash also scrubs Wolfmed blood splats off the tile, a wall's included.</summary>
+    [DataField]
+    public bool Stains;
 
     public override void Initialize(IEntitySystemManager sysManager)
     {
@@ -52,7 +56,10 @@ public sealed partial class WGCleanTileOperator : HTNOperator
         }
 
         var tile = _map.TileIndicesFor(gridUid, grid, target);
-        if (_cleaning.CleanTile(gridUid, grid, tile, Budget) <= 0f)
+        var spent = _cleaning.CleanTile(gridUid, grid, tile, Budget);
+        if (Stains && spent < Budget)
+            spent += _entManager.System<Content.Server._WG.Wolfmed.Gore.WolfmedGoreSystem>().CleanTile(gridUid, grid, tile, Budget - spent);
+        if (spent <= 0f)
             return HTNOperatorStatus.Failed;
 
         if (_entManager.TryGetComponent<AbsorbentComponent>(owner, out var absorbent))

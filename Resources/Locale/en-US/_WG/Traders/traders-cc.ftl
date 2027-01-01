@@ -1,49 +1,49 @@
 # NPC traders added to Caelestinus Central (Docs/Wolfgate/Traders/plan.md)
 
 ## Otho Kessler - EVA outfitter (astro_trader.yml)
-trader-astro-greeting = Suit up or ship out?
-trader-astro-farewell = Mind the airlock cycle.
+trader-astro-greeting = Going outside?
+trader-astro-farewell = Check your seals before you cycle out.
 trader-astro-prompt-shop = What have you got for sale?
-trader-astro-response-shop = Suits, mag-boots, jetpacks - if it keeps you alive out there, I've got it.
+trader-astro-response-shop = I've got suits, magboots and jetpacks. What size do you wear?
 trader-astro-prompt-who = Who are you?
-trader-astro-response-who = Name's Otho Kessler. I've fitted crews for vacuum work longer than most of you have been breathing station air. EVA suits, hardsuits, pilot's kit - buy it before you undock, the hull doesn't care how sorry you are.
+trader-astro-response-who = Otho Kessler. I fit EVA suits. If it pinches here, it'll still pinch six hours into a hull repair.
 
 ## Reeva Okafor - salvage equipment dealer (salvage_trader.yml)
-trader-salvage-greeting = Come to gear up for the field?
-trader-salvage-farewell = Watch your footing out there.
+trader-salvage-greeting = Heading out on salvage?
+trader-salvage-farewell = Hope you find something good.
 trader-salvage-prompt-shop = What have you got for sale?
-trader-salvage-response-shop = Everything a salvager needs to crack rock and come home with something to show for it.
+trader-salvage-response-shop = Drills, crushers, kinetic accelerators. How much room have you got in the hold?
 trader-salvage-prompt-who = What do you do?
-trader-salvage-response-who = Reeva Okafor. Ran expeditions out past the belt for a decade before my knees said no more debris fields. Now I keep the salvage crews stocked - crushers, kinetic accelerators, drills, the works.
+trader-salvage-response-who = I'm Reeva Okafor. Ten years on salvage crews out past the belt. These days my knees can just about manage the walk to this counter.
 
 ## Marcus Delgado - flatpack wholesaler (flatpack_trader.yml)
-trader-flatpack-greeting = Looking to fold out a new machine?
-trader-flatpack-farewell = Mind the crate corners on your way out.
+trader-flatpack-greeting = What are you building?
+trader-flatpack-farewell = Leave room to unpack it.
 trader-flatpack-prompt-shop = What have you got for sale?
-trader-flatpack-response-shop = Fabricators, airlocks, an FTL drive if you've got the hull for it - name the machine, I'll box it up.
+trader-flatpack-response-shop = I've got airlocks and fabricators. Even an FTL drive if you're doing a full refit.
 trader-flatpack-prompt-who = Who are you?
-trader-flatpack-response-who = Marcus Delgado, flatpack broker. I never touch a wrench myself - I just make sure every machine worth having ships flat and folds out on your deck plate. Cheaper than a shipyard refit, if you ask me.
+trader-flatpack-response-who = Marcus Delgado. I sell the flatpacks. You'll have to find someone else to put them together.
 
 ## Pip Yoon - hardware store clerk (tools_trader.yml)
 trader-tools-greeting = Need a hand with something?
-trader-tools-farewell = Bring it back if it breaks - within reason.
+trader-tools-farewell = Good luck with the repairs.
 trader-tools-prompt-shop = What have you got for sale?
-trader-tools-response-shop = Hand tools, cable, RCDs, ship repair kits - if it fixes something, it's on my shelf.
+trader-tools-response-shop = Cable, hand tools, repair kits... Were you after an RCD?
 trader-tools-prompt-who = What do you do?
-trader-tools-response-who = Pip Yoon, I run the hardware counter. Half the station's held together with what I sell - screwdrivers to RCDs to the odd nanite applicator. Ask if you don't see it, I probably have it in the back.
+trader-tools-response-who = I'm Pip Yoon. I run the hardware counter. I used to lend out my own tools until I saw how many screwdrivers this station goes through.
 
 ## Wilhelmina Farrow - clothier (clothes_trader.yml)
-trader-clothes-greeting = Looking sharp or looking warm?
+trader-clothes-greeting = Need a change of clothes?
 trader-clothes-farewell = Wear it well.
 trader-clothes-prompt-shop = What have you got for sale?
-trader-clothes-response-shop = Backpacks, jumpsuits, shoes - plain, sturdy, and it'll actually fit you.
+trader-clothes-response-shop = Shoes are over here. I've got bags and jumpsuits too.
 trader-clothes-prompt-who = Who are you?
-trader-clothes-response-who = Wilhelmina Farrow. I've dressed half of Caelestinus Central out of the back of this stall - nothing fancy, just clean uniforms and good boots that won't fall apart on shift one.
+trader-clothes-response-who = Wilhelmina Farrow. If you've seen someone walking around Central in a uniform two sizes too big, they haven't been to see me yet.
 
 ## John Wolfgate
 trader-wolfgate-greeting = John Wolfgate. Good to see you.
 trader-wolfgate-farewell = Tell them Wolfgate sent you.
 trader-wolfgate-prompt-shop = What have you got for sale?
-trader-wolfgate-response-shop = Only the good stuff. Have a look.
+trader-wolfgate-response-shop = Here's what came in this week.
 trader-wolfgate-prompt-who = Who are you?
-trader-wolfgate-response-who = John Wolfgate. My name's on the gate, the station and half the crates in the hold. Anything built under that name ends up on my shelves before it ends up anywhere else.
+trader-wolfgate-response-who = John Wolfgate. Yes, like the gate. Here, you can read it off the side of the crate.

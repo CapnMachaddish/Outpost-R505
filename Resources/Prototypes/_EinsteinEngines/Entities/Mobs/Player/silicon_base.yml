@@ -35,6 +35,7 @@
   - type: DoAfter
   - type: RotationVisuals
     horizontalRotation: 90
+  - type: WGMeleeCombatant # WOLFGATE(MeleeCombat): IPCs fight with guard, parry, dodge and windups like other species
   - type: Examiner
     # - type: Recyclable
     #   safe: false
@@ -257,7 +258,7 @@
   - type: HumanoidAppearance
     species: IPC
   - type: Body
-    prototype: IPC
+    prototype: WGIpcChassis # WOLFGATE(RaceSynth): the IPC body with a spare bay, an energy coil and a converter
     requiredLegs: 2
   - type: Ensnareable
     sprite: Objects/Misc/ensnare.rsi

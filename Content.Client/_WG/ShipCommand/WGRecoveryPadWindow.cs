@@ -11,7 +11,7 @@ namespace Content.Client._WG.ShipCommand;
 /// The recovery pad console: everyone the pad reaches, the dead and the worst hurt first, each with a recall button. A recall of someone
 /// alive and awake takes a second press to confirm. The ship's owner sees who may use the pad, and can change it.
 /// </summary>
-public sealed class WGRecoveryPadWindow : FancyWindow
+public sealed partial class WGRecoveryPadWindow : FancyWindow
 {
     [Dependency] private IGameTiming _timing = default!;
 

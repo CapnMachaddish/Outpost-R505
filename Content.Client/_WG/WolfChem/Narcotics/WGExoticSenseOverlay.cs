@@ -13,7 +13,7 @@ namespace Content.Client._WG.WolfChem.Narcotics;
 /// The exotic matter sense: a soft violet light on the local player's screen, over the rock it points to or at the
 /// edge of the view towards it.
 /// </summary>
-public sealed class WGExoticSenseOverlay : Overlay
+public sealed partial class WGExoticSenseOverlay : Overlay
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IEntityManager _entities = default!;

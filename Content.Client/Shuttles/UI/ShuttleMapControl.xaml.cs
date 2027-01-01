@@ -247,6 +247,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
                 continue;
 
             var mapCoords = _shuttles.GetMapCoordinates(mapObj);
+            if (mapCoords.MapId == MapId.Nullspace) continue; // WOLFGATE: its map or grid is gone until the next ping
 
             var relativePos = Vector2.Transform(mapCoords.Position, matty);
             relativePos = relativePos with { Y = -relativePos.Y };
@@ -325,7 +326,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
 
             // Check if it even intersects the viewport.
             var coords = EntManager.GetCoordinates(exclusion.Coordinates);
-            var mapCoords = _xformSystem.ToMapCoordinates(coords);
+            var mapCoords = _xformSystem.ToMapCoordinates(coords, false); // WOLFGATE: one whose map or grid is gone is skipped below
             var enlargedBounds = viewBox.Enlarged(exclusion.Range);
 
             if (mapCoords.MapId != ViewingMap ||
@@ -632,7 +633,8 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             if (mapO is not ShuttleBeaconObject beacon)
                 continue;
 
-            var beaconCoords = _xformSystem.ToMapCoordinates(EntManager.GetCoordinates(beacon.Coordinates));
+            var beaconCoords = _xformSystem.ToMapCoordinates(EntManager.GetCoordinates(beacon.Coordinates), false); // WOLFGATE: its map or grid can be gone
+            if (beaconCoords.MapId == MapId.Nullspace) continue; // WOLFGATE: not drawn at the map's centre instead
             var position = Vector2.Transform(beaconCoords.Position, mapTransform);
             var localPos = ScalePosition(position with {Y = -position.Y});
 
@@ -683,7 +685,7 @@ public sealed partial class ShuttleMapControl : BaseShuttleControl
             if (mapObj is not ShuttleBeaconObject beaconObj)
                 continue;
 
-            var beaconCoords = _xformSystem.ToMapCoordinates(EntManager.GetCoordinates(beaconObj.Coordinates));
+            var beaconCoords = _xformSystem.ToMapCoordinates(EntManager.GetCoordinates(beaconObj.Coordinates), false); // WOLFGATE: one whose map or grid is gone is skipped below
 
             if (beaconCoords.MapId != ViewingMap)
                 continue;

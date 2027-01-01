@@ -26,10 +26,10 @@ public sealed class WGCorpseRadarTest
             var mobs = entMan.System<MobStateSystem>();
             var radar = entMan.System<WGCorpseRadarSystem>();
 
-            var player = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var mind = minds.CreateMind(pair.Client.User!.Value);
             minds.TransferTo(mind, player);
-            var npc = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var npc = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             mobs.ChangeMobState(player, MobState.Dead);
             mobs.ChangeMobState(npc, MobState.Dead);

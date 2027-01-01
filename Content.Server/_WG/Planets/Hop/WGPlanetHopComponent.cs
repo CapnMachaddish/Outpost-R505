@@ -62,6 +62,10 @@ public sealed partial class WGPlanetHopComponent : Component
     [ViewVariables]
     public EntityUid? HoldMap;
 
+    /// <summary>Where the hull was set down on the hold map, unturned. A cancelled jump has no later pose.</summary>
+    [ViewVariables]
+    public Vector2 HoldPosition;
+
     [ViewVariables]
     public EntityUid? Visualizer;
 

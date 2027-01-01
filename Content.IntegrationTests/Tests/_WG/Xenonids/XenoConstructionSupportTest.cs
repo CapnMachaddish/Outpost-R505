@@ -49,20 +49,20 @@ public sealed class XenoConstructionSupportTest
             if (eastWest)
             {
                 // walls left and right of the door; the drone stands below it
-                entities.SpawnEntity(wallProto, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-                entities.SpawnEntity(wallProto, new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+                entities.SpawnAttachedTo(wallProto, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+                entities.SpawnAttachedTo(wallProto, new EntityCoordinates(map.Grid, 2.5f, 0.5f));
             }
             else
             {
-                entities.SpawnEntity(wallProto, new EntityCoordinates(map.Grid, 1.5f, 1.5f));
-                entities.SpawnEntity(wallProto, new EntityCoordinates(map.Grid, 1.5f, -0.5f));
+                entities.SpawnAttachedTo(wallProto, new EntityCoordinates(map.Grid, 1.5f, 1.5f));
+                entities.SpawnAttachedTo(wallProto, new EntityCoordinates(map.Grid, 1.5f, -0.5f));
             }
 
             var hives = entities.System<SharedXenoHiveSystem>();
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            hives.SetHive(entities.SpawnEntity("XenoWeeds", doorCoords), hive);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            hives.SetHive(entities.SpawnAttachedTo("XenoWeeds", doorCoords), hive);
 
-            drone = entities.SpawnEntity("WGTestXenoDoorBuilder", eastWest ? new EntityCoordinates(map.Grid, 1.5f, -0.5f) : new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            drone = entities.SpawnAttachedTo("WGTestXenoDoorBuilder", eastWest ? new EntityCoordinates(map.Grid, 1.5f, -0.5f) : new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(drone, hive);
             var plasma = entities.GetComponent<XenoPlasmaComponent>(drone);
             entities.System<XenoPlasmaSystem>().SetPlasma((drone, plasma), plasma.MaxPlasma);

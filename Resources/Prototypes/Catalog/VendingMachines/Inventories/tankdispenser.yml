@@ -1,17 +1,20 @@
 - type: vendingMachineInventory
   id: TankDispenserEVAInventory
   startingInventory:
+  # WOLFGATE(Feedback) START: unlimited, as the other vendors are; each was 10
 #    EmergencyOxygenTankFilled: 5 # Frontier
 #    ExtendedEmergencyOxygenTankFilled: 5 # Frontier
-    AirTankFilled: 10
-    DoubleEmergencyAirTankFilled: 10
-    OxygenTankFilled: 10
-    DoubleEmergencyOxygenTankFilled: 10
+    AirTankFilled: 4294967295
+    DoubleEmergencyAirTankFilled: 4294967295
+    OxygenTankFilled: 4294967295
+    DoubleEmergencyOxygenTankFilled: 4294967295
 #    EmergencyNitrogenTankFilled: 5 # Frontier
 #    ExtendedEmergencyNitrogenTankFilled: 5 # Frontier
-    NitrogenTankFilled: 10
-    DoubleEmergencyNitrogenTankFilled: 10
-    WaterVaporTankFilled: 10 # Goob, Feroxi
+    NitrogenTankFilled: 4294967295
+    DoubleEmergencyNitrogenTankFilled: 4294967295
+    WaterVaporTankFilled: 4294967295 # Goob, Feroxi
+  # WOLFGATE END
+    WGDoubleEmergencyPlasmaTankFilled: 10 # WOLFGATE(InnateOrgans): refills for plasma lungs; limited, as plasma burns and sells
 
 - type: vendingMachineInventory
   id: TankDispenserEngineeringInventory

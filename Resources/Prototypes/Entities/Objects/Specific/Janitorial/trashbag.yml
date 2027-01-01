@@ -22,6 +22,15 @@
       tags:
         - Cartridge
         - Trash
+  # WOLFGATE(Cleaning) START: paper sheets go in by hand, but no sweep or magnet takes them
+  - type: WGHandInsert
+    whitelist:
+      requireAll: true # cash has the Paper tag, books have the Paper component
+      components:
+      - Paper
+      tags:
+      - Paper
+  # WOLFGATE END
   - type: UseDelay
     delay: 0.5
   - type: Tag

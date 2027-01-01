@@ -11,5 +11,7 @@
   - RightHandIPC
   - LeftFootIPC
   - RightFootIPC
+  - WGBodyRigTailIPC # WOLFGATE(BodyRig): limbs only custom bodies have
+  - WGBodyRigSegmentIPC # WOLFGATE(BodyRig): limbs only custom bodies have
   - OrganIPCEyes
   - OrganIPCPump

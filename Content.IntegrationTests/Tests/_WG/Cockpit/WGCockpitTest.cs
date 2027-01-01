@@ -120,9 +120,9 @@ public sealed class WGCockpitTest : InteractionTest
         EntityUid uniform = default;
         await Server.WaitAssertion(() =>
         {
-            console = SEntMan.SpawnEntity("ComputerShuttle", MapData.GridCoords);
-            chair = SEntMan.SpawnEntity("Chair", MapData.GridCoords);
-            uniform = SEntMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", MapData.GridCoords);
+            console = SEntMan.SpawnAttachedTo("ComputerShuttle", MapData.GridCoords);
+            chair = SEntMan.SpawnAttachedTo("Chair", MapData.GridCoords);
+            uniform = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", MapData.GridCoords);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(SPlayer, uniform, "jumpsuit"), Is.True);
             SEntMan.EnsureComponent<PilotComponent>(SPlayer);
             SEntMan.System<ShuttleConsoleSystem>().AddPilot(console, SPlayer, SEntMan.GetComponent<ShuttleConsoleComponent>(console));
@@ -308,7 +308,7 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That(plots, Has.Length.GreaterThanOrEqualTo(5));
             Assert.That(plots.All(plot => plot.WgCockpitControls), Is.True,
                 "Navigation, hull, strategic, docking and access plots must share cockpit interactions.");
-            var pages = new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-systems", "wg-cockpit-alarms" };
+            var pages = new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-engines", "wg-cockpit-systems", "wg-cockpit-alarms" };
             foreach (var theme in new[] { WolfgateSkins.Retro.Id, WolfgateSkins.Futurist.Id })
             {
                 settings.SetCVar(WolfgateCVars.UiStyle, theme);
@@ -416,6 +416,10 @@ public sealed class WGCockpitTest : InteractionTest
                 Assert.That(tcas.VisibleInTree, Is.True, "Collision warning lamps must stay available while operating guns.");
                 Assert.That(Bottom(guns), Is.LessThanOrEqualTo(tcas.GlobalPosition.Y));
                 Assert.That(Bottom(tcas), Is.LessThanOrEqualTo(size.Y - 8));
+                var drive = Named<Control>(hud, "DampenerModeButtons");
+                Assert.That(drive.VisibleInTree, Is.True, "Cruise, Drive and Park stay in reach while operating guns.");
+                Assert.That(drive.GlobalPosition.Y, Is.GreaterThanOrEqualTo(Bottom(guns)));
+                Assert.That(Bottom(drive), Is.LessThanOrEqualTo(tcas.GlobalPosition.Y));
                 Assert.That(guns.Width, Is.GreaterThanOrEqualTo(320));
                 Assert.That(guns.GlobalPosition.X + guns.Width, Is.LessThan(viewport.GlobalPosition.X));
                 Assert.That(Named<Control>(hud, "CockpitFlight").Visible, Is.False);
@@ -451,6 +455,8 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That(battery.SelectedWeapons, Is.EquivalentTo(new[] { weapon.NetEntity }));
             var sessionsOnGuns = gunMessages.OfType<WGCockpitGunnerySessionMessage>().Count();
             hud.SelectGunnery(false);
+            Assert.That(Ancestors(Named<Control>(hud, "DampenerModeButtons"), hud), Does.Contain(Named<Control>(hud, "CockpitFlight")),
+                "The drive row goes back to the flight panel.");
             Assert.That(battery.SelectedWeapons, Is.EquivalentTo(new[] { weapon.NetEntity }),
                 "Returning to FLIGHT must retain the selection for the next GUNS session.");
             Assert.That(gunMessages.OfType<WGCockpitGunnerySessionMessage>().Count(), Is.EqualTo(sessionsOnGuns),
@@ -504,6 +510,26 @@ public sealed class WGCockpitTest : InteractionTest
             window.UpdateShieldShuntSnapshot(new WGShipShieldShuntState(true, true, 0.76f, MathF.PI / 2f, 0.65f, MathF.PI / 2f));
             SyncHud(hud);
             Assert.That(shieldPanel.Visible, Is.True, "Installing a shield generator brings the shield controls back.");
+            var gunLock = Named<WGCockpitGunLockLamp>(hud, "CockpitGunLock");
+            Assert.That(gunLock.Visible, Is.False, "With the guns free the lock lamp stays dark.");
+            window.UpdateShieldShuntSnapshot(new WGShipShieldShuntState(true, false, 0f, MathF.PI / 2f, 0.65f, MathF.PI / 2f) { GunLockSeconds = 5 });
+            SyncHud(hud);
+            Layout(hud, new Vector2(1600, 900));
+            Assert.That(gunLock.VisibleInTree, Is.True, "A shield collapse that locks the guns lights the lamp over the world view.");
+            Assert.That(gunLock.Seconds, Is.EqualTo(5));
+            Assert.That(gunLock.GlobalPosition.Y, Is.GreaterThanOrEqualTo(viewport.GlobalPosition.Y));
+            Assert.That(Bottom(gunLock), Is.LessThanOrEqualTo(Bottom(viewport)));
+            Assert.That(gunLock.GlobalPosition.X, Is.GreaterThanOrEqualTo(viewport.GlobalPosition.X));
+            Assert.That(Right(gunLock), Is.LessThanOrEqualTo(Right(viewport)));
+            Assert.That(gunLock.MouseFilter, Is.EqualTo(Control.MouseFilterMode.Ignore), "The lamp must not take aiming or firing clicks.");
+            window.UpdateShieldShuntSnapshot(new WGShipShieldShuntState(true, true, 0.05f, MathF.PI / 2f, 0.65f, MathF.PI / 2f) { GunsHeld = true });
+            SyncHud(hud);
+            Assert.That(gunLock.VisibleInTree, Is.True, "A ship too hot to fire through its field lights the lamp too.");
+            Assert.That(gunLock.Held, Is.True);
+            Assert.That(gunLock.Seconds, Is.Zero);
+            window.UpdateShieldShuntSnapshot(new WGShipShieldShuntState(true, true, 0.76f, MathF.PI / 2f, 0.65f, MathF.PI / 2f));
+            SyncHud(hud);
+            Assert.That(gunLock.Visible, Is.False, "The lamp goes out when the lock ends.");
             var cockpitShip = Named<ShipScreen>(hud, "ShipContainer");
             cockpitShip.UpdateStatus(new ShipStatusMessage(null, new List<ShipTileStatus>(),
                 new ShipStatusSummary { DamagedTiles = 3, WorstIntegrity = 0.5f }));
@@ -629,7 +655,7 @@ public sealed class WGCockpitTest : InteractionTest
         EntityUid ghost = default;
         await Server.WaitAssertion(() =>
         {
-            ghost = SEntMan.SpawnEntity("MobObserver", MapData.GridCoords);
+            ghost = SEntMan.SpawnAttachedTo("MobObserver", MapData.GridCoords);
             Server.PlayerMan.SetAttachedEntity(ServerSession, ghost);
         });
         await RunTicks(5);
@@ -666,8 +692,8 @@ public sealed class WGCockpitTest : InteractionTest
         EntityUid console = default;
         await Server.WaitAssertion(() =>
         {
-            console = SEntMan.SpawnEntity("ComputerShuttle", MapData.GridCoords);
-            var chair = SEntMan.SpawnEntity("Chair", MapData.GridCoords);
+            console = SEntMan.SpawnAttachedTo("ComputerShuttle", MapData.GridCoords);
+            var chair = SEntMan.SpawnAttachedTo("Chair", MapData.GridCoords);
             SEntMan.EnsureComponent<PilotComponent>(SPlayer);
             SEntMan.System<ShuttleConsoleSystem>().AddPilot(console, SPlayer, SEntMan.GetComponent<ShuttleConsoleComponent>(console));
             Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(SPlayer, SPlayer, chair), Is.True);
@@ -840,8 +866,8 @@ public sealed class WGCockpitTest : InteractionTest
         EntityUid console = default;
         await Server.WaitAssertion(() =>
         {
-            console = SEntMan.SpawnEntity("ComputerShuttle", MapData.GridCoords);
-            var chair = SEntMan.SpawnEntity("Chair", MapData.GridCoords);
+            console = SEntMan.SpawnAttachedTo("ComputerShuttle", MapData.GridCoords);
+            var chair = SEntMan.SpawnAttachedTo("Chair", MapData.GridCoords);
             SEntMan.EnsureComponent<PilotComponent>(SPlayer);
             SEntMan.System<ShuttleConsoleSystem>().AddPilot(console, SPlayer, SEntMan.GetComponent<ShuttleConsoleComponent>(console));
             Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(SPlayer, SPlayer, chair), Is.True);
@@ -951,7 +977,7 @@ public sealed class WGCockpitTest : InteractionTest
                     {
                         var context = $"round {round}";
                         chat.Focus();
-                        Assert.That(ui.KeyboardFocused, Is.SameAs(input), context);
+                        Assert.That(ui.KeyboardFocused, Is.SameAs(input.Edit), context); // the text box inside the chat input
                         Assert.That(controller.Enter(window), Is.True, context);
                         Assert.That(input.IsInsideTree, $"{context}: the chat input takes text in the cockpit");
                         Say($"in the cockpit {round}");
@@ -964,7 +990,7 @@ public sealed class WGCockpitTest : InteractionTest
                         Assert.That(screen.GetWidget<ResizableChatBox>(), Is.SameAs(chat), $"{context}: the screen knows its chat box again");
                         Assert.That(log.EntryCount, Is.EqualTo(4 + round), $"{context}: the refill shows every line");
                         chat.Focus();
-                        Assert.That(ui.KeyboardFocused, Is.SameAs(input), $"{context}: the chat takes focus after the cockpit");
+                        Assert.That(ui.KeyboardFocused, Is.SameAs(input.Edit), $"{context}: the chat takes focus after the cockpit");
                     }
                 }
                 finally
@@ -1128,7 +1154,7 @@ public sealed class WGCockpitTest : InteractionTest
             var settings = Client.ResolveDependency<IConfigurationManager>();
             window.UpdateShieldShuntSnapshot(new WGShipShieldShuntState(true, true, 0.76f, MathF.PI / 2f, 0.65f, MathF.PI / 2f));
             SyncHud(hud);
-            var pages =new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-systems", "wg-cockpit-alarms" };
+            var pages =new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-engines", "wg-cockpit-systems", "wg-cockpit-alarms" };
             var expand = Named<Button>(hud, "CockpitMfdExpand");
             foreach (var theme in new[] { WolfgateSkins.Retro.Id, WolfgateSkins.Futurist.Id })
             {
@@ -1258,7 +1284,7 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That((fresh.PanelsSwapped, fresh.MfdExpanded, fresh.MfdMaximised), Is.EqualTo((true, true, false)),
                 "A new cockpit opens in the arrangement the pilot last set.");
             Assert.That(Named<Control>(fresh, "CockpitMfdSelectors").Children.OfType<Button>().Where(button => button.Visible).Select(button => button.Pressed),
-                Is.EqualTo(new[] { false, false, true, false, false, false, false }),
+                Is.EqualTo(new[] { false, false, true, false, false, false, false, false }),
                 "A new cockpit opens on the MFD page the pilot last chose.");
         });
     }
@@ -1461,8 +1487,8 @@ public sealed class WGCockpitTest : InteractionTest
         EntityUid console = default;
         await Server.WaitAssertion(() =>
         {
-            console = SEntMan.SpawnEntity("ComputerShuttle", MapData.GridCoords);
-            var chair = SEntMan.SpawnEntity("Chair", MapData.GridCoords);
+            console = SEntMan.SpawnAttachedTo("ComputerShuttle", MapData.GridCoords);
+            var chair = SEntMan.SpawnAttachedTo("Chair", MapData.GridCoords);
             SEntMan.EnsureComponent<PilotComponent>(SPlayer);
             SEntMan.System<ShuttleConsoleSystem>().AddPilot(console, SPlayer, SEntMan.GetComponent<ShuttleConsoleComponent>(console));
             Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(SPlayer, SPlayer, chair), Is.True);
@@ -1596,13 +1622,13 @@ public sealed class WGCockpitTest : InteractionTest
         {
             for (var x = 0; x < 8; x++)
                 MapSystem.SetTile(MapData.Grid, new Vector2i(x, 0), MapData.Tile.Tile);
-            mount = SEntMan.SpawnEntity(null, new EntityCoordinates(MapData.Grid.Owner, weaponAt));
-            ownWall = SEntMan.SpawnEntity("WGCockpitTestWall", new EntityCoordinates(MapData.Grid.Owner, new Vector2(3.5f, 0.5f)));
+            mount = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(MapData.Grid.Owner, weaponAt));
+            ownWall = SEntMan.SpawnAttachedTo("WGCockpitTestWall", new EntityCoordinates(MapData.Grid.Owner, new Vector2(3.5f, 0.5f)));
             var foreign = MapMan.CreateGridEntity(MapId);
             Transform.SetLocalPosition(foreign.Owner, new Vector2(0, 5));
             MapSystem.SetTile(foreign.Owner, foreign.Comp, Vector2i.Zero, MapData.Tile.Tile);
             foreignGrid = foreign.Owner;
-            foreignWall = SEntMan.SpawnEntity("WGCockpitTestWall", new EntityCoordinates(foreign.Owner, new Vector2(0.5f, 0.5f)));
+            foreignWall = SEntMan.SpawnAttachedTo("WGCockpitTestWall", new EntityCoordinates(foreign.Owner, new Vector2(0.5f, 0.5f)));
         });
         await RunTicks(10);
         await Client.WaitAssertion(() =>
@@ -1688,8 +1714,8 @@ public sealed class WGCockpitTest : InteractionTest
         EntityUid chair = default;
         await Server.WaitAssertion(() =>
         {
-            console = SEntMan.SpawnEntity("ComputerShuttle", MapData.GridCoords);
-            chair = SEntMan.SpawnEntity("Chair", MapData.GridCoords);
+            console = SEntMan.SpawnAttachedTo("ComputerShuttle", MapData.GridCoords);
+            chair = SEntMan.SpawnAttachedTo("Chair", MapData.GridCoords);
             SEntMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(console);
             SEntMan.RemoveComponent<Content.Shared.Access.Components.AccessReaderComponent>(console);
         });
@@ -2088,7 +2114,7 @@ public sealed class WGCockpitTest : InteractionTest
         Assert.That(Descendants(shields).OfType<Slider>().Single().Width, Is.GreaterThan(100),
             "The permanent shield power slider must remain usable.");
         var buttons = selectors.Children.OfType<Button>().Where(button => button.Visible).ToArray();
-        Assert.That(buttons, Has.Length.EqualTo(8));
+        Assert.That(buttons, Has.Length.EqualTo(9));
         foreach (var button in buttons)
         {
             Assert.That(button.GlobalPosition.X, Is.GreaterThanOrEqualTo(mfd.GlobalPosition.X));
@@ -2175,7 +2201,7 @@ public sealed class WGCockpitTest : InteractionTest
     private static readonly string[] PanelNames =
     {
         "CockpitBrand", "CockpitInstruments", "CockpitTcas", "CockpitCamera", "CockpitFlight", "CockpitGunneryModes",
-        "CockpitGunnery", "CockpitTranslation", "CockpitMfd", "CockpitComms", "CockpitShields",
+        "CockpitGunnery", "CockpitGunneryDrive", "CockpitTranslation", "CockpitMfd", "CockpitComms", "CockpitShields",
     };
 
     /// <summary>Presses the panel buttons to reach an arrangement; Swap Panel is off while maximised, so that is undone first.</summary>

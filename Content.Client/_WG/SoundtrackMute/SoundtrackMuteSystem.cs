@@ -1,3 +1,4 @@
+using Content.Client._WG.Audio.InternetSound;
 using Content.Client._WG.JukeboxVolume;
 using Content.Client.Audio;
 using Content.Client.Instruments;
@@ -11,13 +12,14 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._WG.SoundtrackMute;
 
-/// <summary>Fades background music out while a jukebox or MIDI instrument is in range.</summary>
+/// <summary>Fades background music out while a jukebox, boombox or MIDI instrument is in range.</summary>
 public sealed partial class SoundtrackMuteSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private ContentAudioSystem _contentAudio = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private InternetSoundSourceSystem _internetSounds = default!;
 
     private const float CheckInterval = 1f;
 
@@ -57,7 +59,7 @@ public sealed partial class SoundtrackMuteSystem : EntitySystem
         if (_untilCheck <= 0f)
         {
             _untilCheck += CheckInterval;
-            _audible = IsJukeboxAudible() || IsInstrumentAudible();
+            _audible = IsJukeboxAudible() || IsInstrumentAudible() || _internetSounds.AnyAudible();
         }
 
         _level.Update(_audible, frameTime);

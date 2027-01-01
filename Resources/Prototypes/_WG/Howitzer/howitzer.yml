@@ -1,0 +1,117 @@
+- type: Tag
+  id: WGHowitzerShell
+
+- type: entity
+  id: WGHowitzerMuzzleFlash
+  parent: MuzzleFlashEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    # The barrel ends 24 px from the pivot. The scaled flash starts 16.5 px behind its center.
+    offset: 1.25, 0
+    scale: 1.5, 1.5
+
+- type: entity
+  id: WGHowitzerShell
+  parent: BaseBulletTriggerSpent
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Ammo
+    muzzleFlash: WGHowitzerMuzzleFlash
+  - type: Tag
+    tags: [ WGHowitzerShell ]
+  - type: ShipWeaponProjectile
+  - type: Projectile
+    damage:
+      types:
+        Structural: 3200
+        Piercing: 80
+  # One shuttle wall consumes the penetration available against standard hull plating.
+  - type: ArmorPiercing
+    piercingThickness: 5
+  - type: Sprite
+    sprite: _Mono/Objects/SpaceArtillery/shells.rsi
+    layers:
+    - state: 90mmAP
+  - type: TimedDespawn
+    lifetime: 3
+  - type: RadarBlip
+    scale: 0.8
+    shape: circle
+    radarColor: "#FFFFFF"
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    deleteAfterExplosion: false
+    totalIntensity: 3
+    intensitySlope: 5
+    maxIntensity: 1.5
+    tileBreakScale: 0
+    maxTileBreak: 0
+    canCreateVacuum: false
+
+- type: entity
+  id: WGWeaponTurretHowitzer
+  parent: [ BallisticArtilleryCartridge, BallisticArtilleryTier3HP ]
+  components:
+  - type: StaticPrice
+    price: 11000
+  - type: Sprite
+    sprite: _WG/Howitzer/howitzer.rsi
+    layers:
+    - state: idle
+      # Ship guns fire south at zero rotation. The source faces north.
+      rotation: 180
+  - type: WGHowitzerVisuals
+  - type: Appearance
+  - type: FireControlRotate
+  - type: AmmoCounter
+  - type: WirelessNetworkConnection
+    range: 500
+  - type: GunSignalControl
+  - type: Gun
+    fireRate: 0.4
+    projectileSpeed: 650
+    minAngle: 0
+    maxAngle: 0
+    recoil: 20
+    shootThermalSignature: 16000000
+    soundGunshot:
+      collection: WGRcsmCannonWW2
+      params:
+        pitch: 0.9
+  - type: SpaceArtillery
+    powerUsePassive: 1200
+    powerUseActive: 0
+  - type: Actions
+  - type: BallisticAmmoProvider
+    infiniteUnspawned: true
+    cycleable: false
+    capacity: 1
+    proto: WGHowitzerShell
+    whitelist:
+      tags: [ WGHowitzerShell ]
+  - type: RadarBlip
+    radarColor: "#FF0000"
+    scale: 2
+    visibleFromOtherGrids: true
+  - type: ShipGunType
+    shipType: Ballistic
+  - type: ShipGunClass
+    shipClass: Medium
+  - type: ShipRepairable
+    repairTime: 20
+    repairCost: 90
+  - type: HardpointAnchorableOnly
+    class: Ballistic
+    size: Medium
+
+- type: entity
+  id: WGFlatpackTurretHowitzer
+  parent: BaseFlatpack
+  components:
+  - type: Flatpack
+    entity: WGWeaponTurretHowitzer
+  - type: StaticPrice
+    price: 11000

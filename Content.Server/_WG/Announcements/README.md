@@ -10,6 +10,9 @@ the top centre of each player's screen: a coloured tag, a short line, the sender
 warning or message-colour styling, optional flashing, and a duration (0 keeps it until clicked). Chat, sound and chip
 can each be turned off; the window previews the chip and the chat text as they will look.
 
+The Overwatch console's announcement, typed out large over the game view, is wrapped and centred there by
+`WGScreenText`.
+
 Entry points: `WGAnnounceCommand`, `WGAnnounceEui` and `WGAnnounceSystem` (checks and sends) on the server;
 `WGAnnounceWindow` and `WGAnnouncementChipSystem` (draws chips) on the client; `WGAnnounceFormat` builds the chat
 text for both the server and the preview.
@@ -32,16 +35,22 @@ text for both the server and the preview.
 
 ### Client
 
+- [`Content.Client/_WG/Announcements/OverwatchAnnouncementOverlay.Layout.cs`](../../../Content.Client/_WG/Announcements/OverwatchAnnouncementOverlay.Layout.cs)
 - [`Content.Client/_WG/Announcements/WGAnnounceEui.cs`](../../../Content.Client/_WG/Announcements/WGAnnounceEui.cs)
 - [`Content.Client/_WG/Announcements/WGAnnouncementChip.xaml`](../../../Content.Client/_WG/Announcements/WGAnnouncementChip.xaml)
 - [`Content.Client/_WG/Announcements/WGAnnouncementChip.xaml.cs`](../../../Content.Client/_WG/Announcements/WGAnnouncementChip.xaml.cs)
 - [`Content.Client/_WG/Announcements/WGAnnouncementChipSystem.cs`](../../../Content.Client/_WG/Announcements/WGAnnouncementChipSystem.cs)
 - [`Content.Client/_WG/Announcements/WGAnnounceWindow.xaml`](../../../Content.Client/_WG/Announcements/WGAnnounceWindow.xaml)
 - [`Content.Client/_WG/Announcements/WGAnnounceWindow.xaml.cs`](../../../Content.Client/_WG/Announcements/WGAnnounceWindow.xaml.cs)
+- [`Content.Client/_WG/Announcements/WGScreenText.cs`](../../../Content.Client/_WG/Announcements/WGScreenText.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Announcements/WGAnnounceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Announcements/WGAnnounceTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/Announcements/WGScreenTextTest.cs`](../../../Content.Tests/_WG/Announcements/WGScreenTextTest.cs)
 
 ### Localization
 
@@ -49,6 +58,9 @@ text for both the server and the preview.
 
 ## Non-modular edits
 
+- [`Content.Client/_Rat/Overwatch/OverwatchAnnouncementOverlay.cs`](../../../Content.Client/_Rat/Overwatch/OverwatchAnnouncementOverlay.cs)
+  - the layout is in _WG
+  - wrapped to the game view and centred in it, measured by what is really drawn
 - [`Content.Client/Administration/UI/Tabs/AdminTab/AdminTab.xaml`](../../../Content.Client/Administration/UI/Tabs/AdminTab/AdminTab.xaml): roleplay announcement window next to the plain one
 
 <!-- WOLFGATE-GENERATED END -->

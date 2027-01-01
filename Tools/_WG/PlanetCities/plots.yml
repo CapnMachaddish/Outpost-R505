@@ -1,0 +1,115 @@
+# What cut_plots.py cuts out of maps we have. A box is x0,y0,x1,y1 in the map's own tiles, outer walls included, and
+# front is the side of the map its street is on.
+
+# Ground beside a building that is smaller than its plot.
+yard: FloorConcrete
+
+# What becomes something else. A plot can be broken into, and its lights work without a cable.
+replace:
+  WallConcreteIndestructible: WallConcrete
+  PlastitaniumWindowIndestructible: PlastitaniumWindow
+  BlastDoorIndestructible: BlastDoor
+  N14BlastDoorExteriorIndestructible: BlastDoor
+  Poweredlight: AlwaysPoweredWallLight
+  PoweredlightLED: AlwaysPoweredLightLED
+  PoweredlightSodium: AlwaysPoweredLightSodium
+  PoweredSmallLight: AlwaysPoweredWallLight
+  PoweredDimSmallLight: AlwaysPoweredWallLight
+  PoweredLEDSmallLight: AlwaysPoweredLightLED
+  PoweredWarmSmallLight: AlwaysPoweredLightSodium
+  NebulaLightFlamp: AlwaysPoweredWallLight
+  SyndicateMicrowave: KitchenMicrowave
+  # What it fills itself with can be a rifle.
+  ClosetMaintenanceFilledRandomMono: ClosetMaintenance
+
+# What stays behind: wiring, stairs to floors a plot doesn't have, the ground war's spawns and marks, people, and weapons
+# and money.
+drop:
+- Cable.*
+- (Large)?APC.*
+- Substation.*
+- SMES.*
+- GeneratorWallmount.*
+- .*Ladder.*
+- SpawnPoint.*
+- SpawnMobWeapon.*
+- .*Turret.*
+- .*(Trap|Landmine|Tripwire).*
+- .*WeaponSpawner
+- SpawnDungeonLoot(Spesos|Armory.*)
+- (AmmoBox|Magazine|Weapon|Grenade).*
+- SpaceCash.*
+- (VehicleKey|SpawnVehicle).*
+- (Portable|Scrap)Generator.*
+- WGPoi.*
+- Mob.*
+- WGMinigame.*
+- (PDV|TSF)ThiefBeacon
+- TSFNaniteCanister.*
+- CrocusBeacon.*
+- WarpPoint.*
+- BiomeSource.*
+- WindowTimedSeal.*
+- FloraTree.*
+- Crocus(Stump|StrippedTree)
+
+maps:
+# Monolith's Crocus, the street level. A plot has the license of the map it comes from, so these stay beside it.
+- map: Resources/Maps/_Mono/Crocus/jianghui_industrial_1.yml
+  to: Resources/Maps/_Mono/Crocus/Plots
+  plots:
+  - {name: diner, district: bars, box: "-20,63,0,71"}
+  - {name: canteen, district: bars, box: "-39,49,-23,56", front: North}
+  - {name: lounge, district: bars, box: "-34,38,-23,44", front: North}
+  - {name: clinic, district: clinics, box: "14,44,29,56", front: North}
+  - {name: infirmary, district: clinics, box: "1,49,6,56", front: North}
+  - {name: gun_shop, district: shops, box: "-34,30,-20,36"}
+  - {name: book_shop, district: shops, box: "-54,56,-46,67"}
+  - {name: radio_shop, district: shops, box: "23,-10,32,-2", front: East}
+  - {name: arcade_block, district: shops, box: "34,33,57,57"}
+  - {name: depot, district: shops, box: "-63,26,-46,36", front: North}
+  - {name: flats, district: homes, box: "-61,43,-46,51"}
+  - {name: flat_long, district: homes, box: "-15,48,-2,56", front: North}
+  - {name: flat_corner, district: homes, box: "-15,30,-3,38", front: North}
+  - {name: flat_small, district: homes, box: "-4,36,6,44", front: North}
+  - {name: flat_yard, district: homes, box: "-15,38,-7,44", front: West}
+  - {name: tower_lobby, district: homes, box: "-35,63,-25,71"}
+  - {name: garage, district: industrial, box: "11,35,29,41", front: North}
+  - {name: fuel_yard, district: industrial, box: "-33,15,-13,25"}
+  - {name: workshop, district: industrial, box: "25,19,35,29", front: North}
+  - {name: warehouse, district: warehouses, box: "14,-29,25,-11"}
+
+# Wolfgate's own planet sites.
+- map: Resources/Maps/_WG/PlanetPois/verda_house_1.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  - {name: verda_house, district: homes, box: "0,4,10,11"}
+- map: Resources/Maps/_WG/PlanetPois/verda_small_house.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  - {name: verda_small_house, district: homes, box: "0,-7,8,3", front: West}
+- map: Resources/Maps/_WG/PlanetPois/verda_corner_house.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  - {name: verda_corner_house, district: homes, box: "-2,-7,4,0"}
+- map: Resources/Maps/_WG/PlanetPois/atalis_house.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  - {name: atalis_house, district: homes, box: "-15,5,-4,12"}
+- map: Resources/Maps/_WG/PlanetPois/greenhouse.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  - {name: greenhouse, district: lots, box: "-7,-11,0,0"}
+- map: Resources/Maps/_WG/PlanetPois/mechanic_shop.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  # Its porch lies outside of the box, so the opening to it gets windows.
+  - {name: mechanic, district: industrial, box: "0,0,14,10", add: [{proto: Window, at: "6,0"}, {proto: Window, at: "7,0"}]}
+- map: Resources/Maps/_WG/PlanetPois/verda_gas_station.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  - {name: gas_station, district: shops, box: "-3,-4,8,2"}
+- map: Resources/Maps/_WG/PlanetPois/roadside_inn.yml
+  to: Resources/Maps/_WG/PlanetCities/Plots
+  plots:
+  - {name: inn, district: bars, box: "-7,0,12,14"}

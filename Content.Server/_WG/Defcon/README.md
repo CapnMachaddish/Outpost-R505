@@ -14,7 +14,7 @@ least five minutes at the current level. All of it is tuned in the `wgDefconProf
 
 Each change goes out through the `Announcements` module: a banner (with the top reasons on a rise) and a chip. Every
 change plays the profile's `alarm`, then the level's `callout` once the alarm ends; a level's `siren` (DEFCON 1's)
-plays alongside the alarm. PDAs show `DEFCON: n` under the war level. Admins drive it from the Sector DEFCON panel (Wolfgate admin tab, `wg_defconpanel`: set or lock a level, with or
+plays alongside the alarm. While it is on, the PDA alert line shows the DEFCON in place of the legacy colour alert. Admins drive it from the Sector DEFCON panel (Wolfgate admin tab, `wg_defconpanel`: set or lock a level, with or
 without an announcement, unlock, bias the score, score it now, and see each source's share) or with `wg_defcon`
 (`status`, `set`, `lock`, `unlock`, `bias`, `eval`).
 
@@ -76,6 +76,8 @@ without an announcement, unlock, bias the score, score it now, and see each sour
 
 - [`Content.Server/PDA/PdaSystem.cs`](../../PDA/PdaSystem.cs)
   - refresh PDAs on a DEFCON change
-  - DEFCON line under the war level
+  - the sector DEFCON replaces the legacy alert level while it is on
+- [`Resources/Locale/en-US/alert-levels/alert-levels.ftl`](../../../Resources/Locale/en-US/alert-levels/alert-levels.ftl): legacy alert levels are plain colour alerts, the sector DEFCON is its own
+- [`Resources/Locale/en-US/pda/pda-component.ftl`](../../../Resources/Locale/en-US/pda/pda-component.ftl): the line names either a plain colour alert or the sector DEFCON, which carries its own number
 
 <!-- WOLFGATE-GENERATED END -->

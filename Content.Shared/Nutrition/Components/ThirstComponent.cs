@@ -17,7 +17,7 @@ public sealed partial class ThirstComponent : Component
     public float BaseDecayRate = 0.075f; // 0.1->0.075
 
     [ViewVariables(VVAccess.ReadWrite)]
-    [AutoNetworkedField]
+    [AutoNetworkedField, DataField] // WOLFGATE(Shards): a body that comes back from disk still knows it
     public float ActualDecayRate;
 
     [DataField, AutoNetworkedField, ViewVariables(VVAccess.ReadWrite)]

@@ -1,6 +1,8 @@
 chat-radio-ussp = USSP TACCOMM
 chat-radio-ussp-command = USSP STRATCOMM
-chat-radio-letoferol = Letoferol Chimera Hivemind
+# WOLFGATE(Chimera) START: the radio channel is gone; chimeras talk on the Letoferol collective mind
+# chat-radio-letoferol = Letoferol Chimera Hivemind
+# WOLFGATE END
 chat-radio-cortical-borer = Cortical Borer Hivemind
 chat-radio-remnants = Remnants
 chat-radio-monolithic = Monolith Connection

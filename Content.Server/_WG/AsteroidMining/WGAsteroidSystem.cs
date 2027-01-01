@@ -485,7 +485,7 @@ public sealed partial class WGAsteroidSystem : EntitySystem
                     break;
             }
 
-            var spawned = Spawn(boulder, new EntityCoordinates(mapUid, position));
+            var spawned = SpawnAttachedTo(boulder, new EntityCoordinates(mapUid, position));
             _transform.SetWorldRotation(spawned, _random.NextAngle());
             Inherit(parent, spawned, typical);
         }
@@ -543,7 +543,7 @@ public sealed partial class WGAsteroidSystem : EntitySystem
     /// <summary>Spawns the flash, shockwave, chips and dust of a breaking rock.</summary>
     private void SpawnCrackEffect(MapCoordinates center, EntityUid mapUid, float radius, Color veins, bool violent)
     {
-        var effect = Spawn(CrackEffect, new EntityCoordinates(mapUid, center.Position));
+        var effect = SpawnAttachedTo(CrackEffect, new EntityCoordinates(mapUid, center.Position));
         var comp = Comp<WGAsteroidCrackEffectComponent>(effect);
         comp.Radius = radius;
         comp.VeinColor = veins;
@@ -580,7 +580,7 @@ public sealed partial class WGAsteroidSystem : EntitySystem
 
         foreach (var (position, direction) in spots)
         {
-            var spawned = Spawn(fragment, new EntityCoordinates(mapUid, position));
+            var spawned = SpawnAttachedTo(fragment, new EntityCoordinates(mapUid, position));
             _transform.SetWorldRotation(spawned, rotation + _random.NextFloat(-0.5f, 0.5f));
             // Thrown apart, then the grid's damping settles them a few metres out.
             _physics.SetLinearVelocity(spawned, velocity + direction * _random.NextFloat(1.5f, 2.5f));
@@ -720,7 +720,7 @@ public sealed partial class WGAsteroidSystem : EntitySystem
                 continue;
             }
 
-            var spawned = Spawn(pending.Grid, new EntityCoordinates(pending.Map, pending.Position));
+            var spawned = SpawnAttachedTo(pending.Grid, new EntityCoordinates(pending.Map, pending.Position));
             _transform.SetWorldRotation(spawned, _random.NextAngle());
             if (TryComp<WGAsteroidGridComponent>(spawned, out var spawnedGrid) && spawnedGrid.RockUid is { } rock &&
                 TryComp<WGAsteroidComponent>(rock, out var rockComp))

@@ -66,10 +66,12 @@ public sealed partial class WGCrashScenarioSystem : EntitySystem
     /// <summary>Existing civilian hulls with enclosed crew spaces and room for wreck survivors.</summary>
     public static readonly string[] VesselIds =
     {
-        "Guppy", "Peregrine", "Rosetta", "Pillbox",
+        "Guppy", "Peregrine", "Pillbox",
         "Arribane", "Noble", "Sakuratsu", "Shuilian",
         "Spessbite", "Takeaway", "Tiger", "Zhuangzi",
     };
+
+    private static readonly ProtoId<WGPlanetSurfacePrototype> Aerumna = "WGSurfaceAerumna";
 
     private readonly Dictionary<int, Scenario> _scenarios = new();
     private TimeSpan _nextUpdate;
@@ -244,7 +246,15 @@ public sealed partial class WGCrashScenarioSystem : EntitySystem
         QueueDel(scenario.Station);
     }
 
-    /// <summary>Finds or builds a random registered planet network.</summary>
+    /// <summary>Crashlanded skips the xenonid homeworld and worlds behind rifts.</summary>
+    public bool CanCrashOn(EntityUid planet)
+    {
+        return !TerminatingOrDeleted(planet)
+               && CompOrNull<WGSectorPlanetComponent>(planet)?.Surface != Aerumna
+               && !(Transform(planet).MapUid is { } system && HasComp<Content.Server._WG.Rests.WGPocketComponent>(system));
+    }
+
+    /// <summary>Finds or builds a random registered planet network that a crash may come down on.</summary>
     private bool TryChoosePlanet(out WGPlanetNetworkComponent network, out string planetName)
     {
         network = default!;
@@ -253,7 +263,7 @@ public sealed partial class WGCrashScenarioSystem : EntitySystem
         _random.Shuffle(planets);
         foreach (var planet in planets)
         {
-            if (TerminatingOrDeleted(planet))
+            if (!CanCrashOn(planet))
                 continue;
             EntityUid networkUid;
             if (planet.Comp.Network is { } existing && TryGetEntity(existing, out var found)

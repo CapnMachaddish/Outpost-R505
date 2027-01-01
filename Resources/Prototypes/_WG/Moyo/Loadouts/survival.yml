@@ -1,0 +1,34 @@
+# The abyssal survival kit (Entities/Objects/Survival/survival_kit.yml) in every group that hands out a survival
+# box, Moyo only, as the synthetic box is handed out.
+- type: loadout
+  id: WGEmergencyMoyo
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: WGEffectSpeciesMoyo
+  storage:
+    back:
+    - WGBoxSurvivalMoyo
+
+# The contractor-style groups are hidden and filled from fallbacks, so the kit there hides rather than shows its gate.
+- type: loadout
+  id: WGContractorBoxSurvivalMoyo
+  name: abyssal survival kit
+  hideEffects:
+  - !type:GroupLoadoutEffect
+    proto: WGEffectSpeciesMoyo
+  storage:
+    back:
+    - WGBoxSurvivalMoyo
+
+# A prisoner is issued a bare air tank and no box. A Moyo's air is water: two bottles, one pocketed where the tank
+# would go and one in hand, since a prisoner has no bag.
+- type: loadout
+  id: WGPrisonerWaterMoyo
+  name: water bottles
+  hideEffects:
+  - !type:GroupLoadoutEffect
+    proto: WGEffectSpeciesMoyo
+  equipment:
+    pocket2: DrinkWaterBottleFull
+  inhand:
+  - DrinkWaterBottleFull

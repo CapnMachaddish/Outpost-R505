@@ -30,8 +30,10 @@
 - type: startingGear
   id: CCServiceWorkerGear
   equipment:
-    head: ClothingHeadHatBellhop
-    gloves: ClothingHandsGlovesColorWhite
+    # WOLFGATE(StationRoles) START: the hat and gloves are loadout choices now
+    # head: ClothingHeadHatBellhop
+    # gloves: ClothingHandsGlovesColorWhite
+    # WOLFGATE END
     id: CCServiceWorkerPDA
   storage:
     back:

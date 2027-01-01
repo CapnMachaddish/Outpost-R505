@@ -30,6 +30,22 @@ public sealed class CustomMarkingRulesTest
         });
     }
 
+    /// <summary>A shared entry is offered to every character, a kept one only to its own.</summary>
+    [Test]
+    public void OfferedToTest()
+    {
+        var shared = new CustomMarkingEntry(1, "Shared", HashA, CustomMarkingPlacement.Skin);
+        var kept = shared with { Slot = 2 };
+        Assert.Multiple(() =>
+        {
+            Assert.That(shared.OfferedTo(null), Is.True, "a character not saved yet sees shared markings");
+            Assert.That(shared.OfferedTo(5), Is.True);
+            Assert.That(kept.OfferedTo(2), Is.True);
+            Assert.That(kept.OfferedTo(3), Is.False, "another character doesn't");
+            Assert.That(kept.OfferedTo(null), Is.False, "nor does one not saved yet");
+        });
+    }
+
     [Test]
     public void CleanNameTest()
     {
@@ -74,6 +90,50 @@ public sealed class CustomMarkingRulesTest
         Assert.That(CustomMarkingRules.Clean(many, 1000), Has.Count.EqualTo(CustomMarkingRules.MaxWornCap), "the setting can't lift the cap");
     }
 
+    /// <summary>Eight markings by default, and one in each underwear slot on top of them wherever it sits in the list.</summary>
+    [Test]
+    public void UnderwearIsFreeTest()
+    {
+        var max = CustomMarkingCVars.MaxWorn.DefaultValue;
+        Assert.That(max, Is.EqualTo(8));
+
+        var id = 0;
+        CustomMarking Next(CustomMarkingPlacement placement) => new((++id).ToString("x64"), placement);
+
+        var top = Next(CustomMarkingPlacement.UndergarmentTop);
+        var bottom = Next(CustomMarkingPlacement.UndergarmentBottom);
+        var socks = Next(CustomMarkingPlacement.UndergarmentSocks);
+        var skin = Enumerable.Range(0, max).Select(_ => Next(CustomMarkingPlacement.Skin)).ToList();
+        var ninth = Next(CustomMarkingPlacement.Front);
+        var secondTop = Next(CustomMarkingPlacement.UndergarmentTop);
+        var all = new List<CustomMarking>(skin) { bottom, socks };
+        all.Insert(0, top);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(CustomMarkingRules.Clean(all, max), Is.EqualTo(all), "underwear doesn't use up the eight");
+            Assert.That(CustomMarkingRules.Clean(all.Append(ninth).Append(secondTop), max), Is.EqualTo(all), "a ninth and a second top go");
+            Assert.That(CustomMarkingRules.Clean(skin.Append(ninth).Append(socks), max), Is.EqualTo(skin.Append(socks)),
+                "one that doesn't fit doesn't take the underwear after it along");
+            Assert.That(CustomMarkingRules.Clean(new[] { top, secondTop }, max), Has.Count.EqualTo(2), "a second top is worn as one of the eight");
+            Assert.That(CustomMarkingRules.CountWorn(all.Append(secondTop).Select(m => m.Placement)), Is.EqualTo(max + 1));
+            Assert.That(CustomMarkingRules.Clean(new[] { top }, 0), Is.Empty, "a limit of 0 allows none");
+            Assert.That(CustomMarkingRules.HasRoom(skin, CustomMarkingPlacement.UndergarmentTop, max), Is.True);
+            Assert.That(CustomMarkingRules.HasRoom(skin, CustomMarkingPlacement.Skin, max), Is.False);
+        });
+
+        var worn = new List<CustomMarking>(skin);
+        Assert.That(CustomMarkingRules.Toggle(worn, ninth, max), Is.False);
+        Assert.That(CustomMarkingRules.Toggle(worn, top, max), Is.True);
+        Assert.That(CustomMarkingRules.Toggle(worn, secondTop, max), Is.False);
+        Assert.That(worn, Has.Count.EqualTo(max + 1));
+
+        // One moved from the top to the skin takes up room there.
+        var entry = new CustomMarkingEntry(1, "Top", top.Hash, CustomMarkingPlacement.UndergarmentTop);
+        Assert.That(CustomMarkingRules.ApplySaved(worn, entry, entry with { Placement = CustomMarkingPlacement.Skin }, max), Is.True);
+        Assert.That(worn, Is.EqualTo(skin));
+    }
+
     [Test]
     public void StoredFormTest()
     {
@@ -92,6 +152,40 @@ public sealed class CustomMarkingRulesTest
             Assert.That(CustomMarkingRules.FromStored(string.Empty), Is.Empty);
             Assert.That(CustomMarkingRules.FromStored($"junk,{HashA},{HashA}:x,{HashA}:99,:1,{HashA}:1"),
                 Is.EqualTo(new[] { new CustomMarking(HashA, CustomMarkingPlacement.Skin) }), "unreadable pairs are dropped");
+        });
+    }
+
+    /// <summary>A facing can be placed apart. What is stored stays readable to a build that only reads the placement's byte.</summary>
+    [Test]
+    public void SidesTest()
+    {
+        var (placement, sides) = CustomMarkingSides.Set(CustomMarkingPlacement.Skin, 0, CustomMarkingArt.East, CustomMarkingPlacement.Hair);
+        (placement, sides) = CustomMarkingSides.Set(placement, sides, CustomMarkingArt.West, CustomMarkingPlacement.Hair);
+        var ears = new CustomMarking(HashA, placement, sides);
+        var packed = CustomMarkingSides.Pack(placement, sides);
+        var (turned, turnedSides) = CustomMarkingSides.Set(placement, sides, CustomMarkingArt.South, CustomMarkingPlacement.Hair);
+        Assert.Multiple(() =>
+        {
+            Assert.That(ears.PlacementAt(CustomMarkingArt.South), Is.EqualTo(CustomMarkingPlacement.Skin));
+            Assert.That(ears.PlacementAt(CustomMarkingArt.North), Is.EqualTo(CustomMarkingPlacement.Skin));
+            Assert.That(ears.PlacementAt(CustomMarkingArt.East), Is.EqualTo(CustomMarkingPlacement.Hair));
+            Assert.That(ears.PlacementAt(CustomMarkingArt.West), Is.EqualTo(CustomMarkingPlacement.Hair));
+            Assert.That(CustomMarkingSides.Groups(ears), Is.EqualTo(new[] { (CustomMarkingPlacement.Skin, 3), (CustomMarkingPlacement.Hair, 12) }));
+            Assert.That(CustomMarkingRules.FromStored(CustomMarkingRules.ToStored(new[] { ears })), Is.EqualTo(new[] { ears }));
+            Assert.That((CustomMarkingPlacement) (byte) packed, Is.EqualTo(CustomMarkingPlacement.Skin), "an older build reads the front");
+            Assert.That(CustomMarkingSides.Pack(CustomMarkingPlacement.Hair, 0), Is.EqualTo((int) CustomMarkingPlacement.Hair), "stored as before without sides");
+
+            // The front moves alone; the back keeps its own place.
+            Assert.That(turned, Is.EqualTo(CustomMarkingPlacement.Hair));
+            Assert.That(CustomMarkingSides.At(turned, turnedSides, CustomMarkingArt.North), Is.EqualTo(CustomMarkingPlacement.Skin));
+            Assert.That(CustomMarkingSides.At(turned, turnedSides, CustomMarkingArt.East), Is.EqualTo(CustomMarkingPlacement.Hair));
+
+            // Crafted values: underwear on one side, a placement that doesn't exist, and bits past the last facing.
+            Assert.That(CustomMarkingSides.Clean(CustomMarkingPlacement.UndergarmentTop, sides), Is.Zero);
+            Assert.That(CustomMarkingSides.Clean(CustomMarkingPlacement.Skin, (int) CustomMarkingPlacement.UndergarmentTop + 1), Is.Zero);
+            Assert.That(CustomMarkingSides.Clean(CustomMarkingPlacement.Skin, 0xF | 1 << 12), Is.Zero);
+            Assert.That(CustomMarkingRules.Clean(new[] { new CustomMarking(HashA, CustomMarkingPlacement.Skin, 0xF), new CustomMarking(HashA, CustomMarkingPlacement.Skin) }, 8),
+                Has.Count.EqualTo(1), "what comes to the same is worn once");
         });
     }
 

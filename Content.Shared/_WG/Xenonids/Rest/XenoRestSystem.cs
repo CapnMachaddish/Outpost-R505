@@ -5,7 +5,6 @@ using Content.Shared._WG.Xenonids.Construction.Events;
 using Content.Shared._WG.Xenonids.Crest;
 using Content.Shared._WG.Xenonids.Fling;
 using Content.Shared._WG.Xenonids.Fortify;
-using Content.Shared._WG.Xenonids.Gut;
 using Content.Shared._WG.Xenonids.Headbutt;
 using Content.Shared._WG.Xenonids.Leap;
 using Content.Shared._WG.Xenonids.Lunge;
@@ -16,6 +15,7 @@ using Content.Shared._WG.Xenonids.Sweep;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
@@ -51,7 +51,6 @@ public sealed partial class XenoRestSystem : EntitySystem
         SubscribeLocalEvent<XenoRestingComponent, XenoFlingAttemptEvent>(OnXenoRestingFlingAttempt);
         SubscribeLocalEvent<XenoRestingComponent, XenoChargeAttemptEvent>(OnXenoRestingChargettempt);
         SubscribeLocalEvent<XenoRestingComponent, XenoStompAttemptEvent>(OnXenoRestingStompAttempt);
-        SubscribeLocalEvent<XenoRestingComponent, XenoGutAttemptEvent>(OnXenoRestingGutAttempt);
         SubscribeLocalEvent<XenoRestingComponent, XenoScreechAttemptEvent>(OnXenoRestingScreechAttempt);
         SubscribeLocalEvent<XenoRestingComponent, EvasionRefreshModifiersEvent>(OnXenoRestingEvasionRefresh);
         SubscribeLocalEvent<XenoRestingComponent, AttemptMobCollideEvent>(OnXenoRestingMobCollide);
@@ -181,12 +180,6 @@ public sealed partial class XenoRestSystem : EntitySystem
         args.Cancelled = true;
     }
 
-    private void OnXenoRestingGutAttempt(Entity<XenoRestingComponent> xeno, ref XenoGutAttemptEvent args)
-    {
-        _popup.PopupClient(Loc.GetString("rmc-xeno-rest-cant-gut"), xeno, xeno);
-        args.Cancelled = true;
-    }
-
     private void OnXenoRestingScreechAttempt(Entity<XenoRestingComponent> xeno, ref XenoScreechAttemptEvent args)
     {
         _popup.PopupClient(Loc.GetString("rmc-xeno-rest-cant-screech"), xeno, xeno);
@@ -238,5 +231,18 @@ public sealed partial class XenoRestSystem : EntitySystem
 
         // Xeno had no rest action for some reason.
         return false;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        // If a resting xeno tries to move while resting, unrest them if possible.
+        var query = EntityQueryEnumerator<XenoRestingComponent, InputMoverComponent>();
+        while (query.MoveNext(out var xeno, out var rest, out var mover))
+        {
+            if (rest.Running && (mover.HeldMoveButtons & ~MoveButtons.Walk) != 0)
+                TryRestAction(xeno);
+        }
     }
 }

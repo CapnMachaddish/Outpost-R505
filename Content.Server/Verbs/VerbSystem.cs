@@ -84,6 +84,12 @@ namespace Content.Server.Verbs
             // first, lets log the verb. Just in case it ends up crashing the server or something.
             LogVerb(verb, user, target, forced);
 
+            // WOLFGATE(PlayerPanel) START: what staff do to a player goes on the player's timeline; before the verb, as Control Mob moves both of them
+            if (Content.Server._WG.PlayerPanel.WGStaffVerbs.CategoryOf(verb) != null
+                && TryComp(user, out Robust.Shared.Player.ActorComponent? wgActor))
+                RaiseLocalEvent(new Content.Server._WG.PlayerPanel.WGStaffVerbEvent(wgActor.PlayerSession, target, verb));
+            // WOLFGATE END
+
             base.ExecuteVerb(verb, user, target, forced);
         }
 

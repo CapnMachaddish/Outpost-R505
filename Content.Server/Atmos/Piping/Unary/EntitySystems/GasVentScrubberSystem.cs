@@ -67,6 +67,9 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                 return;
 
             var position = _transformSystem.GetGridTilePositionOrDefault(uid);
+            if (WGScrubResting((uid, scrubber), grid, args.Map, position, timeDelta, outlet)) // WOLFGATE(Performance): a scrubber wakes its tile only once it moves gas
+                return;
+
             var environment = _atmosphereSystem.GetTileMixture(grid, args.Map, position, true);
 
             Scrub(timeDelta, scrubber, environment, outlet);
@@ -96,11 +99,13 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
         /// <summary>
         /// True if we were able to scrub, false if we were not.
         /// </summary>
-        public bool Scrub(float timeDelta, float transferRate, ScrubberPumpDirection mode, HashSet<Gas> filterGases, GasMixture? tile, GasMixture destination)
+        /// <param name="maxPressure">Destination pressure at which scrubbing stops, in kPa.</param>
+        public bool Scrub(float timeDelta, float transferRate, ScrubberPumpDirection mode, HashSet<Gas> filterGases, GasMixture? tile, GasMixture destination,
+            float maxPressure = 50 * Atmospherics.OneAtmosphere) // WOLFGATE: an upgraded portable scrubber holds more than a pipe scrubber's limit
         {
             // Cannot scrub if tile is null or air-blocked.
             if (tile == null
-                || destination.Pressure >= 50 * Atmospherics.OneAtmosphere) // Cannot scrub if pressure too high.
+                || destination.Pressure >= maxPressure) // Cannot scrub if pressure too high.
             {
                 return false;
             }

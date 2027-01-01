@@ -1,0 +1,704 @@
+using System.Linq;
+using Content.Client._WG.CustomMarkings.UI;
+using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.GearMounts;
+using Content.Shared._WG.Modsuits.Components;
+using Content.Shared._WG.Underwear;
+using Content.Shared.Humanoid.Markings;
+using Content.Shared.Clothing.Components;
+using Content.Shared.Humanoid;
+using Content.Shared.Inventory;
+using Content.Shared.Preferences;
+using Content.Shared.Roles;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
+using Timer = Robust.Shared.Timing.Timer;
+
+namespace Content.Client._WG.CharacterStudio.UI;
+
+// The character as the game draws it: four dolls, dressed in the rooms that are about clothes, an undressed one the canvas
+// draws under the art, and what the body can do and what is wrong with it.
+public sealed partial class CharacterStudioWindow
+{
+    /// <summary>How long after an edit the dolls catch up with it.</summary>
+    private static readonly TimeSpan PreviewDelay = TimeSpan.FromMilliseconds(120);
+
+    /// <summary>Slots the preview can strip, in the order their toggles show.</summary>
+    private static readonly string[] PreviewSlots =
+        { "jumpsuit", "outerClothing", "gloves", "shoes", "head", "eyes", "mask", "ears", "neck", "back", "belt", "id" };
+
+    /// <summary>What the plain outfit is made of, and where it is in the list.</summary>
+    private static readonly ProtoId<StartingGearPrototype> PlainGear = "WGStudioPlainGear";
+
+    private const int PlainOutfit = 1;
+
+    private readonly EntityUid?[] _dolls = new EntityUid?[BodyRigRules.Facings];
+    private readonly StudioDollView[] _views = new StudioDollView[BodyRigRules.Facings];
+    private readonly ContainerButton[] _facingButtons = new ContainerButton[BodyRigRules.Facings];
+    private readonly List<JobPrototype?> _outfits = new();
+
+    /// <summary>The outfit the dolls are dressed from, by its place in the list.</summary>
+    private int _worn = PlainOutfit;
+
+    /// <summary>The garments of it that were taken off, by slot.</summary>
+    private readonly HashSet<string> _stripped = new();
+
+    /// <summary>The slots that the outfit has something for.</summary>
+    private readonly HashSet<string> _outfitSlots = new();
+
+    /// <summary>The markings worn by the dolls that are not saved as they are, by key: the art and what it is kept under.</summary>
+    private readonly Dictionary<int, (CustomMarkingArt Art, string? Key)> _drafts = new();
+
+    private OptionButton _outfit = default!;
+    private CheckBox _raised = default!;
+    private CheckBox _underwear = default!;
+
+    /// <summary>The same box in the Show menu, for the other rooms.</summary>
+    private CheckBox _showUnderwear = default!;
+
+    /// <summary>The garments the dolls were made to keep on while the rest is hidden.</summary>
+    private UnderwearSlot _keptOn;
+    private Button _errorButton = default!;
+    private StudioText _errorText = default!;
+    private StudioText _status = default!;
+
+    /// <summary>Opens the export folder, shown while the status says a file was saved there.</summary>
+    private Button _openFolder = default!;
+
+    /// <summary>The undressed doll the canvas draws, wearing every marking but the one picked.</summary>
+    private EntityUid? _body;
+
+    /// <summary>What the body is kept under for the dolls: the last one that could be drawn.</summary>
+    private string? _localKey;
+
+    private BodyRigData? _localBody;
+
+    /// <summary>The character the dolls were made of.</summary>
+    private HumanoidCharacterProfile? _dollsOf;
+
+    /// <summary>Whether the dolls were made with a custom body.</summary>
+    private bool _dollsCustom;
+
+    private bool _previewDue;
+
+    /// <summary>Whether the body open can't be drawn, so the dolls keep the last that could.</summary>
+    private bool _stale;
+
+    /// <summary>The task the error shown is about.</summary>
+    private StudioTask? _fault;
+
+    private void ShutdownPreview()
+    {
+        DeleteDolls();
+        if (_localKey != null)
+            _bodies.ForgetLocal(_localKey);
+
+        _localKey = null;
+        foreach (var (_, key) in _drafts.Values)
+        {
+            if (key != null)
+                _markings.ForgetDraft(key);
+        }
+
+        _drafts.Clear();
+        ForgetOldDrafts();
+    }
+
+    /// <summary>Has the dolls catch up with the document shortly, together with the edits made until then.</summary>
+    private void SchedulePreview()
+    {
+        ScheduleDraft();
+        if (_previewDue || _closed.IsCancellationRequested)
+            return;
+
+        _previewDue = true;
+        Timer.Spawn(PreviewDelay, RefreshPreview, _closed.Token);
+    }
+
+    private void RefreshPreview()
+    {
+        _previewDue = false;
+        if (_body == null || (_doc.Body != null) != _dollsCustom)
+        {
+            RebuildDolls();
+            return;
+        }
+
+        _keptOn = WorkedGarment;
+        var old = RegisterBody();
+        foreach (var doll in _dolls.Concat(_outfitDolls).Append(_mover))
+        {
+            Dress(doll);
+        }
+
+        // Only a doll that wears a custom body can be turned, which these may do from now on.
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (_dolls[f] is { } doll)
+                _bodies.SetFacing(doll, Directions[f]);
+        }
+
+        FinishDolls(old);
+    }
+
+    /// <summary>Dresses the canvas' doll after the others, forgets what they all wore before and shows them.</summary>
+    /// <param name="old">What the body was kept under before, as <see cref="RegisterBody"/> gave it.</param>
+    private void FinishDolls(string? old)
+    {
+        DressBody();
+        _bodies.SetFacing(_body!.Value, Directions[Facing]);
+        if (old != null)
+            _bodies.ForgetLocal(old);
+
+        ForgetOldDrafts();
+        _bakedArt = _committed;
+        OnBodyShown?.Invoke(); // WOLFGATE(RaceProtogen): the visor window shows the body too
+        ShowPoses();
+        FollowMover();
+        UpdateStack();
+        UpdateDrawing();
+    }
+
+    /// <summary>
+    /// Keeps the body as it is now for the dolls to wear. One the rules refuse for anything but its size keeps the
+    /// dolls in the last that could be drawn. Returns what the body was kept under before, to be forgotten.
+    /// </summary>
+    private string? RegisterBody()
+    {
+        if (_doc.Body is not { } body)
+        {
+            SetStale(false);
+            var gone = _localKey;
+            _localKey = null;
+            _localBody = null;
+            return gone;
+        }
+
+        // One that was undone to is drawn already, whatever came between.
+        if (ReferenceEquals(body, _localBody))
+        {
+            SetStale(false);
+            return null;
+        }
+
+        var drawable = BodyRigRules.IsDrawable(BodyRigRules.Validate(StudioDocument.Copy(body), BodyRigRules.Limits.Widest));
+        SetStale(!drawable);
+        if (!drawable)
+            return null;
+
+        var old = _localKey;
+        _localKey = _bodies.RegisterLocal(body);
+        _localBody = body;
+        return old;
+    }
+
+    /// <summary>Says while the dolls show an older body than the one open, which nothing else would.</summary>
+    private void SetStale(bool stale)
+    {
+        if (stale == _stale)
+            return;
+
+        _stale = stale;
+        SetStatus(stale ? Loc.GetString("wg-character-studio-dolls-stale") : string.Empty, stale);
+    }
+
+    /// <summary>Dresses the dolls for the room that is open now, if the one before had them dressed otherwise.</summary>
+    private void FollowRoom()
+    {
+        var clothing = _mode == StudioMode.Clothing;
+        if (_dollsWear == (Dressed, clothing))
+            return;
+
+        // What limbs wear can't be seen on dolls that wear nothing.
+        if (clothing && _worn == 0)
+            WearOutfit(PlainOutfit);
+
+        RebuildDolls();
+    }
+
+    /// <summary>Makes every doll again, for what they are dressed in or the kind of body they have.</summary>
+    private void RebuildDolls()
+    {
+        _dollsWear = (Dressed, _mode == StudioMode.Clothing);
+        DeleteDolls();
+        ReadCharacter();
+        if (_character == null)
+            return;
+
+        _dollsOf = _character;
+        _keptOn = WorkedGarment;
+        var old = RegisterBody();
+        _dollsCustom = _doc.Body != null;
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            var doll = MakeDoll();
+            _dolls[f] = doll;
+            _views[f].Doll = doll;
+            _bodies.SetFacing(doll, Directions[f]);
+        }
+
+        if (_movementOpen && _doc.Body != null)
+            _mover = MakeDoll();
+
+        MakeOutfitDolls(Bare(_character));
+        _body = _lobby.LoadProfileEntity(Bare(_character), null, false);
+        FinishDolls(old);
+        if (_doc.Body is { } body)
+            FillClothing(body);
+
+        FillOutfit();
+        // What anatomy there is to place is read off them.
+        FillAnchors();
+    }
+
+    /// <summary>The character without its own body and markings, as the studio puts those it has open on the dolls.</summary>
+    private static HumanoidCharacterProfile Bare(HumanoidCharacterProfile character)
+    {
+        return character.WithBodyRig(null).WithCustomMarkings(new List<CustomMarking>());
+    }
+
+    /// <summary>Makes a doll in the outfit picked, with the open body and markings on.</summary>
+    private EntityUid MakeDoll()
+    {
+        var job = Dressed ? _outfits[_worn] : null;
+        var inventory = _entMan.System<InventorySystem>();
+        // The suit would cover the uniform worked on.
+        var stripped = new HashSet<string>(_stripped);
+        if (_mode == StudioMode.Clothing && _perGarment && BodyRigRules.WarpedSlots[_garment] != "outerClothing")
+            stripped.Add("outerClothing");
+
+        var doll = _lobby.LoadProfileEntity(Bare(_character!), job, job != null);
+        if (Dressed && _worn == PlainOutfit)
+            EquipGear(doll, PlainGear);
+
+        var had = SlotsWorn(inventory, doll);
+        foreach (var slot in stripped)
+        {
+            Strip(inventory, doll, slot);
+        }
+
+        if (Dressed && _raised.Pressed)
+            had.UnionWith(Raise(doll, stripped));
+
+        if (Dressed)
+        {
+            // What came off along with something else isn't the player's to put back.
+            var left = SlotsWorn(inventory, doll);
+            _outfitSlots.Clear();
+            _outfitSlots.UnionWith(had.Where(slot => left.Contains(slot) || _stripped.Contains(slot)));
+        }
+
+        Dress(doll);
+        return doll;
+    }
+
+    private static HashSet<string> SlotsWorn(InventorySystem inventory, EntityUid doll)
+    {
+        return PreviewSlots.Where(slot => inventory.TryGetSlotEntity(doll, slot, out _)).ToHashSet();
+    }
+
+    private void EquipGear(EntityUid doll, ProtoId<StartingGearPrototype> gear)
+    {
+        var inventory = _entMan.System<InventorySystem>();
+        foreach (var (slot, item) in _proto.Index(gear).Equipment)
+        {
+            Equip(inventory, doll, _entMan.Spawn(item, MapCoordinates.Nullspace), slot);
+        }
+    }
+
+    /// <summary>
+    /// Puts up what a doll's clothing has folded away, such as a hardsuit's helmet, in place of what is worn there. A
+    /// doll's clothing has none of it, as only the server makes it. Returns the slots it has something for.
+    /// </summary>
+    private HashSet<string> Raise(EntityUid doll, HashSet<string>? without = null)
+    {
+        var inventory = _entMan.System<InventorySystem>();
+        var pieces = new Dictionary<string, EntProtoId>();
+        var worn = inventory.GetSlotEnumerator(doll);
+        while (worn.NextItem(out var item, out var slot))
+        {
+            if (_entMan.TryGetComponent<ModSuitComponent>(item, out var mod) && slot.Name == "back")
+            {
+                foreach (var (at, piece) in mod.Parts)
+                {
+                    pieces[at] = piece;
+                }
+            }
+
+            if (!_entMan.TryGetComponent<ToggleableClothingComponent>(item, out var toggle) || (slot.SlotFlags & toggle.RequiredFlags) == 0)
+                continue;
+
+            foreach (var (at, piece) in toggle.ClothingPrototypes)
+            {
+                pieces[at] = piece;
+            }
+
+            if (toggle.ClothingPrototype is { } single && toggle.Slot.Length > 0)
+                pieces.TryAdd(toggle.Slot, single);
+        }
+
+        foreach (var (slot, piece) in pieces)
+        {
+            if (without?.Contains(slot) == true)
+                continue;
+
+            Strip(inventory, doll, slot);
+            var raised = _entMan.Spawn(piece, MapCoordinates.Nullspace);
+            // A modsuit's parts are drawn sealed, as they are in use.
+            if (_entMan.HasComponent<ModPartComponent>(raised))
+                _entMan.System<SharedAppearanceSystem>().SetData(raised, ModSuitVisuals.Sealed, true);
+
+            Equip(inventory, doll, raised, slot);
+        }
+
+        return pieces.Keys.ToHashSet();
+    }
+
+    /// <summary>Puts an item made for a doll on it, or deletes it when it doesn't go on.</summary>
+    private void Equip(InventorySystem inventory, EntityUid doll, EntityUid item, string slot)
+    {
+        if (!inventory.TryEquip(doll, item, slot, true, true))
+            _entMan.DeleteEntity(item);
+    }
+
+    /// <summary>Takes off what a doll wears in a slot and what that holds up, and deletes it.</summary>
+    private void Strip(InventorySystem inventory, EntityUid doll, string slot)
+    {
+        if (!inventory.TryGetSlotEntity(doll, slot, out _) || !inventory.TryGetSlots(doll, out var slots))
+            return;
+
+        // It would come off along with it, and be left in nullspace.
+        foreach (var held in slots)
+        {
+            if (held.DependsOn == slot)
+                Strip(inventory, doll, held.Name);
+        }
+
+        if (inventory.TryUnequip(doll, slot, out var item, silent: true, force: true, reparent: false))
+            _entMan.DeleteEntity(item.Value);
+    }
+
+    /// <summary>Has the canvas' doll wear what it should while this layer is picked.</summary>
+    private void DressBody()
+    {
+        Dress(_body);
+        UpdateBody();
+    }
+
+    /// <summary>Puts the open body and markings on a doll; the canvas' goes without hidden ones and the one drawn on.</summary>
+    private void Dress(EntityUid? uid)
+    {
+        if (uid is not { } doll || !_entMan.TryGetComponent<HumanoidAppearanceComponent>(doll, out var humanoid))
+            return;
+
+        var worn = new List<CustomMarking>();
+        foreach (var marking in _doc.Markings)
+        {
+            if (uid == _body && (marking.Key == PickedMarking?.Key || _hiddenMarkings.Contains(marking.Key))
+                || !CustomMarkingRules.HasRoom(worn, marking.Placement, MaxWorn))
+                continue;
+
+            if (DraftOf(marking) is { } key)
+                worn.Add(new CustomMarking(key, marking.Placement, marking.Sides));
+        }
+
+        humanoid.CustomMarkings = worn;
+        humanoid.ClientSocksDrawn = uid == _body && PickedMarking?.Placement == CustomMarkingPlacement.UndergarmentSocks;
+        humanoid.BodyRig = _doc.Body == null ? null : _localKey;
+        if (_character != null)
+        {
+            humanoid.BodyRigUnderwear = _character.BodyRig == null || _character.BodyRigUnderwear;
+            // For the view only: the character keeps what it starts the shift with.
+            var shown = _underwear.Pressed ? _character : _character.WithUnderwearShown(UnderwearSlot.All & ~WorkedGarment, false);
+            shown.ApplyUnderwearDefaults(humanoid);
+        }
+
+        humanoid.BodyRigPresent = ulong.MaxValue;
+        _bodies.Refresh(doll);
+        DressVisor(doll); // WOLFGATE(RaceProtogen): the visor as it was changed beside the studio
+        if (uid != _body)
+            DressMounts(doll);
+    }
+
+    /// <summary>The garment being drawn or fitted, which stays on while underwear is hidden.</summary>
+    private UnderwearSlot WorkedGarment => PickedMarking != null
+        ? UnderwearSlots.Of(Placement)
+        : PickedAnchor?.Slot switch
+        {
+            BodyRigAnchorSlot.Undershirt => UnderwearSlot.Top,
+            BodyRigAnchorSlot.Bottoms => UnderwearSlot.Bottom,
+            BodyRigAnchorSlot.Socks => UnderwearSlot.Socks,
+            _ => UnderwearSlot.None,
+        };
+
+    /// <summary>While underwear is hidden, has the dolls put on the garment worked on now and take off the one before.</summary>
+    private void FollowGarment()
+    {
+        if (!_underwear.Pressed && _keptOn != WorkedGarment)
+            RebuildDolls();
+    }
+
+    /// <summary>Puts gear on a doll's mounts, if it wears an outfit to go with it.</summary>
+    private void DressMounts(EntityUid doll)
+    {
+        var mounts = _entMan.System<WGGearMountSystem>();
+        var inventory = _entMan.System<InventorySystem>();
+        var wanted = _localBody == null ? new List<WGGearMount>() : mounts.MountsOf(_localBody);
+        if (_entMan.TryGetComponent<InventoryComponent>(doll, out var worn))
+        {
+            foreach (var slot in worn.WgMountSlots)
+            {
+                Strip(inventory, doll, slot.Name);
+            }
+        }
+
+        mounts.SetMounts(doll, wanted);
+        if (!Dressed || _worn == 0)
+            return;
+
+        foreach (var mount in wanted)
+        {
+            if (_proto.Index(mount.Type).Sample is { } sample)
+                Equip(inventory, doll, _entMan.Spawn(sample, MapCoordinates.Nullspace), mount.Slot);
+        }
+    }
+
+    /// <summary>What a marking is drawn from: its hash while it is saved as it is, otherwise a draft made of its art.</summary>
+    private string? DraftOf(StudioMarking marking)
+    {
+        if (marking.Hash != null)
+            return marking.Hash;
+
+        if (marking.Art is not { } art)
+            return null;
+
+        if (_drafts.TryGetValue(marking.Key, out var draft) && ReferenceEquals(draft.Art, art))
+            return draft.Key;
+
+        // The one before stays until every doll has moved on from it.
+        if (draft.Key != null)
+            _oldDrafts.Add(draft.Key);
+
+        var key = art.IsBlank() && !art.HasErase() ? null : _markings.RegisterDraft(art);
+        _drafts[marking.Key] = (art, key);
+        return key;
+    }
+
+    private readonly List<string> _oldDrafts = new();
+
+    private void ForgetOldDrafts()
+    {
+        foreach (var key in _oldDrafts)
+        {
+            _markings.ForgetDraft(key);
+        }
+
+        _oldDrafts.Clear();
+    }
+
+    private void DeleteDolls()
+    {
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (_dolls[f] is { } doll)
+                _entMan.DeleteEntity(doll);
+
+            _dolls[f] = null;
+            _views[f].Doll = null;
+        }
+
+        DeleteOutfitDolls();
+        DeleteMover();
+        var body = _body;
+        _body = null;
+        UpdateBody();
+        if (body is { } undressed)
+            _entMan.DeleteEntity(undressed);
+    }
+
+    /// <summary>Shows the canvas, the frames and the colour picker the doll as the view options have it.</summary>
+    private void UpdateBody()
+    {
+        var shown = _showBody.Pressed ? _body : null;
+        var erase = ErasesBody ? _erase : null;
+        var hideHair = !_showHair.Pressed;
+        _canvas.Body = shown;
+        _canvas.Erase = erase;
+        _canvas.HideHair = hideHair;
+        _canvas.Placement = Placement;
+        _sampler.Body = shown;
+        _sampler.Erase = erase;
+        _sampler.HideHair = hideHair;
+        _sampler.Placement = Placement;
+        foreach (var preview in _frameStrip.Previews)
+        {
+            SetUpPreview(preview);
+        }
+
+        FaceOutfitDolls();
+        foreach (var view in _views.Concat(_outfitViews))
+        {
+            view.Canvas = _doc.Body?.Canvas ?? BodyRigRules.FrameSize;
+            view.Frame = _doc.Body is { } body ? new Vector2i(body.FrameX, body.FrameY) : Vector2i.Zero;
+        }
+    }
+
+    /// <summary>Shows a small picture over the body as the canvas shows it.</summary>
+    private void SetUpPreview(CustomMarkingCanvas preview)
+    {
+        preview.Body = _canvas.Body;
+        preview.Erase = _canvas.Erase;
+        preview.HideHair = _canvas.HideHair;
+        preview.Placement = _canvas.Placement;
+        preview.Sections = _canvas.Sections;
+    }
+
+    /// <summary>
+    /// Says what the body can do, the first thing that keeps what is open from being saved, and in the Check room everything
+    /// left to do.
+    /// </summary>
+    private void UpdateErrors()
+    {
+        var body = _doc.Body;
+        _fault = null;
+        _taskList.Clear();
+        string? error = null;
+        _summaryPanel.Visible = body != null;
+        if (body != null)
+        {
+            var size = _cfg.GetCVar(BodyRigCVars.ShapeStats) ? Measures(body).Mass : 1f;
+            _summary.SetMessage(Loc.GetString("wg-character-studio-summary",
+                ("size", Percent(size)),
+                ("parts", body.Parts.Count),
+                ("holders", BodyRigRules.Count(body, BodyRigAbility.Holds)),
+                ("movers", BodyRigRules.Count(body, BodyRigAbility.Moves)),
+                ("mounts", BodyRigRules.CountMounts(body)),
+                ("head", BodyRigRules.Count(body, BodyRigKind.Head)),
+                ("max", MaxParts),
+                ("redrawn", BodyRigRules.CountRedrawn(body)),
+                ("maxredrawn", _bodies.Limits.Caps.Redrawn),
+                ("cost", BodyRigRules.Cost(body, _bodies.Limits.Costs)),
+                ("budget", Math.Max(0, _bodies.Limits.Budget))));
+
+            CheckBody(body);
+        }
+
+        CheckMarkings();
+        CheckOrgans();
+        FillStats();
+        foreach (var task in _taskList)
+        {
+            if (!task.Blocks)
+                continue;
+
+            _fault = task;
+            error = TaskText(task);
+            break;
+        }
+
+        // It keeps nothing from being saved, but is best told while it is erased.
+        if (error == null && _erasedTooMuch)
+            error = ErasedText;
+
+        _errorButton.Visible = error != null;
+        _errorText.Text = error ?? string.Empty;
+        _errorButton.ToolTip = _fault != null ? $"{error}\n{Loc.GetString("wg-character-studio-error-pick")}" : error;
+        FillTasks();
+    }
+
+    /// <summary>Warns about selected designs without a matching clothing area. A bad fit never uncovers anatomy.</summary>
+    private void CheckGarments(BodyRigData body)
+    {
+        if (_character == null || _character.BodyRig != null && !_character.BodyRigUnderwear)
+            return;
+
+        foreach (var design in _character.Appearance.Markings)
+        {
+            if (!_proto.TryIndex<MarkingPrototype>(design.MarkingId, out var prototype))
+                continue;
+
+            var slot = UnderwearSlots.Of(prototype.MarkingCategory);
+            if (slot == UnderwearSlot.None || (_character.HiddenUnderwear & slot) != 0)
+                continue;
+
+            var anchor = slot switch
+            {
+                UnderwearSlot.Top => BodyRigAnchorSlot.Undershirt,
+                UnderwearSlot.Bottom => BodyRigAnchorSlot.Bottoms,
+                _ => BodyRigAnchorSlot.Socks,
+            };
+            if (body.GetAnchor(anchor) != null)
+                continue;
+
+            var map = BodyRigRules.WarpedIndex(slot == UnderwearSlot.Socks ? "shoes" : "jumpsuit");
+            var part = BodyRigRules.GarmentPart(body, anchor);
+            var fitted = slot == UnderwearSlot.Socks
+                ? body.Parts.Exists(p => BodyRigRules.Covers(map, p.Wears[map]))
+                : part >= 0 && part < body.Parts.Count && body.Parts[part].Wears[map] == BodyRigWear.Torso;
+            if (!fitted)
+                _taskList.Add(new StudioTask($"wg-underwear-check-{slot.ToString().ToLowerInvariant()}", false, Mode: StudioMode.Anchors, Anchor: anchor));
+        }
+    }
+
+    private static int Percent(float share)
+    {
+        return (int) MathF.Round(share * 100);
+    }
+
+    private string TaskText(StudioTask task)
+    {
+        if (task.Text is { } text)
+            return text;
+
+        return _bodies.ErrorText(task.Loc,
+            ("part", task.Part >= 0 && _doc.Body is { } body && task.Part < body.Parts.Count ? PartName(task.Part) : string.Empty),
+            ("number", task.Number),
+            ("facing", task.Facing >= 0 ? Loc.GetString(FacingNames[task.Facing]) : string.Empty));
+    }
+
+    /// <summary>Goes to where a task is done: its part, mode and facing.</summary>
+    private void GoTo(StudioTask task)
+    {
+        LeaveFrame();
+        if (task.Marking is { } marking)
+        {
+            Pick(StudioPick.Marking(marking));
+            SetRoom(StudioRoom.Paint);
+            return;
+        }
+
+        if (task.Part >= 0)
+            Pick(StudioPick.Part(task.Part));
+        else if (_doc.Body != null || task.Mode == StudioMode.Organs)
+            Pick(StudioPick.Body);
+
+        // What isn't done on the canvas is set for the part or the body.
+        if (task.Mode == null)
+            SetRoom(StudioRoom.Build, StudioTab.Shape);
+
+        if (task.Facing >= 0)
+        {
+            _facingButtons[task.Facing].Pressed = true;
+            SetFacing(task.Facing);
+        }
+
+        if (task.Mode is { } mode)
+            SetMode(mode);
+
+        if (task.Anchor is { } anchor)
+            PickAnchor((anchor, task.Part));
+    }
+
+    private void SetStatus(string text, bool error)
+    {
+        _status.Text = text;
+        _status.ToolTip = text;
+        _openFolder.Visible = false;
+        if (error)
+            _status.AddStyleClass("Danger");
+        else
+            _status.RemoveStyleClass("Danger");
+    }
+}

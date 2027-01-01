@@ -67,7 +67,7 @@ public sealed partial class XenoFlurrySystem : EntitySystem
         foreach (var ent in _physics.GetCollidingEntities(Transform(xeno).MapID, rot))
 #pragma warning restore CS0618
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, ent))
+            if (!_xeno.CanAreaAttackTarget(xeno, ent))
                 continue;
 
             mobs.Add(ent);

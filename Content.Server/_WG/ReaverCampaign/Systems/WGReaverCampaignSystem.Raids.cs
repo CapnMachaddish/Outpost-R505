@@ -89,6 +89,25 @@ public sealed partial class WGReaverCampaignSystem
         return TryShipRaid(campaign, state, standing, map, held);
     }
 
+    /// <summary>
+    /// The raids that may be sent at a ship with the players there are now: the pack and the boarders. A new player's ship
+    /// isn't boarded, so it is raided by the pack or not at all.
+    /// </summary>
+    public List<WGEncounterPrototype> RaidKinds(WGReaverCampaignPrototype campaign, EntityUid ship)
+    {
+        var players = Players();
+        var newbie = _newbies.IsNewbieShip(ship);
+        var kinds = new List<WGEncounterPrototype>();
+        foreach (var id in new[] { campaign.RaidPack, campaign.RaidBoarders })
+        {
+            if (_prototypes.TryIndex(id, out var kind) && kind.Ships.Count > 0 && players >= kind.MinPlayers
+                && !(newbie && kind.Ships.Any(raider => raider.Hunt)))
+                kinds.Add(kind);
+        }
+
+        return kinds;
+    }
+
     private bool TryShipRaid(WGReaverCampaignPrototype campaign, WGReaverCampaignComponent state,
         List<Entity<WGReaverStrongholdComponent, WGEncounterComponent>> standing, MapId map, HashSet<WGSectorCell> held)
     {
@@ -101,7 +120,7 @@ public sealed partial class WGReaverCampaignSystem
             // A marked ship is hunted wherever it is on the map.
             var marked = IsMarked(ship);
             if (docked.Contains(ship) || _scheduler.IsSecretPlace(ship) || state.Raided.TryGetValue(ship, out var last) && now - last < RaidCooldown
-                || !marked && !InOrBeside(held, _territory.GridCell(ship)))
+                || !marked && !InOrBeside(held, _territory.GridCell(ship)) || RaidKinds(campaign, ship).Count == 0)
                 continue;
 
             candidates.Add((ship, (marked ? crew * MarkWeight : crew) * CargoWeight(ship)));
@@ -110,17 +129,7 @@ public sealed partial class WGReaverCampaignSystem
         if (PickWeighted(candidates) is not { } target)
             return false;
 
-        var players = Players();
-        var kinds = new List<ProtoId<WGEncounterPrototype>>();
-        foreach (var id in new[] { campaign.RaidPack, campaign.RaidBoarders })
-        {
-            if (_prototypes.TryIndex(id, out var kind) && kind.Ships.Count > 0 && players >= kind.MinPlayers)
-                kinds.Add(id);
-        }
-
-        if (kinds.Count == 0 || !_prototypes.TryIndex(_random.Pick(kinds), out var prototype))
-            return false;
-
+        var prototype = _random.Pick(RaidKinds(campaign, target));
         var at = _transform.GetWorldPosition(target);
         if (!TryLaunchFrom(prototype, standing, map, at, out var uid, out var from))
             return false;

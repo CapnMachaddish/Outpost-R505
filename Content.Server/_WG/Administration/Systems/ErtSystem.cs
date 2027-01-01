@@ -391,7 +391,7 @@ public sealed partial class ErtSystem : EntitySystem
         _ghostRoles.UnregisterGhostRole((slot, role));
 
         var profile = PickProfile(args.Player, slot.Comp);
-        var mob = _stationSpawning.SpawnPlayerMob(Transform(slot).Coordinates, null, profile, null);
+        var mob = _stationSpawning.SpawnPlayerMob(Transform(slot).Coordinates, null, profile, null, madeFor: args.Player);
         _transform.AttachToGridOrMap(mob);
 
         SetOutfitCommand.SetOutfit(mob, slot.Comp.Outfit, EntityManager);
@@ -449,7 +449,7 @@ public sealed partial class ErtSystem : EntitySystem
         if (_idCard.TryFindIdCard(mob, out _))
             return;
 
-        var card = Spawn(FallbackIdPrototype, Transform(mob).Coordinates);
+        var card = SpawnAttachedTo(FallbackIdPrototype, Transform(mob).Coordinates);
         _access.TrySetTags(card, Array.Empty<ProtoId<AccessLevelPrototype>>());
         if (TryWearId(mob, card))
             return;

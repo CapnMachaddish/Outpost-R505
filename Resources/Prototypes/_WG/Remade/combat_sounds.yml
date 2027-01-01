@@ -1,0 +1,73 @@
+# What the Remade's blows sound like: Paragon Moon's blades, bites, fractures and dismemberment. The audio comes from
+# port_paragon_combat.py, kept outside the repo; these collections are kept by hand, apart from sounds.yml, which
+# Tools/_WG/Remade/port_assets.py rewrites whole.
+
+- type: soundCollection
+  id: WGRemadeClawHit
+  files:
+  - /Audio/_WG/Remade/combat/claw_1.ogg
+  - /Audio/_WG/Remade/combat/claw_2.ogg
+  - /Audio/_WG/Remade/combat/claw_3.ogg
+  - /Audio/_WG/Remade/combat/claw_4.ogg
+  - /Audio/_WG/Remade/combat/claw_5.ogg
+  - /Audio/_WG/Remade/combat/claw_6.ogg
+  - /Audio/_WG/Remade/combat/claw_7.ogg
+  - /Audio/_WG/Remade/combat/claw_8.ogg
+  - /Audio/_WG/Remade/combat/claw_9.ogg
+
+- type: soundCollection
+  id: WGRemadeStabHit
+  files:
+  - /Audio/_WG/Remade/combat/stab_1.ogg
+  - /Audio/_WG/Remade/combat/stab_2.ogg
+  - /Audio/_WG/Remade/combat/stab_3.ogg
+  - /Audio/_WG/Remade/combat/stab_4.ogg
+  - /Audio/_WG/Remade/combat/stab_5.ogg
+
+- type: soundCollection
+  id: WGRemadeImpaleHit
+  files:
+  - /Audio/_WG/Remade/combat/stab_1.ogg
+  - /Audio/_WG/Remade/combat/stab_2.ogg
+  - /Audio/_WG/Remade/combat/stab_3.ogg
+  - /Audio/_WG/Remade/combat/stuck.ogg
+
+- type: soundCollection
+  id: WGRemadeBite
+  files:
+  - /Audio/_WG/Remade/combat/bite_1.ogg
+  - /Audio/_WG/Remade/combat/bite_2.ogg
+  - /Audio/_WG/Remade/combat/bite_3.ogg
+  - /Audio/_WG/Remade/combat/bite_4.ogg
+  - /Audio/_WG/Remade/combat/bite_5.ogg
+  - /Audio/_WG/Remade/combat/bite_6.ogg
+
+- type: soundCollection
+  id: WGRemadeTear
+  files:
+  - /Audio/_WG/Remade/combat/tear_1.ogg
+  - /Audio/_WG/Remade/combat/tear_2.ogg
+  - /Audio/_WG/Remade/combat/tear_3.ogg
+  - /Audio/_WG/Remade/combat/tear_4.ogg
+  - /Audio/_WG/Remade/combat/tear_5.ogg
+  - /Audio/_WG/Remade/combat/tear_6.ogg
+
+- type: soundCollection
+  id: WGRemadeSlam
+  files:
+  - /Audio/_WG/Remade/combat/slam_1.ogg
+  - /Audio/_WG/Remade/combat/slam_2.ogg
+  - /Audio/_WG/Remade/combat/slam_3.ogg
+  - /Audio/_WG/Remade/combat/slam_4.ogg
+  - /Audio/_WG/Remade/combat/slam_5.ogg
+
+- type: soundCollection
+  id: WGRemadeCrush
+  files:
+  - /Audio/_WG/Remade/combat/crush_1.ogg
+  - /Audio/_WG/Remade/combat/crush_2.ogg
+  - /Audio/_WG/Remade/combat/crush_3.ogg
+  - /Audio/_WG/Remade/combat/crush_4.ogg
+  - /Audio/_WG/Remade/combat/crush_5.ogg
+  - /Audio/_WG/Remade/combat/crush_6.ogg
+  - /Audio/_WG/Remade/combat/crush_7.ogg

@@ -47,14 +47,14 @@
 
 - type: crystallizerRecipe
   id: Plastitanium
-  # WOLFGATE(Mining): five plastitanium sheets per batch from about 480 mol of gas, most of it ammonia
+  # WOLFGATE(Mining): eight plastitanium sheets per batch from about 480 mol of gas, most of it ammonia
   # Was 10 sheets from 35 O2, 3 N2, 8 CO2, 9 plasma, 3 tritium, 7 ammonia and 2 N2O.
-  name: Plastitanium (5)
+  name: Plastitanium (8)
   minimumTemperature: 7920
   maximumTemperature: 8150
   energyRelease: 1840
   products:
-    WGSheetPlastitanium5: 1
+    WGSheetPlastitanium8: 1
   dangerous: true
   minimumRequirements:
   - 105     # oxygen

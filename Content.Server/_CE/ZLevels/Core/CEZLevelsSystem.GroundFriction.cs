@@ -266,6 +266,6 @@ public sealed partial class CEZLevelsSystem
             return 0f;
 
         contact = true;
-        return ((ContentTileDefinition) TilDefMan[tileRef.Tile.TypeId]).Friction;
+        return WgTileGrip((ContentTileDefinition) TilDefMan[tileRef.Tile.TypeId]); // WOLFGATE(Liquids): none on water a hull floats in
     }
 }

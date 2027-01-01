@@ -157,7 +157,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var projection = entities.System<WoundDamageProjectionSystem>();
 
@@ -195,7 +195,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
             var damage = entities.System<DamageableSystem>();
 
             var dealt = damage.TryChangeDamage(body, Spec("Blunt", 10), targetPart: TargetBodyPart.LeftArm);
@@ -218,10 +218,10 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var host = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
-            var behind = entities.SpawnEntity("WolfmedControlBody", map.GridCoords);
-            var hitscan = entities.SpawnEntity("WolfmedBridgeHitscan", map.GridCoords);
-            var gun = entities.SpawnEntity(null, map.GridCoords);
+            var host = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
+            var behind = entities.SpawnAttachedTo("WolfmedControlBody", map.GridCoords);
+            var hitscan = entities.SpawnAttachedTo("WolfmedBridgeHitscan", map.GridCoords);
+            var gun = entities.SpawnAttachedTo(null, map.GridCoords);
 
             var args = new HitscanRaycastFiredEvent
             {
@@ -253,7 +253,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var damage = entities.System<DamageableSystem>();
             var wounds = entities.System<WoundSystem>();
@@ -282,7 +282,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
             var damage = entities.System<DamageableSystem>();
             var sleeping = entities.System<SleepingSystem>();
 
@@ -308,7 +308,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedControlBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedControlBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var damage = entities.System<DamageableSystem>();
             var leftArm = graph.GetBodyChildren(body)
@@ -339,7 +339,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var damage = entities.System<DamageableSystem>();
 
@@ -377,19 +377,19 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
                     .Single(part => part.Component.PartType == BodyPartType.Arm &&
                                     part.Component.Symmetry == BodyPartSymmetry.Left).Id).TotalDamage;
 
-            var armoredNoPenetration = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
-            var armorA = entities.SpawnEntity("WolfmedBridgeArmor", map.GridCoords);
+            var armoredNoPenetration = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
+            var armorA = entities.SpawnAttachedTo("WolfmedBridgeArmor", map.GridCoords);
             Assert.That(inventory.TryEquip(armoredNoPenetration, armorA, "outerClothing"), Is.True);
             Assert.That(damage.TryChangeDamage(armoredNoPenetration, Spec("Blunt", 10),
                 targetPart: TargetBodyPart.LeftArm, armorPenetration: 0f), Is.Not.Null);
 
-            var armoredFullPenetration = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
-            var armorB = entities.SpawnEntity("WolfmedBridgeArmor", map.GridCoords);
+            var armoredFullPenetration = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
+            var armorB = entities.SpawnAttachedTo("WolfmedBridgeArmor", map.GridCoords);
             Assert.That(inventory.TryEquip(armoredFullPenetration, armorB, "outerClothing"), Is.True);
             Assert.That(damage.TryChangeDamage(armoredFullPenetration, Spec("Blunt", 10),
                 targetPart: TargetBodyPart.LeftArm, armorPenetration: 1f), Is.Not.Null);
 
-            var unarmored = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
+            var unarmored = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
             Assert.That(damage.TryChangeDamage(unarmored, Spec("Blunt", 10),
                 targetPart: TargetBodyPart.LeftArm, armorPenetration: 0f), Is.Not.Null);
 
@@ -434,8 +434,8 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
             EntityUid Armoured()
             {
-                var body = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
-                Assert.That(inventory.TryEquip(body, entities.SpawnEntity("WolfmedBridgeArmor", map.GridCoords), "outerClothing"));
+                var body = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
+                Assert.That(inventory.TryEquip(body, entities.SpawnAttachedTo("WolfmedBridgeArmor", map.GridCoords), "outerClothing"));
                 return body;
             }
 
@@ -446,7 +446,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
             Assert.That(damage.TryChangeDamage(ignoring, Spec("Blunt", 10), ignoreResistances: true,
                 targetPart: TargetBodyPart.LeftArm), Is.Not.Null);
 
-            var swung = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
+            var swung = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
             Assert.That(damage.TryChangeDamage(swung, Spec("Blunt", 10), partMultiplier: 0.5f,
                 targetPart: TargetBodyPart.LeftArm), Is.Not.Null);
 
@@ -459,7 +459,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
             hits.Observer = (_, hit) => interrupts.Add(hit.InterruptsDoAfters);
             try
             {
-                var ticked = entities.SpawnEntity("WolfmedBridgeBody", map.GridCoords);
+                var ticked = entities.SpawnAttachedTo("WolfmedBridgeBody", map.GridCoords);
                 damage.TryChangeDamage(ticked, Spec("Heat", 5), interruptsDoAfters: false, targetPart: TargetBodyPart.LeftArm);
                 damage.TryChangeDamage(ticked, Spec("Blunt", 5), targetPart: TargetBodyPart.LeftArm);
             }
@@ -495,7 +495,7 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(body), Is.True,
                 "MobHuman is not a wound host; the D21/D32 species wiring is missing.");
 
@@ -547,8 +547,8 @@ public sealed class WolfmedDamageBridgeTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            host = entities.SpawnEntity("WolfmedPassiveWoundHost", map.GridCoords);
-            control = entities.SpawnEntity("WolfmedPassiveControl", map.GridCoords);
+            host = entities.SpawnAttachedTo("WolfmedPassiveWoundHost", map.GridCoords);
+            control = entities.SpawnAttachedTo("WolfmedPassiveControl", map.GridCoords);
 
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();

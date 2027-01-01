@@ -79,7 +79,7 @@ public sealed partial class XenoHighGallopSystem : EntitySystem
                 continue;
             }
 
-            if (!_xeno.CanAbilityAttackTarget(xeno, ent))
+            if (!_xeno.CanAreaAttackTarget(xeno, ent))
                 continue;
 
             if (_size.TryGetSize(ent, out var size) && size >= RMCSizes.Big)

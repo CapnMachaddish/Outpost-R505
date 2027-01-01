@@ -1,0 +1,230 @@
+light_mode unshaded;
+
+// A sun with a turning face: boiling granules, spots that cross it, bright regions, a limb that darkens and deepens
+// in colour, prominences and a corona gathered into streamers. Takes everything main_sequence_star.swsl takes.
+
+#include "/Textures/_FarHorizons/Shaders/shader_utils.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_rings.swsl"
+
+uniform highp vec2 starWorldPos;
+uniform highp float starRadius;
+uniform highp vec3 starColor;
+uniform highp float starLuminosity;
+uniform highp float rotationAngle;
+
+uniform highp vec2 viewportMin;
+uniform highp vec2 viewportSize;
+uniform highp vec2 parallaxCenter;
+
+uniform highp float parallaxFactor;
+uniform highp float solarRadiusFactor;
+uniform highp float axialPitch;
+uniform highp float ringDensity;
+uniform highp float perspectiveStrength;
+
+// Granules across the face, and how dark the lanes between them are.
+uniform highp float granules;
+uniform highp float contrast;
+// 0 a clean face, 1 heavily spotted.
+uniform highp float spots;
+// Bright regions and prominences, 0 to 1.
+uniform highp float activity;
+// How far the corona reaches past the surface, in radii, and how many streamers it gathers into.
+uniform highp float corona;
+uniform highp float streamers;
+// How fast the face turns, in radians a second.
+uniform highp float spin;
+// How white the face burns, 0 to 1.
+uniform highp float heat;
+// 0 a sun, 1 a failed star: a dark crust in plates, glowing seams, bands.
+uniform highp float ember;
+
+const highp float TAU = 6.2831853;
+
+highp vec2 spun(highp vec2 v, highp float a) {
+    highp float c = cos(a);
+    highp float s = sin(a);
+    return vec2(v.x * c - v.y * s, v.x * s + v.y * c);
+}
+
+// Noise on a sphere without a seam or a pinched pole: three flat sheets, each weighed by how squarely it faces.
+highp float sphereNoise(highp vec3 q, highp float scale, highp float shift) {
+    highp vec3 w = q * q;
+    return noise(q.yz * scale + 17.0 + shift) * w.x + noise(q.zx * scale + 43.0 - shift) * w.y + noise(q.xy * scale + shift) * w.z;
+}
+
+// Distances to the nearest and second nearest cell point; each point wanders, so the cells boil.
+highp vec2 cells(highp vec2 p, highp float t) {
+    highp vec2 base = floor(p);
+    highp vec2 f = p - base;
+    highp float nearest = 8.0;
+    highp float second = 8.0;
+    for (highp int j = -1; j <= 1; j++) {
+        for (highp int i = -1; i <= 1; i++) {
+            highp vec2 g = vec2(float(i), float(j));
+            highp vec2 h = hash(base + g);
+            highp vec2 d = g + 0.5 + 0.36 * sin(t + TAU * h) - f;
+            highp float dist = dot(d, d);
+            if (dist < nearest) {
+                second = nearest;
+                nearest = dist;
+            } else if (dist < second) {
+                second = dist;
+            }
+        }
+    }
+    return vec2(sqrt(nearest), sqrt(second));
+}
+
+highp vec4 renderStarRingPass(highp vec2 offset, highp float coreRadius, highp vec3 light, bool foreground) {
+    return renderRingPass(
+        offset, coreRadius, vec3(0.0), light,
+        ringsRadiusInner, ringsRadiusOuter, axialPitch, rotationAngle,
+        ringsColor1, ringsColor2, ringsColor3,
+        ringDensity, ringsBandFrequency, 0.0, perspectiveStrength, foreground, true
+    );
+}
+
+// The face. p is in radii from the middle, pixel how wide a pixel is in radii.
+highp vec3 face(highp vec2 p, highp float r, highp float pixel, highp vec3 hue, highp vec3 deep, highp float t) {
+    highp float mu = sqrt(max(1.0 - r * r, 0.0));
+    // The axis leans towards the viewer, so spots cross the face on a curve.
+    highp vec2 upright = spun(p, -rotationAngle);
+    highp vec3 q = vec3(upright, mu);
+    q.yz = spun(q.yz, 0.35);
+    q.zx = spun(q.zx, t * spin);
+
+    // Laid out by the angle from the middle of the face, so the cells crowd together towards the limb as on a ball.
+    highp vec2 gp = p / max(r, 0.0001) * asin(min(r, 1.0)) * granules * 0.62;
+    highp vec2 cell = cells(gp, t * 0.55);
+    highp float inside = smoothstep(0.0, 0.42, cell.y - cell.x);
+    // Too small to tell apart, the granules even out, where they would only shimmer.
+    highp float fine = 1.0 - smoothstep(0.2, 0.75, pixel * granules);
+
+    highp float mottle = sphereNoise(q, 2.6, 0.0) * 0.6 + sphereNoise(q, 6.5, 9.0) * 0.4;
+
+    // Spots keep to the middle latitudes; each has a dark heart and a ragged, paler skirt.
+    highp float belt = 1.0 - smoothstep(0.32, 0.68, abs(q.y));
+    highp float field = (sphereNoise(q, 3.3, 5.3) * 0.75 + sphereNoise(q, 1.5, 31.0) * 0.45) * belt + 0.03 * noise(gp * 0.5);
+    highp float edge = mix(0.74, 0.34, clamp(spots, 0.0, 1.0));
+    highp float skirt = smoothstep(edge, edge + 0.03, field);
+    highp float heart = smoothstep(edge + 0.075, edge + 0.105, field);
+    // Bright regions crowd round the spots and show best near the limb.
+    highp float bright = smoothstep(edge - 0.34, edge - 0.02, field) * (1.0 - skirt) * activity * (0.3 + 1.1 * (1.0 - mu));
+
+    highp float lit = mix(0.3, 0.46, heat) + mix(0.7, 0.54, heat) * pow(mu, 0.6);
+    highp vec3 sunColor = mix(deep, mix(hue, vec3(1.0, 0.98, 0.94), heat * mu * mu * 0.75), pow(mu, 0.7));
+    highp float grain = mix(1.0, mix(1.0 - contrast, 1.0 + contrast * 0.5 * (1.0 - 1.6 * cell.x), inside), fine);
+    highp float sunLight = lit * grain * (1.0 + 0.26 * mottle) * (1.0 + 0.5 * bright);
+    // The skirt is combed outward from the heart.
+    highp float combed = 0.82 + 0.18 * noise(gp * vec2(1.7, 1.7) + field * 40.0);
+    sunLight *= mix(1.0, 0.62 * combed, skirt) * mix(1.0, 0.28, heart);
+    highp vec3 sun = mix(sunColor, deep * 0.6, max(heart * 0.7, skirt * 0.25)) * sunLight * 1.15;
+
+    // A failed star: plates of dark crust, the seams between them alight in patches, in bands that drift.
+    highp float seam = (1.0 - inside) * mix(0.35, 1.0, fine);
+    highp float stoked = 0.5 + 0.5 * sphereNoise(q, 3.2, t * 0.012);
+    highp float band = 0.55 + 0.45 * sin(q.y * 9.0 + 2.4 * sphereNoise(q, 1.7, 3.0));
+    highp float fire = smoothstep(0.3, 0.85, stoked);
+    // Where it is stoked the plates themselves glow from under; elsewhere the crust is thick and the seams nearly out.
+    highp vec3 crust = hue * (0.16 + 0.1 * mottle + 0.55 * fire * (1.0 - cell.x)) * band;
+    highp vec3 glow = mix(hue * 2.1, vec3(1.0, 0.74, 0.4), seam * seam * fire) * seam * (0.12 + 1.25 * fire);
+    highp vec3 coal = (crust + glow) * (0.42 + 0.58 * pow(mu, 0.5));
+
+    return mix(sun, coal, clamp(ember, 0.0, 1.0));
+}
+
+// Everything past the limb: the thin bright fringe, prominences, and the corona. Colour and how solid it is.
+highp vec4 beyond(highp vec2 p, highp float r, highp vec3 hue, highp float t) {
+    highp float d = max(r - 1.0, 0.0);
+    highp vec2 dir = p / max(r, 0.0001);
+    highp float quiet = 1.0 - 0.75 * clamp(ember, 0.0, 1.0);
+
+    // The fringe: short uneven spikes standing on the limb.
+    highp float spike = noise(dir * 26.0 + vec2(t * 0.21, -t * 0.17)) * 0.5 + 0.5;
+    highp float fringe = exp(-d / (0.01 + 0.022 * spike));
+
+    // The corona: long where a streamer runs, short between, combed fine along its length and drifting outward.
+    highp float run = smoothstep(-0.3, 0.5, fbm(dir * streamers + vec2(t * 0.017, -t * 0.012)));
+    highp float comb = noise(dir * streamers * 7.0 + vec2(-t * 0.03, t * 0.04) + (r - t * 0.02) * 0.9) * 0.5 + 0.5;
+    highp float reach = max(corona * (0.1 + 0.42 * run * run), 0.01);
+    highp float stream = exp(-d / reach) * (0.5 + 0.5 * comb);
+    highp float veil = 0.42 * exp(-d * 2.1 / max(corona, 0.01));
+    highp float crown = (stream * 0.85 + veil) * quiet * (1.0 - smoothstep(corona * 0.7, corona, d));
+
+    // Prominences: loops that rise off the limb, hold and sink back, a few at a time, carried round with the face.
+    highp float place = (atan(p.y, p.x) / TAU + 0.5) * 7.0 + t * spin * 0.6;
+    highp float sector = mod(floor(place), 7.0);
+    highp float along = fract(place) - 0.5;
+    highp vec2 kind = hash(vec2(sector, 3.0));
+    highp float age = t / 46.0 + kind.x * 5.0;
+    highp vec2 born = hash(vec2(sector * 7.0 + 1.0, floor(age)));
+    highp float life = sin(3.14159 * fract(age));
+    highp float there = step(born.x * 0.5 + 0.5, activity * 0.9) * life * life;
+    highp float x = (along - born.y * 0.18) / (0.15 + 0.07 * kind.y);
+    highp float span = max(1.0 - x * x, 0.0);
+    highp float crest = (0.09 + 0.1 * (kind.y * 0.5 + 0.5)) * life * sqrt(span);
+    highp float thread = 0.6 + 0.4 * noise(vec2(x * 5.0 + kind.x * 9.0, d * 46.0 - t * 0.5));
+    highp float loop = exp(-pow((d - crest) / 0.016, 2.0)) * thread + 0.12 * step(d, crest);
+    loop *= there * step(abs(x), 1.0) * smoothstep(0.0, 0.25, span) * quiet;
+
+    highp vec3 hot = mix(hue * 1.5, vec3(1.0, 0.97, 0.92), 0.25 + 0.5 * heat);
+    highp vec3 color = hue * 1.25 * crown;
+    color = mix(color, hot, clamp(stream * stream * quiet, 0.0, 1.0) * 0.6);
+    color += mix(hue * 1.3, hot, 0.4) * fringe * 0.55 * quiet + mix(hue * 1.6, vec3(1.0, 0.55, 0.42), 0.35) * loop;
+    // A failed star only smoulders: a low dull glow close in.
+    highp float smoulder = clamp(ember, 0.0, 1.0) * exp(-d * 7.0) * 0.55;
+    color += hue * 1.6 * smoulder;
+    highp float solid = clamp(crown * 0.95 + fringe * 0.7 * quiet + loop + smoulder, 0.0, 1.0);
+    return vec4(color, solid);
+}
+
+void fragment() {
+    highp vec2 parallaxedPos = starWorldPos + (parallaxCenter - starWorldPos) * (1.0 - parallaxFactor);
+    highp vec2 pixelWorldPos = viewportMin + (UV * viewportSize);
+    highp vec2 offset = pixelWorldPos - parallaxedPos;
+    highp float coreRadius = max(starRadius * solarRadiusFactor, 0.001);
+    highp vec2 p = offset / coreRadius;
+    highp float r = length(p);
+
+    if (!hasRings && r > 1.0 + corona) {
+        discard;
+    }
+
+#ifdef HAS_DFDX
+    highp float pixel = max(length(fwidth(p)), 0.0005);
+#else
+    highp float pixel = 0.004;
+#endif
+
+    highp vec3 ringLight = starColor * pow(max(0.0, starLuminosity), 0.4);
+    ringLight = ringLight / (vec3(1.0) + ringLight);
+
+    highp vec4 composite = vec4(0.0);
+    if (hasRings) {
+        composite = renderStarRingPass(offset, coreRadius, ringLight, false);
+    }
+
+    if (r <= 1.0 + corona) {
+        highp vec3 hue = starColor;
+        // The limb's colour: the star's own, deeper.
+        highp vec3 deep = pow(hue, vec3(1.8)) * 0.85;
+        highp vec4 sky = beyond(p, r, hue, TIME);
+        highp float disc = smoothstep(1.0 + pixel, 1.0 - pixel, r);
+        highp vec3 color = sky.rgb;
+        if (disc > 0.0) {
+            color = mix(color, face(p, min(r, 1.0), pixel, hue, deep, TIME), disc);
+        }
+        composite = compositeOver(composite, vec4(color, max(disc, sky.a)));
+    }
+
+    if (hasRings) {
+        composite = compositeOver(composite, renderStarRingPass(offset, coreRadius, ringLight, true));
+    }
+
+    if (composite.a <= 0.001) {
+        discard;
+    }
+
+    COLOR = composite;
+}

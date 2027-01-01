@@ -19,6 +19,7 @@ public sealed partial class UserDbDataManager : IPostInjectInit
 {
     [Dependency] private IServerPreferencesManager _prefs = default!;
     [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
 
     private readonly Dictionary<NetUserId, UserData> _users = new();
     private readonly List<OnLoadPlayer> _onLoadPlayer = [];
@@ -62,6 +63,8 @@ public sealed partial class UserDbDataManager : IPostInjectInit
         {
             onDisconnect(session);
         }
+
+        _wgSide.PlayerLeft(session); // WOLFGATE(SideServer): the account is free after the saves the lines above began
     }
 
     private async Task Load(ICommonSession session, CancellationToken cancel)
@@ -71,6 +74,7 @@ public sealed partial class UserDbDataManager : IPostInjectInit
         // As such, this task must NOT throw a non-cancellation error!
         try
         {
+            await _wgSide.HoldForLoad(session, cancel); // WOLFGATE(SideServer): nothing is read while another server may still write it
             var tasks = new List<Task>();
             foreach (var action in _onLoadPlayer)
             {

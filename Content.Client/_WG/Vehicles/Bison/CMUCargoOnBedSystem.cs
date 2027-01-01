@@ -5,7 +5,7 @@ using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 namespace Content.Client._WG.Vehicles.Bison;
 
 /// <summary>Draws cargo on a Bison's bed above the carrier and upright, and puts it back where it was when unloaded.</summary>
-public sealed class CMUCargoOnBedSystem : EntitySystem
+public sealed partial class CMUCargoOnBedSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
 

@@ -11,7 +11,8 @@ of a hidden `WGRMCLook...` prototype per pattern. Colour variants (ties, armband
 
 Every item is a reskin: it takes the TSF or PDV item it replaces as its parent (armor takes the bulletproof vests'
 stats, packs and belts their storage, snow suits a winter coat's warmth, goggles the faction HUD) and only swaps the
-sprite, name and description. Players pick them in the faction loadout groups; the single-choice glove, glasses and
+sprite, name and description. Armor is the exception: each family takes a light, medium or heavy vest line and the specializations in the
+generator's `SPECIALTIES` table (`ArmorSpecialization`), listed in `Docs/_WG/ArmorBalance/SPECIALIZATIONS.md`. Players pick them in the faction loadout groups; the single-choice glove, glasses and
 PDV jumpsuit groups are now visible. The Crocus infantry kits are left uniform. Marine armor is kept to one plate
 style per cut; RMC's other plate styles only repeat the same silhouette.
 
@@ -25,7 +26,7 @@ loadout carries `WGRoleWhitelistLoadoutEffect` so it shows as locked to everyone
 The neck slot gets RMC's uniform accessories as neck items: ponchos, ties, armbands, armor paint, shoulder patches,
 the M3 neck guard, shoulder pads, bracers and leg guards, and the general's formal cloak, with the accessory state
 renamed to `equipped-NECK`. The drop, leg and armor pouches are small storage (`WGRMCNeckPouchBase`, 3x2, small
-items). Scarves, neckerchiefs, smocks and torn scarves are offered in the neck slot too, as `WGRMCNeck...` twins
+items). Armbands and shoulder patches also go in either armband slot (`WGRMCNeckArmbandBase`). Scarves, neckerchiefs, smocks and torn scarves are offered in the neck slot too, as `WGRMCNeck...` twins
 that share the mask item's sprite.
 
 Ghillie suits and the M68 and V86 thermal cloaks (back slot) keep RMC's prepare position action
@@ -83,6 +84,7 @@ python Tools/_WG/Ci/modules.py --write
 - [`Resources/Prototypes/_WG/RMCClothing/Clothing/patterns.yml`](../../../Resources/Prototypes/_WG/RMCClothing/Clothing/patterns.yml)
 - [`Resources/Prototypes/_WG/RMCClothing/Clothing/vending.yml`](../../../Resources/Prototypes/_WG/RMCClothing/Clothing/vending.yml)
 - [`Resources/Prototypes/_WG/RMCClothing/ghillie.yml`](../../../Resources/Prototypes/_WG/RMCClothing/ghillie.yml)
+- [`Resources/Prototypes/_WG/RMCClothing/neck_armband.yml`](../../../Resources/Prototypes/_WG/RMCClothing/neck_armband.yml)
 - [`Resources/Prototypes/_WG/RMCClothing/neck_pouch.yml`](../../../Resources/Prototypes/_WG/RMCClothing/neck_pouch.yml)
 - [`Resources/Prototypes/_WG/RMCClothing/vendors.yml`](../../../Resources/Prototypes/_WG/RMCClothing/vendors.yml)
 
@@ -627,8 +629,8 @@ python Tools/_WG/Ci/modules.py --write
 
 ## Non-modular edits
 
-- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Mapped two Vanguard field outfitters in the spawn hall.
-- [`Resources/Maps/_Mono/POI/pdvhelios_hw.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios_hw.yml): Mapped two Vanguard field outfitters in the spawn hall.
+- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Mapped two Vanguard field outfitters flush against the spawn hall's west and east walls.
+- [`Resources/Maps/_Mono/POI/pdvhelios_hw.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios_hw.yml): Mapped two Vanguard field outfitters flush against the spawn hall's west and east walls.
 - [`Resources/Maps/_Mono/POI/tsfmchalcyon.yml`](../../../Resources/Maps/_Mono/POI/tsfmchalcyon.yml): Mapped the TSFMC field outfitter in the marine ready room.
 - [`Resources/Maps/_Mono/POI/tsfmchalcyon_hw.yml`](../../../Resources/Maps/_Mono/POI/tsfmchalcyon_hw.yml): Mapped the TSFMC field outfitter in the marine ready room.
 - [`Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml)

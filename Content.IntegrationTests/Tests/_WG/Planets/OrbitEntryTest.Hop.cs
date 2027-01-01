@@ -223,6 +223,49 @@ public sealed partial class OrbitEntryTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Deleting the hold map mid-hop, as a round's end does, takes the grids on it and ends the hop without an error.</summary>
+    [Test]
+    public async Task HoldMapDeletedMidHopEndsTheHop()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var orbits = server.System<WGOrbitEntrySystem>();
+
+        var site = await BuildSite(pair);
+        await MoveTo(pair, site.Hull, site.SectorMap, new Vector2(400f, 0f));
+        var tender = await DockTender(pair, site);
+        await Sweep(pair);
+
+        await server.WaitAssertion(() =>
+            Assert.That(orbits.TryEnterOrbit(site.Console, site.Body, out var reason), Is.True, $"Refused: {reason}"));
+
+        await server.WaitRunTicks(pair.SecondsToTicks(WGPlanetHopSystem.StartupTime + 1.5f));
+
+        await server.WaitAssertion(() =>
+        {
+            var hold = entMan.GetComponent<TransformComponent>(site.Hull).MapUid;
+            Assert.That(entMan.HasComponent<WGPlanetHopMapComponent>(hold), Is.True, "Precondition: the hull is on its hold map.");
+            entMan.DeleteEntity(hold);
+        });
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(entMan.EntityExists(site.Hull), Is.False, "The hull outlived the map it was on.");
+                Assert.That(entMan.EntityExists(tender), Is.False, "The tender outlived the map it was on.");
+                Assert.That(entMan.Count<WGPlanetHopMapComponent>(), Is.EqualTo(0), "The hold map is still there.");
+                Assert.That(entMan.Count<FtlVisualizerComponent>(), Is.EqualTo(0), "The arrival swirl outlived the hop.");
+            }
+        });
+
+        await Teardown(pair, site);
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Deleting the hull mid-hop leaves no hold map, swirl or mark, and the tender comes out on the target map.</summary>
     [TestCase(1f)]
     [TestCase(7f)]
@@ -351,7 +394,7 @@ public sealed partial class OrbitEntryTest
             }
 
             server.System<SharedMapSystem>().SetTiles(site.Hull, entMan.GetComponent<MapGridComponent>(site.Hull), deck);
-            mob = entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(site.Console).Coordinates);
+            mob = entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(site.Console).Coordinates);
             Assert.That(orbits.TryEnterOrbit(site.Console, site.Body, out var reason), Is.True, $"Refused: {reason}");
         });
 
@@ -403,6 +446,94 @@ public sealed partial class OrbitEntryTest
             {
                 Assert.That(landed, Is.True, "The hull never landed.");
                 Assert.That(flashed, Is.True, "The arrival flash never reached the hull.");
+            }
+        });
+
+        await Teardown(pair, site);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Crew off the deck while the hull is on its hold map, and a piece that broke off with someone on it, come out where
+    /// they were beside the hull instead of being deleted with the map. Loose in orbit, the crew then fall as anyone off
+    /// a hull there does; the piece holds them up.
+    /// </summary>
+    [Test]
+    public async Task OffTheDeckComesOutWithTheHull()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var orbits = server.System<WGOrbitEntrySystem>();
+        var transform = server.System<SharedTransformSystem>();
+        var maps = server.System<SharedMapSystem>();
+
+        var site = await BuildSite(pair);
+        await MoveTo(pair, site.Hull, site.SectorMap, new Vector2(400f, 0f));
+        await Sweep(pair);
+
+        var crew = EntityUid.Invalid;
+        var piece = EntityUid.Invalid;
+        var aboard = EntityUid.Invalid;
+        var crewAt = new Vector2(12f, 2f);
+        var pieceAt = new Vector2(-12f, 0f);
+        var drift = new Vector2(0f, 20f);
+        var turned = Angle.FromDegrees(90);
+
+        await server.WaitAssertion(() =>
+        {
+            crew = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(site.Hull, new Vector2(2.5f, 1.5f)));
+            Assert.That(orbits.TryEnterOrbit(site.Console, site.Body, out var reason), Is.True, $"Refused: {reason}");
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(WGPlanetHopSystem.StartupTime + 1.5f));
+
+        await server.WaitAssertion(() =>
+        {
+            var hold = entMan.GetComponent<TransformComponent>(site.Hull).MapUid!.Value;
+            Assert.That(entMan.HasComponent<WGPlanetHopMapComponent>(hold), Is.True, "Precondition: the hull is on its hold map.");
+
+            var hull = transform.GetWorldPosition(site.Hull);
+            transform.SetCoordinates(crew, new EntityCoordinates(hold, hull + crewAt));
+
+            var grid = maps.CreateGridEntity(entMan.GetComponent<MapComponent>(hold).MapId);
+            transform.SetWorldPosition(grid.Owner, hull + pieceAt);
+            maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, new Tile(1));
+            piece = grid.Owner;
+            aboard = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(piece, new Vector2(0.5f, 0.5f)));
+
+            // The hull drifts and turns after they are off it; they come out where they are from it at the end.
+            transform.SetWorldPosition(site.Hull, hull + drift);
+            transform.SetWorldRotation(site.Hull, turned);
+        });
+
+        var trace = await TraceHop(pair, site.Hull, null, site.Orbit);
+        // Long enough to have started down from orbit, too short to be through the layer below it.
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(trace.Arrived, Is.True, "The hop never finished.");
+            Assert.That(entMan.EntityExists(crew), Is.True, "Whoever was off the deck was deleted with the hold map.");
+            Assert.That(entMan.EntityExists(aboard), Is.True, "Whoever was on the broken piece was deleted with the hold map.");
+
+            var hull = transform.GetWorldPosition(site.Hull);
+            var turn = transform.GetWorldRotation(site.Hull) - turned;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(entMan.GetComponent<TransformComponent>(crew).MapUid, Is.EqualTo(site.Layers[^2]),
+                    "Whoever was off the deck should be falling from orbit, one layer below it.");
+                Assert.That(entMan.HasComponent<Content.Server._WG.Planets.Flight.WGOrbitalMobFallComponent>(crew), Is.True,
+                    "The fall is not marked as one from orbit, so hitting the ground would kill them.");
+                Assert.That(entMan.GetComponent<TransformComponent>(aboard).MapUid, Is.EqualTo(site.Orbit),
+                    "Whoever was on the broken piece fell off it.");
+                var crewOff = transform.GetWorldPosition(crew) - hull - turn.RotateVec(crewAt - drift);
+                Assert.That(crewOff.Length(), Is.LessThan(1f), "Whoever was off the deck didn't come out beside the hull.");
+                Assert.That(entMan.GetComponent<TransformComponent>(piece).MapUid, Is.EqualTo(site.Orbit));
+                var pieceOff = transform.GetWorldPosition(piece) - hull - turn.RotateVec(pieceAt - drift);
+                Assert.That(pieceOff.Length(), Is.LessThan(1f), "The broken piece didn't come out beside the hull.");
+                Assert.That(entMan.Count<WGPlanetHopMapComponent>(), Is.EqualTo(0), "The hold map outlived the hop.");
             }
         });
 

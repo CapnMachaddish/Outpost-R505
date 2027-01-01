@@ -1,0 +1,24 @@
+# A boulder that breaks into the rocks a forge is built from, as many as the desert one (FloraRockSolidPlanet) gives.
+- type: entity
+  parent: BaseRock
+  id: WGBaseBoulder
+  abstract: true
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          DesertStone:
+            min: 2
+            max: 5

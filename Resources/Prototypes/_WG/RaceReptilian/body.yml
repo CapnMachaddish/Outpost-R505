@@ -1,0 +1,10 @@
+# What sets a Reptilian's body apart, on top of BaseMobReptilian.
+- type: entity
+  id: WGReptilianBody
+  abstract: true
+  components:
+  - type: WGColdBlooded
+  - type: WGBask
+  - type: WGDropTail
+  - type: WGShedSkin
+  - type: WGTailTalk

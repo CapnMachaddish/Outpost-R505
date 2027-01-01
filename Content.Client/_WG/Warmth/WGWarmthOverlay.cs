@@ -8,8 +8,10 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Warmth;
 
 /// <summary>Frost creeping in from the screen's edges while the cold warns the local body, a heat shimmer while heat does.</summary>
-public sealed class WGWarmthOverlay : Overlay
+public sealed partial class WGWarmthOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> ScreenShader = "WGWarmthScreen";
+
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -30,7 +32,7 @@ public sealed class WGWarmthOverlay : Overlay
     public WGWarmthOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _shader = _proto.Index<ShaderPrototype>("WGWarmthScreen").InstanceUnique();
+        _shader = _proto.Index(ScreenShader).InstanceUnique();
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

@@ -32,6 +32,10 @@ public partial class OrganEffectSystem : EntitySystem
         if (!_net.IsServer) // TODO: Kill this once I figure out whats breaking the Diagnostic Cybernetics.
             return;
 
+        // WOLFGATE(Performance): this only puts back effects that went missing, each organ every 5 s, so it needn't look every tick
+        if (_gameTiming.CurTick.Value % 10 != 0)
+            return;
+
         var query = EntityQueryEnumerator<OrganEffectComponent, OrganComponent>();
         var now = _gameTiming.CurTime;
         while (query.MoveNext(out var uid, out var comp, out var part))
@@ -103,8 +107,12 @@ public partial class OrganEffectSystem : EntitySystem
 
         foreach (var (key, comp) in reg)
         {
-            RemComp(body, comp.Component.GetType());
-            effectComp.Active.Remove(key);
+            // WOLFGATE(Augments) START: an organ takes back only what it gave, so a body keeps a component of its own
+            // RemComp(body, comp.Component.GetType());
+            // effectComp.Active.Remove(key);
+            if (effectComp.Active.Remove(key))
+                RemComp(body, comp.Component.GetType());
+            // WOLFGATE END
         }
     }
 }

@@ -442,7 +442,10 @@
 - type: entity
   id: ReactorGasPipe
   categories: [ HideSpawnMenu ]
+  # WOLFGATE(Shipyard): the reactor spawns these itself, so a saved ship must not keep a second pair that unanchors it
+  save: false
   components:
+  - type: WGRespawnedPart # WOLFGATE(Shipyard): a resale copy leaves it behind, as the reactor spawns it again
   - type: Transform
     anchored: true
   - type: NodeContainer

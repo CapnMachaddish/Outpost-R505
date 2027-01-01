@@ -17,7 +17,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// An overdose nods more often and for longer, on top of its real sleep. A neuroware host running an opioid program
 /// stalls the same way.
 /// </summary>
-public sealed class WGNodSystem : EntitySystem
+public sealed partial class WGNodSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IGameTiming _timing = default!;

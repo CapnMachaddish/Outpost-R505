@@ -6,7 +6,8 @@
   components:
   - type: Sprite
     scale: 0.75 , 0.75
-    sprite: _NF/Objects/Weapons/Guns/Revolvers/argenti.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/argenti.rsi # WOLFGATE(Resprites): first batch
+  # The new art has no belt or suit storage states, so a worn one keeps the old sprite.
   - type: Clothing
     sprite: _NF/Objects/Weapons/Guns/Revolvers/argenti.rsi
   - type: Gun

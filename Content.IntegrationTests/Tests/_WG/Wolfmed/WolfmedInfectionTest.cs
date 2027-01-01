@@ -10,6 +10,7 @@ using Content.Shared._Onyx.Medical;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
+using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.EntityEffects;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Alert;
@@ -19,6 +20,7 @@ using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Configuration;
@@ -73,7 +75,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var infection = entities.System<WolfmedInfectionSystem>();
             var profile = infection.Profile;
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 20);
 
@@ -138,8 +140,8 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var infection = entities.System<WolfmedInfectionSystem>();
             var bleeding = entities.System<WoundBleedingSystem>();
 
-            var dressed = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var ignored = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var dressed = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ignored = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var patient in new[] { dressed, ignored })
                 Damage(entities, patient, TargetBodyPart.Torso, "Slash", 20);
 
@@ -163,7 +165,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             Assert.That(Progress(entities, ignoredWound), Is.LessThan(before));
 
             // Once it has spread, cleaning the skin is far too late.
-            var septic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var septic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Damage(entities, septic, TargetBodyPart.Torso, "Slash", 20);
             var septicWound = FindWound(entities, Part(entities, septic, BodyPartType.Torso), "SlashWound");
 
@@ -178,8 +180,8 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
 
             // M1b (P20): a burn has no bleed to bandage; its own dressing is what counts.
             var fluid = entities.System<WolfmedFluidLossSystem>();
-            var dressedBurnBody = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var openBurnBody = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var dressedBurnBody = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var openBurnBody = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var patient in new[] { dressedBurnBody, openBurnBody })
                 Damage(entities, patient, TargetBodyPart.Torso, "Heat", 30);
 
@@ -210,7 +212,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
         {
             var infection = entities.System<WolfmedInfectionSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 20);
             var wound = FindWound(entities, Part(entities, body, BodyPartType.Torso), "SlashWound");
             infection.Update(Minutes(6));
@@ -253,8 +255,8 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
         {
             var infection = entities.System<WolfmedInfectionSystem>();
 
-            var clean = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var dirty = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var clean = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var dirty = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var patient in new[] { clean, dirty })
                 Damage(entities, patient, TargetBodyPart.Torso, "Slash", 20);
 
@@ -288,7 +290,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var infection = entities.System<WolfmedInfectionSystem>();
             var alerts = entities.System<AlertsSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 20);
             var wound = FindWound(entities, torso, "SlashWound");
@@ -345,7 +347,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var necrosis = entities.System<WolfmedNecrosisSystem>();
             var tourniquet = entities.System<TourniquetSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Damage(entities, body, TargetBodyPart.LeftArm, "Slash", 25);
 
@@ -405,7 +407,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var bleeding = entities.System<WoundBleedingSystem>();
             var tourniquet = entities.System<TourniquetSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Damage(entities, body, TargetBodyPart.LeftArm, "Slash", 25);
 
@@ -445,7 +447,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var necrosis = entities.System<WolfmedNecrosisSystem>();
             var tourniquet = entities.System<TourniquetSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Damage(entities, body, TargetBodyPart.LeftArm, "Slash", 25);
 
@@ -504,7 +506,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var tourniquet = entities.System<TourniquetSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Damage(entities, body, TargetBodyPart.LeftArm, "Slash", 25);
 
@@ -558,7 +560,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var necrosis = entities.System<WolfmedNecrosisSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var frozen = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var charred = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Right);
             Assert.That(wounds.CreateOrMergeWound(frozen, "WGWolfmedFrostbiteWound", FixedPoint2.New(90)), Is.Not.Null);
@@ -589,6 +591,42 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
         });
     }
 
+    /// <summary>A severed limb's examine says how far it has gone off, the same clock reattachment checks.</summary>
+    [Test]
+    public async Task SeveredLimbExamineShowsDecayTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var examine = entities.System<ExamineSystemShared>();
+            var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+            var grace = entities.System<WolfmedInfectionSystem>().Profile.ReattachGrace;
+
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var onlooker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
+            Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(arm), Is.True, "the arm would not come off.");
+
+            string Look(TimeSpan off)
+            {
+                entities.GetComponent<WolfmedNecrosisComponent>(arm).DetachedAt = timing.CurTime - off;
+                return examine.GetExamineText(arm, onlooker).ToString();
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Look(TimeSpan.Zero), Does.Contain("still looks fresh"));
+                Assert.That(Look(grace * 0.5), Does.Contain("looks somewhat fresh"));
+                Assert.That(Look(grace * 0.9), Does.Contain("doesn't look very fresh"));
+                Assert.That(Look(grace + TimeSpan.FromMinutes(1)), Does.Contain("looks dead."));
+            });
+        });
+    }
+
     /// <summary>A limb put back on long after it came off goes back on dead.</summary>
     [Test]
     public async Task LateReattachmentKillsTheLimbTest()
@@ -603,7 +641,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var necrosis = entities.System<WolfmedNecrosisSystem>();
             var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             // Detach and reattach is the real path (WolfmedBodyPartLifecycleSystem drives both of these);
@@ -626,7 +664,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             // spreading, 13 more to septic, then 20 to the torso (playtest 5; derived 53 minutes); it used to be about a
             // minute, off the necrosis wound directly.
             var infection = entities.System<WolfmedInfectionSystem>();
-            var other = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var other = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var hand = Part(entities, other, BodyPartType.Hand, BodyPartSymmetry.Left);
             necrosis.OnDetached(hand);
             entities.GetComponent<WolfmedNecrosisComponent>(hand).DetachedAt = timing.CurTime - TimeSpan.FromMinutes(30);
@@ -667,7 +705,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var necrosis = entities.System<WolfmedNecrosisSystem>();
             var tourniquet = entities.System<TourniquetSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Damage(entities, body, TargetBodyPart.LeftArm, "Slash", 25);
             var wound = FindWound(entities, arm, "SlashWound");
@@ -717,7 +755,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var analyzer = entities.System<Content.Server.Medical.HealthAnalyzerSystem>();
             var infection = entities.System<WolfmedInfectionSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 20);
             infection.Update(Minutes(35));
 
@@ -782,7 +820,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var closing = new List<EntityUid>();
             for (var i = 0; i < 4; i++)
             {
-                var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+                var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
                 Damage(entities, body, TargetBodyPart.Torso, "Slash", 20);
                 Damage(entities, body, TargetBodyPart.LeftArm, "Slash", 10);
                 Damage(entities, body, TargetBodyPart.RightLeg, "Piercing", 10);
@@ -809,7 +847,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
                     // New wounds arrive between and because of ticks.
                     if (step % 4 == 1)
                     {
-                        var extra = entities.SpawnEntity("MobHuman", map.GridCoords);
+                        var extra = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
                         Damage(entities, extra, TargetBodyPart.Torso, "Slash", 15);
                     }
 
@@ -837,7 +875,7 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             var infection = entities.System<WolfmedInfectionSystem>();
             var bleeding = entities.System<Content.Shared._Onyx.Wounds.WoundBleedingSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 20);
             var wound = FindWound(entities, torso, "SlashWound");

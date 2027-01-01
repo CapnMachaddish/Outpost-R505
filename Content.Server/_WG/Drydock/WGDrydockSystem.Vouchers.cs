@@ -1,6 +1,7 @@
 using Content.Server.Chat.Managers;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Chat;
+using Content.Shared.Clothing.Components;
 using Content.Shared.IdentityManagement;
 using Robust.Shared.Player;
 using Content.Shared._WG.Cyborgs;
@@ -9,6 +10,7 @@ using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
+using Content.Shared.Storage;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Drydock;
@@ -25,6 +27,7 @@ public sealed partial class WGDrydockSystem
     private void InitializeVouchers()
     {
         SubscribeLocalEvent<WGDrydockRepairVoucherComponent, ExaminedEvent>(OnVoucherExamined);
+        InitializeCredit();
     }
 
     private void OnVoucherExamined(Entity<WGDrydockRepairVoucherComponent> ent, ref ExaminedEvent args)
@@ -59,7 +62,7 @@ public sealed partial class WGDrydockSystem
             if (HasVoucher(ship))
                 continue;
 
-            var item = Spawn(voucher.Value, Transform(holder).Coordinates);
+            var item = SpawnAttachedTo(voucher.Value, Transform(holder).Coordinates);
             Bind(item, ship);
             _hands.PickupOrDrop(holder, item);
             AnnounceVoucher(ship, holder);
@@ -150,16 +153,29 @@ public sealed partial class WGDrydockSystem
         comp.ShipName = Name(ship);
     }
 
-    /// <summary>A voucher in the actor's hands or worn slots, or put away in a cyborg's module, that repairs this ship, if any.</summary>
-    public EntityUid? FindRepairVoucher(EntityUid actor, EntityUid ship)
+    /// <summary>What the drydock takes payment from: hands, worn slots, wallets in either, and a cyborg's put-away modules.</summary>
+    private IEnumerable<EntityUid> PaymentItems(EntityUid actor)
     {
         foreach (var item in _inventory.GetHandOrInventoryEntities(actor))
         {
-            if (TryComp<WGDrydockRepairVoucherComponent>(item, out var comp) && (comp.Ship == null || comp.Ship == ship))
-                return item;
+            yield return item;
+
+            if (!TryComp<ClothingComponent>(item, out var clothing) || !clothing.Slots.HasFlag(SlotFlags.WALLET)
+                || !TryComp<StorageComponent>(item, out var wallet))
+                continue;
+
+            foreach (var stored in wallet.Container.ContainedEntities)
+                yield return stored;
         }
 
         foreach (var item in _borgItems.StowedItems(actor))
+            yield return item;
+    }
+
+    /// <summary>A voucher the actor has on them (<see cref="PaymentItems"/>) that repairs this ship, if any.</summary>
+    public EntityUid? FindRepairVoucher(EntityUid actor, EntityUid ship)
+    {
+        foreach (var item in PaymentItems(actor))
         {
             if (TryComp<WGDrydockRepairVoucherComponent>(item, out var comp) && (comp.Ship == null || comp.Ship == ship))
                 return item;
@@ -191,7 +207,7 @@ public sealed partial class WGDrydockSystem
             || job.Payer is not { } payer || TerminatingOrDeleted(payer))
             return;
 
-        var item = Spawn(voucher, Transform(payer).Coordinates);
+        var item = SpawnAttachedTo(voucher, Transform(payer).Coordinates);
         if (!TerminatingOrDeleted(job.Ship))
             Bind(item, job.Ship);
         _hands.PickupOrDrop(payer, item);

@@ -75,7 +75,7 @@ public sealed partial class SymphonyPlayersSystem : EntitySystem
         {
             var admin = _admins.GetAdminData(session, includeDeAdmin: true);
             var character = "";
-            if (session.AttachedEntity is { } entity && TryComp<MetaDataComponent>(entity, out var meta))
+            if (session.AttachedEntity is { } entity && TryComp(entity, out MetaDataComponent? meta))
                 character = meta.EntityName;
 
             var job = "";

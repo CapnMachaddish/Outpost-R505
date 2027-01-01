@@ -1,0 +1,12 @@
+# A species with Trinary, the machines' radio channel, in its own body. Any other body gets it with the Synthetic biotype
+# (WGTrinarySystem). The client reads the channels from here.
+- type: entity
+  id: WGTrinaryBody
+  abstract: true
+  components:
+  - type: WGTrinary
+  - type: IntrinsicRadioReceiver
+  - type: IntrinsicRadioTransmitter
+    channels: [ Trinary ]
+  - type: ActiveRadio
+    channels: [ Trinary ]

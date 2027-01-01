@@ -1,0 +1,49 @@
+# An Oni offers to throw you.
+- type: alert
+  id: WGOniThrowOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+  name: wg-oni-throw-alert-offer-name
+  description: wg-oni-throw-alert-offer-desc
+
+# Someone wants you to throw them.
+- type: alert
+  id: WGOniThrowWish
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+  name: wg-oni-throw-alert-wish-name
+  description: wg-oni-throw-alert-wish-desc
+
+- type: alert
+  id: WGOniThrowSpaceSealed
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/satellite.svg.192dpi.png
+  name: wg-oni-throw-alert-space-name
+  description: wg-oni-throw-alert-space-sealed
+
+- type: alert
+  id: WGOniThrowSpaceBare
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/skull-crossbones.svg.192dpi.png
+  name: wg-oni-throw-alert-space-name
+  description: wg-oni-throw-alert-space-bare
+
+- type: alert
+  id: WGOniLifting
+  clickEvent: !type:WGOniPutDownAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
+  name: wg-oni-throw-alert-lifting-name
+  description: wg-oni-throw-alert-lifting-desc
+
+- type: alert
+  id: WGOniLifted
+  clickEvent: !type:WGOniPutDownAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
+  name: wg-oni-throw-alert-lifted-name
+  description: wg-oni-throw-alert-lifted-desc

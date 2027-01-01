@@ -1,3 +1,5 @@
+using Content.Client._WG.BodyRig;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.SuitTank;
 using Content.Shared.Clothing;
 using Robust.Client.GameObjects;
@@ -12,6 +14,7 @@ namespace Content.Client._WG.SuitTank;
 public sealed partial class WGSuitTankVisualsSystem : EntitySystem
 {
     [Dependency] private ISerializationManager _serialization = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private WGSuitTankStorageSystem _suitTank = default!;
 
@@ -54,6 +57,7 @@ public sealed partial class WGSuitTankVisualsSystem : EntitySystem
             // Reserved at the top of the sprite, where suit storage draws.
             var index = _sprite.LayerMapReserve((args.Equipee, sprite), key);
             _sprite.LayerSetData((args.Equipee, sprite), index, layer);
+            _bodyRig.FollowBody(args.Equipee, key, BodyRigAnchorSlot.SuitStorage);
         }
     }
 }

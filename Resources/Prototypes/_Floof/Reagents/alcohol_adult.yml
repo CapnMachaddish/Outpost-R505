@@ -1,0 +1,547 @@
+# WOLFGATE(AdultContent): bar drinks from Floof, through Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0.
+# Adult drinks: wgAdult is the real name, for players with Adult content on, and none of the effects below apply to anyone
+# else. Upstream's bodily fluids and Philterex are left out, and a drink makes no more of a drug than the blood can clear.
+
+- type: reagent
+  id: 7DeadlySins
+  name: reagent-name-7deadlysins
+  parent: BaseDrink
+  desc: reagent-desc-7deadlysins
+  wgAdult: wg-adult-drink-7deadlysins
+  physicalDesc: reagent-physical-desc-sickly
+  flavor: 7deadlysins
+  color: "#751c10"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/7deadlysins.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 1
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+      - !type:AdjustReagent
+        reagent: Blood
+        amount: 0.07
+
+- type: reagent
+  id: ABLustine
+  name: reagent-name-ablustine
+  parent: BaseDrink
+  desc: reagent-desc-ablustine
+  wgAdult: wg-adult-drink-ablustine
+  physicalDesc: reagent-physical-desc-syrupy
+  flavor: ablustine
+  color: "#a845a3"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/ablustine.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+
+- type: reagent
+  id: BandE
+  name: reagent-name-bande
+  parent: BaseDrink
+  desc: reagent-desc-bande
+  wgAdult: wg-adult-drink-bande
+  physicalDesc: reagent-physical-desc-enigmatic
+  flavor: bande
+  color: "#4d646b"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/bande.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.06
+
+- type: reagent
+  id: BlueBaller
+  name: reagent-name-blueballer
+  parent: BaseDrink
+  desc: reagent-desc-blueballer
+  wgAdult: wg-adult-drink-blueballer
+  physicalDesc: reagent-physical-desc-tropical
+  flavor: blueballer
+  color: "#88065b"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/blueballer.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.06
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+
+- type: reagent
+  id: DemonSeed
+  name: reagent-name-demonseed
+  parent: BaseDrink
+  desc: reagent-desc-demonseed
+  wgAdult: wg-adult-drink-demonseed
+  physicalDesc: reagent-physical-desc-gloopy
+  flavor: demonseed
+  color: "#301637"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/demonseed.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.07
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+      - !type:AdjustReagent
+        reagent: Blood
+        amount: 0.08
+
+- type: reagent
+  id: DoubleCreamBlaster
+  name: reagent-name-doublecreamblaster
+  parent: BaseDrink
+  desc: reagent-desc-doublecreamblaster
+  wgAdult: wg-adult-drink-doublecreamblaster
+  physicalDesc: reagent-physical-desc-fizzy-and-creamy
+  flavor: doublecreamblaster
+  color: "#532104"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/doublecreamblaster.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+
+- type: reagent
+  id: DragonsSeed
+  name: reagent-name-dragonsseed
+  parent: BaseDrink
+  desc: reagent-desc-dragonsseed
+  wgAdult: wg-adult-drink-dragonsseed
+  physicalDesc: reagent-physical-desc-shiny
+  flavor: dragonsseed
+  color: "#ed5a5a"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/dragonsseed.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.07
+
+- type: reagent
+  id: EmeraldSwinger
+  name: reagent-name-emeraldswinger
+  parent: BaseAlcohol
+  desc: reagent-desc-emeraldswinger
+  wgAdult: wg-adult-drink-emeraldswinger
+  physicalDesc: reagent-physical-desc-buzzy
+  flavor: emeraldswinger
+  color: "#50c878"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/emeraldswinger.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.04
+
+- type: reagent
+  id: HeartbreakMountain
+  name: reagent-name-heartbreakmountain
+  parent: BaseDrink
+  desc: reagent-desc-heartbreakmountain
+  wgAdult: wg-adult-drink-heartbreakmountain
+  physicalDesc: reagent-physical-desc-fizzy-sharp-citrussy
+  flavor: heartbreakmountain
+  color: "#913409"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/heartbreakmountain.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+
+- type: reagent
+  id: HornyStallion
+  name: reagent-name-hornystallion
+  parent: BaseDrink
+  desc: reagent-desc-hornystallion
+  wgAdult: wg-adult-drink-hornystallion
+  physicalDesc: reagent-physical-desc-strong-smelling
+  flavor: hornystallion
+  color: "#6b4247"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/hornystallion.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.06
+      - !type:AdjustReagent
+        reagent: WGLibidinozenithine
+        amount: 0.05
+
+- type: reagent
+  id: Lamplight
+  name: reagent-name-lamplight
+  parent: BaseDrink
+  desc: reagent-desc-lamplight
+  wgAdult: wg-adult-drink-lamplight
+  physicalDesc: reagent-physical-desc-vibrant
+  flavor: lamplight
+  color: "#ffd000"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/lamplight.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 3
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+
+- type: reagent
+  id: LoversKiss
+  name: reagent-name-loverskiss
+  parent: BaseDrink
+  desc: reagent-desc-loverskiss
+  wgAdult: wg-adult-drink-loverskiss
+  physicalDesc: reagent-physical-desc-smooth
+  flavor: loverskiss
+  color: "#591d35"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/loverskiss.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 3
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.03
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+
+- type: reagent
+  id: MarsBar
+  name: reagent-name-marsbar
+  parent: BaseDrink
+  desc: reagent-desc-marsbar
+  wgAdult: wg-adult-drink-marsbar
+  physicalDesc: reagent-physical-desc-smooth
+  flavor: marsbar
+  color: "#be9b7b"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/marsbar.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.06
+
+- type: reagent
+  id: OrgasmOnTheBeach
+  name: reagent-name-orgasmonthebeach
+  parent: BaseDrink
+  desc: reagent-desc-orgasmonthebeach
+  wgAdult: wg-adult-drink-orgasmonthebeach
+  physicalDesc: reagent-physical-desc-tart
+  flavor: orgasmonthebeach
+  color: "#b5693a"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/orgasmonthebeach.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.05
+
+- type: reagent
+  id: PomTwist
+  name: reagent-name-pomtwist
+  parent: BaseDrink
+  desc: reagent-desc-pomtwist
+  wgAdult: wg-adult-drink-pomtwist
+  physicalDesc: reagent-physical-desc-tart
+  flavor: pomtwist
+  color: "#6b3e9c"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/pomtwist.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+
+- type: reagent
+  id: QuadrupleCreamChalice
+  name: reagent-name-quadruplecreamchalice
+  parent: BaseDrink
+  desc: reagent-desc-quadruplecreamchalice
+  wgAdult: wg-adult-drink-quadruplecreamchalice
+  physicalDesc: reagent-physical-desc-creamy
+  flavor: quadruplecreamchalice
+  color: "#b36868"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/quadruplecreamchalice.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+
+- type: reagent
+  id: RandyStallion
+  name: reagent-name-randystallion
+  parent: BaseDrink
+  desc: reagent-desc-randystallion
+  wgAdult: wg-adult-drink-randystallion
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: randystallion
+  color: "#b36868"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/randystallion.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.06
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.25
+
+- type: reagent
+  id: RedRocket
+  name: reagent-name-redrocket
+  parent: BaseAlcohol
+  desc: reagent-desc-redrocket
+  wgAdult: wg-adult-drink-redrocket
+  physicalDesc: reagent-physical-desc-saucey
+  flavor: redrocket
+  color: "#ba3b3d"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/redrocket.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.06
+
+- type: reagent
+  id: SemenHemorrhage
+  name: reagent-name-semenhemorrhage
+  parent: BaseDrink
+  desc: reagent-desc-semenhemorrhage
+  wgAdult: wg-adult-drink-semenhemorrhage
+  physicalDesc: reagent-physical-desc-heterogeneous
+  flavor: semenhemorrhage
+  color: "#c83341"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/semenhemorrhage.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.03
+
+- type: reagent
+  id: SpecialSundae
+  name: reagent-name-specialsundae
+  parent: BaseDrink
+  desc: reagent-desc-specialsundae
+  wgAdult: wg-adult-drink-specialsundae
+  physicalDesc: reagent-physical-desc-creamy
+  flavor: specialsundae
+  color: "#b04d84"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/specialsundae.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+      - !type:AdjustReagent
+        reagent: Pomelustine
+        amount: 0.05
+
+- type: reagent
+  id: WatermelonGinJizz
+  name: reagent-name-watermelonginjizz
+  parent: BaseDrink
+  desc: reagent-desc-watermelonginjizz
+  wgAdult: wg-adult-drink-watermelonginjizz
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: watermelonginjizz
+  color: "#c79081"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/watermelonginjizz.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 3
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.07
+
+- type: reagent
+  id: YeOlHandy
+  name: reagent-name-yeolhandy
+  parent: BaseAlcohol
+  desc: reagent-desc-yeolhandy
+  wgAdult: wg-adult-drink-yeolhandy
+  physicalDesc: reagent-physical-desc-soothing
+  flavor: yeolhandy
+  color: "#d29062"
+  metamorphicSprite:
+    sprite: _Floof/Objects/Consumable/Drinks/yeolhandy.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.05

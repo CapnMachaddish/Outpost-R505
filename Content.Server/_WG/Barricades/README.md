@@ -9,12 +9,15 @@ anchored barricade can hit the barricade instead of whoever is behind it, more o
   turnstile, handrail, plastic road barrier, barbed wire. Taken apart by unanchoring (wrench), screwdriver, crowbar.
 - Metal and plasteel barricades take composite, biohazard or reinforced upgrades: use two steel sheets on one for a
   radial menu; a multitool removes the upgrade and refunds the steel.
-- Folding barricades open and close by click. A crowbar links folding plasteel barricades so a row moves together.
+- Folding barricades open and close by click, and lie under anyone on the tile while open. Xenos and the Remade can't open them
+  (`WGBarricadeShutOut`): their NPCs climb or smash them. A crowbar links folding plasteel barricades so a row moves together.
 - MB-6 folding barricade (`CMFoldingBarricade`): use in hand to deploy where you stand, facing your way; drag it onto
   yourself, use the verb or a crowbar to fold it back. Each folded MB-6 keeps its damage; weld the stack to repair.
 - Sandbags: an unfolded entrenching tool digs natural ground (dirt, sand, grass, snow) to fill empty sandbags next
   to you; five full sandbags build a sandbag barricade. The tool takes sandbag barricades back apart.
 - Spawn-only: snow, HESCO and stacked barricades, the medical turnstile and the map handrail variants.
+- A barricade draws its body on its damage layer, so `DamageVisuals` gets `showZeroState` (a marked client edit) to keep
+  that layer showing its `_0` state after a repair to full health.
 
 Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `SharedBarbedSystem`,
 `BarricadeMeleeBlockSystem` (hooked from `SharedMeleeWeaponSystem.AttemptAttack`), `RMCFoldingBarricadeSystem`,
@@ -37,6 +40,7 @@ Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `Shared
 ### Server
 
 - [`Content.Server/_WG/Barricades/BarbedSystem.cs`](BarbedSystem.cs)
+- [`Content.Server/_WG/Barricades/NPCSteeringSystem.Barricades.cs`](NPCSteeringSystem.Barricades.cs)
 
 ### Shared
 
@@ -62,6 +66,12 @@ Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `Shared
 - [`Content.Client/_WG/Barricades/RMCConstructionUpgradeMenu.xaml.cs`](../../../Content.Client/_WG/Barricades/RMCConstructionUpgradeMenu.xaml.cs)
 - [`Content.Client/_WG/Barricades/RMCFoldingBarricadeLinkingVisualizerSystem.cs`](../../../Content.Client/_WG/Barricades/RMCFoldingBarricadeLinkingVisualizerSystem.cs)
 - [`Content.Client/_WG/Barricades/RotationDrawDepthSystem.cs`](../../../Content.Client/_WG/Barricades/RotationDrawDepthSystem.cs)
+
+### Integration tests
+
+- [`Content.IntegrationTests/Tests/_WG/Barricades/BarricadeDrawDepthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Barricades/BarricadeDrawDepthTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Barricades/BarricadeShutOutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Barricades/BarricadeShutOutTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Barricades/BarricadeUpgradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Barricades/BarricadeUpgradeTest.cs)
 
 ### Prototypes
 
@@ -113,6 +123,12 @@ Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `Shared
 
 ## Non-modular edits
 
+- [`Content.Client/Damage/DamageVisualsComponent.cs`](../../../Content.Client/Damage/DamageVisualsComponent.cs): sprites drawn entirely on a target layer stay visible when undamaged
+- [`Content.Client/Damage/DamageVisualsSystem.cs`](../../../Content.Client/Damage/DamageVisualsSystem.cs)
+  - keep a body-only layer visible at zero damage
+  - opt-in zero state
+  - showZeroState sets {prefix}_0 below instead of hiding the layer
+- [`Content.Server/NPC/Systems/NPCSteeringSystem.Obstacles.cs`](../../NPC/Systems/NPCSteeringSystem.Obstacles.cs): a folding barricade is no door to xenos and the Remade
 - [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs)
   - melee hits on barricades in the way
   - a barricade facing the attacker can take the hit instead of the target behind it

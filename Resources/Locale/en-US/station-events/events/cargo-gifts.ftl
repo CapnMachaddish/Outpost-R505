@@ -1,6 +1,9 @@
 cargo-gifts-event-announcement = Congratulations! { $sender } has decided to send { $description } to the station { $dest }. Look for it in your next cargo shipment.
 cargo-gift-default-description = A bundle of gifts
-cargo-gift-default-sender = Trans-Solar Federation
+# WOLFGATE(LoreBook) START: the UN name
+# cargo-gift-default-sender = Trans-Solar Federation
+cargo-gift-default-sender = United Nations Trans-Solar Federation
+# WOLFGATE END
 cargo-gift-default-dest = Cargo Dept.
 
 cargo-gift-dest-bar = bar

@@ -277,7 +277,7 @@ public sealed class GenitalSurgeryTest
             });
 
             // A minor gets no anatomy and no slots, even with every toggle on.
-            var minor = entMan.SpawnEntity(GenitalConsentTestHelpers.HumanMob, map.GridCoords);
+            var minor = entMan.SpawnAttachedTo(GenitalConsentTestHelpers.HumanMob, map.GridCoords);
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(minor);
             humanoid.Age = 17;
             entMan.Dirty(minor, humanoid);
@@ -353,7 +353,7 @@ public sealed class GenitalSurgeryTest
                     surgeon = SpawnSurgeon(entMan, map.GridCoords, age: 17);
                     break;
                 default:
-                    surgeon = entMan.SpawnEntity(NonHumanoidMob, map.GridCoords);
+                    surgeon = entMan.SpawnAttachedTo(NonHumanoidMob, map.GridCoords);
                     GrantConsent(entMan, surgeon);
                     break;
             }

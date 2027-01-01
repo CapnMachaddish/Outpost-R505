@@ -1,0 +1,188 @@
+# What bodies smell of (WGBodyScentSystem). A new one needs a name in scents.ftl and nothing else.
+
+- type: wgScentNote
+  id: WGScentBlood
+  name: wg-scent-note-blood
+  lasts: 600
+  carries: true
+  reagents:
+  - AmmoniaBlood
+  - AvaliBlood
+  - Blood
+  - CopperBlood
+  - DarkBlood
+  - GoblinBlood
+  - Ichor
+  - InsectBlood
+  - ShimmeringBlood
+  - WGChlorocruorinBlood
+  - WGCoboglobinBlood
+  - WGCryoglobinBlood
+  - WGHaemerythrinBlood
+  - WGHaemovanadinBlood
+  - WGMelanocruorinBlood
+  - WGPinnaglobinBlood
+  - ZombieBlood
+
+- type: wgScentNote
+  id: WGScentTobacco
+  name: wg-scent-note-tobacco
+  lasts: 900
+  reagents: [ Nicotine ]
+  perUnit: 0.5
+
+- type: wgScentNote
+  id: WGScentCannabis
+  name: wg-scent-note-cannabis
+  lasts: 1200
+  carries: true
+  reagents: [ THC ]
+  perUnit: 0.2
+
+- type: wgScentNote
+  id: WGScentAlcohol
+  name: wg-scent-note-alcohol
+  lasts: 900
+  carries: true
+  reagents: [ Ethanol ]
+  flavors: [ alcohol, beer, ale, vodka, whiskey, rum, gin, tequila, cognac, vermouth, sake, champagne, shittywine, mead, moonshine, hooch ]
+  perUnit: 0.02
+
+- type: wgScentNote
+  id: WGScentCoffee
+  name: wg-scent-note-coffee
+  lasts: 600
+  flavors: [ coffee, coffeeDecaf ]
+  perUnit: 0.02
+
+- type: wgScentNote
+  id: WGScentGarlic
+  name: wg-scent-note-garlic
+  lasts: 900
+  reagents: [ Allicin ]
+  flavors: [ garlic, onion ]
+
+- type: wgScentNote
+  id: WGScentVomit
+  name: wg-scent-note-vomit
+  lasts: 600
+  carries: true
+  reagents: [ Vomit ]
+
+- type: wgScentNote
+  id: WGScentFuel
+  name: wg-scent-note-fuel
+  lasts: 1200
+  carries: true
+  reagents: [ WeldingFuel, Napalm ]
+
+- type: wgScentNote
+  id: WGScentCleaner
+  name: wg-scent-note-cleaner
+  lasts: 600
+  reagents: [ Bleach, SpaceCleaner, Ammonia ]
+
+# Perfumes
+
+- type: wgScentNote
+  id: WGScentJasmine
+  name: wg-scent-note-jasmine
+  lasts: 1800
+  covers: true
+  carries: true
+
+- type: wgScentNote
+  id: WGScentCitrus
+  name: wg-scent-note-citrus
+  lasts: 1800
+  covers: true
+  carries: true
+
+- type: wgScentNote
+  id: WGScentLavender
+  name: wg-scent-note-lavender
+  lasts: 1800
+  covers: true
+  carries: true
+
+- type: wgScentNote
+  id: WGScentPine
+  name: wg-scent-note-pine
+  lasts: 1800
+  covers: true
+  carries: true
+
+- type: wgScentNote
+  id: WGScentRose
+  name: wg-scent-note-rose
+  lasts: 1800
+  covers: true
+  carries: true
+
+- type: wgScentNote
+  id: WGScentSea
+  name: wg-scent-note-sea
+  lasts: 1800
+  covers: true
+  carries: true
+
+# Adult: both players have to opt in
+
+- type: wgScentNote
+  id: WGScentSex
+  name: wg-scent-note-sex
+  lasts: 1800
+  consent: WGIntimateScents
+
+- type: wgScentNote
+  id: WGScentMusk
+  name: wg-scent-note-musk
+  lasts: 900
+  consent: WGPheromones
+
+# Species, for keen noses
+
+- type: wgScentNote
+  id: WGScentFur
+  name: wg-scent-note-fur
+  species: [ Vulpkanin, WGCanine, Tajaran, Felinid, Rodentia, Shadekin, Yowie ]
+
+- type: wgScentNote
+  id: WGScentScales
+  name: wg-scent-note-scales
+  species: [ Reptilian, Kobold ]
+
+- type: wgScentNote
+  id: WGScentDust
+  name: wg-scent-note-dust
+  species: [ Moth ]
+
+- type: wgScentNote
+  id: WGScentSap
+  name: wg-scent-note-sap
+  species: [ Diona ]
+
+- type: wgScentNote
+  id: WGScentBrine
+  name: wg-scent-note-brine
+  species: [ Feroxi, Skrell ]
+
+- type: wgScentNote
+  id: WGScentJelly
+  name: wg-scent-note-jelly
+  species: [ SlimePerson ]
+
+- type: wgScentNote
+  id: WGScentFeathers
+  name: wg-scent-note-feathers
+  species: [ Avali, Resomi, Harpy, Vox ]
+
+- type: wgScentNote
+  id: WGScentChitin
+  name: wg-scent-note-chitin
+  species: [ Arachnid, Chitinid ]
+
+- type: wgScentNote
+  id: WGScentMachine
+  name: wg-scent-note-machine
+  species: [ IPC, Synth, Protogen, Cyborg ]

@@ -10,9 +10,9 @@ namespace Content.Client._WG.Augments.UI;
 /// The opaque pixels of a sprite state's south-facing first frame: their edges for an outline and the box around
 /// them for an icon cropped to the sprite.
 /// </summary>
-internal sealed record WGAugmentMask(int Width, int Height, bool[] Opaque, List<(int X, int Y)> Pixels, List<UIBox2> Edges)
+public sealed record WGAugmentMask(int Width, int Height, bool[] Opaque, List<(int X, int Y)> Pixels, List<UIBox2> Edges)
 {
-    /// <summary>Masks by RSI path and state; null if the state's image couldn't be read.</summary>
+    /// <summary>Masks by RSI path and state; null if the state's image couldn't be read. Locked: tests run several clients at once.</summary>
     private static readonly Dictionary<(ResPath, string), WGAugmentMask?> Cache = new();
 
     /// <summary>The box around the opaque pixels, in sprite pixels; empty if there are none.</summary>
@@ -25,8 +25,11 @@ internal sealed record WGAugmentMask(int Width, int Height, bool[] Opaque, List<
     {
         if (state == null)
             return null;
-        if (Cache.TryGetValue((rsi, state), out var cached))
-            return cached;
+        lock (Cache)
+        {
+            if (Cache.TryGetValue((rsi, state), out var cached))
+                return cached;
+        }
 
         WGAugmentMask? mask = null;
         try
@@ -37,44 +40,57 @@ internal sealed record WGAugmentMask(int Width, int Height, bool[] Opaque, List<
             var height = Math.Min(size.Y, image.Height);
             var pixels = image.GetPixelSpan();
             var opaque = new bool[width * height];
-            var set = new List<(int, int)>();
-            int left = width, top = height, right = 0, bottom = 0;
             for (var y = 0; y < height; y++)
             {
                 for (var x = 0; x < width; x++)
                 {
-                    if (pixels[y * image.Width + x].A == 0)
-                        continue;
-                    opaque[y * width + x] = true;
-                    set.Add((x, y));
-                    left = Math.Min(left, x);
-                    top = Math.Min(top, y);
-                    right = Math.Max(right, x + 1);
-                    bottom = Math.Max(bottom, y + 1);
+                    opaque[y * width + x] = pixels[y * image.Width + x].A != 0;
                 }
             }
 
-            mask = new WGAugmentMask(width, height, opaque, set, new List<UIBox2>());
-            if (set.Count > 0)
-                mask.Bounds = new UIBox2(left, top, right, bottom);
-            foreach (var (x, y) in set)
-            {
-                if (!mask.Contains(x - 1, y))
-                    mask.Edges.Add(new UIBox2(x, y, x, y + 1));
-                if (!mask.Contains(x + 1, y))
-                    mask.Edges.Add(new UIBox2(x + 1, y, x + 1, y + 1));
-                if (!mask.Contains(x, y - 1))
-                    mask.Edges.Add(new UIBox2(x, y, x + 1, y));
-                if (!mask.Contains(x, y + 1))
-                    mask.Edges.Add(new UIBox2(x, y + 1, x + 1, y + 1));
-            }
+            mask = From(width, height, opaque);
         }
         catch (Exception e)
         {
             Logger.GetSawmill("wg.augments").Warning($"Couldn't read {rsi}/{state}.png for the augment creator: {e.Message}");
         }
 
-        Cache[(rsi, state)] = mask;
+        lock (Cache)
+        {
+            Cache[(rsi, state)] = mask;
+        }
+
+        return mask;
+    }
+
+    /// <summary>The mask of these opaque pixels, row by row.</summary>
+    public static WGAugmentMask From(int width, int height, bool[] opaque)
+    {
+        var mask = new WGAugmentMask(width, height, opaque, new List<(int, int)>(), new List<UIBox2>());
+        int left = width, top = height, right = 0, bottom = 0;
+        for (var i = 0; i < opaque.Length; i++)
+        {
+            if (!opaque[i])
+                continue;
+
+            var (x, y) = (i % width, i / width);
+            mask.Pixels.Add((x, y));
+            left = Math.Min(left, x);
+            top = Math.Min(top, y);
+            right = Math.Max(right, x + 1);
+            bottom = Math.Max(bottom, y + 1);
+            if (!mask.Contains(x - 1, y))
+                mask.Edges.Add(new UIBox2(x, y, x, y + 1));
+            if (!mask.Contains(x + 1, y))
+                mask.Edges.Add(new UIBox2(x + 1, y, x + 1, y + 1));
+            if (!mask.Contains(x, y - 1))
+                mask.Edges.Add(new UIBox2(x, y, x + 1, y));
+            if (!mask.Contains(x, y + 1))
+                mask.Edges.Add(new UIBox2(x, y + 1, x + 1, y + 1));
+        }
+
+        if (mask.Pixels.Count > 0)
+            mask.Bounds = new UIBox2(left, top, right, bottom);
         return mask;
     }
 }

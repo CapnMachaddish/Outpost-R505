@@ -264,7 +264,7 @@ public sealed partial class WGSignalSystem : EntitySystem
             return existing;
         }
 
-        var gate = Spawn(GateProto, Transform(stone).Coordinates);
+        var gate = SpawnAttachedTo(GateProto, Transform(stone).Coordinates);
         EnsureComp<WGSignalGateComponent>(gate).Stone = stone;
         stone.Comp.Gate = gate;
         return gate;

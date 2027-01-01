@@ -14,6 +14,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.Forensics.Components;
 using Content.Shared.Maps;
 using Content.Shared.Preferences;
+using Content.Shared.Roles;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.StationRecords;
 using Content.Shared.Tag;
@@ -27,6 +28,8 @@ namespace Content.Server._NF.Shipyard.Systems;
 /// </summary>
 public sealed partial class ShipyardSystem
 {
+    [Dependency] private StationRecordKeyStorageSystem _wgKeyStorage = default!;
+
     /// <summary>
     /// Runs every post-payment step of a shipyard purchase on an existing ship: company, late-join station,
     /// FTL lock, deeds, console locks, ownership, station and shuttle records, ship access, lifecycle,
@@ -39,6 +42,7 @@ public sealed partial class ShipyardSystem
     /// <param name="cardFaction">False leaves the hull's faction as the caller set it; a purchase takes the card's.</param>
     public bool TryAssignDeed(EntityUid shuttleUid, EntityUid idCard, ICommonSession owner, VesselPrototype? vessel, string? shipName = null, EntityUid? existingStation = null, bool cardFaction = true)
     {
+        _wgStasis.Wake(shuttleUid);
         if (!HasComp<ShuttleComponent>(shuttleUid) || !TryComp<IdCardComponent>(idCard, out var card))
             return false;
 
@@ -162,20 +166,17 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public bool TryRenameVessel(EntityUid shuttleUid, string newName)
     {
-        var station = _station.GetOwningStation(shuttleUid);
-
-        // TryRenameShuttle needs the ship's station, so a deeded ship without one only renames its grid.
-        if (station != null && TryComp<ShuttleDeedComponent>(shuttleUid, out var deed) && deed.ShuttleUid == shuttleUid)
+        if (TryComp<ShuttleDeedComponent>(shuttleUid, out var deed) && deed.ShuttleUid == shuttleUid)
         {
             var suffix = deed.ShuttleNameSuffix;
             return TryRenameShuttle(shuttleUid, deed, newName, suffix);
         }
 
         _metaData.SetEntityName(shuttleUid, newName);
-        if (station != null)
+        if (_station.GetOwningStation(shuttleUid) is { } station)
         {
-            _station.RenameStation(station.Value, newName, loud: false);
-            _metaData.SetEntityName(station.Value, newName);
+            _station.RenameStation(station, newName, loud: false);
+            _metaData.SetEntityName(station, newName);
         }
 
         return true;
@@ -208,5 +209,46 @@ public sealed partial class ShipyardSystem
         }
 
         _records.Synchronize(shuttleStation);
+    }
+
+    /// <summary>
+    /// Writes a crew record on the ship's station for a buying ID card that has none, such as a fresh agent ID, so the
+    /// card's record key can open the ship's doors. The record takes the name printed on the card, else the profile's,
+    /// and no fingerprints or DNA, so a disguise's record can't be matched to the buyer. A voucher is left without one;
+    /// Ship Access keys a voucher purchase to the buyer's own card instead.
+    /// </summary>
+    private void WGCreateBuyerRecord(EntityUid shuttleStation, EntityUid card, EntityUid buyer)
+    {
+        if (!TryComp<IdCardComponent>(card, out var idCard)
+            || !_mind.TryGetMind(buyer, out _, out var mind)
+            || _prefManager.GetPreferencesOrNull(mind.UserId)?.SelectedCharacter is not HumanoidCharacterProfile profile
+            || !TryComp<StationRecordsComponent>(shuttleStation, out var records))
+        {
+            return;
+        }
+
+        string job = _manifest.GetJobFromID(idCard) is { } cardJob ? cardJob : "Contractor";
+        if (!_prototypeManager.HasIndex<JobPrototype>(job))
+            job = "Contractor";
+
+        var name = !string.IsNullOrEmpty(idCard.FullName) ? idCard.FullName : profile.Name;
+        _records.CreateGeneralRecord(shuttleStation, card, name, profile.Age, profile.Species, profile.Gender, job,
+            null, null, profile, records);
+    }
+
+    /// <summary>
+    /// Clears a sold ship's card of a record key filed on that ship's station, which the sale deletes, so the card is
+    /// back to its state before the purchase. A key filed anywhere else, such as a roundstart record, is kept.
+    /// </summary>
+    private void WGReleaseSoldShipKey(EntityUid card, EntityUid? soldStation)
+    {
+        if (soldStation == null
+            || !TryComp<StationRecordKeyStorageComponent>(card, out var storage)
+            || storage.Key?.OriginStation != soldStation)
+        {
+            return;
+        }
+
+        _wgKeyStorage.RemoveKey(card, storage);
     }
 }

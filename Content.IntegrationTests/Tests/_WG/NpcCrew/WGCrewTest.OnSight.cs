@@ -74,7 +74,9 @@ public sealed partial class WGCrewTest
             Assert.That(hostiles, Does.Contain(colonist), "A colonist is an enemy.");
             Assert.That(hostiles, Does.Contain(dynasty), "So is the Dynasty.");
             Assert.That(hostiles, Does.Not.Contain(fugitive), "The Underground are allies.");
-            Assert.That(weapons.HasLiveThreat(reaver), Is.True);
+            Assert.That(weapons.IsEnemy(reaver, colonist) && weapons.Assess(reaver, colonist) == WGCrewEngage.Engage, Is.True,
+                "A colonist in sight is fought.");
+            Assert.That(weapons.IsEnemy(reaver, fugitive), Is.False, "The Underground are spared.");
         });
     }
 }

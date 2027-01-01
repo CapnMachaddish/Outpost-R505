@@ -43,7 +43,13 @@ public sealed class WolfgateColorPicker : BoxContainer
     /// <summary>Kept for callers written against the engine sliders; alpha is not editable here.</summary>
     public bool IsAlphaVisible { get; set; }
 
-    public WolfgateColorPicker()
+    public WolfgateColorPicker() : this(true)
+    {
+    }
+
+    /// <param name="palette">Whether the swatches are shown; without them it fits in a row.</param>
+    /// <param name="columns">How many swatches go in a row.</param>
+    public WolfgateColorPicker(bool palette, int columns = 12)
     {
         Orientation = LayoutOrientation.Horizontal;
         SeparationOverride = 6;
@@ -51,7 +57,7 @@ public sealed class WolfgateColorPicker : BoxContainer
         _chip = new PanelContainer { MinSize = new Vector2(24, 24), PanelOverride = new StyleBoxFlat(Color.White), VerticalAlignment = VAlignment.Center };
         AddChild(_chip);
 
-        var swatches = new GridContainer { Columns = 12, HSeparationOverride = 2, VSeparationOverride = 2 };
+        var swatches = new GridContainer { Columns = columns, HSeparationOverride = 2, VSeparationOverride = 2 };
         foreach (var hex in Palette)
         {
             var color = Color.FromHex(hex);
@@ -72,7 +78,8 @@ public sealed class WolfgateColorPicker : BoxContainer
             swatch.OnPressed += _ => Pick(color);
             swatches.AddChild(swatch);
         }
-        AddChild(swatches);
+        if (palette)
+            AddChild(swatches);
 
         _custom = new Button { Text = Loc.GetString("wg-color-custom"), VerticalAlignment = VAlignment.Center };
         _custom.OnPressed += _ => OpenPopup();

@@ -1,0 +1,132 @@
+# The modules a character can buy once and start every shift as a cyborg with. Most cost 25,000 plus 5 for each
+# research point the printed version needs, rounded up to the next 25,000. Advanced mining costs more, 150,000, and musique and
+# clowning cost 50,000. A module the safety deposit box refuses may not be listed.
+
+- type: wgCyborgModule
+  id: WGCyborgModuleFireExtinguisher
+  name: wg-cyborg-module-fire-extinguisher
+  description: wg-cyborg-module-fire-extinguisher-desc
+  module: BorgModuleFireExtinguisher
+  price: 25000
+  order: 0
+
+- type: wgCyborgModule
+  id: WGCyborgModulePhotography
+  name: wg-cyborg-module-photography
+  description: wg-cyborg-module-photography-desc
+  module: WGBorgModulePhotography
+  price: 25000
+  order: 1
+
+- type: wgCyborgModule
+  id: WGCyborgModuleCable
+  name: wg-cyborg-module-cable
+  description: wg-cyborg-module-cable-desc
+  module: BorgModuleCable
+  price: 25000
+  order: 2
+
+- type: wgCyborgModule
+  id: WGCyborgModuleGardening
+  name: wg-cyborg-module-gardening
+  description: wg-cyborg-module-gardening-desc
+  module: BorgModuleGardening
+  price: 50000
+  order: 3
+
+- type: wgCyborgModule
+  id: WGCyborgModuleHarvesting
+  name: wg-cyborg-module-harvesting
+  description: wg-cyborg-module-harvesting-desc
+  module: BorgModuleHarvesting
+  price: 50000
+  order: 4
+
+- type: wgCyborgModule
+  id: WGCyborgModuleMusique
+  name: wg-cyborg-module-musique
+  description: wg-cyborg-module-musique-desc
+  module: BorgModuleMusique
+  price: 50000
+  order: 5
+
+- type: wgCyborgModule
+  id: WGCyborgModuleClowning
+  name: wg-cyborg-module-clowning
+  description: wg-cyborg-module-clowning-desc
+  module: BorgModuleClowning
+  price: 50000
+  order: 6
+
+- type: wgCyborgModule
+  id: WGCyborgModuleArtifact
+  name: wg-cyborg-module-artifact
+  description: wg-cyborg-module-artifact-desc
+  module: BorgModuleArtifact
+  price: 75000
+  order: 7
+
+- type: wgCyborgModule
+  id: WGCyborgModuleAnomaly
+  name: wg-cyborg-module-anomaly
+  description: wg-cyborg-module-anomaly-desc
+  module: BorgModuleAnomaly
+  price: 75000
+  order: 8
+
+- type: wgCyborgModule
+  id: WGCyborgModuleAdvancedCleaning
+  name: wg-cyborg-module-advanced-cleaning
+  description: wg-cyborg-module-advanced-cleaning-desc
+  module: BorgModuleAdvancedCleaning
+  price: 100000
+  order: 9
+
+- type: wgCyborgModule
+  id: WGCyborgModuleAdvancedTreatment
+  name: wg-cyborg-module-advanced-treatment
+  description: wg-cyborg-module-advanced-treatment-desc
+  module: BorgModuleAdvancedTreatment
+  price: 100000
+  order: 10
+
+- type: wgCyborgModule
+  id: WGCyborgModuleAdvancedParamedic
+  name: wg-cyborg-module-advanced-paramedic
+  description: wg-cyborg-module-advanced-paramedic-desc
+  module: BorgModuleAdvancedParamedic
+  price: 100000
+  order: 11
+
+- type: wgCyborgModule
+  id: WGCyborgModuleAdvancedSurgery
+  name: wg-cyborg-module-advanced-surgery
+  description: wg-cyborg-module-advanced-surgery-desc
+  module: BorgModuleAdvancedSurgery
+  price: 100000
+  replaces: BorgModuleSurgery
+  order: 12
+
+- type: wgCyborgModule
+  id: WGCyborgModuleJetpack
+  name: wg-cyborg-module-jetpack
+  description: wg-cyborg-module-jetpack-desc
+  module: BorgModuleJetpack
+  price: 150000
+  order: 13
+
+- type: wgCyborgModule
+  id: WGCyborgModuleAdvancedTool
+  name: wg-cyborg-module-advanced-tool
+  description: wg-cyborg-module-advanced-tool-desc
+  module: BorgModuleAdvancedTool
+  price: 150000
+  order: 14
+
+- type: wgCyborgModule
+  id: WGCyborgModuleAdvancedMining
+  name: wg-cyborg-module-advanced-mining
+  description: wg-cyborg-module-advanced-mining-desc
+  module: BorgModuleAdvancedMining
+  price: 150000
+  order: 15

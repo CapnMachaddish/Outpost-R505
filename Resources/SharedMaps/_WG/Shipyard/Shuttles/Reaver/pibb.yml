@@ -85,7 +85,6 @@ entities:
         - node:
             id: Bot
             color: '#FFFFFFFF'
-            cleanable: True
           decals:
             92: -1,7
             93: 0,7
@@ -108,7 +107,6 @@ entities:
         - node:
             id: Box
             color: '#FFFFFFFF'
-            cleanable: True
           decals:
             94: -1,5
         - node:
@@ -196,7 +194,6 @@ entities:
         - node:
             id: ShiptestSplineEast
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             104: -5,-2
             105: -5,-4
@@ -204,40 +201,34 @@ entities:
         - node:
             id: ShiptestSplineEastEnd
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             102: -3,-2
             103: -3,-4
         - node:
             id: ShiptestSplineNorth
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             112: -2,-9
             116: 1,-4
         - node:
             id: ShiptestSplineNorthEnd
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             111: -2,-7
         - node:
             id: ShiptestSplineSouth
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             113: -2,-7
             115: 1,-4
         - node:
             id: ShiptestSplineSouthEnd
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             110: -2,-9
         - node:
             id: ShiptestSplineWest
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             106: -3,-2
             107: -3,-4
@@ -245,7 +236,6 @@ entities:
         - node:
             id: ShiptestSplineWestEnd
             color: '#D4D4D47F'
-            cleanable: True
           decals:
             100: -5,-4
             101: -5,-2
@@ -309,7 +299,6 @@ entities:
         - node:
             id: WarnCornerNE
             color: '#FFFFFFFF'
-            cleanable: True
           decals:
             90: 0,-6
         - node:
@@ -1015,7 +1004,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,4.5
-- proto: ClosetWallO2N2FilledRandom
+- proto: CabinetWallO2N2FilledRandom
   entities:
   - uid: 99
     components:

@@ -93,7 +93,7 @@
       weight: 4
     - id: MobArgocyteBarrier
       weight: 2
-    - id: MobPenguin
+    - id: WGMobThrasciasPenguin # the plain penguin would choke: there is no oxygen down here
       weight: 2
     - id: MobWatcherIcewing
       weight: 1

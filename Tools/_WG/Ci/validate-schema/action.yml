@@ -1,0 +1,39 @@
+name: Validate YAML schema
+description: Run the v1 YAML validator with Python on the runner.
+inputs:
+  schema:
+    description: Yamale schema file
+    required: true
+  path_pattern:
+    description: Regular expression selecting files to validate
+    required: true
+  validators_path:
+    description: Python module containing custom validators
+    required: true
+  validators_requirements:
+    description: Python requirements for the custom validators
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+    - uses: actions/checkout@v5
+      with:
+        repository: PaulRitter/yaml-schema-validator
+        ref: 3d153666aa5d5cd6af5fd030c364aec8d8bfd7f4 # v1
+        path: .yaml-schema-validator
+        persist-credentials: false
+    - name: Validate files with Yamale
+      shell: bash
+      env:
+        INPUT_SCHEMA: ${{ inputs.schema }}
+        INPUT_PATH_PATTERN: ${{ inputs.path_pattern }}
+        INPUT_VALIDATORS_PATH: ${{ inputs.validators_path }}
+        INPUT_STRICT: 'true'
+        REQUIREMENTS: ${{ inputs.validators_requirements }}
+      run: |
+        python -m pip install yamale==6.1.0 -r "$REQUIREMENTS"
+        python .yaml-schema-validator/validate.py

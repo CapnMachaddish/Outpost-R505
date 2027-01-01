@@ -20,7 +20,7 @@ namespace Content.Shared._WG.WolfChem.Narcotics.Delivery;
 /// Keeps anything but the baggie's listed powders out of it, and handles its solids: a click puts one in, using the
 /// baggie in hand takes the last one out, and examining it lists them.
 /// </summary>
-public sealed class WGBaggieSystem : EntitySystem
+public sealed partial class WGBaggieSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private SharedAudioSystem _audio = default!;

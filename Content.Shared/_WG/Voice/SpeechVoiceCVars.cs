@@ -10,6 +10,10 @@ public sealed class SpeechVoiceCVars
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.voice.enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>Plays voices heard over the radio, in the ear or from a loudspeaker. Off, people nearby still have theirs.</summary>
+    public static readonly CVarDef<bool> Radio =
+        CVarDef.Create("wg.voice.radio", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     /// <summary>The highest <see cref="Volume"/>, as far as a voice goes before it clips on its own.</summary>
     public const float MaxVolume = 1.5f;
 

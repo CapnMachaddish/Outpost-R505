@@ -36,6 +36,8 @@ using Content.Shared.NameIdentifier; // Frontier
 using Content.Server._EinsteinEngines.Silicon.IPC;
 using Content.Shared.Radio.Components; // Goobstation
 using Content.Server._WG.Biotype; // WOLFGATE(Biotype)
+using Content.Server._WG.BodyRig; // WOLFGATE(BodyRig)
+using Content.Shared._WG.InnateOrgans; // WOLFGATE(InnateOrgans)
 
 namespace Content.Server.Station.Systems;
 
@@ -60,10 +62,12 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     [Dependency] private IServerPreferencesManager _preferences = default!; // Frontier
     [Dependency] private InternalEncryptionKeySpawner _internalEncryption = default!; // Goobstation
     [Dependency] private WGBiotypeSystem _biotype = default!; // WOLFGATE(Biotype)
+    [Dependency] private BodyRigSystem _bodyRig = default!; // WOLFGATE(BodyRig)
 
     [Dependency] private BankSystem _bank = default!; // Frontier
     [Dependency] private MonoCoinsManager _coins = default!; // Mono
     [Dependency] private PersistentProfileSystem _persistence = default!; // Mono
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
     private bool _randomizeCharacters;
 
     /// <inheritdoc/>
@@ -115,6 +119,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     /// <param name="station">The station this player is being spawned on.</param>
     /// <param name="entity">The entity to use, if one already exists.</param>
     /// <param name="session">Frontier: The session associated with the entity, if one exists.</param>
+    /// <param name="madeFor">WOLFGATE(BodyRig): whose character it is, for one that spawns without a session: their account may allow its body more.</param>
     /// <returns>The spawned entity</returns>
     public EntityUid SpawnPlayerMob(
         EntityCoordinates coordinates,
@@ -122,7 +127,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         HumanoidCharacterProfile? profile,
         EntityUid? station,
         EntityUid? entity = null,
-        ICommonSession? session = null) // Frontier
+        ICommonSession? session = null, // Frontier
+        ICommonSession? madeFor = null) // WOLFGATE(BodyRig): whose limits its custom body goes by
     {
         _prototypeManager.TryIndex(job ?? string.Empty, out var prototype);
         RoleLoadout? loadout = null;
@@ -154,6 +160,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (loadout != null)
             {
                 EquipRoleName(jobEntity, loadout, roleProto!);
+                EquipBorgHat(jobEntity, loadout); // WOLFGATE(Cyborgs): the hat picked in the cyborg's loadout
             }
 
             DoJobSpecials(job, jobEntity);
@@ -191,6 +198,19 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         if (profile != null)
             _biotype.Apply(entity.Value, profile);
 
+        // WOLFGATE(BodyRig) START: the body has its limbs before anything is put on it
+        if (profile != null)
+            _bodyRig.Apply(entity.Value, profile, player: madeFor ?? session);
+        // WOLFGATE END
+
+        // WOLFGATE(InnateOrgans) START: the body has its lungs before its internals are chosen for them
+        if (profile != null)
+        {
+            var wgOrgans = new WGApplyInnateOrgansEvent(profile);
+            RaiseLocalEvent(entity.Value, ref wgOrgans);
+        }
+        // WOLFGATE END
+
 
 
         if (loadout != null)
@@ -198,7 +218,8 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             /// Frontier: overwriting EquipRoleLoadout
             //EquipRoleLoadout(entity.Value, loadout, roleProto!);
             long initialBankBalance = profile!.BankBalance; //Frontier
-            initialBankBalance += session == null ? 0l : _coins.GetMonoCoinsBalance(session.UserId) ?? 0l;
+            if (!_wgSide.IsSide) // WOLFGATE(SideServer): savings can't be charged there, so they don't count as cover
+                initialBankBalance += session == null ? 0l : _coins.GetMonoCoinsBalance(session.UserId) ?? 0l;
             var bankBalance = initialBankBalance; //Frontier
             bool hasBalance = false; // Frontier
 
@@ -234,6 +255,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                         bankBalance -= int.Max(0, loadoutProto.Price); // Treat negatives as zero.
                         EquipStartingGear(entity.Value, loadoutProto, raiseEvent: false);
                         ApplyWGGagsColors(entity.Value, loadoutProto, items); // WOLFGATE(Gags): the colours picked in the loadout window
+                        ApplyWGCustomText(entity.Value, loadoutProto, items); // WOLFGATE(CustomItems): the name and description written there
                         equippedItems.Add(loadoutProto.ID);
 
                         // Add support for IPC encryption keys from loadout headsets
@@ -303,10 +325,21 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (hasBalance)
             {
                 // also spend long-term currency on this
+                using (_wgLedger.Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Loadout)) // WOLFGATE(BankLedger): one ledger row for the loadout's charge
                 _bank.TryBankWithdraw(session!, prefs!, profile!, (int)(initialBankBalance - bankBalance), out var newBalance, true);
             }
             /// End Frontier: overwriting EquipRoleLoadout
         }
+        // WOLFGATE(Roles) START: a job with no role loadout still gets its starting gear
+        else if (prototype?.StartingGear is not null)
+        {
+            EquipStartingGear(entity.Value, prototype.StartingGear, raiseEvent: false);
+
+            // An IPC takes the headset's keys, as above.
+            if (HasComp<EncryptionKeyHolderComponent>(entity.Value) && _prototypeManager.TryIndex(prototype.StartingGear, out var wgGear))
+                _internalEncryption.TryInsertEncryptionKey(entity.Value, wgGear);
+        }
+        // WOLFGATE END
 
         // Mono start
         if (profile != null)

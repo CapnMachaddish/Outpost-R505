@@ -10,4 +10,13 @@ public sealed partial class HumanoidAppearanceComponent
     /// </summary>
     [DataField, AutoNetworkedField]
     public List<CustomMarking> CustomMarkings = new();
+
+    /// <summary>The sprite layers the client draws them with now, lowest first.</summary>
+    public List<string> ClientCustomMarkingLayers = new();
+
+    /// <summary>Whether the client draws socks over this body itself, as the studio does with the ones being edited.</summary>
+    public bool ClientSocksDrawn;
+
+    /// <summary>Whether the client draws anatomy under this body's clothes, so its drawn underwear isn't cut to the body.</summary>
+    public bool ClientAnatomyUnderClothes;
 }

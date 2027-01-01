@@ -88,6 +88,12 @@
     - Wall
   components:
   - type: RCDDeconstructable
+  # WOLFGATE: the grille under a window without the Window tag is live
+  - type: Tag
+    tags:
+    - Diagonal
+    - Wall
+    - Window
   - type: Sprite
     drawdepth: WallTops
     sprite: _DV/CosmicCult/Tileset/cosmicwindow_diagonal.rsi

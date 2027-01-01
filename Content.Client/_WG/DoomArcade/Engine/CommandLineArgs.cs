@@ -210,7 +210,7 @@ namespace Content.Client._WG.DoomArcade.Engine
 
 
 
-        public class Arg
+        public sealed class Arg
         {
             private bool present;
 
@@ -227,7 +227,7 @@ namespace Content.Client._WG.DoomArcade.Engine
             public bool Present => present;
         }
 
-        public class Arg<T>
+        public sealed class Arg<T>
         {
             private bool present;
             private T value;

@@ -9,7 +9,7 @@ namespace Content.Server._WG.Synthetics;
 /// A frozen chassis seizes up: from <see cref="StiffTemperature"/> down, cold pushes on its consciousness until it is
 /// Downed, but never out. Wolfmed's own cold input skips machines, so an unsuited synthetic walked through space.
 /// </summary>
-public sealed class WGChassisColdSystem : EntitySystem
+public sealed partial class WGChassisColdSystem : EntitySystem
 {
     /// <summary>The consciousness pressure key.</summary>
     public const string FreezePressure = "chassisfreeze";

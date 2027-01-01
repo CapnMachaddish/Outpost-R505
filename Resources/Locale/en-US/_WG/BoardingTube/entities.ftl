@@ -1,0 +1,12 @@
+ent-WGBoardingTube = boarding tube
+    .desc = A hatch with a folded passage behind it and a cutting head at the front. It latches on to the hull of another ship and cuts its way in. Everyone aboard that ship will know.
+ent-WGBoardingTubeMachineCircuitboard = boarding tube machine board
+    .desc = A machine printed circuit board for a boarding tube.
+ent-WGBoardingTubeFlatpack = boarding tube flatpack
+    .desc = A flatpack used for constructing a boarding tube.
+ent-WGBoardingTubeHead = cutting head
+    .desc = A ring of clamps and cutting torches around a door.
+ent-WGBoardingTubeCut = glowing cut
+    .desc = Something is cutting through this wall from outside.
+ent-WGBoardingTubeCollar = boarding collar
+    .desc = A ring clamped into a hole in the hull, with a passage to another ship behind it.

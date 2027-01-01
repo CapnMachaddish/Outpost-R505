@@ -1,0 +1,12 @@
+# Two tiles over a table, a railing, a crate or a gap.
+- type: entity
+  id: WGActionFlutterHop
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 8
+    itemIconStyle: NoItem
+    icon:
+      sprite: Interface/Actions/jump.rsi
+      state: icon
+    event: !type:WGFlutterHopActionEvent

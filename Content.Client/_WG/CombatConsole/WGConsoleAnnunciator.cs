@@ -10,7 +10,7 @@ public static class WGConsoleAnnunciator
     public static UIBox2 Face(DrawingHandleScreen handle, UIBox2 box, float scale, Color color, bool lit)
     {
         var skin = WGInstrumentTheme.Skin;
-        var inner = new UIBox2(box.TopLeft + new Vector2(4 * scale), box.BottomRight - new Vector2(4 * scale));
+        var inner = WGGaugeScale.Inset(box, 4 * scale);
         if (WGInstrumentTheme.Digital)
         {
             WGConsoleDigital.Panel(handle, box, scale, skin.Ink, lit ? color : skin.EdgeSoft);
@@ -30,7 +30,7 @@ public static class WGConsoleAnnunciator
                 Color.InterpolateBetween(skin.Ink, color, lit ? 0.78f : 0.055f), skin.EdgeLight, inset: true);
             if (lit)
             {
-                var glow = new UIBox2(inner.TopLeft + new Vector2(3 * scale), inner.BottomRight - new Vector2(3 * scale));
+                var glow = WGGaugeScale.Inset(inner, 3 * scale);
                 handle.DrawRect(glow, color.WithAlpha(0.34f));
             }
             for (var i = 1; i < 8; i++)

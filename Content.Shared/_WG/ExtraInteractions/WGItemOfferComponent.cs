@@ -23,3 +23,7 @@ public sealed class WGTakeOfferedItemEvent(NetEntity offerer) : EntityEventArgs
 {
     public NetEntity Offerer = offerer;
 }
+
+/// <summary>Raised on whoever offered an item once someone has taken it out of their hand.</summary>
+[ByRefEvent]
+public readonly record struct WGOfferedItemTakenEvent(EntityUid Taker, EntityUid Item);

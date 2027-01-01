@@ -71,12 +71,12 @@ public sealed class LandingGuideTest
             // Ground round the hull, but none under its last column.
             Lay(pair, ground, Site + new Vector2i(-2, -2), Site + new Vector2i(Side - 2, Side + 1));
 
-            var besideWall = entMan.SpawnEntity(Wall, Centre(ground, Site + new Vector2i(-1, 7)));
+            var besideWall = entMan.SpawnAttachedTo(Wall, Centre(ground, Site + new Vector2i(-1, 7)));
             beside = survey.Classify((ground, groundGrid), Site + new Vector2i(-1, 7));
             besideRefused = zLevels.WgObstacleUnder(hull, ground);
             entMan.DeleteEntity(besideWall);
 
-            var wall = entMan.SpawnEntity(Wall, Centre(ground, Site + new Vector2i(4, 4)));
+            var wall = entMan.SpawnAttachedTo(Wall, Centre(ground, Site + new Vector2i(4, 4)));
             wallRefused = zLevels.WgObstacleUnder(hull, ground);
 
             // Another hull parked on the ground under one tile.
@@ -158,7 +158,7 @@ public sealed class LandingGuideTest
             for (var y = -3; y <= reach; y++)
             {
                 var index = Site + new Vector2i(x, y);
-                var wall = entMan.SpawnEntity(Wall, Centre(ground, index));
+                var wall = entMan.SpawnAttachedTo(Wall, Centre(ground, index));
                 var refused = zLevels.WgObstacleUnder(hull, ground);
                 if (refused != footprint.Contains(index))
                     mismatches.Add($"{x},{y}: refused {refused}, in footprint {footprint.Contains(index)}");
@@ -259,8 +259,8 @@ public sealed class LandingGuideTest
         {
             Hover(pair, hull, layers[1], Site, Angle.Zero);
             Lay(pair, ground, Site + new Vector2i(-4, -4), Site + new Vector2i(Side + 3, Side + 3));
-            entMan.SpawnEntity(Wall, Centre(ground, Site + new Vector2i(4, 4)));
-            entMan.SpawnEntity(Wall, Centre(ground, Site + new Vector2i(9, 2)));
+            entMan.SpawnAttachedTo(Wall, Centre(ground, Site + new Vector2i(4, 4)));
+            entMan.SpawnAttachedTo(Wall, Centre(ground, Site + new Vector2i(9, 2)));
         });
 
         var pilot = await AttachViewer(pair, hull, new Vector2(2.5f, 3.5f));

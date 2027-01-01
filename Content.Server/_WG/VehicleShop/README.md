@@ -45,7 +45,9 @@ every fitted part whole, once.
 
 ### Server
 
+- [`Content.Server/_WG/VehicleShop/WGVehicleBeaconOpenedEvent.cs`](WGVehicleBeaconOpenedEvent.cs)
 - [`Content.Server/_WG/VehicleShop/WGVehicleBeaconSystem.cs`](WGVehicleBeaconSystem.cs)
+- [`Content.Server/_WG/VehicleShop/WGVehicleBuyerComponent.cs`](WGVehicleBuyerComponent.cs)
 - [`Content.Server/_WG/VehicleShop/WGVehicleRepairKitSystem.cs`](WGVehicleRepairKitSystem.cs)
 - [`Content.Server/_WG/VehicleShop/WGVehicleShopSystem.cs`](WGVehicleShopSystem.cs)
 
@@ -65,6 +67,7 @@ every fitted part whole, once.
 
 - [`Content.IntegrationTests/Tests/_WG/VehicleShop/VehicleBeaconTest.cs`](../../../Content.IntegrationTests/Tests/_WG/VehicleShop/VehicleBeaconTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/VehicleShop/VehicleShopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/VehicleShop/VehicleShopTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/VehicleShop/WGFlatpackTargetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/VehicleShop/WGFlatpackTargetTest.cs)
 
 ### Prototypes
 

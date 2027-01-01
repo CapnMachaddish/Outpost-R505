@@ -22,7 +22,9 @@
 #  - ValyrianStandardTranslator
 #  - ChittinTranslator
 #  - NewKinPidginTranslator
-#  - SiikMaasTranslator
+# WOLFGATE(Species) START: updates the commented translator prototype id
+#  - SiikTajrTranslator
+# WOLFGATE END
 #  - MarishTranslator
 #  technologyPrerequisites:
 #  - AdvancedEntertainment
@@ -48,7 +50,9 @@
 #  - MofficTranslatorImplanter
 #  - ValyrianStandardTranslatorImplanter
 #  - ChittinTranslatorImplanter
-#  - SiikMaasTranslatorImplanter
+# WOLFGATE(Species) START: updates the commented translator implanter id
+#  - SiikQaraTranslatorImplanter
+# WOLFGATE END
 #  - MarishTranslatorImplanter
 #  - NewKinPidginTranslatorImplanter
 #  - AnimalTranslator

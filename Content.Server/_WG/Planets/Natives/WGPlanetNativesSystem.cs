@@ -11,7 +11,7 @@ namespace Content.Server._WG.Planets.Natives;
 /// Gives a world's natives <see cref="BreathingImmunityComponent"/> while they are on it, so its air doesn't kill its own
 /// life. Runs before the NPC gear system, which hands NPCs that can't breathe the air a mask.
 /// </summary>
-public sealed class WGPlanetNativesSystem : EntitySystem
+public sealed partial class WGPlanetNativesSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private MetaDataSystem _meta = default!;

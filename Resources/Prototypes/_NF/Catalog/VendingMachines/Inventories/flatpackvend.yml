@@ -36,4 +36,16 @@
     JukeboxFlatpack: 4294967295 # Infinite - Mono
     AtmosDeviceFanDirectionalFlatpack: 4294967295 # Infinite - Mono
     MaterialSiloFlatpack: 4294967295 # Infinite - Mono
+    SpaceHeaterFlatpack: 4294967295 # WOLFGATE(Feedback): heating for ships with cold-blooded crew
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
+    WGFlatpackShieldUnarmed: 4294967295 # WOLFGATE(ShipShields): the Rampart, a shield for ships without guns
+    WGAdBeaconFlatpack: 4294967295 # WOLFGATE(AdBeacon): ad beacons are an off-the-shelf fitting
+    # WOLFGATE(DockingTube) START: the docking umbilicals are off-the-shelf fittings
+    WGFlatpackDockingTube: 4294967295
+    WGFlatpackDockingTubeLong: 4294967295
+    # WOLFGATE END
+    WGHullTidyMagnetFlatpack: 4294967295 # WOLFGATE(TidyMagnet): hull tidy magnets for ships
+    # WOLFGATE(Billiards) START: billiards tables are furniture
+    WGBilliardsTableFlatpack: 4294967295 # Infinite
+    WGBilliardsTableLargeFlatpack: 4294967295 # Infinite
+    # WOLFGATE END

@@ -118,7 +118,7 @@
 
 - type: marking
   id: KitsuneEarsDefault
-  bodyPart: Head
+  bodyPart: HeadTop # WOLFGATE: ears draw on the ear layer, matching their marking category
   markingCategory: HeadTop
   speciesRestriction: [Skrell, Thaven,Dwarf, Diona, Human, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, WGCanine]
   coloring:
@@ -136,7 +136,7 @@
 
 - type: marking
   id: KitsuneEarsFox
-  bodyPart: Head
+  bodyPart: HeadTop # WOLFGATE: ears draw on the ear layer, matching their marking category
   markingCategory: HeadTop
   speciesRestriction: [Skrell, Thaven,Dwarf, Diona, Human, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, WGCanine]
   coloring:

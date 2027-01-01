@@ -1,0 +1,32 @@
+{
+    "version": 1,
+    "license": "CC-BY-NC-SA-4.0",
+    "copyright": "Made by Cephalopod222 on github",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+      "name": "equipped-HELMET-1-c1",
+      "directions": 4
+        },
+        {
+      "name": "equipped-HELMET-2-c2",
+      "directions": 4
+        },
+        {
+      "name": "equipped-HELMET-3-c3",
+      "directions": 4
+        },
+        {
+      "name": "icon-1-c1"
+        },
+        {
+      "name": "icon-2-c2"
+        },
+        {
+      "name": "icon-3-c3"
+        }
+    ]
+}

@@ -27,6 +27,7 @@ public sealed partial class WGShipDisablerSystem : EntitySystem
     [Dependency] private RopeSystem _rope = default!;
     [Dependency] private ShipTargetingSystem _targeting = default!;
     [Dependency] private WGEngineDisruptorSystem _engines = default!;
+    [Dependency] private WGHackHarpoonSystem _hack = default!;
 
     /// <summary>How far off the disruptors open fire, in metres: inside their bolt's reach.</summary>
     public const float DisruptRange = 800f;
@@ -81,7 +82,8 @@ public sealed partial class WGShipDisablerSystem : EntitySystem
                     _rope.BreakRope(cable);
             }
 
-            if (target is not { } mark || hacking || _docking.AreGridsDocked(uid, mark))
+            // Locked out by the target's own dart, it can't answer with its guns.
+            if (target is not { } mark || hacking || _hack.IsLockedOut(uid, mark) || _docking.AreGridsDocked(uid, mark))
                 continue;
 
             var here = _transform.GetWorldPosition(xform);

@@ -88,7 +88,10 @@ public sealed partial class BorgSystem
         _adminLog.Add(LogType.Action, LogImpact.Medium,
             $"{ToPrettyString(args.Actor):player} removed module {ToPrettyString(module)} from borg {ToPrettyString(uid)}");
         _container.Remove(module, component.ModuleContainer);
-        _hands.TryPickupAnyHand(args.Actor, module);
+        // WOLFGATE(Cyborgs): a cyborg takes its own module out into a gripper hand
+        // _hands.TryPickupAnyHand(args.Actor, module);
+        if (!_wgPlaceholders.WgTryPickup(args.Actor, module))
+            _hands.TryPickupAnyHand(args.Actor, module);
 
         UpdateUI(uid, component);
     }

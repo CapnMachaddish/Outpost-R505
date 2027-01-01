@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._NF.GameRule;
+using Content.Server._WG.PoiArrivals;
 using Content.Server.Warps;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.Contracts;
@@ -18,6 +19,14 @@ public sealed partial class WGContractSystem
     /// <summary>Each contractor in the round and its home station: the first of its maps that exists.</summary>
     public Dictionary<string, EntityUid> ContractorHomes()
     {
+        // Called many times a tick and scans every station, so cached briefly and dropped when a station comes, goes or arrives.
+        var now = _timing.CurTime;
+        var stations = Count<StationDataComponent>();
+        var arriving = Count<WGPoiArrivalComponent>();
+        if (_homes != null && stations == _homesStations && arriving == _homesArriving && now >= _homesAt && now - _homesAt < HomesLifetime
+            && _homes.Values.All(home => !TerminatingOrDeleted(home)))
+            return new Dictionary<string, EntityUid>(_homes);
+
         var homes = new Dictionary<string, EntityUid>();
         foreach (var contractor in _proto.EnumeratePrototypes<WGContractorPrototype>())
         {
@@ -31,8 +40,21 @@ public sealed partial class WGContractSystem
             }
         }
 
-        return homes;
+        _homes = homes;
+        _homesStations = stations;
+        _homesArriving = arriving;
+        _homesAt = now;
+        return new Dictionary<string, EntityUid>(homes);
     }
+
+    /// <summary>How long the contractors' stations are kept before they are looked up again.</summary>
+    private static readonly TimeSpan HomesLifetime = TimeSpan.FromSeconds(2);
+
+    /// <summary>The contractors' stations last looked up, how many stations and grids still jumping in there were then, and when.</summary>
+    private Dictionary<string, EntityUid>? _homes;
+    private int _homesStations;
+    private int _homesArriving;
+    private TimeSpan _homesAt;
 
     /// <summary>The round's station for a game map, matched by name.</summary>
     public EntityUid? StationOf(string map)
@@ -45,19 +67,22 @@ public sealed partial class WGContractSystem
             names.Add(poi.Name);
 
         var query = EntityQueryEnumerator<StationDataComponent>();
-        while (query.MoveNext(out var uid, out _))
+        while (query.MoveNext(out var uid, out var data))
         {
-            if (names.Contains(MetaData(uid).EntityName))
+            // A station still jumping into the sector isn't open for business yet.
+            if (names.Contains(MetaData(uid).EntityName) && !data.Grids.Any(grid => HasComp<WGPoiArrivalComponent>(grid)))
                 return uid;
         }
 
         return null;
     }
 
+    // The lookups below count what is paused too: a station in stasis is still open for business.
+
     /// <summary>The station the public board at Caelestinus stands on, where board pickups and drop-offs are; no board, no offers.</summary>
     public EntityUid? BoardStation()
     {
-        var query = EntityQueryEnumerator<WGContractBoardComponent, TransformComponent>();
+        var query = AllEntityQuery<WGContractBoardComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var board, out _))
         {
             if (board.Board == WGContractBoards.Central && _station.GetOwningStation(uid) is { } station)
@@ -88,7 +113,7 @@ public sealed partial class WGContractSystem
     }
 
     /// <summary>Whether a station is home to a faction's contractor, so deliveries there stay with the faction.</summary>
-    private bool HousesFaction(EntityUid station)
+    public bool HousesFaction(EntityUid station)
     {
         var homes = ContractorHomes();
         return _proto.EnumeratePrototypes<WGContractorPrototype>()
@@ -98,7 +123,7 @@ public sealed partial class WGContractSystem
     /// <summary>Hands delivered goods to a faction station: into its material silo, else into a receiving crate at its pad.</summary>
     private void Receive(EntityUid station, EntityUid goods, List<ProtoId<CompanyPrototype>> companies, ref EntityUid? crate)
     {
-        if (SiloOf(station) is { } silo && _materials.TryInsertMaterialEntity(silo, goods, silo))
+        if (Stock(station, goods))
             return;
 
         if (Anchor(station) is not { } at)
@@ -112,7 +137,7 @@ public sealed partial class WGContractSystem
         if (crate is { } standing && _entityStorage.Insert(goods, standing))
             return;
 
-        crate = Spawn(ReceivingCrate, at);
+        crate = SpawnAttachedTo(ReceivingCrate, at);
         var lockComp = EnsureComp<WGContractReceivingComponent>(crate.Value);
         lockComp.Companies = companies;
         Dirty(crate.Value, lockComp);
@@ -122,11 +147,17 @@ public sealed partial class WGContractSystem
             Del(goods);
     }
 
+    /// <summary>Puts delivered goods into a station's material silo; false if it has none or won't take them.</summary>
+    private bool Stock(EntityUid station, EntityUid goods)
+    {
+        return SiloOf(station) is { } silo && _materials.TryInsertMaterialEntity(silo, goods, silo);
+    }
+
     /// <summary>A receiving crate already standing at the pad for the same factions.</summary>
     private EntityUid? PadCrate(EntityCoordinates at, List<ProtoId<CompanyPrototype>> companies)
     {
         var pad = _transform.ToMapCoordinates(at);
-        var crates = EntityQueryEnumerator<WGContractReceivingComponent, TransformComponent>();
+        var crates = AllEntityQuery<WGContractReceivingComponent, TransformComponent>();
         while (crates.MoveNext(out var uid, out var comp, out var xform))
         {
             if (xform.Anchored && xform.MapID == pad.MapId && comp.Companies.ToHashSet().SetEquals(companies)
@@ -153,7 +184,7 @@ public sealed partial class WGContractSystem
     /// <summary>The station's material silo, if it has one.</summary>
     private EntityUid? SiloOf(EntityUid station)
     {
-        var silos = EntityQueryEnumerator<Content.Shared.Materials.OreSilo.OreSiloComponent, TransformComponent>();
+        var silos = AllEntityQuery<Content.Shared.Materials.OreSilo.OreSiloComponent, TransformComponent>();
         while (silos.MoveNext(out var uid, out _, out var xform))
         {
             if (_station.GetOwningStation(uid, xform) == station)
@@ -163,15 +194,21 @@ public sealed partial class WGContractSystem
         return null;
     }
 
+    /// <summary>The world position of the middle of a station's largest grid.</summary>
+    private System.Numerics.Vector2? StationCentre(EntityUid station)
+    {
+        return _station.GetLargestGrid(station) is { } main && TryComp<MapGridComponent>(main, out var mainGrid)
+            ? _transform.GetWorldMatrix(main).TransformBox(mainGrid.LocalAABB).Center
+            : null;
+    }
+
     /// <summary>Where a station hands out cargo: its central drop, else its warp point, else its centre.</summary>
     private EntityCoordinates? Anchor(EntityUid station)
     {
         EntityCoordinates? start = null;
-        var centre = _station.GetLargestGrid(station) is { } main && TryComp<MapGridComponent>(main, out var mainGrid)
-            ? _transform.GetWorldMatrix(main).TransformBox(mainGrid.LocalAABB).Center
-            : System.Numerics.Vector2.Zero;
+        var centre = StationCentre(station) ?? System.Numerics.Vector2.Zero;
         var best = float.MaxValue;
-        var drops = EntityQueryEnumerator<WGContractDropComponent, TransformComponent>();
+        var drops = AllEntityQuery<WGContractDropComponent, TransformComponent>();
         while (drops.MoveNext(out var uid, out _, out var xform))
         {
             if (_station.GetOwningStation(uid, xform) != station)
@@ -185,7 +222,7 @@ public sealed partial class WGContractSystem
             start = xform.Coordinates;
         }
 
-        var warps = EntityQueryEnumerator<WarpPointComponent, TransformComponent>();
+        var warps = AllEntityQuery<WarpPointComponent, TransformComponent>();
         while (start == null && warps.MoveNext(out var uid, out var warp, out var xform))
         {
             if (!warp.AdminOnly && _station.GetOwningStation(uid, xform) == station)
@@ -211,7 +248,7 @@ public sealed partial class WGContractSystem
     {
         EntityCoordinates? best = null;
         var bestDistance = range;
-        var drops = EntityQueryEnumerator<WGContractDropComponent, TransformComponent>();
+        var drops = AllEntityQuery<WGContractDropComponent, TransformComponent>();
         while (drops.MoveNext(out _, out _, out var xform))
         {
             if (xform.GridUid != grid || !xform.Coordinates.TryDistance(EntityManager, _transform, near, out var distance)

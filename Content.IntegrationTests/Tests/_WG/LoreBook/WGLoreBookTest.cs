@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Shared._WG.Guidebook.Markdown;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -41,8 +42,7 @@ public sealed class WGLoreBookTest
             var rng = new System.Random(5);
             foreach (var entry in prototypes.EnumeratePrototypes<GuideEntryPrototype>().Where(e => e.Unease > 0f && lore.IsLore(e.ID)))
             {
-                using var file = resources.ContentFileReadText(entry.Text);
-                var text = file.ReadToEnd();
+                var text = WGGuidePageSource.Read(resources, entry.Text);
                 for (var i = 0; i < 20; i++)
                 {
                     var corrupt = WGLoreBookWindow.Distort(rng, text, 0.45f, 0.3f, 0.35f);
@@ -106,8 +106,7 @@ public sealed class WGLoreBookTest
         {
             await client.WaitAssertion(() =>
             {
-                using var reader = resources.ContentFileReadText(prototypes.Index<GuideEntryPrototype>(id).Text);
-                var text = reader.ReadToEnd();
+                var text = WGGuidePageSource.Read(resources, prototypes.Index<GuideEntryPrototype>(id).Text);
                 var document = new Document();
                 Assert.That(parser.TryAddMarkup(document, text), $"{id} doesn't parse.");
                 Assert.That(Errors(document), Is.Empty, $"{id} has a guidebook error in it.");
@@ -124,8 +123,7 @@ public sealed class WGLoreBookTest
         {
             foreach (var entry in prototypes.EnumeratePrototypes<GuideEntryPrototype>())
             {
-                using var reader = resources.ContentFileReadText(entry.Text);
-                foreach (Match match in LinkPattern.Matches(reader.ReadToEnd()))
+                foreach (Match match in LinkPattern.Matches(WGGuidePageSource.Read(resources, entry.Text)))
                 {
                     if (match.Groups[1].Value == "lorelink")
                         Assert.That(lore.IsLore(match.Groups[2].Value), $"{entry.ID} has a lore link to {match.Groups[2].Value}, which isn't a lore page.");

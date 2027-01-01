@@ -62,6 +62,8 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
     private void OnFlatpackInteractUsing(Entity<FlatpackComponent> ent, ref InteractUsingEvent args)
     {
         var (uid, comp) = ent;
+        if (args.Handled) // WOLFGATE(Billiards): a multi-tile footprint check may have refused the unpack
+            return; // WOLFGATE(Billiards)
         if (!_tool.HasQuality(args.Used, comp.QualityNeeded) || _container.IsEntityInContainer(ent))
             return;
 
@@ -114,6 +116,7 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
 
     private void OnFlatpackExamined(Entity<FlatpackComponent> ent, ref ExaminedEvent args)
     {
+        ExamineContents(ent, args); // WOLFGATE(Construction): say what the flatpack builds (#350)
         if (!args.IsInDetailsRange)
             return;
     args.PushMarkup(Loc.GetString("flatpack-examine", ("required-quality", ent.Comp.QualityNeeded))); // Mono: Not all packs use multitool

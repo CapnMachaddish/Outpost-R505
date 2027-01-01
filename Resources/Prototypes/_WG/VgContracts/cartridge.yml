@@ -1,0 +1,30 @@
+# The Viper Group's contract app. Clients download it from the store, Vipers spawn with it.
+- type: entity
+  parent: NFBasePDACartridge
+  id: WGVgContractsCartridge
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/cartridge.rsi
+    state: cart-sec
+  - type: Icon
+    sprite: Objects/Devices/cartridge.rsi
+    state: cart-sec
+  - type: UIFragment
+    ui: !type:VgContractsUi
+  - type: Cartridge
+    programName: wg-vg-contracts-program-name
+    size: 16
+    icon: { sprite: _Mono/Companies/viper_group.rsi, state: thevipergroup }
+    readonly: false
+  - type: WGVgContractsCartridge
+  - type: StaticPrice
+    price: 50
+    vendPrice: 500
+
+# Listed under Utility, open to every PDA.
+- type: pdaApp
+  id: VgContracts
+  program: WGVgContractsCartridge
+  description: wg-vg-contracts-store-desc
+  category: pdaUtility
+  sortOrder: 5

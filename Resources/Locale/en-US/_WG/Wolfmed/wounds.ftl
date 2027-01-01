@@ -17,6 +17,7 @@ health-analyzer-wound-embedded-short = embedded objects: { $count }
 wolfmed-wound-name-arterial-bleed = arterial bleed
 wolfmed-wound-name-tendon-cut = severed tendon
 wolfmed-wound-name-avulsion = avulsion
+wolfmed-wound-name-claw-laceration = claw laceration
 
 wolfmed-tourniquet-nowhere-to-tie = There is nothing here to tie a tourniquet around.
 
@@ -61,6 +62,10 @@ wolfmed-wound-stage-necrotic = dead
 wolfmed-wound-cleaned = The antiseptic stings.
 wolfmed-necrosis-warning = Something in your limb has gone cold and numb.
 wolfmed-necrosis-dead = The flesh there has died.
+wolfmed-severed-limb-fresh = [color=green]{ CAPITALIZE(SUBJECT($target)) } still looks fresh.[/color]
+wolfmed-severed-limb-somewhat-fresh = [color=yellow]{ CAPITALIZE(SUBJECT($target)) } looks somewhat fresh.[/color]
+wolfmed-severed-limb-stale = [color=orange]{ CAPITALIZE(SUBJECT($target)) } doesn't look very fresh.[/color]
+wolfmed-severed-limb-necrotic = [color=red]{ CAPITALIZE(SUBJECT($target)) } looks dead.[/color]
 wolfmed-tourniquet-loosen-verb = Loosen tourniquet
 wolfmed-tourniquet-loosened = The tourniquet comes off and the bleeding starts again.
 wolfmed-tourniquet-loosened-safe = The tourniquet comes off. Nothing under it is bleeding any more.
@@ -101,6 +106,8 @@ alerts-wolfmed-out-septicshock-desc = The infection is in your blood. You wake o
 
 reagent-name-spaceacillin = spaceacillin
 reagent-desc-spaceacillin = A broad-spectrum antibiotic. Clears an infected wound and pulls a septic patient back; a heavy dose is poisonous in its own right.
+reagent-name-phytoncin = phytoncin
+reagent-desc-phytoncin = An antibiotic made from garlic or onions, for patients allergic to spaceacillin. It clears an infection half as fast, and a heavy dose is just as poisonous.
 
 reagent-effect-guidebook-clean-wounds =
     { $chance ->
@@ -147,6 +154,18 @@ reagent-effect-guidebook-mend-eyes =
         [1] Restores
        *[other] chance to restore
     } { $amount } health to damaged eyes that still work
+
+reagent-effect-guidebook-mend-organs =
+    { $chance ->
+        [1] Restores
+       *[other] chance to restore
+    } { $amount } health to each damaged flesh organ that still works, except the brain
+
+reagent-effect-guidebook-seal-bleeds =
+    { $chance ->
+        [1] Slowly closes
+       *[other] chance to close
+    } bleeding wounds and cut arteries
 
 # Splinting a fracture (V5).
 
@@ -215,3 +234,8 @@ health-analyzer-part-infection-septic-short = tissue: septic
 health-analyzer-part-infection-local = tissue infection: local
 health-analyzer-part-infection-spreading = tissue infection: spreading
 health-analyzer-part-infection-septic = tissue infection: septic
+
+wolfmed-fracture-grip-arm = arm
+wolfmed-fracture-grip-hand = hand
+wolfmed-fracture-grip-self = Your broken {$limb} gives out and you drop {THE($item)}!
+wolfmed-fracture-grip-others = {CAPITALIZE(THE($user))} winces and drops {THE($item)}.

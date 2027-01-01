@@ -142,7 +142,11 @@ public sealed partial class WolfmedWoundRuleSystem : EntitySystem
 
         foreach (var rule in EnumerateRules(args.DamageType))
         {
-            if (!Matches(rule, part, args.Amount, cause, multiplier) ||
+            // The threshold can accumulate across a film. Severity still uses only this hit.
+            var exposure = rule.ID == "WGWolfmedRuleChemicalBurn"
+                ? FixedPoint2.Max(hit.CausticExposure, args.Amount)
+                : args.Amount;
+            if (!Matches(rule, part, exposure, cause, multiplier) ||
                 rule.Chance < 1f && !Roll(Math.Clamp(rule.Chance, 0f, 1f)))
                 continue;
 
@@ -216,15 +220,22 @@ public sealed partial class WolfmedWoundRuleSystem : EntitySystem
 
         var attempt = new WolfmedWoundRuleAttemptEvent(part, wound, amount) { Rule = rule, Cause = cause };
         RaiseLocalEvent(body, ref attempt);
-        return attempt.Cancelled || amount < minDamage * attempt.MinDamageMultiplier;
+        return attempt.Cancelled || amount < minDamage * attempt.MinDamageMultiplier ||
+               attempt.StopChance > 0f && Roll(Math.Clamp(attempt.StopChance, 0f, 1f));
     }
 
     private void Apply(WolfmedWoundRulePrototype rule, Entity<WoundableComponent> part, FixedPoint2 severity)
     {
         severity = FixedPoint2.Max(severity, rule.MinSeverity);
-        if (_wounds.CreateOrMergeWound(part.AsNullable(), rule.Wound, severity) is not { } wound ||
-            rule.Embedded is not { } embedded ||
-            embedded.WardedAs is { } warded && ArmorRefuses(part, warded, severity, FixedPoint2.Zero, rule.ID))
+        if (_wounds.CreateOrMergeWound(part.AsNullable(), rule.Wound, severity) is not { } wound)
+            return;
+
+        // Acid from a hit puts residue back on a rinsed burn.
+        _chemicalBurns.Recoat(part, wound);
+
+        if (rule.Embedded is not { } embedded ||
+            embedded.WardedAs is { } warded && ArmorRefuses(part, warded, severity, FixedPoint2.Zero, rule.ID) ||
+            embedded.Chance < 1f && !Roll(Math.Clamp(embedded.Chance, 0f, 1f)))
             return;
 
         var count = embedded.MaxCount > embedded.MinCount
@@ -233,7 +244,7 @@ public sealed partial class WolfmedWoundRuleSystem : EntitySystem
         _embedded.Add(wound, embedded.Item, count, embedded.MaxTotal);
     }
 
-    /// <summary>Test seam: when set, a rule's chance passes exactly when this value is below it.</summary>
+    /// <summary>Test seam: when set, a rule's or an armour's chance passes exactly when this value is below it.</summary>
     public float? ForcedRoll;
 
     private bool Roll(float chance) => ForcedRoll is { } forced ? forced < chance : _random.Prob(chance);

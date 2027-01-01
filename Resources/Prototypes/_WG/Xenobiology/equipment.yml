@@ -6,7 +6,7 @@
   - ClothingSlotBase
   id: ClothingBackpackXenoBioTank
   name: xenovac containment tank
-  description: Holds xenofauna. Also contains a vacuum nozzle on it's side. It's just like slime rancher.
+  description: Holds xenofauna, and dead monkeys and kobolds. Also contains a vacuum nozzle on it's side. It's just like slime rancher.
   components:
   - type: XenoVacuumTank
   - type: Appearance

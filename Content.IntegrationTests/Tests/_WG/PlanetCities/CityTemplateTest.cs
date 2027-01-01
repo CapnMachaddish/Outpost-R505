@@ -19,7 +19,8 @@ namespace Content.IntegrationTests.Tests._WG.PlanetCities;
 [TestFixture]
 public sealed class CityTemplateTest
 {
-    private static readonly ResPath Root = new("/Maps/_WG/PlanetCities");
+    /// <summary>Plots cut from Crocus stay beside the map they come from.</summary>
+    private static readonly ResPath[] Roots = { new("/Maps/_WG/PlanetCities"), new("/Maps/_Mono/Crocus/Plots") };
     private static readonly string[] Floors = { "basement", "ground", "upper1", "upper2" };
 
     private sealed record Loaded(ResPath Path, Box2i Bounds, int Tiles, Dictionary<string, List<Vector2i>> Markers, HashSet<Vector2i> Doors);
@@ -30,7 +31,8 @@ public sealed class CityTemplateTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var entMan = server.EntMan;
-        var files = server.ResolveDependency<IResourceManager>().ContentFindFiles(Root)
+        var resources = server.ResolveDependency<IResourceManager>();
+        var files = Roots.SelectMany(root => resources.ContentFindFiles(root))
             .Where(path => path.Extension == "yml").OrderBy(path => path.ToString()).ToList();
         Assert.That(files, Is.Not.Empty, "No city maps were found.");
 
@@ -44,7 +46,7 @@ public sealed class CityTemplateTest
                 var map = maps.CreateMap(out var mapId);
                 Assert.That(loader.TryLoadGrid(mapId, path, out var grid), Is.True, $"{path} does not load as a grid.");
                 var tiles = new List<Vector2i>();
-                var enumerator = maps.GetAllTilesEnumerator(grid!.Value.Owner, grid.Value.Comp);
+                var enumerator = maps.GetAllTiles(grid!.Value.Owner, grid.Value.Comp);
                 while (enumerator.MoveNext(out var tile))
                 {
                     tiles.Add(tile.Value.GridIndices);

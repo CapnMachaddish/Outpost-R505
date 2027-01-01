@@ -15,12 +15,25 @@ public sealed class PowerReceiverSystem : SharedPowerReceiverSystem
         base.Initialize();
         SubscribeLocalEvent<ApcPowerReceiverComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<ApcPowerReceiverComponent, ComponentHandleState>(OnHandleState);
+        SubscribeLocalEvent<ApcPowerReceiverComponent, ComponentGetState>(OnGetState); // WOLFGATE(Power): see OnGetState
     }
 
     private void OnExamined(Entity<ApcPowerReceiverComponent> ent, ref ExaminedEvent args)
     {
         args.PushMarkup(GetExamineText(ent.Comp.Powered));
     }
+
+    // WOLFGATE(Power) START: gives prediction a state to roll back to before the server has sent one
+    private void OnGetState(Entity<ApcPowerReceiverComponent> ent, ref ComponentGetState args)
+    {
+        args.State = new ApcPowerReceiverComponentState
+        {
+            Powered = ent.Comp.Powered,
+            NeedsPower = ent.Comp.NeedsPower,
+            PowerDisabled = ent.Comp.PowerDisabled,
+        };
+    }
+    // WOLFGATE END
 
     private void OnHandleState(EntityUid uid, ApcPowerReceiverComponent component, ref ComponentHandleState args)
     {

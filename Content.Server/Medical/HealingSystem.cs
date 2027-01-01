@@ -230,7 +230,8 @@ public sealed partial class HealingSystem : EntitySystem
         EntityUid? requestedPart = null;
         if (woundHost)
         {
-            if (!_woundHealing.TryGetTargetedPart(target, user, out requestedPart))
+            if (!_woundHealing.TryGetTargetedPart(target, user, out requestedPart,
+                    limb => IsWoundDamaged((target, targetDamage), component, limb))) // WOLFGATE(LimbTargeting): which of the zone's limbs
             {
                 _popupSystem.PopupEntity(Loc.GetString("targeting-selected-part-missing"), target, user);
                 return false;

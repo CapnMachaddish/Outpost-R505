@@ -28,9 +28,9 @@ public sealed class WGBargainStackTest
 
         await server.WaitAssertion(() =>
         {
-            var user = em.SpawnEntity("MobHuman", map.GridCoords);
-            var full = em.SpawnEntity(Sheet, map.GridCoords);
-            var free = em.SpawnEntity(Sheet, map.GridCoords);
+            var user = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var full = em.SpawnAttachedTo(Sheet, map.GridCoords);
+            var free = em.SpawnAttachedTo(Sheet, map.GridCoords);
             stacks.SetCount(full, 10);
             stacks.SetCount(free, 10);
             var paid = pricing.GetPrice(full);

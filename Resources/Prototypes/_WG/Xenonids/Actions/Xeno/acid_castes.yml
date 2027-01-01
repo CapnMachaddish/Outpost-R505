@@ -1,0 +1,132 @@
+- type: entity
+  id: WGActionStoreAcid
+  parent: ActionXenoBase
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
+      state: charge_spit
+    useDelay: 4
+    event: !type:WGStoreAcidEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionCorrosiveSpit
+  parent: ActionXenoBase
+  components:
+  - type: WorldTargetAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
+      state: xeno_spit
+    useDelay: 1
+    range: 8
+    checkCanAccess: false
+    event: !type:WGCorrosiveSpitEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionAcidBlob
+  parent: ActionXenoBase
+  components:
+  - type: WorldTargetAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
+      state: prae_acid_ball
+    useDelay: 1
+    range: 8
+    checkCanAccess: false
+    event: !type:WGAcidBlobEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionEnzymaticBreath
+  parent: ActionXenoBase
+  components:
+  - type: WorldTargetAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
+      state: acid_shotgun
+    useDelay: 1
+    range: 8
+    checkCanAccess: false
+    event: !type:WGEnzymaticBreathEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionAcidBarrage
+  parent: ActionXenoBase
+  components:
+  - type: WorldTargetAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: acid_barrage
+    useDelay: 9
+    range: 8
+    checkCanAccess: false
+    event: !type:WGAcidBarrageEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionOozingWounds
+  parent: ActionXenoBase
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: oozing_wounds
+    useDelay: 14
+    event: !type:WGOozingWoundsEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionCatalyze
+  parent: ActionXenoBase
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: catalyze
+    useDelay: 5
+    event: !type:WGCatalyzeEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionDrainingBite
+  parent: ActionXenoBase
+  components:
+  - type: EntityTargetAction
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
+      state: headbite
+    useDelay: 10
+    range: 1.6
+    canTargetSelf: false
+    event: !type:WGDrainingBiteEvent
+  - type: ActionBlockIfResting
+  - type: RMCDazeableAction
+
+- type: entity
+  id: WGActionCausticEmbrace
+  parent: ActionXenoLeap
+  components:
+  - type: WorldTargetAction
+    icon:
+      sprite: _WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: caustic_embrace
+    useDelay: 12
+    range: 5

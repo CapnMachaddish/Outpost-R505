@@ -32,6 +32,11 @@ public sealed partial class WoundFractureSystem : EntitySystem
             return;
 
         var existing = GetFracture(part.Owner);
+        // WOLFGATE(InnateOrgans) START: glass bones take a hit as a harder one
+        var wgHit = damage;
+        var wgBrittle = WgBrittleness(part.Owner);
+        damage *= wgBrittle;
+        // WOLFGATE END
 
         if (existing is { } current)
         {
@@ -47,7 +52,7 @@ public sealed partial class WoundFractureSystem : EntitySystem
         if (damage < FixedPoint2.Max(FixedPoint2.Zero, profile.MinimumHitDamage))
             return;
 
-        var effectiveTrauma = GetEffectiveTrauma(part.Owner, profile, damage);
+        var effectiveTrauma = GetEffectiveTrauma(part.Owner, profile, wgHit) * wgBrittle; // WOLFGATE(InnateOrgans): glass bones
         var hitGrade = GetGrade(profile, effectiveTrauma);
         if (hitGrade == FractureGrade.None ||
             !profile.Grades.TryGetValue(hitGrade, out var gradeSettings) ||

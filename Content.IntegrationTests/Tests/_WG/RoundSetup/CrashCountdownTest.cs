@@ -27,10 +27,10 @@ public sealed class CrashCountdownTest
         await server.WaitAssertion(() =>
         {
             var crash = em.AddComponent<WGCrashScenarioComponent>(map.Grid.Owner);
-            var body = em.SpawnEntity("MobHuman", map.GridCoords);
-            var guest = em.SpawnEntity("MobHuman", map.GridCoords);
-            var ghost = em.SpawnEntity("MobObserver", map.GridCoords);
-            var item = em.SpawnEntity(null, map.GridCoords);
+            var body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var guest = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ghost = em.SpawnAttachedTo("MobObserver", map.GridCoords);
+            var item = em.SpawnAttachedTo(null, map.GridCoords);
             var now = server.ResolveDependency<IGameTiming>().CurTime;
             crash.DescendAt = now + WGCrashScenarioSystem.PreparationTime;
             Assert.That(system.TryGetCountdown(body, out _), Is.False, "An unused preparation has no active warning.");
@@ -93,8 +93,8 @@ public sealed class CrashCountdownTest
         var expectedBody = default(NetEntity);
         await server.WaitPost(() =>
         {
-            body = em.SpawnEntity("MobHuman", map.GridCoords);
-            guest = em.SpawnEntity("MobHuman", map.GridCoords);
+            body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            guest = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var crash = em.AddComponent<WGCrashScenarioComponent>(map.Grid.Owner);
             crash.Started = true;
             expected = server.ResolveDependency<IGameTiming>().CurTime + WGCrashScenarioSystem.PreparationTime;

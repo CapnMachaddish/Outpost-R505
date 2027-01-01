@@ -1,0 +1,47 @@
+# The Abyss hooded cloak in darker cloth. The ClothesMate sells it.
+- type: entity
+  parent: WGClothingNeckAbyssHoodedCloak
+  id: WGClothingNeckShadeHood
+  components:
+  - type: Sprite
+    layers:
+    - state: icon-1-c1
+      color: "#4B3F66"
+    - state: icon-2-c2
+      color: "#120E1A"
+  - type: Clothing
+    clothingVisuals:
+      neck:
+      - state: equipped-NECK-1-c1
+        color: "#4B3F66"
+      - state: equipped-NECK-2-c2
+        color: "#120E1A"
+  - type: WGGags
+    colors:
+    - "#4B3F66"
+    - "#120E1A"
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: WGClothingHeadShadeHood
+    requiredSlot:
+    - neck
+  - type: WGShadeCloak
+
+- type: entity
+  parent: WGClothingHeadHatHoodAbyssCloak
+  id: WGClothingHeadShadeHood
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: icon-1-c1
+      color: "#2E2542"
+  - type: Clothing
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET-1-c1
+        color: "#2E2542"
+  - type: WGGags
+    colors:
+    - "#2E2542"
+  - type: WGShadeHood

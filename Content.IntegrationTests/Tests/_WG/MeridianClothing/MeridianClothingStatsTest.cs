@@ -51,4 +51,26 @@ public sealed class MeridianClothingStatsTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>Quotes in some of Meridian's descriptions are control characters, which show as blanks or boxes.</summary>
+    [Test]
+    public async Task TextHasNoControlCharactersTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var broken = new List<string>();
+
+        await server.WaitPost(() =>
+        {
+            foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (proto.ID.StartsWith("WGMeridianClothing") &&
+                    (proto.Name + proto.Description).Any(c => char.IsControl(c) && c != '\n'))
+                    broken.Add(proto.ID);
+            }
+        });
+
+        Assert.That(broken, Is.Empty);
+        await pair.CleanReturnAsync();
+    }
 }

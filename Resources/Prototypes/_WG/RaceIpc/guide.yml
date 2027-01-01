@@ -1,0 +1,5 @@
+# What IPCs, Synths and Protogens share. A child of the Species guide; their own pages point to it.
+- type: guideEntry
+  id: WGMachineSystems
+  name: guide-entry-machine-systems
+  text: "/ServerInfo/_WG/RaceIpc/MachineSystems.md"

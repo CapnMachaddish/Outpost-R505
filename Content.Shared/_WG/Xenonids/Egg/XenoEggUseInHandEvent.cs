@@ -8,8 +8,11 @@ using System.Threading.Tasks;
 namespace Content.Shared._WG.Xenonids.Egg;
 
 [Serializable, NetSerializable]
-public sealed partial class XenoEggUseInHandEvent : HandledEntityEventArgs
+public sealed partial class XenoEggUseInHandEvent : EntityEventArgs, IHandleableEvent
 {
+    /// <inheritdoc/>
+    public bool Handled { get; set; }
+
     public NetEntity UsedEgg;
 
     public XenoEggUseInHandEvent(NetEntity usedEgg)

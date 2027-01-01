@@ -1,0 +1,436 @@
+# The Federation's Coda survey fittings: its own answers to the Unmooring, built on bluespace crystal where the
+# sector's are built on exotic matter. Researched on Lantern Post's server and printed at its fabricator
+# (research.yml); the survey array's plans are only found, at Fallowstone (CodaSites). What each does is in the
+# Lattice module (WGCodaGearSystem, WGLatticeShelterSystem).
+
+- type: entity
+  abstract: true
+  parent: [ BaseStructure, BaseMachinePowered ]
+  id: WGAsfCodaFittingBase
+  components:
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Anchorable
+    delay: 2
+  - type: Pullable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialBluespace1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# Shelters its ship as the sector's Drift stabiliser does, on bluespace crystal: it draws more and keeps less off.
+- type: entity
+  parent: WGAsfCodaFittingBase
+  id: WGAsfLatticeStabiliser
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/Anomaly/anomaly_vessel.rsi
+    noRot: true
+    layers:
+    - state: base
+    - state: powered-3
+      shader: unshaded
+      color: "#7fd0ff"
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: PointLight
+    radius: 2
+    energy: 1.2
+    color: "#7fd0ff"
+  - type: ApcPowerReceiver
+    powerLoad: 9000
+  - type: StaticPrice
+    price: 4000
+  - type: WGLatticeStabiliser
+    shelter: 0.6
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGAsfFlatpackLatticeStabiliser
+  components:
+  - type: Flatpack
+    entity: WGAsfLatticeStabiliser
+  - type: StaticPrice
+    price: 4000
+
+# Holds the ship's power against the Coda: no tripped breakers, no flicker. Thrusters, gyroscopes and doors still fail.
+- type: entity
+  parent: WGAsfCodaFittingBase
+  id: WGAsfSurgeBus
+  components:
+  - type: Sprite
+    sprite: Structures/Power/substation.rsi
+    noRot: true
+    layers:
+    - state: substation
+    - state: screen
+      shader: unshaded
+      color: "#c79dff"
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: ApcPowerReceiver
+    powerLoad: 4000
+  - type: StaticPrice
+    price: 3000
+  - type: WGCodaSurgeBus
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGAsfFlatpackSurgeBus
+  components:
+  - type: Flatpack
+    entity: WGAsfSurgeBus
+  - type: StaticPrice
+    price: 3000
+
+# Nothing boards within its light, and it sounds when something boards elsewhere aboard.
+- type: entity
+  parent: WGAsfCodaFittingBase
+  id: WGAsfWatchLamp
+  components:
+  - type: Sprite
+    sprite: _WG/CodaSites/Lighting/lantern_post.rsi
+    offset: 0,0.5
+    noRot: true
+    drawdepth: Mobs
+    layers:
+    - state: lit
+      color: "#8a8a96"
+    - state: lit
+      shader: unshaded
+      color: "#c79dff"
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.2,-0.2,0.2,0.2"
+        density: 100
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: PointLight
+    radius: 6
+    energy: 1.6
+    color: "#c79dff"
+  - type: LitOnPowered
+  - type: ApcPowerReceiver
+    powerLoad: 500
+  - type: StaticPrice
+    price: 1200
+  - type: WGCodaWatchLamp
+    range: 5
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGAsfFlatpackWatchLamp
+  components:
+  - type: Flatpack
+    entity: WGAsfWatchLamp
+  - type: StaticPrice
+    price: 1200
+
+# Out of the Coda, bleeds the Drift a hull has soaked in off again, slowly.
+- type: entity
+  parent: WGAsfCodaFittingBase
+  id: WGAsfHullScrubber
+  components:
+  - type: Sprite
+    sprite: Structures/Piping/Atmospherics/Portable/portable_scrubber.rsi
+    noRot: true
+    layers:
+    - state: icon
+    - state: unlit-full
+      shader: unshaded
+      color: "#c79dff"
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: ApcPowerReceiver
+    powerLoad: 3000
+  - type: StaticPrice
+    price: 2500
+  - type: WGHullScrubber
+    rate: 1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialBluespace1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGAsfFlatpackHullScrubber
+  components:
+  - type: Flatpack
+    entity: WGAsfHullScrubber
+  - type: StaticPrice
+    price: 2500
+
+# Lets the ship's scopes read through the Coda's static near the ship, and stops them going blind in wedges.
+- type: entity
+  parent: WGAsfCodaFittingBase
+  id: WGAsfSurveyArray
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/traversal_distorter.rsi
+    noRot: true
+    layers:
+    - state: icon
+    - state: unshaded
+      shader: unshaded
+      color: "#c79dff"
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: ApcPowerReceiver
+    powerLoad: 5000
+  - type: StaticPrice
+    price: 8000
+  - type: WGSurveyArray
+    range: 1500
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGAsfFlatpackSurveyArray
+  components:
+  - type: Flatpack
+    entity: WGAsfSurveyArray
+  - type: StaticPrice
+    price: 8000
+
+# The Federation's charm: a bluespace crystal on a chain. It keeps less off than a shard of exotic matter does.
+- type: entity
+  parent: ClothingNeckBase
+  id: WGAsfLatticePendant
+  components:
+  - type: Sprite
+    sprite: Clothing/Neck/Misc/dinkystar.rsi
+    color: "#7fd0ff"
+  - type: Clothing
+    sprite: Clothing/Neck/Misc/dinkystar.rsi
+  - type: PointLight
+    radius: 0.8
+    energy: 0.5
+    color: "#7fd0ff"
+  - type: StaticPrice
+    price: 1500
+  - type: WGLatticeCharm
+    shelter: 0.35
+
+# Lodestar ready to use: grounds whoever takes it for a while.
+- type: entity
+  parent: ChemicalMedipen
+  id: WGAsfLodestarPen
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/medipen.rsi
+    layers:
+    - state: medipen
+      color: "#c79dff"
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    maxFillLevels: 1
+    changeColor: false
+    emptySpriteName: medipen_empty
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 15
+        reagents:
+        - ReagentId: WGLodestar
+          Quantity: 15
+
+# Fallowstone's own plans for a survey array. Lantern Post's fabricator takes them; nothing else does.
+- type: entity
+  parent: BaseItem
+  id: WGAsfBlueprintSurveyArray
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/blueprint.rsi
+    state: icon
+    color: "#c79dff"
+  - type: Item
+    sprite: Objects/Tools/blueprint.rsi
+    size: Normal
+  - type: Blueprint
+    providedRecipes:
+    - WGAsfFlatpackSurveyArray
+  - type: StaticPrice
+    price: 4000
+  - type: Tag
+    tags:
+    - WGAsfBlueprint
+
+- type: Tag
+  id: WGAsfBlueprint
+
+# Recipes. Bluespace crystal stands where the sector's own versions take exotic matter (100 a crystal).
+
+- type: latheRecipe
+  id: WGAsfFlatpackLatticeStabiliser
+  result: WGAsfFlatpackLatticeStabiliser
+  categories:
+  - Tools
+  completetime: 12
+  materials:
+    Steel: 2000
+    Plasteel: 500
+    Silver: 300
+    Bluespace: 500
+
+- type: latheRecipe
+  id: WGAsfLatticePendant
+  result: WGAsfLatticePendant
+  categories:
+  - Tools
+  completetime: 4
+  materials:
+    Silver: 100
+    Bluespace: 100
+
+- type: latheRecipe
+  id: WGAsfLodestarPen
+  result: WGAsfLodestarPen
+  categories:
+  - Tools
+  completetime: 3
+  materials:
+    Plastic: 100
+    Steel: 100
+    Silver: 100
+
+- type: latheRecipe
+  id: WGAsfFlatpackSurgeBus
+  result: WGAsfFlatpackSurgeBus
+  categories:
+  - Tools
+  completetime: 10
+  materials:
+    Steel: 2000
+    Plasteel: 500
+    Copper: 1000
+    Bluespace: 300
+
+- type: latheRecipe
+  id: WGAsfFlatpackWatchLamp
+  result: WGAsfFlatpackWatchLamp
+  categories:
+  - Tools
+  completetime: 5
+  materials:
+    Steel: 500
+    Glass: 300
+    Bluespace: 100
+
+- type: latheRecipe
+  id: WGAsfFlatpackHullScrubber
+  result: WGAsfFlatpackHullScrubber
+  categories:
+  - Tools
+  completetime: 10
+  materials:
+    Steel: 1500
+    Plasteel: 500
+    Plastic: 500
+    Bluespace: 200
+
+- type: latheRecipe
+  id: WGAsfFlatpackSurveyArray
+  result: WGAsfFlatpackSurveyArray
+  categories:
+  - Tools
+  completetime: 15
+  materials:
+    Steel: 2000
+    Glass: 1000
+    Gold: 500
+    Bluespace: 500
+
+- type: technology
+  id: WGAsfCodaShelter
+  name: wg-asf-research-coda-shelter
+  entityIcon: WGAsfLatticeStabiliser
+  discipline: WGAsf
+  tier: 1
+  cost: 15000
+  recipeUnlocks:
+  - WGAsfFlatpackLatticeStabiliser
+  - WGAsfLatticePendant
+  - WGAsfLodestarPen
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: -2, -7
+
+- type: technology
+  id: WGAsfCodaHardening
+  name: wg-asf-research-coda-hardening
+  entityIcon: WGAsfSurgeBus
+  discipline: WGAsf
+  tier: 2
+  cost: 30000
+  recipeUnlocks:
+  - WGAsfFlatpackSurgeBus
+  - WGAsfFlatpackWatchLamp
+  - WGAsfFlatpackHullScrubber
+  technologyPrerequisites:
+  - WGAsfCodaShelter
+  - UniversalMaterialResearchT2
+  position: -2, -15

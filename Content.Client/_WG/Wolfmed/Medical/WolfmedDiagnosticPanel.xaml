@@ -1,6 +1,7 @@
 <BoxContainer xmlns="https://spacestation14.io"
               xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
               xmlns:augments="clr-namespace:Content.Client._WG.Augments.UI"
+              xmlns:bio="clr-namespace:Content.Client._WG.BioAugments"
               Orientation="Vertical"
               HorizontalExpand="True"
               VerticalExpand="True">
@@ -70,6 +71,7 @@
                         <BoxContainer Name="OrgansContainer" Orientation="Vertical" HorizontalExpand="True" />
                         <!-- The cyberware in the body, under the organs. -->
                         <augments:WGAugmentScanList Name="CyberwareList" />
+                        <bio:WGBioScanList Name="MutationsList" />
                     </BoxContainer>
                 </ScrollContainer>
 

@@ -126,6 +126,11 @@ public sealed partial class MaterialStorageSystem : SharedMaterialStorageSystem
         if (volume <= 0 || !TryChangeMaterialAmount(uid, msg.Material, -volume))
             return;
 
+        // WOLFGATE(Lathe) START: insertions were logged but not ejections
+        _adminLogger.Add(LogType.Action, LogImpact.Low,
+            $"{ToPrettyString(player):player} ejected {volume} of {msg.Material} from {ToPrettyString(uid):storage}");
+        // WOLFGATE END
+
         // Frontier
         // If we made it this far, turn off the magnet before spawning materials
         if (TryComp<MaterialStorageMagnetPickupComponent>(uid, out var magnet))

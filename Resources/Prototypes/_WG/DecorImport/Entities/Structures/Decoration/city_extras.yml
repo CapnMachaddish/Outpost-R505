@@ -1558,6 +1558,8 @@
   parent: BaseDarkPackSafe
   id: DarkPackFloorSafe
   components:
+  - type: WGPerchSpot
+    raise: 0
   - type: Sprite
     drawdepth: FloorObjects
     layers:

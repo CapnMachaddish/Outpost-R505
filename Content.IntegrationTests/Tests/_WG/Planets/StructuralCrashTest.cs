@@ -8,15 +8,21 @@ using Content.Shared.Buckle;
 using Content.Shared.Damage;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Maps;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Standing;
 using Content.Shared.Stunnable;
+using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using static Content.IntegrationTests.Tests._WG.Planets.PlanetFixture;
 
@@ -25,6 +31,24 @@ namespace Content.IntegrationTests.Tests._WG.Planets;
 [TestFixture]
 public sealed class StructuralCrashTest
 {
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  id: WGSeamPodTest
+  components:
+  - type: Transform
+    anchored: true
+  - type: ContainerContainer
+    containers:
+      pod: !type:Container
+- type: entity
+  id: WGSeamBagTest
+  components:
+  - type: ContainerContainer
+    containers:
+      bag: !type:ContainerSlot
+";
+
     [Test]
     public void FracturesVaryTheirPositionAndCanShearSmallDiagonalSections()
     {
@@ -120,9 +144,9 @@ public sealed class StructuralCrashTest
             var maps = server.System<SharedMapSystem>();
             var tiles = maps.GetAllTiles(hull, grid);
             while (tiles.MoveNext(out _)) originalTiles++;
-            var standing = em.SpawnEntity("MobHuman", new EntityCoordinates(hull, new Vector2(2.5f, 2.5f)));
-            var seated = em.SpawnEntity("MobHuman", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
-            var chair = em.SpawnEntity("Chair", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
+            var standing = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(hull, new Vector2(2.5f, 2.5f)));
+            var seated = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
+            var chair = em.SpawnAttachedTo("Chair", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(seated, seated, chair), Is.True);
             server.System<SharedPhysicsSystem>().SetLinearVelocity(hull, new Vector2(3f, 0));
             var flight = server.System<WGFlightSystem>();
@@ -188,6 +212,69 @@ public sealed class StructuralCrashTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// Crash sections still moving well after the crash are wedged against each other (a live crash's pieces logged
+    /// about a thousand impacts in 30 s); they are settled as static wreckage, and the main hull keeps sliding.
+    /// </summary>
+    [Test]
+    public async Task WedgedDebrisSettlesAsStaticWreckage()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        await EnableFeature(pair);
+        var layers = await BuildStandalone(pair);
+        var ground = layers[0];
+        await LayTiles(pair, ground, new Vector2i(-32, -32), new Vector2i(64, 64));
+        var hull = await BuildHull(pair, em.GetComponent<MapComponent>(ground).MapId);
+        await MapInitHull(pair, hull);
+        var debris = new List<EntityUid>();
+        await server.WaitAssertion(() =>
+        {
+            server.System<SharedPhysicsSystem>().SetLinearVelocity(hull, new Vector2(3f, 0));
+            server.System<WGFlightSystem>().StructuralCrash((hull, em.GetComponent<MapGridComponent>(hull)), 1f);
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            // The main hull is aged and moving too, so only its not being debris keeps it sliding.
+            em.EnsureComponent<WGSkidComponent>(hull);
+            var query = em.EntityQueryEnumerator<WGSkidComponent>();
+            while (query.MoveNext(out var uid, out var skid))
+            {
+                if (!skid.Debris && uid != hull || em.GetComponent<TransformComponent>(uid).MapUid != ground)
+                    continue;
+                if (skid.Debris)
+                    debris.Add(uid);
+                // As if they had jostled this long without stopping.
+                skid.Started = server.ResolveDependency<IGameTiming>().CurTime - WGFlightSystem.DebrisSettleTime - System.TimeSpan.FromSeconds(1);
+                server.System<SharedPhysicsSystem>().SetLinearVelocity(uid, new Vector2(2f, 0));
+            }
+
+            Assert.That(debris, Is.Not.Empty, "The breakup should leave debris sections.");
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            foreach (var uid in debris)
+            {
+                if (em.Deleted(uid))
+                    continue;
+                Assert.That(em.HasComponent<WGSkidComponent>(uid), Is.False, "A wedged section kept skidding.");
+                var body = em.GetComponent<PhysicsComponent>(uid);
+                Assert.That(body.BodyType, Is.EqualTo(BodyType.Static), "A wedged section should settle as static wreckage.");
+                Assert.That(body.LinearVelocity, Is.EqualTo(Vector2.Zero));
+            }
+
+            Assert.That(em.GetComponent<PhysicsComponent>(hull).BodyType, Is.Not.EqualTo(BodyType.Static),
+                "The main hull isn't debris and stays dynamic.");
+            Assert.That(em.GetComponent<PhysicsComponent>(hull).LinearVelocity, Is.Not.EqualTo(Vector2.Zero),
+                "The main hull isn't debris and keeps sliding.");
+        });
+        await Teardown(pair, layers);
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A broken hull keeps the one repair snapshot; every other section links back to it for the SRD.</summary>
     [Test]
     public async Task BreakupKeepsOneRepairSnapshot()
@@ -238,6 +325,103 @@ public sealed class StructuralCrashTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// Someone inside machinery the seam takes is put clear of it, not deleted with it, even from a bag inside it, as a
+    /// body in a morgue is.
+    /// </summary>
+    [Test]
+    public async Task SeamMachineryGivesUpItsOccupants()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        await EnableFeature(pair);
+        var layers = await BuildStandalone(pair);
+        var ground = layers[0];
+        await LayTiles(pair, ground, new Vector2i(-32, -32), new Vector2i(64, 64));
+        var hull = await BuildHull(pair, em.GetComponent<MapComponent>(ground).MapId);
+        await MapInitHull(pair, hull);
+
+        var pods = new List<(EntityUid Pod, EntityUid Sleeper, EntityUid Bagged)>();
+        await server.WaitAssertion(() =>
+        {
+            var containers = server.System<SharedContainerSystem>();
+
+            // Stair steps along both diagonals. The planner likes diagonal seams, and one can run beside a single
+            // diagonal without touching it, but none gets across the hull without crossing one of the two.
+            var spots = new HashSet<Vector2i>();
+            for (var y = 0; y < 15; y++)
+            for (var x = y; x <= Math.Min(y + 1, 14); x++)
+            {
+                spots.Add(new Vector2i(x, y));
+                spots.Add(new Vector2i(14 - x, y));
+            }
+
+            foreach (var spot in spots)
+            {
+                var at = new EntityCoordinates(hull, spot.X + 0.5f, spot.Y + 0.5f);
+                var pod = em.SpawnAttachedTo("WGSeamPodTest", at);
+                Assert.That(em.GetComponent<TransformComponent>(pod).Anchored, Is.True, "Precondition: a pod is not anchored.");
+                var inPod = containers.GetContainer(pod, "pod");
+                var sleeper = em.SpawnAttachedTo("MobHuman", at);
+                Assert.That(containers.Insert(sleeper, inPod), Is.True);
+                var bag = em.SpawnAttachedTo("WGSeamBagTest", at);
+                var bagged = em.SpawnAttachedTo("MobHuman", at);
+                Assert.That(containers.Insert(bagged, containers.GetContainer(bag, "bag")), Is.True);
+                Assert.That(containers.Insert(bag, inPod), Is.True);
+
+                // Dead but upright, as a cryo pod keeps its patient.
+                server.System<MobStateSystem>().ChangeMobState(bagged, MobState.Dead);
+                server.System<StandingStateSystem>().Stand(bagged, force: true);
+                Assert.That(server.System<StandingStateSystem>().IsDown(bagged), Is.False, "Precondition: the body is upright.");
+                pods.Add((pod, sleeper, bagged));
+            }
+
+            server.System<SharedPhysicsSystem>().SetLinearVelocity(hull, new Vector2(3f, 0));
+            server.System<WGFlightSystem>().StructuralCrash((hull, em.GetComponent<MapGridComponent>(hull)), 1f);
+        });
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var containers = server.System<SharedContainerSystem>();
+            var maps = server.System<SharedMapSystem>();
+            var lattice = server.ResolveDependency<ITileDefinitionManager>()["Lattice"].TileId;
+            var taken = pods.Where(entry => !em.EntityExists(entry.Pod)).ToList();
+            Assert.That(taken, Is.Not.Empty, "Precondition: the seam took no pod.");
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var (_, sleeper, bagged) in taken)
+                {
+                    foreach (var person in new[] { sleeper, bagged })
+                    {
+                        Assert.That(em.EntityExists(person), Is.True, "Someone was deleted with their pod.");
+                        if (em.EntityExists(person))
+                            Assert.That(containers.IsEntityInContainer(person), Is.False, "Someone is still shut in something.");
+                    }
+
+                    if (em.EntityExists(bagged))
+                        Assert.That(server.System<StandingStateSystem>().IsDown(bagged), Is.True, "A body was left standing on the deck.");
+                }
+
+                // A pod the seam ran under goes, occupied or not: what is left stands on deck, not on the seam's lattice.
+                foreach (var (pod, _, _) in pods.Where(entry => em.EntityExists(entry.Pod)))
+                {
+                    var xform = em.GetComponent<TransformComponent>(pod);
+                    Assert.That(xform.GridUid, Is.Not.Null, "A pod was left off every deck.");
+                    if (xform.GridUid is not { } deck)
+                        continue;
+
+                    var tile = maps.GetTileRef(deck, em.GetComponent<MapGridComponent>(deck), xform.Coordinates).Tile;
+                    Assert.That(tile.IsEmpty || tile.TypeId == lattice, Is.False, "A machine on the seam was not removed.");
+                }
+            }
+        });
+        await Teardown(pair, layers);
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Crash bursts never set off a hazard aboard; a gyroscope's shrapnel would chain through the wreck.</summary>
     [TestCase(true)]
     [TestCase(false)]
@@ -272,7 +456,7 @@ public sealed class StructuralCrashTest
             // A gyroscope on every tile puts one under each burst.
             for (var x = 0; x < 15; x++)
             for (var y = 0; y < 15; y++)
-                gyroscopes.Add(em.SpawnEntity("Gyroscope", new EntityCoordinates(hull, x + 0.5f, y + 0.5f)));
+                gyroscopes.Add(em.SpawnAttachedTo("Gyroscope", new EntityCoordinates(hull, x + 0.5f, y + 0.5f)));
             gyroscopeIsHazard = flight.IsCrashHazard(gyroscopes[0]);
         });
         await server.WaitRunTicks(1);

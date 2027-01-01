@@ -229,6 +229,7 @@
   - type: FuelGradeAdapter
     inputMaterial: Plasma
     outputMaterial: FuelGradePlasma
+  - type: Rotatable # WOLFGATE: a two-tile machine that has to face the right way
   - type: ShipRepairable
     repairTime: 30
     repairCost: 100 # expensive

@@ -28,7 +28,7 @@
                 <Label Text="{Loc 'vending-machine-menu-cash-slot-label'}"
                        StyleClasses="LabelKeyText" />
                 <Label Name="CashSlotLabel"
-                       Text="$0" />
+                       Text="Þ0" />
             </BoxContainer>
         </BoxContainer>
         <BoxContainer Orientation="Vertical">
@@ -89,6 +89,13 @@
                 </PanelContainer>
             </PanelContainer>
         </BoxContainer>
+        <!-- WOLFGATE(Shipyard): how warm the air of the next ship bought is -->
+        <OptionButton Name="AirChoice"
+                      Prefix="{Loc 'wg-shipyard-air-label'}"
+                      ToolTip="{Loc 'wg-shipyard-air-tooltip'}"
+                      StyleClasses="ButtonSquare"
+                      Margin="2 2 2 2"
+                      HorizontalExpand="True" />
         <ScrollContainer HorizontalExpand="True"
                          VerticalExpand="True"
                          SizeFlagsStretchRatio="6">
@@ -128,6 +135,8 @@
         </GridContainer>
             </PanelContainer>
         </PanelContainer>
+        <!-- WOLFGATE(Shipyard): who gets the deed, shown when the ID in the slot has another name than the buyer's -->
+        <RichTextLabel Name="WgDeedFor" Access="Public" Visible="False" HorizontalExpand="True" Margin="2 2 2 0" />
         <BoxContainer Orientation="Horizontal" Margin="0 2 0 2" Name="RenameContainer" Visible="False">
             <LineEdit Name="RenameLineEdit"
                       PlaceHolder="Name"

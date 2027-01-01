@@ -1,0 +1,13 @@
+- type: entity
+  id: WGActionHornsFirst
+  name: Horns First
+  description: Lower your head for a second, then charge up to 7 tiles the way you face. The first fighter in your way goes along on your horns. Don't run into a wall.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+    iconColor: "#e85c4a"
+    event: !type:WGHornsActionEvent

@@ -1,0 +1,17 @@
+# The contraband emitters sell through uplinks; each listing takes the emitter's own name and description.
+
+- type: listing
+  id: WGUplinkEnergyShieldBulwark
+  productEntity: WGEnergyShieldBulwark
+  cost:
+    Telecrystal: 45
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: WGUplinkEnergyShieldStamina
+  productEntity: WGEnergyShieldStamina
+  cost:
+    Telecrystal: 20
+  categories:
+  - UplinkWearables

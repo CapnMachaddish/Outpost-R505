@@ -68,7 +68,7 @@
   id: CMPosterUnicorn
   categories: [ WGStreets, WGStreetsSigns ]
   name: Unicorn
-  description: "This blacklight felt poster is depicts a unicorn under a rainbow with the word 'DRUG' boldly written under it. You had this same one when you were younger, but you'd never tell anyone."
+  description: "This blacklight felt poster is depicts a unicorn under a rainbow with the word 'DRUG' boldly written under it."
   components:
   - type: Sprite
     state: unicorn
@@ -268,7 +268,7 @@
   id: CMPosterArt3
   categories: [ WGStreets, WGStreetsSigns ]
   name: art?
-  description: "This poster depicts some curved lines that some pretentious art snob valued at over $12,000,000. Too bad this is just a low-resolution print."
+  description: "This poster depicts some curved lines that some pretentious art snob valued at over Þ12,000,000. Too bad this is just a low-resolution print."
   components:
   - type: Sprite
     state: art_3
@@ -537,7 +537,7 @@
   id: CMPosterArt4
   categories: [ WGStreets, WGStreetsSigns ]
   name: art?
-  description: "This poster depicts some curved lines that some pretentious art snob valued at over $12,000,000. Too bad this is just a low-resolution print."
+  description: "This poster depicts some curved lines that some pretentious art snob valued at over Þ12,000,000. Too bad this is just a low-resolution print."
   components:
   - type: Sprite
     state: art_4

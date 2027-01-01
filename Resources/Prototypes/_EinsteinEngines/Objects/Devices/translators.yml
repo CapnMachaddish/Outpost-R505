@@ -293,22 +293,24 @@
     - TauCetiBasic
     - Chittin
 
+# WOLFGATE(Species) START: renames and localizes the Siik'tajr translator with both language grants
 - type: entity
-  id: SiikMaasTranslator
+  id: SiikTajrTranslator
   parent: [ TranslatorPoweredBase ]
-  name: Siik'maas translator
-  description: Translates speech between Siik'maas and Andromeda Standard. # Mono: Andromeda Standard
+  name: wg-siik-tajr-translator-name
+  description: wg-siik-tajr-translator-description
   components:
   - type: HandheldTranslator
     spoken:
     - TauCetiBasic
-    - SiikMaas
+    - SiikTajr
     understood:
     - TauCetiBasic
-    - SiikMaas
+    - SiikTajr
     requires:
     - TauCetiBasic
-    - SiikMaas
+    - SiikTajr
+# WOLFGATE END
 
 - type: entity
   id: MarishTranslator

@@ -8,6 +8,8 @@ rmc-vehicle-exit-busy = Someone is already using this exit.
 rmc-vehicle-exit-blocked = The exit is blocked.
 rmc-vehicle-look-inside = Look inside
 wg-vehicle-viewport-driving = You already have a view of the outside from your seat.
+wg-vehicle-seat-chimera = Your claws can't work these controls.
+wg-vehicle-seat-chimera-other = {CAPITALIZE(THE($occupant))} can't work these controls.
 wg-vehicle-demolition-warning = A demolition charge is ticking on the hull! Get out!
 
 # The lock.

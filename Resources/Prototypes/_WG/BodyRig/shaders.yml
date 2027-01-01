@@ -1,0 +1,24 @@
+# Flames refitted to a custom body.
+- type: shader
+  id: WGBodyRigFire
+  kind: source
+  path: "/Textures/_WG/BodyRig/fire.swsl"
+  params:
+    displacementSize: 127
+
+# Rigid items a pose turns off the square, kept from drawing the edge of the next frame in their sheet.
+- type: shader
+  id: WGBodyRigInset
+  kind: source
+  path: "/Textures/_WG/BodyRig/inset.swsl"
+
+# Items that go under parts of a custom body, and the same for those that glow.
+- type: shader
+  id: WGBodyRigMask
+  kind: source
+  path: "/Textures/_WG/BodyRig/mask.swsl"
+
+- type: shader
+  id: WGBodyRigMaskUnshaded
+  kind: source
+  path: "/Textures/_WG/BodyRig/mask_unshaded.swsl"

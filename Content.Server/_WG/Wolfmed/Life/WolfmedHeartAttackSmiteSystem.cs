@@ -9,7 +9,7 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.Wolfmed.Life;
 
 /// <summary>The heart attack smite: stops a wound host's heart, with the usual collapse before it goes down.</summary>
-public sealed class WolfmedHeartAttackSmiteSystem : EntitySystem
+public sealed partial class WolfmedHeartAttackSmiteSystem : EntitySystem
 {
     /// <summary>Arrest cause for the smite. Read as a failed heart, but a healthy heart does not restart it.</summary>
     public const string Cause = "infarction";

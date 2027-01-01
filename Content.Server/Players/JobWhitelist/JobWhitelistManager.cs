@@ -178,13 +178,7 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
 
     public async void AddGlobalWhitelist(NetUserId player)
     {
-        if (_globalWhitelists.ContainsKey(player))
-            _globalWhitelists[player] = true;
-
-        await _db.AddToWhitelistAsync(player);
-
-        if (_player.TryGetSessionById(player, out var session))
-            SendWhitelist(session);
+        await WGSetGlobalWhitelist(player, true); // WOLFGATE(PlayerPanel): one change at a time for each player
     }
 
     public bool IsGloballyWhitelisted(NetUserId player)
@@ -205,13 +199,7 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
 
     public async void RemoveGlobalWhitelist(NetUserId player)
     {
-        if (_globalWhitelists.ContainsKey(player))
-            _globalWhitelists[player] = false;
-
-        await _db.RemoveFromWhitelistAsync(player);
-
-        if (_player.TryGetSessionById(player, out var session))
-            SendWhitelist(session);
+        await WGSetGlobalWhitelist(player, false); // WOLFGATE(PlayerPanel): one change at a time for each player
     }
 
     public void SendWhitelist(ICommonSession player)

@@ -31,8 +31,8 @@ public sealed class XenoAcidStructureTest
         {
             var maps = entities.System<SharedMapSystem>();
             maps.SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
-            target = entities.SpawnEntity(targetProto, new EntityCoordinates(map.Grid, 1.5f, 0.5f));
-            drone = entities.SpawnEntity("CMXenoDrone", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            target = entities.SpawnAttachedTo(targetProto, new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            drone = entities.SpawnAttachedTo("CMXenoDrone", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
         });
         await pair.RunTicksSync(5);
 

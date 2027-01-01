@@ -121,6 +121,12 @@ public sealed partial class RoboticArmComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public List<(NetEntity, bool)> InputItems = new();
+
+    // WOLFGATE(Performance) START: a pile is looked through a part at a time
+    /// <summary>Index into <see cref="InputItems"/> the next look starts from, going down; -1 for the newest.</summary>
+    [ViewVariables]
+    public int WgNextInput = -1;
+    // WOLFGATE END
     #endregion
 
     #region Arm Moving

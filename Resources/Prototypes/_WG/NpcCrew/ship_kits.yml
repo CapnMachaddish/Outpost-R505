@@ -1,0 +1,50 @@
+# What every ship crewman starts with on top of his loadout (WGCrewShipKitSystem): a belt, a duffel on his back, a
+# full jetpack in suit storage and his air in the first pocket. Only empty slots are filled.
+- type: wgCrewShipKit
+  id: WGCrewShipKitDefault
+  belt: ClothingBeltUtility
+  bag: ClothingBackpackDuffel
+  jetpack: JetpackBlueFilled
+  tank: DoubleEmergencyOxygenTankFilled
+
+- type: wgCrewShipKit
+  id: WGCrewShipKitHauler
+  belt: ClothingBeltUtility
+  bag: ClothingBackpackDuffelCargo
+  jetpack: JetpackBlueFilled
+  tank: DoubleEmergencyOxygenTankFilled
+
+- type: wgCrewShipKit
+  id: WGCrewShipKitTsf
+  belt: ClothingBeltMilitaryWebbing
+  bag: ClothingBackpackDuffelTsfmc
+  jetpack: JetpackBlackFilled
+  tank: DoubleEmergencyOxygenTankFilled
+
+- type: wgCrewShipKit
+  id: WGCrewShipKitPdv
+  belt: ClothingBeltMilitaryWebbing
+  bag: ClothingBackpackDuffelPDV
+  jetpack: JetpackBlackFilled
+  tank: DoubleEmergencyOxygenTankFilled
+
+- type: wgCrewShipKit
+  id: WGCrewShipKitUssp
+  belt: ClothingBeltMilitaryWebbing
+  bag: ClothingBackpackDuffelUSSP
+  jetpack: JetpackBlackFilled
+  tank: DoubleEmergencyOxygenTankFilled
+
+- type: wgCrewShipKit
+  id: WGCrewShipKitPirate
+  belt: ClothingBeltUtility
+  bag: ClothingBackpackDuffelTacticalDuffelCoyoteBrown
+  jetpack: JetpackBlackFilled
+  tank: DoubleEmergencyOxygenTankFilled
+
+- type: wgCrewShipKit
+  id: WGCrewShipKitMercenary
+  belt: ClothingBeltMilitaryWebbing
+  bag: ClothingBackpackDuffelTacticalDuffelOlive
+  jetpack: JetpackBlackFilled
+  tank: DoubleEmergencyOxygenTankFilled

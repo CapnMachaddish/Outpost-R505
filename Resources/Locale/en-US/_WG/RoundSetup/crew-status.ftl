@@ -16,4 +16,4 @@ wg-round-setup-ship-condition-short-damaged = damaged
 wg-round-setup-ship-condition-short-wrecked = wrecked
 wg-round-setup-ship-condition-short-gone = destroyed
 wg-round-setup-join-warning = This crew is dead or its ship is wrecked. You may spawn alone in the wreck.
-wg-round-setup-join-warning-confirm = Join anyway?
+wg-round-setup-join-warning-confirm = Join Anyway?

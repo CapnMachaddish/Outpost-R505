@@ -91,7 +91,8 @@ namespace Content.Shared.Movement.Systems
 
             // WOLFGATE(Wolfmed): playtest 2: Wolfmed's crawl floor goes on after every other modifier (WolfmedCrawlSystem).
             var floor = new Content.Shared._WG.Wolfmed.Consciousness.WolfmedSpeedFloorEvent(
-                move.BaseWalkSpeed, move.BaseSprintSpeed, ev.WalkSpeedModifier, ev.SprintSpeedModifier);
+                move.BaseWalkSpeed, move.BaseSprintSpeed, ev.WalkSpeedModifier, ev.SprintSpeedModifier,
+                ev.WalkSlowdown, ev.SprintSlowdown); // WOLFGATE(Synthetics): a surge pump replaces the boosts and keeps the slowdowns
             RaiseLocalEvent(uid, ref floor);
 
             // Mono
@@ -173,10 +174,20 @@ namespace Content.Shared.Movement.Systems
         public float WalkSpeedModifier { get; private set; } = 1.0f;
         public float SprintSpeedModifier { get; private set; } = 1.0f;
 
+        // WOLFGATE(Synthetics) START: the slowdowns alone, for a surge pump, which replaces the boosts
+        /// <summary>The product of the walk modifiers below 1.</summary>
+        public float WalkSlowdown { get; private set; } = 1.0f;
+
+        /// <summary>The product of the sprint modifiers below 1.</summary>
+        public float SprintSlowdown { get; private set; } = 1.0f;
+        // WOLFGATE END
+
         public void ModifySpeed(float walk, float sprint)
         {
             WalkSpeedModifier *= walk;
             SprintSpeedModifier *= sprint;
+            WalkSlowdown *= MathF.Min(walk, 1f); // WOLFGATE(Synthetics)
+            SprintSlowdown *= MathF.Min(sprint, 1f); // WOLFGATE(Synthetics)
         }
 
         public void ModifySpeed(float mod)

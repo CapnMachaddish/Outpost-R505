@@ -11,6 +11,10 @@
   minutes: 50
   crewBonus: 0.5
   weight: 5
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     premium: 2
     goods:
@@ -28,6 +32,10 @@
   minutes: 50
   crewBonus: 0.5
   weight: 4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     pick: 2
     premium: 2
@@ -51,6 +59,10 @@
   minutes: 55
   crewBonus: 0.5
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     pick: 2
     premium: 2
@@ -74,6 +86,10 @@
   minutes: 55
   crewBonus: 0.5
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     premium: 2
     goods:
@@ -92,6 +108,10 @@
   minutes: 60
   crewBonus: 0.5
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     premium: 2
     goods:
@@ -111,7 +131,11 @@
   crewBonus: 0.5
   weight: 1.6
   harms:
-    WGContractorAnomalousLab: 1
+    WGContractorAnomalousLab: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     pick: 1
     premium: 2
@@ -130,10 +154,14 @@
   tier: 2
   title: wg-contract-mmc-refined
   briefing: wg-contract-mmc-refined-brief
-  reward: 21900, 30600
+  reward: 30650, 42850
   deposit: 1000
   minutes: 50
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -154,17 +182,26 @@
   tier: 2
   title: wg-contract-mmc-machine-parts
   briefing: wg-contract-mmc-machine-parts-brief
-  reward: 13750, 17500
+  reward: 19250, 24500
   deposit: 2000
   minutes: 50
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetLoneRaider
+    at: Destination
+    chance: 0.05
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightComponents
     count: 2, 4
     from: Board
     to: Contractor
-    perPackage: 2250
-    perKilometre: 1625
+    perPackage: 3150
+    perKilometre: 2300
 
 - type: wgContract
   id: WGContractMMCClaimJumpers
@@ -173,15 +210,23 @@
   tier: 2
   title: wg-contract-mmc-claim-jumpers
   briefing: wg-contract-mmc-claim-jumpers-brief
-  reward: 32500, 40000
+  reward: 45500, 56000
   deposit: 2000
   minutes: 55
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetSmuggler
+    friends: true
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetClaimJumper ]
-    minDistance: 3500
-    maxDistance: 5500
+    minDistance: 6000
+    maxDistance: 9500
 
 - type: wgContract
   id: WGContractMMCSurveyRecorder
@@ -190,11 +235,27 @@
   tier: 2
   title: wg-contract-mmc-survey-recorder
   briefing: wg-contract-mmc-survey-recorder-brief
-  reward: 18750, 23750
+  reward: 26250, 33250
   deposit: 1000
   minutes: 50
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractRecovery
     item: WGContractFlightRecorder
     minDistance: 3500
@@ -212,15 +273,17 @@
   tier: 2
   title: wg-contract-mmc-escort-ore-hauler
   briefing: wg-contract-mmc-escort-ore-hauler-brief
-  reward: 20000, 26250
+  reward: 28000, 36750
   deposit: 1500
   minutes: 60
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortLight ]
     destinations: [ WGContractorCaelPort, WGContractorStellarBlessing ]
-    perKilometre: 1250
+    perKilometre: 1750
 
 # Crew work: big quotas priced for a crew, so each share beats a solo quota.
 
@@ -236,6 +299,10 @@
   minCrew: 2
   crewBonus: 0.4
   weight: 4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     premium: 1.5
     goodsCap: 18000
@@ -260,6 +327,10 @@
   minCrew: 2
   crewBonus: 0.35
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     pick: 3
     premium: 1.5
@@ -287,6 +358,10 @@
   minCrew: 3
   crewBonus: 0.3
   weight: 1.6
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     premium: 1.5
     goodsCap: 56000
@@ -309,7 +384,7 @@
   tier: 2
   title: wg-contract-mmc-hauler-hull
   briefing: wg-contract-mmc-hauler-hull-brief
-  reward: 18000, 23000
+  reward: 25200, 32200
   deposit: 1000
   minutes: 60
   crewBonus: 0.25
@@ -319,6 +394,13 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractTow
     range: 150
     minDistance: 2500
@@ -343,6 +425,10 @@
   minCrew: 2
   crewBonus: 0.35
   weight: 1.6
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     premium: 1.25
     goodsCap: 60000
@@ -367,6 +453,10 @@
   minCrew: 3
   crewBonus: 0.3
   weight: 1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  rival:
+    contractor: WGContractorAnomalousLab
   objective: !type:WGContractSupply
     premium: 1.25
     goodsCap: 90000
@@ -391,16 +481,18 @@
   tier: 3
   title: wg-contract-mmc-heavy-convoy
   briefing: wg-contract-mmc-heavy-convoy-brief
-  reward: 40000, 50000
+  reward: 56000, 70000
   deposit: 3000
   minutes: 75
   minCrew: 2
   crewBonus: 0.25
   weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortHeavy ]
     destinations: [ WGContractorCaelPort, WGContractorCamelot ]
-    perKilometre: 1500
+    perKilometre: 2100
 
 - type: wgContract
   id: WGContractMMCOutpostCore
@@ -409,11 +501,18 @@
   tier: 2
   title: wg-contract-mmc-outpost-core
   briefing: wg-contract-mmc-outpost-core-brief
-  reward: 20000, 26000
+  reward: 28000, 36400
   deposit: 1500
   minutes: 55
   crewBonus: 0.3
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractDownload
     duration: 180
     waveInterval: 50
@@ -432,10 +531,12 @@
   tier: 2
   title: wg-contract-mmc-claim-guard
   briefing: wg-contract-mmc-claim-guard-brief
-  reward: 15000, 20000
+  reward: 21000, 28000
   deposit: 1000
   minutes: 40
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractPicket
     encounters: [ WGContractTargetClaimJumper ]
     duration: 360
@@ -448,10 +549,12 @@
   tier: 2
   title: wg-contract-mmc-planet-rig
   briefing: wg-contract-mmc-planet-rig-brief
-  reward: 20000, 26000
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRepair
     wrecks: []
     planet:
@@ -464,11 +567,13 @@
   tier: 2
   title: wg-contract-mmc-planet-claim
   briefing: wg-contract-mmc-planet-claim-brief
-  reward: 22000, 28000
+  reward: 65000, 75000
   deposit: 1000
   minutes: 70
   weight: 1.2
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:

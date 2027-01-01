@@ -1,0 +1,63 @@
+# Moyan, the Moyo tongue. Low and rolling, with a Latin cast to match their names.
+- type: language
+  id: WGMoyan
+  chatPrefix: moy
+  icon: LanguageIconFish
+  speech:
+    color: "#5ad7ff"
+  obfuscation:
+    !type:SyllableObfuscation
+    minSyllables: 2
+    maxSyllables: 4
+    replacement:
+    - ab
+    - yss
+    - um
+    - us
+    - tha
+    - lum
+    - mor
+    - vel
+    - oss
+    - ra
+    - ith
+    - qua
+    - dre
+    - sol
+    - lux
+    - mar
+    - tus
+    - na
+    - vi
+    - pro
+    - fun
+    - dus
+    - ae
+    - ter
+    - nox
+
+# Speech in light: the antennae and the photophores under the membrane, flashing. Silent, so it works muted, among
+# the deaf and in vacuum; it does not go over radio, and ChatSystem.Moyo.cs keeps it from anyone without a clear line
+# of sight to the speaker. Others see the flashing and read nothing in it.
+- type: language
+  id: WGMoyoLight
+  chatPrefix: lux
+  icon: LanguageIconFish
+  speech:
+    allowRadio: false
+    requireSpeech: false
+    color: "#9be8ff"
+    messageWrapOverrides:
+      Speak: wg-moyo-light-message-wrap
+      Whisper: wg-moyo-light-whisper-wrap
+    speechVerbOverrides:
+    - wg-moyo-light-verb-1
+    - wg-moyo-light-verb-2
+    - wg-moyo-light-verb-3
+  obfuscation:
+    !type:ReplacementObfuscation
+    replacement:
+    - a ripple of light
+    - a quick pattern of flashes
+    - a slow pulse
+    - something in blue and white

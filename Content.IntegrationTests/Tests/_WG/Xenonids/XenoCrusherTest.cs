@@ -34,8 +34,8 @@ public sealed class XenoCrusherTest
             for (var x = -2; x <= 10; x++)
             for (var y = -2; y <= 2; y++)
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
-            crusher = entities.SpawnEntity("RMCXenoCrusher", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            human = entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            crusher = entities.SpawnAttachedTo("RMCXenoCrusher", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            human = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
         });
         await pair.RunTicksSync(5);
 

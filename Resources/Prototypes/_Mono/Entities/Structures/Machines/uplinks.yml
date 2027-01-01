@@ -40,6 +40,8 @@
     - UplinkSecurityBundles
     - UplinkSecurityVouchers # Mono
     - UplinkSecurityMaterials
+    - WGUplinkSecurityOperations # WOLFGATE(Operations): the uplink tab operations are called in from
+    - WGUplinkSecuritySupplies # WOLFGATE(FactionBalance): rations, survival gear, tools and field medicine
     balance:
       FederationMilitaryCredit: 0
   - type: AccessReader
@@ -168,3 +170,9 @@
     company: MMC
     radioChannel: Mieyo
     injectionAlert: mmc-currency-injection-alert
+  # WOLFGATE(StationRoles) START: staff can clock out early with their cut of the credits in the kiosk
+  - type: WGClockOut
+    currency: MMCIndustrialCredit
+    cashEach: 1000
+    jobs: [ MMCLiason, MMCSecurity, MMCEmployee ]
+  # WOLFGATE END

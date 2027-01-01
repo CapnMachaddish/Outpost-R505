@@ -23,6 +23,9 @@
   - type: Currency
     price:
       Doubloon: 1
+  - type: Tag # WOLFGATE(Currency): faction money goes in wallets
+    tags:
+    - WGFactionCurrency
 
 - type: entity
   parent: Doubloon
@@ -85,6 +88,9 @@
   - type: Tag
     tags:
     - PirateUplink
+  # WOLFGATE(PortableUplinks): only opens on a grid with a PDV requisition station
+  - type: WGPortableUplink
+    company: PDV
 
 - type: entity
   parent: BasePirateUplink

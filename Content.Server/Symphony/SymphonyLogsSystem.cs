@@ -16,7 +16,7 @@ namespace Content.Server.Symphony;
 /// The server's own log, the lines its console prints, kept in memory so the SSymphony panel can show maintainers a live
 /// tail without file access to the box. GET /symphony/logs?after=&lt;seq&gt; answers what came since; behind the admin API token.
 /// </summary>
-public sealed class SymphonyLogsSystem : EntitySystem
+public sealed partial class SymphonyLogsSystem : EntitySystem
 {
     /// <summary>Status host path that answers the latest log lines.</summary>
     public const string LogsPath = "/symphony/logs";
@@ -123,8 +123,9 @@ public sealed class SymphonyLogBuffer : ILogHandler
     public void Log(string sawmillName, LogEvent message)
     {
         var text = message.RenderMessage();
-        // The panel asking for the log is not news in it: every poll would be a line.
-        if (sawmillName == "statushost.http" && text.Contains(SymphonyLogsSystem.LogsPath))
+        // The panel asking for the log or the performance is not news in it: every poll would be a line.
+        if (sawmillName == "statushost.http"
+            && (text.Contains(SymphonyLogsSystem.LogsPath) || text.Contains(SymphonyPerfSystem.PerfPath)))
             return;
         if (message.Exception != null)
             text += "\n" + message.Exception;

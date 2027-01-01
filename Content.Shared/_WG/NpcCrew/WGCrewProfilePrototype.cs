@@ -26,6 +26,21 @@ public sealed partial class WGCrewProfilePrototype : IPrototype
     [DataField]
     public Dictionary<ProtoId<WGCrewRolePrototype>, List<ProtoId<StartingGearPrototype>>> Loadouts = new();
 
+    /// <summary>
+    /// The pressure kit a crewman puts on when his air goes bad or his post has none: the faction's suit with its own
+    /// helmet, a mask and a tank. Left out, he fetches what his ship stores instead.
+    /// </summary>
+    [DataField]
+    public ProtoId<StartingGearPrototype>? VoidKit;
+
+    /// <summary>The belt, bag, jetpack and air tank each crewman starts with on a ship. Left out, the default kit.</summary>
+    [DataField]
+    public ProtoId<WGCrewShipKitPrototype>? ShipKit;
+
+    /// <summary>Pressure kits by loadout, in place of <see cref="VoidKit"/>: a guard's hardsuit over a hand's EVA suit.</summary>
+    [DataField]
+    public Dictionary<ProtoId<StartingGearPrototype>, ProtoId<StartingGearPrototype>> VoidKits = new();
+
     /// <summary>Skill tiers a crewman with this loadout stands above (or, negative, below) the crew's skill.</summary>
     [DataField]
     public Dictionary<ProtoId<StartingGearPrototype>, int> SkillOffsets = new();
@@ -48,6 +63,13 @@ public sealed partial class WGCrewProfilePrototype : IPrototype
     /// <summary>Components every crewman gets, such as an accent.</summary>
     [DataField]
     public ComponentRegistry Components = new();
+
+    /// <summary>
+    /// Numob traits (<c>mobTrait</c>) every crewman gets on top of the Crew family's and his skill's: how this
+    /// faction's people fight on foot and the doctrine its ships fight by. Server prototypes, so named as text.
+    /// </summary>
+    [DataField]
+    public List<string> Traits = new();
 
     /// <summary>Whether its ships never count one another as attackers, however much fire passes between them: a machine fleet does not turn on itself.</summary>
     [DataField]

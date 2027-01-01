@@ -8,6 +8,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
@@ -56,7 +57,7 @@ public sealed partial class XenoVacuumTankComponent : Component
 }
 
 /// <summary>
-/// A mob the xenovac may suck up even though it isn't a slime.
+/// A mob the xenovac may suck up once it is dead, even though it isn't a slime.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class XenoVacTargetComponent : Component;
@@ -68,6 +69,7 @@ public abstract partial class SharedXenoVacuumSystem : EntitySystem
 {
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -194,6 +196,12 @@ public abstract partial class SharedXenoVacuumSystem : EntitySystem
         if (_whitelist.IsWhitelistFail(vacuum.Comp.EntityWhitelist, target))
         {
             _popup.PopupClient(Loc.GetString("xeno-vacuum-suction-fail-invalid-entity-popup", ("ent", identity)), vacuum, user);
+            return false;
+        }
+
+        if (HasComp<XenoVacTargetComponent>(target) && !_mobState.IsDead(target))
+        {
+            _popup.PopupClient(Loc.GetString("xeno-vacuum-suction-fail-alive-popup", ("ent", identity)), vacuum, user);
             return false;
         }
 

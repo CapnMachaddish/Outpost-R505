@@ -1,0 +1,69 @@
+# The Rampart: a third more capacity than the MS-100 at the Parasol's flight costs, on a ship without a single gun.
+
+- type: entity
+  id: WGShieldGeneratorUnarmed
+  parent: ShieldGeneratorSmall
+  components:
+  - type: WGShipShieldUnarmed
+  - type: ShipShieldEmitter
+    damageLimit: 40000
+    healPerSecond: 600
+    shieldColor: "#33FF99"
+  - type: WGShipShieldCost
+    thrustFactor: 0.83
+    turnFactor: 0.85
+    signature: 600000
+    gunLockout: 0 # it never has guns to lock
+  - type: Sprite
+    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    snapCardinals: true
+    layers:
+    - state: control
+    - state: control_on
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      visible: false
+      color: "#33FF99"
+  - type: PointLight
+    enabled: false
+    castShadows: true
+    radius: 2
+    energy: 1.5
+    color: "#33FF99"
+  - type: Machine
+    board: WGMachineShieldUnarmedCircuitboard
+
+- type: entity
+  id: WGMachineShieldUnarmedCircuitboard
+  parent: BaseMachineCircuitboard
+  components:
+  - type: Sprite
+    state: security
+  - type: MachineBoard
+    prototype: WGShieldGeneratorUnarmed
+    flatpackable: false
+    stackRequirements:
+      Glass: 10
+      Steel: 10
+      Plasma: 30
+      Plasteel: 10
+    tagRequirements:
+      ComponentBrickEconomy1:
+        amount: 1
+        defaultPrototype: ComponentBrickEconomy1
+      ElectromagnetEconomy1:
+        amount: 2
+        defaultPrototype: ElectromagnetEconomy1
+      MicroprocessorEconomy1:
+        amount: 1
+        defaultPrototype: MicroprocessorEconomy1
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGFlatpackShieldUnarmed
+  components:
+  - type: Flatpack
+    entity: WGShieldGeneratorUnarmed
+  - type: StaticPrice
+    price: 8000
+    vendPrice: 45000

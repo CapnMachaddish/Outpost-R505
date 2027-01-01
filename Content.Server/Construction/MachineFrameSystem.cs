@@ -56,6 +56,14 @@ public sealed partial class MachineFrameSystem : EntitySystem
 
         _interactionSystem.SpawnInteractionParticle(args.User, uid, args.Used, false); // WOLFGATE(InteractionParticles): machine frames run on the server only
 
+        // WOLFGATE(FloorWeld) START: a welded frame takes no board or parts, so they stay in hand
+        if (WgFloorWelded(uid, component, args.Used, args.User))
+        {
+            args.Handled = true;
+            return;
+        }
+        // WOLFGATE END
+
         if (!component.HasBoard)
         {
             if (TryInsertBoard(uid, args.Used, component))

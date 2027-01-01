@@ -1,5 +1,6 @@
 using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Barricades;
+using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared._WG.Xenonids.Construction.DeployedTraps;
 using Content.Shared._WG.Xenonids.DeployTraps;
 using Content.Shared._WG.Xenonids.Hive;
@@ -19,6 +20,7 @@ namespace Content.Shared._WG.Xenonids.AcidMine;
 
 public sealed partial class XenoAcidBlastSystem : EntitySystem
 {
+    [Dependency] private SharedXenoAcidSystem _acid = default!;
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -120,7 +122,7 @@ public sealed partial class XenoAcidBlastSystem : EntitySystem
 
             if (!_net.IsClient)
             {
-                if (!HasComp<MobStateComponent>(target))
+                if (!HasComp<MobStateComponent>(target) || _acid.IsAcidChassis(target))
                 {
                     ApplyStructureDamage(ent, target);
                 }
@@ -138,19 +140,19 @@ public sealed partial class XenoAcidBlastSystem : EntitySystem
     private bool CanHit(Entity<XenoAcidBlastComponent> ent, EntityUid target)
     {
         return ent.Comp.Attached is { } attached &&
-               (_xeno.CanAbilityAttackTarget(attached, target, true, true) || IsValidStructure(ent, target));
+               (_xeno.CanAreaAttackTarget(attached, target, true, true) || IsValidStructure(ent, target));
     }
 
     private bool IsValidStructure(Entity<XenoAcidBlastComponent> ent, EntityUid target)
     {
-        return !HasComp<MobStateComponent>(target) &&
-               !_hive.FromSameHive(ent.Owner, target) &&
-               HasComp<DamageableComponent>(target) &&
-               HasComp<BarricadeComponent>(target);
+        return !_hive.FromSameHive(ent.Owner, target) &&
+               (_acid.IsAcidSurface(target) || HasComp<DamageableComponent>(target) && HasComp<BarricadeComponent>(target));
     }
 
     private void ApplyStructureDamage(Entity<XenoAcidBlastComponent> ent, EntityUid target)
     {
+        _acid.CoatSurface(target, ent.Owner);
+        _acid.SnareChassis(target, TimeSpan.FromSeconds(3));
         var structureDamage = ent.Comp.Empowered
             ? ent.Comp.BaseDamage * ent.Comp.EmpoweredStructureDamageMultiplier
             : ent.Comp.BaseDamage * ent.Comp.StructureDamageMultiplier;
@@ -189,6 +191,7 @@ public sealed partial class XenoAcidBlastSystem : EntitySystem
         {
             var acided = EnsureComp<UserAcidedComponent>(target);
             acided.Duration = ent.Comp.AcidDuration;
+            acided.ExpiresAt = acided.AppliedAt + acided.Duration;
             acided.Damage = ent.Comp.AcidDamage;
             acided.ArmorPiercing = ent.Comp.AcidArmorPiercing;
             Dirty(target, acided);

@@ -38,7 +38,7 @@ namespace Content.Server.Power.EntitySystems
 
         // Mono
         private TimeSpan _updateInterval = TimeSpan.FromSeconds(0.5);
-        private TimeSpan _updateAccumulator = TimeSpan.FromSeconds(0);
+        private TimeSpan _updateAccumulator = TimeSpan.FromSeconds(0.23); // WOLFGATE(Performance): off the tick other one-second systems start on; the solver needs every net at once
 
         public override void Initialize()
         {
@@ -85,7 +85,7 @@ namespace Content.Server.Power.EntitySystems
         }
 
         private void ApcPowerReceiverShutdown(EntityUid uid, ApcPowerReceiverComponent component,
-            ComponentShutdown args)
+            ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             _powerState.Loads.Free(component.NetworkLoad.Id);
         }
@@ -116,7 +116,7 @@ namespace Content.Server.Power.EntitySystems
             AllocBattery(component.NetworkBattery);
         }
 
-        private void BatteryShutdown(EntityUid uid, PowerNetworkBatteryComponent component, ComponentShutdown args)
+        private void BatteryShutdown(EntityUid uid, PowerNetworkBatteryComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             _powerState.Batteries.Free(component.NetworkBattery.Id);
         }
@@ -137,7 +137,7 @@ namespace Content.Server.Power.EntitySystems
             AllocLoad(component.NetworkLoad);
         }
 
-        private void PowerConsumerShutdown(EntityUid uid, PowerConsumerComponent component, ComponentShutdown args)
+        private void PowerConsumerShutdown(EntityUid uid, PowerConsumerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             _powerState.Loads.Free(component.NetworkLoad.Id);
         }
@@ -158,7 +158,7 @@ namespace Content.Server.Power.EntitySystems
             AllocSupply(component.NetworkSupply);
         }
 
-        private void PowerSupplierShutdown(EntityUid uid, PowerSupplierComponent component, ComponentShutdown args)
+        private void PowerSupplierShutdown(EntityUid uid, PowerSupplierComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             _powerState.Supplies.Free(component.NetworkSupply.Id);
         }
@@ -331,6 +331,7 @@ namespace Content.Server.Power.EntitySystems
         {
             return !comp.PowerDisabled
                    && (!comp.NeedsPower
+                       || comp.WgHandPowered // WOLFGATE(RaceSynth): a Synth runs it on its energy coil
                        || MathHelper.CloseToPercent(comp.NetworkLoad.ReceivingPower,
                            comp.Load));
         }
@@ -363,7 +364,7 @@ namespace Content.Server.Power.EntitySystems
                         _battery.SetCharge(uid, battery.CurrentCharge - apcBattery.IdleLoad * frameTime, battery);
                     }
                     // Otherwise try to charge the battery
-                    else if (powered && !_battery.IsFull(uid, battery))
+                    else if (powered && !_battery.IsFull(uid, battery) && !apcReceiver.WgHandPowered) // WOLFGATE(RaceSynth): a Synth's hand runs a console and doesn't fill its buffer, or it would stay on after
                     {
                         apcReceiver.Load += apcBattery.BatteryRechargeRate * apcBattery.BatteryRechargeEfficiency;
                         _battery.SetCharge(uid, battery.CurrentCharge + apcBattery.BatteryRechargeRate * frameTime, battery);

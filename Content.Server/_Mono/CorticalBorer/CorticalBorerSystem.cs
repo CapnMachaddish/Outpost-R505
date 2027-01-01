@@ -7,6 +7,7 @@ using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Medical;
 using Content.Server.Medical.Components;
+using Content.Server.Mind.Commands; // WOLFGATE(CorticalBorer)
 using Content.Server.Nutrition.Components;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
@@ -327,6 +328,7 @@ public sealed partial class CorticalBorerSystem : SharedCorticalBorerSystem
         }
 
         comp.ControlingHost = true;
+        MakeSentientCommand.MakeSentient(host, EntityManager); // WOLFGATE(CorticalBorer): an animal host can emote and speak
         _mind.TransferTo(wormMind, host);
 
         if (TryComp<GhostRoleComponent>(worm, out var ghostRole))

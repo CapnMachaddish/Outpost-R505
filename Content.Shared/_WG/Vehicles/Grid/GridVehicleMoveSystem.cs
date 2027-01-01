@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Collections.Generic;
 using Content.Shared._WG.Vehicles.Base;
 using Content.Shared._WG.Vehicles.Grid.Components;
+using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
@@ -161,7 +162,6 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         SubscribeLocalEvent<GridVehicleMoverComponent, ComponentStartup>(OnMoverStartup);
         SubscribeLocalEvent<GridVehicleMoverComponent, ComponentShutdown>(OnMoverShutdown);
         SubscribeLocalEvent<GridVehicleMoverComponent, MoveEvent>(OnMoverMove);
-        SubscribeLocalEvent<GridVehicleMoverComponent, ReAnchorEvent>(OnMoverReAnchor);
         SubscribeLocalEvent<GridVehicleMoverComponent, PreventCollideEvent>(OnMoverPreventCollide);
         SubscribeLocalEvent<GridVehicleMoverComponent, ThrownEvent>(OnMoverThrown);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
@@ -219,11 +219,6 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (!args.ParentChanged)
             return;
 
-        TrySyncMoverToCurrentGrid(ent, centerOnTile: false);
-    }
-
-    private void OnMoverReAnchor(Entity<GridVehicleMoverComponent> ent, ref ReAnchorEvent args)
-    {
         TrySyncMoverToCurrentGrid(ent, centerOnTile: false);
     }
 
@@ -349,7 +344,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (args.OtherBody.BodyType != BodyType.Static)
             return;
 
-        if (!args.OtherFixture.Hard && HasComp<StepTriggerComponent>(args.OtherEntity))
+        // Preserve sensor contacts even when the mover handles the solid collision itself.
+        if (!args.OtherFixture.Hard &&
+            (HasComp<StepTriggerComponent>(args.OtherEntity) || HasComp<WGAcidContactComponent>(args.OtherEntity)))
             return;
 
         if (IsNormallyMobPassable(args.OtherFixture))

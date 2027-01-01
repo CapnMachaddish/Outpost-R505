@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Client.Clothing;
 using Content.Shared._WG.RolledSleeves;
 using Content.Shared.Clothing;
+using Content.Shared.DisplacementMap;
 using Content.Shared.Inventory;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -24,6 +25,12 @@ public sealed partial class WGRolledSleevesVisualsSystem : EntitySystem
 
     private const string Shader = "WGRolledSleeves";
     private const string DisplacedShader = "WGRolledSleevesDisplaced";
+    private const string UnshadedShader = "WGRolledSleevesUnshaded";
+    private const string DisplacedUnshadedShader = "WGRolledSleevesDisplacedUnshaded";
+
+    /// <summary>What <see cref="DisplacementData.ShaderOverrideUnshaded"/> gives a displaced unshaded layer.</summary>
+    private const string DisplacedGlow = "WGMarkingGlowDisplaced";
+
     private const string MaskSuffix = "-wg-rolled-sleeves";
     private const string DisplacementSuffix = "-displacement";
     private const int MaskSize = 32;
@@ -99,7 +106,14 @@ public sealed partial class WGRolledSleevesVisualsSystem : EntitySystem
             }
 
             var displaced = args.RevealedLayers.Contains(key + DisplacementSuffix);
-            sprite.LayerSetShader(index, displaced ? DisplacedShader : Shader);
+            var unshaded = layer.ShaderPrototype == SpriteSystem.UnshadedId || layer.ShaderPrototype == DisplacedGlow;
+            sprite.LayerSetShader(index, (displaced, unshaded) switch
+            {
+                (false, false) => Shader,
+                (true, false) => DisplacedShader,
+                (false, true) => UnshadedShader,
+                (true, true) => DisplacedUnshadedShader,
+            });
 
             var mask = new PrototypeLayerData
             {

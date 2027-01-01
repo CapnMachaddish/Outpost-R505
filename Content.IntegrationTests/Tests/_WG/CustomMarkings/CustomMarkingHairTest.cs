@@ -70,7 +70,7 @@ public sealed class CustomMarkingHairTest
                     new(Hash, CustomMarkingPlacement.Front),
                 });
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             humanoids.LoadProfile(doll, profile);
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(doll);
             var sprite = entMan.GetComponent<SpriteComponent>(doll);

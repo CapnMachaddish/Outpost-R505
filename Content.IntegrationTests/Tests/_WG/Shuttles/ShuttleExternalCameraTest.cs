@@ -267,7 +267,7 @@ public sealed class ShuttleExternalCameraTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var otherCoords = new EntityCoordinates(_grid.Owner, new Vector2(3.5f, 1.5f));
-            var other = SEntMan.SpawnEntity("ComputerShuttle", otherCoords);
+            var other = SEntMan.SpawnAttachedTo("ComputerShuttle", otherCoords);
             Raise(new ShuttleCameraPanMessage(new Vector2(1f, 1f)), other);
         });
 
@@ -446,7 +446,7 @@ public sealed class ShuttleExternalCameraTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            crew = SEntMan.SpawnEntity(PlayerPrototype, new EntityCoordinates(_grid.Owner, new Vector2(0.5f, 1.5f)));
+            crew = SEntMan.SpawnAttachedTo(PlayerPrototype, new EntityCoordinates(_grid.Owner, new Vector2(0.5f, 1.5f)));
             SEntMan.EnsureComponent<PilotComponent>(crew);
             _consoleSystem.AddPilot(_console, crew, SEntMan.GetComponent<ShuttleConsoleComponent>(_console));
         });
@@ -907,7 +907,7 @@ public sealed class ShuttleExternalCameraTest : InteractionTest
         var outside = new EntityCoordinates(_grid.Owner, new Vector2(-1.5f, 1.5f));
         EntityUid crew = default;
 
-        await Server.WaitPost(() => crew = SEntMan.SpawnEntity(PlayerPrototype, outside));
+        await Server.WaitPost(() => crew = SEntMan.SpawnAttachedTo(PlayerPrototype, outside));
         await RunTicks(5);
 
         await Client.WaitAssertion(() =>
@@ -920,7 +920,7 @@ public sealed class ShuttleExternalCameraTest : InteractionTest
         EntityUid trail = default;
 
         await Client.WaitPost(() =>
-            trail = CEntMan.SpawnEntity("JetpackEffect", CEntMan.GetCoordinates(SEntMan.GetNetCoordinates(outside))));
+            trail = CEntMan.SpawnAttachedTo("JetpackEffect", CEntMan.GetCoordinates(SEntMan.GetNetCoordinates(outside))));
         await RunTicks(2);
 
         await Client.WaitAssertion(() =>
@@ -984,7 +984,7 @@ public sealed class ShuttleExternalCameraTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var consoleCoords = new EntityCoordinates(_grid.Owner, new Vector2(1.5f, 1.5f));
-            _console = SEntMan.SpawnEntity("ComputerShuttle", consoleCoords);
+            _console = SEntMan.SpawnAttachedTo("ComputerShuttle", consoleCoords);
 
             SEntMan.EnsureComponent<PilotComponent>(SPlayer);
             _consoleSystem.AddPilot(_console, SPlayer, SEntMan.GetComponent<ShuttleConsoleComponent>(_console));

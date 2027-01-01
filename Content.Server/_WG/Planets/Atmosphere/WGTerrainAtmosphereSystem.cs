@@ -70,7 +70,7 @@ public sealed partial class WGTerrainAtmosphereSystem : EntitySystem
         _placeable = new HashSet<string>();
         foreach (var proto in _proto.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.TryGetComponent<FloorTileComponent>(out var floor, _factory) && floor.OutputTiles != null)
+            if (proto.TryComp<FloorTileComponent>(out var floor, _factory) && floor.OutputTiles != null)
                 _placeable.UnionWith(floor.OutputTiles);
         }
 
@@ -90,7 +90,8 @@ public sealed partial class WGTerrainAtmosphereSystem : EntitySystem
         }
     }
 
-    private void AddTo(EntityUid map, bool surface)
+    /// <summary>Gives the ground of one map a terrain atmosphere, by the tiles its biome lays.</summary>
+    public void AddTo(EntityUid map, bool surface)
     {
         if (!TryComp<MapGridComponent>(map, out var grid) || !TryComp<BiomeComponent>(map, out var biome))
             return;

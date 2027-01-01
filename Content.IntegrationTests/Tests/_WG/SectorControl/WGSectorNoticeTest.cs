@@ -164,7 +164,7 @@ public sealed class WGSectorNoticeTest : WGSectorTestBase
             }
 
             // A speaker with no power receiver is always on.
-            var speaker = SEntMan.SpawnEntity(null, new EntityCoordinates(ship, new Vector2(0.5f)));
+            var speaker = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(ship, new Vector2(0.5f)));
             SEntMan.AddComponent<ShipPaSpeakerComponent>(speaker);
             Server.System<SharedTransformSystem>().AnchorEntity(speaker);
 

@@ -150,6 +150,11 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
         ["SlimeSlashWound"] = new(Cuts, Exit.Items, "a cut on slime", "bleeding and pain"),
         ["SlimePiercingWound"] = new(Cuts, Exit.Items, "a puncture in slime", "bleeding and pain"),
         ["SlimeBurnWound"] = new(Burns, Exit.Items, "heat, cold or acid on slime", "mounting pain"),
+        // The Moyo set (_WG/Moyo/Wounds/wounds.yml): the slime wounds under Moyo names, on Moyo parts.
+        ["WGMoyoBluntWound"] = new(Brute, Exit.Items, "a blunt hit on moyo tissue", "pain and bleeding"),
+        ["WGMoyoSlashWound"] = new(Cuts, Exit.Items, "a cut in moyo tissue", "bleeding and pain"),
+        ["WGMoyoPiercingWound"] = new(Cuts, Exit.Items, "a puncture in moyo tissue", "bleeding and pain"),
+        ["WGMoyoBurnWound"] = new(Burns, Exit.Items, "heat, cold or acid on moyo tissue", "mounting pain"),
         ["PlantBluntWound"] = new(Brute, Exit.Items, "a blunt hit on plant tissue", "pain and sap loss"),
         ["PlantSlashWound"] = new(Cuts, Exit.Items, "a cut in plant tissue", "sap loss and pain"),
         ["PlantPiercingWound"] = new(Cuts, Exit.Items, "a puncture in plant tissue", "sap loss and pain"),
@@ -173,6 +178,8 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
             "a deep cut to a limb", "slow hand work, or a limp", "WGSurgeryRepairTendon"),
         ["WGWolfmedAvulsionWound"] = new(Cuts, Exit.Items,
             "a bite that tore tissue away", "bleeding, near-certain scarring and a high infection risk"),
+        ["WGWolfmedClawLacerationWound"] = new(Cuts, Exit.Items,
+            "a xenonid's or a fleshbeast's claws", "heavy bleeding, pain that holds until it is closed, dirty"),
 
         // W3, blunt trauma.
         ["WGWolfmedCrushInjuryWound"] = new(Brute, Exit.Items,
@@ -284,7 +291,7 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
             var reach = new Dictionary<string, (HashSet<string> Types, HashSet<TreatmentCapability> Capabilities)>();
             foreach (var id in Topicals)
             {
-                var item = entities.SpawnEntity(id, map.GridCoords);
+                var item = entities.SpawnAttachedTo(id, map.GridCoords);
                 var healing = entities.GetComponent<HealingComponent>(item);
                 var treatable = entities.System<WoundHealingSystem>().GetTreatableDamage(healing);
                 reach[id] = (treatable.DamageDict.Where(pair => pair.Value < 0).Select(pair => pair.Key).ToHashSet(),
@@ -294,7 +301,7 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
 
             foreach (var id in WeldingTools)
             {
-                var item = entities.SpawnEntity(id, map.GridCoords);
+                var item = entities.SpawnAttachedTo(id, map.GridCoords);
                 var welding = entities.GetComponent<WeldingHealingComponent>(item);
                 reach[id] = (welding.Damage.DamageDict.Where(pair => pair.Value < 0).Select(pair => pair.Key).ToHashSet(),
                     [TreatmentCapability.Mechanical, TreatmentCapability.Electrical]);
@@ -389,7 +396,7 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
             {
                 foreach (var id in WeldingTools)
                 {
-                    var item = entities.SpawnEntity(id, map.GridCoords);
+                    var item = entities.SpawnAttachedTo(id, map.GridCoords);
                     var welding = entities.GetComponent<WeldingHealingComponent>(item);
                     Assert.That(welding.DamageContainers, Does.Contain("WGSiliconWolfmed"), $"{id}");
                     Assert.That(welding.DamageContainers, Does.Contain("WGInorganicWolfmed"), $"{id}");

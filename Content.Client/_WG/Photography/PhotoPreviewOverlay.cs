@@ -11,7 +11,7 @@ using Robust.Shared.Enums;
 namespace Content.Client._WG.Photography;
 
 /// <summary>Outlines in red the tiles the held camera would photograph at the mouse.</summary>
-public sealed class PhotoPreviewOverlay : Overlay
+public sealed partial class PhotoPreviewOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IEyeManager _eye = default!;

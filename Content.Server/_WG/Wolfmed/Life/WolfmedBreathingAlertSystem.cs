@@ -10,15 +10,19 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Wolfmed.Life;
 
 /// <summary>Makes a wound host's suffocation alert say why it can't breathe: no air, or no lungs.</summary>
-// "No air" replaces the stock low-gas alert (one marked line in RespiratorSystem asks SuffocationAlert). "No lungs"
+// "No air" replaces the stock low-oxygen alert (one marked line in RespiratorSystem asks SuffocationAlert). "No lungs"
 // covers a body with no working lungs, which the respirator never alerts because it raises its alert per lung.
 // Everything else keeps the stock alert.
 public sealed partial class WolfmedBreathingAlertSystem : EntitySystem
 {
     public static readonly ProtoId<AlertPrototype> NoAir = "WGWolfmedCantBreatheAir";
     public static readonly ProtoId<AlertPrototype> NoLungs = "WGWolfmedCantBreatheLungs";
+    private static readonly ProtoId<AlertPrototype> LowOxygen = "LowOxygen";
 
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
+
+    /// <summary>Ticks between walks of every body for the ones whose turn it is.</summary>
+    private const int WalkTicks = 5;
 
     [Dependency] private AlertsSystem _alerts = default!;
 
@@ -35,10 +39,10 @@ public sealed partial class WolfmedBreathingAlertSystem : EntitySystem
 
     /// <summary>
     /// The marked respirator line's hand-off: the alert to show for a body that is suffocating with lungs in it. A
-    /// wound host gets "Can't breathe: no air"; anything else keeps its lung's own gas alert.
+    /// wound host with oxygen lungs gets "Can't breathe: no air"; other lungs keep their alert, which names their gas.
     /// </summary>
     public ProtoId<AlertPrototype> SuffocationAlert(EntityUid body, ProtoId<AlertPrototype> stock) =>
-        _consciousness.OwnsMobState(body) ? NoAir : stock;
+        stock == LowOxygen && _consciousness.OwnsMobState(body) ? NoAir : stock;
 
     public override void Update(float frameTime)
     {
@@ -47,16 +51,19 @@ public sealed partial class WolfmedBreathingAlertSystem : EntitySystem
         // Each body takes its own tick of the interval, so a full server doesn't assess every body at once.
         var period = WGTickSpread.Period(_timing, (float) TickInterval.TotalSeconds);
         var curTick = _timing.CurTick;
-        var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
-        while (query.MoveNext(out var body, out var consciousness))
+        if (curTick.Value % WalkTicks == 0)
         {
-            if (!WGTickSpread.Due(body, curTick, period) || _dormancy.BodySleeps(body))
-                continue;
-
-            if (!_mobState.IsDead(body) && NoLungsSource(body, consciousness))
+            var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
+            while (query.MoveNext(out var body, out var consciousness))
             {
-                if (_noLungs.Add(body))
-                    _alerts.ShowAlert(body, NoLungs);
+                if (!WGTickSpread.DueSince(body, curTick, period, WalkTicks) || _dormancy.BodySleeps(body))
+                    continue;
+
+                if (!_mobState.IsDead(body) && NoLungsSource(body, consciousness))
+                {
+                    if (_noLungs.Add(body))
+                        _alerts.ShowAlert(body, NoLungs);
+                }
             }
         }
 

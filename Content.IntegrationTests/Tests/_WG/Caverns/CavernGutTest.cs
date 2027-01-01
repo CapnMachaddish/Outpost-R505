@@ -81,7 +81,7 @@ public sealed class CavernGutTest
             }
 
             // Birds never touch the ground's fixtures, so they can't stand in a pool.
-            natives.RemoveWhere(id => protoMan.Index<EntityPrototype>(id).TryGetComponent<WGBirdComponent>(out _, factory));
+            natives.RemoveWhere(id => protoMan.Index<EntityPrototype>(id).TryComp<WGBirdComponent>(out _, factory));
         });
 
         var pools = new List<Vector2i> { Vector2i.Zero, new(2, 0) };
@@ -93,15 +93,15 @@ public sealed class CavernGutTest
         await server.WaitPost(() =>
         {
             LayFloor(maps, tileDefs, map.Grid, 4 + 2 * natives.Count);
-            catwalk = entMan.SpawnEntity("Catwalk", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
-            human = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            covered = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            catwalk = entMan.SpawnAttachedTo("Catwalk", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            human = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            covered = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
 
             foreach (var native in natives)
             {
                 var tile = new Vector2i(4 + 2 * spared.Count, 0);
                 pools.Add(tile);
-                var mob = entMan.SpawnEntity(native, new EntityCoordinates(map.Grid, tile.X + 0.5f, 0.5f));
+                var mob = entMan.SpawnAttachedTo(native, new EntityCoordinates(map.Grid, tile.X + 0.5f, 0.5f));
                 // Asleep, so it stands in its pool instead of wandering out.
                 entMan.RemoveComponent<HTNComponent>(mob);
                 spared[native] = mob;
@@ -109,7 +109,7 @@ public sealed class CavernGutTest
 
             foreach (var pool in pools)
             {
-                entMan.SpawnEntity(Acid, new EntityCoordinates(map.Grid, pool.X + 0.5f, 0.5f));
+                entMan.SpawnAttachedTo(Acid, new EntityCoordinates(map.Grid, pool.X + 0.5f, 0.5f));
             }
         });
 
@@ -169,8 +169,8 @@ public sealed class CavernGutTest
         await server.WaitPost(() =>
         {
             LayFloor(maps, tileDefs, map.Grid, 3);
-            entMan.SpawnEntity(Acid, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            human = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Acid, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            human = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
         });
 
         await pair.RunSeconds(1f);
@@ -218,9 +218,9 @@ public sealed class CavernGutTest
         await server.WaitPost(() =>
         {
             LayFloor(maps, tileDefs, map.Grid, 3);
-            entMan.SpawnEntity(Tendons, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            slowed = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            free = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
+            entMan.SpawnAttachedTo(Tendons, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            slowed = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            free = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
         });
 
         await pair.RunSeconds(1f);

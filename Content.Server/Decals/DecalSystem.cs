@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server._WG.EngineCompat;
+using Content.Shared._WG.NetTraffic; // WOLFGATE(NetTraffic)
 using Content.Shared.Administration;
 using Content.Shared.Chunking;
 using Content.Shared.Database;
@@ -75,6 +76,7 @@ namespace Content.Server.Decals
             SubscribeNetworkEvent<RequestDecalPlacementEvent>(OnDecalPlacementRequest);
             SubscribeNetworkEvent<RequestDecalRemovalEvent>(OnDecalRemovalRequest);
             SubscribeLocalEvent<PostGridSplitEvent>(OnGridSplit);
+            SubscribeNetworkEvent<WGDecalChunkResyncEvent>(OnWgResync); // WOLFGATE(NetTraffic): a client whose copy is wrong asks for the whole chunk
 
             Subs.CVar(_conf, CVars.NetPVS, OnPvsToggle, true);
 
@@ -206,6 +208,7 @@ namespace Content.Server.Decals
                 }
 
                 DirtyChunk(args.Entity, indices, chunk);
+                WgMarkChange(args.Entity, indices).UnionWith(toDelete); // WOLFGATE(NetTraffic): only these decals are sent
                 if (chunk.Decals.Count == 0)
                     grid.ChunkCollection.ChunkCollection.Remove(indices);
             }
@@ -217,9 +220,12 @@ namespace Content.Server.Decals
             {
                 case SessionStatus.InGame:
                     _previousSentChunks[e.Session] = new();
+                    _wgDecalViews.Remove(e.Session); // WOLFGATE(NetTraffic): update them at the next tick
                     break;
                 case SessionStatus.Disconnected:
                     _previousSentChunks.Remove(e.Session);
+                    _wgResyncBudget.Remove(e.Session); // WOLFGATE(NetTraffic)
+                    _wgDecalViews.Remove(e.Session); // WOLFGATE(NetTraffic)
                     break;
             }
         }
@@ -297,6 +303,7 @@ namespace Content.Server.Decals
             if(!_dirtyChunks.ContainsKey(id))
                 _dirtyChunks[id] = new HashSet<Vector2i>();
             _dirtyChunks[id].Add(chunkIndices);
+            WgGetChanges(id, chunkIndices).Dirtied++; // WOLFGATE(NetTraffic): a change nobody names sends the whole chunk
         }
 
         public bool TryAddDecal(string id, EntityCoordinates coordinates, out uint decalId, Color? color = null, Angle? rotation = null, int zIndex = 0, bool cleanable = false)
@@ -330,6 +337,7 @@ namespace Content.Server.Decals
             chunk.Decals[decalId] = decal;
             comp.DecalIndex[decalId] = chunkIndices;
             DirtyChunk(gridId.Value, chunkIndices, chunk);
+            WgMarkChange(gridId.Value, chunkIndices).Add(decalId); // WOLFGATE(NetTraffic): only this decal is sent
 
             return true;
         }
@@ -415,6 +423,7 @@ namespace Content.Server.Decals
             var decal = chunk.Decals[decalId];
             chunk.Decals[decalId] = modifyDecal(decal);
             DirtyChunk(gridId, indices, chunk);
+            WgMarkChange(gridId, indices).Add(decalId); // WOLFGATE(NetTraffic): only this decal is sent
             return true;
         }
 
@@ -469,13 +478,23 @@ namespace Content.Server.Decals
                     if (session.Status != SessionStatus.InGame)
                         continue;
 
+                    // WOLFGATE(NetTraffic): between flushes only a player whose view moved to other entities or maps is updated
+                    if (!WgDecalsDue(session))
+                        continue;
+
                     _sessions.Add(session);
                 }
 
+                // WOLFGATE(NetTraffic) START: players who have a dirty chunk are sent its changes only
                 if (_sessions.Count > 0)
+                {
+                    WgBuildDeltas();
                     _parMan.ProcessNow(_updateJob, _sessions.Count);
+                }
+                // WOLFGATE END
             }
 
+            WgClearDeltas(); // WOLFGATE(NetTraffic)
             _dirtyChunks.Clear();
         }
 
@@ -497,7 +516,8 @@ namespace Content.Server.Decals
                     previouslySent.Remove(netGrid);
 
                     // Was the grid deleted?
-                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value))
+                    // WOLFGATE(NetTraffic): nor for one that left every map the player looks at, which the client may have dropped by now
+                    if (TryGetEntity(netGrid, out var gridId) && HasComp<MapGridComponent>(gridId.Value) && WgSeesMapOf(player, gridId.Value))
                     {
                         // no -> add it to the list of stale chunks
                         staleChunks[netGrid] = oldIndices;
@@ -533,6 +553,7 @@ namespace Content.Server.Decals
             }
 
             var updatedChunks = _chunkViewerPool.Get();
+            Dictionary<NetEntity, Dictionary<Vector2i, WGDecalChunkDelta>>? deltas = null; // WOLFGATE(NetTraffic)
             foreach (var (netGrid, gridChunks) in chunksInRange)
             {
                 var newChunks = _chunkIndexPool.Get();
@@ -544,8 +565,11 @@ namespace Content.Server.Decals
                 {
                     foreach (var index in gridChunks)
                     {
-                        if (!previousChunks.Contains(index) || dirtyChunks != null && dirtyChunks.Contains(index))
+                        // WOLFGATE(NetTraffic) START: a chunk the player has goes as its changes, where those are known
+                        if (!previousChunks.Contains(index)
+                            || dirtyChunks != null && dirtyChunks.Contains(index) && !WgTryAddDelta(netGrid, index, ref deltas))
                             newChunks.Add(index);
+                        // WOLFGATE END
                     }
 
                     previousChunks.Clear();
@@ -561,7 +585,7 @@ namespace Content.Server.Decals
             }
 
             //send all gridChunks to client
-            SendChunkUpdates(player, updatedChunks, staleChunks);
+            SendChunkUpdates(player, updatedChunks, staleChunks, deltas); // WOLFGATE(NetTraffic)
         }
 
         private void ReturnToPool(Dictionary<NetEntity, HashSet<Vector2i>> chunks)
@@ -579,7 +603,8 @@ namespace Content.Server.Decals
         private void SendChunkUpdates(
             ICommonSession session,
             Dictionary<NetEntity, HashSet<Vector2i>> updatedChunks,
-            Dictionary<NetEntity, HashSet<Vector2i>> staleChunks)
+            Dictionary<NetEntity, HashSet<Vector2i>> staleChunks,
+            Dictionary<NetEntity, Dictionary<Vector2i, WGDecalChunkDelta>>? deltas) // WOLFGATE(NetTraffic)
         {
             var updatedDecals = new Dictionary<NetEntity, Dictionary<Vector2i, DecalChunk>>();
             foreach (var (netGrid, chunks) in updatedChunks)
@@ -597,12 +622,15 @@ namespace Content.Server.Decals
                         collection.TryGetValue(indices, out var chunk)
                             ? chunk
                             : new());
+                    WgCountFullChunk(gridChunks[indices]); // WOLFGATE(NetTraffic)
                 }
                 updatedDecals[netGrid] = gridChunks;
             }
 
-            if (updatedDecals.Count != 0 || staleChunks.Count != 0)
-                RaiseNetworkEvent(new DecalChunkUpdateEvent{Data = updatedDecals, RemovedChunks = staleChunks}, session);
+            // WOLFGATE(NetTraffic) START: with the changes of chunks the player has
+            if (updatedDecals.Count != 0 || staleChunks.Count != 0 || deltas != null)
+                RaiseNetworkEvent(new DecalChunkUpdateEvent{Data = updatedDecals, RemovedChunks = staleChunks, Deltas = deltas}, session);
+            // WOLFGATE END
 
             ReturnToPool(updatedChunks);
             ReturnToPool(staleChunks);

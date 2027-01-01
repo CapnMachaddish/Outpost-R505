@@ -44,7 +44,7 @@ public static class AdminKitFixture
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            observer = server.EntMan.SpawnEntity(Observer, coords);
+            observer = server.EntMan.SpawnAttachedTo(Observer, coords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, observer);
         });
         await pair.RunTicksSync(5);
@@ -61,7 +61,7 @@ public static class AdminKitFixture
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            human = server.EntMan.SpawnEntity("MobHuman", coords);
+            human = server.EntMan.SpawnAttachedTo("MobHuman", coords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, human);
         });
         await pair.RunTicksSync(5);
@@ -72,7 +72,7 @@ public static class AdminKitFixture
     public static async Task<EntityUid> Unmanned(TestPair pair, EntityCoordinates coords)
     {
         EntityUid observer = default;
-        await pair.Server.WaitPost(() => observer = pair.Server.EntMan.SpawnEntity(Observer, coords));
+        await pair.Server.WaitPost(() => observer = pair.Server.EntMan.SpawnAttachedTo(Observer, coords));
         await pair.RunTicksSync(5);
         return observer;
     }

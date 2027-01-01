@@ -30,11 +30,12 @@ public sealed partial class WGCompanyWindow
             mine.AddChild(open);
             page.AddChild(Card(Row(Logo(own.Id, own.LogoVersion, 64), mine)));
             page.AddChild(new WGCompanyQuickJoin(true));
+            page.AddChild(Paragraph(Text("join-has-company", ("name", state.CharacterName ?? string.Empty), ("tag", own.Tag), ("company", own.Name))));
         }
         if (state.CharacterName == null)
             page.AddChild(Paragraph(Text("no-character-help")));
         else if (state.Own == null && !state.CanJoin)
-            page.AddChild(Paragraph(Text("cannot-join")));
+            page.AddChild(Paragraph(Text("join-ironman", ("name", state.CharacterName))));
         if (state.Own == null && state.Invitations.Length > 0)
         {
             var invites = Column(6);
@@ -69,7 +70,7 @@ public sealed partial class WGCompanyWindow
             details.AddChild(new Label { Text = Text("owned-by", ("name", company.OwnerName)) });
             if (company.Description.Length > 0)
                 details.AddChild(Paragraph(company.Description));
-            if (WGCompanyJoinActions.Build(_system, state, company) is { } actions)
+            if (WGCompanyJoinActions.Build(_system, state, company, false) is { } actions)
                 details.AddChild(actions);
             // The whole entry opens the company's profile; its own buttons still work as before.
             var entry = new ContainerButton { HorizontalExpand = true, ToolTip = Text("profile-open"),

@@ -1,0 +1,108 @@
+- type: entity
+  id: WGActionDigIn
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/Fauna/Mobs/NuclearPhase/burrow.rsi, state: burrow }
+    event: !type:WGDigBurrowActionEvent
+
+# Someone wants to climb into your burrow.
+- type: alert
+  id: WGBurrowVisitor
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - sprite: /Textures/_WG/Fauna/Mobs/NuclearPhase/burrow.rsi
+    state: burrow
+  name: wg-chitinid-burrow-alert-name
+  description: wg-chitinid-burrow-alert-desc
+
+- type: entity
+  id: WGBurrow
+  save: false
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _WG/Fauna/Mobs/NuclearPhase/burrow.rsi
+    drawdepth: FloorObjects
+    noRot: true
+    layers:
+    - state: burrow
+      map: [ "mound" ]
+      scale: 1.8, 1.8
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WGBurrowVisuals.Ground:
+        mound:
+          Soil: { color: "#c49a78" }
+          Sand: { color: "#ffffff" }
+          Snow: { color: "#c8dcff" }
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        layer:
+        - BulletImpassable
+  # People walk over it, and a shot passes over it unless it is aimed at.
+  - type: RequireProjectileTarget
+    ignoreThrow: true
+  - type: Damageable
+    damageContainer: Inorganic
+  # It never disappears under a landing hull with people in it: WGBurrowSystem lets them out first.
+  - type: FTLSmashImmune
+  - type: ContainerContainer
+    containers:
+      wg-burrow: !type:Container
+  - type: StaticPrice
+    price: 0
+  - type: WGBurrow
+    allowedActions:
+    - ActionToggleInternals
+    - ActionToggleLight
+    - ActionToggleLightEmperor
+    - ActionToggleMask
+    - ActionToggleNightVision
+    - WWDPToggleNightVision
+    - ToggleThermalVision
+    - PulseThermalVision
+    - ActionToggleWagging
+    - ActionToggleAvaliWagging
+    - ActionToggleSuitPiece
+    - ActionModSuitDeploy
+    - ActionModSuitActivate
+    - ActionOpenStorageImplant
+    - ActionOpenUplinkImplant
+    - ActionStasisExit
+    - WGActionToggleMedHudEyes
+    - WGActionToggleSecHudEyes
+    - WGActionBioClot
+    - WGActionHemophageClot
+    - WGActionHemophageRegen
+    refusedActions:
+    - ActionActivateBluespaceLifeline
+    - ActionActivateDeathAcidifier
+    - ActionActivateEmpImplant
+    - ActionActivateMicroBomb
+    - ActionActivateScramImplant
+    - ActionToggleGuardian
+    - BrighteyePortalAction
+    - NullPhaseAction
+    - WGActionMoyoPurge
+    - CEActionZFlightDown
+    - CEActionZFlightToggle
+    - CEActionZFlightUp
+    - CEActionZLevelDown
+    - CEActionZLevelUp

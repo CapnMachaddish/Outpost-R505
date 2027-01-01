@@ -89,7 +89,7 @@ namespace Content.Server.Atmos.EntitySystems
                     comp.CheckUser = false;
                     if (Transform(uid).ParentUid != comp.User && !InUsersSuit(uid, comp.User)) // WOLFGATE(SuitTank): a tank in the user's worn suit stays connected
                     {
-                        DisconnectFromInternals(gasTank);
+                        DisconnectFromInternals(gasTank, forced: true); // WOLFGATE(SuitTank): a tank that left its user never stays connected
                         continue;
                     }
                 }

@@ -3,6 +3,7 @@ using Content.Client.Lobby;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.Shared._WG.LoreBook;
+using Content.Shared._WG.StartupPopups;
 using Content.Shared.Guidebook;
 using Robust.Shared.Configuration;
 using Robust.Client.UserInterface.Controllers;
@@ -22,7 +23,7 @@ public sealed partial class WGLoreBookUIController : UIController, IOnStateExite
     [Dependency] private IPrototypeManager _proto = default!;
 
     /// <summary>The book's edition. Raising it opens the book once for every player on their next lobby or round, at its front.</summary>
-    public const int Edition = 1;
+    public const int Edition = 2;
 
     private static readonly SoundSpecifier OpenSound = new SoundPathSpecifier("/Audio/_Goobstation/Items/handling/book_pickup.ogg");
 
@@ -47,7 +48,7 @@ public sealed partial class WGLoreBookUIController : UIController, IOnStateExite
     /// <summary>Opens the book once for a player who has not seen this edition, then remembers that they have.</summary>
     private void ShowNewEdition()
     {
-        if (_config.GetCVar(WGLoreBookCVars.SeenEdition) >= Edition)
+        if (_config.GetCVar(WGLoreBookCVars.SeenEdition) >= Edition || !WGStartupPopups.Allowed(_config))
             return;
 
         _config.SetCVar(WGLoreBookCVars.SeenEdition, Edition);

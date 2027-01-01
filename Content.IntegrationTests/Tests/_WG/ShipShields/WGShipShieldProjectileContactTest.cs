@@ -37,10 +37,10 @@ public sealed class WGShipShieldProjectileContactTest
             maps.SetTile(map.Grid, new Robust.Shared.Maths.Vector2i(200, 100), map.Tile.Tile);
             server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-            var emitterUid = entities.SpawnEntity(null, map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo(null, map.GridCoords);
             var emitter = entities.EnsureComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ShipShieldComponent>(shield).Source = emitterUid;
-            var projectileUid = entities.SpawnEntity("BulletDebugZoom", new EntityCoordinates(map.Grid.Owner, -3f, 0.5f));
+            var projectileUid = entities.SpawnAttachedTo("BulletDebugZoom", new EntityCoordinates(map.Grid.Owner, -3f, 0.5f));
             entities.EnsureComponent<ShipWeaponProjectileComponent>(projectileUid);
             var projectile = entities.GetComponent<ProjectileComponent>(projectileUid);
             var projectileBody = entities.GetComponent<PhysicsComponent>(projectileUid);
@@ -79,7 +79,7 @@ public sealed class WGShipShieldProjectileContactTest
             server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             var replacement = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
             entities.GetComponent<ShipShieldComponent>(replacement).Source = emitterUid;
-            var nextUid = entities.SpawnEntity("BulletDebugZoom", map.GridCoords);
+            var nextUid = entities.SpawnAttachedTo("BulletDebugZoom", map.GridCoords);
             entities.EnsureComponent<ShipWeaponProjectileComponent>(nextUid);
             var nextProjectile = entities.GetComponent<ProjectileComponent>(nextUid);
             entities.System<ProjectileSystem>().ProjectileCollide((nextUid, nextProjectile, entities.GetComponent<PhysicsComponent>(nextUid)), replacement);
@@ -96,7 +96,7 @@ public sealed class WGShipShieldProjectileContactTest
                 var previous = state.ActiveImpactSound;
                 var oldest = state.PreviousImpactSound;
                 var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-                var uid = entities.SpawnEntity("BulletDebugZoom", map.GridCoords);
+                var uid = entities.SpawnAttachedTo("BulletDebugZoom", map.GridCoords);
                 entities.EnsureComponent<ShipWeaponProjectileComponent>(uid);
                 var projectile = entities.GetComponent<ProjectileComponent>(uid);
                 entities.System<ProjectileSystem>().ProjectileCollide((uid, projectile, entities.GetComponent<PhysicsComponent>(uid)), shield);

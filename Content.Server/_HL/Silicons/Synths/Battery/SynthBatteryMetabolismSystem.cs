@@ -26,7 +26,7 @@ public sealed partial class SynthBatteryMetabolismSystem : EntitySystem
 
         _battery.ChangeCharge(
             battery.Value.Owner,
-            args.Reagent.Quantity.Float() * ent.Comp.NutrimentChargeMultiplier,
+            _battery.WgFillAmount(battery.Value.Owner, args.Reagent.Quantity.Float() * ent.Comp.NutrimentChargeMultiplier), // WOLFGATE(RaceIpc): Morpheus legs slow the cell
             battery.Value.Comp);
     }
 }

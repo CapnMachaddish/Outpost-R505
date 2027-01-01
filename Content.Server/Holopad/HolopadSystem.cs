@@ -172,7 +172,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
     private void OnHolopadStartBroadcast(Entity<HolopadComponent> source, ref HolopadStartBroadcastMessage args)
     {
-        if (IsHolopadControlLocked(source, args.Actor) || IsHolopadBroadcastOnCoolDown(source))
+        if (IsHolopadControlLocked(source, args.Actor) || IsHolopadBroadcastOnCoolDown(source) && !EntityManager.System<Content.Server._WG.AdminCooldowns.WGAdminCooldownSystem>().Skips(args.Actor)) // WOLFGATE(AdminCooldowns): admins skip the broadcast cooldown
             return;
 
         if (!_accessReaderSystem.IsAllowed(args.Actor, source))
@@ -470,6 +470,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
                 if (holopad.User != null &&
                     !HasComp<IgnoreUIRangeComponent>(holopad.User) &&
+                    !HasComp<Content.Shared._WG.HelmLink.WGHelmLinkComponent>(holopad.User) && // WOLFGATE(HelmLink): the ship's cameras reach further than the body
                     !_xformSystem.InRange((holopad.User.Value, Transform(holopad.User.Value)), (uid, xform), telephone.ListeningRange))
                 {
                     UnlinkHolopadFromUser((uid, holopad), holopad.User.Value);
@@ -603,6 +604,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
             if (user == null)
                 _appearanceSystem.SetData(linkedHolopad.Comp.Hologram.Value.Owner, TypingIndicatorVisuals.State, false);
+            // WOLFGATE(Performance) START: a new hologram takes over its user's typing, as the client only reports changes
+            else if (_appearanceSystem.TryGetData<TypingIndicatorState>(user.Value.Owner, TypingIndicatorVisuals.State, out var wgTyping))
+                _appearanceSystem.SetData(linkedHolopad.Comp.Hologram.Value.Owner, TypingIndicatorVisuals.State, wgTyping);
+            // WOLFGATE END
 
             linkedHolopad.Comp.Hologram.Value.Comp.LinkedEntity = user;
             Dirty(linkedHolopad.Comp.Hologram.Value);
@@ -715,7 +720,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
                 continue;
 
             // If any holopads in range are on broadcast cooldown, exit
-            if (IsHolopadBroadcastOnCoolDown((receiver, receiverHolopad)))
+            if (IsHolopadBroadcastOnCoolDown((receiver, receiverHolopad)) && !EntityManager.System<Content.Server._WG.AdminCooldowns.WGAdminCooldownSystem>().Skips(user)) // WOLFGATE(AdminCooldowns): admins skip the broadcast cooldown
                 return;
 
             receivers.Add(receiverTelephoneEntity);

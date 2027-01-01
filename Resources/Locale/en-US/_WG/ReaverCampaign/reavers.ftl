@@ -2,7 +2,7 @@
 wg-sector-faction-reavers = Ashfall Reavers
 
 # The Underground black market's company, which the Reavers leave alone
-wg-company-underground-description = The Underground is the black market and the people who work out of it: fugitives, fixers and their boss. The Reavers leave its ships and crews alone.
+wg-company-underground-description = The Reavers leave the Filthy Grail alone. That truce doesn't cover visiting ships.
 
 # Border notices for Reaver space, in place of the sector control defaults
 wg-reaver-notice-entered = WARNING: entering Ashfall Reaver controlled space ({$callsign}). Their patrols attack on sight and will come looking for you.

@@ -9,14 +9,13 @@ using Content.Server._WG.MappingTools;
 using Content.Shared._WG.MappingMode;
 using Content.Shared._WG.MappingTools;
 using Robust.Server.GameObjects;
-using Robust.Server.Placement;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
-using Robust.Shared.Network.Messages;
+using Robust.Shared.Placement;
 using Robust.Shared.Prototypes;
 using static Content.IntegrationTests.Tests._WG.MappingMode.WGMappingModeTestUtil;
 
@@ -132,7 +131,6 @@ public sealed class WGMappingUnsavedTest
         var mapping = entMan.System<WGMappingModeSystem>();
         var tools = entMan.System<MappingToolsSystem>();
         var mapSys = entMan.System<MapSystem>();
-        var placement = server.ResolveDependency<IPlacementManager>();
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
         await Enable(pair);
 
@@ -149,13 +147,10 @@ public sealed class WGMappingUnsavedTest
             tools.Draw(a, new MappingToolsDrawEvent(entMan.GetNetEntity(grid), MappingDrawOp.SpawnEntities,
                 cells.ToList(), null, 0, prototype, Angle.Zero));
 
-        void Place(string prototype, float x) => placement.HandleNetMessage(new MsgPlacement
+        void Place(string prototype, float x) => RaiseAs(entMan, a, new RequestPlaceEntitiesEvent
         {
-            PlaceType = PlacementManagerMessage.RequestPlacement,
-            EntityTemplateName = prototype,
-            NetCoordinates = entMan.GetNetCoordinates(new EntityCoordinates(grid, new Vector2(x, 0.5f))),
-            Align = "None",
-            MsgChannel = a.Channel,
+            Prototype = prototype,
+            Coordinates = new List<NetCoordinates> { entMan.GetNetCoordinates(new EntityCoordinates(grid, new Vector2(x, 0.5f))) },
         });
 
         await server.WaitAssertion(() =>

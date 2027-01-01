@@ -48,7 +48,7 @@ public sealed class ClownMimeTraitTest
 
     private static EntityUid SpawnClown(IEntityManager entMan, IPrototypeManager proto, EntityCoordinates coords)
     {
-        var mob = entMan.SpawnEntity("MobHuman", coords);
+        var mob = entMan.SpawnAttachedTo("MobHuman", coords);
         // The test map is a vacuum, and any damage ends juggling.
         entMan.RemoveComponent<BarotraumaComponent>(mob);
         entMan.AddComponents(mob, proto.Index<TraitPrototype>(ClownProto).Components, false);
@@ -76,14 +76,14 @@ public sealed class ClownMimeTraitTest
             clown = SpawnClown(entMan, server.ProtoMan, map.GridCoords);
             EnableGravity(entMan, map.Grid, clown, true);
 
-            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnEntity(Item, map.GridCoords)));
-            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnEntity(Item, map.GridCoords)));
+            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnAttachedTo(Item, map.GridCoords)));
+            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnAttachedTo(Item, map.GridCoords)));
             entMan.EventBus.RaiseLocalEvent(clown, new JuggleActionEvent());
 
             Assert.That(entMan.GetComponent<JugglingActiveComponent>(clown).JuggledItems, Has.Count.EqualTo(2));
             Assert.That(hands.EnumerateHeld(clown), Is.Empty);
 
-            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnEntity(TwoHanded, map.GridCoords)));
+            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnAttachedTo(TwoHanded, map.GridCoords)));
         });
 
         await pair.RunTicksSync(2);
@@ -112,8 +112,8 @@ public sealed class ClownMimeTraitTest
             var clown = SpawnClown(entMan, server.ProtoMan, map.GridCoords);
             EnableGravity(entMan, map.Grid, clown, true);
 
-            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnEntity(Item, map.GridCoords)));
-            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnEntity(Item, map.GridCoords)));
+            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnAttachedTo(Item, map.GridCoords)));
+            Assert.That(hands.TryPickupAnyHand(clown, entMan.SpawnAttachedTo(Item, map.GridCoords)));
             entMan.EventBus.RaiseLocalEvent(clown, new JuggleActionEvent());
             Assert.That(entMan.HasComponent<JugglingActiveComponent>(clown));
 
@@ -164,7 +164,7 @@ public sealed class ClownMimeTraitTest
 
         await server.WaitAssertion(() =>
         {
-            var mime = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mime = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.AddComponents(mime, server.ProtoMan.Index<TraitPrototype>(MimeProto).Components, false);
 
             Assert.That(entMan.GetComponent<MimeAbilitiesComponent>(mime).Granted, Has.Count.EqualTo(2));

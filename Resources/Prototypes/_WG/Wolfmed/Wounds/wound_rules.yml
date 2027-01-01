@@ -81,6 +81,7 @@
     maxTotal: 6
     wardedAs: WGWolfmedShrapnelWound
 
+# The round stays in on the same odds as in flesh (WGWolfmedRuleLodgedRound/Heavy); the breach opens every time.
 - type: wolfmedWoundRule
   id: WGWolfmedRuleMechBreachRound
   priority: 92
@@ -88,6 +89,7 @@
   damageTypes: [ Piercing ]
   causes: [ Projectile ]
   minDamage: 8
+  maxDamage: 18
   severityMultiplier: 0.8
   minSeverity: 6
   replacesDefault: false
@@ -96,6 +98,24 @@
   embedded:
     item: WGWolfmedSpentRound
     wardedAs: WGWolfmedLodgedRoundWound
+    chance: 0.2
+
+- type: wolfmedWoundRule
+  id: WGWolfmedRuleMechBreachRoundHeavy
+  priority: 92
+  wound: WGWolfmedBreachWound
+  damageTypes: [ Piercing ]
+  causes: [ Projectile ]
+  minDamage: 18.01
+  severityMultiplier: 0.8
+  minSeverity: 6
+  replacesDefault: false
+  continue: true
+  capabilities: [ Mechanical ]
+  embedded:
+    item: WGWolfmedSpentRound
+    wardedAs: WGWolfmedLodgedRoundWound
+    chance: 0.35
 
 # Everything that is not a round or a fragment: a blade, a claw, a thrown crate, a vent. Nothing stays in.
 - type: wolfmedWoundRule
@@ -133,7 +153,7 @@
   minDamage: 16
   severityMultiplier: 0.5
   minSeverity: 5
-  partTypes: [ Arm, Hand, Leg, Foot ]
+  partTypes: [ Arm, Hand, Leg, Foot, Tail, Segment ]
   replacesDefault: false
   continue: true
   capabilities: [ Mechanical ]
@@ -243,7 +263,7 @@
   minDamage: 18
   severityMultiplier: 0.4
   minSeverity: 5
-  partTypes: [ Arm, Hand, Leg, Foot ]
+  partTypes: [ Arm, Hand, Leg, Foot, Tail, Segment ]
   replacesDefault: false
   continue: true
   capabilities: [ Biological ]
@@ -260,7 +280,7 @@
   maxDamage: 18 # the rule above owns everything heavier, so one landing never rolls both
   severityMultiplier: 0.5
   minSeverity: 5
-  partTypes: [ Arm, Hand, Leg, Foot ]
+  partTypes: [ Arm, Hand, Leg, Foot, Tail, Segment ]
   replacesDefault: false
   continue: true
   capabilities: [ Biological ]
@@ -277,6 +297,18 @@
   damageTypes: [ Slash, Piercing ]
   causes: [ Bite ]
   minDamage: 6
+  capabilities: [ Biological ]
+
+# Claws rake rather than cut. Replaces the plain cut, and `continue` lets the artery and tendon rules roll on the
+# same swing, as they do for a blade.
+- type: wolfmedWoundRule
+  id: WGWolfmedRuleClawLaceration
+  priority: 79
+  wound: WGWolfmedClawLacerationWound
+  damageTypes: [ Slash ]
+  causes: [ Claw ]
+  minDamage: 6
+  continue: true
   capabilities: [ Biological ]
 
 # A cut deep enough to open an artery. Added to the cut rather than replacing it, and `continue` lets the
@@ -315,7 +347,7 @@
   minDamage: 16
   severityMultiplier: 0.5
   minSeverity: 5
-  partTypes: [ Arm, Hand, Leg, Foot ]
+  partTypes: [ Arm, Hand, Leg, Foot, Tail, Segment ]
   replacesDefault: false
   capabilities: [ Biological ]
 

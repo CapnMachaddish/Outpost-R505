@@ -10,13 +10,8 @@ language-Bubblish-description = The language of Slimes. Being a mixture of bubbl
 language-RootSpeak-name = Rootspeak
 language-RootSpeak-description = The strange whistling-style language spoken by the Diona.
 
-language-Hydraspeak-name = Hy'drav'tha
-language-Hydraspeak-description =
-    A Mix of warbles, trills and chirps, with heavy tonal shifts and pitch changes make up this unusual language.
-    Due to the avian nature of hydrakin, one word can mean a million other things at the same time, which makes this language next to incomprehensible for even other birdlike races to figure out.
-
 language-Nekomimetic-name = Nekomimetic
-language-Nekomimetic-description = To the casual observer, this language is an incomprehensible mess of broken Japanese. To the Felinids and Oni, it's somehow comprehensible.
+language-Nekomimetic-description = To the casual observer, this language is an incomprehensible mess of broken Japanese. To the Felinids and Felionoids, it's somehow comprehensible.
 
 language-Draconic-name = Draconic
 language-Draconic-description =
@@ -27,8 +22,9 @@ language-Azaziba-description =
     An archaic form of Draconic, now spoken by... you're not entirely sure, actually?
 
 language-SolCommon-name = Sol common
+# WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
 language-SolCommon-description =
-    With its roots in Mandarin Chinese - Common evolved as the official language of the Trans-Solar Federation - with officials working to tie it together with a common tongue.
+    With its roots in Mandarin Chinese - Common evolved as the official language of the United Nations Trans-Solar Federation - with officials working to tie it together with a common tongue.
     It's spoken by state officials, the armed forces, by those who either feel a sense of national pride in the Federation or otherwise fell sway to the culture.
 
 language-NovuNederic-name = Novu-Nederic
@@ -71,9 +67,6 @@ language-Canilunzt-description =
 language-Moffic-name = Moffic
 language-Moffic-description = The language of the mothpeople borders on complete unintelligibility.
 
-language-RobotTalk-name = RobotTalk
-language-RobotTalk-description = A language consisting of harsh binary chirps, whistles, hisses, and whines. Organic tongues cannot speak it without aid from special translators.
-
 language-Calcic-name = Calcic
 language-Calcic-description = The bone-rattling language of Skeletons and Plasmamen. It sounds like a harmonic trousle of bones with a humerus tone, sans any off-tune ribbing.
 
@@ -87,9 +80,10 @@ language-Marish-name = Marish
 language-Marish-description =  A language spoken only by Shadowkin, one that is unable to be replicated by normal tongues.
 
 language-ValyrianStandard-name = Valyrian Standard
+# WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
 language-ValyrianStandard-description =
     A language descended from eastern european languages of old earth - Valyrian Standard is the commonly spoken tongue of Harpies brought up on their homeworld of Valyrian 4b
-    It is rarely spoken outside of the worlds of its native speakers, and has in modern times been supplanted by the 'Conlangs of the Trans-Solar Federation.
+    It is rarely spoken outside of the worlds of its native speakers, and has in modern times been supplanted by the 'Conlangs of the United Nations Trans-Solar Federation.
     Its speakers are those who wish to uphold the traditions and beliefs of ancient peoples from before the colonial era.
 
 language-Chittin-name = Chittin
@@ -164,17 +158,20 @@ language-DroneTalk-name = Drone
 language-DroneTalk-description = Incomprehensible to most non-drones!
 
 # Tajaran and Shadow stuffs
-language-SiikMaas-name = Siik'maas
-language-SiikMaas-description =
-    The ancient religious tongue of the Tajara, now the most widely spoken and taught language on Adhomai.
+# WOLFGATE(Species) START: adds the Siik'qara language description
+language-SiikQara-name = Siik'qara
+language-SiikQara-description =
+    A crude, simple trade tongue preferred by the Tajaran trade fleets.
+# WOLFGATE END
 
 language-NalRasan-name = Nal'rasan
 language-NalRasan-description =
     A body-language-heavy dialect created by M'sai hunters for stealth, later adopted by rebels for covert communication during the Great War.
 
 language-SiikTajr-name = Siik'tajr
+# WOLFGATE(Species): updates Siik'tajr's roots after the Siik'maas replacement
 language-SiikTajr-description =
-    A revolutionary language blending Siik'maas and Nal'rasan, designed for secrecy during the overthrow of the plutocracy and used heavily in the Great War.
+    A Language native to the Tajara, it employs both verbal and non-verbal elements.
 
 language-YaSsa-name = Ya'ssa
 language-YaSsa-description =

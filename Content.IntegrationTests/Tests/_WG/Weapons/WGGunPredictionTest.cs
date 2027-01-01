@@ -6,6 +6,7 @@ using System.Reflection;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.CombatMode;
+using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Ranged.Components;
@@ -158,7 +159,7 @@ public sealed class WGGunPredictionTest : InteractionTest
         await Server.WaitPost(() =>
         {
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(SPlayer, true);
-            uid = SEntMan.SpawnEntity(gun, SEntMan.GetCoordinates(PlayerCoords));
+            uid = SEntMan.SpawnAttachedTo(gun, SEntMan.GetCoordinates(PlayerCoords));
             picked = HandSys.TryPickupAnyHand(SPlayer, uid);
         });
         Assert.That(picked, "gun not picked up");
@@ -286,6 +287,47 @@ public sealed class WGGunPredictionTest : InteractionTest
     }
 
     /// <summary>
+    /// Spawns and equips WeaponEnergyGun, then sends the in-hand mode-switch event.
+    /// It confirms the server's ammo provider switches, and confirms client copy has the same prototype, not the default BulletDisabler
+    /// </summary>
+    [Test]
+    public async Task EnergyGunModeReplicatesProjectilePrototype()
+    {
+        var gunUid = await ArmPlayer("WeaponEnergyGun");
+        var gun = SEntMan.GetNetEntity(gunUid);
+
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EventBus.RaiseLocalEvent(gunUid, new ActivateInWorldEvent(SPlayer, gunUid, true));
+            Assert.That(SEntMan.GetComponent<ProjectileBatteryAmmoProviderComponent>(gunUid).Prototype,
+                Is.EqualTo("BulletEnergyGunLaser"), "server did not switch to the lethal projectile");
+        });
+
+        await RunTicks(5);
+
+        string? clientPrototype = null;
+        await Client.WaitPost(() =>
+        {
+            clientPrototype = CEntMan.GetComponent<ProjectileBatteryAmmoProviderComponent>(ToClient(gun)).Prototype;
+        });
+        Assert.That(clientPrototype, Is.EqualTo("BulletEnergyGunLaser"),
+            "client prediction still has the disabler projectile after switching to lethal");
+
+        var clientGun = ToClient(gun);
+        var canShoot = false;
+        string? predictedPrototype = null;
+        await Client.WaitPost(() =>
+        {
+            var gunComponent = CEntMan.GetComponent<GunComponent>(clientGun);
+            canShoot = CEntMan.System<ClientGunSystem>().TryNextShootPrototype((clientGun, gunComponent), out var prototype);
+            predictedPrototype = prototype?.ID;
+        });
+        Assert.That(canShoot, "client could not resolve the selected projectile");
+        Assert.That(predictedPrototype, Is.EqualTo("BulletEnergyGunLaser"),
+            "client would predict a disabler projectile after switching to lethal");
+    }
+
+    /// <summary>
     /// A round the client predicted but the server didn't fire (here the server's gun is still cooling down, as when
     /// a late request finds the server already fired that round) is dropped from the shooter's screen.
     /// </summary>
@@ -401,7 +443,7 @@ public sealed class WGGunPredictionTest : InteractionTest
     [Test]
     public async Task PredictedDiffractionDrawsOnceAndCleansUp()
     {
-        await Server.WaitPost(() => SEntMan.SpawnEntity("PlasmaWindow", SEntMan.GetCoordinates(PlayerCoords).Offset(new Vector2(2f, 0f))));
+        await Server.WaitPost(() => SEntMan.SpawnAttachedTo("PlasmaWindow", SEntMan.GetCoordinates(PlayerCoords).Offset(new Vector2(2f, 0f))));
         var gun = SEntMan.GetNetEntity(await ArmPlayer("WGPredTestDiffractLaser"));
         var aim = new NetCoordinates(Player, new Vector2(5f, 0f));
 

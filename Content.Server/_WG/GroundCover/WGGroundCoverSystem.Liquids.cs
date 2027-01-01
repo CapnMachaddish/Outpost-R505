@@ -20,12 +20,17 @@ public sealed partial class WGGroundCoverSystem
 
     private const string PuddleSolution = "puddle";
 
-    private static readonly string[] BloodReagents = { "Blood", "CopperBlood", "InsectBlood", "AmmoniaBlood", "ZombieBlood" };
+    private static readonly string[] BloodReagents =
+    {
+        "Blood", "CopperBlood", "InsectBlood", "AmmoniaBlood", "ZombieBlood",
+        "WGChlorocruorinBlood", "WGHaemerythrinBlood", "WGPinnaglobinBlood", "WGMelanocruorinBlood", "WGCoboglobinBlood",
+        "WGHaemovanadinBlood", "WGCryoglobinBlood",
+    };
 
     private static readonly TimeSpan LiquidInterval = TimeSpan.FromSeconds(2);
 
     private readonly List<EntityUid> _puddles = new();
-    private TimeSpan _nextLiquid;
+    private TimeSpan _nextLiquid = TimeSpan.FromSeconds(1.7);
 
     /// <summary>Melts the snow under each new warm puddle, once.</summary>
     private void UpdateLiquids(TimeSpan now)

@@ -44,13 +44,13 @@ public sealed partial class FaunaFeedSystem : EntitySystem
         if (evolve)
         {
             _popup.PopupCoordinates(Loc.GetString("fauna-feed-evolve", ("user", ent.Owner)), coords, PopupType.Medium);
-            Spawn(ent.Comp.EvolveInto, coords);
+            SpawnAttachedTo(ent.Comp.EvolveInto, coords);
             QueueDel(ent);
             return;
         }
 
         _popup.PopupEntity(Loc.GetString("fauna-feed-split", ("user", ent.Owner)), ent, PopupType.Medium);
-        Spawn(MetaData(ent).EntityPrototype?.ID, coords);
+        SpawnAttachedTo(MetaData(ent).EntityPrototype?.ID, coords);
     }
 
     private bool Matches(EntityUid item,

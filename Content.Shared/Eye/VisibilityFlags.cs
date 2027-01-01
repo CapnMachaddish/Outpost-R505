@@ -13,5 +13,7 @@ namespace Content.Shared.Eye
         Admin = 1 << 3, // Reserved for admins in stealth mode and admin tools.
         NullSpace = 1 << 4, // WOLFGATE(Species): ported from HardLight/Starlight, for Shadekin dark phasing
         Xeno = 1 << 5, // WOLFGATE(Xenonids): things only xenos see
+        WGAiUnseen = 1 << 6, // WOLFGATE(AiSight): people no camera shows; every player's eye takes it but an AI's
+        WGAiFar = 1 << 7, // WOLFGATE(AiSight): people away from an AI core without an eye; every eye takes it but that AI's
     }
 }

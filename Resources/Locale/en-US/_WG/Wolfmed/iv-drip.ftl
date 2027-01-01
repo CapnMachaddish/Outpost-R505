@@ -26,7 +26,7 @@ wolfmed-iv-loaded = You hang { THE($container) } on { THE($drip) }.
 wolfmed-iv-mode-now-inject = { CAPITALIZE(THE($drip)) } is now injecting.
 wolfmed-iv-mode-now-take = { CAPITALIZE(THE($drip)) } is now taking blood.
 wolfmed-iv-rate-set = Flow set to { $rate } u/s.
-wolfmed-iv-pack-no-refill = A blood pack can't be refilled; hang a beaker or a jug to take blood.
+wolfmed-iv-pack-no-refill = A universal globin pack can't be refilled; hang a beaker or a jug to take blood.
 
 # Emotes the drip makes in chat, after its name.
 wolfmed-iv-pings = pings.
@@ -35,12 +35,12 @@ wolfmed-iv-beeps = beeps loudly.
 wolfmed-iv-examine-mode-inject = It is injecting at { $rate } u/s.
 wolfmed-iv-examine-mode-take = It is taking blood at { $rate } u/s.
 wolfmed-iv-examine-packs = Attached { $count ->
-    [one] is a blood pack
-   *[other] are { $count } blood packs
-}, { $units } u of blood left.
-wolfmed-iv-examine-opened = An opened blood pack hangs on the line with { $units } u left.
-wolfmed-iv-examine-pack-take = A blood pack can't be refilled: taking blood needs a beaker or a jug.
-wolfmed-iv-examine-pack-refused = Blood packs can't help { THE($target) }.
+    [one] is a universal globin pack
+   *[other] are { $count } universal globin packs
+}, { $units } u of globin left.
+wolfmed-iv-examine-opened = An opened universal globin pack hangs on the line with { $units } u left.
+wolfmed-iv-examine-pack-take = A universal globin pack can't be refilled: taking blood needs a beaker or a jug.
+wolfmed-iv-examine-pack-refused = Universal globin packs can't help { THE($target) }.
 wolfmed-iv-examine-container = Attached is { THE($container) } with { $units } u of liquid.
 wolfmed-iv-examine-container-empty = Attached is an empty { $container }.
 wolfmed-iv-examine-nothing = No container is attached.

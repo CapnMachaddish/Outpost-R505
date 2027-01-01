@@ -16,6 +16,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Input;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -81,6 +82,12 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     /// Raised if the user left-clicks on the radar control with the relevant entitycoordinates.
     /// </summary>
     public Action<EntityCoordinates>? OnRadarClick;
+
+    // WOLFGATE(LockOn): cursor moves raise their own event, apart from clicks.
+    /// <summary>
+    /// Raised on throttled cursor moves over the radar, separate from clicks so they cannot trigger lock requests.
+    /// </summary>
+    public Action<EntityCoordinates>? OnRadarCursorMove;
 
     private List<Entity<MapGridComponent>> _grids = new();
 
@@ -654,7 +661,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         var coordEnt = _coordinates.Value.EntityId;
         var coordEntRot = _transform.GetWorldRotation(coordEnt);
         if (_angleFollow && EntManager.TryGetComponent<TransformComponent>(coordEnt, out var coordXform))
-            _rotation = coordEntRot;
+            _rotation = WgFacingRotation(coordEntRot); // WOLFGATE(ShipFacing): the radar stands still while the pilot steers by the cursor
         else
             _rotation = Angle.Zero;
 
@@ -665,6 +672,11 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         Matrix3x2.Invert(worldToShuttle, out var shuttleToWorld);
         var shuttleToView = Matrix3x2.CreateScale(new Vector2(MinimapScale, -MinimapScale)) * Matrix3x2.CreateTranslation(MidPointVector);
         var worldToView = worldToShuttle * shuttleToView;
+
+        // WOLFGATE(InnateOrgans) START: a pilot who sees by sonar gets a sweep instead of all of this
+        if (DrawWgSonar(handle, worldToView, mapPos.Position, xform))
+            return;
+        // WOLFGATE END
 
         DrawStarSystem(handle, worldToShuttle, shuttleToView, xform.MapUid); // Far Horizons
         DrawWgTerrain(handle, worldToView, xform.MapUid); // WOLFGATE(Planets): cached planetary terrain beneath radar contacts.
@@ -703,6 +715,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         DrawWgLatticePhantoms(handle, worldToView, xform.MapUid); // WOLFGATE(Lattice): radar contacts only this player sees.
         DrawWgLatticeHex(handle, worldToView, xform.MapUid); // WOLFGATE(Lattice): the hex field's beams and the anchors' wards.
         DrawWgWaypoints(handle, worldToView, xform.MapUid); // WOLFGATE(Waypoints): the crew's marked positions.
+        DrawWgQuickSignals(handle, worldToView, xform.MapUid); // WOLFGATE(QuickSignals): locating signals this player received.
 
         // Frontier Corvax: north line drawing
         DrawNorthLine(handle, worldRot);
@@ -997,7 +1010,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                     // Distant stations that are not player controlled ships
                     var isDistantPOI = iff != null || (iff == null || (iff.Flags & IFFFlags.IsPlayerShuttle) == 0x0);
 
-                    var distance = Vector2.Distance(gridMapPos, mapPos.Position);
+                    var distance = Vector2.Distance(gridMapPos, WgOwnPosition); // WOLFGATE(RadarLabels): from the ship, was the middle of the view
 
                     // WOLFGATE(RadarLabels) START: only contacts on the scope get a tag; one pinned to the rim keeps just its blip unless hovered
                     // if (!isOutsideRadarCircle || isDistantPOI || isMouseOver)
@@ -1243,6 +1256,16 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             case RadarBlipShape.Arrow:
                 DrawArrow(handle, position, bounds, color);
                 break;
+            // WOLFGATE(Pyramid) START: the Pyramid's own signature
+            case RadarBlipShape.WGPyramid:
+                WgDrawPyramidBlip(handle, position, bounds, color);
+                break;
+            // WOLFGATE END
+            // WOLFGATE(Rests) START: a rift's own signature
+            case RadarBlipShape.WGRift:
+                WgDrawRiftBlip(handle, position, bounds, color);
+                break;
+            // WOLFGATE END
         }
     }
 
@@ -1376,7 +1399,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 var labelDimensions = handle.GetDimensions(Font, state.LabelName, 0.9f);
                 // WOLFGATE(RadarLabels) START: dock names join the scope's shared tag layout.
                 // handle.DrawString(Font, (uiPosition / UIScale - labelDimensions / 2) * UIScale, state.LabelName, UIScale * 0.9f, _dockLabelColor);
-                WgBeginTag(uiPosition, (uiPosition / UIScale - labelDimensions / 2) * UIScale);
+                WgBeginTag(uiPosition, (uiPosition / UIScale - labelDimensions / 2) * UIScale, always: true); // a pilot lining up needs every berth's name
                 WgTagLine(handle, state.LabelName, UIScale * 0.9f, _dockLabelColor);
                 // WOLFGATE END
             }
@@ -1390,6 +1413,21 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         return (scaledValue - MidPointVector) / MinimapScale;
     }
 
+    /// <summary>
+    /// Converts local coordinates on the control to map coordinates, using the center of the grid's AABB
+    /// instead of its origin (0,0). This ensures that lock-on targets appear at the center of the ship
+    /// rather than potentially far away at the grid's origin.
+    /// </summary>
+    protected Vector2 InverseMapPositionWithGridCenter(Vector2 value)
+    {
+        var inversePos = (value - MidPointVector) / MinimapScale;
+
+        inversePos = inversePos with { Y = -inversePos.Y };
+
+        inversePos = Vector2.Transform(inversePos, Matrix3Helpers.CreateTransform(Offset, Angle.Zero));
+        return inversePos;
+    }
+
     // Mono
     protected EntityCoordinates GetMouseEntityCoordinates(Vector2 relativePosition)
     {
@@ -1397,7 +1435,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return new();
 
         // multiply by UIScale because UI is Very Intelligent and doesn't scale mouse position for whatever reason
-        var screenRelativeWorldPos = InverseMapPosition(relativePosition * UIScale);
+        var screenRelativeWorldPos = InverseMapPositionWithGridCenter(relativePosition * UIScale);
         var relativeWorldPos = rot.RotateVec(screenRelativeWorldPos);
         var coordEntRot = _transform.GetWorldRotation(cord.EntityId);
         var coords = cord.Offset((-coordEntRot).RotateVec(relativeWorldPos));

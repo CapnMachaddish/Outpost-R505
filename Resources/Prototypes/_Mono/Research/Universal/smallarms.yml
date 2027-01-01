@@ -1,80 +1,3 @@
-- type: technology
-  id: UniversalPlastitaniumCore
-  name: research-technology-universal-ap-plastitanium
-  entityIcon: SheetPlasteel
-  discipline: FactionUniversal
-  tier: 2
-  cost: 20000
-  technologyPrerequisites:
-  - UniversalMaterialResearchT2
-  position: 0, -18
-  recipeUnlocks:
-  - Magazine762x51mmPlasteelAP
-  - AmmoBox762x51mmPlasteelAP
-  - Magazine762x54mmRPlasteelAP
-  - AmmoBox762x54mmRPlasteelAP
-  - Magazine556x45mmPlasteelAP
-  - AmmoBox556x45mmPlasteelAP
-  - Magazine762x39mmPlasteelAP
-  - AmmoBox762x39mmPlasteelAP
-  - AmmoBox357_magnumPlasteelAP
-  - SpeedLoader357_magnumPlasteelAP
-  - Magazine68x52mmPlasteelAP
-  - AmmoBox68x52mmPlasteelAP
-  - Magazine46x30mmPistolPlasteelAP
-  - Magazine46x30mmSubMachineGunPlasteelAP
-  - AmmoBox46x30mmPlasteelAP
-  - Magazine57x28mmPistolPlasteelAP
-  - Magazine57x28mmSubMachineGunPlasteelAP
-  - AmmoBox57x28mmPlasteelAP
-  - Magazine9x19mmPistolPlasteelAP
-  - Magazine9x19mmSubMachineGunPlasteelAP
-  - AmmoBox9x19mmPlasteelAP
-  - Magazine45_ACPPistolPlasteelAP
-  - Magazine45_ACPSubMachineGunPlasteelAP
-  - AmmoBox45_ACPPlasteelAP
-  - AmmoBox23x75mmSlugAP
-  - Magazine12_gaugeSlugAP
-  - AmmoBox12_gaugeSlugAP
-  - AmmoBox23x75mmFlechette
-  - Magazine12_gaugeFlechette
-  - AmmoBox12_gaugeFlechette
-
-#- type: technology
-#  id: UniversalSynthalloyCore
-#  name: research-technology-universal-ap-synthalloy
-#  entityIcon: MaterialSynthalloy
-#  discipline: FactionUniversal
-#  tier: 3
-#  cost: 40000
-#  technologyPrerequisites:
-#  - UniversalPlastitaniumCore
-#  - UniversalMaterialResearchT3
-#  position: 9, 10
-#  recipeUnlocks:
-#  - Magazine762x51mmSynthAP
-#  - AmmoBox762x51mmSynthAP
-#  - Magazine762x54mmRSynthAP
-#  - AmmoBox762x54mmRSynthAP
-#  - Magazine556x45mmSynthAP
-#  - AmmoBox556x45mmSynthAP
-#  - Magazine762x39mmSynthAP
-#  - AmmoBox762x39mmSynthAP
-#  - AmmoBox357_magnumSynthAP
-#  - SpeedLoader357_magnumSynthAP
-#  - Magazine46x30mmPistolSynthAP
-#  - Magazine46x30mmSubMachineGunSynthAP
-#  - AmmoBox46x30mmSynthAP
-#  - Magazine57x28mmPistolSynthAP
-#  - Magazine57x28mmSubMachineGunSynthAP
-#  - AmmoBox57x28mmSynthAP
-#  - Magazine9x19mmPistolSynthAP
-#  - Magazine9x19mmSubMachineGunSynthAP
-#  - AmmoBox9x19mmSynthAP
-#  - Magazine45_ACPPistolSynthAP
-#  - Magazine45_ACPSubMachineGunSynthAP
-#  - AmmoBox45_ACPSynthAP
-
 #- type: technology
 #  id: UniversalRIP
 #  name: research-technology-universal-ap-rip
@@ -83,7 +6,7 @@
 #  tier: 2
 #  cost: 30000
 #  technologyPrerequisites:
-#  - UniversalPlastitaniumCore
+#  - UniversalMaterialResearchT2
 #  position: 8, 5
 #  recipeUnlocks:
 #  - AmmoBox23x75mmSlugRIP
@@ -194,5 +117,5 @@
   - Magazine45_ACPSubMachineGunUranium
   - AmmoBox45_ACPUranium
   technologyPrerequisites:
-  - UniversalPlastitaniumCore
+  - UniversalMaterialResearchT2
   position: -1, -18

@@ -9,7 +9,7 @@ using Robust.Shared.Player;
 namespace Content.Client._WG.Notifications;
 
 /// <summary>Plays a sound and flashes the window when the number of open ghost roles goes up.</summary>
-public sealed class WGGhostRoleAlertSystem : EntitySystem
+public sealed partial class WGGhostRoleAlertSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private GhostSystem _ghost = default!;

@@ -1,10 +1,13 @@
 using System.Numerics;
+using Content.Client._WG.Intimacy; // WOLFGATE(Intimacy)
 using Content.Client.Gameplay;
+using Content.Shared.CCVar; // WOLFGATE(Intimacy)
 using Content.Shared.Popups;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Shared.Configuration; // WOLFGATE(Intimacy)
 
 namespace Content.Client.Popups;
 
@@ -18,6 +21,8 @@ public sealed class PopupUIController : UIController, IOnStateEntered<GameplaySt
     private Font _smallFont = default!;
     private Font _mediumFont = default!;
     private Font _largeFont = default!;
+
+    [Dependency] private IConfigurationManager _wgCfg = default!; // WOLFGATE(Intimacy): reduced motion
 
     private PopupRootControl? _popupControl;
 
@@ -79,6 +84,14 @@ public sealed class PopupUIController : UIController, IOnStateEntered<GameplaySt
                 font = _largeFont;
                 color = Color.Red;
                 break;
+            // WOLFGATE(Intimacy) START: the words of a trance sway in violet
+            case PopupType.WGTrance:
+                TrancePopup.Draw(handle, _largeFont, updatedPosition, popup.Text, scale, popup.TotalTime, alpha, _wgCfg.GetCVar(CCVars.ReducedMotion));
+                return;
+            case PopupType.WGLull:
+                LullPopup.Draw(handle, _largeFont, updatedPosition, popup.Text, scale, popup.TotalTime, alpha, _wgCfg.GetCVar(CCVars.ReducedMotion));
+                return;
+            // WOLFGATE END
         }
 
         var dimensions = handle.GetDimensions(font, popup.Text, scale);

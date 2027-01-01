@@ -1,0 +1,9 @@
+- type: entity
+  id: WGActionSwim
+  components:
+  - type: InstantAction
+    icon: _WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
+    iconOn: _WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+    useDelay: 1
+    keywords: [swim, dive, surface]
+    event: !type:WGSwimActionEvent

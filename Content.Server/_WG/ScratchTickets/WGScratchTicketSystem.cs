@@ -1,4 +1,5 @@
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server.Administration.Logs;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
@@ -6,16 +7,20 @@ using Content.Server.Stack;
 using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ScratchTickets;
+using Content.Shared.Cargo.Components;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Stacks;
+using Content.Shared.Tag;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -25,11 +30,13 @@ namespace Content.Server._WG.ScratchTickets;
 public sealed partial class WGScratchTicketSystem : EntitySystem
 {
     private static readonly ProtoId<StackPrototype> CashStack = "Credit";
+    private static readonly ProtoId<TagPrototype> Trash = "Trash";
 
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -37,6 +44,7 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private StackSystem _stack = default!;
+    [Dependency] private TagSystem _tags = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
     public override void Initialize()
@@ -110,10 +118,13 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
 
     /// <summary>
     /// A ticket that has been looked at no longer stacks: putting it back in a pile would swap a known ticket for a
-    /// fresh one.
+    /// fresh one. It still sells for what one ticket in a pile does.
     /// </summary>
     private void Unstack(EntityUid uid)
     {
+        if (TryComp<StackPriceComponent>(uid, out var each) && TryComp<StaticPriceComponent>(uid, out var price))
+            price.Price = each.Price;
+
         RemComp<StackComponent>(uid);
     }
 
@@ -132,6 +143,10 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
         Unstack(ent);
         UpdateLook(ent);
         UpdateUi(ent);
+
+        // A loser is litter: bins, trash bags and the material reclaimer take it.
+        if (ent.Comp.Prize <= 0)
+            _tags.AddTag(ent.Owner, Trash);
 
         if (ent.Comp.Prize <= 0 || user == null)
             return;
@@ -162,25 +177,51 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
         if (EntityManager.IsQueuedForDeletion(args.Used) || TerminatingOrDeleted(args.Used))
             return;
 
-        if (!ticket.Scratched || ticket.Prize <= 0)
+        // A withdraw-only ATM's cash slot is locked: it takes nothing in, tickets included.
+        if (ent.Comp.CashSlot.Locked || !ticket.Scratched || ticket.Prize <= 0)
         {
-            var refusal = ticket.Scratched ? "wg-scratch-ticket-atm-lost" : "wg-scratch-ticket-atm-fresh";
+            var refusal = ent.Comp.CashSlot.Locked ? "wg-scratch-ticket-atm-withdraw-only"
+                : ticket.Scratched ? "wg-scratch-ticket-atm-lost" : "wg-scratch-ticket-atm-fresh";
             _popup.PopupEntity(Loc.GetString(refusal), ent, args.User);
             _audio.PlayPvs(ent.Comp.ErrorSound, ent);
             return;
         }
 
-        // An Ironman's account is frozen: the money comes out as cash.
-        var banked = !HasComp<IronmanComponent>(args.User) && _bank.TryBankDeposit(args.User, ticket.Prize, false);
-        if (!banked)
-            _stack.Spawn(ticket.Prize, CashStack, Transform(ent).Coordinates);
-
+        var banked = Redeem((args.Used, ticket), args.User, Transform(ent).Coordinates, ToPrettyString(ent.Owner).ToString());
         _popup.PopupEntity(Loc.GetString(banked ? "wg-scratch-ticket-atm-paid" : "wg-scratch-ticket-atm-paid-cash",
             ("amount", BankSystemExtensions.ToSpesoString(ticket.Prize))), ent, args.User);
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
+    }
+
+    /// <summary>Whether a ticket is a scratched winner not yet paid out.</summary>
+    public bool IsUnpaidWinner(Entity<WGScratchTicketComponent> ticket)
+    {
+        return ticket.Comp.Scratched && ticket.Comp.Prize > 0
+            && !EntityManager.IsQueuedForDeletion(ticket) && !TerminatingOrDeleted(ticket);
+    }
+
+    /// <summary>
+    /// Pays a scratched winner out and deletes it: into the bank, or as cash at <paramref name="cashAt"/> for an Ironman,
+    /// handed to the user when <paramref name="hand"/> is set. True when it went into the bank.
+    /// </summary>
+    public bool Redeem(Entity<WGScratchTicketComponent> ticket, EntityUid user, EntityCoordinates cashAt, string where,
+        bool hand = false)
+    {
+        // An Ironman's account is frozen: the money comes out as cash.
+        bool banked;
+        using (_ledger.Reason(WGBankLedgerKind.Reward, Loc.GetString("wg-bank-ledger-note-scratch-ticket")))
+            banked = !HasComp<IronmanComponent>(user) && _bank.TryBankDeposit(user, ticket.Comp.Prize, false);
+        if (!banked)
+        {
+            var cash = _stack.Spawn(ticket.Comp.Prize, CashStack, cashAt);
+            if (hand)
+                _hands.PickupOrDrop(user, cash);
+        }
+
         _adminLog.Add(LogType.ATMUsage, LogImpact.Low,
-            $"{ToPrettyString(args.User):actor} redeemed {ToPrettyString(args.Used)} for {ticket.Prize} at {ToPrettyString(ent)}");
-        QueueDel(args.Used);
+            $"{ToPrettyString(user):actor} redeemed {ToPrettyString(ticket.Owner)} for {ticket.Comp.Prize} at {where}");
+        QueueDel(ticket);
+        return banked;
     }
 
     private void UpdateUi(Entity<WGScratchTicketComponent> ent)

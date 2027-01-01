@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.StationProtection; // WOLFGATE(StationProtection)
 using Content.Shared._Mono;
 using Content.Shared._Mono.NoHack;
 using Content.Shared._Mono.NoDeconstruct;
@@ -17,6 +18,7 @@ public sealed partial class GridRaiderSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private WGStationProtectionSystem _wgProtection = default!; // WOLFGATE(StationProtection)
 
     public override void Initialize()
     {
@@ -40,7 +42,7 @@ public sealed partial class GridRaiderSystem : EntitySystem
         ApplyInitialProtection(uid, component);
     }
 
-    private void OnGridRaiderShutdown(EntityUid uid, GridRaiderComponent component, ComponentShutdown args)
+    private void OnGridRaiderShutdown(EntityUid uid, GridRaiderComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // When the component is removed, remove NoHack/NoDeconstruct from all protected entities
         foreach (var entity in component.ProtectedEntities.ToList())
@@ -101,10 +103,13 @@ public sealed partial class GridRaiderSystem : EntitySystem
             return;
 
         // Apply NoHack and NoDeconstruct components
-        if (hackProtect)
-            EnsureComp<NoHackComponent>(entityUid);
-        if (deconProtect)
-            EnsureComp<NoDeconstructComponent>(entityUid);
+        // WOLFGATE(StationProtection) START: a part is protected while it is on the station
+        // if (hackProtect)
+        //     EnsureComp<NoHackComponent>(entityUid);
+        // if (deconProtect)
+        //     EnsureComp<NoDeconstructComponent>(entityUid);
+        _wgProtection.GiveHardening(entityUid, hackProtect, deconProtect);
+        // WOLFGATE END
 
         component.ProtectedEntities.Add(entityUid);
     }

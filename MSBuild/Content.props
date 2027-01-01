@@ -9,4 +9,11 @@
     <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
     <Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
   </PropertyGroup>
+
+  <!-- WOLFGATE(DevCycle) START: the commit in each assembly and debug file made every commit rebuild everything; packaged builds keep it -->
+  <PropertyGroup Condition="'$(FullRelease)' != 'True'">
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+  <!-- WOLFGATE END -->
 </Project>

@@ -24,9 +24,14 @@ public abstract class PathRequest
     #region Pathfinding state
 
     public readonly Stopwatch Stopwatch = new();
-    public PriorityQueue<ValueTuple<float, PathPoly>> Frontier = default!;
-    public readonly Dictionary<PathPoly, float> CostSoFar = new();
-    public readonly Dictionary<PathPoly, PathPoly> CameFrom = new();
+    // WOLFGATE(Performance) START: an entry keeps the cost it was filed with, and polygons are told apart by reference
+    // public PriorityQueue<ValueTuple<float, PathPoly>> Frontier = default!;
+    // public readonly Dictionary<PathPoly, float> CostSoFar = new();
+    // public readonly Dictionary<PathPoly, PathPoly> CameFrom = new();
+    public PriorityQueue<(float Score, PathPoly Node, float Cost)> Frontier = default!;
+    public readonly Dictionary<PathPoly, float> CostSoFar = new(ReferenceEqualityComparer.Instance);
+    public readonly Dictionary<PathPoly, PathPoly> CameFrom = new(ReferenceEqualityComparer.Instance);
+    // WOLFGATE END
 
     #endregion
 

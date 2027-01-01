@@ -1045,7 +1045,7 @@ public sealed class CavernHoleTest
 
         await server.WaitPost(() =>
         {
-            var tool = entMan.SpawnEntity(toolProto, new EntityCoordinates(world.Ground, TileCentre(index) + new Vector2(0, 8)));
+            var tool = entMan.SpawnAttachedTo(toolProto, new EntityCoordinates(world.Ground, TileCentre(index) + new Vector2(0, 8)));
             var tileRef = maps.GetTileRef(world.Ground, entMan.GetComponent<MapGridComponent>(world.Ground), index);
 
             done = server.System<SharedToolSystem>().TryDeconstructWithToolQualities(tileRef, entMan.GetComponent<ToolComponent>(tool).Qualities);
@@ -1066,7 +1066,7 @@ public sealed class CavernHoleTest
 
         await server.WaitPost(() =>
         {
-            var shovel = entMan.SpawnEntity("Shovel", entMan.GetComponent<TransformComponent>(user).Coordinates);
+            var shovel = entMan.SpawnAttachedTo("Shovel", entMan.GetComponent<TransformComponent>(user).Coordinates);
             held = server.System<SharedHandsSystem>().TryPickup(user, shovel);
             if (held)
                 server.System<SharedInteractionSystem>().UserInteraction(user, new EntityCoordinates(world.Ground, TileCentre(index)), null);
@@ -1096,7 +1096,7 @@ public sealed class CavernHoleTest
         var entMan = server.EntMan;
         var mob = EntityUid.Invalid;
 
-        await server.WaitPost(() => mob = entMan.SpawnEntity(proto, new EntityCoordinates(map, TileCentre(index))));
+        await server.WaitPost(() => mob = entMan.SpawnAttachedTo(proto, new EntityCoordinates(map, TileCentre(index))));
         await server.WaitRunTicks(pair.SecondsToTicks(0.5f));
         await server.WaitPost(() => server.System<CEZLevelsSystem>().WakeBody(mob));
         return mob;

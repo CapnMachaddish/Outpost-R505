@@ -81,7 +81,7 @@ public abstract partial class SharedExamineCardSystem : EntitySystem
             };
             card.Appearance = $"{_humanoid.GetAgeRepresentation(appearance.Species, appearance.Age)} {gender}";
 
-            card.Species = _humanoid.GetSpeciesRepresentation(appearance.Species, appearance.CustomSpeciesName);
+            card.Species = _humanoid.GetSpeciesRepresentation(appearance.Species, faceVisible ? appearance.CustomSpeciesName : null);
         }
 
         if (!detailed)
@@ -113,12 +113,7 @@ public abstract partial class SharedExamineCardSystem : EntitySystem
             card.Stamp = ExamineCardStamp.NoId;
         }
 
-        foreach (var slot in Slots)
-        {
-            if (detailed && _inventory.TryGetSlotEntity(target, slot, out var item))
-                card.Worn.Add(new ExamineCardSlot(slot, GetNetEntity(item.Value), Name(item.Value)));
-        }
-
+        // Held items first, so what somebody has in hand shows without scrolling.
         if (TryComp<HandsComponent>(target, out var hands))
         {
             foreach (var hand in _hands.EnumerateHands(target, hands))
@@ -129,6 +124,12 @@ public abstract partial class SharedExamineCardSystem : EntitySystem
                 var slot = $"hand-{hand.Location.ToString().ToLowerInvariant()}";
                 card.Worn.Add(new ExamineCardSlot(slot, GetNetEntity(held), Name(held)));
             }
+        }
+
+        foreach (var slot in Slots)
+        {
+            if (detailed && _inventory.TryGetSlotEntity(target, slot, out var item))
+                card.Worn.Add(new ExamineCardSlot(slot, GetNetEntity(item.Value), Name(item.Value)));
         }
 
         // The health verb allows a wound host's look from any range, with less detail; anything else needs to be close.
@@ -158,6 +159,8 @@ public abstract partial class SharedExamineCardSystem : EntitySystem
             subjects.Add(identity);
 
         var wildcard = ExamineCardText.Wildcard.ToString();
+        var appearance = CompOrNull<HumanoidAppearanceComponent>(target);
+        var species = appearance == null ? null : _humanoid.GetVisibleSpecies(target, appearance).ToLower();
         foreach (var rule in ExamineChipRules.All)
         {
             if (!_loc.HasString(rule.Message))
@@ -170,10 +173,10 @@ public abstract partial class SharedExamineCardSystem : EntitySystem
                 {
                     ("ent", subject), ("target", subject), ("user", subject), ("entity", subject),
                 };
-                if (TryComp<HumanoidAppearanceComponent>(target, out var appearance))
+                if (appearance != null)
                 {
                     args.Add(("age", _humanoid.GetAgeRepresentation(appearance.Species, appearance.Age)));
-                    args.Add(("species", _humanoid.GetSpeciesRepresentation(appearance.Species, appearance.CustomSpeciesName).ToLower()));
+                    args.Add(("species", species!));
                 }
 
                 foreach (var variable in OpenVariables)

@@ -1,8 +1,10 @@
 using Content.Server.Body.Systems;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.CCVar;
+using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
+using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
 using Robust.Shared.Configuration;
@@ -13,7 +15,7 @@ namespace Content.Server._WG.Wolfmed.Wounds;
 
 /// <summary>Reacts to each part hit before the wounds do: charring, crumbling to ash, do-after interrupts, a slipping strap.</summary>
 // Called from Onyx's one-event-per-hit dispatcher. A burn already at its maximum escalates into charring, and a
-// charred hand, foot, arm or leg that keeps cooking crumbles to ash; the head and torso never crumble. A big enough
+// charred limb that keeps cooking crumbles to ash; the head and torso, and what they are drawn on, never crumble. A big enough
 // hit interrupts what the body is doing (WolfmedDoAfterInterruptSystem).
 public sealed partial class WolfmedPartHitSystem : EntitySystem
 {
@@ -22,6 +24,7 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private WolfmedBodySystem _wolfBody = default!;
     [Dependency] private WolfmedCharringSystem _charring = default!;
     [Dependency] private WolfmedDoAfterInterruptSystem _interrupt = default!;
     [Dependency] private WolfmedTourniquetSlipSystem _tourniquetSlip = default!;
@@ -39,6 +42,7 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
     public void OnHit(EntityUid part, PartDamageAppliedEvent hit)
     {
         Observer?.Invoke(part, hit);
+        RaiseBodyHit(hit);
         _interrupt.OnHit(hit); // M6 (OD18)
         _tourniquetSlip.OnHit(part, hit); // a hard hit knocks a makeshift tourniquet loose before the wounds see it
 
@@ -48,6 +52,17 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
 
         Escalate(part, heat);
         TrackCrumble(part);
+    }
+
+    /// <summary>Tells the body it was hit, by the same rule that decides whether a hit can interrupt its do-afters.</summary>
+    private void RaiseBodyHit(PartDamageAppliedEvent hit)
+    {
+        var damage = DamageSpecifier.GetPositive(hit.Total).GetTotal();
+        if (!hit.InterruptsDoAfters || damage <= FixedPoint2.Zero || TerminatingOrDeleted(hit.Body))
+            return;
+
+        var ev = new WolfmedBodyHitEvent(damage);
+        RaiseLocalEvent(hit.Body, ref ev);
     }
 
     /// <summary>A burn at its maximum turns further Heat into charring instead of dropping it.</summary>
@@ -109,6 +124,8 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
         {
             BodyPartType.Hand or BodyPartType.Foot => seconds,
             BodyPartType.Arm or BodyPartType.Leg => seconds * _config.GetCVar(WolfmedCVars.CharCrumbleLimbMultiplier),
+            BodyPartType.Tail or BodyPartType.Segment when _wolfBody.MayDetach(part) =>
+                seconds * _config.GetCVar(WolfmedCVars.CharCrumbleLimbMultiplier),
             _ => null,
         };
     }

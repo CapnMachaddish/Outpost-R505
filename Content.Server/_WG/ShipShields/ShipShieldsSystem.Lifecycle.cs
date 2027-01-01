@@ -14,6 +14,8 @@ public sealed partial class ShipShieldsSystem
     /// <summary>Releases stale emitter references without claiming another owner's field.</summary>
     private void ReconcileWolfgateShieldEmitter(EntityUid uid, ShipShieldEmitterComponent emitter)
     {
+        HoldWolfgatePeaceShield(uid, emitter);
+        SyncWolfgateGeneratorHeat(uid, emitter);
         if (emitter.Shield == null && emitter.Shielded == null)
             return;
         if (emitter.Shield is { } shield && emitter.Shielded is { } grid &&
@@ -22,6 +24,14 @@ public sealed partial class ShipShieldsSystem
             shielded.Source == uid)
             return;
         RemoveWolfgateEmitterShield(uid, emitter);
+        emitter.Shield = null;
+        emitter.Shielded = null;
+    }
+
+    /// <summary>Drops an emitter's field now rather than at its next update; it stays down while recharging or overloaded.</summary>
+    public void DropWolfgateField(EntityUid uid, ShipShieldEmitterComponent emitter, string reason)
+    {
+        RemoveWolfgateEmitterShield(uid, emitter, reason);
         emitter.Shield = null;
         emitter.Shielded = null;
     }

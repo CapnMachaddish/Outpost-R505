@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Administration.Systems;
-using Content.Server._WG.GroundFire;
+using Content.Server._WG.Fire;
 using Content.Server._WG.ShipCommand;
 using Content.Server.Power.Components;
 using Content.Server.Station.Components;
@@ -123,6 +123,9 @@ public sealed partial class LupercalPlaytestTest
 
             var door = em.GetComponent<DoorComponent>(gate);
             var partnerDoor = em.GetComponent<DoorComponent>(partner);
+            // A patrol may already have passed through the gate.
+            doorSystem.SetState(gate, DoorState.Closed, door);
+            doorSystem.SetState(partner, DoorState.Closed, partnerDoor);
             Assert.That(em.GetComponent<AirlockComponent>(partner).Powered, Is.True, "Precondition: the partner has power.");
             Assert.That(doorSystem.CanOpen(partner, partnerDoor), Is.True, "Precondition: with both shut, the partner opens.");
             doorSystem.StartOpening(gate, door);
@@ -131,6 +134,19 @@ public sealed partial class LupercalPlaytestTest
             doorSystem.SetState(gate, DoorState.Closed, door);
             Assert.That(doorSystem.CanOpen(partner, partnerDoor), Is.True, "Once it closes, the partner opens again.");
         });
+
+        // A patrol can open a windoor, and the medic can pick up the dead marine before the carry check.
+        var npcEnabled = Content.Shared.CCVar.CCVars.NPCEnabled;
+        var wasEnabled = server.CfgMan.GetCVar(npcEnabled);
+        await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, false));
+        try
+        {
+            await SecondPlaytest(pair, map, grid);
+        }
+        finally
+        {
+            await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, wasEnabled));
+        }
 
         // A dead crewman no longer bumps doors open.
         await server.WaitAssertion(() =>
@@ -142,8 +158,6 @@ public sealed partial class LupercalPlaytestTest
             server.System<MobStateSystem>().ChangeMobState(crewman, MobState.Dead);
             Assert.That(tags.HasTag(crewman, "DoorBumpOpener"), Is.False, "A dead one doesn't.");
         });
-
-        await SecondPlaytest(pair, map, grid);
 
         await pair.CleanReturnAsync();
     }

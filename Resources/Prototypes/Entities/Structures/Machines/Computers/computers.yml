@@ -439,6 +439,10 @@
   name: IFF computer
   description: Allows you to control the IFF characteristics of this vessel.
   components:
+  # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
   - type: IFFConsole
   - type: Sprite
     layers:
@@ -565,7 +569,7 @@
   parent: [BaseStructureIndestructible, BaseComputerAiAccess] # Frontier: added BaseStructureIndestructible
   id: ComputerCriminalRecords
   name: TSFMC criminal records computer # Mono
-  description: This can be used to check criminal records, at least according to the Trans-Solarian Federation. # Mono
+  description: This can be used to check criminal records, at least according to the United Nations Trans-Solar Federation. # Mono # WOLFGATE(LoreBook): the UN name; was "Trans-Solarian Federation"
   components:
   - type: CriminalRecordsConsole
   - type: UserInterface

@@ -57,7 +57,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Slash(entities, body, TargetBodyPart.LeftArm, 25);
             Slash(entities, body, TargetBodyPart.RightArm, 10);
@@ -104,7 +104,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
             var healing = entities.System<WoundHealingSystem>();
             var tourniquet = entities.System<TourniquetSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Slash(entities, body, TargetBodyPart.LeftLeg, 25);
 
             var leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
@@ -122,7 +122,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
                     "nothing closes it while it is still pumping.");
             });
 
-            var gauze = entities.SpawnEntity("Gauze1", map.GridCoords);
+            var gauze = entities.SpawnAttachedTo("Gauze1", map.GridCoords);
             Assert.That(healing.TryApplyHealing(body, leg,
                 (gauze, entities.GetComponent<HealingComponent>(gauze)), body, out _, out _), Is.True);
 
@@ -165,7 +165,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
             var traits = entities.System<WolfmedWoundTraitSystem>();
             var tourniquet = entities.System<TourniquetSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Slash(entities, body, TargetBodyPart.Torso, 25);
             Slash(entities, body, TargetBodyPart.LeftArm, 25);
 
@@ -215,7 +215,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
             var effects = entities.System<FractureEffectSystem>();
             var movement = entities.System<MovementSpeedModifierSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var speed = entities.GetComponent<MovementSpeedModifierComponent>(body);
             movement.RefreshMovementSpeedModifiers(body);
             var walkBefore = speed.WalkSpeedModifier;
@@ -277,7 +277,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             var healing = entities.System<WoundHealingSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Slash(entities, body, TargetBodyPart.LeftLeg, 25);
 
             var leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
@@ -286,7 +286,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
 
             foreach (var item in new[] { "Gauze1", "BrutepackAdvanced1" })
             {
-                var topical = entities.SpawnEntity(item, map.GridCoords);
+                var topical = entities.SpawnAttachedTo(item, map.GridCoords);
                 healing.TryApplyHealing(body, leg,
                     (topical, entities.GetComponent<HealingComponent>(topical)), body, out _, out _);
             }
@@ -311,8 +311,8 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
             var rules = entities.System<WolfmedWoundRuleSystem>();
             var traits = entities.System<WolfmedWoundTraitSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var animal = entities.SpawnEntity("MobMouse", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var animal = entities.SpawnAttachedTo("MobMouse", map.GridCoords);
 
             Assert.That(rules.GetCause(animal, animal, false),
                 Is.EqualTo(WolfmedWoundCause.Unarmed | WolfmedWoundCause.Bite),
@@ -334,7 +334,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
             });
 
             // A knife cut on the same body is an ordinary wound at ordinary risk.
-            var cut = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var cut = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Slash(entities, cut, TargetBodyPart.LeftArm, 12);
             var cutArm = Part(entities, cut, BodyPartType.Arm, BodyPartSymmetry.Left);
             Assert.That(traits.GetInfectionRisk(FindWound(entities, wounds, cutArm, "SlashWound")),
@@ -356,7 +356,7 @@ public sealed class WolfmedSlashBiteWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var analyzer = entities.System<Content.Server.Medical.HealthAnalyzerSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Slash(entities, body, TargetBodyPart.LeftArm, 25);
 
             var diagnostics = analyzer.BuildWoundDiagnostics(body);

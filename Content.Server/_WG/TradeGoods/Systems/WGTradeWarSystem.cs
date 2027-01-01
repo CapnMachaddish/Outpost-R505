@@ -1,12 +1,13 @@
 using System.Linq;
 using Content.Server._Mono.AlertLevel;
-using Content.Server._NF.BountyContracts;
+using Content.Server._WG.Drydock;
 using Content.Server.Popups;
 using Content.Server.Stack;
 using Content.Shared._Mono.Company;
-using Content.Shared._NF.BountyContracts;
 using Content.Shared._WG.TradeGoods;
 using Content.Shared.GameTicking;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.TradeGoods.Systems;
@@ -22,10 +23,13 @@ public sealed partial class WGTradeWarSystem : EntitySystem
     [Dependency] private WarLevelSystem _war = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private BountyContractSystem _board = default!;
+    [Dependency] private WGShipbreakerWarrantSystem _warrants = default!;
 
-    /// <summary>Sellers already warranted this round, so a run of sales posts one warrant.</summary>
-    private readonly HashSet<EntityUid> _warranted = new();
+    /// <summary>
+    /// Players already warranted this round, so a run of sales posts one warrant and a new body doesn't bring another
+    /// for a friend to collect.
+    /// </summary>
+    private readonly HashSet<NetUserId> _warranted = new();
 
     public override void Initialize()
     {
@@ -91,11 +95,14 @@ public sealed partial class WGTradeWarSystem : EntitySystem
         if (!navy.Enemies.Contains(company)
             || !profile.WarGroups.Any(group => _market.InGroup(args.Good, group))
             || profile.Navies.FirstOrDefault(own => own.Companies.Contains(company)) is not { PostsDefectorWarrants: true } own
-            || !_warranted.Add(args.Seller))
+            || HasComp<WGShipbreakerWarrantComponent>(args.Seller)
+            || TryComp<ActorComponent>(args.Seller, out var actor) && !_warranted.Add(actor.PlayerSession.UserId))
             return;
 
-        _board.TryPostSystemContract(BountyContractSystem.WarrantCollection, BountyContractCategory.Criminal, Name(args.Seller),
-            profile.DefectorWarrant, Loc.GetString("wg-trade-defector-warrant", ("navy", Loc.GetString(navy.Name))),
-            args.Ship is { } ship ? Name(ship) : null, Loc.GetString(own.Name));
+        // Issued on the seller, not only posted: it pays whoever brings them down, then leaves the board.
+        var vessel = args.Ship is { } ship ? Name(ship) : null;
+        _warrants.Issue(args.Seller, vessel ?? Name(args.Grid), profile.DefectorWarrant,
+            Loc.GetString("wg-trade-defector-warrant", ("navy", Loc.GetString(navy.Name))), Loc.GetString(own.Name),
+            "wg-trade-defector-warrant-paid", vessel);
     }
 }

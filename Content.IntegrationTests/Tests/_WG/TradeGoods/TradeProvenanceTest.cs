@@ -41,7 +41,7 @@ public sealed class TradeProvenanceTest
     {
         var otherMap = entMan.System<SharedMapSystem>().CreateMap(out var otherId);
         var ship = Grid(entMan, otherId, otherMap, map.Tile.Tile, Vector2.Zero);
-        var crate = entMan.SpawnEntity(CrateProto, new EntityCoordinates(ship, 0.5f, 0.5f));
+        var crate = entMan.SpawnAttachedTo(CrateProto, new EntityCoordinates(ship, 0.5f, 0.5f));
         Assert.That(entMan.GetComponent<WGTradeOriginComponent>(crate).Pending, Is.True,
             "A crate made off the market maps should have no origin yet.");
         return (otherMap, ship, crate);
@@ -64,10 +64,10 @@ public sealed class TradeProvenanceTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            var chute = entMan.SpawnEntity(ChuteProto, map.GridCoords);
+            var chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
             var far = Grid(entMan, map.MapId, map.MapUid, map.Tile.Tile, new Vector2(5000f, 0f));
-            farChute = entMan.SpawnEntity(ChuteProto, new EntityCoordinates(far, 0.5f, 0.5f));
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            farChute = entMan.SpawnAttachedTo(ChuteProto, new EntityCoordinates(far, 0.5f, 0.5f));
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
             var (otherMap, ship, made) = ShipOffMarket(entMan, map);
             crate = made;
             var origin = entMan.GetComponent<WGTradeOriginComponent>(crate);
@@ -131,7 +131,7 @@ public sealed class TradeProvenanceTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            chute = entMan.SpawnEntity(ChuteProto, map.GridCoords);
+            chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
             var (otherMap, onShip, made) = ShipOffMarket(entMan, map);
             ship = onShip;
             crate = made;
@@ -177,8 +177,8 @@ public sealed class TradeProvenanceTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            var chute = entMan.SpawnEntity(ChuteProto, map.GridCoords);
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
             var (otherMap, _, made) = ShipOffMarket(entMan, map);
             crate = made;
 

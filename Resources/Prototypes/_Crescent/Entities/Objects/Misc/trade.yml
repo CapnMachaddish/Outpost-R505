@@ -8,6 +8,7 @@
     noRot: true
   - type: Sprite # Mono
     sprite: _Mono/Objects/TradeGoods/trade.rsi
+    noRot: true # WOLFGATE(Tugs): drawn upright like other crates, not turned sideways on a towed trolley
   - type: InteractionOutline
   - type: Physics
   - type: Fixtures

@@ -10,6 +10,7 @@ using Content.Shared._WG.Planets;
 using Content.Shared.Destructible;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 
@@ -155,16 +156,35 @@ public sealed partial class CEZLevelsSystem
         if (!WgTryGetPlanetGravity(grid, out var gravity) || gravity <= 0f)
             return false;
 
+        ratio = WgPooledLiftRatio(CollectRigidSet(grid), gravity);
+        return true;
+    }
+
+    /// <summary>
+    /// The lift ratio a ship would have under a given gravity, wherever it is now: with the ships docked to it, or alone
+    /// while it is docked at a station, which stays behind.
+    /// </summary>
+    public float WgProspectiveLiftRatio(EntityUid grid, float gravity)
+    {
+        var set = CollectRigidSet(grid);
+        foreach (var member in set)
+        {
+            if (member != grid && _physQuery.TryComp(member, out var body) && body.BodyType == BodyType.Static)
+                return WgPooledLiftRatio(new HashSet<EntityUid> { grid }, gravity);
+        }
+
+        return WgPooledLiftRatio(set, gravity);
+    }
+
+    private float WgPooledLiftRatio(HashSet<EntityUid> set, float gravity)
+    {
         var lift = 0f;
         var mass = 0f;
 
-        foreach (var member in CollectRigidSet(grid))
+        foreach (var member in set)
         {
             if (HasComp<CEZMappingAnchorGridComponent>(member))
-            {
-                ratio = float.PositiveInfinity;
-                return true;
-            }
+                return float.PositiveInfinity;
 
             lift += WgGetLandingThrust(member);
 
@@ -174,8 +194,7 @@ public sealed partial class CEZLevelsSystem
             mass += GetWGVirtualMass(member);
         }
 
-        ratio = mass <= 0f ? float.PositiveInfinity : lift / (mass * gravity);
-        return true;
+        return mass <= 0f ? float.PositiveInfinity : lift / (mass * gravity);
     }
 
     /// <summary>True when a gravgen's hull is over a planet, where the gravgen gives no lift.</summary>
@@ -210,15 +229,25 @@ public sealed partial class CEZLevelsSystem
             _wgFlight.EnterLiftLost(member, ratio);
         }
 
-        if (ratio >= WGFullLiftRatio)
-            return gravity;
+        return gravity * WgSinkFactor(ratio);
+    }
 
-        return ratio >= WGPartialLiftRatio ? gravity * (1f - ratio) : gravity;
+    /// <summary>Least share of gravity a hull in the partial-lift band sinks at, so one just short of lift still comes down.</summary>
+    public const float WGMinPartialSink = 0.25f;
+
+    /// <summary>Share of gravity a lift-lost hull sinks at: 1 - ratio in the partial-lift band, but never under <see cref="WGMinPartialSink"/>.</summary>
+    public static float WgSinkFactor(float ratio)
+    {
+        // NaN fails both comparisons and falls freely, as before.
+        if (!(ratio >= WGPartialLiftRatio) || ratio >= WGFullLiftRatio)
+            return 1f;
+
+        return MathF.Max(1f - ratio, WGMinPartialSink);
     }
 
     /// <summary>
-    /// True when vertical input on an orbit layer is handled here: descend drops into the atmosphere when lift and
-    /// power need no confirm, and is otherwise refused with the reason.
+    /// True when vertical input on an orbit layer is handled here: descend drops into the atmosphere when lift
+    /// needs no confirm, and is otherwise refused with the reason.
     /// </summary>
     // Climb is refused too: CE's climb falls back to the gap below when there is none above.
     private bool WgRefusesOrbitInput(EntityUid pilot, EntityUid console, EntityUid grid, float input)
@@ -290,6 +319,7 @@ public sealed partial class CEZLevelsSystem
         if (!HasComp<WGLiftLostComponent>(ent.Owner))
             return false;
 
+        impact = EntityManager.System<Content.Server._WG.Liquids.WGFloodSystem>().WaterImpact((ent.Owner, ent.Comp1), impact);
         var reference = WgGetFreeFallSpeed(ent.Comp2);
 
         if (reference <= 0f || impact >= reference * WGHardLandingFraction)
@@ -325,6 +355,7 @@ public sealed partial class CEZLevelsSystem
         if (!WgHasSkidGround(ent.Owner)
             || HasComp<WGDetachedTerrainComponent>(ent.Owner))
             return false;
+        impact = EntityManager.System<Content.Server._WG.Liquids.WGFloodSystem>().WaterImpact((ent.Owner, ent.Comp1), impact);
         var reference = WgGetFreeFallSpeed(ent.Comp2);
         _wgFlight.StructuralCrash((ent.Owner, ent.Comp1), reference > 0f ? impact / reference : 1f);
         return true;

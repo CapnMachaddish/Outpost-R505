@@ -22,6 +22,12 @@ markers (`WGEncounterCollectMarkersEvent`). It stands until CANCEL SOS, which sa
 after `DistressDuration` (20 minutes). A new call waits out `DistressCooldown` (one minute) after the last one.
 Other code calls `ShipAlertSystem.SetDistress`.
 
+HORN on the panel sounds the ship's horn (`ShipAlertSystem.Horn.cs`), the existing air horn pitched down. It plays from the
+hull itself, so it needs no speakers, at full volume aboard and fading out over `HornRange` (200 tiles) past the hull. Only
+players inside that range are sent the sound, and each ship waits `HornCooldown` (20 seconds) between blasts.
+
+Active admins skip the PA's cooldowns: announcements, starting a track, skipping one, the distress call and the horn.
+
 Entry points: `ShipPaSystem` (speakers, broadcasts, alarms), `ShipAlertSystem` (situation codes, general quarters,
 announcements and the playlist messages from the console), `ShipPaPlaylistSystem` (the queue), `ShipAlarmPanel` (the
 console panel), the client `ShipPaMeshSystem` (plays the ship's programme from real speaker positions), and
@@ -37,6 +43,7 @@ console panel), the client `ShipPaMeshSystem` (plays the ship's programme from r
 - [`Content.Server/_WG/ShipPa/Commands/ShipPaCommands.cs`](Commands/ShipPaCommands.cs)
 - [`Content.Server/_WG/ShipPa/ShipAlertSystem.cs`](ShipAlertSystem.cs)
 - [`Content.Server/_WG/ShipPa/ShipAlertSystem.Distress.cs`](ShipAlertSystem.Distress.cs)
+- [`Content.Server/_WG/ShipPa/ShipAlertSystem.Horn.cs`](ShipAlertSystem.Horn.cs)
 - [`Content.Server/_WG/ShipPa/ShipPaPlaylistSystem.cs`](ShipPaPlaylistSystem.cs)
 - [`Content.Server/_WG/ShipPa/ShipPaPlaylistText.cs`](ShipPaPlaylistText.cs)
 - [`Content.Server/_WG/ShipPa/ShipPaSystem.Alarms.cs`](ShipPaSystem.Alarms.cs)
@@ -67,8 +74,10 @@ console panel), the client `ShipPaMeshSystem` (plays the ship's programme from r
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipDistressTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipDistressTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipHornTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipHornTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaArbitrationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaArbitrationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaAudienceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaAudienceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaCaptionPlacementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaCaptionPlacementTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFallbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFallbackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFeedbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFeedbackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaInternetSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaInternetSoundTest.cs)
@@ -109,7 +118,7 @@ console panel), the client `ShipPaMeshSystem` (plays the ship's programme from r
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.xml`](../../../Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.xml)
+- [`Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.md`](../../../Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.md)
 
 ### Tools
 
@@ -117,8 +126,6 @@ console panel), the client `ShipPaMeshSystem` (plays the ship's programme from r
 
 ## Non-modular edits
 
-- [`Content.Client/Options/UI/Tabs/AudioTab.xaml`](../../../Content.Client/Options/UI/Tabs/AudioTab.xaml): personal PA volume
-- [`Content.Client/Options/UI/Tabs/AudioTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/AudioTab.xaml.cs): personal PA volume
 - [`Resources/Prototypes/_Mono/Guidebook/shipyard.yml`](../../../Resources/Prototypes/_Mono/Guidebook/shipyard.yml)
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml`](../../../Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml): stands in for PA speakers on ships that have none
 

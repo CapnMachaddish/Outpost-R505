@@ -92,6 +92,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         WgInitialize(); // WOLFGATE(Shuttles)
         WgAccessInitialize(); // WOLFGATE(ShipAccess)
         WgShieldInitialize(); // WOLFGATE(ShipShields): add the shield allocation tab.
+        WgEnginesInitialize(); // WOLFGATE(ThrusterControl): add the engines tab
         WgInitializeInstruments(); // WOLFGATE(CombatConsole): compose the flight deck instrument panels.
         WgHailInitialize(); // WOLFGATE(Hailing): hail button and banner
     }
@@ -101,6 +102,10 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         // WOLFGATE(ShipShields) START: hide shield allocation outside its helm tab.
         if (mode != ShuttleConsoleMode.Shields)
             _shieldScreen.Visible = false;
+        // WOLFGATE END
+        // WOLFGATE(ThrusterControl) START: engines tab
+        if (mode != ShuttleConsoleMode.Engines)
+            _wgEngines.Visible = false;
         // WOLFGATE END
         if (mode != ShuttleConsoleMode.Nav)
         {
@@ -171,6 +176,11 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
                 _shieldScreen.Visible = true;
                 break;
             // WOLFGATE END
+            // WOLFGATE(ThrusterControl) START: engines tab
+            case ShuttleConsoleMode.Engines:
+                _wgEngines.Visible = true;
+                break;
+            // WOLFGATE END
             case ShuttleConsoleMode.Nav:
                 NavContainer.Visible = true;
                 break;
@@ -214,6 +224,7 @@ public sealed partial class ShuttleConsoleWindow : FancyWindow,
         Map,
         Dock,
         Shields, // WOLFGATE(ShipShields): shield allocation mode.
+        Engines, // WOLFGATE(ThrusterControl)
     }
 
     public void UpdateState(EntityUid owner, ShuttleBoundUserInterfaceState cState)

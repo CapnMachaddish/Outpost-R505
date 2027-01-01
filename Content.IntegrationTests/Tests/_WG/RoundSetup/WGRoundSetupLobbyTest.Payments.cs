@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using Content.Server._WG.RoundSetup;
+using Content.Server._NF.GameRule;
 using Content.Server._NF.SectorServices;
 using Content.Server.Database;
 using Content.Server.GameTicking;
@@ -63,7 +64,7 @@ public sealed partial class WGRoundSetupLobbyTest
                     HumanoidCharacterProfile.DefaultWithSpecies("Diona").WithoutAllTraitPreferences().WithName("Crew Responder").WithBankBalance(1000000)).Wait();
                 ticker.StartRound(force: true);
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace));
+                    server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.Spawn(null, MapCoordinates.Nullspace));
             });
             var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Ship });
             var id = state.OwnLobby!.Value;
@@ -100,6 +101,13 @@ public sealed partial class WGRoundSetupLobbyTest
             {
                 Assert.That(ships.GetBalance(host), Is.EqualTo(1000000 - price + 500));
                 Assert.That(ships.GetBalance(crew), Is.EqualTo(1000000 - 500));
+                // Report 3156: the round-end summary counts each share as spent, though it left before they spawned.
+                var summary = server.System<NFAdventureRuleSystem>();
+                Assert.That(summary.GetBankDataInfo(host.UserId, "Crew Leader")?.Profit, Is.EqualTo(500 - price));
+                Assert.That(summary.GetBankDataInfo(crew.UserId, "Crew Responder")?.Profit, Is.EqualTo(-500));
+                summary.WgNoteCrewPayment(host.UserId, slot + 1, 700);
+                Assert.That(summary.GetBankDataInfo(host.UserId, "Crew Leader")?.Profit, Is.EqualTo(500 - price),
+                    "A share another character paid was counted against this one.");
                 foreach (var player in new[] { host, crew })
                 foreach (var equipmentSlot in new[] { "jumpsuit", "shoes", "back", "id" })
                     Assert.That(server.System<InventorySystem>().TryGetSlotEntity(player.AttachedEntity!.Value, equipmentSlot, out _),

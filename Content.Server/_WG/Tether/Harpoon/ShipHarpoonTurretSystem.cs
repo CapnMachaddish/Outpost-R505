@@ -265,7 +265,7 @@ public sealed partial class ShipHarpoonTurretSystem : SharedShipHarpoonTurretSys
     /// </summary>
     private void StartFlightRope(Entity<ShipHarpoonTurretComponent> turret, EntityUid harpoon)
     {
-        var uid = Spawn(null, Transform(turret).Coordinates);
+        var uid = SpawnAttachedTo(null, Transform(turret).Coordinates);
         var rope = EnsureComp<RopeComponent>(uid);
         rope.EndA = GetNetEntity(turret);
         rope.EndB = GetNetEntity(harpoon);
@@ -274,6 +274,7 @@ public sealed partial class ShipHarpoonTurretSystem : SharedShipHarpoonTurretSys
         rope.Carried = true;
         Dirty(uid, rope);
         _pvs.AddGlobalOverride(uid);
+        _rope.PinEnds(uid, rope);
         turret.Comp.FlightRope = uid;
     }
 

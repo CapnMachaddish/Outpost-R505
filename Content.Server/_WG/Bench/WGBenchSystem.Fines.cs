@@ -1,14 +1,20 @@
 using System.Linq;
+using Content.Server._WG.BankLedger;
+using Content.Server.Stack;
+using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Components;
-using Content.Shared._NF.Bank.Events;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Bench;
 using Content.Shared._WG.CCVar;
 using Content.Shared.Preferences;
+using Content.Shared.Database;
 using Content.Shared.Security;
+using Content.Shared.Stacks;
 using Robust.Server.Player;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Bench;
 
@@ -16,6 +22,10 @@ namespace Content.Server._WG.Bench;
 public sealed partial class WGBenchSystem
 {
     [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
+    [Dependency] private StackSystem _stacks = default!;
+
+    private static readonly ProtoId<StackPrototype> CashStack = "Credit";
 
     private const SectorBankAccount _nfsd = SectorBankAccount.Nfsd;
 
@@ -32,19 +42,15 @@ public sealed partial class WGBenchSystem
     {
         _bank.TryGetBalance(session, out var balance);
         var take = WGBenchMath.Collect(balance, ticket.Total);
-        if (take > 0 && Take(session, take))
+        if (take > 0 && Take(session, take, "wg-bank-ledger-note-bench-fine"))
         {
             ticket.Paid = take;
             _bank.TrySectorDeposit(_nfsd, take, LedgerEntryType.StationDepositFines);
         }
 
         ticket.Owed = ticket.Total - ticket.Paid;
-        if (ticket.Owed <= 0)
-            return;
-
-        var debtor = Debtor(session.UserId);
-        _bank.TryGetBalance(session, out var after);
-        debtor.LastBalance = after;
+        if (ticket.Owed > 0)
+            Debtor(session.UserId);
     }
 
     private WGBenchDebtor Debtor(NetUserId user)
@@ -54,15 +60,14 @@ public sealed partial class WGBenchSystem
         return debtor;
     }
 
-    /// <summary>Notes each gain to a debtor's bank; the garnish is taken on the next update, outside the bank's call.</summary>
-    private void OnBalanceChanged(BalanceChangedEvent ev)
+    /// <summary>
+    /// Notes each gain of a debtor, on any of their characters; the garnish is taken on the next update, outside the
+    /// bank's call, from the character they have selected.
+    /// </summary>
+    private void OnBankGain(WGBankGainEvent ev)
     {
-        if (!_debtors.TryGetValue(ev.Session.UserId, out var debtor))
-            return;
-
-        if (debtor.LastBalance is { } last && ev.Amount > last)
-            debtor.Pending += ev.Amount - last;
-        debtor.LastBalance = ev.Amount;
+        if (_debtors.TryGetValue(ev.Session.UserId, out var debtor))
+            debtor.Pending = (int) Math.Min((long) debtor.Pending + ev.Amount, int.MaxValue);
     }
 
     public override void Update(float frameTime)
@@ -93,7 +98,7 @@ public sealed partial class WGBenchSystem
             var gained = debtor.Pending;
             debtor.Pending = 0;
             var cut = WGBenchMath.Garnish(gained, share, Owed(user));
-            if (cut <= 0 || SessionOf(user) is not { } session || !Take(session, cut))
+            if (cut <= 0 || SessionOf(user) is not { } session || !Take(session, cut, "wg-bank-ledger-note-wage-garnish"))
                 continue;
 
             _bank.TrySectorDeposit(_nfsd, cut, LedgerEntryType.StationDepositFines);
@@ -103,6 +108,59 @@ public sealed partial class WGBenchSystem
             if (owed <= 0)
                 Escalate(user);
         }
+    }
+
+    /// <summary>
+    /// Pays as much of someone's own debt as they can cover: from their bank, then from the thalers in their hands. An
+    /// Ironman pays in cash alone. Outlawry carries no debt, so it stays for a judge to lift. Returns what is still owed.
+    /// </summary>
+    public int PayDebt(EntityUid debtor, out int paid)
+    {
+        paid = 0;
+        if (!TryComp<ActorComponent>(debtor, out var actor))
+            return 0;
+
+        var session = actor.PlayerSession;
+        var owed = Owed(session.UserId);
+        if (owed <= 0)
+            return 0;
+
+        if (!HasComp<IronmanComponent>(debtor) && _bank.TryGetBalance(session, out var balance))
+        {
+            var take = WGBenchMath.Collect(balance, owed);
+            if (take > 0 && Take(session, take, "wg-bank-ledger-note-bench-fine"))
+                paid = take;
+        }
+
+        paid += TakeCash(debtor, owed - paid);
+        if (paid <= 0)
+            return owed;
+
+        _bank.TrySectorDeposit(_nfsd, paid, LedgerEntryType.StationDepositFines);
+        Apply(session.UserId, paid);
+        Escalate(session.UserId);
+        _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(debtor):player} paid {paid} of their Bench debt, {owed - paid} left");
+        return owed - paid;
+    }
+
+    /// <summary>Takes up to an amount in thalers from someone's hands and returns what it took.</summary>
+    private int TakeCash(EntityUid user, int amount)
+    {
+        var taken = 0;
+        foreach (var held in _hands.EnumerateHeld(user).ToList())
+        {
+            if (taken >= amount)
+                break;
+
+            if (!TryComp<StackComponent>(held, out var stack) || stack.StackTypeId != CashStack.Id)
+                continue;
+
+            var part = Math.Min(amount - taken, stack.Count);
+            _stacks.SetCount(held, stack.Count - part, stack);
+            taken += part;
+        }
+
+        return taken;
     }
 
     /// <summary>Pays an amount off a player's tickets, oldest first.</summary>
@@ -166,9 +224,10 @@ public sealed partial class WGBenchSystem
         return _players.TryGetSessionById(user, out var session) ? session : null;
     }
 
-    /// <summary>Withdraws from a player's bank, through their body if it carries the account so it shows at once.</summary>
-    private bool Take(ICommonSession session, int amount)
+    /// <summary>Withdraws from a player's bank, through their body if it carries the account so it shows at once; the bank ledger notes it as a fine.</summary>
+    private bool Take(ICommonSession session, int amount, LocId note)
     {
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Fine, Loc.GetString(note));
         if (session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body))
             return _bank.TryBankWithdraw(body, amount);
 
@@ -176,9 +235,16 @@ public sealed partial class WGBenchSystem
             && _bank.TryBankWithdraw(session, found.Prefs, found.Profile, amount, out _);
     }
 
-    /// <summary>Deposits untaxed into a player's bank, as <see cref="Take"/> withdraws.</summary>
+    /// <summary>Deposits untaxed into a player's bank, as <see cref="Take"/> withdraws, or hands an Ironman cash.</summary>
     private bool Give(ICommonSession session, int amount)
     {
+        if (session.AttachedEntity is { } ironman && HasComp<IronmanComponent>(ironman))
+        {
+            _hands.PickupOrDrop(ironman, _stacks.Spawn(amount, CashStack, Transform(ironman).Coordinates));
+            return true;
+        }
+
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-bench-fine"));
         if (session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body))
             return _bank.TryBankDeposit(body, amount, tax: false);
 

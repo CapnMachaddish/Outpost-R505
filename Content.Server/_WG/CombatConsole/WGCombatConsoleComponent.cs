@@ -10,6 +10,8 @@ public sealed partial class WGCombatConsoleComponent : Component
     [DataField] public bool Automatic;
     /// <summary>Eligible locks counted during the most recent scan.</summary>
     public int Threats;
+    /// <summary>The long waits last published, so one stays listed until it ends.</summary>
+    public Dictionary<EntityUid, TimeSpan> Waits = new();
     /// <summary>Earliest periodic snapshot after the last authoritative update.</summary>
     public TimeSpan NextTelemetry;
     /// <summary>Earliest periodic rebuild of radar and weapon metadata.</summary>

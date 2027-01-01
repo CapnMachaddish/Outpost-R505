@@ -16,6 +16,10 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
 
         public void Execute(EntityUid owner, DestructibleSystem system, EntityUid? cause = null)
         {
+            // WOLFGATE(Performance): a break nobody could hear makes no sound entity
+            if (!system.EntityManager.System<Content.Shared._WG.Performance.SharedWGLightSoundSystem>().AnyoneNear(owner))
+                return;
+
             // WOLFGATE(Audio) START: destruction sounds share a budget, so a landing hull can't exhaust the client's sources.
             // A hull grinding out a landing destroys every alarm, light and window aboard in the same tick,
             // and one PlayPvs each is one OpenAL source each on every client that can hear them.

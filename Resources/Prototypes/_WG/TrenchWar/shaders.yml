@@ -1,0 +1,37 @@
+# A rocky world at war under a shield (Vallum). Takes everything WGRockyPlanet takes; its own inputs can be overridden
+# in the planet type's customData. battlePace 1 is a salvo in each stretch of front every half minute to a minute.
+- type: shader
+  id: WGShieldedPlanet
+  kind: source
+  path: "/Textures/_WG/TrenchWar/Shaders/shielded_planet.swsl"
+  params:
+    parallaxFactor: 0.1
+    planetaryRadiusFactor: 5.0
+    hueShiftMultiplier: 0.1
+    saturationShiftMultiplier: 0.1
+    shadowSoftness: 0.25
+    rotationSpeed: 0.005
+    rimGlowStrength: 0.75
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    roughness: 0.5
+    atmosphereSunScattering: 2.5
+    atmosphereHeightFalloff: 3.5
+    cloudSpeed: 0.01
+    cloudHeight: 0.02
+    cloudShadowStrength: 0.8
+    polarCapNoiseScale: 0.5
+    cloudSwirl: 0.3
+    cloudRelief: 1.6
+    glint: 0.6
+    starlight: 0.05
+    twilight: 0.1
+    overcast: 0.5
+    shieldScale: 1.09
+    shieldCells: 8.0
+    shieldStrength: 0.9
+    frontGlow: 1.0
+    shellBursts: 1.0
+    battlePace: 1.0
+    stormFlash: 0.8

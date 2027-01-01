@@ -60,6 +60,8 @@ public sealed partial class WolfmedArterialBleedBehavior : WoundBehavior
         BodyPartType.Hand,
         BodyPartType.Leg,
         BodyPartType.Foot,
+        BodyPartType.Tail,
+        BodyPartType.Segment,
     ];
 }
 

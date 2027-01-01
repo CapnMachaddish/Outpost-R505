@@ -30,6 +30,9 @@ public sealed class WolfgateMarkingIcon : Control
     private static IClickMapManager ClickMaps => IoCManager.Resolve<IClickMapManager>();
 
     private readonly IReadOnlyList<SpriteSpecifier> _sprites;
+
+    /// <summary>A sprite that has no path, shown in place of any of those.</summary>
+    private readonly (RSI Rsi, RSI.State State)? _made;
     private readonly List<TextureRect> _layers = new();
     private readonly float _scale;
     private readonly float _size;
@@ -44,18 +47,35 @@ public sealed class WolfgateMarkingIcon : Control
 
         foreach (var _ in _sprites)
         {
-            var layer = new TextureRect
-            {
-                TextureScale = new Vector2(scale, scale),
-                Stretch = TextureRect.StretchMode.KeepCentered,
-                HorizontalAlignment = HAlignment.Center,
-                VerticalAlignment = VAlignment.Center,
-            };
-            _layers.Add(layer);
-            AddChild(layer);
+            AddLayer();
         }
 
         SetDirection(direction);
+    }
+
+    /// <summary>The icon of a marking that was made from a picture in memory, or of nothing until it is here.</summary>
+    public WolfgateMarkingIcon(RSI? rsi, RSI.StateId id, Direction direction, float scale = 2f, float size = 64f)
+        : this(null, direction, scale, size)
+    {
+        if (rsi == null || !rsi.TryGetState(id, out var state))
+            return;
+
+        _made = (rsi, state);
+        AddLayer();
+        SetDirection(direction);
+    }
+
+    private void AddLayer()
+    {
+        var layer = new TextureRect
+        {
+            TextureScale = new Vector2(_scale, _scale),
+            Stretch = TextureRect.StretchMode.KeepCentered,
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+        };
+        _layers.Add(layer);
+        AddChild(layer);
     }
 
     /// <summary>Colour per sprite layer; layers past the end of the list are left white.</summary>
@@ -78,10 +98,10 @@ public sealed class WolfgateMarkingIcon : Control
     /// <summary>Draws the marking facing the given direction, or the nearest one it is not empty in.</summary>
     public void SetDirection(Direction direction)
     {
-        var shown = VisibleDirection(_sprites, direction);
+        var shown = _made == null ? VisibleDirection(_sprites, direction) : FirstVisible(direction, Shows);
         for (var i = 0; i < _layers.Count; i++)
         {
-            var texture = FrameFor(_sprites[i], shown);
+            var texture = _made is { } made ? ((IRsiStateLike) made.State).TextureFor(shown) : FrameFor(_sprites[i], shown);
             // A sprite wider than the usual 32 px, such as a naga tail, is scaled down to stay inside the icon.
             var fit = MathF.Min(_scale, _size / MathF.Max(1f, MathF.Max(texture.Width, texture.Height)));
             _layers[i].TextureScale = new Vector2(fit, fit);
@@ -95,16 +115,26 @@ public sealed class WolfgateMarkingIcon : Control
     /// </summary>
     public static Direction VisibleDirection(IReadOnlyList<SpriteSpecifier> sprites, Direction preferred)
     {
-        if (AnyVisible(sprites, preferred))
+        return FirstVisible(preferred, direction => AnyVisible(sprites, direction));
+    }
+
+    private static Direction FirstVisible(Direction preferred, Func<Direction, bool> shows)
+    {
+        if (shows(preferred))
             return preferred;
 
         foreach (var dir in Fallbacks)
         {
-            if (dir != preferred && AnyVisible(sprites, dir))
+            if (dir != preferred && shows(dir))
                 return dir;
         }
 
         return preferred;
+    }
+
+    private bool Shows(Direction direction)
+    {
+        return _made is not { } made || ClickMaps.HasOpaquePixels(made.Rsi, made.State.StateId, direction.Convert(made.State.RsiDirections), 0);
     }
 
     /// <summary>Whether any of the sprites draws something in the given direction.</summary>

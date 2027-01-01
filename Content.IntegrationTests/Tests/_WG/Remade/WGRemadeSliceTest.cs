@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Corruption;
@@ -36,7 +37,7 @@ public sealed class WGRemadeSliceTest
 
         await server.WaitPost(() =>
         {
-            uid = entMan.SpawnEntity(Scion, map.GridCoords);
+            uid = entMan.SpawnAttachedTo(Scion, map.GridCoords);
             monoliths.SetDraw((uid, entMan.GetComponent<WGMonolithComponent>(uid)), 1f);
         });
         await pair.RunSeconds(4f);
@@ -60,7 +61,7 @@ public sealed class WGRemadeSliceTest
         var entMan = server.EntMan;
         EntityUid uid = default;
 
-        await server.WaitPost(() => uid = entMan.SpawnEntity(Scion, map.GridCoords));
+        await server.WaitPost(() => uid = entMan.SpawnAttachedTo(Scion, map.GridCoords));
         await pair.RunSeconds(2f);
         await server.WaitAssertion(() =>
         {
@@ -93,7 +94,7 @@ public sealed class WGRemadeSliceTest
 
         await server.WaitPost(() =>
         {
-            uid = entMan.SpawnEntity(Scion, map.GridCoords);
+            uid = entMan.SpawnAttachedTo(Scion, map.GridCoords);
             entMan.GetComponent<WGMonolithComponent>(uid).Resonance = 40f;
         });
         await pair.RunSeconds(6f);
@@ -125,8 +126,8 @@ public sealed class WGRemadeSliceTest
 
         await server.WaitPost(() =>
         {
-            corpse = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            suit = entMan.SpawnEntity("ClothingOuterBioGeneral", map.GridCoords);
+            corpse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingOuterBioGeneral", map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(corpse, suit, "outerClothing", force: true));
             Assert.That(conversion.CanConvert(corpse), Is.False, "a living body must not turn.");
             entMan.System<MobStateSystem>().ChangeMobState(corpse, Content.Shared.Mobs.MobState.Dead);
@@ -156,11 +157,17 @@ public sealed class WGRemadeSliceTest
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
         EntityUid limb = default;
+        // A pooled server may still hold organs and parts from earlier tests; only new ones count.
+        var before = new HashSet<EntityUid>();
 
         await server.WaitPost(() =>
         {
-            var remade = entMan.SpawnEntity("WGRemadeSlasher", map.GridCoords);
-            limb = entMan.SpawnEntity("WGRemadeSeveredLimb", map.GridCoords);
+            foreach (var organ in entMan.EntityQuery<Content.Shared.Body.Organ.OrganComponent>())
+                before.Add(organ.Owner);
+            foreach (var part in entMan.EntityQuery<Content.Shared.Body.Part.BodyPartComponent>())
+                before.Add(part.Owner);
+            var remade = entMan.SpawnAttachedTo("WGRemadeSlasher", map.GridCoords);
+            limb = entMan.SpawnAttachedTo("WGRemadeSeveredLimb", map.GridCoords);
             entMan.System<WGRemadeDirectorSystem>().Enlist(remade, null);
             entMan.System<Content.Server.Body.Systems.BodySystem>().GibBody(remade, gibOrgans: true);
         });
@@ -168,8 +175,8 @@ public sealed class WGRemadeSliceTest
         await pair.RunSeconds(1f);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.EntityQuery<Content.Shared.Body.Organ.OrganComponent>().Any(), Is.False, "a gibbed Remade spilled organs.");
-            Assert.That(entMan.EntityQuery<Content.Shared.Body.Part.BodyPartComponent>().Any(), Is.False, "a gibbed Remade spilled body parts.");
+            Assert.That(entMan.EntityQuery<Content.Shared.Body.Organ.OrganComponent>().Any(o => !before.Contains(o.Owner)), Is.False, "a gibbed Remade spilled organs.");
+            Assert.That(entMan.EntityQuery<Content.Shared.Body.Part.BodyPartComponent>().Any(p => !before.Contains(p.Owner)), Is.False, "a gibbed Remade spilled body parts.");
             Assert.That(entMan.Deleted(limb) || entMan.IsQueuedForDeletion(limb), Is.False, "a severed limb on the floor went with the gib.");
         });
         await pair.CleanReturnAsync();
@@ -186,7 +193,7 @@ public sealed class WGRemadeSliceTest
 
         await server.WaitAssertion(() =>
         {
-            var corpse = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var corpse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MobStateSystem>().ChangeMobState(corpse, Content.Shared.Mobs.MobState.Dead);
             Assert.That(conversion.CanConvert(corpse), Is.True);
 
@@ -213,8 +220,8 @@ public sealed class WGRemadeSliceTest
 
         await server.WaitPost(() =>
         {
-            var scion = entMan.SpawnEntity(Scion, map.GridCoords);
-            remade = entMan.SpawnEntity("WGRemadeSlasher", map.GridCoords);
+            var scion = entMan.SpawnAttachedTo(Scion, map.GridCoords);
+            remade = entMan.SpawnAttachedTo("WGRemadeSlasher", map.GridCoords);
             entMan.System<WGRemadeDirectorSystem>().Enlist(remade, scion);
             entMan.DeleteEntity(scion);
         });

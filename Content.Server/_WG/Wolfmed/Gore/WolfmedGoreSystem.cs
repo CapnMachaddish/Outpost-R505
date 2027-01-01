@@ -6,11 +6,16 @@ using Content.Server._WG.Cleaning;
 using Content.Server.Body.Components;
 using Content.Server.Decals;
 using Content.Shared._WG.Wolfmed.Gore;
+using Content.Shared._WG.Wolfmed.Wounds;
+using Content.Shared.Interaction;
+using Content.Shared.Inventory;
+using Content.Shared.Mobs.Components;
+using Robust.Shared.Player;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Decals;
 using Content.Shared.FixedPoint;
 using Content.Shared.Maps;
-using Content.Shared.Physics;
+using Content.Shared._WG.Liquids;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -25,17 +30,17 @@ namespace Content.Server._WG.Wolfmed.Gore;
 /// networked effect the client slides along the exact angle of the hit (FIX1); the landing is decided
 /// here, once, at spawn time, and placed when the spray would have got there.
 /// </summary>
-/// <remarks>
-/// Server authoritative and deliberately cheap: one grid walk of at most three tiles per hit (already
-/// throttled per body by <c>WolfmedWoundSfxSystem</c>), no physics on anything, and nothing that ticks
-/// once a splat is down. The only loop is the short queue of sprays still in the air. A wall splat has to
-/// be an entity because decals draw under walls; a floor splat is a cleanable decal, so space cleaner
-/// already washes it off.
-/// </remarks>
+/// <remarks>Nearby clients animate the spray. The server queues only the landing on a wall or floor.</remarks>
 public sealed partial class WolfmedGoreSystem : EntitySystem
 {
+    [Dependency] private Content.Server._WG.Liquids.WGSeaSpillSystem _sea = default!;
+    [Dependency] private Content.Server._WG.Liquids.WGSplashSystem _splash = default!;
+    [Dependency] private Content.Server._WG.Liquids.WGCoatingSystem _coats = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private WGBloodColourSystem _bloodColour = default!;
     [Dependency] private WGDecalCleaningSystem _cleaning = default!;
+    [Dependency] private WGBloodDecalSystem _bloodDecals = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -46,8 +51,21 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
 
     private readonly List<PendingSplat> _pending = new();
-    private readonly HashSet<Entity<WolfmedBloodSplatComponent>> _splatsOnTile = new();
     private readonly HashSet<Entity<WolfmedCleanableComponent>> _cleanablesOnTile = new();
+
+    /// <inheritdoc/>
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WolfmedBloodSplatComponent, EntParentChangedMessage>(OnSplatParentChanged);
+    }
+
+    /// <summary>A wall splat whose tile is gone falls off its grid; it goes instead of floating in space.</summary>
+    private void OnSplatParentChanged(Entity<WolfmedBloodSplatComponent> ent, ref EntParentChangedMessage args)
+    {
+        if (args.OldParent != null && args.Transform.GridUid == null && !TerminatingOrDeleted(ent))
+            QueueDel(ent);
+    }
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
@@ -70,11 +88,12 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
     /// Throws a spray off <paramref name="body"/> and queues whatever it lands on. Returns null when the
     /// body has no blood to throw, which is the caller's cue to fall back to V4's mist.
     /// </summary>
-    public EntityUid? TrySpawnSplatter(
+    public WolfmedSprayEvent? TrySpawnSplatter(
         EntityUid body,
         WolfmedHitSplatterSpec spec,
         Vector2? direction,
-        FixedPoint2 severity)
+        FixedPoint2 severity,
+        WolfmedWoundSfxComponent? hit = null)
     {
         if (!spec.Enabled || spec.States.Count == 0 || TerminatingOrDeleted(body) ||
             GetBloodColor(body) is not { } color)
@@ -84,22 +103,81 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
         var grid = xform.GridUid;
         var angle = ResolveAngle(direction);
         var tiles = spec.GetDistance(severity);
+        _coats.Stain(body, color, WGFinish.Blood, 0.085f * tiles);
 
-        // Parented to the grid, not the map, so the spray rides a moving shuttle. The angle stays a world
-        // angle: the sprite does not rotate with its parent, so nothing else would line up.
-        var effect = Spawn(spec.Effect, _transform.GetMoverCoordinates(body, xform));
-        var splatter = EnsureComp<WolfmedHitSplatterComponent>(effect);
-        splatter.Angle = (float) angle.Theta;
-        splatter.Distance = tiles;
-        splatter.Color = color;
-        splatter.State = _random.Pick(spec.States);
-        splatter.Travel = (float) spec.Travel.TotalSeconds;
-        Dirty(effect, splatter);
+        if ((grid ?? xform.MapUid) is not { } parent)
+            return null;
+        var origin = _transform.GetWorldPosition(xform);
+        var spray = new WolfmedSprayEvent
+        {
+            Parent = GetNetEntity(parent),
+            Origin = Vector2.Transform(origin, _transform.GetInvWorldMatrix(parent)),
+            Angle = (float) angle.Theta,
+            Distance = tiles,
+            Color = color,
+            State = _random.Pick(spec.States),
+            Travel = (float) spec.Travel.TotalSeconds,
+        };
 
+        if (hit != null)
+            StainAttacker(body, hit, spray);
+        if (_sea.Bleed(parent, spray.Origin, color, tiles))
+            return spray;
+        // Keep the visual path fixed to the deck as the ship turns during flight.
+        var rotation = _transform.GetWorldRotation(parent);
+        spray.Angle = (float) (angle - rotation).Theta;
+        spray.Return = (-rotation).RotateVec(spray.Return);
         if (grid is { } gridUid && TryComp(gridUid, out MapGridComponent? gridComp))
-            Queue(spec, (gridUid, gridComp), xform, angle, tiles, color);
+            Queue(spec, (gridUid, gridComp), body, spray);
 
-        return effect;
+        RaiseNetworkEvent(spray, Filter.Pvs(body));
+        return spray;
+    }
+
+    /// <summary>Gloves catch contact blood. Close-range spray also reaches the outer layer.</summary>
+    private void StainAttacker(EntityUid body, WolfmedWoundSfxComponent hit, WolfmedSprayEvent spray)
+    {
+        const WolfmedWoundCause shots = WolfmedWoundCause.Projectile | WolfmedWoundCause.Hitscan;
+        var melee = (hit.Cause & WolfmedWoundCause.Melee) != 0;
+        var unarmed = (hit.Cause & WolfmedWoundCause.Unarmed) != 0;
+        if ((!melee && !unarmed && (hit.Cause & shots) == 0) ||
+            hit.Attacker is not { } user || TerminatingOrDeleted(user))
+            return;
+
+        if (melee && hit.Weapon is { } weapon && weapon != body && weapon != user)
+        {
+            spray.Slash = hit.Slash;
+            _coats.Stain(weapon, spray.Color, WGFinish.Blood, 0.24f * spray.Distance);
+        }
+
+        // Hitscan damage identifies the held gun as its origin.
+        if (!HasComp<MobStateComponent>(user))
+            user = Transform(user).ParentUid;
+        if (user == body || !HasComp<MobStateComponent>(user) || TerminatingOrDeleted(user))
+            return;
+
+        var delta = _transform.GetWorldPosition(user) - _transform.GetWorldPosition(body);
+        var distance = delta.Length();
+        if (distance > 1.5f || !_interaction.InRangeUnobstructed(body, user, 1.5f))
+            return;
+        if (melee || unarmed)
+        {
+            var contact = (unarmed ? 0.18f : 0.08f) * spray.Distance;
+            if (_inventory.TryGetSlotEntity(user, "gloves", out var gloves))
+            {
+                _coats.Stain(gloves.Value, spray.Color, WGFinish.Blood, contact);
+                contact = 0.06f * spray.Distance;
+            }
+            _coats.Stain(user, spray.Color, WGFinish.Blood, contact);
+        }
+        else
+        {
+            if (Vector2.Dot(delta, new Angle(spray.Angle).ToVec()) > 0 ||
+                spray.Distance < 2 && !_random.Prob(0.35f))
+                return;
+            _coats.Stain(user, spray.Color, WGFinish.Blood, 0.09f * spray.Distance);
+        }
+        spray.Return = delta;
     }
 
     /// <summary>
@@ -126,8 +204,9 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
         }
 
         var target = _transform.GetMapCoordinates(body);
-        foreach (var source in new[] { tool, origin })
+        for (var i = 0; i < 2; i++)
         {
+            var source = i == 0 ? tool : origin;
             if (source is not { } uid || uid == body || TerminatingOrDeleted(uid))
                 continue;
 
@@ -162,9 +241,18 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
     public float CleanTile(EntityUid gridUid, MapGridComponent grid, Vector2i tile, float budget)
     {
         var spent = 0f;
-        var centre = new EntityCoordinates(gridUid, (Vector2) tile + new Vector2(0.5f, 0.5f));
-        _cleanablesOnTile.Clear();
-        _lookup.GetEntitiesInRange(centre, 0.45f, _cleanablesOnTile);
+        const float wallCost = 0.5f;
+        foreach (var uid in _map.GetAnchoredEntities(gridUid, grid, tile))
+        {
+            if (spent + wallCost > budget)
+                break;
+            if (HasBloodCoating(uid))
+            {
+                _coats.Wash(uid);
+                spent += wallCost;
+            }
+        }
+        FindCleanables(gridUid, grid, tile);
 
         foreach (var cleanable in _cleanablesOnTile)
         {
@@ -192,6 +280,36 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
         return spent;
     }
 
+    /// <summary>Whether a mop can wash a blood coating or a mapped splat off this tile.</summary>
+    public bool HasCleanables(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    {
+        foreach (var uid in _map.GetAnchoredEntities(gridUid, grid, tile))
+        {
+            if (HasBloodCoating(uid))
+                return true;
+        }
+
+        FindCleanables(gridUid, grid, tile);
+        return _cleanablesOnTile.Count > 0;
+    }
+
+    private bool HasBloodCoating(EntityUid uid)
+        => TryComp<WGCoatingComponent>(uid, out var coat) && coat.Own.Finish == WGFinish.Blood
+            && !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid);
+
+    /// <summary>
+    /// Gathers the cleanable entities on a tile, wherever on it they sit: a mapped one can be off its centre. One washed
+    /// off already this tick is left out.
+    /// </summary>
+    private void FindCleanables(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    {
+        _cleanablesOnTile.Clear();
+        var centre = new EntityCoordinates(gridUid, (Vector2) tile + new Vector2(0.5f, 0.5f));
+        _lookup.GetEntitiesInRange(centre, 0.75f, _cleanablesOnTile);
+        _cleanablesOnTile.RemoveWhere(ent => TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent)
+            || Transform(ent).GridUid != gridUid || _map.TileIndicesFor(gridUid, grid, Transform(ent).Coordinates) != tile);
+    }
+
     /// <summary>The reach of one wash: the tile and half a tile around it, as CleanDecalsReaction has it.</summary>
     private Box2 WashBounds(Vector2i tile, MapGridComponent grid)
     {
@@ -211,87 +329,42 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
     /// <summary>Reagent units one Wolfmed decal costs to wash away, the same as CleanDecalsReaction charges.</summary>
     private const float DecalCleanCost = 0.25f;
 
-    /// <summary>
-    /// Decides now, with one walk of at most three tiles, whether the spray ends on a wall or on the
-    /// deck, and remembers it until the spray would have arrived.
-    /// </summary>
-    private void Queue(
-        WolfmedHitSplatterSpec spec,
-        Entity<MapGridComponent> grid,
-        TransformComponent xform,
-        Angle angle,
-        float tiles,
-        Color color)
+    /// <summary>Trace from the actual impact position and save the first surface for the landing.</summary>
+    private void Queue(WolfmedHitSplatterSpec spec, Entity<MapGridComponent> grid, EntityUid body, WolfmedSprayEvent spray)
     {
-        var start = _map.TileIndicesFor(grid.Owner, grid.Comp, _transform.GetMapCoordinates(xform));
-        // The walk is in the grid's own frame; the angle is a world angle, so the grid's rotation comes off.
-        var step = (angle - _transform.GetWorldRotation(grid.Owner)).ToVec();
-        var reach = Math.Max(1, (int) MathF.Round(tiles));
-        var landing = start;
-        var wall = false;
+        var step = new Angle(spray.Angle).ToVec();
+        var color = spray.Color;
+        var size = grid.Comp.TileSize;
+        var (landing, wall, reach, wings) = _splash.StainLine(grid, body, spray.Origin / size,
+            step * spray.Distance, color, WGFinish.Blood, 0.065f * spray.Distance, spray.Slash);
+        spray.Wings = wings * size;
+        // Open space stops surface contact, but only a solid face clips the animation.
+        spray.Distance = (wall ? reach : spray.Distance) * size;
+        var target = wall ? _splash.Blocker(grid, landing) : null;
+        if (wall && target == null)
+            return;
 
-        // FIX1: a step walk along the exact line rather than one cardinal, so a diagonal spray lands on the
-        // wall a diagonal spray would hit. Bounded: four samples a tile, at most three tiles.
-        var from = (Vector2) start + new Vector2(0.5f, 0.5f);
-        var samples = reach * SamplesPerTile;
-        for (var i = 1; i <= samples; i++)
-        {
-            var point = from + step * (i / (float) SamplesPerTile);
-            var tile = new Vector2i((int) MathF.Floor(point.X), (int) MathF.Floor(point.Y));
-            if (tile == landing)
-                continue;
-
-            if (_turf.IsTileBlocked(grid.Owner, tile, CollisionGroup.Impassable, grid.Comp))
-            {
-                landing = tile;
-                wall = true;
-                break;
-            }
-
-            landing = tile;
-        }
-
-        _pending.Add(new PendingSplat(spec, grid.Owner, landing, angle, wall, color,
-            _timing.CurTime + spec.Travel));
+        var offset = spray.Origin / size + step * reach - ((Vector2) landing + new Vector2(0.5f));
+        _pending.Add(new PendingSplat(spec, grid.Owner, landing, target, -step, offset,
+            color, _timing.CurTime + spec.Travel));
     }
 
-    /// <summary>Samples taken per tile of reach when walking the spray's line.</summary>
-    private const int SamplesPerTile = 4;
-
-    /// <summary>Puts the splat down, if the grid it was aimed at is still there.</summary>
+    /// <summary>Do not paint a replacement wall or a door that opened during the flight.</summary>
     private void Place(PendingSplat splat)
     {
         if (!TryComp(splat.Grid, out MapGridComponent? grid))
             return;
 
-        if (splat.Wall)
-            PlaceWall(splat, grid);
-        else
+        if (splat.Target is not { } wall)
+        {
             PlaceFloor(splat, grid);
-    }
-
-    private void PlaceWall(PendingSplat splat, MapGridComponent grid)
-    {
-        if (splat.Spec.WallStates.Count == 0)
             return;
+        }
 
-        var centre = new EntityCoordinates(splat.Grid, (Vector2) splat.Tile + new Vector2(0.5f, 0.5f));
-        Cap(centre, splat.Spec.MaxPerTile);
-
-        var entity = Spawn(splat.Spec.WallSplat, centre);
-        var comp = EnsureComp<WolfmedBloodSplatComponent>(entity);
-        comp.Color = splat.Color;
-        comp.State = _random.Pick(splat.Spec.WallStates);
-        // Facing back the way it came, so the mark reads as something that hit the wall from the room.
-        comp.Angle = (float) (splat.Angle + Math.PI).Theta;
-        Dirty(entity, comp);
-
-        // Turn the entity itself to face back at the source, snapped to the grid's own axes (walls are grid
-        // aligned). A vector angle (0 = +X) becomes an entity rotation (0 = south) by a quarter turn; the
-        // grid's world rotation comes off because this is a local rotation.
-        var facing = new Angle(comp.Angle) + MathHelper.PiOver2 - _transform.GetWorldRotation(splat.Grid);
-        var snapped = Math.Round(facing.Theta / MathHelper.PiOver4) * MathHelper.PiOver4;
-        _transform.SetLocalRotation(entity, new Angle(snapped));
+        if (_splash.Blocker((splat.Grid, grid), splat.Tile) != wall)
+            return;
+        _coats.Stain(wall, splat.Color, WGFinish.Blood, 0.28f);
+        _coats.Face(wall, splat.Normal);
     }
 
     private void PlaceFloor(PendingSplat splat, MapGridComponent grid)
@@ -300,47 +373,23 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
             _turf.IsSpace(_map.GetTileRef(splat.Grid, grid, splat.Tile)))
             return;
 
-        // Decals stack invisibly and never expire, so the cap matters more here than on the wall.
-        var bounds = Box2.FromDimensions((Vector2) splat.Tile, Vector2.One);
-        var already = 0;
-        foreach (var (_, decal) in _decals.GetDecalsIntersecting(splat.Grid, bounds))
-        {
-            if (decal.Cleanable && splat.Spec.FloorDecals.Contains(decal.Id))
-                already++;
-        }
-
-        if (already >= splat.Spec.MaxPerTile)
+        // Decal coordinates are the lower corner. Count by centre so a jittered mark still owns its tile.
+        var tile = (Vector2) splat.Tile;
+        if (_decals.WGAtDecalLimit(splat.Grid, tile, 0.5f, splat.Spec.MaxPerTile, splat.Spec.FloorDecals,
+                static (ids, decal) => decal.Cleanable && ids.Contains(decal.Id), square: true))
             return;
 
-        _decals.TryAddDecal(_random.Pick(splat.Spec.FloorDecals),
-            new EntityCoordinates(splat.Grid, splat.Tile),
-            out _,
-            splat.Color,
-            cleanable: true);
-    }
-
-    /// <summary>Throws the oldest splats on a tile away so a firefight cannot pile dozens on one wall.</summary>
-    private void Cap(EntityCoordinates centre, int max)
-    {
-        _splatsOnTile.Clear();
-        _lookup.GetEntitiesInRange(centre, 0.45f, _splatsOnTile);
-
-        // Lowest uid is the one that has been there longest. Deleted outright rather than queued: several
-        // sprays can land on one tile in one tick, and a queued splat is still in the lookup.
-        var count = 0;
-        var oldest = EntityUid.Invalid;
-        foreach (var splat in _splatsOnTile)
-        {
-            if (TerminatingOrDeleted(splat.Owner))
-                continue;
-
-            count++;
-            if (!oldest.IsValid() || splat.Owner.CompareTo(oldest) < 0)
-                oldest = splat.Owner;
-        }
-
-        if (count >= max && oldest.IsValid())
-            Del(oldest);
+        // Vary the landing by a few native pixels. Keep quarter turns sharp on the pixel grid.
+        var jitter = new Vector2(_random.Next(-3, 4), _random.Next(-3, 4));
+        var pixels = Vector2.Clamp(splat.Offset * 12f + jitter, new Vector2(-7), new Vector2(7));
+        var position = tile + new Vector2(MathF.Round(pixels.X), MathF.Round(pixels.Y)) / 32f;
+        var art = _random.Pick(splat.Spec.FloorDecals);
+        var tint = splat.Color.WithAlpha(_random.NextFloat(0.48f, 0.7f));
+        var rotation = Angle.FromDegrees(90 * _random.Next(4));
+        // The decal system rejects an anchor over space, even with its centre on the deck.
+        if (_decals.TryAddDecal(art, new EntityCoordinates(splat.Grid, position), out var id, tint, rotation, cleanable: true) ||
+            _decals.TryAddDecal(art, new EntityCoordinates(splat.Grid, tile), out id, tint, rotation, cleanable: true))
+            _bloodDecals.Track(splat.Grid, id, tile + new Vector2(0.5f), tint);
     }
 
     /// <summary>
@@ -357,8 +406,9 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
         WolfmedHitSplatterSpec Spec,
         EntityUid Grid,
         Vector2i Tile,
-        Angle Angle,
-        bool Wall,
+        EntityUid? Target,
+        Vector2 Normal,
+        Vector2 Offset,
         Color Color,
         TimeSpan At);
 }

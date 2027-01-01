@@ -18,7 +18,8 @@ The hubs (`Resources/Maps/_WG/PlanetCargoHubs`, written by `python Tools/_WG/Pla
 the road: three berths (`cargo_hub_triple`, depot A) or two (`cargo_hub_twin`, depot B), each a 24 by 36 asphalt pad
 edged in warning lines with floodlights round it and a numbered landing-zone sign at its head, then a loading apron
 with six sell pallets and a high-market pallet console per berth, and a roofed warehouse and office across the north
-with the depot's turn-in chute and trade goods vendor, powered by an RTG. There is no conveyor or loading arm: crates
+with the depot's turn-in chute, trade goods vendor and a field contracts board for the world's planetside work
+(`WGContractBoardPlanetside`, see Contracts), powered by an RTG. There is no conveyor or loading arm: crates
 are carried or dragged from a landed ship to the pallets at the head of its berth. Ships set down on the berths with
 the planet flight rules; landed hulls on a planet are left alone by grid cleanup. `WGCargoHubBerth` marks each pad's
 south-west tile and size.

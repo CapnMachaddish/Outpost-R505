@@ -42,8 +42,8 @@ public sealed partial class ShuttleConsoleSystem
             return;
 
         _wgFtlDriveAccumulator = 0;
-        var query = EntityQueryEnumerator<ShuttleConsoleComponent>();
-        while (query.MoveNext(out var uid, out var console))
+        var query = EntityQueryEnumerator<ActiveUserInterfaceComponent, ShuttleConsoleComponent>();
+        while (query.MoveNext(out var uid, out _, out var console))
         {
             if (_ui.IsUiOpen(uid, ShuttleConsoleUiKey.Key))
                 RefreshWgFtlDrive(uid, console);

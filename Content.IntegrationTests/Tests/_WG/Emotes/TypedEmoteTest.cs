@@ -11,6 +11,7 @@ using Robust.Client.UserInterface;
 using Robust.Shared.GameObjects;
 using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Localization;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.Emotes;
 
@@ -34,9 +35,9 @@ public sealed class TypedEmoteTest
         var human = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MetaDataSystem>().SetEntityName(human, "David");
-            var mask = entMan.SpawnEntity("ClothingMaskGas", map.GridCoords);
+            var mask = entMan.SpawnAttachedTo("ClothingMaskGas", map.GridCoords);
             Assert.That(inventory.TryEquip(human, mask, "mask", silent: true, force: true));
         });
         await pair.RunTicksSync(5);
@@ -56,7 +57,7 @@ public sealed class TypedEmoteTest
             Assert.That(entMan.GetComponent<GrammarComponent>(ent).ProperNoun, Is.True);
             var wrapped = loc.GetString("chat-manager-entity-me-wrap-message",
                 ("entityName", "David"), ("entity", ent), ("message", "looks at you."));
-            Assert.That(wrapped, Does.StartWith("[italic]David looks"));
+            Assert.That(wrapped, Does.StartWith("[italic][bolditalic][Name]David[/Name][/bolditalic] looks"));
         });
 
         await pair.CleanReturnAsync();
@@ -80,7 +81,7 @@ public sealed class TypedEmoteTest
         await server.WaitAssertion(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MetaDataSystem>().SetEntityName(human, "David");
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, human);
 
@@ -101,10 +102,41 @@ public sealed class TypedEmoteTest
             chat.TrySendInGameICMessage(human, "salute", InGameICChatType.Emote, hideChat: false, player: session));
 
         bool Arrived() => history.History.Any(h =>
-            h.Msg.Channel == ChatChannel.Emotes && h.Msg.WrappedMessage.Contains($"David {salutes}"));
+            h.Msg.Channel == ChatChannel.Emotes
+            && FormattedMessage.RemoveMarkupPermissive(h.Msg.WrappedMessage).Contains($"David {salutes}"));
         for (var i = 0; i < 120 && !Arrived(); i++)
             await pair.RunTicksSync(1);
         Assert.That(Arrived(), Is.True, "The typed *salute did not arrive as the salute emote's message.");
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task SharedNoiseTriggersResolveForEachEntityAndKeepBorgAliases()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var chat = entMan.System<ChatSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var borg = entMan.SpawnAttachedTo("BorgChassisGeneric", map.GridCoords);
+            var harpy = entMan.SpawnAttachedTo("MobHarpy", map.GridCoords);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(borg, "beep").Select(e => e.ID), Is.EqualTo(new[] { "Beep" }));
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(harpy, "beep").Select(e => e.ID), Is.EqualTo(new[] { "HarpyBeep" }));
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(borg, "honk").Select(e => e.ID), Is.EqualTo(new[] { "Honk" }));
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(harpy, "honk").Select(e => e.ID), Is.EqualTo(new[] { "HarpyHonk" }));
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(borg, "harpybeep").Select(e => e.ID), Is.EqualTo(new[] { "BorgHarpyBeep" }));
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(borg, "harpyhonk").Select(e => e.ID), Is.EqualTo(new[] { "BorgHarpyHonk" }));
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(harpy, "harpybeep"), Is.Empty);
+                Assert.That(chat.GetEligibleEmotesForTypedTrigger(harpy, "harpyhonk"), Is.Empty);
+            });
+        });
 
         await pair.CleanReturnAsync();
     }
@@ -120,7 +152,7 @@ public sealed class TypedEmoteTest
 
         await server.WaitAssertion(() =>
         {
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(chat.TryProccessRadioMessage(human, "...", out _, out _, quiet: true), Is.False);
             Assert.That(chat.TryProccessRadioMessage(human, "...what?", out _, out _, quiet: true), Is.False);

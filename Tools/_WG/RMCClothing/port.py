@@ -54,6 +54,7 @@ LABELS = {
 KINDS = {
     "armor_m": ("OuterClothing", "outerClothing", "equipped-OUTERCLOTHING", {"*": "ClothingOuterArmorBPVestMedium"}),
     "armor_l": ("OuterClothing", "outerClothing", "equipped-OUTERCLOTHING", {"*": "ClothingOuterArmorBPVestLight"}),
+    "armor_h": ("OuterClothing", "outerClothing", "equipped-OUTERCLOTHING", {"*": "ClothingOuterArmorBPVestHeavy"}),
     "ghillie": ("OuterClothing", "outerClothing", "equipped-OUTERCLOTHING", {"*": "ClothingOuterArmorBPVestLight"}),
     "jacket": ("OuterClothing", "outerClothing", "equipped-OUTERCLOTHING", {"*": "ClothingOuterStorageBase"}),
     "winter": ("OuterClothing", "outerClothing", "equipped-OUTERCLOTHING", {"*": "ClothingOuterWinterCoat"}),
@@ -79,9 +80,72 @@ KINDS = {
     "mask": ("Mask", None, "equipped-MASK", {"*": "ClothingMaskNeckGaiter"}),
     "neck": ("Neck", "neck", "equipped-NECK", {"*": "ClothingNeckBase"}),
     "pouch": ("Neck", "neck", "equipped-NECK", {"*": "WGRMCNeckPouchBase"}),
+    "arm": ("Neck", "neck", "equipped-NECK", {"*": "WGRMCNeckArmbandBase"}),
     "eyes": ("Eyes", "eyes", "equipped-EYES",
              {"tsf": "ClothingEyesHudNfsd", "pdv": "ClothingEyesHudSecurity", "both": "ClothingEyesHudSecurity"}),
 }
+
+# Armour specializations (ArmorSpecialization, FactionBalance): the components each armour family adds on top of its
+# vest stat line. PLATES also makes the armour a plate carrier (Mono's ArmorPlateHolder) holding a trauma plate.
+PLATES = "ClothingArmorPlateBlunt_Slash"
+WEBBING = ["  - type: Storage", "    maxItemSize: Small", "    grid:", "    - 0,0,3,1",
+           "  - type: ContainerContainer", "    containers:", "      storagebase: !type:Container",
+           "        ents: []", "  - type: UserInterface", "    interfaces:", "      enum.StorageUiKey.Key:",
+           "        type: StorageBoundUserInterface"]
+FAST_HANDS = ["  - type: WGFastHands"]
+LOW_SIGNATURE = ["  - type: WGLowSignature"]
+UNRESTRICTED = ["  - type: WGUnrestricted"]
+SECOND_WIND = ["  - type: WGSecondWind"]
+TERRAIN_RUNNER = ["  - type: SpeedModifierContactCapClothing", "    maxContactSprintSlowdown: 1",
+                  "    maxContactWalkSlowdown: 1"]
+BLAST_LINER = ["  - type: WGBlastLiner"]
+SPALL_LINER = ["  - type: WGWoundWard", "    examine: wg-armor-spec-spall-liner-examine", "    blocks:",
+               "    - WGWolfmedLodgedRoundWound", "    - WGWolfmedShrapnelWound"]
+CONCUSSION_WARD = ["  - type: WGWoundWard", "    examine: wg-armor-spec-concussion-ward-examine", "    blocks:",
+                   "    - WGWolfmedConcussionWound"]
+IMPACT_DAMPERS = ["  - type: WGWoundWard", "    examine: wg-armor-spec-impact-dampers-examine", "    blockRules:",
+                  "    - WGWolfmedRuleDislocationThrown", "    hardens:", "      WGWolfmedConcussionWound: 2"]
+# One WGWoundWard per suit: an entity holds a component once, so no family gets two wards.
+FIRE_RATED = ["  - type: WGAblativeCoat", "    damageType: Heat", "    maxCharge: 80", "    charge: 80",
+              "    regenRate: 10", "    examine: wg-armor-spec-fire-rated-examine", "  - type: FireProtection",
+              "    reduction: 0.5"]
+MOTION_TRACKER = ["  - type: ItemToggle", "  - type: ProximityDetector", "    criteria:", "      components:",
+                  "      - MindContainer", "      - Damageable", "    range: 15", "    updateRate: 0.5",
+                  "  - type: ProximityBeeper", "  - type: MotionDetectorIgnoreHolder", "  - type: Beeper",
+                  "    isMuted: true", "    minBeepInterval: 0.25", "    maxBeepInterval: 1.5", "    beepSound:",
+                  "      path: /Audio/_RMC14/Effects/motion_detector.ogg"]
+
+# family id: (extra parent or None, components)
+SPECIALTIES = {
+    "ArmorM3": (PLATES, []),
+    "ArmorM3L": (None, UNRESTRICTED + WEBBING),
+    "ArmorM3XL": (None, UNRESTRICTED),
+    "ArmorM3EOD": (None, BLAST_LINER + FAST_HANDS),
+    "ArmorM3T": (None, BLAST_LINER + FAST_HANDS),
+    "ArmorB12": (None, CONCUSSION_WARD + WEBBING),
+    "ArmorM3G4": (None, BLAST_LINER + IMPACT_DAMPERS),
+    "ArmorM35": (None, FIRE_RATED),
+    "ArmorML66A": (None, WEBBING),
+    "ArmorXM4": (None, MOTION_TRACKER),
+    "ArmorM3CO": (None, CONCUSSION_WARD + WEBBING),
+    "ArmorM3Officer": (None, CONCUSSION_WARD + WEBBING),
+    "ArmorM4": (None, WEBBING),
+    "ArmorM3Scout": (None, LOW_SIGNATURE + TERRAIN_RUNNER),
+    "ArmorM70Flak": (PLATES, SPALL_LINER),
+    "ArmorUM5": (PLATES, []),
+    "ArmorB80": (None, LOW_SIGNATURE + TERRAIN_RUNNER),
+    "ArmorUM5CU": (None, UNRESTRICTED + WEBBING),
+    "ArmorUH7": (None, BLAST_LINER + IMPACT_DAMPERS),
+    "ArmorUL6": (None, FAST_HANDS + WEBBING),
+    "ArmorCCC5": (None, LOW_SIGNATURE + UNRESTRICTED),
+    "ArmorCCC5Heavy": (PLATES, SPALL_LINER),
+    "ArmorCCC5Plated": (PLATES, SPALL_LINER),
+    "ArmorMilitiaHauberk": (None, SECOND_WIND + WEBBING),
+    "ArmorMilitiaPartial": (None, SECOND_WIND + WEBBING),
+    "ArmorMilitiaBrace": (None, SECOND_WIND),
+    "ArmorMilitiaVest": (None, SECOND_WIND + WEBBING),
+}
+
 
 # Loadout groups per (faction, loadout slot); "cmd" items go only to command groups.
 GROUPS = {
@@ -144,18 +208,18 @@ def spec():
           "Standard-issue TSFMC body armor, drawn in the pattern of the theatre it ships to.", camo=True),
         F("ArmorM3L", "armor_l", "tsf", A + "m3/light/padded", "TSFMC M3-L pattern light armor",
           "A lighter cut of the M3 for marines who would rather run than stop a round.", camo=True),
-        F("ArmorM3EOD", "armor_m", "tsf", A + "m3/eod/padded", "TSFMC M3-EOD pattern armor",
+        F("ArmorM3EOD", "armor_h", "tsf", A + "m3/eod/padded", "TSFMC M3-EOD pattern armor",
           "Bulky M3 plates with extra padding, built for breaching and ordnance work.", camo=True, roles=ENGINEER),
         F("ArmorM3T", "armor_m", "tsf", A + "m3/t", "TSFMC M3-T demolitions armor",
           "M3 armor with blast skirts, built for demolitions teams.", camo=True, roles=ENGINEER),
         F("ArmorB12", "armor_m", "tsf", A + "m3/b12", "TSFMC B12 pattern armor",
           "Heavy shoulder guards over an M3 frame, favoured by frontline squad leaders.", camo=True,
           roles=FTL + ["JobBailiff"]),
-        F("ArmorM3G4", "armor_m", "tsf", A + "m3/g4", "TSFMC M3-G4 grenadier armor",
+        F("ArmorM3G4", "armor_h", "tsf", A + "m3/g4", "TSFMC M3-G4 grenadier armor",
           "M3 armor with bandoliers and reinforced plates for grenadiers.", camo=True, roles=FTL),
         F("ArmorM35", "armor_m", "tsf", A + "m35", "TSFMC M35 pyrotechnician armor",
           "Flame-resistant panels over an M3 frame, worn by marines who carry the fire.", camo=True, roles=FTL),
-        F("ArmorML66A", "armor_m", "tsf", A + "ml66a", "TSFMC ML66A combat harness",
+        F("ArmorML66A", "armor_h", "tsf", A + "ml66a", "TSFMC ML66A combat harness",
           "A heavy harness with a support arm for crew-served weapons.", camo=True, roles=FTL),
         F("ArmorXM4", "armor_m", "tsf", A + "io", "TSFMC XM4 pattern recon armor",
           "A trial armor for reconnaissance marines, with extra pouches for maps and data.", camo=True, roles=FTL),
@@ -192,11 +256,11 @@ def spec():
     s += [
         F("ArmorUM5", "armor_m", "pdv", S + "spp.rsi", "PD-VI UM5 personal armor",
           "Standard plate armor of the Vanguard's line infantry."),
-        F("ArmorB80", "armor_m", "pdv", S + "army.rsi", "PD-VI 6B80 body armor",
+        F("ArmorB80", "armor_l", "pdv", S + "army.rsi", "PD-VI 6B80 body armor",
           "Older army armor, still common in the Vanguard's reserve units."),
-        F("ArmorUM5CU", "armor_m", "pdv", S + "commando.rsi", "PD-VI UM5CU commando armor",
+        F("ArmorUM5CU", "armor_l", "pdv", S + "commando.rsi", "PD-VI UM5CU commando armor",
           "UM5 armor cut down for raids and boarding actions."),
-        F("ArmorUH7", "armor_m", "pdv", S + "heavy.rsi", "PD-VI UH7 heavy plated armor",
+        F("ArmorUH7", "armor_h", "pdv", S + "heavy.rsi", "PD-VI UH7 heavy plated armor",
           "Thick overlapping plates for assault troops."),
         F("ArmorUL6", "armor_l", "pdv", S + "support.rsi", "PD-VI UL6 support armor",
           "Light armor for medics, signallers and engineers."),
@@ -399,7 +463,7 @@ def spec():
           "A padded collar that clips onto M3 armor.", camo=True, worn="equipped"),
         F("Tie", "neck", "both", "Accessory/Ties", "tie", "A tie for the dress uniform.", camo="dir", worn="tie",
           names={"horrible": "loud tie"}),
-        F("Armband", "neck", "both", "Accessory/Armbands", "armband", "A cloth band worn around the arm.",
+        F("Armband", "arm", "both", "Accessory/Armbands", "armband", "A cloth band worn around the arm.",
           camo="dir", worn="armband",
           only=["red_armband", "alpha_armband", "bravo_armband", "charlie_armband", "delta_armband",
                 "echo_armband", "foxtrot_armband", "squad_armband", "med_armband", "med_green_armband",
@@ -437,47 +501,47 @@ def spec():
           "Paint daubed across the chest plate.", camo="dir", worn="equipped",
           only=["skull", "cross", "heart", "medic", "target", "smiley", "mixtape", "inscription", "neutral"],
           names={"inscription": "inscribed armor paint", "neutral": "striped armor paint"}),
-        F("PatchTSFMC", "neck", "tsf", "Accessory/Patches/UN/unmc_patch.rsi", "TSFMC shoulder patch",
+        F("PatchTSFMC", "arm", "tsf", "Accessory/Patches/UN/unmc_patch.rsi", "TSFMC shoulder patch",
           "The corps insignia, sewn on the shoulder.", worn="patch"),
-        F("PatchTSFMCRecon", "neck", "tsf", "Accessory/Patches/UN/forecon_patch.rsi", "TSFMC recon patch",
+        F("PatchTSFMCRecon", "arm", "tsf", "Accessory/Patches/UN/forecon_patch.rsi", "TSFMC recon patch",
           "The insignia of a reconnaissance battalion.", worn="patch"),
-        F("PatchPDV", "neck", "pdv", "Accessory/Patches/SPP/spp_patch.rsi", "PD-VI shoulder patch",
+        F("PatchPDV", "arm", "pdv", "Accessory/Patches/SPP/spp_patch.rsi", "PD-VI shoulder patch",
           "The Vanguard's insignia, sewn on the shoulder.", worn="patch"),
-        F("PatchPDVAlt", "neck", "pdv", "Accessory/Patches/SPP/spp_patch_alt.rsi", "PD-VI subdued shoulder patch",
+        F("PatchPDVAlt", "arm", "pdv", "Accessory/Patches/SPP/spp_patch_alt.rsi", "PD-VI subdued shoulder patch",
           "The Vanguard's insignia in field colours.", worn="patch"),
-        F("PatchPDVAirborne", "neck", "pdv", "Accessory/Patches/SPP/spp_vdv_patch.rsi", "PD-VI airborne patch",
+        F("PatchPDVAirborne", "arm", "pdv", "Accessory/Patches/SPP/spp_vdv_patch.rsi", "PD-VI airborne patch",
           "The insignia of the Vanguard's drop troops.", worn="patch"),
-        F("PatchPDVNaval", "neck", "pdv", "Accessory/Patches/SPP/spp_naval_patch.rsi", "PD-VI naval patch",
+        F("PatchPDVNaval", "arm", "pdv", "Accessory/Patches/SPP/spp_naval_patch.rsi", "PD-VI naval patch",
           "The insignia of the Vanguard's fleet crews.", worn="patch"),
-        F("PatchTSFFlag", "neck", "tsf", "Accessory/Patches/UN/un_patch.rsi", "TSF flag patch",
+        F("PatchTSFFlag", "arm", "tsf", "Accessory/Patches/UN/un_patch.rsi", "TSF flag patch",
           "The Federation's flag, sewn on the shoulder.", worn="patch"),
-        F("PatchTSFFlagSquare", "neck", "tsf", "Accessory/Patches/UN/un_patch_square.rsi", "TSF square flag patch",
+        F("PatchTSFFlagSquare", "arm", "tsf", "Accessory/Patches/UN/un_patch_square.rsi", "TSF square flag patch",
           "A square Federation flag.", worn="patch"),
-        F("PatchTSFMCSenior", "neck", "tsf", "Accessory/Patches/UN/sea_patch.rsi", "TSFMC senior enlisted patch",
+        F("PatchTSFMCSenior", "arm", "tsf", "Accessory/Patches/UN/sea_patch.rsi", "TSFMC senior enlisted patch",
           "Worn by the corps' senior enlisted advisors.", worn="patch"),
-        F("PatchTSFMCDevils", "neck", "tsf", "Accessory/Patches/UN/solar_devil_patch.rsi", "TSFMC Solar Devils patch",
+        F("PatchTSFMCDevils", "arm", "tsf", "Accessory/Patches/UN/solar_devil_patch.rsi", "TSFMC Solar Devils patch",
           "The insignia of a storied marine battalion.", worn="patch"),
-        F("PatchTSFMCFalcons", "neck", "tsf", "Accessory/Patches/UN/FallingFalcons/falcons_patch.rsi", "TSFMC Falling Falcons patch",
+        F("PatchTSFMCFalcons", "arm", "tsf", "Accessory/Patches/UN/FallingFalcons/falcons_patch.rsi", "TSFMC Falling Falcons patch",
           "The insignia of a drop battalion.", worn="patch"),
-        F("PatchTSFMCFalconsAlt", "neck", "tsf", "Accessory/Patches/UN/FallingFalcons/falcons_patch_alt.rsi", "TSFMC subdued Falcons patch",
+        F("PatchTSFMCFalconsAlt", "arm", "tsf", "Accessory/Patches/UN/FallingFalcons/falcons_patch_alt.rsi", "TSFMC subdued Falcons patch",
           "The Falling Falcons insignia in field colours.", worn="patch"),
-        F("PatchTSFMCFalconsLarge", "neck", "tsf", "Accessory/Patches/UN/FallingFalcons/falcons_patch_large.rsi", "TSFMC large Falcons patch",
+        F("PatchTSFMCFalconsLarge", "arm", "tsf", "Accessory/Patches/UN/FallingFalcons/falcons_patch_large.rsi", "TSFMC large Falcons patch",
           "A large Falling Falcons insignia.", worn="patch"),
-        F("PatchPDVMedical", "neck", "pdv", "Accessory/Patches/SPP/msc_patch.rsi", "PD-VI medical service patch",
+        F("PatchPDVMedical", "arm", "pdv", "Accessory/Patches/SPP/msc_patch.rsi", "PD-VI medical service patch",
           "The insignia of the Vanguard's medical service.", worn="patch"),
-        F("PatchPDVNavalAlt", "neck", "pdv", "Accessory/Patches/SPP/spp_naval_patch_alt.rsi", "PD-VI subdued naval patch",
+        F("PatchPDVNavalAlt", "arm", "pdv", "Accessory/Patches/SPP/spp_naval_patch_alt.rsi", "PD-VI subdued naval patch",
           "The fleet insignia in field colours.", worn="patch"),
-        F("PatchPDVAirborneAlt", "neck", "pdv", "Accessory/Patches/SPP/spp_vdv_patch_alt.rsi", "PD-VI subdued airborne patch",
+        F("PatchPDVAirborneAlt", "arm", "pdv", "Accessory/Patches/SPP/spp_vdv_patch_alt.rsi", "PD-VI subdued airborne patch",
           "The drop troops' insignia in field colours.", worn="patch"),
-        F("PatchMerc", "neck", "pdv", "Accessory/Patches/Misc/merc_patch.rsi", "mercenary patch",
+        F("PatchMerc", "arm", "pdv", "Accessory/Patches/Misc/merc_patch.rsi", "mercenary patch",
           "A patch for a sword for hire.", worn="patch"),
-        F("PatchMercAlt", "neck", "pdv", "Accessory/Patches/Misc/merc_patch_alt.rsi", "subdued mercenary patch",
+        F("PatchMercAlt", "arm", "pdv", "Accessory/Patches/Misc/merc_patch_alt.rsi", "subdued mercenary patch",
           "A mercenary patch in field colours.", worn="patch"),
-        F("PatchMedic", "neck", "both", "Accessory/Patches/Misc/medic_patch.rsi", "medic patch",
+        F("PatchMedic", "arm", "both", "Accessory/Patches/Misc/medic_patch.rsi", "medic patch",
           "A red cross, sewn on the shoulder.", worn="patch"),
-        F("PatchOlive", "neck", "both", "Accessory/Patches/Misc/olive_branch_patch.rsi", "olive branch patch",
+        F("PatchOlive", "arm", "both", "Accessory/Patches/Misc/olive_branch_patch.rsi", "olive branch patch",
           "An olive branch, for the optimists.", worn="patch"),
-        F("PatchPeace", "neck", "both", "Accessory/Patches/Misc/peace_patch.rsi", "peace patch",
+        F("PatchPeace", "arm", "both", "Accessory/Patches/Misc/peace_patch.rsi", "peace patch",
           "A peace sign, sewn on with some irony.", worn="patch"),
         F("CloakGeneral", "neck", "tsf", "Neck/generalformal.rsi", "TSFMC general's formal cloak",
           "A short cloak worn over the dress uniform by flag officers.", cmd=True),
@@ -712,6 +776,9 @@ def entity_yaml(item):
     fam = item.fam
     kinds = KINDS[item.kind][3]
     parent = kinds.get(fam.faction, kinds.get("*"))
+    extra_parent, specialty = SPECIALTIES.get(fam.fid, (None, []))
+    if extra_parent:
+        parent = "[ %s, %s ]" % (parent, extra_parent)
     sprite = "_WG/%s/Clothing/%s" % (MODULE, item.rsi)
     out = ["- type: entity", "  parent: " + parent, "  id: " + item.id, "  components:",
            "  - type: Sprite", "    sprite: " + sprite, "    state: icon"]
@@ -723,6 +790,7 @@ def entity_yaml(item):
         out += ["  - type: Clothing", "    sprite: " + sprite]
     if fam.kind in ("ghillie", "cloak"):
         out += ["  - type: WGGhillieSuit"]
+    out += specialty
     if item.patterns:
         out += ["  - type: WGCamoPattern", "    patterns:"]
         for look in item.patterns:

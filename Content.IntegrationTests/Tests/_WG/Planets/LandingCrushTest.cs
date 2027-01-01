@@ -66,7 +66,7 @@ public sealed class LandingCrushTest
 
             foreach (var (proto, at) in Crushable)
             {
-                var uid = entMan.SpawnEntity(proto, new EntityCoordinates(ground, at));
+                var uid = entMan.SpawnAttachedTo(proto, new EntityCoordinates(ground, at));
                 Anchor(pair, uid);
                 spawned.Add(uid);
             }
@@ -139,10 +139,10 @@ public sealed class LandingCrushTest
             var groundGrid = entMan.GetComponent<MapGridComponent>(ground);
             alone = levels.WgObstacleUnder(hull, ground);
 
-            var cover = entMan.SpawnEntity(Tree, new EntityCoordinates(ground, new Vector2(1.5f, 1.5f)));
+            var cover = entMan.SpawnAttachedTo(Tree, new EntityCoordinates(ground, new Vector2(1.5f, 1.5f)));
             Anchor(pair, cover);
 
-            var thing = entMan.SpawnEntity(proto, new EntityCoordinates(ground, new Vector2(3.5f, 3.5f)));
+            var thing = entMan.SpawnAttachedTo(proto, new EntityCoordinates(ground, new Vector2(3.5f, 3.5f)));
             Anchor(pair, thing);
 
             withCover = levels.WgObstacleUnder(hull, ground);

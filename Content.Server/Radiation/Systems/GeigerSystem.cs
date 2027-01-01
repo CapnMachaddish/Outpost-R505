@@ -8,6 +8,7 @@ using Content.Shared.Radiation.Systems;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
+using Robust.Shared.Player;
 
 namespace Content.Server.Radiation.Systems;
 
@@ -24,6 +25,7 @@ public sealed partial class GeigerSystem : SharedGeigerSystem
     {
         base.Initialize();
         SubscribeLocalEvent<GeigerComponent, ActivateInWorldEvent>(OnActivate);
+        SubscribeLocalEvent<GeigerComponent, ComponentShutdown>(OnShutdown);
 
         SubscribeLocalEvent<GeigerComponent, GotEquippedEvent>(OnEquipped);
         SubscribeLocalEvent<GeigerComponent, GotEquippedHandEvent>(OnEquippedHand);
@@ -31,6 +33,24 @@ public sealed partial class GeigerSystem : SharedGeigerSystem
         SubscribeLocalEvent<GeigerComponent, GotUnequippedHandEvent>(OnUnequippedHand);
 
         SubscribeLocalEvent<RadiationSystemUpdatedEvent>(OnUpdate);
+
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
+    }
+
+    private void OnShutdown(Entity<GeigerComponent> geiger, ref ComponentShutdown args)
+    {
+        geiger.Comp.Stream = _audio.Stop(geiger.Comp.Stream);
+    }
+
+    private void OnPlayerAttached(PlayerAttachedEvent args)
+    {
+        UpdateUserSounds(args.Entity);
+    }
+
+    private void OnPlayerDetached(PlayerDetachedEvent args)
+    {
+        UpdateUserSounds(args.Entity);
     }
 
     private void OnActivate(Entity<GeigerComponent> geiger, ref ActivateInWorldEvent args)
@@ -165,6 +185,20 @@ public sealed partial class GeigerSystem : SharedGeigerSystem
         var param = sounds.Params.WithLoop(true).WithVolume(-4f);
 
         component.Stream = _audio.PlayGlobal(sound, session, param)?.Entity;
+    }
+
+    /// <summary>
+    ///     Clicks play to a session, so they have to stop or start when a player leaves or enters the user's body.
+    /// </summary>
+    private void UpdateUserSounds(EntityUid user)
+    {
+        // Paused as well: a stored body's geiger gets no radiation updates.
+        var query = AllEntityQuery<GeigerComponent>();
+        while (query.MoveNext(out var uid, out var geiger))
+        {
+            if (geiger.User == user)
+                UpdateSound(uid, geiger);
+        }
     }
 
     public static GeigerDangerLevel RadsToLevel(float rads)

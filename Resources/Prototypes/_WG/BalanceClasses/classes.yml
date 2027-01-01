@@ -1,0 +1,99 @@
+# What people decided about items: a given class, Not a Weapon, Leave Alone, labels, a note.
+# `parents` also holds for every child. What is said about an item itself, or a nearer parent, comes first.
+- type: wgBalanceEntry
+  id: WGBalanceEntryAdminToys
+  items:
+  - WeaponMurasama
+  - Throngler
+  - WeaponWandDeath
+  - PinkUnusedCondomAdmeme
+  - TealUnusedCondomAdmeme
+  - WeaponImprovisedPneumaticCannonAdmeme
+  - WeaponLauncherAdmemeImmovableRodSlow
+  - WeaponLauncherAdmemeMeteorLarge
+  leaveAlone: true
+  note: Made for admins, jokes and wizards.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryDebugItems
+  items:
+  - MeleeDebug100
+  - MeleeDebug200
+  - MeleeDebugBurner
+  - MeleeDebugBurner200
+  - MeleeDebugGib
+  - MeleeDebugSever
+  - MeleeDebugSever100
+  - MeleeDebugSever200
+  - ToolDebug
+  - WeaponPistolDebug
+  - WeaponPistolDebugFast
+  leaveAlone: true
+  note: Debug items.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryContainers
+  parents: [ ToolboxBase, BriefcaseBase, BoxFolderBase ]
+  notAWeapon: true
+  note: Toolboxes, weapon cases, briefcases and folders. A toolbox does 20 Blunt.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntrySyndicateToolbox
+  parents: [ ToolboxSyndicate ]
+  notAWeapon: false
+  note: 30 Blunt in one hand, made to hit people with.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryInstruments
+  parents: [ BaseHandheldInstrument ]
+  notAWeapon: true
+  note: Instruments.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryFurniture
+  parents: [ SeatBase, BaseDeployFoldable, KitchenMicrowave ]
+  notAWeapon: true
+  note: Folding chairs and tables, microwaves.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryTanks
+  parents: [ GasTankBase ]
+  notAWeapon: true
+  note: Gas tanks and jetpacks.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryPipes
+  parents: [ GasPipeBase ]
+  notAWeapon: true
+  note: Gas pipes.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryCleaning
+  parents: [ MopItem, AdvMopItem, FireExtinguisher ]
+  notAWeapon: true
+  note: Mops and fire extinguishers.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryTools
+  parents: [ JawsOfLife, MiningDrill, PowerDrill, Welder, Screwdriver, Wirecutter ]
+  notAWeapon: true
+  note: Tools that nobody carries to hit with. Crowbars, wrenches, hammers, axes and shovels stay weapons.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntrySurgeryTools
+  parents: [ BaseToolSurgery ]
+  notAWeapon: true
+  note: Scalpels, saws and drills.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryLights
+  parents: [ FlashlightLantern ]
+  notAWeapon: true
+  note: Flashlights.
+
+- type: wgBalanceEntry
+  id: WGBalanceEntryMaterials
+  items: [ Log, SteelLog ]
+  parents: [ MaterialBase ]
+  notAWeapon: true
+  note: Logs, teeth and other materials.

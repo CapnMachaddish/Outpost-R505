@@ -1,0 +1,19 @@
+- type: entity
+  id: WGActionShutThroat
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/mask.svg.192dpi.png
+    event: !type:WGHoldBreathActionEvent
+
+# Shown while the throat is shut, with the time left. A click opens it.
+- type: alert
+  id: WGThroatShut
+  clickEvent: !type:WGLetBreathGoAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/mask.svg.192dpi.png
+  name: wg-shut-throat-alert-name
+  description: wg-shut-throat-alert-desc

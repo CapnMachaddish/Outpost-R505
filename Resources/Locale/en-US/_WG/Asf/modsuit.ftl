@@ -12,7 +12,7 @@ ent-WGAsfClothingModsuitBootsField = Pathfinder modsuit boots
     .desc = Sealed, armored modsuit boots with void-rated mag clamps that hold on even off a hull.
 
 ent-WGAsfClothingModsuitAegis = ASF Aegis modsuit control unit
-    .desc = A Pathfinder refitted with a hardlight emitter in the control unit. While the suit is sealed it can project a personal shield that absorbs fire until it breaks.
+    .desc = A Pathfinder refitted with a hardlight emitter in the control unit. While the suit is sealed it can project a personal shield that absorbs shots and thrown objects until it breaks. Melee attacks, poisoned blades included, go straight through.
 ent-WGAsfClothingModsuitAegisPowerCell = { ent-WGAsfClothingModsuitAegis }
     .desc = { ent-WGAsfClothingModsuitAegis.desc }
 ent-WGAsfClothingModsuitHelmetAegis = Aegis modsuit helmet
@@ -24,7 +24,7 @@ ent-WGAsfClothingModsuitChestplateAegis = Aegis modsuit chestplate
 ent-WGAsfClothingModsuitBootsAegis = Aegis modsuit boots
     .desc = { ent-WGAsfClothingModsuitBootsField.desc }
 
-wg-asf-modsuit-aegis-shield-hint = Seal the suit, then use the shield action or alt-click the control unit to raise the hardlight shield.
+wg-asf-modsuit-aegis-shield-hint = Seal the suit, then use the shield action or alt-click the control unit to raise the hardlight shield. It stops shots and thrown objects, not melee.
 wg-asf-modsuit-shield-unsealed = Seal the suit first.
 wg-asf-research-field-modsuit = ASF Pathfinder modsuit
 wg-asf-research-aegis-modsuit = ASF Aegis hardlight modsuit

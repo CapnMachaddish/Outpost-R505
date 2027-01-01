@@ -11,6 +11,19 @@
   products:
     Spaceacillin: 2
 
+# Phytoncin: the allicin comes out of ground garlic or onions, so it takes a gardener or a kitchen as well as a chemist.
+- type: reaction
+  id: WGPhytoncin
+  reactants:
+    Allicin:
+      amount: 1
+    Ethanol:
+      amount: 1
+    Inaprovaline:
+      amount: 1
+  products:
+    WGPhytoncin: 2
+
 # Wolfmed's painkiller ladder (CONSC). Each one is two things chemistry already stocks, so the ladder is
 # reachable from the dispenser on a shift with no cargo.
 

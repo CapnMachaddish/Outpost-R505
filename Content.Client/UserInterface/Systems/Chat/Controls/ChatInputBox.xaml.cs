@@ -1,4 +1,5 @@
-﻿using Content.Client.Stylesheets;
+﻿using Content.Client._WG.ChatInput; // WOLFGATE(ChatInput)
+using Content.Client.Stylesheets;
 using Content.Shared.Chat;
 using Content.Shared.Input;
 using Robust.Client.UserInterface.Controls;
@@ -6,10 +7,13 @@ using Robust.Client.UserInterface.Controls;
 namespace Content.Client.UserInterface.Systems.Chat.Controls;
 
 [Virtual]
-public class ChatInputBox : PanelContainer
+public partial class ChatInputBox : PanelContainer // WOLFGATE(ChatInput): partial, for the counter, composer and help
 {
     public readonly ChannelSelectorButton ChannelSelector;
-    public readonly HistoryLineEdit Input;
+    // WOLFGATE(ChatInput) START: a box that grows to a few lines, with Enter to send and Shift+Enter for a new line
+    // public readonly HistoryLineEdit Input;
+    public readonly WGChatInputEdit Input;
+    // WOLFGATE END
     public readonly ChannelFilterButton FilterButton;
     protected readonly BoxContainer Container;
     protected ChatChannel ActiveChannel { get; private set; } = ChatChannel.Local;
@@ -31,13 +35,22 @@ public class ChatInputBox : PanelContainer
             MinWidth = 75
         };
         Container.AddChild(ChannelSelector);
-        Input = new HistoryLineEdit
+        // WOLFGATE(ChatInput) START: the growing input box
+        // Input = new HistoryLineEdit
+        // {
+        //     Name = "Input",
+        //     PlaceHolder = GetChatboxInfoPlaceholder(),
+        //     HorizontalExpand = true,
+        //     StyleClasses = {"chatLineEdit"}
+        // };
+        Input = new WGChatInputEdit
         {
             Name = "Input",
             PlaceHolder = GetChatboxInfoPlaceholder(),
             HorizontalExpand = true,
-            StyleClasses = {"chatLineEdit"}
         };
+        Input.Edit.AddStyleClass("chatLineEdit");
+        // WOLFGATE END
         Container.AddChild(Input);
         FilterButton = new ChannelFilterButton
         {
@@ -47,6 +60,7 @@ public class ChatInputBox : PanelContainer
         Container.AddChild(FilterButton);
         AddStyleClass(StyleNano.StyleClassChatSubPanel);
         ChannelSelector.OnChannelSelect += UpdateActiveChannel;
+        WgBuildInputExtras(); // WOLFGATE(ChatInput): counter, composer and help buttons, and the row's alignment
     }
 
     private void UpdateActiveChannel(ChatSelectChannel selectedChannel)

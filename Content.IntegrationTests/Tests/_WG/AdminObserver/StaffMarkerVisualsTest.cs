@@ -38,7 +38,7 @@ public sealed class StaffMarkerVisualsTest
 
         await server.WaitAssertion(() =>
         {
-            var marked = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var marked = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Every combination with at least one visual goes through as asked.
             for (var flags = 1; flags <= (int) WGStaffMarkerSystem.Supported; flags++)

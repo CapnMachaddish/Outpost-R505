@@ -16,6 +16,7 @@ public sealed partial class GridClaimerSystem : EntitySystem
         SubscribeLocalEvent<GridClaimerComponent, AnchorStateChangedEvent>(OnAnchorChanged);
         SubscribeLocalEvent<GridClaimerComponent, EntParentChangedMessage>(OnParentChanged);
         SubscribeLocalEvent<GridClaimerComponent, ComponentRemove>(OnRemoved);
+        WGInitializeDebris(); // WOLFGATE(AsteroidMining): a claimed grid is never collected with its chunk
     }
 
     private void OnGetVerbs(Entity<GridClaimerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -77,9 +78,15 @@ public sealed partial class GridClaimerSystem : EntitySystem
         if (popup)
             _popup.PopupEntity(Loc.GetString(claimable.Claimed ? "grid-claimer-claim-already" : "grid-claimer-claim"), with);
 
+        // WOLFGATE(AsteroidMining) START: adding the banner first made Claimed true, so the rock stayed its chunk's and was unloaded
+        // claimable.ClaimedBy.Add(with);
+        // if (!claimable.Claimed)
+        //     with.Comp.WasDebris = RemComp<OwnedDebrisComponent>(gridUid);
+        var first = !claimable.Claimed;
         claimable.ClaimedBy.Add(with);
-        if (!claimable.Claimed)
-            with.Comp.WasDebris = RemComp<OwnedDebrisComponent>(gridUid);
+        if (first)
+            with.Comp.WasDebris = WGTakeGrid((gridUid, claimable));
+        // WOLFGATE END
     }
 
     public void UnclaimGrid(Entity<GridClaimerComponent> from, bool popup = false)
@@ -92,8 +99,12 @@ public sealed partial class GridClaimerSystem : EntitySystem
         if (TryComp<ClaimableGridComponent>(gridUid, out var claimable))
         {
             claimable.ClaimedBy.Remove(from);
-            if (!claimable.Claimed && from.Comp.WasDebris)
-                EnsureComp<OwnedDebrisComponent>(gridUid);
+            // WOLFGATE(AsteroidMining) START: hand the rock back to its chunk; an ownerless OwnedDebris was never unloaded
+            // if (!claimable.Claimed && from.Comp.WasDebris)
+            //     EnsureComp<OwnedDebrisComponent>(gridUid);
+            if (!claimable.Claimed)
+                WGReturnGrid((gridUid, claimable));
+            // WOLFGATE END
 
             if (popup)
                 _popup.PopupEntity(Loc.GetString(claimable.Claimed ? "grid-claimer-unclaim-fail" : "grid-claimer-unclaim"), from);

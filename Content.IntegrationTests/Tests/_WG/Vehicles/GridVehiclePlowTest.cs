@@ -32,7 +32,7 @@ public sealed class GridVehiclePlowTest
         {
             for (var y = 0; y < 6; y++)
             {
-                var uid = server.EntMan.SpawnEntity(proto, new EntityCoordinates(rig.Grid, BarrierX + 0.5f, y + 0.5f));
+                var uid = server.EntMan.SpawnAttachedTo(proto, new EntityCoordinates(rig.Grid, BarrierX + 0.5f, y + 0.5f));
                 all.Add(uid);
                 if (y == LaneY)
                     inLane = uid;

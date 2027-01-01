@@ -52,7 +52,7 @@ public abstract partial class SharedGodmodeSystem : EntitySystem
         }
 
         // Rejuv to cover other stuff
-        RaiseLocalEvent(uid, new RejuvenateEvent());
+        RaiseLocalEvent(uid, new RejuvenateEvent { WGStaff = true }); // WOLFGATE(Wolfmed): godmode starts from a full staff heal
 
         foreach (var (id, _) in _bodySystem.GetBodyChildren(uid)) // Shitmed Change
             EnableGodmode(id);

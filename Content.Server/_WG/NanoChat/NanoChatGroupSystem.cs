@@ -30,7 +30,7 @@ public sealed class NanoChatGroup
 /// next member takes it over when the owner does. A company group holds every card whose character is in the company,
 /// checked every few seconds. Members are numbers, so whoever holds a member's card reads the group.
 /// </summary>
-public sealed class NanoChatGroupSystem : EntitySystem
+public sealed partial class NanoChatGroupSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private NanoChatCartridgeSystem _cartridge = default!;
@@ -75,7 +75,7 @@ public sealed class NanoChatGroupSystem : EntitySystem
         _nextCompanySync = _timing.CurTime + CompanySyncInterval;
         foreach (var (number, profile) in _profiles)
         {
-            SetCompany(number, _companies.GetCompanyOf(profile) is { } id && _companies.CompanyIdentity(id) is { } identity
+            SetCompany(number, _companies.ActiveCompanyOf(profile) is { } id && _companies.CompanyIdentity(id) is { } identity
                 ? (id, identity.Name)
                 : null);
         }

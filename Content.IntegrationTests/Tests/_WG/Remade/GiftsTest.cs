@@ -69,7 +69,7 @@ public sealed class GiftsTest
     /// <summary>Spawns a Scion with its Director removed, so a test sees only the Gifts.</summary>
     private static Entity<WGMonolithComponent> SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var uid = entMan.SpawnEntity(Scion, at);
+        var uid = entMan.SpawnAttachedTo(Scion, at);
         entMan.RemoveComponent<WGRemadeDirectorComponent>(uid);
         var comp = entMan.GetComponent<WGMonolithComponent>(uid);
         comp.Resonance = resonance;
@@ -144,10 +144,10 @@ public sealed class GiftsTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 20f);
-            silo = entMan.SpawnEntity("MachineMaterialSilo", At(map, 3, 0));
-            lathe = entMan.SpawnEntity("Autolathe", At(map, 3, 3));
-            cleanSilo = entMan.SpawnEntity("MachineMaterialSilo", At(map, -12, 0));
-            cleanLathe = entMan.SpawnEntity("Autolathe", At(map, -12, 3));
+            silo = entMan.SpawnAttachedTo("MachineMaterialSilo", At(map, 3, 0));
+            lathe = entMan.SpawnAttachedTo("Autolathe", At(map, 3, 3));
+            cleanSilo = entMan.SpawnAttachedTo("MachineMaterialSilo", At(map, -12, 0));
+            cleanLathe = entMan.SpawnAttachedTo("Autolathe", At(map, -12, 3));
             foreach (var uid in new[] { silo, lathe, cleanSilo, cleanLathe })
             {
                 Power(server, uid);
@@ -221,9 +221,9 @@ public sealed class GiftsTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             SetAir(server, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 50f);
-            ally = entMan.SpawnEntity("MobHuman", At(map, 3, 0));
-            corpse = entMan.SpawnEntity("MobHuman", At(map, -3, 0));
-            headless = entMan.SpawnEntity("MobHuman", At(map, 0, 4));
+            ally = entMan.SpawnAttachedTo("MobHuman", At(map, 3, 0));
+            corpse = entMan.SpawnAttachedTo("MobHuman", At(map, -3, 0));
+            headless = entMan.SpawnAttachedTo("MobHuman", At(map, 0, 4));
             Hurt(entMan, ally, 30f);
             before = Blunt(entMan, ally);
             Assert.That(before, Is.GreaterThan(10f), "the ally took no damage, so healing can't be seen.");
@@ -301,7 +301,7 @@ public sealed class GiftsTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 50f);
-            radar = entMan.SpawnEntity("ComputerRadar", At(map, 4, 0));
+            radar = entMan.SpawnAttachedTo("ComputerRadar", At(map, 4, 0));
             baseRange = entMan.GetComponent<RadarConsoleComponent>(radar).MaxRange;
         });
 
@@ -376,8 +376,8 @@ public sealed class GiftsTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             SetAir(server, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 0f);
-            user = entMan.SpawnEntity("MobHuman", At(map, 1, 0));
-            knife = entMan.SpawnEntity("KitchenKnife", At(map, 1, 1));
+            user = entMan.SpawnAttachedTo("MobHuman", At(map, 1, 0));
+            knife = entMan.SpawnAttachedTo("KitchenKnife", At(map, 1, 1));
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(user, knife), Is.True);
 
             // A loose Scion gives nothing: the knife slips.
@@ -421,7 +421,7 @@ public sealed class GiftsTest
         await server.WaitPost(() =>
         {
             scion = SpawnScion(entMan, map.GridCoords, 0f);
-            shard = entMan.SpawnEntity(WGShardSystem.ShardProto, map.GridCoords);
+            shard = entMan.SpawnAttachedTo(WGShardSystem.ShardProto, map.GridCoords);
             entMan.GetComponent<WGMonolithShardComponent>(shard).Parent = scion;
             scion.Comp!.Shards.Add(shard);
             Assert.That(entMan.HasComponent<PowerCellComponent>(shard), Is.True, "a shard doesn't fit a power cell slot.");
@@ -475,9 +475,9 @@ public sealed class GiftsTest
             // Far apart, or the Scion's own corruption would reach the shard.
             woken = SpawnScion(entMan, At(map, 15, -15), 40f);
             quiet = SpawnScion(entMan, At(map, -19, -19), 20f);
-            awake = entMan.SpawnEntity(WGShardSystem.ShardProto, At(map, -8, 10));
-            asleep = entMan.SpawnEntity(WGShardSystem.ShardProto, At(map, -15, -15));
-            user = entMan.SpawnEntity("MobCarp", At(map, -8, 8));
+            awake = entMan.SpawnAttachedTo(WGShardSystem.ShardProto, At(map, -8, 10));
+            asleep = entMan.SpawnAttachedTo(WGShardSystem.ShardProto, At(map, -15, -15));
+            user = entMan.SpawnAttachedTo("MobCarp", At(map, -8, 8));
             foreach (var (shard, parent) in new[] { (awake, woken), (asleep, quiet) })
             {
                 entMan.GetComponent<WGMonolithShardComponent>(shard).Parent = parent;
@@ -486,7 +486,7 @@ public sealed class GiftsTest
 
             // A shard on another map still follows its Scion.
             strayScion = SpawnScion(entMan, At(map, 8, 8), 0f);
-            stray = entMan.SpawnEntity(WGShardSystem.ShardProto, farMap.GridCoords);
+            stray = entMan.SpawnAttachedTo(WGShardSystem.ShardProto, farMap.GridCoords);
             entMan.GetComponent<WGMonolithShardComponent>(stray).Parent = strayScion;
             strayScion.Comp!.Shards.Add(stray);
         });
@@ -662,12 +662,12 @@ public sealed class GiftsTest
             SetAir(server, map);
             entMan.EnsureComponent<Content.Server._WG.Remade.Corruption.WGRemadeSanctuaryComponent>(map.Grid.Owner);
             scion = SpawnScion(entMan, At(map, 0, 0), 50f);
-            silo = entMan.SpawnEntity("MachineMaterialSilo", At(map, 4, 0));
-            radar = entMan.SpawnEntity("ComputerRadar", At(map, 4, 4));
-            ally = entMan.SpawnEntity("MobHuman", At(map, -4, 0));
-            user = entMan.SpawnEntity("MobHuman", At(map, 1, 0));
-            knife = entMan.SpawnEntity("KitchenKnife", At(map, 1, 1));
-            shard = entMan.SpawnEntity(WGShardSystem.ShardProto, At(map, -4, 4));
+            silo = entMan.SpawnAttachedTo("MachineMaterialSilo", At(map, 4, 0));
+            radar = entMan.SpawnAttachedTo("ComputerRadar", At(map, 4, 4));
+            ally = entMan.SpawnAttachedTo("MobHuman", At(map, -4, 0));
+            user = entMan.SpawnAttachedTo("MobHuman", At(map, 1, 0));
+            knife = entMan.SpawnAttachedTo("KitchenKnife", At(map, 1, 1));
+            shard = entMan.SpawnAttachedTo(WGShardSystem.ShardProto, At(map, -4, 4));
             entMan.GetComponent<WGMonolithShardComponent>(shard).Parent = scion;
             scion.Comp!.Shards.Add(shard);
             entMan.System<SharedHandsSystem>().TryPickupAnyHand(user, knife);

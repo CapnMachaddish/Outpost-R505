@@ -24,7 +24,8 @@ public sealed class WGRadioOnJoinTest
     [TestCase("MMCLiason")]
     public async Task ArrivalReachesFactionRadioTest(string job)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        // Dirty: the faked spawn stays recorded (savings, for one) until the round restarts.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.ResolveDependency<IEntityManager>();
         var proto = server.ResolveDependency<IPrototypeManager>();
@@ -34,13 +35,13 @@ public sealed class WGRadioOnJoinTest
         await server.WaitAssertion(() =>
         {
             var probe = entMan.System<WGRadioOnJoinProbeSystem>();
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
 
-            var receiver = entMan.SpawnEntity(null, map.GridCoords);
+            var receiver = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.EnsureComponent<ActiveRadioComponent>(receiver).Channels.Add("Mieyo");
             entMan.EnsureComponent<WGRadioOnJoinProbeComponent>(receiver);
 
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<TelecomExemptComponent>(mob);
             foreach (var special in proto.Index<JobPrototype>(job).Special.OfType<AddComponentSpecial>())
             {

@@ -1,5 +1,6 @@
 using Content.Server.Movement.Components;
 using Content.Server.Movement.Systems;
+using Content.Shared._WG.ScopeToggle; // WOLFGATE(ScopeToggle)
 using Content.Shared.Camera;
 using Content.Shared.Hands;
 using Content.Shared.Movement.Components;
@@ -38,6 +39,9 @@ public sealed partial class WieldableSystem : SharedWieldableSystem
             return;
 
         if (!wieldableComp.Wielded)
+            return;
+
+        if (TryComp(entity, out WGScopeToggleComponent? scope) && !scope.On) // WOLFGATE(ScopeToggle): no wider range while the scope is off
             return;
 
         args.Args.Scale += eyeCursorOffset.PvsIncrease;

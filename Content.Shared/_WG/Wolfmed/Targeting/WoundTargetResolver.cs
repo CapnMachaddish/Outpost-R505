@@ -25,32 +25,32 @@ public sealed partial class WoundTargetResolver : EntitySystem
         if (!TryComp(origin, out TargetingComponent? targeting))
             return false;
 
-        return TryResolve(body, targeting.Target, null, out part);
+        return TryResolve(body, targeting.Target, null, out part, targeting.Limb);
     }
 
     /// <summary>Resolves a requested target for a shooter; phase 1 resolves exactly, with no scatter.</summary>
-    public bool TryResolve(EntityUid body, TargetBodyPart requested, EntityUid? shooter, out EntityUid part)
+    public bool TryResolve(EntityUid body, TargetBodyPart requested, EntityUid? shooter, out EntityUid part, byte limb = 0)
     {
         part = default;
         if (!_configuration.GetCVar(CCVars.TargetingEnabled) || !SharedTargetingSystem.IsSelectable(requested))
             return false;
 
-        return TryResolveAvailable(body, requested, out part);
+        return TryResolveAvailable(body, requested, out part, limb);
     }
 
     /// <summary>Resolves a single-bit target to a part, falling back hand to arm, foot to leg, else torso.</summary>
-    public bool TryResolveAvailable(EntityUid body, TargetBodyPart target, out EntityUid part)
+    public bool TryResolveAvailable(EntityUid body, TargetBodyPart target, out EntityUid part, byte limb = 0)
     {
         part = default;
         if (!SharedTargetingSystem.IsSelectable(target))
             return false;
 
         var (type, symmetry) = _body.ConvertTargetBodyPart(target);
-        if (TryFind(body, type, symmetry, out part))
+        if (TryPick(body, target, limb, out part))
             return true;
 
-        if (type == BodyPartType.Hand && TryFind(body, BodyPartType.Arm, symmetry, out part) ||
-            type == BodyPartType.Foot && TryFind(body, BodyPartType.Leg, symmetry, out part))
+        if (type == BodyPartType.Hand && TryPickOf(body, BodyPartType.Arm, symmetry, limb, out part) ||
+            type == BodyPartType.Foot && TryPickOf(body, BodyPartType.Leg, symmetry, limb, out part))
             return true;
 
         return TryFind(body, BodyPartType.Torso, BodyPartSymmetry.None, out part);
@@ -74,14 +74,15 @@ public sealed partial class WoundTargetResolver : EntitySystem
     public List<EntityUid> GetMatchingParts(EntityUid body, TargetBodyPart mask)
     {
         var parts = new List<EntityUid>();
-        var seen = new HashSet<EntityUid>();
         foreach (var (part, component) in _body.GetBodyChildren(body))
         {
-            if (_body.GetTargetBodyPart(component) is not { } target)
+            if (GetZone(component) is not { } target)
                 continue;
 
-            if ((mask & target) != 0 && seen.Add(part))
-                parts.Add(part);
+            if ((mask & target) == 0)
+                continue;
+
+            parts.Add(part);
         }
 
         return parts;

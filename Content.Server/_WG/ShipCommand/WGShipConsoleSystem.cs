@@ -28,7 +28,7 @@ namespace Content.Server._WG.ShipCommand;
 /// log is for the owner and admins. Every change goes through the same system call the commands use, so it is logged
 /// the same way.
 /// </summary>
-public sealed class WGShipConsoleSystem : EntitySystem
+public sealed partial class WGShipConsoleSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -294,7 +294,7 @@ public sealed class WGShipConsoleSystem : EntitySystem
     public List<WGShipConsoleAboard> Aboard(Entity<WGShipCommandComponent> ship)
     {
         var result = new List<WGShipConsoleAboard>();
-        var query = EntityQueryEnumerator<MindContainerComponent, MobStateComponent, TransformComponent>();
+        var query = AllEntityQuery<MindContainerComponent, MobStateComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out _, out var xform))
         {
             if (xform.GridUid != ship.Owner || HasComp<GhostComponent>(uid) || !_mind.TryGetMind(uid, out _, out _))

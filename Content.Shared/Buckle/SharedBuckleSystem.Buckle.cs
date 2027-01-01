@@ -281,6 +281,11 @@ public abstract partial class SharedBuckleSystem
             return false;
         }
 
+        // WOLFGATE(CharacterSize) START: check the destination before releasing the occupied seat
+        if (!_sizes.CanSit(buckleUid, strapUid, user, popup))
+            return false;
+        // WOLFGATE END
+
         if (buckleComp.Buckled && !TryUnbuckle(buckleUid, user, buckleComp))
         {
             if (popup)

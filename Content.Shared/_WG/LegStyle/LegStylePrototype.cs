@@ -1,5 +1,6 @@
 using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -62,4 +63,17 @@ public sealed partial class LegStylePrototype : IPrototype
     /// </summary>
     [DataField]
     public List<string> FittedMarkings = new();
+
+    /// <summary>
+    /// Leg and foot markings redrawn for these legs, by RSI path under /Textures: a marking drawn from a key RSI takes
+    /// the same state from its value RSI instead, where that has it. Redrawn art is fitted already and isn't reshaped.
+    /// </summary>
+    [DataField]
+    public Dictionary<string, string> MarkingSwaps = new();
+
+    /// <summary>
+    /// Leg and foot markings whose one sprite covers both legs. They are reshaped but not cut to the leg they are listed on.
+    /// </summary>
+    [DataField]
+    public HashSet<ProtoId<MarkingPrototype>> PairedMarkings = new();
 }

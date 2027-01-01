@@ -1,6 +1,7 @@
 #nullable enable
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.MappingMode;
+using Content.Shared._WG.Drydock;
 using Content.Shared._WG.MappingTools;
 using Content.Shared.Doors.Components;
 using Content.Shared.Lock;
@@ -53,9 +54,9 @@ public sealed class WGMappingToolToggleTest
                 mapSys.SetTile(grid, grid.Comp, new Vector2i(x, 0), plating);
             }
 
-            airlock = entMan.SpawnEntity("Airlock", new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
-            locker = entMan.SpawnEntity("LockerSecurity", new EntityCoordinates(grid.Owner, 1.5f, 0.5f));
-            wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid.Owner, 2.5f, 0.5f));
+            airlock = entMan.SpawnAttachedTo("Airlock", new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+            locker = entMan.SpawnAttachedTo("LockerSecurity", new EntityCoordinates(grid.Owner, 1.5f, 0.5f));
+            wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid.Owner, 2.5f, 0.5f));
         });
 
         void Use(EntityUid target, MappingToggle toggle, ICommonSession? who = null)
@@ -131,6 +132,57 @@ public sealed class WGMappingToolToggleTest
 
             Use(locker, MappingToggle.Weld);
             Assert.That(Welded(locker), Is.True, "A closed locker welds.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Mirror flips an anchored mobile drydock crane with its panel shut, undoes, and leaves a station crane alone.</summary>
+    [Test]
+    public async Task MirrorFlipsMobileCrane()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var mapping = entMan.System<WGMappingModeSystem>();
+        var mapSys = entMan.System<MapSystem>();
+        var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
+        await Enable(pair);
+        var mapper = (await AddMappers(pair, 1))[0];
+
+        EntityUid crane = default;
+        EntityUid station = default;
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(mapping.TryCreateSession(mapper, "Mirror Test", out var session), Is.True);
+            var mapId = entMan.GetComponent<TransformComponent>(session!.RootMap).MapID;
+            var grid = mapSys.CreateGridEntity(mapId);
+            var plating = new Tile(tileDefs["Plating"].TileId);
+            for (var x = 0; x < 6; x++)
+            {
+                for (var y = 0; y < 3; y++)
+                {
+                    mapSys.SetTile(grid, grid.Comp, new Vector2i(x, y), plating);
+                }
+            }
+
+            crane = entMan.SpawnAttachedTo("WGMobileDrydockCrane", new EntityCoordinates(grid.Owner, 1f, 1f));
+            station = entMan.SpawnAttachedTo("WGDrydockCrane", new EntityCoordinates(grid.Owner, 4f, 1f));
+        });
+
+        bool Mirrored(EntityUid uid) => entMan.GetComponent<WGDrydockCraneComponent>(uid).Mirrored;
+        void Use(EntityUid target) =>
+            RaiseAs(entMan, mapper, new MappingToolsToggleEvent(entMan.GetNetEntity(target), MappingToggle.Mirror));
+
+        await server.WaitAssertion(() =>
+        {
+            Use(crane);
+            Assert.That(Mirrored(crane), Is.True, "Mirror flips the crane without unbolting or opening it.");
+            RaiseAs(entMan, mapper, new MappingToolsHistoryEvent(false));
+            Assert.That(Mirrored(crane), Is.False, "Undo flips it back.");
+
+            Use(station);
+            Assert.That(Mirrored(station), Is.False, "A station crane doesn't mirror in place.");
         });
 
         await pair.CleanReturnAsync();

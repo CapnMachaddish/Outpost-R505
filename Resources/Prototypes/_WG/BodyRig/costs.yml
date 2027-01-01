@@ -1,0 +1,8 @@
+# What a custom body's parts cost beyond a human's, counted against wg.body_rig.budget (0 for no limit).
+- type: wgBodyRigCost
+  id: WGBodyRigCost
+  extraHolder: 0
+  extraMover: 0
+  missingHolder: 0
+  missingMover: 0
+  largeCanvas: 0

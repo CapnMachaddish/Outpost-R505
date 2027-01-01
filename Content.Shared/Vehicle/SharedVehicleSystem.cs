@@ -45,6 +45,7 @@ public abstract partial class SharedVehicleSystem : EntitySystem
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private SharedMoverController _mover = default!;
     [Dependency] private SharedHandsSystem _hands = default!; // WOLFGATE(Vehicles)
+    [Dependency] private SharedEyeSystem _wgEye = default!; // WOLFGATE(Vehicles): the rider's view is set here, not by the client
 
     private const string KeySlot = "key_slot";
 
@@ -126,6 +127,11 @@ public abstract partial class SharedVehicleSystem : EntitySystem
         RemComp<RelayInputMoverComponent>(riderUid);
         _tagSystem.RemoveTag(uid, "DoorBumpOpener");
 
+        // WOLFGATE(Vehicles) START: the rider's view leaves the vehicle with them
+        if (TryComp<EyeComponent>(riderUid, out var wgEye) && wgEye.Target == uid)
+            _wgEye.SetTarget(riderUid, null, wgEye);
+        // WOLFGATE END
+
         Appearance.SetData(uid, VehicleVisuals.HideRider, false);
         // Reset component
         component.Rider = null;
@@ -182,6 +188,11 @@ public abstract partial class SharedVehicleSystem : EntitySystem
         _mover.SetRelay(riderUid, uid);
         rider.Vehicle = uid;
 
+        // WOLFGATE(Vehicles) START: center the rider's view on the vehicle in networked state, not client-side only
+        if (TryComp<EyeComponent>(riderUid, out var wgEye) && wgEye.Target == null)
+            _wgEye.SetTarget(riderUid, uid, wgEye);
+        // WOLFGATE END
+
         // Update appearance stuff, add actions
         UpdateBuckleOffset(uid, Transform(uid), component);
         if (TryComp<InputMoverComponent>(uid, out var mover))
@@ -190,6 +201,8 @@ public abstract partial class SharedVehicleSystem : EntitySystem
         if (TryComp<ActionsComponent>(riderUid, out var actions) && TryComp<UnpoweredFlashlightComponent>(uid, out var flashlight))
         {
             _actionsSystem.AddAction(riderUid, ref flashlight.ToggleActionEntity, flashlight.ToggleAction, uid, actions);
+            _actionsSystem.SetToggled(flashlight.ToggleActionEntity, flashlight.LightOn); // WOLFGATE(LazyActions): the action may be new and the light on
+            Dirty(uid, flashlight); // WOLFGATE(LazyActions)
         }
 
         if (component.HornSound != null)
@@ -351,7 +364,12 @@ public abstract partial class SharedVehicleSystem : EntitySystem
 
         foreach (var buckledEntity in strap.BuckledEntities)
         {
-            var buckleXform = Transform(buckledEntity);
+            // WOLFGATE START: a client can have a strap whose rider it was never sent
+            // var buckleXform = Transform(buckledEntity);
+            if (!TryComp(buckledEntity, out TransformComponent? buckleXform))
+                continue;
+            // WOLFGATE END
+
             _transform.SetLocalPositionNoLerp(buckleXform, strap.BuckleOffset);
         }
     }
@@ -380,7 +398,7 @@ public abstract partial class SharedVehicleSystem : EntitySystem
     }
 
     /// Horn-only functions
-    private void OnVehicleHornShutdown(EntityUid uid, VehicleHornComponent component, ComponentShutdown args)
+    private void OnVehicleHornShutdown(EntityUid uid, VehicleHornComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // Perf: If the entity is deleting itself, no reason to change these back.
         if (Terminating(uid))

@@ -1,0 +1,219 @@
+# Mapping markers that fit a ship module for free when the ship spawns, then delete themselves. Place one anywhere on a
+# ship's grid; set `slot: 1`-`3` on its WGShipModulePreset component to pick the hotkey, or leave it for the first free.
+- type: entity
+  parent: MarkerBase
+  id: WGShipModulePresetBase
+  abstract: true
+  name: ship module preset
+  description: Fits its module into the ship's slots when the ship spawns.
+  components:
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Structures/Shuttles/thruster.rsi
+      state: base
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetManeuveringJets
+  name: maneuvering jets preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleManeuveringJets
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetPhaseSkimmer
+  name: phase skimmer preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModulePhaseSkimmer
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: _Mono/Structures/ShuttleComponents/drive.rsi
+      state: control_on
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetGunGyros
+  name: advanced gyros preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleGunGyros
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Structures/Shuttles/gyroscope.rsi
+      state: base
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetFortressShield
+  name: fortress shield preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleFortressShield
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+      state: control_on
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetAmmoFeeder
+  name: ammo feeder preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleAmmoFeeder
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: _Mono/Objects/AmmoLoader/powdergate_sealed.rsi
+      state: icon
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetRadiatorFins
+  name: radiator fins preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleRadiatorFins
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Structures/Piping/Atmospherics/heatexchanger.rsi
+      state: heStraight
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetEmergencyFlush
+  name: emergency flush preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleEmergencyFlush
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: _WG/ShipShields/heat_vent.rsi
+      state: plume
+      scale: 0.4, 0.4
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetHeatExchanger
+  name: heat exchanger preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleHeatExchanger
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Structures/Piping/Atmospherics/hellfirethermomachine.rsi
+      state: heaterOn
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetRedlineReactor
+  name: redline reactor preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleRedlineReactor
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: _FarHorizons/Structures/Power/Generation/FissionGenerator/small_nuclear_reactor.rsi
+      state: reactor
+      scale: 0.2, 0.2
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetLastArgument
+  name: last argument preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleLastArgument
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Structures/Power/Generation/Singularity/collector.rsi
+      state: ca_on
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetUnshieldedReactor
+  name: unshielded reactor preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleUnshieldedReactor
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: _Mono/Structures/Power/Generators/pinchreactor.rsi
+      state: portgen0on
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetBurnTheHull
+  name: burn the hull preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleBurnTheHull
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Effects/fire.rsi
+      state: "5"
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetHeavyArmor
+  name: heavy armor preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleHeavyArmor
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Structures/Walls/plastitanium.rsi
+      state: full
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetSafetyOverrides
+  name: safety overrides preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleSafetyOverrides
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: _Nuclear14/Structures/Wallmounts/fuseboxes.rsi
+      state: fusebox_red_open
+      scale: 0.6, 0.6
+
+- type: entity
+  parent: WGShipModulePresetBase
+  id: WGShipModulePresetBurnDrive
+  name: burn drive preset
+  components:
+  - type: WGShipModulePreset
+    module: WGShipModuleBurnDrive
+  - type: Sprite
+    layers:
+    - state: pink
+    - sprite: Structures/Shuttles/thruster.rsi
+      state: thrust_burn_unshaded
+      scale: 0.6, 0.6

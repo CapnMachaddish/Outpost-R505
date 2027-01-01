@@ -52,8 +52,8 @@ public sealed class WGAroundColliderTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("WGTestPushOffBlock", new MapCoordinates(Vector2.Zero, map.MapId));
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(1.2f, 0f), map.MapId));
+            entMan.Spawn("WGTestPushOffBlock", new MapCoordinates(Vector2.Zero, map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(1.2f, 0f), map.MapId));
         });
         await server.WaitRunTicks(2);
 

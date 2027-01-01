@@ -4,7 +4,7 @@ using Robust.Shared.Serialization.Manager.Attributes;
 
 namespace Content.Server._WG.Remade.Abilities;
 
-/// <summary>A long wind-up with a shout, then a fast run at the target. Whoever it runs into is knocked down. Numbers from DS13's slasher charge.</summary>
+/// <summary>A long wind-up with a shout, then a fast run at the target. Whoever it runs into is knocked down or staggered. Numbers from DS13's slasher charge.</summary>
 public sealed partial class WGChargeAbility : WGAbility
 {
     /// <summary>Seconds it stands and shouts before it runs.</summary>
@@ -25,6 +25,14 @@ public sealed partial class WGChargeAbility : WGAbility
 
     [DataField]
     public float KnockdownTime = 2f;
+
+    /// <summary>Seconds whoever it runs into is slowed, on their feet.</summary>
+    [DataField]
+    public float StaggerTime;
+
+    /// <summary>Their speed as a multiple of normal while staggered.</summary>
+    [DataField]
+    public float StaggerSlow = 0.5f;
 
     [DataField]
     public SoundSpecifier? HitSound;
@@ -86,6 +94,7 @@ public sealed partial class WGChargeAbility : WGAbility
         {
             Hit = true;
             ctx.System.Knockdown(prey, KnockdownTime);
+            ctx.System.Stagger(prey, StaggerTime, StaggerSlow);
             ctx.System.Play(prey, HitSound);
             ctx.System.Popup(Loc.GetString("wg-remade-charge-hit", ("mob", ctx.Owner), ("target", prey)), prey, PopupType.LargeCaution);
             return false;

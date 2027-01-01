@@ -1,0 +1,29 @@
+# Taking an upgrade augment (a cardiac reviver, a pain inhibitor and the like) out of a torso or head: saw through,
+# then draw the implant out with a hemostat. It comes out sealed in its own autosurgeon, spent, and keeps the paid
+# mark the part carried (WGAugmentSystem.Extract.cs). Repeat the last step for each upgrade the part carries.
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryExtractAugment
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepSawBones
+    - WGAugmentStepExtractUpgrade
+  - type: WGAugmentExtractCondition
+
+- type: entity
+  parent: SurgeryStepBase
+  id: WGAugmentStepExtractUpgrade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SurgeryStep
+    tool:
+    - type: Hemostat
+    duration: 10
+  - type: Sprite
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/hemostat.rsi
+    state: hemostat
+  - type: WGAugmentExtractStep
+  - type: SurgeryStepEmoteEffect

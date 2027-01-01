@@ -99,7 +99,7 @@ public sealed class UndergarmentStripTest : InteractionTest
                 AssertVerbs(SPlayer, target, "minor actor");
                 SetAge(SPlayer, 30);
 
-                var nonHumanoid = SEntMan.SpawnEntity(NonHumanoidMob, SEntMan.GetCoordinates(PlayerCoords));
+                var nonHumanoid = SEntMan.SpawnAttachedTo(NonHumanoidMob, SEntMan.GetCoordinates(PlayerCoords));
                 GenitalTestHelpers.GrantConsent(SEntMan, nonHumanoid);
                 AssertVerbs(nonHumanoid, target, "actor that is not humanoid");
                 SEntMan.DeleteEntity(nonHumanoid);
@@ -173,8 +173,8 @@ public sealed class UndergarmentStripTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            var jumpsuit = SEntMan.SpawnEntity(Jumpsuit, SEntMan.GetCoordinates(TargetCoords));
-            var vest = SEntMan.SpawnEntity(Vest, SEntMan.GetCoordinates(TargetCoords));
+            var jumpsuit = SEntMan.SpawnAttachedTo(Jumpsuit, SEntMan.GetCoordinates(TargetCoords));
+            var vest = SEntMan.SpawnAttachedTo(Vest, SEntMan.GetCoordinates(TargetCoords));
             var genitals = SEntMan.GetComponent<GenitalsComponent>(target);
 
             Assert.Multiple(() =>
@@ -317,7 +317,7 @@ public sealed class UndergarmentStripTest : InteractionTest
         var mobState = SEntMan.System<MobStateSystem>();
 
         EntityUid jumpsuit = default;
-        await Server.WaitPost(() => jumpsuit = SEntMan.SpawnEntity(Jumpsuit, SEntMan.GetCoordinates(TargetCoords)));
+        await Server.WaitPost(() => jumpsuit = SEntMan.SpawnAttachedTo(Jumpsuit, SEntMan.GetCoordinates(TargetCoords)));
 
         await ServerStart(target, UndergarmentSlot.Bottom, true);
         await AssertCancelledBy(target, "a jumpsuit put on", FailCovered,
@@ -395,7 +395,7 @@ public sealed class UndergarmentStripTest : InteractionTest
             Assert.That(genitals.Undergarments, Is.EqualTo(UndergarmentFlags.BottomRemoved | UndergarmentFlags.BottomByOther),
                 "Precondition: the player removed the bottom.");
 
-            var ghost = SEntMan.SpawnEntity(GameTicker.ObserverPrototypeName, SEntMan.GetComponent<TransformComponent>(target).Coordinates);
+            var ghost = SEntMan.SpawnAttachedTo(GameTicker.ObserverPrototypeName, SEntMan.GetComponent<TransformComponent>(target).Coordinates);
             minds.TransferTo(mind, ghost);
             AssertVerbs(actor, target, "ghosted target (toggles cleared)");
         });

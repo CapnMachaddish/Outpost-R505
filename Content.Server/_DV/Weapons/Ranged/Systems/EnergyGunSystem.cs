@@ -7,6 +7,7 @@ using Content.Shared.Verbs;
 using Content.Shared.Item;
 using Content.Shared._DV.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events; // WOLFGATE(Weapons)
 using Robust.Shared.Prototypes;
 using System.Linq;
 
@@ -124,6 +125,11 @@ public sealed partial class EnergyGunSystem : EntitySystem
 
             projectileBatteryAmmoProvider.Prototype = fireMode.Prototype;
             projectileBatteryAmmoProvider.FireCost = fireMode.FireCost;
+            // WOLFGATE(Weapons) START: synchronize the ammo provider used by client-predicted shots
+            Dirty(uid, projectileBatteryAmmoProvider);
+            var updateClientAmmoEvent = new UpdateClientAmmoEvent();
+            RaiseLocalEvent(uid, ref updateClientAmmoEvent);
+            // WOLFGATE END
 
             if (user != null)
             {

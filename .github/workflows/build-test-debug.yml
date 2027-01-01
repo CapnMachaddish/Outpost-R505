@@ -2,7 +2,8 @@ name: Build & Test Debug
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # WOLFGATE(Ci): a run on main finishes, so main always has a recent complete result; merges that land meanwhile share the next run
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 on:
   push:
@@ -13,44 +14,21 @@ on:
     branches: [ main, staging, stable ]
 
 jobs:
-  build:
+  # WOLFGATE(Ci) START: build once and hand the test binaries and the shard plan to the shards
+  compile:
     if: github.event.pull_request.draft == false
-    # WOLFGATE(Ci) START: split the integration tests over six runners; each builds and runs one shard
-    # strategy:
-    #   matrix:
-    #     os: [ubuntu-latest]
-    name: build (${{ matrix.os }}, ${{ matrix.shard }})
-    strategy:
-      fail-fast: false
-      matrix:
-        # Pinned: on ubuntu-26.04 the cockpit and console label-width tests fail with the same code.
-        os: [ubuntu-24.04]
-        shard: [ wg-heavy, wg-npc, wg-planets, wg-rest-a, wg-rest-b, core ]
-        # Balanced on per-module times from the NUnit XML, about 8 minutes of tests each.
-        include:
-        - shard: wg-heavy
-          where: "test =~ 'Tests[.]_WG[.](Wolfmed|Vehicles|Remade|AdsIncursion)[.]'"
-        - shard: wg-npc
-          where: "test =~ 'Tests[.]_WG[.](Encounters|NpcCrew|RoundSetup)[.]'"
-        # Whole worlds built per test: on one runner with the rest they ran it out of memory.
-        - shard: wg-planets
-          where: "test =~ 'Tests[.]_WG[.](Planet[A-Za-z]*|Caverns|LivingWorld|SandMaw|ReaverCampaign|Administration)[.]'"
-        # The rest of _WG, split by module name: as one shard (about 2,300 tests) it ran its runner out of memory.
-        - shard: wg-rest-a
-          where: "test =~ 'Tests[.]_WG[.][A-L]' && test !~ 'Tests[.]_WG[.](Wolfmed|Vehicles|Remade|AdsIncursion|Encounters|NpcCrew|RoundSetup|Planet[A-Za-z]*|Caverns|LivingWorld|SandMaw|ReaverCampaign|Administration)[.]' && test !~ ShipyardTest"
-        - shard: wg-rest-b
-          where: "test =~ 'Tests[.]_WG[.]' && test !~ 'Tests[.]_WG[.][A-L]' && test !~ 'Tests[.]_WG[.](Wolfmed|Vehicles|Remade|AdsIncursion|Encounters|NpcCrew|RoundSetup|Planet[A-Za-z]*|Caverns|LivingWorld|SandMaw|ReaverCampaign|Administration)[.]' && test !~ ShipyardTest"
-        # Upstream and other forks; Content.Tests runs here too.
-        - shard: core
-          where: "test !~ 'Tests[.]_WG[.]' && test !~ ShipyardTest"
-          unit: true
-    # WOLFGATE END
-
-    runs-on: ${{ matrix.os }}
-
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
     - name: Checkout Master
-      uses: actions/checkout@v4.2.2
+      uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
+      with:
+        # Resources is most of the checkout, and no project compiles anything from it.
+        sparse-checkout: |
+          /*
+          !/Resources/
+        sparse-checkout-cone-mode: false
 
     - name: Setup Submodule
       run: |
@@ -65,7 +43,7 @@ jobs:
         git submodule update --init --recursive
 
     - name: Setup .NET Core
-      uses: actions/setup-dotnet@v4.1.0
+      uses: actions/setup-dotnet@v5 # WOLFGATE(Ci): v4.1.0 runs on a Node version GitHub dropped
       with:
         dotnet-version: 10.0.x
 
@@ -73,33 +51,226 @@ jobs:
       run: dotnet restore
 
     - name: Build Project
-      run: dotnet build --configuration DebugOpt --no-restore /p:WarningsAsErrors=nullable /m
+      run: dotnet build --configuration DebugOpt --no-restore /p:WarningsAsErrors=nullable /m "-flp:LogFile=build-warnings.log;WarningsOnly"
+
+    - name: Upload the build's warnings
+      uses: actions/upload-artifact@v6
+      with:
+        name: build-warnings
+        path: build-warnings.log
+        retention-days: 7
+
+    # tar keeps file modes, which an artifact's zip drops. Kept as long as the test results, since re-running only
+    # the failed shards reuses these.
+    - name: Pack the test binaries
+      run: |
+        tar -I 'zstd -T0 -3' -cf integration-tests.tar.zst bin/Content.IntegrationTests
+        tar -I 'zstd -T0 -3' -cf unit-tests.tar.zst bin/Content.Tests
+
+    - name: Upload the integration test binaries
+      uses: actions/upload-artifact@v6 # WOLFGATE(Ci): v4 runs on a Node version GitHub dropped
+      with:
+        name: test-binaries-integration
+        path: integration-tests.tar.zst
+        retention-days: 7
+        compression-level: 0
+
+    - name: Upload the unit test binaries
+      uses: actions/upload-artifact@v6 # WOLFGATE(Ci): v4 runs on a Node version GitHub dropped
+      with:
+        name: test-binaries-unit
+        path: unit-tests.tar.zst
+        retention-days: 7
+        compression-level: 0
+
+    # Written by python Tools/_WG/Ci/shards.py from measured test times. shard_matrix.py adds the Shipyard tests as
+    # one more shard to a pull request that changes what they check.
+    - name: Read the shard plan
+      id: plan
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: python3 Tools/_WG/Ci/shard_matrix.py >> "$GITHUB_OUTPUT"
+
+  # Apart from the compile job, so the tests still run when this fails.
+  warnings:
+    name: New warnings
+    needs: compile
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Master
+      uses: actions/checkout@v5
+      with:
+        sparse-checkout: Tools/_WG/Ci
+
+    - name: Download the build's warnings
+      uses: actions/download-artifact@v7
+      with:
+        name: build-warnings
+
+    - name: Check for new warnings in Wolfgate files
+      run: python3 Tools/_WG/Ci/build_warnings.py build-warnings.log
+  # WOLFGATE END
+
+  build:
+    if: github.event.pull_request.draft == false
+    # WOLFGATE(Ci) START: split the integration tests over nine runners; each runs one shard of the plan in shards.json
+    # strategy:
+    #   matrix:
+    #     os: [ubuntu-latest]
+    needs: compile
+    name: build (${{ matrix.os }}, ${{ matrix.shard.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pinned: on ubuntu-26.04 the cockpit and console label-width tests fail with the same code.
+        os: [ubuntu-24.04]
+        # About 7 minutes of tests each, packed by module; "rest" runs every test no other shard names.
+        shard: ${{ fromJSON(needs.compile.outputs.shards) }}
+    # Past the 25 minute hang timeout below, only a lost runner is still going.
+    timeout-minutes: 45
+    # WOLFGATE END
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - name: Checkout Master
+      uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
+
+    - name: Setup Submodule
+      run: |
+        git submodule update --init --recursive
+
+    - name: Pull engine updates
+      uses: space-wizards/submodule-dependency@v0.1.5
+
+    - name: Update Engine Submodules
+      run: |
+        cd RobustToolbox/
+        git submodule update --init --recursive
+
+    - name: Setup .NET Core
+      uses: actions/setup-dotnet@v5 # WOLFGATE(Ci): v4.1.0 runs on a Node version GitHub dropped
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Install dependencies
+      run: dotnet restore
+
+    # WOLFGATE(Ci) START: the compile job built once; shards unpack its binaries
+    # - name: Build Project
+    #   run: dotnet build --configuration DebugOpt --no-restore /p:WarningsAsErrors=nullable /m
+    - name: Download the integration test binaries
+      uses: actions/download-artifact@v7 # WOLFGATE(Ci): v4 runs on a Node version GitHub dropped
+      with:
+        name: test-binaries-integration
+
+    - name: Download the unit test binaries
+      if: matrix.shard.unit
+      uses: actions/download-artifact@v7 # WOLFGATE(Ci): v4 runs on a Node version GitHub dropped
+      with:
+        name: test-binaries-unit
+
+    # The test server and client mount bin/Content.Server and bin/Content.Client as /Assemblies; the integration test
+    # output holds the same DLLs.
+    - name: Unpack the test binaries
+      run: |
+        for f in *-tests.tar.zst; do tar -I zstd -xf "$f"; done
+        ln -s Content.IntegrationTests bin/Content.Client
+        ln -s Content.IntegrationTests bin/Content.Server
+
+    # A shard that peaks past the runner's memory slows down instead of losing the runner.
+    - name: Add swap
+      run: |
+        swap=/mnt/wg.swap
+        sudo fallocate -l 6G "$swap" && sudo chmod 600 "$swap" && sudo mkswap "$swap" && sudo swapon "$swap" \
+          || echo "::warning::No swap added"
+        free -m
+    # WOLFGATE END
 
     - name: Run Content.Tests
-      if: matrix.unit # WOLFGATE(Ci): unit tests run once, on the core shard
+      if: matrix.shard.unit # WOLFGATE(Ci): unit tests run once, on the shard the plan gives them
       shell: pwsh
       run: dotnet test --no-build --configuration DebugOpt Content.Tests/Content.Tests.csproj -- NUnit.ConsoleOut=0 NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
 
     - name: Run Content.IntegrationTests
+      id: tests # WOLFGATE(Ci): the step below reads how this one ended
+      continue-on-error: true # WOLFGATE(Ci): a failure is decided by the step below, which runs the failed tests again
       shell: pwsh
       run: |
         $env:DOTNET_gcServer=1
-        # WOLFGATE(Ci) START: exclude Shipyard tests in NUnit itself; the --filter form still ran them and only hid the results
+        # WOLFGATE(Ci) START: run one shard of the plan, with a hang timeout, a GC heap cap and memory logs
         # dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj --filter "FullyQualifiedName!~ShipyardTest" -- NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
-        # dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj -- 'NUnit.Where=test !~ ShipyardTest' NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
-        # Each shard's filter comes from the matrix; together they cover every test but the Shipyard ones.
-        # dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj -- "NUnit.Where=${{ matrix.where }}" NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
-        # Above AssemblySelectLimit (default 2000) the adapter runs the whole assembly and only hides the extra results.
-        dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj -- "NUnit.Where=${{ matrix.where }}" NUnit.AssemblySelectLimit=100000 NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
+        # The shard's filter comes from shards.json; together the shards run every test but the Shipyard ones. It goes in
+        # NUnit.Where because --filter still ran the excluded tests and only hid the results, and above
+        # AssemblySelectLimit (default 2000) the adapter runs the whole assembly and only hides the extra results.
+        # A test running past 25 minutes is killed and named; without it a stuck shard printed nothing until GitHub shut
+        # the runner down.
+        # A host that outgrows the 16 GB runner fails a named test instead of losing the runner: the GC heap stops at
+        # 10.5 GiB, leaving the rest for about 2.5 GB of native memory and 1.5 GB of runner. The watcher prints memory
+        # into this log every minute, which survives a lost runner, and the host logs its memory after every test to
+        # test_results/memory.tsv.
+        # The Shipyard shard runs without the cap, as its own workflow did: it buys every vessel in one host.
+        if ($env:SHARD_WHERE -ne 'test =~ ShipyardTest') { $env:DOTNET_GCHeapHardLimit = '0x2A0000000' }
+        $env:WG_TEST_MEMORY_LOG = "$(pwd)/test_results/memory.tsv"
+        New-Item -ItemType Directory -Force test_results | Out-Null
+        $stop = "$env:RUNNER_TEMP/memory_watch.stop"
+        try { Start-Process bash -ArgumentList "Tools/_WG/Ci/memory_watch.sh $stop" -NoNewWindow } catch { Write-Host "No memory watcher: $_" }
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj --blame-hang-timeout 25m --blame-hang-dump-type none --results-directory "$(pwd)/test_results/blame" -- "NUnit.Where=$env:SHARD_WHERE" NUnit.AssemblySelectLimit=100000 NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
+        $code = $LASTEXITCODE
+        New-Item -ItemType File -Force $stop | Out-Null
+        # The plan packs shards to equal time. One that runs far past its share has outgrown the plan.
+        $minutes = $watch.Elapsed.TotalMinutes
+        if ($env:SHARD_MINUTES -and $minutes -gt 1.6 * [double] $env:SHARD_MINUTES) {
+          Write-Host ("::warning title=Shard plan is stale::Shard $env:SHARD_NAME took {0:n0} minutes against {1} planned. Run python Tools/_WG/Ci/shards.py and commit shards.json." -f $minutes, $env:SHARD_MINUTES)
+        }
+        exit $code
+      env:
+        # Through the environment, so the filter's quotes never meet the shell.
+        SHARD_WHERE: ${{ matrix.shard.where }}
+        SHARD_NAME: ${{ matrix.shard.name }}
+        SHARD_MINUTES: ${{ matrix.shard.minutes }}
         # WOLFGATE END
+
+    # WOLFGATE(Ci) START: a failed test runs again alone; one that then passes failed by chance and is recorded, not failed
+    # Tools/_WG/Ci/retry_failed.py decides what is run again and what the second run proves. It retries nothing when
+    # the run crashed, hung, failed more than five tests, or failed a test in a file the pull request changes; the
+    # shard then fails as it did before.
+    - name: Run the failed tests again
+      # Anything but a pass comes here, so no way of failing can slip through as a pass.
+      if: steps.tests.outcome != 'success'
+      shell: pwsh
+      run: |
+        $where = python3 Tools/_WG/Ci/retry_failed.py plan test_results
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $env:DOTNET_gcServer=1
+        $env:DOTNET_GCHeapHardLimit = '0x2A0000000'
+        dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj --blame-hang-timeout 10m --blame-hang-dump-type none --results-directory "$(pwd)/test_results/retry/blame" -- "NUnit.Where=$where" NUnit.AssemblySelectLimit=100000 NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results/retry"
+        python3 Tools/_WG/Ci/retry_failed.py report test_results --shard "$env:SHARD_NAME"
+        exit $LASTEXITCODE
+      env:
+        SHARD_NAME: ${{ matrix.shard.name }}
+        GH_TOKEN: ${{ github.token }}
+
+    # Small and kept longer than the results, so Tools/_WG/Ci/flaky_tests.py can count these without the full results.
+    - name: Upload the record of tests that failed by chance
+      if: always() && hashFiles('test_results/flaky.json') != ''
+      uses: actions/upload-artifact@v6
+      with:
+        name: flaky-tests-${{ matrix.shard.name }}
+        path: test_results/flaky.json
+        retention-days: 30
+        overwrite: true
+    # WOLFGATE END
 
     - name: Archive NUnit3 test results.
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6 # WOLFGATE(Ci): v4 runs on a Node version GitHub dropped
       with:
         # WOLFGATE(Ci): one artifact per shard
         # name: nunit3-results-${{ matrix.os }}
-        name: nunit3-results-${{ matrix.os }}-${{ matrix.shard }}
+        name: nunit3-results-${{ matrix.os }}-${{ matrix.shard.name }}
         path: test_results/*
         retention-days: 7
         compression-level: 9
@@ -107,12 +278,13 @@ jobs:
     name: Build & Test Debug
     needs:
       - build
-    # WOLFGATE(Ci) START: report failure instead of skipping when a shard fails; a skipped required check counts as passed
-    if: always() && github.event.pull_request.draft != true
+      - warnings # WOLFGATE(Ci): a pull request can't add warnings to Wolfgate files
+    # WOLFGATE(Ci) START: report failure instead of skipping when a shard fails or times out; a run a new push cancelled reports nothing
+    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     steps:
       # - name: CI succeeded
       #   run: exit 0
       - name: CI succeeded
-        run: test "${{ needs.build.result }}" = "success"
+        run: test "${{ needs.build.result }}" = "success" && test "${{ needs.warnings.result }}" = "success"
     # WOLFGATE END

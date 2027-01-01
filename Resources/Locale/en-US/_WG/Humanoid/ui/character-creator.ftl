@@ -10,7 +10,9 @@ wg-marking-none = None
 wg-marking-up = Up
 wg-marking-down = Down
 wg-marking-remove = Remove
-wg-marking-layer-colour = { $layer } colour
+wg-marking-previous = Swap for the previous marking in the grid
+wg-marking-next = Swap for the next marking in the grid
+wg-marking-layer-colour = { $layer } Colour
 # Used instead when a marking has a single layer, so it does not read "Foo colour".
 wg-marking-colour = Colour
 wg-marking-points-category = { $category }: { $points } left
@@ -40,9 +42,9 @@ wg-bodypart-Hair = Hair
 wg-bodypart-FacialHair = Facial Hair
 
 # Body parts added by the HardLight port.
-wg-bodypart-UndergarmentTop = Underwear (Top)
-wg-bodypart-UndergarmentBottom = Underwear (Bottom)
-wg-bodypart-UndergarmentSocks = Underwear (Socks)
+wg-bodypart-UndergarmentTop = Undershirt
+wg-bodypart-UndergarmentBottom = Bottoms
+wg-bodypart-UndergarmentSocks = Socks
 wg-bodypart-TailBehind = Tail (Behind)
 wg-bodypart-TailOversuit = Tail (Over Suit)
 
@@ -50,13 +52,13 @@ wg-bodypart-TailOversuit = Tail (Over Suit)
 wg-creator-description-expand = Expand
 
 # Clear all markings.
-wg-markings-clear-all = Clear all
-wg-markings-clear-confirm = Clear markings
+wg-markings-clear-all = Clear All
+wg-markings-clear-confirm = Clear Markings
 wg-markings-clear-cancel = Cancel
 wg-markings-clear-warning = Remove every marking on this character? Parts the species requires stay.
 
 # Species name override.
-wg-creator-custom-species-label = Species name:
+wg-creator-custom-species-label = Species Name:
 
 # Description box: live length and the two things that change the text when it is saved.
 wg-creator-description-counter = { $count } / { $max }

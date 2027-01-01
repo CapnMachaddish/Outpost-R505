@@ -889,7 +889,7 @@
   - COINS
   - CONTRABAND ITEMS
   - DEEP FRYERS
-  - FEDERATION MILITARY CREDITS
+  - UN MILITARY CREDITS # WOLFGATE: the UN fleet's credit; the faction rewrite never calls the TSF the Federation
   - GAS DRILLS
   - MAINTENANCE JACKS
   - PARCELS
@@ -1077,7 +1077,6 @@
   # End Frontier
   # Monolith start
   - CHITINIDS
-  - HYDRAKIN
   - IPCS
   - RESOMI
   - TAJARAN

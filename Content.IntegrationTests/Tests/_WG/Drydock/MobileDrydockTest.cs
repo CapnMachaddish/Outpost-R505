@@ -216,6 +216,46 @@ public sealed class MobileDrydockTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A console that charges materials also shows what Anvilhold would charge for the same repair (#1291): priced by an
+    /// Anvilhold berth console, a credits console on the unbreakable drydock station.
+    /// </summary>
+    [Test]
+    public async Task MaterialConsoleShowsAnvilholdQuote()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var drydock = server.System<WGDrydockSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var anvilhold = DrydockTest.CreateShip(pair, map.MapId, new Vector2(3000, 3000));
+            DrydockTest.SetFloor(pair, anvilhold, 3);
+            em.AddComponent<WGDrydockUnbreakableComponent>(anvilhold);
+            DrydockTest.SpawnAnchored(pair, anvilhold, "WGComputerDrydock", new Vector2i(0, 0));
+
+            var (console, _, ship, _) = SetUpMobileRepair(pair, map.MapId);
+            var wall = DrydockTest.SpawnAnchored(pair, ship, PlastitaniumWall, new Vector2i(2, 2));
+            server.System<ShipRepairSystem>().GenerateRepairData(ship);
+            em.DeleteEntity(wall);
+
+            var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
+            drydock.UpdateUi(console, comp, force: true);
+            Assert.That(server.System<SharedUserInterfaceSystem>().TryGetUiState<WGDrydockConsoleState>(console,
+                WGDrydockConsoleUiKey.Key, out var state), Is.True, "The console should have a state.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(state!.PaysWithMaterials, Is.True);
+                Assert.That(state.RepairMaterials, Is.Not.Empty, "The repair should be billed in materials.");
+                Assert.That(state.AnvilholdQuote, Is.GreaterThan(0), "Anvilhold's credit price should be shown beside it.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A mobile crane with no stock of its own draws a repair's bill from a silo it is linked to.</summary>
     [Test]
     public async Task MaterialConsoleDrawsFromSilo()
@@ -427,7 +467,7 @@ public sealed class MobileDrydockTest
 
         await server.WaitAssertion(() =>
         {
-            var board = em.SpawnEntity("WGMobileDrydockCraneMachineCircuitboard", new MapCoordinates(0, 0, map.MapId));
+            var board = em.Spawn("WGMobileDrydockCraneMachineCircuitboard", new MapCoordinates(0, 0, map.MapId));
             Assert.That(em.GetComponent<MachineBoardComponent>(board).Prototype.Id, Is.EqualTo("WGMobileDrydockCrane"),
                 "The crane board should build a mobile drydock crane.");
             Assert.That(em.GetComponent<MachineBoardComponent>(board).FrameSize, Is.EqualTo("2x2"),
@@ -621,7 +661,7 @@ public sealed class MobileDrydockTest
         {
             foreach (var proto in new[] { "WGDrydockCrane", "WGDrydockCraneMirrored", "WGComputerDrydock", "WGComputerDrydockTraffic" })
             {
-                var uid = em.SpawnEntity(proto, new MapCoordinates(0, 0, map.MapId));
+                var uid = em.Spawn(proto, new MapCoordinates(0, 0, map.MapId));
 #pragma warning disable RA0002
                 var flags = em.GetComponent<AnchorableComponent>(uid).Flags;
 #pragma warning restore RA0002
@@ -711,8 +751,8 @@ public sealed class MobileDrydockTest
         {
             (host, crane, console) = SpawnMobileYard(pair, map.MapId);
             station = DrydockTest.SpawnAnchored(pair, host, "WGDrydockCrane", new Vector2i(2, 1));
-            user = em.SpawnEntity("MobHuman", new EntityCoordinates(host, 2.5f, 3.5f));
-            cutters = em.SpawnEntity("Wirecutter", new EntityCoordinates(host, 2.5f, 3.5f));
+            user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(host, 2.5f, 3.5f));
+            cutters = em.SpawnAttachedTo("Wirecutter", new EntityCoordinates(host, 2.5f, 3.5f));
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(user, cutters), Is.True, "The user should hold the wirecutters.");
 
             bodyBefore = BodyBox(em, crane);

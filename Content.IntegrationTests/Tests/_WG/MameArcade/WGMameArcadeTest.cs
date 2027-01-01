@@ -27,11 +27,11 @@ public sealed class WGMameArcadeTest
         {
             var entMan = server.EntMan;
             var system = entMan.System<WGMameArcadeSystem>();
-            var uid = entMan.SpawnEntity("WGMameArcade", map.GridCoords);
+            var uid = entMan.SpawnAttachedTo("WGMameArcade", map.GridCoords);
             var cabinet = new Entity<WGMameArcadeComponent>(uid, entMan.GetComponent<WGMameArcadeComponent>(uid));
-            var host = entMan.SpawnEntity(null, map.GridCoords);
-            var guest = entMan.SpawnEntity(null, map.GridCoords);
-            var other = entMan.SpawnEntity(null, map.GridCoords);
+            var host = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var guest = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var other = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             Assert.That(system.TryHost(cabinet, host, "kof94", Kof94));
             Assert.That(system.TryHost(cabinet, other, "mslug", "mslug:9036d879"), Is.False, "One lobby per cabinet");
@@ -73,13 +73,13 @@ public sealed class WGMameArcadeTest
         {
             var entMan = server.EntMan;
             var system = entMan.System<WGMameArcadeSystem>();
-            var uid = entMan.SpawnEntity("WGMameArcade", map.GridCoords);
+            var uid = entMan.SpawnAttachedTo("WGMameArcade", map.GridCoords);
             var cabinet = new Entity<WGMameArcadeComponent>(uid, entMan.GetComponent<WGMameArcadeComponent>(uid));
             var comp = cabinet.Comp;
-            var solo = entMan.SpawnEntity(null, map.GridCoords);
-            var host = entMan.SpawnEntity(null, map.GridCoords);
-            var guest = entMan.SpawnEntity(null, map.GridCoords);
-            var watcher = entMan.SpawnEntity(null, map.GridCoords);
+            var solo = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var host = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var guest = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var watcher = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             Assert.That(system.TryWatch(cabinet, watcher), Is.False, "Nothing to watch yet");
             Assert.That(system.TryShowSolo(cabinet, solo, "mslug"));
@@ -131,9 +131,9 @@ public sealed class WGMameArcadeTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            player = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            player = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), player);
-            var uid = entMan.SpawnEntity("WGMameArcade", map.GridCoords);
+            var uid = entMan.SpawnAttachedTo("WGMameArcade", map.GridCoords);
             cabinet = (uid, entMan.GetComponent<WGMameArcadeComponent>(uid));
             server.System<SharedUserInterfaceSystem>().OpenUi(uid, MameArcadeUiKey.Key, player);
             Assert.That(server.System<WGMameArcadeSystem>().TryShowSolo(cabinet, player, "mslug"));
@@ -167,11 +167,11 @@ public sealed class WGMameArcadeTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            ghost = entMan.SpawnEntity("MobObserver", map.GridCoords);
+            ghost = entMan.SpawnAttachedTo("MobObserver", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), ghost);
-            var uid = entMan.SpawnEntity("WGMameArcade", map.GridCoords);
+            var uid = entMan.SpawnAttachedTo("WGMameArcade", map.GridCoords);
             cabinet = (uid, entMan.GetComponent<WGMameArcadeComponent>(uid));
-            someone = entMan.SpawnEntity(null, map.GridCoords);
+            someone = entMan.SpawnAttachedTo(null, map.GridCoords);
             server.System<SharedUserInterfaceSystem>().OpenUi(uid, MameArcadeUiKey.Key, ghost);
         });
 
@@ -225,9 +225,9 @@ public sealed class WGMameArcadeTest
 
         await server.WaitPost(() =>
         {
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), player);
-            var cabinet = server.EntMan.SpawnEntity("WGMameArcade", map.GridCoords);
+            var cabinet = server.EntMan.SpawnAttachedTo("WGMameArcade", map.GridCoords);
             server.System<SharedUserInterfaceSystem>().OpenUi(cabinet, MameArcadeUiKey.Key, player);
         });
 

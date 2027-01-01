@@ -3,6 +3,7 @@
 // See AGPLv3.txt for details.
 using Content.Server._Mono.Shuttles.Components;
 using Content.Server._NF.Station.Components;
+using Content.Server._WG.RadarMenu; // WOLFGATE(RadarMenu)
 using Content.Server.Shuttles.Components;
 using Content.Shared._NF.Shuttles.Events;
 using Content.Shared._NF.Shipyard.Components;
@@ -17,6 +18,8 @@ public sealed partial class ShuttleSystem
     private const float SpaceFrictionStrength = 0.0075f;
     private const float DampenDampingStrength = 0.25f;
     private const float AnchorDampingStrength = 2.5f;
+    [Dependency] private WGAutoDockSystem _wgAutoDock = default!; // WOLFGATE(RadarMenu)
+
     private void NfInitialize()
     {
         SubscribeLocalEvent<ShuttleConsoleComponent, SetInertiaDampeningRequest>(OnSetInertiaDampening);
@@ -75,7 +78,10 @@ public sealed partial class ShuttleSystem
         }
 
         if (SetInertiaDampening(uid, physicsComponent, shuttleComponent, transform, args.Mode) && args.Mode != InertiaDampeningMode.Query)
+        {
             component.DampeningMode = args.Mode;
+            _wgAutoDock.YieldToPilot(transform.GridUid.Value, args.Actor); // WOLFGATE(RadarMenu): autopilot sets the mode each update, so a mode picked by hand switches it off
+        }
         else if (WgLockedDown(transform.GridUid.Value)) // WOLFGATE(BoardingAction): the helm has to show the refused mode didn't take
             _console.RefreshShuttleConsoles(transform.GridUid.Value);
     }

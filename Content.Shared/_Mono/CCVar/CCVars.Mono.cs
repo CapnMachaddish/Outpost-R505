@@ -121,7 +121,7 @@ public sealed partial class MonoCVars
     /// HULLROT: Time needed with combatmode off to turn off combat music.
     /// </summary>
     public static readonly CVarDef<int> CombatMusicWindDownTime =
-        CVarDef.Create("mono.combat_music_winddown_time", 30, CVar.ARCHIVE | CVar.CLIENTONLY);
+        CVarDef.Create("mono.combat_music_winddown_time", 10, CVar.ARCHIVE | CVar.CLIENTONLY); // WOLFGATE(CombatMusic): was 30, long after the fight
 
 
     /// <summary>

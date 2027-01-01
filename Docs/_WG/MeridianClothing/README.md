@@ -16,8 +16,11 @@ Civilian loadouts also have the recolourable bunny outfit (two suits, ears and t
 colours, and AutoDrobe's recolourable items never run out.
 Faction uniform groups (TSFMC, USSP, PDV, MMC, Viper Group, ASF) are left alone. Armour, helmets, EVA suits,
 gas masks, HUDs and other protective items take the Wolfgate item with that job as their parent and are in no
-loadout or vending machine, so where they turn up is for mappers and admins to decide. Adult, admin and antagonist
-items are likewise only spawnable.
+loadout or vending machine, so where they turn up is for mappers and admins to decide. Admin and antagonist items,
+and adult clothing other than masks, are likewise only spawnable.
+
+The adult masks are sold by the adult vending machine and follow the Adult content switch (the
+[AdultContent](../../../Content.Server/_WG/AdultContent/README.md) module): to a player with it off each is a plain mask.
 
 Species wear the human sprite through their displacement maps (Vox, Resomi, Avali, Harpy, Asakim and the LegStyle
 legs). The SS13 species sheets (digitigrade, Vox, Teshari, muzzled, taur) are not ported: they were drawn for
@@ -1990,7 +1993,12 @@ Without `--write` it only reports what it would port; `--report <file>` lists wh
 - [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml): Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
 - [`Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml): Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
 - [`Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml): Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
+- [`Resources/Prototypes/_Mono/Loadouts/MMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/MMC/universal_groups.yml): characters who sign keep their radio voice in any faction
+- [`Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml): characters who sign keep their radio voice in any faction
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml): characters who sign keep their radio voice in any faction
 - [`Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml): Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
+- [`Resources/Prototypes/_Mono/Loadouts/USSP/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/USSP/universal_groups.yml): characters who sign keep their radio voice in any faction
+- [`Resources/Prototypes/_Mono/Loadouts/ViperGroup/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ViperGroup/universal_groups.yml): characters who sign keep their radio voice in any faction
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/yarrrdrobe.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/yarrrdrobe.yml): Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
 - [`Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml): Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py

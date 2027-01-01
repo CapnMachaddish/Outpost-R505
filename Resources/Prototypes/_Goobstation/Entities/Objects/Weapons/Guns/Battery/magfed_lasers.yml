@@ -4,6 +4,7 @@
   id: WeaponLaserCellSMG
   description: A high-tech laser SMG, compatible with specialized SMG power cells.
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): no SMG needs both hands, so all of them fire beside a shield
   - type: Item
     size: Large
   - type: Wieldable
@@ -123,7 +124,7 @@
 
 - type: entity
   name: EG-1 Taro
-  parent: BaseWeaponPowerCellSmall
+  parent: BaseItem # WOLFGATE(Weapons): BaseWeaponPowerCellSmall -> BaseItem, it uses a bespoke cell and stuff so we're gonna just define things here
   id: WeaponLaserCellRevolver
   description: A high-tech laser revolver, compatible with specialized revolver power cells.
   components:
@@ -142,10 +143,43 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+  # WOLFGATE(Weapons) START: this looks good for an energy revolver
+  - type: WGCellGun
+  - type: MagazineAmmoProvider
+  - type: PowerCellSlot
+    cellSlotId: gun_magazine
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+  - type: Appearance
+  - type: StaticPrice
+    price: 500
+  - type: CanShootWithShield
+  - type: Cautery
+    speed: 0.9
+  - type: MeleeRequiresWield
+  - type: MeleeWeapon
+    attackRate: 1.1
+    damage:
+      types:
+        Blunt: 8
+    angle: 0
+    wideAnimationRotation: 135
+    animation: WeaponArcThrust
+    soundHit:
+      collection: MetalThud
+  - type: AltFireMelee
+    attackType: Light
+  # WOLFGATE END
   - type: ItemSlots
     slots:
       gun_magazine:
         name: Magazine
+        # WOLFGATE(Weapons) START: reloading sounds
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        # WOLFGATE END
+        startingItem: PowerCellIRRevolver # WOLFGATE(Weapons): starts with a basic revolver cell
         whitelist:
           tags:
           - MilitaryPowerCellRevolver

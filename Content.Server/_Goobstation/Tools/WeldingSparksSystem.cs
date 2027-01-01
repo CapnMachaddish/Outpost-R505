@@ -8,6 +8,7 @@ using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
+using Robust.Shared.Spawners; // WOLFGATE: weld sparks despawn on their own
 
 namespace Content.Server._Goobstation.Tools;
 
@@ -49,7 +50,13 @@ public sealed class WeldingSparksSystem : EntitySystem
     private void SpawnEffect(Entity<WeldingSparksComponent> ent, ref UseToolEvent args, DoAfterId id, EntityCoordinates spawnLoc)
     {
         var effect = Spawn(ent.Comp.EffectProto, spawnLoc);
-        ent.Comp.SpawnedEffects.Add(id, effect);
+        // WOLFGATE START: sparks whose do-after end is missed despawn on their own, and a reused id no longer throws
+        // ent.Comp.SpawnedEffects.Add(id, effect);
+        EnsureComp<TimedDespawnComponent>(effect).Lifetime = (float) args.DoAfterLength.TotalSeconds + 1f;
+        if (ent.Comp.SpawnedEffects.Remove(id, out var stale))
+            QueueDel(stale);
+        ent.Comp.SpawnedEffects[id] = effect;
+        // WOLFGATE END
 
         if (args.Target is { } target)
         {

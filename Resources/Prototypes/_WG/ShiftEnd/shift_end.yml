@@ -1,0 +1,23 @@
+- type: entity
+  id: WGActionShiftEndPanel # name and description in shift-end.ftl
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    checkConsciousness: false
+    icon:
+      sprite: Objects/Economy/cash.rsi
+      state: cash_1000
+    event: !type:WGShiftEndPanelActionEvent
+
+# Runs the shift-end panel's ship sales at the main station's shipyard. Never seen: no sprite, no physics.
+- type: entity
+  id: WGShiftEndShipyardHost
+  categories: [ HideSpawnMenu ]
+  name: shift-end shipyard
+  components:
+  - type: WGShiftEndShipyard
+  - type: UserInterface
+    interfaces:
+      enum.ShipyardConsoleUiKey.Shipyard:
+        type: ShipyardConsoleBoundUserInterface

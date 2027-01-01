@@ -38,7 +38,7 @@ public sealed class WGRadarOverlayTest
             var originalSkin = settings.GetCVar(WolfgateCVars.UiStyle);
             maps.CreateMap(out var map);
             var grid = maps.CreateGridEntity(map);
-            var console = em.SpawnEntity(null, new EntityCoordinates(grid.Owner, new Vector2(2, 3)));
+            var console = em.SpawnAttachedTo(null, new EntityCoordinates(grid.Owner, new Vector2(2, 3)));
             var defaults = em.AddComponent<RadarConsoleComponent>(console);
 #pragma warning disable RA0002 // Configure the fixture's grid-following radar default.
             defaults.RelativePanning = true;

@@ -6,7 +6,6 @@ using Content.Server._WG.Wolfmed.Life;
 using Content.Shared._WG.Wolfmed.Life;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 
@@ -31,7 +30,7 @@ public sealed class WolfmedArrestClockTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         return (s, body);
@@ -62,7 +61,6 @@ public sealed class WolfmedArrestClockTest : WolfmedGameTest
     public async Task CprHoldsTheBrainTest()
     {
         var (s, body) = await Patient();
-        var timing = Server.ResolveDependency<IGameTiming>();
 
         await Server.WaitAssertion(() =>
         {
@@ -73,7 +71,7 @@ public sealed class WolfmedArrestClockTest : WolfmedGameTest
             Assert.That(brain, Is.Not.Null);
 
             // Compressions: the brain comes back up to the line, stays there, and loses nothing more.
-            SEntMan.EnsureComponent<WolfmedCprComponent>(body).Ends = timing.CurTime + TimeSpan.FromMinutes(30);
+            Assert.That(s.Revival.StartCpr(body, TimeSpan.FromMinutes(30)), Is.True);
             s.Advance(body, 60);
             var held = brain!.Value.Comp.Health;
             Assert.Multiple(() =>

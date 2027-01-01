@@ -87,6 +87,7 @@ public sealed partial class WGMappingModeSystem : EntitySystem
         InitializeGrids();
         InitializeWorldGrid();
         InitializeSpawners();
+        InitializePlacement();
 
         Subs.CVar(_cfg, WGMappingModeCVars.Enabled, OnEnabledChanged, true);
         _initialized = true;
@@ -102,7 +103,7 @@ public sealed partial class WGMappingModeSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        _lastTileChange = null;
+        _tileChanges.Clear();
         if (!Enabled)
             return;
 

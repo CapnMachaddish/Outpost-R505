@@ -64,7 +64,9 @@ nf-tips-dataset-60 = In an emergency, you can butcher a jumpsuit with a sharp ob
 nf-tips-dataset-61 = You can use sharp objects to butcher clothes or animals in the right click context menu. This includes glass shards.
 nf-tips-dataset-62 = Most explosives have an adjustable timer that you can set in the right click menu. This includes grenade penguins!
 nf-tips-dataset-63 = You can click on the names of items to pick them up in the right click menu, instead of hovering over the item and then selecting pick up.
-nf-tips-dataset-64 = Monolith Station is open source! If there's a change you want to make, or a simple item you want to add, then try contributing to the game. It's not as hard as you'd think it is.
+# WOLFGATE(Branding) START: Wolfgate's name instead of Monolith's
+nf-tips-dataset-64 = Wolfgate is open source! If there's a change you want to make, or a simple item you want to add, then try contributing to the game. It's not as hard as you'd think it is.
+# WOLFGATE END
 nf-tips-dataset-65 = In a pinch, you can throw drinks or other reagent containers behind you to create a spill that can slip people chasing you.
 nf-tips-dataset-66 = Some weapons, such as knives & shivs, have a fast attack speed.
 nf-tips-dataset-67 = The jaws of life can be used to open powered doors.
@@ -122,7 +124,7 @@ nf-tips-dataset-117 = If you get stranded in space, make sure to notify others u
 nf-tips-dataset-118 = Salvage isn't just about whacking rocks. You can try to find large derelict stations, or try to bury deep into an unusual asteroid - but beware of the dangers that await you inside.
 nf-tips-dataset-119 = Trust is something that takes ages to build, and seconds to lose. Don't give players and admins a reason to hate you!
 nf-tips-dataset-120 = There are multiple ways to earn money. Why not get a job at Caelestinus Central, join TSFMC, go salvaging, do science, or do something totally illegal? Other players can teach you each one of them!
-# WOLFGATE(ColdWar): cold war tips
-nf-tips-dataset-121 = Your PDA shows the war level. While it's COLD, TSF and PDV are under a ceasefire and can't just shoot each other.
+# WOLFGATE(ColdWar): Caelestinus Accord tips
+nf-tips-dataset-121 = Your PDA shows the war level. While it's COLD, the Caelestinus Accord holds and TSF and PDV can't just shoot each other.
 nf-tips-dataset-122 = As the Colonel or Grand Vizier, your war declarator only starts a war if the other side uses theirs too. Use it again to take it back.
-nf-tips-dataset-123 = Faction patrols will warn you before shooting during the ceasefire. Back off and they'll leave you alone.
+nf-tips-dataset-123 = Faction patrols will warn you before shooting while the Accord holds. Back off and they'll leave you alone.

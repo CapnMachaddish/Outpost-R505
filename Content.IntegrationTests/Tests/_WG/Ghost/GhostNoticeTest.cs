@@ -5,6 +5,7 @@ using Content.Server._WG.Ghost;
 using Content.Server._WG.Ordnance;
 using Content.Server._WG.Warheads;
 using Content.Shared._WG.Ghost;
+using Content.Shared._WG.GhostEvents;
 using Content.Shared._WG.Warheads;
 using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Follower.Components;
@@ -18,7 +19,7 @@ namespace Content.IntegrationTests.Tests._WG.Ghost;
 
 /// <summary>
 /// Ghost notices reach ghosts as chips that orbit the source when clicked, and the game loop's live events (Scions,
-/// warheads, planted drop beacons) are listed in the orbit menu.
+/// armed warheads, planted drop beacons) are listed in the orbit menu.
 /// </summary>
 [TestOf(typeof(GhostNoticeSystem))]
 public sealed class GhostNoticeTest : InteractionTest
@@ -33,7 +34,7 @@ public sealed class GhostNoticeTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            victim = SEntMan.SpawnEntity("MobHuman", SEntMan.GetCoordinates(TargetCoords));
+            victim = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetCoordinates(TargetCoords));
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new XenoParasiteInfectEvent(victim, victim));
             // The same notice about the same victim again is dropped.
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new XenoParasiteInfectEvent(victim, victim));
@@ -71,18 +72,15 @@ public sealed class GhostNoticeTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var coords = SEntMan.GetCoordinates(TargetCoords);
-            var warhead = SEntMan.SpawnEntity("WGWarheadTacticalKeyed", coords);
-            var beacon = SEntMan.SpawnEntity("WGOrdnanceBeaconTactical", coords);
+            var warhead = SEntMan.SpawnAttachedTo("WGWarheadTacticalKeyed", coords);
+            var beacon = SEntMan.SpawnAttachedTo("WGOrdnanceBeaconTactical", coords);
 
             GhostOrbitTarget? Find(EntityUid uid) => orbit.BuildTargets(EntityUid.Invalid, isAdmin: false)
                 .Where(t => t.Entity == SEntMan.GetNetEntity(uid))
                 .Select(t => (GhostOrbitTarget?) t)
                 .FirstOrDefault();
 
-            var listed = Find(warhead);
-            Assert.That(listed, Is.Not.Null, "A warhead is not listed.");
-            Assert.That(listed!.Value.Category, Is.EqualTo(GhostOrbitCategory.Interest));
-            Assert.That(listed.Value.Detail, Is.EqualTo(Server.ResolveDependency<ILocalizationManager>().GetString("wg-ghost-orbit-interest-warhead-safe")));
+            Assert.That(Find(warhead)?.Category, Is.EqualTo(GhostOrbitCategory.Object), "A warhead with its safety on is a thing to find, not an event.");
             Assert.That(Find(beacon), Is.Null, "A beacon nobody planted is listed.");
 
             SEntMan.System<WGOrdnanceSystem>().Plant((beacon, SEntMan.GetComponent<WGOrdnanceBeaconComponent>(beacon)), null);
@@ -91,6 +89,8 @@ public sealed class GhostNoticeTest : InteractionTest
             var warheads = SEntMan.System<WGWarheadSystem>();
             var comp = SEntMan.GetComponent<WGWarheadComponent>(warhead);
             warheads.StartCountdown((warhead, comp), null);
+            Assert.That(Find(warhead)!.Value.Category, Is.EqualTo(GhostOrbitCategory.Interest));
+            Assert.That(Find(warhead)!.Value.Kind, Is.EqualTo(WGLiveEventKind.Nuclear));
             Assert.That(Find(warhead)!.Value.Detail, Is.EqualTo(Server.ResolveDependency<ILocalizationManager>().GetString("wg-ghost-orbit-interest-warhead-countdown")));
             Assert.That(notices.Recent.Any(n => n.Source == SEntMan.GetNetEntity(warhead)), Is.True, "A countdown sent no notice.");
             Assert.That(notices.Recent.Any(n => n.Source == SEntMan.GetNetEntity(beacon)), Is.True, "Planting a beacon sent no notice.");
@@ -109,7 +109,7 @@ public sealed class GhostNoticeTest : InteractionTest
         {
             var minds = SEntMan.System<SharedMindSystem>();
             minds.WipeMind(ServerSession.ContentData()?.Mind);
-            ghost = SEntMan.SpawnEntity("MobObserver", SEntMan.GetCoordinates(PlayerCoords));
+            ghost = SEntMan.SpawnAttachedTo("MobObserver", SEntMan.GetCoordinates(PlayerCoords));
             minds.TransferTo(minds.CreateMind(ServerSession.UserId).Owner, ghost);
         });
 

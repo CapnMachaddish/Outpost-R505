@@ -37,12 +37,12 @@ public sealed class AugmentReflexBoosterTest
         await server.WaitAssertion(() =>
         {
             // One implant to a head: the booster or the pain inhibitor, not both.
-            var head = WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentSlot, WGAugmentChoice>(),
+            var head = WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>(),
                 [Booster, "WGAugmentPainEditor"], new ProtoId<TraitPrototype>[0], proto, factory);
             Assert.That(head, Has.Count.EqualTo(1), "The head took two implants.");
 
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var plain = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var plain = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoids.LoadProfile(mob, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugmentImplants([Booster]));
             Assert.That(entities.TryGetComponent<WGReflexBoosterComponent>(mob, out var booster), "The booster wasn't fitted.");
 
@@ -69,7 +69,7 @@ public sealed class AugmentReflexBoosterTest
             Assert.That(PainGain(mob), Is.EqualTo(PainGain(plain) * booster.PainMultiplier).Within(1e-4));
 
             // A bullet it slips flies on; one it doesn't hits.
-            var bullet = entities.SpawnEntity("BulletMinigun", MapCoordinates.Nullspace);
+            var bullet = entities.Spawn("BulletMinigun", MapCoordinates.Nullspace);
             var projectile = entities.GetComponent<ProjectileComponent>(bullet);
             bool Dodges(float chance)
             {

@@ -114,7 +114,7 @@ public sealed partial class FaunaDisplaySystem : EntitySystem
             return null;
         }
 
-        var mob = Spawn(prototype, coords);
+        var mob = SpawnAttachedTo(prototype, coords);
         if (!live)
         {
             RemComp<HTNComponent>(mob);

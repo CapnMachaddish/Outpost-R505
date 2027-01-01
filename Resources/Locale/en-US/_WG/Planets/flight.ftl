@@ -14,10 +14,12 @@ wg-flight-phase-climbing = Climbing
 wg-flight-phase-descending = Descending
 wg-flight-phase-hovering = Hovering
 wg-flight-phase-lift-lost = LIFT LOST: falling
+wg-flight-phase-lift-lost-power = LIFT LOST: engines power-limited
 wg-flight-ready = READY FOR LIFTOFF
 wg-flight-not-ready = NOT READY
 wg-flight-check-lift = Lift
 wg-flight-check-lift-value = { $percent }% / 100%
+wg-flight-check-lift-value-power-limited = { $percent }%, power-limited
 wg-flight-check-power = Power
 wg-flight-check-power-ok = OK, { $power } kW
 wg-flight-check-power-short = Short { $short } kW
@@ -36,17 +38,19 @@ wg-flight-fix-convert-add = Fix: convert all { $convert } ordinary thrusters and
         [one] thruster
        *[other] thrusters
     }.
-wg-flight-fix-power = Fix: add { $short } kW of power supply.
+wg-flight-fix-power = Fix: add { $short } kW of power, or switch off thrusters you don't need on the Engines page.
 wg-flight-hint-grounded = Hold ascend or press Liftoff to take off.
 wg-flight-hint-air = Ascend and descend change altitude.
 wg-flight-hint-orbit = Hold descend to enter the atmosphere.
 
 ## Descent gates
 wg-flight-landing-blocked = Can't set down here. There's something solid under the hull.
+wg-flight-descent-floor-blocked = Can't descend here. A building's upper floor is under the hull.
+wg-flight-hover-helm = The ship is holding above the ground. It hasn't landed. Hold descend at the helm to set it down.
+wg-flight-hover-door = The ship is still in the air. If you step out, you can't climb back in.
 wg-flight-busy = This hull is already under way.
 wg-flight-descent-refused = Atmospheric entry refused.
 wg-flight-lift-warning = Lift is only { $percent }%. Use Enter atmosphere on the console to descend anyway.
-wg-flight-power-warning = Not enough power to hover. Use Enter atmosphere on the console to descend anyway.
 
 ## Confirm dialog
 wg-flight-confirm-title = Atmospheric entry
@@ -56,7 +60,6 @@ wg-flight-confirm-text = { $planet }: lift [color={ $colour }]{ $percent }%[/col
     Hover power: { $power } kW.
 wg-flight-confirm-low-lift = Not enough lift: the hull will sink and can't climb back out.
 wg-flight-confirm-falling = Far too little lift: the hull will fall and crash.
-wg-flight-confirm-power-deficit = Not enough power: thrusters will cut out.
 
 ## Thruster examination
 wg-thruster-atmosphere-mode = Atmosphere mode: half thrust. A landing conversion restores full thrust.
@@ -109,3 +112,4 @@ wg-crash-apc-fault-repaired = You recalibrate the damaged APC regulator. Its out
 
 wg-orbit-flight-refused = There is no air to fly in up here.
 wg-orbit-flight-stopped = There is no air up here and you stop flying.
+wg-orbit-flight-ceiling = The air thins out above you. You can't fly any higher.

@@ -3,13 +3,14 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._Onyx.Targeting;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+// WOLFGATE(LiveFixes): not saved; it belongs to one shot or throw, and its shooter is never in the save
+[RegisterComponent, NetworkedComponent, UnsavedComponent, AutoGenerateComponentState]
 public sealed partial class TargetingSnapshotComponent : Component
 {
     [DataField, AutoNetworkedField]
     public TargetBodyPart RequestedTarget = TargetBodyPart.Torso; // WOLFGATE(Wolfmed): D9: TargetBodyPart.Chest does not exist
 
     // WOLFGATE(Performance): not networked; a thrown item outlives its thrower and sent a deleted entity every state
-    [DataField]
+    [ViewVariables]
     public EntityUid? Shooter;
 }

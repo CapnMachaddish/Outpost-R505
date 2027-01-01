@@ -1,0 +1,27 @@
+# The signs a Tajaran can scratch in a wall, a rock or a door. The set is fixed: a sign is never free text.
+# They all look like the same scratches, and only the examine text of someone who can read them tells them apart.
+
+- type: wgCaravanSign
+  id: WGCaravanSafeWater
+  name: wg-caravan-sign-safe-water
+  order: 1
+
+- type: wgCaravanSign
+  id: WGCaravanDanger
+  name: wg-caravan-sign-danger
+  order: 2
+
+- type: wgCaravanSign
+  id: WGCaravanGoodTrade
+  name: wg-caravan-sign-good-trade
+  order: 3
+
+- type: wgCaravanSign
+  id: WGCaravanSleepHere
+  name: wg-caravan-sign-sleep-here
+  order: 4
+
+- type: wgCaravanSign
+  id: WGCaravanKeepAway
+  name: wg-caravan-sign-keep-away
+  order: 5

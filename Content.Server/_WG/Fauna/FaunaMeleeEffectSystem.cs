@@ -111,7 +111,7 @@ public sealed partial class FaunaMeleeEffectSystem : EntitySystem
             _audio.PlayPvs(ent.Comp.Sound, target);
 
             if (ent.Comp.Effect is { } effect)
-                Spawn(effect, Transform(target).Coordinates);
+                SpawnAttachedTo(effect, Transform(target).Coordinates);
 
             if (ent.Comp.SelfDamage is { } selfDamage)
                 _damageable.TryChangeDamage(ent, selfDamage, true);

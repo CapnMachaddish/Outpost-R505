@@ -3,7 +3,8 @@
 Dialogue NPCs that front real game systems: a vending machine's stock, shipyard console listings, a used ship lot,
 generator refuelling and parcel packing. A customer talks to the trader, picks from the dialogue menu and pays; the
 trader opens a shop, shipyard or used ships window, or answers in speech. A trader behind a table can be reached
-across it.
+across it. Goods that aren't hand items, such as luggage tugs and trolleys, are set down on clear floor beside the
+buyer rather than on the desk (`TraderShopSystem.Delivery.cs`), and go out in a parcel when there is none.
 
 Entry points: `TraderSystem` (dialogue, barter zone, payment and receipts), the services `TraderShopSystem`,
 `TraderShipyardSystem`, `TraderUsedShipsSystem`, `TraderRefuelSystem` and `TraderParcelSystem`, `TraderComponent` and
@@ -18,23 +19,37 @@ so only the cash pays for them: a short counter is refused and nothing is taken.
 Every living trader wears a question mark status icon in the SSD indicator's spot (`TraderIconSystem`, client).
 Station traders are invulnerable and rooted. A killable trader (the wanderers, `killable: true`) keeps the body
 that dies and runs: the wound system ignores damage totals, so it only kills through blood, breath and the organs,
-and `MakeInert` leaves those alone for him. He has an HTN (`WGTraderCompound`) that never fights. `TraderFleeSystem`
-notes whoever hurts him (`TraderFleeComponent`), ends any conversation, refuses to trade with them again and sends
-him, through the HTN's `WGTraderFleeTarget` key, to the safe tile of his own ship farthest from them. He keeps away
-while they stay near and calms down once they are far off or gone. He looks for that tile within 48 tiles of himself,
-so a trader on a planet's ground grid doesn't search the whole world.
+and `MakeInert` leaves those alone for him. He has an HTN (`WGTraderCompound`) that never fights, and numob runs it:
+the `Traders` family (`Resources/Prototypes/_WG/Numob/mob_families.yml`, `always: true`) converts every HTN mob with a
+`Trader` component and gives him `WGTraderBody` and `WGTraderWary` (`Resources/Prototypes/_WG/Traders/numob.yml`). He is
+wary of monsters, and `TraderFleeSystem` spooks him at whoever hurts him: it notes them (`TraderFleeComponent`), ends
+any conversation, refuses to trade with them again and startles his wary state (`MobWarySystem.Startle`), even at
+someone of his own faction. Numob's morale flee state runs him off, he holds and watches, then walks back to his
+stall. `TraderFleeSystem.Spook` is also how Cowardice runs him from a drawn gun.
 
 The planet roadside traders add three services. `TraderVehicleRepairSystem` (the mechanic, `RepairVehicle`) quotes the
 nearest damaged vehicle parked within 16 m by its missing integrity times a share of its appraised value, and makes
 the frame and every fitted part whole once paid. `TraderGoodsPaymentComponent` (the innkeeper) lets goods on the
 counter, organs here, pay at half their appraisal for whatever cash leaves, with the rest back as change.
-`TraderDevourSystem` (the innkeeper again) walks him, through `WGTraderMealTarget` in `WGTraderDevourCompound`, to anyone
-dead or downed within 12 m of his post, eats them with his `Devourer`, and gives them all back up when he dies.
+`TraderDevourSystem` (the innkeeper again) picks anyone dead or downed within 12 m of his post (his numob leash home,
+which moves with his grid); the Approach and Eat devour branches of `WGTraderCompound` walk him there and eat them
+with his `Devourer`, he stays awake for it with no player near (`NPCStayAwakeEvent`), and he gives them all back up
+when he dies.
 
 On a commanded ship (ShipCommand), the shop quotes each customer through its price rules (the Counter service):
 the catalogue shows each line's quoted price, checkout charges the sum of the lines as shown and lists them so on the
 receipt, goods are taxed at what they sold for and carry the ship's bargain mark when that is below the line's price,
 so they resell for no more, and each sale is recorded as service use.
+
+`TraderLitterSystem` clears what is left lying within 3 tiles of a trader: receipts, and the ID cards and PDAs of NPCs,
+after `wg.traders.litter_time` (120 seconds, 0 is off). The time starts again whenever one is put down. An NPC's card
+dropped anywhere else goes after `wg.traders.npc_card_time` (600 seconds, 0 is off) with no player within 16 tiles.
+`TraderLitterComponent` marks these items when they are made: `PrintReceipt`, any mob dressed by a `Loadout` component,
+and NPC crews in `WGCrewAccessSystem`. ID cards hold no money. Most of the cards at the used ship salesman come off sold
+ships, since the shipyard puts every ID card, PDA and banknote aboard at the feet of whoever buys the ship. Kept are
+cards stamped to a player, renamed, or that have held a ship deed, agent and syndicate cards, contract items, and PDAs
+with anything added or an uplink balance. The marks are never saved with a map or ship.
+A cyborg ID card nobody has used counts as an NPC's once the module it came with is gone.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -48,10 +63,13 @@ so they resell for no more, and each sale is recorded as service use.
 - [`Content.Server/_WG/Traders/TraderEvents.cs`](TraderEvents.cs)
 - [`Content.Server/_WG/Traders/TraderFleeComponent.cs`](TraderFleeComponent.cs)
 - [`Content.Server/_WG/Traders/TraderFleeSystem.cs`](TraderFleeSystem.cs)
+- [`Content.Server/_WG/Traders/TraderLitterComponent.cs`](TraderLitterComponent.cs)
+- [`Content.Server/_WG/Traders/TraderLitterSystem.cs`](TraderLitterSystem.cs)
 - [`Content.Server/_WG/Traders/TraderParcelSystem.cs`](TraderParcelSystem.cs)
 - [`Content.Server/_WG/Traders/TraderRefuelSystem.cs`](TraderRefuelSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShipyardSystem.cs`](TraderShipyardSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShopSystem.cs`](TraderShopSystem.cs)
+- [`Content.Server/_WG/Traders/TraderShopSystem.Delivery.cs`](TraderShopSystem.Delivery.cs)
 - [`Content.Server/_WG/Traders/TraderSystem.cs`](TraderSystem.cs)
 - [`Content.Server/_WG/Traders/TraderUsedShipsSystem.cs`](TraderUsedShipsSystem.cs)
 - [`Content.Server/_WG/Traders/TraderVehicleRepairSystem.cs`](TraderVehicleRepairSystem.cs)
@@ -61,6 +79,7 @@ so they resell for no more, and each sale is recorded as service use.
 - [`Content.Shared/_WG/Traders/IdCardOwnerComponent.cs`](../../../Content.Shared/_WG/Traders/IdCardOwnerComponent.cs)
 - [`Content.Shared/_WG/Traders/InteractionRangeBonusEvent.cs`](../../../Content.Shared/_WG/Traders/InteractionRangeBonusEvent.cs)
 - [`Content.Shared/_WG/Traders/TraderComponent.cs`](../../../Content.Shared/_WG/Traders/TraderComponent.cs)
+- [`Content.Shared/_WG/Traders/TraderCVars.cs`](../../../Content.Shared/_WG/Traders/TraderCVars.cs)
 - [`Content.Shared/_WG/Traders/TraderDevourComponent.cs`](../../../Content.Shared/_WG/Traders/TraderDevourComponent.cs)
 - [`Content.Shared/_WG/Traders/TraderDialoguePrototype.cs`](../../../Content.Shared/_WG/Traders/TraderDialoguePrototype.cs)
 - [`Content.Shared/_WG/Traders/TraderGoodsPaymentComponent.cs`](../../../Content.Shared/_WG/Traders/TraderGoodsPaymentComponent.cs)
@@ -89,6 +108,7 @@ so they resell for no more, and each sale is recorded as service use.
 
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderDamageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderDamageTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderIronmanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderIronmanTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Traders/TraderLitterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderLitterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderRoadsideServicesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderRoadsideServicesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs)
@@ -110,6 +130,8 @@ so they resell for no more, and each sale is recorded as service use.
 - [`Resources/Prototypes/_WG/Traders/flatpack_trader.yml`](../../../Resources/Prototypes/_WG/Traders/flatpack_trader.yml)
 - [`Resources/Prototypes/_WG/Traders/fuel_technician.yml`](../../../Resources/Prototypes/_WG/Traders/fuel_technician.yml)
 - [`Resources/Prototypes/_WG/Traders/htn.yml`](../../../Resources/Prototypes/_WG/Traders/htn.yml)
+- [`Resources/Prototypes/_WG/Traders/numob.yml`](../../../Resources/Prototypes/_WG/Traders/numob.yml)
+- [`Resources/Prototypes/_WG/Traders/numob_family.yml`](../../../Resources/Prototypes/_WG/Traders/numob_family.yml)
 - [`Resources/Prototypes/_WG/Traders/parcel.yml`](../../../Resources/Prototypes/_WG/Traders/parcel.yml)
 - [`Resources/Prototypes/_WG/Traders/salvage_trader.yml`](../../../Resources/Prototypes/_WG/Traders/salvage_trader.yml)
 - [`Resources/Prototypes/_WG/Traders/shipyard_dealer.yml`](../../../Resources/Prototypes/_WG/Traders/shipyard_dealer.yml)
@@ -147,7 +169,6 @@ so they resell for no more, and each sale is recorded as service use.
 - [`Content.Server/KillTracking/KillTrackerComponent.cs`](../../KillTracking/KillTrackerComponent.cs): not saved; its class keys can't be YAML keys, so it failed the ship copy
 - [`Content.Server/NPC/Components/NPCRetaliationComponent.cs`](../../NPC/Components/NPCRetaliationComponent.cs): not saved; missing attackers collide as "invalid" keys and fail the ship copy
 - [`Content.Server/NPC/HTN/HTNSystem.cs`](../../NPC/HTN/HTNSystem.cs)
-  - log and drop this NPC's brain instead of rethrowing, which ended the loop for every NPC.
   - one broken NPC must not take the whole update loop down with it.
   - NPCs from a loaded grid need their blackboard Owner set on startup
 - [`Content.Shared/_Shitmed/Body/Part/BodyPartAppearanceComponent.cs`](../../../Content.Shared/_Shitmed/Body/Part/BodyPartAppearanceComponent.cs): saved as layerType; "type" is the key the save uses for the component itself, so it failed

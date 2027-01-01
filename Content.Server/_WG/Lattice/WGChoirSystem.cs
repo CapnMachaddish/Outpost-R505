@@ -5,11 +5,14 @@ using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.EUI;
 using Content.Server.Roles;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Life;
 using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Roles;
 using Content.Shared.Traits.Assorted;
 using Robust.Shared.Random;
@@ -54,6 +57,7 @@ public sealed partial class WGChoirSystem : EntitySystem
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private Content.Server._WG.Ghost.GhostNoticeSystem _ghostNotice = default!;
 
     public const string Faction = "WGChoir";
@@ -119,7 +123,17 @@ public sealed partial class WGChoirSystem : EntitySystem
         if (HasComp<WGChoirMemberComponent>(mob))
             return;
 
-        EnsureComp<WGChoirMemberComponent>(mob);
+        // The song gets its new voice back on its feet; members can't be revived, so one left down would just die.
+        // Healed before the Unrevivable mark goes on, in case a rejuvenate clears it. The heal leaves loose body parts
+        // alone, which may be anyone's, and switches revives off, which is put back when they leave.
+        var member = EnsureComp<WGChoirMemberComponent>(mob);
+        if (_mobState.IsCritical(mob) || HasComp<WolfmedDownedComponent>(mob))
+        {
+            var thresholds = CompOrNull<MobThresholdsComponent>(mob);
+            member.AllowRevivesBefore = thresholds?.AllowRevives;
+            RaiseLocalEvent(mob, new RejuvenateEvent { WGCleanupLooseParts = false });
+        }
+
         _factions.AddFaction((mob, null), Faction);
         var unrevivable = EnsureComp<UnrevivableComponent>(mob);
         unrevivable.ReasonMessage = "wg-choir-unrevivable";
@@ -251,12 +265,21 @@ public sealed partial class WGChoirSystem : EntitySystem
         Answer(mob, _random.Prob(AbominationChance));
     }
 
-    /// <summary>Answers with a known outcome. A body that can't turn Remade, such as a cyborg's or a protected one, always joins.</summary>
+    /// <summary>
+    /// Answers with a known outcome. A body that can never turn Remade, such as a cyborg's, always joins; one only
+    /// necrotoxin keeps from turning loses the offer instead.
+    /// </summary>
     public void Answer(EntityUid mob, bool abomination)
     {
-        if (!abomination || !_conversion.CanConvert(mob, once: true))
+        if (!abomination || !_conversion.CanConvert(mob, once: true, ignoreNecrotoxin: true))
         {
             Join(mob);
+            return;
+        }
+
+        if (!_conversion.CanConvert(mob, once: true))
+        {
+            Withdraw(mob);
             return;
         }
 
@@ -269,6 +292,19 @@ public sealed partial class WGChoirSystem : EntitySystem
         _mobState.ChangeMobState(mob, MobState.Dead);
         if (_rising.Raise(mob, false))
             _ghostNotice.Notify(mob, Content.Server._WG.Ghost.GhostNoticeKind.Choir, Loc.GetString("wg-ghost-notice-choir-turning", ("player", mob)));
+    }
+
+    /// <summary>Takes the offer back from a body the toss would have turned Remade, had necrotoxin not protected it.</summary>
+    private void Withdraw(EntityUid mob)
+    {
+        RemComp<WGChoirOfferComponent>(mob);
+        _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(mob):player} answered the Choir, but necrotoxin kept them from turning Remade");
+        _chat.SendAdminAlert(mob, Loc.GetString("wg-choir-admin-withdrawn"));
+        if (!_player.TryGetSessionByEntity(mob, out var session))
+            return;
+
+        _popup.PopupEntity(Loc.GetString("wg-choir-withdrawn-popup"), mob, session, PopupType.LargeCaution);
+        Tell(session, Loc.GetString("wg-choir-withdrawn"));
     }
 
     private void OnOfferShutdown(Entity<WGChoirOfferComponent> ent, ref ComponentShutdown args)
@@ -288,6 +324,9 @@ public sealed partial class WGChoirSystem : EntitySystem
         // Taken out of the Choir, they can be revived again.
         if (TryComp<UnrevivableComponent>(ent.Owner, out var unrevivable) && unrevivable.ReasonMessage == "wg-choir-unrevivable")
             RemComp<UnrevivableComponent>(ent.Owner);
+
+        if (ent.Comp.AllowRevivesBefore is { } allowRevives)
+            _thresholds.SetAllowRevives(ent.Owner, allowRevives);
     }
 
     private void OnMarkExamined(Entity<WGChoirMarkComponent> ent, ref ExaminedEvent args)

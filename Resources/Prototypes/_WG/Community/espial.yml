@@ -1,0 +1,42 @@
+# Author
+# MacaroniCritter (Discord, Github)
+
+- type: vessel
+  id: WGEspial
+  parent: BaseVessel
+  name: 'HI Espial'
+  description: 'The Bold. This is a luxury-class inquisitor boasting a full command and research suite, a kitchen, bar, and garden, and enough thrust to haul two standard vessels in its inner dock. Since the Unmooring, this model has been refitted with a drift stabilizer to ward off the grasp of the deepest anomalies beyond the Anchors. It is armed with a centered AK800, M40 Prospector, and four Prometheus Laser Cannons, with an MS-100 and CTLA-50 included. Any travelling beyond Detune still warrants a writ from the bench.'
+  price: 554432 # appraised at 462027
+  category: Large # 1157 tiles
+  group: Shipyard
+  shuttlePath: /SharedMaps/_WG/Community/espial.yml
+  tags:
+  - WGAiVessel
+  guidebookPage: null
+  class:
+  - Capital
+  - Expedition
+  - Science
+  - Civilian
+  engine:
+  - Plasma
+  - Uranium
+
+- type: gameMap
+  id: WGEspial
+  mapName: 'HI Espial'
+  mapPath: /SharedMaps/_WG/Community/espial.yml
+  isGrid: true
+  minPlayers: 0
+  stations:
+    WGEspial:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Espial CIV{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ 0, 0 ]

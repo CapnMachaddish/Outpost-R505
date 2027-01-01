@@ -1,5 +1,7 @@
 # PlanetPois
 
+Places on the planets: the camps, dungeons and other sites each world gets every round, and the roads between them.
+
 Randomized ground points of interest and connecting routes are generated before a planet preloads.
 `WGPlanetPoiSystem` draws procedural dungeons or single-grid authored maps from `wgPlanetPoiTable`,
 reserves their footprints and connects every non-isolated site before biome terrain loads. Asclepiu
@@ -17,6 +19,7 @@ the lobby), and site, wreck and camp maps are read and parsed on the thread pool
 bare entities, saved with nothing but where they stand and named by nothing else (walls, rock, cables, water), are
 taken out of the load and spawned after it within the budget; a fixed city's are spawned straight onto the world once
 the rest of its level is merged, so neither the load nor the merge carries twenty thousand of them in one tick. The
+load of what is left is stepped too (`StepGridAsync`). The
 room atlases a site's dungeon draws on are loaded the same way before its dungeon job runs, which would otherwise load
 each in one go (`WGPlanetPoiSystem.Atlases`). The road planner, seconds of work on a big world, runs on the thread pool
 once the world's water has been found within the budget. A site of more than `wg.planet_merge_slice_tiles` (2048)
@@ -52,13 +55,23 @@ Merak have one each (`road_dressing.yml`).
 A network's `tunnels` (`WGPlanetPoiSystem.Tunnels`) wall one or two straight stretches of road in the world's rock and roof
 them over: dark, with webs and bones along the edges and lurkers inside (`tunnels.yml`: giant spiders and the world's
 risen wreck crew). A tunnel keeps off the sites and clear of bends and junctions, and a footpath meeting the road
-inside one leaves a gap in its wall. Every road world has them.
+inside one leaves a gap in its wall. Every road world has them; where no clear stretch is `minLength` long, one half as
+long will do.
 
 A table's `wrecks` (`WGPlanetPoiSystem.Wrecks`, themes in `wrecks.yml`) crash a few vessels off the roads, torn open
 and reclaimed by the world, with its wildlife and what's left of the crew inside: spacers dressed for that world who
-rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). About half the wrecks still have something in the hold
+rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). A hull torn down to no open deck is dropped and
+another vessel drawn, up to four in all. About half the wrecks still have something in the hold
 (`wreck_loot.yml`): a crate with a ship gun flatpack and the hardpoint it mounts on, or a crate of gunnery co-processor
-chips (`_WG/GunneryChips`).
+chips (`_WG/GunneryChips`). The hulls are any a shipyard sells in the sizes given, unless `vessels` names them, as a
+navy's ships are named whether or not they are for sale. A table may have a second set, `derelicts`, with a theme and
+hulls of its own beside the first; the pocket worlds use it (Rests module). A theme with no wildlife still has its
+hold and its crew. `WreckAdrift` does a wreck's damage to a hull loaded in open space and leaves it a ship: Rests
+uses it for the derelicts in its pockets.
+
+A placed wreck or camp hull is settled into the ground (`SettleWreck`): a city grid and z-level anchor with a static
+body, inherent gravity and a roof over every tile, and no shuttle. If one leaves its world's layers however it got out,
+`WGPlanetWreckReleaseSystem` undoes all of that, so it is a vessel again in space and its engines join its banks.
 
 A table's `camps` (`WGPlanetPoiSystem.Camps`, `camps.yml`) set a ship down intact and square to the world beside a
 road, just off the shoulder of a straight stretch and nose to it, where whoever drives by sees it (out in the open
@@ -68,7 +81,9 @@ ring of cover once the ground there exists. Every prop claims the ground it cove
 tile when unset; a tent is 3 by 4 tiles), so tents, fires, cover and guards never lie on each other. Dwelling sites (`dwelling: true`, such as the houses) may get a resident. Every world has a Reaver encampment (Ashfall Reaver raiders) and an ADS
 control site (ADS automatons); the hold has loot of the same kind as the wrecks'. Camps are placed before the wrecks,
 and each tries every hull it may be built round, in a random order, before it is left out: on a small, wet world such
-as Carcinoma only the smallest hull may still find room.
+as Carcinoma only the smallest hull may still find room. A camp with `leader: true` (the Reavers, the ADS and the crazy
+camp) marks its first guard aboard, else its first guard or resident set round it, with `WGPlanetCampLeaderComponent`;
+a guard who leads fights at `leaderSkill` (Elite). Planetary Warrants post bounties on them.
 
 Once the ground exists, a table's `vehicles` (`WGPlanetPoiSystem.Vehicles`, `vehicles.yml`) park a few working
 trucks, vans and the odd humvee by the roads and out in the open, part-fuelled, with the key on the driver's seat; in
@@ -79,7 +94,7 @@ along points traced down the centreline: Verda (Asclepiu) and Merak each have a 
 
 An authored site's `below` is a level under it, such as a basement: it is laid on the world's level under the ground
 (the cavern, or the rock a city adds) in the site's frame and turn, clearing the rock there, and the site's floor is
-opened over its stairs (`WGPlanetPoiSystem.LayBelow`). With no level under the ground the site goes without it.
+opened over its stairs (`WGPlanetPoiSystem.LayBelowAsync`). With no level under the ground the site goes without it.
 
 An isolated site with `trail: true` stands off the roads and gets a footpath instead (`WGPlanetPoiSystem.Trails`,
 routed by `WGPlanetTrailPlanner`): a wandering track of the network's `trailTile`, a tile or two wide, from just
@@ -100,6 +115,11 @@ garage and the roadside inn sit on their own stretch of road (always on Verda, s
 repairs a vehicle parked out front and sells delivery beacons and repair boxes, and the innkeeper takes organs as
 payment, sells a few, and eats whoever is left dead in his inn.
 
+A sealed room built on a planet keeps its own air (`WGTerrainAtmosphereSystem`); nothing refreshes it. The mechanic's
+garage lights run only off a J.R.P.A.C.M.A.N. in the shop, which exhausts carbon dioxide, so a passive vent beside it
+piped to one out front trades the room's air with the outside (`MechanicShopAirTest`). The inn's generator stands
+outside and the gas station has none; their traders only breathe, which takes most of a day or longer to foul their rooms.
+
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -117,6 +137,7 @@ payment, sells a few, and eats whoever is left dead in his inn.
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Loading.cs`](WGPlanetPoiSystem.Loading.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.MergeSlices.cs`](WGPlanetPoiSystem.MergeSlices.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Network.cs`](WGPlanetPoiSystem.Network.cs)
+- [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Operations.cs`](WGPlanetPoiSystem.Operations.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Roamers.cs`](WGPlanetPoiSystem.Roamers.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Rotation.cs`](WGPlanetPoiSystem.Rotation.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Trails.cs`](WGPlanetPoiSystem.Trails.cs)
@@ -125,6 +146,7 @@ payment, sells a few, and eats whoever is left dead in his inn.
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Wrecks.cs`](WGPlanetPoiSystem.Wrecks.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetRoadPlanner.cs`](WGPlanetRoadPlanner.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetTrailPlanner.cs`](WGPlanetTrailPlanner.cs)
+- [`Content.Server/_WG/PlanetPois/WGPlanetWreckReleaseSystem.cs`](WGPlanetWreckReleaseSystem.cs)
 - [`Content.Server/_WG/PlanetPois/WGRoadDressingPlanner.cs`](WGRoadDressingPlanner.cs)
 - [`Content.Server/_WG/PlanetPois/WGZombifyOnSpawnSystem.cs`](WGZombifyOnSpawnSystem.cs)
 
@@ -141,9 +163,9 @@ payment, sells a few, and eats whoever is left dead in his inn.
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/CampDeckTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/CampDeckTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/CarcinomaPoiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/CarcinomaPoiTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/GreenhouseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/GreenhouseTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/PlanetPois/MechanicShopAirTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/MechanicShopAirTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PdvCacheLootTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PdvCacheLootTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetCampTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetCampTest.cs)
-- [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetHiveCampTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetHiveCampTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiContentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiContentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiLegacyNetworkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiLegacyNetworkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiNetworkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiNetworkTest.cs)
@@ -158,6 +180,7 @@ payment, sells a few, and eats whoever is left dead in his inn.
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetRoadPlannerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetRoadPlannerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetTrailPlannerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetTrailPlannerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetVehicleSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetVehicleSpawnTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckReleaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckReleaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/RoadsideSitesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/RoadsideSitesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/SettledHullLiftoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/SettledHullLiftoffTest.cs)

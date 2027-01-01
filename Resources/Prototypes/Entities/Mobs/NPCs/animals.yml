@@ -1000,7 +1000,10 @@
     growthDelay: 30
   - type: ExaminableHunger
   - type: Hunger
-    baseDecayRate: 10 # always hungry
+    # WOLFGATE START: cows use normal hunger, so a fed cow stays above Okay long enough to give milk and breed
+    # Monolith made cows always hungry on purpose (Monolith #4327), for no particularly good reason that it stated.
+    # baseDecayRate: 10 # always hungry
+    # WOLFGATE END
     starvingSlowdownModifier: 1  
   - type: Butcherable
     spawned:
@@ -1459,6 +1462,7 @@
   description: The genetic bipedal ancestor of... Uh... Something. Yeah, there's definitely something on the station that descended from whatever this is.
   abstract: true
   components:
+  - type: XenoVacTarget # WOLFGATE(Xenobiology): the xenovac clears up dead monkeys and kobolds
   - type: CombatMode
   # Shitmed Change Start
   - type: SurgeryTarget

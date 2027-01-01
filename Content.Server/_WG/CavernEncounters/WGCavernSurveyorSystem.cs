@@ -1,3 +1,5 @@
+using Content.Server.NPC.HTN;
+using Content.Server._WG.Numob;
 using System.Numerics;
 using Content.Server.Chat.Systems;
 using Content.Server.Stack;
@@ -19,11 +21,22 @@ namespace Content.Server._WG.CavernEncounters;
 
 /// <summary>
 /// The lost surveyor follows whoever offers to lead him (activate him), comes along when they climb or drop a level,
-/// and pays whoever brought him once he stands alive on the ground above his cavern.
+/// and pays whoever brought him once he stands alive on the ground above his cavern. The follow and the walk off are
+/// <see cref="MobCommandSystem"/> commands under <see cref="CommandIssuer"/>.
 /// </summary>
 public sealed partial class WGCavernSurveyorSystem : EntitySystem
 {
+    /// <summary>The <see cref="MobCommandSystem"/> issuer of the surveyor's follow and walk off.</summary>
+    public const string CommandIssuer = "cavern-surveyor";
+
+    /// <summary>How close behind his leader he keeps.</summary>
+    private const float FollowRange = 2f;
+
+    /// <summary>Tiles he walks off once paid.</summary>
+    private const float LeaveDistance = 15f;
+
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private MobCommandSystem _commands = default!;
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -32,7 +45,7 @@ public sealed partial class WGCavernSurveyorSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StackSystem _stack = default!;
-    [Dependency] private WGCavernWalkerSystem _walker = default!;
+    [Dependency] private HTNSystem _htn = default!;
 
     /// <summary>Whoever is paid must stand within this many tiles of him.</summary>
     private const float PayRange = 10f;
@@ -49,6 +62,14 @@ public sealed partial class WGCavernSurveyorSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<WGCavernSurveyorComponent, ActivateInWorldEvent>(OnActivate);
+        SubscribeLocalEvent<WGCavernSurveyorComponent, MobCommandEndedEvent>(OnCommandEnded);
+    }
+
+    /// <summary>His follow ended: the leader is gone or dead, he was paid, or another order took its place.</summary>
+    private void OnCommandEnded(Entity<WGCavernSurveyorComponent> ent, ref MobCommandEndedEvent args)
+    {
+        if (args.Issuer == CommandIssuer && args.Kind == MobCommandKind.Follow)
+            ent.Comp.Leader = null;
     }
 
     private void OnActivate(Entity<WGCavernSurveyorComponent> ent, ref ActivateInWorldEvent args)
@@ -60,14 +81,26 @@ public sealed partial class WGCavernSurveyorSystem : EntitySystem
         Lead(ent, args.User);
     }
 
+    /// <summary>Whom the surveyor is following out, if anyone.</summary>
+    public EntityUid? Leader(EntityUid uid)
+    {
+        return TryComp<WGCavernSurveyorComponent>(uid, out var surveyor) && !surveyor.Paid
+            && surveyor.Leader is { } leader && !TerminatingOrDeleted(leader)
+            ? leader
+            : null;
+    }
+
     /// <summary>Has the surveyor follow someone out.</summary>
     public void Lead(Entity<WGCavernSurveyorComponent> ent, EntityUid leader)
     {
         if (ent.Comp.Leader == leader)
             return;
 
+        // Given first: the follow it replaces ends and lets go of the old leader.
+        if (!_commands.Command(ent, MobCommand.Follow(leader, FollowRange, issuer: CommandIssuer)))
+            return;
+
         ent.Comp.Leader = leader;
-        _walker.Follow(ent, leader);
         _popup.PopupEntity(Loc.GetString("wg-cavern-surveyor-follows", ("surveyor", ent.Owner)), ent, leader);
         _chat.TrySendInGameICMessage(ent, Loc.GetString("wg-cavern-surveyor-led"), InGameICChatType.Speak,
             hideChat: false, hideLog: true, ignoreActionBlocker: true);
@@ -127,7 +160,7 @@ public sealed partial class WGCavernSurveyorSystem : EntitySystem
             return;
 
         _transform.SetMapCoordinates(ent, new MapCoordinates(leaderPosition, leaderXform.MapID));
-        _walker.Follow(ent, leader);
+        Replan(ent);
     }
 
     /// <summary>Pays his leader, or the nearest player if the leader isn't by him, once he is on the surface.</summary>
@@ -169,8 +202,16 @@ public sealed partial class WGCavernSurveyorSystem : EntitySystem
         if (ent.Comp.Reward > 0)
             _stack.SpawnMultiple("SpaceCash", ent.Comp.Reward, who);
 
-        _walker.Stop(ent);
         var angle = _random.NextFloat(MathF.Tau);
-        _walker.WalkTo(ent, xform.Coordinates.Offset(new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * 15f));
+        var to = xform.Coordinates.Offset(new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * LeaveDistance);
+        if (!_commands.Command(ent, MobCommand.MoveTo(to, fight: false, issuer: CommandIssuer)))
+            _commands.Clear(ent, CommandIssuer);
+    }
+
+    /// <summary>Has the NPC plan again now, as what this system has it doing changed.</summary>
+    private void Replan(EntityUid uid)
+    {
+        if (TryComp<HTNComponent>(uid, out var htn))
+            _htn.Replan(htn);
     }
 }

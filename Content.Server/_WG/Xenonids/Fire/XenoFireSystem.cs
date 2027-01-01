@@ -1,6 +1,8 @@
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._WG.RMCCore.Map;
+using Content.Shared._WG.Xenonids.Construction;
 using Content.Shared._WG.Xenonids.Fire;
+using Content.Shared.Damage;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Robust.Shared.Timing;
@@ -29,10 +31,18 @@ public sealed partial class XenoFireSystem : EntitySystem
         _flammableQuery = GetEntityQuery<FlammableComponent>();
         _weedsBurnQuery = GetEntityQuery<XenoWeedsBurnComponent>();
 
+        SubscribeLocalEvent<XenoConstructComponent, GetFireProtectionEvent>(OnResinBurn);
         SubscribeLocalEvent<RMCImmuneToIgnitionComponent, TryIgniteEvent>(OnImmuneTryIgnite);
         SubscribeLocalEvent<RMCImmuneToFireTileDamageComponent, GetFireProtectionEvent>(OnImmuneGetFireProtection);
         SubscribeLocalEvent<XenoWeedsBurnComponent, IgnitedEvent>(OnWeedsIgnited);
         SubscribeLocalEvent<XenoWeedsBurnComponent, ExtinguishedEvent>(OnWeedsExtinguished);
+    }
+
+    /// <summary>Ordinary resin still burns easily when set alight. Reflective resin has its own modifier.</summary>
+    private void OnResinBurn(Entity<XenoConstructComponent> ent, ref GetFireProtectionEvent args)
+    {
+        if (TryComp<DamageableComponent>(ent, out var damage) && damage.DamageModifierSetId?.Id == "Resin")
+            args.Multiplier *= 1.5f;
     }
 
     private void OnWeedsIgnited(Entity<XenoWeedsBurnComponent> ent, ref IgnitedEvent args)

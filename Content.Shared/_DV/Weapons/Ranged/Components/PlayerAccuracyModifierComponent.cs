@@ -22,4 +22,13 @@ public sealed partial class PlayerAccuracyModifierComponent : Component
     /// </summary>
     [DataField]
     public float MaxSpreadAngle = 180f;
+
+    // WOLFGATE(Weapons) START: the multiplier applies to the spread the gun has in hand
+    /// <summary>
+    /// Multiplies the spread before a two-handed grip takes its share off, which makes a gripped gun far worse than
+    /// <see cref="SpreadMultiplier"/> says.
+    /// </summary>
+    [DataField]
+    public bool BeforeGrip;
+    // WOLFGATE END
 }

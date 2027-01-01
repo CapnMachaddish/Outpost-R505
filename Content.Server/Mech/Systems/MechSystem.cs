@@ -29,6 +29,7 @@ using Robust.Shared.Player;
 using Content.Shared.Whitelist;
 using Content.Shared.Mobs.Components; // Frontier
 using Content.Shared.NPC.Components; // Frontier
+using Content.Shared.NPC.Systems; // WOLFGATE(Performance)
 using Content.Shared.Mobs;
 using Content.Shared.Movement.Systems;
 using Content.Shared.PowerCell.Components; // Frontier
@@ -49,6 +50,7 @@ public sealed partial class MechSystem : SharedMechSystem
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private SharedToolSystem _toolSystem = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private NpcFactionSystem _wgFactions = default!; // WOLFGATE(Performance)
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -271,6 +273,9 @@ public sealed partial class MechSystem : SharedMechSystem
         if (args.Cancelled || args.Handled)
             return;
 
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(args.User, args.User)) // WOLFGATE(CharacterSize): not with someone on your shoulders
+            return;
+
         if (_whitelistSystem.IsWhitelistFail(component.PilotWhitelist, args.User))
         {
             _popup.PopupEntity(Loc.GetString("mech-no-enter", ("item", uid)), args.User);
@@ -285,6 +290,7 @@ public sealed partial class MechSystem : SharedMechSystem
             var factionMech = EnsureComp<NpcFactionMemberComponent>(uid);
             if (faction.Factions != null)
                 factionMech.Factions = faction.Factions;
+            _wgFactions.WgFactionsShared((uid, factionMech), (args.User, faction)); // WOLFGATE(Performance): searches go by the pilot's factions at once
         }
         // Frontier
 

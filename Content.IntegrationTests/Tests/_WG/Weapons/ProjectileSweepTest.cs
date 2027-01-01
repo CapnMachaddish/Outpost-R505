@@ -51,14 +51,14 @@ public sealed class ProjectileSweepTest
                 grid = MakeGrid(entities, maps, map.MapId, 5);
                 for (var y = 0; y < 5; y++)
                 {
-                    entities.SpawnEntity("WallSolid", new EntityCoordinates(grid, new Vector2(0.5f, y + 0.5f)));
+                    entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, new Vector2(0.5f, y + 0.5f)));
                 }
 
                 var middle = new EntityCoordinates(grid, new Vector2(3.5f, 2.5f));
-                holder = entities.SpawnEntity("MobHuman", middle);
-                held = entities.SpawnEntity(Arrow, middle);
+                holder = entities.SpawnAttachedTo("MobHuman", middle);
+                held = entities.SpawnAttachedTo(Arrow, middle);
                 // Lying just short of the wall the ship is about to move towards.
-                loose = entities.SpawnEntity(Arrow, new EntityCoordinates(grid, new Vector2(1.25f, 1.5f)));
+                loose = entities.SpawnAttachedTo(Arrow, new EntityCoordinates(grid, new Vector2(1.25f, 1.5f)));
                 Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(holder, held), Is.True);
             });
 

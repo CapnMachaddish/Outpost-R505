@@ -34,6 +34,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
+using Content.Shared.Ghost;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Popups;
@@ -297,7 +298,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         args.Handled = true;
         if (_net.IsServer)
         {
-            var weeds = Spawn(args.Prototype, coordinates);
+            var weeds = SpawnAttachedTo(args.Prototype, coordinates);
             _adminLogs.Add(LogType.Action, $"Xeno {ToPrettyString(xeno):xeno} planted weeds {ToPrettyString(weeds):weeds} at {coordinates}"); // WOLFGATE: no RMC log types here
             _hive.SetSameHive(xeno.Owner, weeds);
         }
@@ -381,7 +382,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            var newWeeds = Spawn(toSpawn, coordinates);
+            var newWeeds = SpawnAttachedTo(toSpawn, coordinates);
             _adminLogs.Add(LogType.Action, $"Xeno {ToPrettyString(xeno):xeno} planted weeds {ToPrettyString(newWeeds):weeds} at {coordinates}"); // WOLFGATE: no RMC log types here
             _hive.SetSameHive(xeno.Owner, newWeeds);
 
@@ -472,6 +473,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             if (!inRange)
                 return;
 
+            if (_xenoWeeds.BlocksCavernAccess(snapped, xeno.Owner))
+                return;
+
             var cost = upgradeable.Comp.Cost; // WOLFGATE: areas are cut, so no resin density cost
 
             if (!hasBoost && !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, cost))
@@ -490,7 +494,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             {
                 BeginStructureUpgrade(upgradeable);
                 Del(upgradeable);
-                var spawn = Spawn(to, snapped);
+                var spawn = SpawnAttachedTo(to, snapped);
                 _hive.SetSameHive(xeno.Owner, spawn);
             }
             finally
@@ -532,17 +536,18 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         var entityCoords = GetCoordinates(coordinates);
         EntityUid? effect = null;
 
-        var buildMult = GetBuildSpeed(choice) ?? 1;
+        var speed = GetBuildSpeed(choice);
+        var buildMult = speed?.BuildTimeMult ?? 1;
         buildMult *= GetDesignNodeBuildTimeMultiplier(xeno.Owner, args.Target, choice);
 
         if (hasBoost && _queenBoostQuery.TryComp(xeno.Owner, out var boostComp))
             buildMult *= boostComp.BuildSpeedMultiplier;
 
-        var finalBuildTime = xeno.Comp.BuildDelay * buildMult;
+        var finalBuildTime = (speed?.BaseTime ?? xeno.Comp.BuildDelay) * buildMult;
 
         if (_net.IsServer && _prototype.HasIndex(effectId))
         {
-            effect = Spawn(effectId, entityCoords);
+            effect = SpawnAttachedTo(effectId, entityCoords);
             RaiseNetworkEvent(new XenoConstructionAnimationStartEvent(GetNetEntity(effect.Value), GetNetEntity(xeno), finalBuildTime), Filter.PvsExcept(effect.Value));
         }
 
@@ -622,7 +627,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 }
             }
 
-            var structure = Spawn(structureToSpawn, coordinates);
+            var structure = SpawnAttachedTo(structureToSpawn, coordinates);
             _hive.SetSameHive(xeno.Owner, structure);
             AlignDoorToWalls(structure, coordinates);
             if (TryComp(structure, out DesignNodeComponent? nodeComp))
@@ -778,7 +783,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return;
 
         var coordinates = target.SnapToGrid(EntityManager, _mapSystem);
-        var structure = Spawn(args.StructureId, coordinates);
+        var structure = SpawnAttachedTo(args.StructureId, coordinates);
 
         _hive.SetSameHive(xeno.Owner, structure);
         AlignDoorToWalls(structure, coordinates);
@@ -823,6 +828,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return;
 
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
+        if (_xenoWeeds.BlocksCavernAccess(transform.Coordinates, args.User))
+            return;
+
         var plasmaLeft = node.PlasmaCost - node.PlasmaStored;
 
         if (hasBoost)
@@ -892,7 +900,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             floorWeeds = _xenoWeeds.GetWeedsOnFloor(transform.Coordinates);
         }
 
-        var spawn = Spawn(node.Spawn, transform.Coordinates);
+        var spawn = SpawnAttachedTo(node.Spawn, transform.Coordinates);
 
         var hive = _hive.GetHive(target);
         _hive.SetHive(spawn, hive);
@@ -922,6 +930,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
     private void OnHiveConstructionNodeExamined(Entity<HiveConstructionNodeComponent> node, ref ExaminedEvent args)
     {
+        if (!HasComp<XenoComponent>(args.Examiner) && !HasComp<GhostComponent>(args.Examiner))
+            return;
+
         var plasmaLeft = node.Comp.PlasmaCost - node.Comp.PlasmaStored;
         args.PushMarkup(Loc.GetString("cm-xeno-construction-plasma-left", ("construction", node.Owner), ("plasma", plasmaLeft)));
     }
@@ -1190,15 +1201,16 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         {
             foreach (var nEnt in built)
             {
-                if (GetEntity(nEnt) is not { Valid: true } ||
-                    TerminatingOrDeleted(ent) ||
-                    !TryComp(ent, out XenoSecretionLimitedComponent? limited))
+                if (GetEntity(nEnt) is not { Valid: true } structure ||
+                    TerminatingOrDeleted(structure) ||
+                    !TryComp(structure, out XenoSecretionLimitedComponent? limited) ||
+                    limited.Xeno != ent.Owner)
                 {
                     continue;
                 }
 
                 limited.Xeno = null;
-                Dirty(ent, limited);
+                Dirty(structure, limited);
             }
         }
     }
@@ -1224,12 +1236,12 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return 0;
     }
 
-    private float? GetBuildSpeed(EntProtoId prototype)
+    private XenoConstructionBuildSpeedComponent? GetBuildSpeed(EntProtoId prototype)
     {
         if (_prototype.TryIndex(prototype, out var buildChoice) &&
             buildChoice.TryComp(out XenoConstructionBuildSpeedComponent? speed, _compFactory))
         {
-            return speed.BuildTimeMult;
+            return speed;
         }
 
         return null;
@@ -1261,7 +1273,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
     {
         return _turf.GetTileRef(target) is { } tile &&
                !_turf.IsSpace(tile) &&
-               _turf.GetContentTileDefinition(tile).Sturdy &&
+               _turf.GetContentTileDefinition(tile) is { Sturdy: true, WGWaterDepth: 0, WGPhaseTile: null } &&
                !_turf.IsTileBlocked(tile, Impassable) &&
                !_xenoNest.HasAdjacentNestFacing(target);
     }
@@ -1343,6 +1355,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         target = target.SnapToGrid(EntityManager, _mapSystem);
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
+
+        if (_xenoWeeds.BlocksCavernAccess(target, popup ? xeno.Owner : null))
+            return false;
 
         if (IsNearVehiclePopup(xeno, target, popup))
             return false;
@@ -1441,6 +1456,19 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 {
                     if (popup)
                         _popup.PopupClient(Loc.GetString("cm-xeno-construction-failed-requires-support", ("choice", choiceProto.Name)), target, xeno);
+
+                    return false;
+                }
+            }
+
+            if (_net.IsServer && choiceProto != null)
+            {
+                var placement = new WGXenoPlacementAttemptEvent(choiceProto, target);
+                RaiseLocalEvent(xeno.Owner, ref placement);
+                if (placement.Failure is { } failure)
+                {
+                    if (popup)
+                        _popup.PopupEntity(Loc.GetString(failure), xeno.Owner, xeno.Owner, PopupType.SmallCaution);
 
                     return false;
                 }
@@ -1731,7 +1759,20 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return false;
         }
 
+        if (_xenoWeeds.BlocksCavernAccess(coords, null))
+        {
+            popupType = "wg-xeno-cavern-access";
+            return false;
+        }
+
         var tile = _mapSystem.TileIndicesFor(gridId, grid, coords);
+        if (_mapSystem.TryGetTile(grid, tile, out var floor) &&
+            _turf.GetContentTileDefinition(floor) is { WGWaterDepth: > 0 } or { WGPhaseTile: not null })
+        {
+            popupType = "rmc-xeno-construction-blocked";
+            return false;
+        }
+
         var anchored = _mapSystem.GetAnchoredEntities(gridId, grid, tile);
         var hasWeeds = false;
         while (anchored.MoveNext(out var uid))

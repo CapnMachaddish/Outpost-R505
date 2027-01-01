@@ -2,12 +2,20 @@
 
 Planets you can fly to, land on and crash into. Each world of the sector's star system that has a Wolfgate surface is
 a stack of CE z-levels: an orbit layer, air layers and the ground. Ships hop into orbit from the sector with the
-shuttle console's orbit button (an unsanctioned world asks first), descend through the atmosphere on landing
+shuttle console's orbit button (an unsanctioned world asks first, in the surface's own words if it has an `entryWarning`), descend through the atmosphere on landing
 thrusters, lift off again, and land hard, skid, break up or crash when lift is lost. Hulls that stop keeping station
-fall out of orbit, and a world's gravity well pulls adrift hulls in from the sector.
+fall out of orbit, and a world's gravity well pulls adrift hulls in from the sector. A crash section still skidding
+8 s after the breakup (`WGFlightSystem.DebrisSettleTime`) is wedged against the others; it is stopped and made static
+wreckage, since pinned sections never slowed below the skid stop speed and bumped each other every tick. A hull
+climbing into orbit keeps its x and y, and the CE exit explodes whatever it arrives inside, so a climb under a grid
+parked in orbit is moved aside first (`CEZLevelsSystem.WgClearOrbitArrival`). It searches rings of the set's own size,
+starting toward the planet's centre, for an offset that leaves every layer of the convoy inside its circle and 8 tiles
+clear of every grid; a layer's own ground grid doesn't count. Failing that, it takes one that clears orbit and whose
+hulls overlap no lower-layer grid they don't already overlap in place. If no sampled offset passes, the convoy arrives
+where it is.
 
-With `wg.planet_pvs_range_limited` on (off by default: a client returning to a layer it left saw its walls and
-objects missing until the engine re-sends a returning layer whole), every layer but orbit is range-limited in PVS
+With `wg.planet_pvs_range_limited` on (off by default; it was turned off because a client returning to a layer it
+left saw its walls and objects missing, which Lupine#4 fixes), every layer but orbit is range-limited in PVS
 (`WGPlanetPvsSystem`): a client gets a
 layer's map and terrain only while a viewer is on or near it, instead of every planet tile on every join. The orbit
 layer stays sent to everyone, so radar, the FTL target and parked hulls work from anywhere; the ground is deleted on
@@ -18,14 +26,16 @@ The hop into and out of orbit is `WGPlanetHopSystem` (`Hop/`), its own state and
 cooling down can enter and leave. A hop warms up for five seconds on the old map (ripple, spool-up sound, shields
 down), then the hull and the grids docked to it wait five seconds on a private hold map (`WGPlanetHopMapComponent`,
 where the approach overlay draws the planet), and land at the spot picked at the start, pushed inside the world's ring
-and clear of other grids. The physical refusals are a hop or an FTL jump already under way, a protected or anchored
-hull, a transit map, and whatever a system adds on `WGPlanetHopAttemptEvent` (docking clamps, the crash and Reaver
+and clear of other grids. Whatever else is on the hold map, such as crew blown off the deck or a piece that broke off,
+comes out as far from the hull as it was before the map is deleted. The physical refusals are a hop or an FTL jump
+already under way, a protected or anchored hull, a transit map, and whatever a system adds on `WGPlanetHopAttemptEvent` (docking clamps, the crash and Reaver
 scenarios). Systems that cared about an FTL jump listen for `WGPlanetHopStartedEvent` and `WGPlanetHopCompletedEvent`.
 
 The shuttle console's flight panel (`WGOrbitButton`, fed by `WGConsoleOrbitTargetComponent`) shows the flight
-phase, lift and power against what flight needs, what holds a landed hull down, and how many thrusters to convert
+phase, lift against what flight needs, whether the engines are short of power, what holds a landed hull down, and how many thrusters to convert
 or add (`CEZLevelsSystem.WgGetLiftAdvice`). Holding ascend on the ground lifts off and holding descend in orbit enters
-the atmosphere when no confirm is needed; the buttons do the same. Ordinary thrusters give half thrust below orbit
+the atmosphere when no confirm is needed; the buttons do the same. Both checks judge on lift alone: an engine with no
+power gives none, and an overloaded grid shows as lift that drops while its engines rest. Ordinary thrusters give half thrust below orbit
 and landing thrusters full thrust; power draw is the same as in space. The ship previewer estimates the strongest
 gravity a vessel lifts off in (`ShipPreviewLift`). The guidebook page is Planet Flight, under Piloting.
 
@@ -42,7 +52,8 @@ the natural ground back instead of station plating and lattice (`WGPlanetTileBre
 the ground breaks the station way, down to the ground they built on. A blast never leaves plating or lattice on the
 ground: natural ground holds or opens into the caverns, and a player's floor never breaks through. Jetpacks only
 work in orbit and lattice goes straight onto natural ground. A room built on a planet holds its own air once it has a
-floor: bare ground counts as outdoors and keeps the planet's air. A world whose air its own life couldn't breathe lists
+floor: bare ground counts as outdoors and keeps the planet's air. So does a hole dug through soft ground to the layer
+below (Merak's sand), and the lattice and floor laid over it start from that air, not a vacuum. A world whose air its own life couldn't breathe lists
 that life in `WGPlanetNatives` on its network (wildlife tables, entities, slime breeds), and `WGPlanetNativesSystem`
 gives each `BreathingImmunity` while it is there; Carcinoma's carbon dioxide (`_WG/PlanetVents`) is the one so far.
 Players use landing thruster kits, parachutes and the
@@ -52,7 +63,7 @@ of day, weather and gravity, and `wgplanet` to build a star system's worlds.
 Seasons and climate: a world's `wgPlanetWeather` lists `seasons`, looped in order from a random one each round (one
 season is perpetual, none means no seasons). Asclepiu runs spring, summer, autumn and winter, 90 minutes each (a year is
 six local days; winter snows and fogs, summer storms); Merak dry and dust seasons, Aerumna dry and monsoon, Thrascias a
-perpetual deep winter, Fervidus and Carcinoma none. A season weights the world's storms or brings its own, stretches
+perpetual deep winter, Fervidus and Carcinoma none. A world whose `wgPlanetWeather` is `perpetual` never clears: storm follows storm, and its cycle runs whether or not `wg.planet_weather` is on (Vallum, where it always rains). A season weights the world's storms or brings its own, stretches
 clear spells and shifts the temperature. `WGPlanetWeatherSystem` rolls each world's weather three hours ahead
 (`WGPlanetWeatherComponent.Upcoming`, `TryGetSchedule`), rolled again when an admin sets the weather or the season,
 so the forecast is what happens. `WGPlanetClimateSystem` sets the outdoor air: the ground's air temperature plus the
@@ -64,6 +75,13 @@ straight away); rooms keep their own air. Other code reads it with `WGPlanetClim
 season (`planetcontrol <world> season <id>`), and the weather forecast computer (`WGComputerWeatherForecast`, its
 board from the circuit imprinter; one on Caelestinus Central) lists a world's weather and temperature for the next
 three hours, exact for the next change and vaguer further out.
+
+The corpse of a wild animal goes after `wg.planet_corpse_retire` seconds (900) with nobody within 96 m, unless someone
+dragged it, it left its ground, it lies on or beside a built floor or it holds an item it wasn't born with
+(`WGPlanetFaunaSystem.Corpses.cs`). A body whose player has left counts as somebody. A puddle on bare ground goes after
+`wg.planet_puddle_retire` seconds (600) with nobody within 48 m, in person or through a camera or an AI's eye, unless it lies
+in a site or beside a built floor (`WGPlanetPuddleSystem`). Zero turns either off. The log names each corpse and counts the
+puddles.
 
 Verda has wildlife and forage of its own (`Prototypes/_WG/Planets/Life/verda.yml` and `verda_mobs.yml`). Each region's
 biome layer places its own `WGFaunaVerda*` spawner: meadows and woods get mutated deer herds that bolt from anyone close
@@ -86,22 +104,25 @@ on any other grid on a planet layer, such as a city's upper level when it gets i
 layer's air instead of a vacuum; orbit's air is space, so tiles there still start empty.
 `BiomeSystem.WGUnload` unloads planet terrain nobody is near, in place of upstream's unloader, which let go of
 almost none of it: untouched biome entities go with their chunk, and the ground under a hull, beside a build or
-loaded by hand stays. Ground that is only unloaded still holds up whatever was left on it. `BiomeSystem.WGRoll`
+loaded by hand stays. Lava and other liquid tiles that were only waded through count as untouched. Ground that is only unloaded still holds up whatever was left on it. `BiomeSystem.WGRoll`
 makes a planet's rock spawner rolls in the loader, seeded from the tile, so surface rock unloads too and the same
 rock comes back. `BiomeSystem.WGLoad` puts off the far part of a planet load area and loads it nearest first over
 the next passes, so an arrival or a flight does not load it all in one tick. Round a player's body only the 16-tile
 block it stands in and the blocks within `wg.planet_terrain_load_now_pad` (2) tiles load at once; the six by six chunks
 round it, `wg.planet_terrain_load_now_ring` 2, was thirty-six chunks in a pass, over a tenth of a second in a cavern.
-Unloaded ground is still ground to z-physics (`WgUnloadedGround`), so a body that lands on it does not fall. A hull that sets down flattens what is
+Someone on foot on a surface loads `wg.planet_terrain_load_reach` (24) tiles each way, or what their client is sent and a
+chunk more if that is further; riders, hulls and eyes load the full 32. So does someone on foot in a cavern, because cave
+animals only appear on loaded ground 24 to 64 m away. Unloaded ground is still ground to z-physics (`WgUnloadedGround`), so a body that lands on it does not fall. A hull that sets down flattens what is
 under it as an FTL arrival does, breaks the trees and rock it would rest against (`WgClearLandingObstacles`), and
-hurts a mob under it and shoves it clear instead of gibbing it (`ShuttleSystem.WGSetDown`). Only walls, windows and doors hold a landing off; trees, rocks, furniture, machines, tables and grilles under the footprint are flattened (`WGLandingSurveySystem.IsCrushable`). A hull is kept inside a world's circle by the middle of its bounds, not its origin, on every layer including orbit: it is pushed back in the last tiles and put back inside, docked grids and all, if it reaches the circle. One entering orbit from further out comes in over the edge on its own side, or further in if another ship is parked there. Every layer of a network has a name (`WGPlanetLayerNameSystem`) and the shuttle map labels sector space, surfaces and levels (`WGMapLabelSystem`).
+hurts a mob under it and shoves it clear instead of gibbing it (`ShuttleSystem.WGSetDown`). Only walls, windows and doors hold a landing off; trees, rocks, furniture, machines, tables and grilles under the footprint are flattened (`WGLandingSurveySystem.IsCrushable`). A ship holding just above the ground warns its pilot as they leave the helm, and everyone by an outer door as it opens, that it hasn't landed (`WGHoverWarningSystem`). A hull is kept inside a world's circle by the middle of its bounds, not its origin, on every layer including orbit: it is pushed back in the last tiles and put back inside, docked grids and all, if it reaches the circle. One entering orbit from further out comes in over the edge on its own side, or further in if another ship is parked there. Every layer of a network has a name (`WGPlanetLayerNameSystem`) and the shuttle map labels sector space, surfaces and levels (`WGMapLabelSystem`).
 Every world is a circle (`radius` on its `wgPlanetSurface`, 256 tiles unless the prototype or `wg.planet_radius` says
 otherwise): `WGPlanetBoundsSystem` marks each layer with `WGPlanetBoundsComponent` when the network is built, the loader
 never generates a chunk outside it (`BiomeSystem.WGBounds`), an impassable boundary rings the ground and the layers
 below it, the radar draws nothing past it, a hull can't enter the atmosphere unless it is wholly inside, one adrift out
 there is pulled back to the edge before it falls, and one flying out in the air is turned back (`WGPlanetDragSystem`).
 `WGPlanetPreloadSystem` then generates the whole circle, nearest the centre first and `wg.planet_preload_budget` ms a
-tick, one world at a time, and walls the outermost ring of tiles with the surface's `boundaryWall`; a preloaded ground
+tick, one world at a time, and lays the last two tiles inside the edge in the surface's `boundaryTile`, sheer rock
+with the barrier at its inner edge (a rim of tiles and no entities; `boundaryWall` lays one wall a tile instead); a preloaded ground
 (`WGPlanetPreloadedComponent`) keeps its tiles and decals for good. Its trees, rocks and plants are stashed instead
 (`BiomeSystem.WGStash`, `wg.planet_terrain_stash`): once everything that needed them in place has been placed, the
 preload puts away the untouched biome entities of every chunk nobody is near, the loader lays them again from the
@@ -161,7 +182,7 @@ patches were there is pack ice (cracked, rough and clear ice) with clear frozen 
 short runs of ice cliff; the clear ice is slightly see-through, so the layer below shows through it, and the lakes and
 the smooth clear ice are slippery as the old ice was. Pine pockets are a small
 share of the snow. Every liquid plasma pool sits in a crystal field of frozen plasma, with crystal rocks and trees and a
-few small crystal wall clusters. Its lakes are real water (`WGThrasciasLakeWater`) over the lake bed tile, so they freeze and thaw
+few small crystal wall clusters. Its lakes use `WGPolarLake` terrain and freeze and thaw
 by the air like every world's: at Thrascias's temperature they read frozen from the first tile, and warm the world and they
 thaw. Roads and sites keep out of them as out of any lake. `ThrasciasBiomeTest` samples the whole surface and `LakeClimateTest`
 drives each world's lakes through its air.
@@ -179,7 +200,8 @@ ground overhead is a ceiling (the Caverns `WgSealedAbove`). `WGAtmosphericJetpac
 Wings and other z-flight (Avali, moths) don't work in orbit either: `WGOrbitFlightSystem` refuses take-off on an orbit
 layer and stops a flyer that reaches one, since flying between orbit and the air layer below desynced the flyer.
 
-A world's standing water comes as lakes and ponds a few dozen tiles across at most, never seas (`PlanetLakeTest`).
+On the original worlds, lakes and ponds stay a few dozen tiles across at most (`PlanetLakeTest`).
+[Neris](../Liquids/README.md) has sea terrain and a streamed seabed. The planet network allows one lower layer per world.
 `BiomeSystem.WgIsWater` says whether the biome grows water on a tile from its recipe alone, before the ground exists, so
 the PlanetPois placement keeps sites, roads and camps out of it.
 
@@ -193,10 +215,11 @@ all of it, and `AerumnaBiomeTest` samples the whole surface for the tile set, ea
 Aerumna is the xenonids' homeworld. About 8% of its surface is hive (`WGAerumnaHive`, laid last so its ground wins where regions
 overlap): dark crust under wild weeds, with small resin chambers (a ring of resin walls with gaps and doors round a floor of weeds and
 eggs), dormant eggs in clusters inside them, and thicker drone, runner and spitter wildlife than the rest of the planet
-(`WGFaunaAerumnaHive`). The wild weeds (`WGXenoWeedsWild`, `_WG/Xenonids/Wild`) never spread and any hive's own weeds replace them. A wild
+(`WGFaunaAerumnaHive`). These wild xenos are AI-only. Ghosts can take members of a wild hive's brood.
+The wild weeds (`WGXenoWeedsWild`, `_WG/Xenonids/Wild`) never spread and any hive's own weeds replace them. A wild
 egg (`WGXenoEggWild`) comes grown and opens for whoever walks up to it, like any egg, so it is the real infection; it never turns fragile.
-A small hive site, a hive core in a broken ring of resin with eggs and drones about it, is one of Aerumna's
-camps (`WGCampXenoHive` in `WGPoisAerumna`). Mouths to the cavern may open on hive ground but never through a wall, door or egg.
+Aerumna's living hives grow in its cavern. A resin spire marks each hive mouth after maturation (`_WG/Xenonids/Wild`). Mouths to
+the cavern may open on hive ground but never through a wall, door or egg.
 
 Fervidus is black basalt cut by lava channels. Lava has a crust of cooled ash rock round it (the lava noise at a lower
 threshold), and about a third of the surface is ashfields: ash flats, scrub ground, sparse ash flowers, shrooms, cacti,
@@ -234,6 +257,19 @@ The descent warning raises `WGLiftWarningEvent` with the rigid set's hull and ca
 lift (CargoLoad, by dropping crates) adds its hint from the same set lift weighs, and `WGGridLiftLoadEvent` carries
 cargo weight into lift and gravgen support. The flight panel shows a cargo row with the rigid set's load
 (`WGConsoleOrbitTargetComponent.CargoLoad`).
+
+`WGCarcinomaInfestationSystem` faces each tendril's roots over an exposed edge of the landed grid.
+The hooks and knot of sinew sit on the wall tile. One hook tears off at 20 damage and the anchor breaks at 40.
+The layered sprite in `Resources/Prototypes/_WG/Planets/infestation.yml` uses existing CC BY-SA 3.0 art from
+[Shiptest](../../../Resources/Textures/_WG/Fauna/Objects/Shiptest/mining.rsi/meta.json) (sinew),
+[EmoGarbage404 and Aleksh](../../../Resources/Textures/Mobs/Aliens/flesh.rsi/meta.json) (clamp),
+and [Sojourn Station](../../../Resources/Textures/_WG/Fauna/Objects/Sojourn/helldiver_tooth.rsi/meta.json) (hooks).
+
+Planet navmesh is built lazily where players and awake NPCs are, and freed again where nobody has been for
+`wg.pathfinding.evict_idle_seconds` (300; 0 keeps it all) by `PathfindingSystem.WGEvict.cs`. A sweep looks at 256 chunks
+a tick, one grid at a time, and keeps a chunk within the build range or a path's 640 m corridor of anyone, a chunk a
+path request wants, and any chunk with portals. A freed chunk is cleared out of its neighbours as a rebuild clears it,
+left dirty, and built again when someone comes near or a path is asked for across it.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -274,13 +310,17 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLandingRefusal.cs`](Flight/CEZLevelsSystem.WGLandingRefusal.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLiftAdvice.cs`](Flight/CEZLevelsSystem.WGLiftAdvice.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLiftoff.cs`](Flight/CEZLevelsSystem.WGLiftoff.cs)
+- [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGOrbitArrival.cs`](Flight/CEZLevelsSystem.WGOrbitArrival.cs)
+- [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGTransitOrphans.cs`](Flight/CEZLevelsSystem.WGTransitOrphans.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGVirtualMass.cs`](Flight/CEZLevelsSystem.WGVirtualMass.cs)
 - [`Content.Server/_WG/Planets/Flight/MoverController.WGAtmosphere.cs`](Flight/MoverController.WGAtmosphere.cs)
 - [`Content.Server/_WG/Planets/Flight/ShuttleSystem.WGSetDown.cs`](Flight/ShuttleSystem.WGSetDown.cs)
 - [`Content.Server/_WG/Planets/Flight/ThrusterSystem.WGAtmosphere.cs`](Flight/ThrusterSystem.WGAtmosphere.cs)
 - [`Content.Server/_WG/Planets/Flight/ThrusterSystem.WGCrashThrust.cs`](Flight/ThrusterSystem.WGCrashThrust.cs)
 - [`Content.Server/_WG/Planets/Flight/ThrusterSystem.WGPowerPulses.cs`](Flight/ThrusterSystem.WGPowerPulses.cs)
+- [`Content.Server/_WG/Planets/Flight/WGAirborneDampingSystem.cs`](Flight/WGAirborneDampingSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGAtmosphereThrusterComponent.cs`](Flight/WGAtmosphereThrusterComponent.cs)
+- [`Content.Server/_WG/Planets/Flight/WGConsoleLiftSystem.cs`](Flight/WGConsoleLiftSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGCrashApcFaultComponent.cs`](Flight/WGCrashApcFaultComponent.cs)
 - [`Content.Server/_WG/Planets/Flight/WGCrashApcFaultSystem.cs`](Flight/WGCrashApcFaultSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGCrashFractures.cs`](Flight/WGCrashFractures.cs)
@@ -295,12 +335,14 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.Server/_WG/Planets/Flight/WGFlightSystem.Scar.cs`](Flight/WGFlightSystem.Scar.cs)
 - [`Content.Server/_WG/Planets/Flight/WGFlightSystem.Skid.cs`](Flight/WGFlightSystem.Skid.cs)
 - [`Content.Server/_WG/Planets/Flight/WGGridLiftLoadEvent.cs`](Flight/WGGridLiftLoadEvent.cs)
+- [`Content.Server/_WG/Planets/Flight/WGHoverWarningSystem.cs`](Flight/WGHoverWarningSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGLandingThrusterKitComponent.cs`](Flight/WGLandingThrusterKitComponent.cs)
 - [`Content.Server/_WG/Planets/Flight/WGLandingThrusterKitSystem.cs`](Flight/WGLandingThrusterKitSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGLiftoffComponent.cs`](Flight/WGLiftoffComponent.cs)
 - [`Content.Server/_WG/Planets/Flight/WGOrbitalMobFallSystem.cs`](Flight/WGOrbitalMobFallSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGPlanetDragComponent.cs`](Flight/WGPlanetDragComponent.cs)
 - [`Content.Server/_WG/Planets/Flight/WGPlanetDragSystem.cs`](Flight/WGPlanetDragSystem.cs)
+- [`Content.Server/_WG/Planets/Flight/WGShipFlightHoldSystem.cs`](Flight/WGShipFlightHoldSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGSkidComponent.cs`](Flight/WGSkidComponent.cs)
 - [`Content.Server/_WG/Planets/Flight/WGThrustAmbienceSystem.cs`](Flight/WGThrustAmbienceSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGThrusterIndexSystem.cs`](Flight/WGThrusterIndexSystem.cs)
@@ -317,6 +359,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.Server/_WG/Planets/Jetpack/WGAtmosphericJetpackFuelSystem.cs`](Jetpack/WGAtmosphericJetpackFuelSystem.cs)
 - [`Content.Server/_WG/Planets/Natives/WGPlanetNativesComponent.cs`](Natives/WGPlanetNativesComponent.cs)
 - [`Content.Server/_WG/Planets/Natives/WGPlanetNativesSystem.cs`](Natives/WGPlanetNativesSystem.cs)
+- [`Content.Server/_WG/Planets/PathfindingSystem.WGEvict.cs`](PathfindingSystem.WGEvict.cs)
 - [`Content.Server/_WG/Planets/PathfindingSystem.WGPlanetLazy.cs`](PathfindingSystem.WGPlanetLazy.cs)
 - [`Content.Server/_WG/Planets/PathfindingSystem.WGPlanetPathWake.cs`](PathfindingSystem.WGPlanetPathWake.cs)
 - [`Content.Server/_WG/Planets/ShuttleSystem.WGOrbit.cs`](ShuttleSystem.WGOrbit.cs)
@@ -335,6 +378,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.Server/_WG/Planets/WGPlanetClimateSystem.cs`](WGPlanetClimateSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetClimateSystem.History.cs`](WGPlanetClimateSystem.History.cs)
 - [`Content.Server/_WG/Planets/WGPlanetFaunaSpawnerComponent.cs`](WGPlanetFaunaSpawnerComponent.cs)
+- [`Content.Server/_WG/Planets/WGPlanetFaunaSystem.Corpses.cs`](WGPlanetFaunaSystem.Corpses.cs)
 - [`Content.Server/_WG/Planets/WGPlanetFaunaSystem.cs`](WGPlanetFaunaSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetGroundSpawnedEvent.cs`](WGPlanetGroundSpawnedEvent.cs)
 - [`Content.Server/_WG/Planets/WGPlanetLayerNameSystem.cs`](WGPlanetLayerNameSystem.cs)
@@ -343,6 +387,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.Server/_WG/Planets/WGPlanetNetworkComponent.cs`](WGPlanetNetworkComponent.cs)
 - [`Content.Server/_WG/Planets/WGPlanetNetworkSystem.cs`](WGPlanetNetworkSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetNetworkSystem.Prebuild.cs`](WGPlanetNetworkSystem.Prebuild.cs)
+- [`Content.Server/_WG/Planets/WGPlanetPuddleSystem.cs`](WGPlanetPuddleSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetPvsSystem.cs`](WGPlanetPvsSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetRegistrySystem.cs`](WGPlanetRegistrySystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetRegistrySystem.Lobby.cs`](WGPlanetRegistrySystem.Lobby.cs)
@@ -356,6 +401,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.Server/_WG/Planets/WGPlanetWeatherSystem.Seasons.cs`](WGPlanetWeatherSystem.Seasons.cs)
 - [`Content.Server/_WG/Planets/WGPlanetWeatherSystem.Storms.cs`](WGPlanetWeatherSystem.Storms.cs)
 - [`Content.Server/_WG/Planets/WGPlanetWildlifeComponent.cs`](WGPlanetWildlifeComponent.cs)
+- [`Content.Server/_WG/Planets/WGPlanetWildlifeKeepsRoleComponent.cs`](WGPlanetWildlifeKeepsRoleComponent.cs)
 - [`Content.Server/_WG/Planets/WGRoundStartHoldEvent.cs`](WGRoundStartHoldEvent.cs)
 - [`Content.Server/_WG/Planets/WGWorldFormingSystem.cs`](WGWorldFormingSystem.cs)
 
@@ -363,6 +409,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 
 - [`Content.Shared/_WG/Planets/Administration/PlanetControlEvents.cs`](../../../Content.Shared/_WG/Planets/Administration/PlanetControlEvents.cs)
 - [`Content.Shared/_WG/Planets/CESharedZLevelsSystem.Ghosts.cs`](../../../Content.Shared/_WG/Planets/CESharedZLevelsSystem.Ghosts.cs)
+- [`Content.Shared/_WG/Planets/CESharedZLevelsSystem.Riders.cs`](../../../Content.Shared/_WG/Planets/CESharedZLevelsSystem.Riders.cs)
 - [`Content.Shared/_WG/Planets/CESharedZLevelsSystem.Roofs.cs`](../../../Content.Shared/_WG/Planets/CESharedZLevelsSystem.Roofs.cs)
 - [`Content.Shared/_WG/Planets/CESharedZLevelsSystem.Terrain.cs`](../../../Content.Shared/_WG/Planets/CESharedZLevelsSystem.Terrain.cs)
 - [`Content.Shared/_WG/Planets/Flight/WGApcRepairDoAfterEvent.cs`](../../../Content.Shared/_WG/Planets/Flight/WGApcRepairDoAfterEvent.cs)
@@ -381,6 +428,8 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.Shared/_WG/Planets/SharedWeatherSystem.Planets.cs`](../../../Content.Shared/_WG/Planets/SharedWeatherSystem.Planets.cs)
 - [`Content.Shared/_WG/Planets/WGBiomeKeepComponent.cs`](../../../Content.Shared/_WG/Planets/WGBiomeKeepComponent.cs)
 - [`Content.Shared/_WG/Planets/WGBiomeNoiseCacheSystem.cs`](../../../Content.Shared/_WG/Planets/WGBiomeNoiseCacheSystem.cs)
+- [`Content.Shared/_WG/Planets/WGCarcinomaTendrilVisuals.cs`](../../../Content.Shared/_WG/Planets/WGCarcinomaTendrilVisuals.cs)
+- [`Content.Shared/_WG/Planets/WGConsoleLiftComponent.cs`](../../../Content.Shared/_WG/Planets/WGConsoleLiftComponent.cs)
 - [`Content.Shared/_WG/Planets/WGConsoleOrbitTargetComponent.cs`](../../../Content.Shared/_WG/Planets/WGConsoleOrbitTargetComponent.cs)
 - [`Content.Shared/_WG/Planets/WGDetachedTerrainComponent.cs`](../../../Content.Shared/_WG/Planets/WGDetachedTerrainComponent.cs)
 - [`Content.Shared/_WG/Planets/WGMapLabelSystem.cs`](../../../Content.Shared/_WG/Planets/WGMapLabelSystem.cs)
@@ -456,19 +505,23 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.IntegrationTests/Tests/_WG/Planets/CrashBreakupFallTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/CrashBreakupFallTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/CrashThrustTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/CrashThrustTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/CrashVehicleFallTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/CrashVehicleFallTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/DugHoleAtmosphereTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/DugHoleAtmosphereTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/FlightAudioLoadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/FlightAudioLoadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/FlightReadinessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/FlightReadinessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/FlightSafetyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/FlightSafetyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/FlightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/FlightTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/GroundContactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/GroundContactTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/HoverWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/HoverWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/KyphrusPlanetsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/KyphrusPlanetsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LandingCrushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LandingCrushTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LandingHoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LandingHoldTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/LiftoffPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LiftoffPowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LiftoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LiftoffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/MerakHeatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/MerakHeatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitalMobFallTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitalMobFallTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitArrivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitBeaconPinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitBeaconPinTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/OrbitClimbArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitClimbArrivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitDecayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitDecayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.Hop.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.Hop.cs)
@@ -489,6 +542,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLakeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLakeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerNamesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerNamesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerReturnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerReturnTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLitterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLitterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetNetworkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetNetworkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetOreMarkerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetOreMarkerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetPathWakeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetPathWakeTest.cs)
@@ -507,16 +561,20 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetViewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetViewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherRoofTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherRoofTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/ProspectiveLiftTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/ProspectiveLiftTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PullPointerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PullPointerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/SectorBodyPinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/SectorBodyPinTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/SetDownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/SetDownTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/StraightAscentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/StraightAscentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/StructuralCrashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/StructuralCrashTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/TerrainArrivalLoadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TerrainArrivalLoadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/TerrainAtmosphereTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TerrainAtmosphereTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/TerrainLoadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TerrainLoadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/TerrainUnloadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TerrainUnloadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/ThrustAmbienceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/ThrustAmbienceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/TransitOrphanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TransitOrphanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/WeatherAudioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/WeatherAudioTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/WGPathfindingEvictTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/WGPathfindingEvictTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/WorldFormingProgressTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/WorldFormingProgressTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/ZLevelJumpTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/ZLevelJumpTest.cs)
 
@@ -612,6 +670,8 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Resources/Textures/_WG/Planets/Objects/jetpack_atmospheric.rsi/`](../../../Resources/Textures/_WG/Planets/Objects/jetpack_atmospheric.rsi/)
 - [`Resources/Textures/_WG/Planets/Objects/parachute.rsi/`](../../../Resources/Textures/_WG/Planets/Objects/parachute.rsi/)
 - [`Resources/Textures/_WG/Planets/Structures/flesh_trees.rsi/`](../../../Resources/Textures/_WG/Planets/Structures/flesh_trees.rsi/)
+- [`Resources/Textures/_WG/Planets/Tiles/attributions.yml`](../../../Resources/Textures/_WG/Planets/Tiles/attributions.yml)
+- [`Resources/Textures/_WG/Planets/Tiles/rim_rock.png`](../../../Resources/Textures/_WG/Planets/Tiles/rim_rock.png)
 
 ### Audio
 
@@ -680,7 +740,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Planets/Guidebook/PlanetFlight.xml`](../../../Resources/ServerInfo/_WG/Planets/Guidebook/PlanetFlight.xml)
+- [`Resources/ServerInfo/_WG/Planets/Guidebook/PlanetFlight.md`](../../../Resources/ServerInfo/_WG/Planets/Guidebook/PlanetFlight.md)
 
 ### Tools
 
@@ -692,7 +752,31 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 
 ### Docs
 
+- [`Docs/_WG/Planets/OverhaulPRs/01-contract-site-cleanup.md`](../../../Docs/_WG/Planets/OverhaulPRs/01-contract-site-cleanup.md)
+- [`Docs/_WG/Planets/OverhaulPRs/02-expedition-site-hold.md`](../../../Docs/_WG/Planets/OverhaulPRs/02-expedition-site-hold.md)
+- [`Docs/_WG/Planets/OverhaulPRs/03-pda-board-choice.md`](../../../Docs/_WG/Planets/OverhaulPRs/03-pda-board-choice.md)
+- [`Docs/_WG/Planets/OverhaulPRs/04-field-data-terminal.md`](../../../Docs/_WG/Planets/OverhaulPRs/04-field-data-terminal.md)
+- [`Docs/_WG/Planets/OverhaulPRs/05-construction-kits.md`](../../../Docs/_WG/Planets/OverhaulPRs/05-construction-kits.md)
+- [`Docs/_WG/Planets/OverhaulPRs/06-board-variety.md`](../../../Docs/_WG/Planets/OverhaulPRs/06-board-variety.md)
+- [`Docs/_WG/Planets/OverhaulPRs/07-signals-and-waypoints.md`](../../../Docs/_WG/Planets/OverhaulPRs/07-signals-and-waypoints.md)
+- [`Docs/_WG/Planets/OverhaulPRs/08-mechanic-shop-air.md`](../../../Docs/_WG/Planets/OverhaulPRs/08-mechanic-shop-air.md)
+- [`Docs/_WG/Planets/OverhaulPRs/09-planetside-boards.md`](../../../Docs/_WG/Planets/OverhaulPRs/09-planetside-boards.md)
+- [`Docs/_WG/Planets/OverhaulPRs/10-drop-pods-and-beacons.md`](../../../Docs/_WG/Planets/OverhaulPRs/10-drop-pods-and-beacons.md)
+- [`Docs/_WG/Planets/OverhaulPRs/11-hazard-pay-and-streak.md`](../../../Docs/_WG/Planets/OverhaulPRs/11-hazard-pay-and-streak.md)
+- [`Docs/_WG/Planets/OverhaulPRs/12-planetary-warrants.md`](../../../Docs/_WG/Planets/OverhaulPRs/12-planetary-warrants.md)
+- [`Docs/_WG/Planets/OverhaulPRs/13-comms-restoration-bounty.md`](../../../Docs/_WG/Planets/OverhaulPRs/13-comms-restoration-bounty.md)
+- [`Docs/_WG/Planets/OverhaulPRs/14-expedition-flow.md`](../../../Docs/_WG/Planets/OverhaulPRs/14-expedition-flow.md)
+- [`Docs/_WG/Planets/OverhaulPRs/15-cavern-contracts.md`](../../../Docs/_WG/Planets/OverhaulPRs/15-cavern-contracts.md)
+- [`Docs/_WG/Planets/OverhaulPRs/16-road-sweep-contracts.md`](../../../Docs/_WG/Planets/OverhaulPRs/16-road-sweep-contracts.md)
+- [`Docs/_WG/Planets/OverhaulPRs/17-ecology-supply.md`](../../../Docs/_WG/Planets/OverhaulPRs/17-ecology-supply.md)
+- [`Docs/_WG/Planets/OverhaulPRs/18-short-chains.md`](../../../Docs/_WG/Planets/OverhaulPRs/18-short-chains.md)
+- [`Docs/_WG/Planets/OverhaulPRs/B1-gunship-aggro.md`](../../../Docs/_WG/Planets/OverhaulPRs/B1-gunship-aggro.md)
+- [`Docs/_WG/Planets/OverhaulPRs/B2-slime-latch.md`](../../../Docs/_WG/Planets/OverhaulPRs/B2-slime-latch.md)
+- [`Docs/_WG/Planets/OverhaulPRs/B3-chimera-medical-bounty.md`](../../../Docs/_WG/Planets/OverhaulPRs/B3-chimera-medical-bounty.md)
+- [`Docs/_WG/Planets/OverhaulPRs/B4-liftoff-power.md`](../../../Docs/_WG/Planets/OverhaulPRs/B4-liftoff-power.md)
+- [`Docs/_WG/Planets/OverhaulPRs/README.md`](../../../Docs/_WG/Planets/OverhaulPRs/README.md)
 - [`Docs/_WG/Planets/PLANET_ECOLOGY.md`](../../../Docs/_WG/Planets/PLANET_ECOLOGY.md)
+- [`Docs/_WG/Planets/PLANETARY_OVERHAUL_PLAN.md`](../../../Docs/_WG/Planets/PLANETARY_OVERHAUL_PLAN.md)
 - [`Docs/_WG/Planets/PLAYTEST_CHECKLIST.md`](../../../Docs/_WG/Planets/PLAYTEST_CHECKLIST.md)
 - [`Docs/_WG/Planets/SHIP_LANDING_ASSESSMENT.md`](../../../Docs/_WG/Planets/SHIP_LANDING_ASSESSMENT.md)
 - [`Docs/_WG/Planets/ship_landing_measurements.json`](../../../Docs/_WG/Planets/ship_landing_measurements.json)
@@ -737,7 +821,8 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
   - sets level with each other met on an earlier tick.
   - partial landing-thruster lift slows the sink, and this is where lift lost begins.
   - the sink uses the lift-adjusted gravity.
-  - only a held descend sets a hull down on a planet's ground.
+  - no descending onto a building's upper floor, by the key or by settling
+  - only a held descend sets a hull down on a planet's ground, never on an upper floor.
   - no setting down on walls or rock.
   - a gentle set-down onto walls or rock holds just above them; a crash still comes down.
   - planetary landings can clear, land hard, break up or skid instead of only crashing.
@@ -769,7 +854,9 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
   - nothing in the convoy may be a map's own grid either.
   - hulls never descend below a planet's ground.
   - a held climb pops out into a planet's orbit layer instead of pinning under it.
+  - a broken-off piece or a docked ship falls on, instead of being deleted with its crew.
   - a descending convoy lands on the ground instead of hopping below it.
+  - a climb into orbit arrives clear of parked grids instead of exploding into them
   - a hull that sets down breaks the trees and rocks it would rest against
   - whatever else the hull came down wedged on goes too, however it got there
 - [`Content.Server/_CE/ZLevels/Core/CEZLevelsSystem.View.cs`](../../_CE/ZLevels/Core/CEZLevelsSystem.View.cs): a planet's lower layers are drawn smaller, so their eyes see wider
@@ -802,6 +889,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
   - a wearer carried below orbit on a hull never changes parent, so the pack is cut here.
 - [`Content.Server/Movement/Systems/PullController.cs`](../../Movement/Systems/PullController.cs): a pointer on another map has no distance to cap; capping it made a NaN position.
 - [`Content.Server/NPC/Pathfinding/PathfindingSystem.cs`](../../NPC/Pathfinding/PathfindingSystem.cs)
+  - free planet navmesh nobody has been near, before anything walks it
   - requests across unbuilt planet ground wait for it
   - held until the planet ground on its way is built
 - [`Content.Server/NPC/Pathfinding/PathfindingSystem.Grid.cs`](../../NPC/Pathfinding/PathfindingSystem.Grid.cs)
@@ -820,6 +908,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
   - what was put off loads nearest first, within the pass's budget
 - [`Content.Server/Parallax/BiomeSystem.PlayerTracker.cs`](../../Parallax/BiomeSystem.PlayerTracker.cs)
   - a planet layer loads nearest its loaders first
+  - someone on foot loads what they can see
   - less loads at once round an eye than round a body
   - an eye on a cavern loads a box sized to its view
   - an eye may load a smaller box
@@ -828,6 +917,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
   - a hop moves the pinpointer's map like a jump
   - pinpointers find their target again after a hop
 - [`Content.Server/Salvage/RestrictedRangeSystem.cs`](../../Salvage/RestrictedRangeSystem.cs): one fixture per edge, not one chain fixture with many child edges
+- [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs): warn a pilot who leaves a hovering ship's helm
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.FasterThanLight.cs`](../../Shuttles/Systems/ShuttleSystem.FasterThanLight.cs)
   - a hull mid-hop can't jump, nor can a ship docked to one
   - the docking branch never calls TrySetupFTL, so it asks the same gate.
@@ -841,11 +931,14 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
   - severed engines retain their last firing command while powered.
   - preserve upgraded rating across atmosphere transitions.
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs)
+  - lift and transit hold a hull, not the tile at its origin; one with none there sank.
   - a roof one layer down is something to stand on, not to drop through.
   - planet terrain that isn't loaded is still ground
+  - riders buckled to a moving seat take its level too
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs)
   - z-motion carried off the z-network is cleared, not kept for the next planet.
   - a ghost never sticks to stairs or stays between levels
+  - a landed vessel's roof is a ceiling, so flyers can't rise out through it
   - a thrown body stays InAir until the throw lands, or friction eats a jump at once.
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.WallCollision.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.WallCollision.cs): retain the contacted obstacle for crash ploughing.
 - [`Content.Shared/_CE/ZLevels/Flight/CESharedZFlightSystem.Controllable.cs`](../../../Content.Shared/_CE/ZLevels/Flight/CESharedZFlightSystem.Controllable.cs): a refused take-off (orbit) must not leave the preventive visuals running
@@ -855,7 +948,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
   - no fresh arc mid-air.
   - a long throw peaked above a level and landed on the one over it
 - [`Content.Shared/_Mono/ForceParent/ForceParentSystem.cs`](../../../Content.Shared/_Mono/ForceParent/ForceParentSystem.cs): the pin isn't networked, so a client applying a body's state must not re-parent it to nothing.
-- [`Content.Shared/CCVar/CCVars.Game.cs`](../../../Content.Shared/CCVar/CCVars.Game.cs): defaults to MonoStandard (was nfpirate), whose round start spawns the star system.
+- [`Content.Shared/CCVar/CCVars.Game.cs`](../../../Content.Shared/CCVar/CCVars.Game.cs): defaults to WGContestedSector (was nfpirate), whose round start spawns the star system.
 - [`Content.Shared/Maps/TileSystem.cs`](../../../Content.Shared/Maps/TileSystem.cs): lattice laid on a planet's ground gives the ground back, not a hole through the world.
 - [`Content.Shared/Movement/Systems/SharedJetpackSystem.cs`](../../../Content.Shared/Movement/Systems/SharedJetpackSystem.cs)
   - the condition continues on the next line.
@@ -879,7 +972,7 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Resources/ConfigPresets/Build/development.toml`](../../../Resources/ConfigPresets/Build/development.toml): planet networks are on in development builds.
 - [`Resources/Locale/en-US/_Mono/guidebook/planets.ftl`](../../../Resources/Locale/en-US/_Mono/guidebook/planets.ftl): Asclepiu is called Verda
 - [`Resources/Maps/_Mono/Outpost/caelestinus_central.yml`](../../../Resources/Maps/_Mono/Outpost/caelestinus_central.yml): A weather forecast computer beside the station radar console.
-- [`Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml): z-level flight is back on, which Monolith#4812 turned off
+- [`Resources/Prototypes/_FarHorizons/Entities/Objects/StarSystem/star_system.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Objects/StarSystem/star_system.yml): a hull that passes over it would carry it along
 - [`Resources/Prototypes/_FarHorizons/Space/planets.yml`](../../../Resources/Prototypes/_FarHorizons/Space/planets.yml): Asclepiu is called Verda
 - [`Resources/Prototypes/_FarHorizons/Space/systems.yml`](../../../Resources/Prototypes/_FarHorizons/Space/systems.yml)
   - orbit well kept out of lock-on range of Monolith's drone belt.
@@ -888,11 +981,10 @@ cargo weight into lift and gravgen support. The flight panel shows a cargo row w
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/biomass.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/biomass.yml): prevent action-spawned biomass from colonizing planets, too.
 - [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): planet flight guide under piloting
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): planetary clock and weather HUD.
-- [`Resources/Prototypes/Entities/Mobs/Species/moth.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/moth.yml): z-level flight is back on, which Monolith#4812 turned off
+- [`Resources/Prototypes/Entities/foldable.yml`](../../../Resources/Prototypes/Entities/foldable.yml): thrown folding chairs, body bags and tables fall through a planet's air layers like items.
 - [`Resources/Prototypes/Entities/Objects/Vehicles/buckleable.yml`](../../../Resources/Prototypes/Entities/Objects/Vehicles/buckleable.yml): vehicles and their riders leave temporary flight maps through normal z-level physics.
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): landing thruster kits and parachutes.
+- [`Resources/Prototypes/Entities/Structures/Storage/Closets/big_boxes.yml`](../../../Resources/Prototypes/Entities/Structures/Storage/Closets/big_boxes.yml): no BaseStructure parent, so the box never fell between z-levels
 - [`Resources/Prototypes/Recipes/Lathes/Packs/engineering.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/engineering.yml): weather forecast console board
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Asclepiu.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Asclepiu.xml): Asclepiu is called Verda
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Kyphrus.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Kyphrus.xml): Asclepiu is called Verda
 
 <!-- WOLFGATE-GENERATED END -->

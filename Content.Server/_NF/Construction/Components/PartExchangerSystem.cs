@@ -10,6 +10,7 @@ using Content.Shared.Exchanger;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems; // WOLFGATE(Cyborgs)
 using Robust.Shared.Containers;
 using Robust.Shared.Utility;
 using Content.Shared.Wires;
@@ -31,11 +32,15 @@ public sealed partial class PartExchangerSystem : EntitySystem
     [Dependency] private StorageSystem _storage = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private EntityManager _entity = default!;
+    [Dependency] private Content.Server._WG.LazyParts.WGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     /// <inheritdoc/>
     public override void Initialize()
     {
-        SubscribeLocalEvent<PartExchangerComponent, AfterInteractEvent>(OnAfterInteract);
+        // WOLFGATE(Cyborgs) START: a parts silo is a machine that also takes a dump, and one click did both
+        // SubscribeLocalEvent<PartExchangerComponent, AfterInteractEvent>(OnAfterInteract);
+        SubscribeLocalEvent<PartExchangerComponent, AfterInteractEvent>(OnAfterInteract, before: [typeof(DumpableSystem)]);
+        // WOLFGATE END
         SubscribeLocalEvent<PartExchangerComponent, ExchangerDoAfterEvent>(OnDoAfter);
     }
 
@@ -83,7 +88,9 @@ public sealed partial class PartExchangerSystem : EntitySystem
         // Exchange machine parts with the machine or frame.
         if (TryComp<MachineComponent>(args.Args.Target.Value, out var machine))
             TryExchangeMachineParts(machine, args.Args.Target.Value, uid, partsByType);
-        else if (TryComp<MachineFrameComponent>(args.Args.Target.Value, out var machineFrame))
+        // WOLFGATE(FloorWeld): a welded frame takes no parts from an exchanger either
+        else if (TryComp<MachineFrameComponent>(args.Args.Target.Value, out var machineFrame)
+                 && !HasComp<Content.Shared._WG.FloorWeld.WGFloorWeldComponent>(args.Args.Target.Value))
             TryConstructMachineParts(machineFrame, args.Args.Target.Value, uid, partsByType);
 
         args.Handled = true;
@@ -91,6 +98,7 @@ public sealed partial class PartExchangerSystem : EntitySystem
 
     private void TryExchangeMachineParts(MachineComponent machine, EntityUid uid, EntityUid storageUid, Dictionary<ProtoId<MachinePartPrototype>, List<(EntityUid part, UpgradePartState state)>> partsByType)
     {
+        _wgLazyParts.Make(uid); // WOLFGATE(LazyParts): parts still left as data are swapped like any other
         var board = machine.BoardContainer.ContainedEntities.FirstOrNull();
 
         if (board == null || !TryComp<MachineBoardComponent>(board, out var macBoardComp))
@@ -310,7 +318,7 @@ public sealed partial class PartExchangerSystem : EntitySystem
             foreach (var partState in partSet)
             {
                 if (!partState.state.InContainer)
-                    _storage.Insert(uid, partState.part, out _, playSound: false);
+                    _storage.Insert(storageEnt, partState.part, out _, playSound: false); // WOLFGATE(LiveFixes): into the exchanger; the frame has no storage, so the parts fell on the floor
             }
         }
     }
@@ -339,6 +347,7 @@ public sealed partial class PartExchangerSystem : EntitySystem
             component.AudioStream = audioStream.Value.Entity;
         }
 
+        args.Handled = true; // WOLFGATE(Cyborgs): so it isn't emptied as well
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, component.ExchangeDuration, new ExchangerDoAfterEvent(), uid, target: args.Target, used: uid)
         {
             BreakOnDamage = true,

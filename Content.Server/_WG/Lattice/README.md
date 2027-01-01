@@ -62,7 +62,7 @@ starting at the shield edge (`beamOffset`). A lost anchor breaks the two beams t
 
 **FTL.** Bands with `ftl: false` (Feedback and the Coda) kill FTL drives (`WGLatticeSystem.Ftl.cs`): a ship there
 can't jump (`ConsoleFTLAttemptEvent`, and the helm's drive status reads `Unmoored` off the ship's networked
-`WGDriftComponent.NoFtl`), and the helm refuses a jump whose destination is in one. Ships have to fly in and out, except an admin vessel whose unrestricted FTL ignores the Lattice (ShipCommand's `WGFtlUnrestricted.IgnoreLattice`, read through `IgnoresLattice`); the Scion rule still holds for it.
+`WGDriftComponent.NoFtl`), and the helm refuses a jump whose destination is in one. Ships have to fly in and out, except an admin vessel whose unrestricted FTL ignores the Lattice (ShipCommand's `WGFtlUnrestricted.IgnoreLattice`, read through `IgnoresLattice`); the Scion rule still holds for it. An anchor with `mendsFtl: false` (a Rest, Rests module) holds space still without mending drives: FTL is as dead inside its well as it would be without it (`FtlDeadBeneath`), for the helm's status, a jump and a jump's destination alike.
 
 **The Coda's hazards.** For crewed ships in `hazardBand` (`WGCodaHazardSystem`): after `hunterGrace` (90 s) a roll
 each minute, climbing over `hunterRamp` (8 min) to `hunterMaxChance`, puts a pack of 2-4 `hunterMobs` aboard on open floor at
@@ -70,7 +70,8 @@ least 6 m from the crew (5 min cooldown, at most 8 alive per ship); every 20 s 2
 `rotDamage` structural damage unless a stabiliser runs; and a `failureChance` roll every `failureInterval` (30 s at the
 edge, down to about 10 s deep in and after five minutes) makes something give out for 8-20 s: power flickering on and
 off ship-wide (`WGCodaFlutterComponent` on each APC), doors slamming, opening or bolting, half the thrusters, half the
-gyroscopes, or every APC breaker. Flickers and doors are the commonest. On the client every scope, helm and mass scanner alike, goes blind in two
+gyroscopes, or every APC breaker. Flickers and doors are the commonest. Once a power fault ends, the ship's power is
+spared for 3 minutes (`PowerFaultGap`). On the client every scope, helm and mass scanner alike, goes blind in two
 wandering wedges and fills with static (`ShuttleNavControl.Lattice.cs`): crawling specks and a rolling interference band,
 denser deeper in, and bursts of snow that white the scope out for a moment, more often far out. Reduced motion slows the
 static and drops the bursts. Relays and stabilisers don't stop hunters or failures.
@@ -157,9 +158,23 @@ the inner zone's are thinned too, so the rich rocks are a long trip out.
 **Rewards and shelter.** Asteroid rocks broken out in the bands drop more ore (each band's `yield`, up to 1.8 in the
 Coda, through `WGLatticeSystem.YieldAt` in `WGAsteroidSystem`) and, in the Coda only, exotic matter
 (`WGMaterialExoticMatter`, 3,000 a shard, `exotic` shards per vein). The autolathe makes two things from it: the Drift
-stabiliser flatpack (5 shards; 15 kW while running), which shelters the ship it is anchored on from 80% of Drift gain
-and stops the taking, and the anchor charm (1 shard), worn round the neck, which keeps half the Drift off its wearer.
-`WGLatticeShelterSystem` keeps the `WGLatticeShelterComponent` on ships and wearers.
+stabiliser flatpack (5 shards; 6 kW while running), which shelters the ship it is anchored on from all Drift gain
+(`shelter: 1`) and stops the taking, and the anchor charm (1 shard), worn round the neck, which keeps half the Drift off its wearer.
+`WGLatticeShelterSystem` keeps the `WGLatticeShelterComponent` on ships and wearers. A stabiliser keeps the same share
+of the hull's soak off as it keeps of the Drift, so a ship behind an exotic matter stabiliser soaks nothing in. The
+Federation's bluespace versions (Asf module) keep less off: 60% for its stabiliser, 35% for its pendant.
+
+**Fittings** (`WGCodaGearSystem`, `WGCodaGearComponents.cs`). Four more machines ease the Coda for the ship they are
+anchored on, each only while powered. The ASF builds them (Asf module's `coda_survey.yml`).
+- **Surge bus** (`WGCodaSurgeBus`): a fault that would trip the breakers or set the power fluttering does nothing.
+  Thrusters, gyroscopes and doors still fail.
+- **Watch lamp** (`WGCodaWatchLamp`): no hunter pack or flesh node is put down within its `range` (5 tiles), and every
+  lamp aboard sounds when a pack boards.
+- **Hull scrubber** (`WGHullScrubber`): once the ship is out of the hazard band, crewed or parked empty, clears `rate`
+  points of soaked-in Drift a minute (1), where a drydock clears it at once for a price.
+- **Survey array** (`WGSurveyArray`): puts `WGSurveyScopeComponent` on its ship, and that ship's crew see their scopes
+  clear of the Coda's static within its `range` (1.5 km) of the ship, with no blind wedges.
+`WGCodaGearTest` covers all four and the two stabilisers.
 `WGDriftGainEvent` is raised on everyone aboard a carrier that is gaining Drift and the largest multiplier asked for
 scales the gain; the WolfChem exotic sense (Chorus) uses it.
 
@@ -167,21 +182,77 @@ scales the gain; the WolfChem exotic sense (Chorus) uses it.
 (the profile's `stationMap`; a plain deck is built in code if it fails), placed so its core sits on the hexagon's
 corner, and its core is swapped for that anchor's own. The core is also a station anchor (`StationAnchor`), so the
 station can't be moved. Its eight hardpoints carry `WGLatticeWardenLance`s, which fire only from an anchor station.
-`WGLatticeSystem.Defence.cs` is slow to anger. Shield and core hits are counted per ship (forgiven after 60 s); ten
-(`strikeLimit`) from one ship put out a global "under fire" alert, and nothing more while the shield holds. Once the
-station's shield is down it alerts again, calls its drones, and turns every lance on the nearest ship that has fired on
-it in the last 20 s and still has a living player or NPC aboard, within 3 km; it stops when the shield comes back or the
-ship is dead. Shield hits are slow to anger, but damage to anything on the station itself (`WGLatticeStationPartComponent`,
-marked every 30 s) or to the core is answered at once (`Provoke`): the alert goes out, the drones come, and the lances
-fire on the attacker for 20 s whether the shield holds or not. The attacker is the person who fired a hand weapon,
-wherever they stand, or the ship a mounted gun fired from, so nobody else aboard is caught up in it. Other anchor stations never count as attackers. The station also hums: `WGLatticeHumSystem` plays the
-Goonstation flock reactor loop to a player within 450 m of an anchor, louder the closer they are.
+`WGLatticeSystem.Defence.cs` forgives stray fire. Shield and core hits are counted per ship (forgiven after 60 s); 25
+(`strikeLimit`) from one ship put out a global "under fire" alert and turn every lance on it, shield up or not, while it
+keeps firing (20 s after its last hit). With the shield down 4 hits (`downStrikeLimit`) are enough, on whatever part of
+the station they land; a ship's hits within a quarter second of each other count once. Either way it fights the nearest
+such ship within 3 km that still has a living player or NPC aboard (an admin ghost is no crew), alerts and calls its
+drones once, and stops when the ship is quiet or dead. Damage to anything on the station itself
+(`WGLatticeStationPartComponent`, marked every 30 s) or to the core is answered at once (`Provoke`) if a person on foot
+did it, or a ship while the shield is up: the alert goes out, the drones come, and the lances fire on the attacker for 20 s. A ship carrying a piece of a Monolith
+(a Scion or Prime, a splinter, a shard rooted in its deck) needs no provoking and no crew: within the profile's
+`scionRange` (1500 m) every lance opens on it at once, the first sight alerts the sector and calls the drones
+(`HuntScions`), and it comes before any other target. Central and anything within 600 m of its circle are never fired on
+for a Monolith aboard, so a Scion on its pallet brings no fire down on it. The lances are `WGWardBreaker`s, so their bolts
+crack a Ward until it shatters (see the Remade README). The attacker is the person who fired a hand weapon,
+wherever they stand, or the ship a mounted gun fired from, so nobody else aboard is caught up in it. Other anchor
+stations never count as attackers. The station also hums: `WGLatticeHumSystem` plays the Goonstation flock reactor loop
+to a player within 450 m of an anchor, louder the closer they are.
 
-**Relay anchors.** The autolathe makes a relay anchor flatpack (20 shards of exotic matter). Bolted down with 30 kW,
+**Heavier defences** (`WGLatticeSystem.Armoury`, `.Strikes`, `.Swarm`, `.Beams`, `.Rejection`; every number is on the
+profile's `armoury`, `WGLatticeArmoury`). Each defence pass a station picks one target (`Target`): a Monolith carrier in reach,
+then an attacker it is answering (above), then a neighbour's target in reach. From it:
+- *Stillness*: every ship it fights, has been attacked by, or crewed Monolith carrier within 800 m is bled down to 6 m/s.
+- *Sympathy*: its two neighbours on the ring fire their lances on the same target while it is in their reach.
+- *Painted strikes* (every 18 s, 3 km): four marks fixed in space on the hull, one under someone aboard, with tethers
+  from the core for 6 s; then each mark still over the target's hull is struck. Moving off the marks dodges it.
+- *Hymnbreaker* (every 25 s, 5 km): one mark that follows the hull, on the nearest Monolith carrier, else the largest
+  foe of 120 tiles or more; a raised shield pays 20,000 heat first, a Ward takes 25 cracks.
+- *Glyph swarm* (every 30 s, 2.5 km, shielded targets only): eight missiles that guns can't hit, 3,000 shield heat each,
+  barely a scratch on a hull. They are `WGPyramidMissile`s flown by the Pyramid's system with no Pyramid behind them.
+- *Reality waves* (every 10 s, 600 m): each foe a wave reaches loses half its speed, and those aboard take Drift.
+- *Rallied crews*: every 2 s, NPC crews within 1.5 km are told the target is a threat. Ships on the target's side (its
+  faction, formation or kind) and ships that are themselves fighting the station don't answer.
+- *Live beams*: a standing beam burns any foe or Monolith carrier within 40 m of it about once a second.
+- *Rejection*: a ship hitting a station's hull or wall faster than 4 m/s is thrown 500 m out from it.
+- *A core that holds*: a core knocked loose but still on its station sets itself back down on fresh deck for 3,000
+  damage instead of being lost; after 30 s without a hit the core mends 150 a second and the station's parts 20.
+- *Drones* tear into being 150 m from the attacker, not 300 m out from the station.
+The warden lances barely heat the station (`WGShipGunHeat`, 0.5 a bolt), so they never hold fire for heat, shield or
+no shield; the rest fire through no gun and add none.
+
+**How it looks and sounds** (`WGLatticeSystem.Wrath`, client `Content.Client/_WG/Lattice/Wrath`). The server sends the
+Lattice's own effect events (`WGLatticeLanceEvent`, `WGLatticeTearEvent`, `WGLatticeRejectEvent`, `WGLatticeWaveEvent`)
+and `WGLatticeWrathSystem` draws them, on purpose nothing like the Pyramid's broken-picture glitches: where the Pyramid
+unmakes, the Lattice imposes order, and it borrows its look from the Lattice's own beams and the black hole. Lances and
+rifts are the beams' braided light wound into a helix (`lattice_lance.swsl`, every one in one draw with its kind and fade
+in `UV2`), flowing backwards into the anchor and parting into beads as they fade. Marks (`WGLatticeMark`) are the
+anchor's own glyph from the status display (a ring round a pulsing core) that opens out as it is painted, ringed by
+Marker glyphs (the Shage font, written on screen by `WGLatticeScriptOverlay`) written in one by one, each flaring as it
+lands, that turn and rewrite themselves as the charge builds and lock white just before the strike. Strings hum to it
+from the core in standing waves over a soft glow, climbing through their harmonics with their nodes burning, and are
+drawn taut and white at the end. Where a lance lands a burst of glyphs is flung out (a rift or a broken Ward writes one
+too), arms of light unwind as logarithmic spirals, hexagon shockwaves turn as they spread, and motes swirl out and are
+drawn back in, or are pulled home towards the anchor; each glyph missile carries a glyph and leaves motes hanging still
+behind it. Space itself (`lattice_tear.swsl`) bends
+round the point like light round the black hole, with a photon ring, folds into six mirrored wedges, parts its colours
+like a prism and shows a hexagon lattice in thin-film colours; a rift or a broken Ward also twists round a dark iris.
+Reality waves have hexagonal fronts that refract space (`lattice_wrath_wave.swsl`), and a close hit bows the whole view
+like a lens with a folded ghost of itself and a violet flare (`lattice_jolt.swsl`, plus a camera kick). Reduced motion
+keeps the light and drops the bending, folding and shaking. Glyph missiles carry `WGLatticeGlyphVisuals`, their end is
+drawn as a Lattice tear through the Pyramid's `WGPyramidMissileEndedEvent`, and they fly straight through every anchor
+station and anything docked at one (`WGPyramidMissileComponent.Spared`). No anchor's fire bursts within 12 m of an anchor
+station, and the live beams don't burn within 150 m of the anchors at their ends. An admin can set `Disarmed` on a map's
+`WGLatticeFieldComponent` (VV) to make its anchors hold all fire; the hex, walls and Drift work as ever. The sounds (`Audio/_WG/Lattice/Wrath`,
+one field each on the armoury) are sounds already in the game, distorted smoothly: repitched, stretched, reversed,
+layered octaves apart, swept and given a diffuse reverb.
+
+**Relay anchors.** The autolathe makes a relay anchor flatpack (20 shards of exotic matter). Bolted down with 10 kW,
 on a grid moving under 1 m/s for a minute, a relay holds 0.4 of a primary's strength and pushes anchored space out
 round it; it lets go when the grid moves or the power fails. It also runs on exotic matter: it starts empty, takes
 shards by hand (up to 6), and each shard buys 10 minutes of holding (`WGLatticeSystem.RelayFuel.cs`). Mapped station
-anchors (`WGLatticeStationAnchor`) don't need fuel.
+anchors (`WGLatticeStationAnchor`, 8 kW) don't need fuel. Each load on its own is under a stock APC's 15 kW battery
+output (`maxSupply`); two together (18 kW) need an APC whose feed passes the rest through, or a second APC.
 
 **Kyphrus.** The black hole shader takes `unmooring` (0 to 1) from `WGLatticeViewSystem.Unmooring`: the share of
 primary anchors lost, or at least 0.6 (rising with depth) while the viewer is in the Coda. It strengthens the lensing,
@@ -194,7 +265,8 @@ the shadow and watches the viewer (`black_hole.swsl`, set in `StarOverlay.BlackH
 **The Choir.** A player at 80 Drift or more is offered the song once a round (`WGChoirSystem`): a popup, a line in chat
 and an "Answer the song" action for five minutes. Using it is the only way in: two confirmation dialogs spell out the
 coin toss, then half join and half die where they stand and rise as Remade, with the player in the Remade
-(`WGDeepRisingSystem.Raise`). Members are `Unrevivable`; one lying dead 30 s turns Remade and takes the player with it.
+(`WGDeepRisingSystem.Raise`). A body that can never turn, such as a cyborg's, always joins; one only necrotoxin
+protects loses the offer when the toss goes against it. Members are `Unrevivable`; one lying dead 30 s turns Remade and takes the player with it.
 Members show a white C on red (`WGChoirFaction`) to ghosts, admins and each other, carry the `WGMindRoleChoir`
 antagonist role, and their PDA examines with red glyphs (`WGChoirMarkComponent`). Surgeons can cut the song out
 (`WGSurgeryExciseSong`, `WGSongExcisionSystem`): saw the skull, then excise with a shard of exotic matter (used up),
@@ -281,12 +353,16 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.Server/_WG/Lattice/WGChoirSystem.cs`](WGChoirSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaFleshSystem.cs`](WGCodaFleshSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaFlutterComponent.cs`](WGCodaFlutterComponent.cs)
+- [`Content.Server/_WG/Lattice/WGCodaGearComponents.cs`](WGCodaGearComponents.cs)
+- [`Content.Server/_WG/Lattice/WGCodaGearSystem.cs`](WGCodaGearSystem.cs)
+- [`Content.Server/_WG/Lattice/WGCodaHazardImmuneComponent.cs`](WGCodaHazardImmuneComponent.cs)
 - [`Content.Server/_WG/Lattice/WGCodaHazardSystem.cs`](WGCodaHazardSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaHazardSystem.Leviathan.cs`](WGCodaHazardSystem.Leviathan.cs)
 - [`Content.Server/_WG/Lattice/WGCodaMutationSystem.cs`](WGCodaMutationSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaRotSystem.cs`](WGCodaRotSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaTabooSystem.cs`](WGCodaTabooSystem.cs)
 - [`Content.Server/_WG/Lattice/WGDeepRisingSystem.cs`](WGDeepRisingSystem.cs)
+- [`Content.Server/_WG/Lattice/WGDriftCalmComponents.cs`](WGDriftCalmComponents.cs)
 - [`Content.Server/_WG/Lattice/WGDriftEffectsSystem.cs`](WGDriftEffectsSystem.cs)
 - [`Content.Server/_WG/Lattice/WGDriftEffectsSystem.Lies.cs`](WGDriftEffectsSystem.Lies.cs)
 - [`Content.Server/_WG/Lattice/WGDriftLoggerSystem.cs`](WGDriftLoggerSystem.cs)
@@ -294,9 +370,12 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.Server/_WG/Lattice/WGHallucinateCommand.cs`](WGHallucinateCommand.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeEndCommand.cs`](WGLatticeEndCommand.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeShelterSystem.cs`](WGLatticeShelterSystem.cs)
+- [`Content.Server/_WG/Lattice/WGLatticeSystem.Armoury.cs`](WGLatticeSystem.Armoury.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Barrier.cs`](WGLatticeSystem.Barrier.cs)
+- [`Content.Server/_WG/Lattice/WGLatticeSystem.Beams.cs`](WGLatticeSystem.Beams.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.cs`](WGLatticeSystem.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Defence.cs`](WGLatticeSystem.Defence.cs)
+- [`Content.Server/_WG/Lattice/WGLatticeSystem.Dreamers.cs`](WGLatticeSystem.Dreamers.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Endgame.cs`](WGLatticeSystem.Endgame.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Felt.cs`](WGLatticeSystem.Felt.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Ftl.cs`](WGLatticeSystem.Ftl.cs)
@@ -304,8 +383,12 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Hex.cs`](WGLatticeSystem.Hex.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Implosion.cs`](WGLatticeSystem.Implosion.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.LostShips.cs`](WGLatticeSystem.LostShips.cs)
+- [`Content.Server/_WG/Lattice/WGLatticeSystem.Rejection.cs`](WGLatticeSystem.Rejection.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.RelayFuel.cs`](WGLatticeSystem.RelayFuel.cs)
 - [`Content.Server/_WG/Lattice/WGLatticeSystem.Stations.cs`](WGLatticeSystem.Stations.cs)
+- [`Content.Server/_WG/Lattice/WGLatticeSystem.Strikes.cs`](WGLatticeSystem.Strikes.cs)
+- [`Content.Server/_WG/Lattice/WGLatticeSystem.Swarm.cs`](WGLatticeSystem.Swarm.cs)
+- [`Content.Server/_WG/Lattice/WGLatticeSystem.Wrath.cs`](WGLatticeSystem.Wrath.cs)
 - [`Content.Server/_WG/Lattice/WGSongExcisionSystem.cs`](WGSongExcisionSystem.cs)
 
 ### Shared
@@ -317,6 +400,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.Shared/_WG/Lattice/WGDriftSourceComponent.cs`](../../../Content.Shared/_WG/Lattice/WGDriftSourceComponent.cs)
 - [`Content.Shared/_WG/Lattice/WGGround.cs`](../../../Content.Shared/_WG/Lattice/WGGround.cs)
 - [`Content.Shared/_WG/Lattice/WGLatticeAnchorComponent.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeAnchorComponent.cs)
+- [`Content.Shared/_WG/Lattice/WGLatticeArmoury.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeArmoury.cs)
 - [`Content.Shared/_WG/Lattice/WGLatticeEndgameCVars.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeEndgameCVars.cs)
 - [`Content.Shared/_WG/Lattice/WGLatticeFieldComponent.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeFieldComponent.cs)
 - [`Content.Shared/_WG/Lattice/WGLatticeHallucination.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeHallucination.cs)
@@ -327,8 +411,11 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.Shared/_WG/Lattice/WGLatticeShelterComponent.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeShelterComponent.cs)
 - [`Content.Shared/_WG/Lattice/WGLatticeShelterSources.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeShelterSources.cs)
 - [`Content.Shared/_WG/Lattice/WGLatticeStatus.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeStatus.cs)
+- [`Content.Shared/_WG/Lattice/WGLatticeWrath.cs`](../../../Content.Shared/_WG/Lattice/WGLatticeWrath.cs)
 - [`Content.Shared/_WG/Lattice/WGLeviathan.cs`](../../../Content.Shared/_WG/Lattice/WGLeviathan.cs)
 - [`Content.Shared/_WG/Lattice/WGSongExcision.cs`](../../../Content.Shared/_WG/Lattice/WGSongExcision.cs)
+- [`Content.Shared/_WG/Lattice/WGSurveyScopeComponent.cs`](../../../Content.Shared/_WG/Lattice/WGSurveyScopeComponent.cs)
+- [`Content.Shared/_WG/Lattice/WGWrittenTextEvent.cs`](../../../Content.Shared/_WG/Lattice/WGWrittenTextEvent.cs)
 
 ### Client
 
@@ -349,10 +436,15 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.Client/_WG/Lattice/WGLeviathanSystem.cs`](../../../Content.Client/_WG/Lattice/WGLeviathanSystem.cs)
 - [`Content.Client/_WG/Lattice/WGTacetOverlay.cs`](../../../Content.Client/_WG/Lattice/WGTacetOverlay.cs)
 - [`Content.Client/_WG/Lattice/WGTacetWaveOverlay.cs`](../../../Content.Client/_WG/Lattice/WGTacetWaveOverlay.cs)
+- [`Content.Client/_WG/Lattice/Wrath/WGLatticeScriptOverlay.cs`](../../../Content.Client/_WG/Lattice/Wrath/WGLatticeScriptOverlay.cs)
+- [`Content.Client/_WG/Lattice/Wrath/WGLatticeTearOverlays.cs`](../../../Content.Client/_WG/Lattice/Wrath/WGLatticeTearOverlays.cs)
+- [`Content.Client/_WG/Lattice/Wrath/WGLatticeWrathOverlay.cs`](../../../Content.Client/_WG/Lattice/Wrath/WGLatticeWrathOverlay.cs)
+- [`Content.Client/_WG/Lattice/Wrath/WGLatticeWrathSystem.cs`](../../../Content.Client/_WG/Lattice/Wrath/WGLatticeWrathSystem.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGChoirTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGChoirTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Lattice/WGCodaGearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGCodaGearTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGCodaHazardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGCodaHazardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGCodaRotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGCodaRotTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGDeepRisingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGDeepRisingTest.cs)
@@ -360,6 +452,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGDriftEffectsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGDriftEffectsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGDriftMindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGDriftMindTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGDriftRidersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGDriftRidersTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeArmouryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeArmouryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeFtlTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeFtlTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeHexTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeHexTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeShelterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lattice/WGLatticeShelterTest.cs)
@@ -398,7 +491,11 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Resources/Textures/_WG/Lattice/drift_alert.rsi/`](../../../Resources/Textures/_WG/Lattice/drift_alert.rsi/)
 - [`Resources/Textures/_WG/Lattice/Shaders/drift_pulse.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/drift_pulse.swsl)
 - [`Resources/Textures/_WG/Lattice/Shaders/lattice_beam.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/lattice_beam.swsl)
+- [`Resources/Textures/_WG/Lattice/Shaders/lattice_jolt.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/lattice_jolt.swsl)
+- [`Resources/Textures/_WG/Lattice/Shaders/lattice_lance.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/lattice_lance.swsl)
 - [`Resources/Textures/_WG/Lattice/Shaders/lattice_sky.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/lattice_sky.swsl)
+- [`Resources/Textures/_WG/Lattice/Shaders/lattice_tear.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/lattice_tear.swsl)
+- [`Resources/Textures/_WG/Lattice/Shaders/lattice_wrath_wave.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/lattice_wrath_wave.swsl)
 - [`Resources/Textures/_WG/Lattice/Shaders/tacet_shockwave.swsl`](../../../Resources/Textures/_WG/Lattice/Shaders/tacet_shockwave.swsl)
 
 ### Audio
@@ -407,6 +504,20 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Resources/Audio/_WG/Lattice/drift_pulse.ogg`](../../../Resources/Audio/_WG/Lattice/drift_pulse.ogg)
 - [`Resources/Audio/_WG/Lattice/tacet_burst.ogg`](../../../Resources/Audio/_WG/Lattice/tacet_burst.ogg)
 - [`Resources/Audio/_WG/Lattice/tacet_spleen.ogg`](../../../Resources/Audio/_WG/Lattice/tacet_spleen.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/attributions.yml`](../../../Resources/Audio/_WG/Lattice/Wrath/attributions.yml)
+- [`Resources/Audio/_WG/Lattice/Wrath/core_holds.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/core_holds.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/glyph_launch.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/glyph_launch.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/hymn_charge.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/hymn_charge.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/hymn_fire.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/hymn_fire.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/lance_fire.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/lance_fire.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/lash.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/lash.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/rift.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/rift.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/shatter.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/shatter.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/strike_charge.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/strike_charge.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/strike_fire.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/strike_fire.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/tear_hull.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/tear_hull.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/tear_shield.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/tear_shield.ogg)
+- [`Resources/Audio/_WG/Lattice/Wrath/wave.ogg`](../../../Resources/Audio/_WG/Lattice/Wrath/wave.ogg)
 
 ### Maps
 
@@ -414,7 +525,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.xml`](../../../Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.xml)
+- [`Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.md`](../../../Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.md)
 
 ### Tools
 
@@ -432,9 +543,16 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - the hex field's beams and the anchors' wards.
   - the Coda shows only as static on every scanner.
   - contact names garble out past the Lattice's hold.
+- [`Content.Server/_Mono/Body/Systems/BodyRejuvenateSystem.cs`](../../_Mono/Body/Systems/BodyRejuvenateSystem.cs): the cleanup's guess takes anyone's loose limbs, so only an admin's heal runs it
+- [`Content.Server/CartridgeLoader/Cartridges/NotekeeperCartridgeSystem.cs`](../../CartridgeLoader/Cartridges/NotekeeperCartridgeSystem.cs): the Coda can't be written down either
+- [`Content.Server/Communications/CommunicationsConsoleSystem.cs`](../../Communications/CommunicationsConsoleSystem.cs): the Coda can't be written down either
+- [`Content.Server/MassMedia/Systems/NewsSystem.cs`](../../MassMedia/Systems/NewsSystem.cs): the Coda can't be written down either
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.FTL.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.FTL.cs)
   - drives don't work past the Lattice's hold
   - no jumping into a band where drives die
+- [`Content.Shared/Labels/EntitySystems/SharedHandLabelerSystem.cs`](../../../Content.Shared/Labels/EntitySystems/SharedHandLabelerSystem.cs): the Coda can't be written down either
+- [`Content.Shared/Paper/PaperSystem.cs`](../../../Content.Shared/Paper/PaperSystem.cs): the Coda can't be written down either
+- [`Content.Shared/Rejuvenate/RejuvenateEvent.cs`](../../../Content.Shared/Rejuvenate/RejuvenateEvent.cs): a heal that isn't an admin's can leave loose body parts, which may be anyone's, alone
 - [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Mapped a station anchor beside an APC so Helios stays anchored space past the Lattice's hold.
 - [`Resources/Maps/_Mono/POI/underground.yml`](../../../Resources/Maps/_Mono/POI/underground.yml): Mapped a station anchor beside an APC so the Syndicate FOB stays anchored space past the Lattice's hold.
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/ore_magnet.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/ore_magnet.yml): exotic matter mined from asteroids
@@ -449,7 +567,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - wider Lattice bands, Feedback 50-66 km
   - the Coda has the fewest rocks of all
   - only the low-tier drones out past the hold, rarest in the Coda
-- [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): the bands, Drift, exotic matter and the anchors
+- [`Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml): status icons draw on cyborgs, so a Choir cyborg shows the Choir's mark
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): Drift stabiliser, anchor charm and relay anchor recipes
 
 <!-- WOLFGATE-GENERATED END -->

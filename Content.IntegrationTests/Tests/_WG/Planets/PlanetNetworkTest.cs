@@ -550,7 +550,7 @@ public sealed class PlanetNetworkTest
 
         await server.WaitPost(() =>
         {
-            fixture.Body = entMan.SpawnEntity(PlanetBody, new MapCoordinates(Vector2.Zero, map.MapId));
+            fixture.Body = entMan.Spawn(PlanetBody, new MapCoordinates(Vector2.Zero, map.MapId));
 
             // The production writer, so Sanctioned mirrors the surface prototype.
             var sector = registry.ApplySurface(fixture.Body, proto.Index<WGPlanetSurfacePrototype>(Surface));

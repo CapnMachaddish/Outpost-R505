@@ -19,6 +19,7 @@ namespace Content.Client._WG.Humanoid;
 public sealed partial class WolfgateSpeciesPicker : BoxContainer
 {
     [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private ILogManager _logManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     /// <summary>Raised with the species id when a card is clicked.</summary>
@@ -115,10 +116,14 @@ public sealed partial class WolfgateSpeciesPicker : BoxContainer
 
     private WolfgateSpeciesCard AddCard(SpeciesPrototype species)
     {
+        var summary = Summary(species);
+        if (summary.Length == 0)
+            _logManager.GetSawmill("species").Warning($"{species.ID} has no species-summary-{species.ID.ToLowerInvariant()} string, so its card is empty.");
+
         var card = new WolfgateSpeciesCard(
             species.ID,
             DisplayName(species),
-            Summary(species),
+            summary,
             Preview(species),
             _prototypeManager.HasIndex<GuideEntryPrototype>(species.ID))
         {
@@ -144,12 +149,12 @@ public sealed partial class WolfgateSpeciesPicker : BoxContainer
     {
         var view = new SpriteView
         {
-            // Fit scales the sprite down to the box using its rotated bounding box, so the drawn sprite is
-            // about 0.7 of the box. Scale only has to be large enough for that clamp to bite.
-            Scale = new Vector2(3, 3),
+            // One scale for every species. Fit would shrink a species with a wide RSI (Shadekin's 64 px tail)
+            // below the others; this way the spare width is clipped by the box instead.
+            Scale = new Vector2(WolfgateSpeciesCard.PreviewScale),
             OverrideDirection = Direction.South,
             SetSize = WolfgateSpeciesCard.PreviewBox,
-            Stretch = SpriteView.StretchMode.Fit,
+            Stretch = SpriteView.StretchMode.None,
             VerticalAlignment = VAlignment.Center,
         };
 
@@ -166,7 +171,8 @@ public sealed partial class WolfgateSpeciesPicker : BoxContainer
         return view;
     }
 
-    private static string Summary(SpeciesPrototype species)
+    /// <summary>The line on a species' card, or nothing when no <c>species-summary-</c> string has its id in lower case.</summary>
+    public static string Summary(SpeciesPrototype species)
     {
         var key = $"species-summary-{species.ID.ToLowerInvariant()}";
         return IoCManager.Resolve<ILocalizationManager>().TryGetString(key, out var summary) ? summary : string.Empty;

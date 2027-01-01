@@ -75,9 +75,13 @@ public sealed partial class WGTugTrolleyComponent : Component
     [DataField]
     public string ContainerId = "wg-trolley-cargo";
 
-    /// <summary>A closed entity storage whose prototype is, or inherits from, one of these can be strapped to the bed.</summary>
+    /// <summary>A loose crate (closed, if it opens) whose prototype is, or inherits from, one of these can be strapped to the bed.</summary>
     [DataField]
-    public List<EntProtoId> CrateParents = new() { "CrateGeneric" };
+    public List<EntProtoId> CrateParents = new() { "CrateGeneric", "BaseTradeItem", "CrateTradeBaseSecure" };
+
+    /// <summary>How far up the screen, in tiles, a strapped crate is drawn, so it sits on the bed instead of over it.</summary>
+    [DataField]
+    public float CargoLift = 0.1875f;
 
     /// <summary>Seconds to strap a crate on or take it off.</summary>
     [DataField]

@@ -45,14 +45,15 @@ public sealed class WGShipFittingTest
             // Machines build their stock parts on map init.
             if (!mapSys.IsInitialized(map.MapId))
                 mapSys.InitializeMap(map.MapId);
-            lathe = entMan.SpawnEntity("Protolathe", map.GridCoords);
-            silo = entMan.SpawnEntity("MachineMaterialSilo", map.GridCoords);
-            bottomless = entMan.SpawnEntity("Autolathe", map.GridCoords);
+            lathe = entMan.SpawnAttachedTo("Protolathe", map.GridCoords);
+            silo = entMan.SpawnAttachedTo("MachineMaterialSilo", map.GridCoords);
+            bottomless = entMan.SpawnAttachedTo("Autolathe", map.GridCoords);
             entMan.EnsureComponent<WGBottomlessMaterialsComponent>(bottomless).Amount = 1000;
         });
 
         await server.WaitAssertion(() =>
         {
+            entMan.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(lathe);
             var parts = entMan.GetComponent<MachineComponent>(lathe).PartContainer.ContainedEntities
                 .Where(entMan.HasComponent<MachinePartComponent>).ToList();
             Assert.That(parts, Is.Not.Empty, "Precondition: the lathe built its stock parts.");
@@ -99,8 +100,8 @@ public sealed class WGShipFittingTest
 
         await server.WaitAssertion(() =>
         {
-            var bottomless = entMan.SpawnEntity("Autolathe", map.GridCoords);
-            var plain = entMan.SpawnEntity("Autolathe", map.GridCoords);
+            var bottomless = entMan.SpawnAttachedTo("Autolathe", map.GridCoords);
+            var plain = entMan.SpawnAttachedTo("Autolathe", map.GridCoords);
             foreach (var lathe in new[] { bottomless, plain })
             {
                 server.System<SharedPowerReceiverSystem>().SetNeedsPower(lathe, false);

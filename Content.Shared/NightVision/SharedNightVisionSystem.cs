@@ -1,3 +1,4 @@
+using Content.Shared._WG.InnateOrgans; // WOLFGATE(InnateOrgans)
 using Content.Shared.Actions;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -42,6 +43,7 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
             return;
         }
 
+        ent.Comp.Enabled = false; // WOLFGATE(RaceShadekin): the refresh still finds the component, and would keep its overlay
         RefreshOverlay(ent);
         _actions.RemoveAction(ent.Owner, ent.Comp.ActionEntity);
     }
@@ -81,6 +83,15 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
         if (!TryComp<NightVisionComponent>(ent, out var nightVisionComp))
             return;
 
+        // WOLFGATE(InnateOrgans) START: night eyes don't see in the dark through sunglasses
+        var attempt = new WGNightVisionAttemptEvent(args.Performer);
+        if (!nightVisionComp.Enabled)
+            RaiseLocalEvent(ent.Value, ref attempt);
+
+        if (attempt.Cancelled)
+            return;
+        // WOLFGATE END
+
         SetEnabled(ent.Value, !nightVisionComp.Enabled, args.Performer);
         args.Handled = true;
     }
@@ -110,4 +121,5 @@ public record struct RefreshNightVisionEvent() : IInventoryRelayEvent
 {
     public SlotFlags TargetSlots => SlotFlags.WITHOUT_POCKET;
     public List<Entity<NightVisionComponent>> Entities = new();
+    public bool EyesCovered; // WOLFGATE(RaceShadekin): something over the eyes keeps every kind of it from showing
 }

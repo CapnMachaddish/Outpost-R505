@@ -28,6 +28,7 @@ public sealed partial class ViewportUIController : UIController
         _configurationManager.OnValueChanged(CCVars.ViewportMaximumWidth, _ => UpdateViewportRatio());
         _configurationManager.OnValueChanged(CCVars.ViewportWidth, _ => UpdateViewportRatio());
         _configurationManager.OnValueChanged(CCVars.ViewportVerticalFit, _ => UpdateViewportRatio());
+        _configurationManager.OnValueChanged(CCVars.ViewportStretch, _ => UpdateViewportRatio()); // WOLFGATE(DisplayOptions): vertical fit only counts while stretching
 
         var gameplayStateLoad = UIManager.GetUIController<GameplayStateLoadController>();
         gameplayStateLoad.OnScreenLoad += OnScreenLoad;
@@ -59,8 +60,10 @@ public sealed partial class ViewportUIController : UIController
             width = CCVars.ViewportWidth.DefaultValue;
         }
 
-        Viewport.Viewport.ViewportSize = (EyeManager.PixelsPerMeter * width, EyeManager.PixelsPerMeter * ViewportHeight);
-        Viewport.UpdateCfg();
+        // WOLFGATE(DisplayOptions) START: the height follows the width
+        var tallest = MainViewport.WgHeightFor(width, ViewportHeight);
+        Viewport.WgSetSize(width, verticalfit ? ViewportHeight : tallest, tallest);
+        // WOLFGATE END
     }
 
     public void ReloadViewport()

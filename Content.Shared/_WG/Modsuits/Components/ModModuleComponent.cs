@@ -3,6 +3,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._WG.Modsuits.Components;
 
@@ -28,7 +29,8 @@ public sealed partial class ModModuleComponent : Component
     [DataField]
     public TimeSpan Cooldown;
 
-    [DataField, AutoNetworkedField, AutoPausedField]
+    /// <summary>When the module can be used again, saved relative to the clock so a stored module comes out ready.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan NextUse;
 
     [DataField, AutoNetworkedField]

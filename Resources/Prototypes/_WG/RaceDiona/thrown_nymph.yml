@@ -1,0 +1,46 @@
+# Throw a nymph (WGThrownNymphSystem). The animal itself is inside while someone holds this.
+- type: entity
+  parent: BaseItem
+  id: WGHeldNymph
+  categories: [ HideSpawnMenu ]
+  save: false
+  name: diona nymph
+  description: It waves its legs. It gets away as soon as it touches the floor.
+  components:
+  - type: Sprite
+    sprite: Mobs/Animals/nymph.rsi
+    state: nymph
+    noRot: true
+  - type: Item
+    size: Normal
+    inhandVisuals:
+      left:
+      - sprite: Mobs/Animals/nymph.rsi
+        state: nymph
+        scale: 0.6, 0.6
+        offset: 0, -0.05
+      right:
+      - sprite: Mobs/Animals/nymph.rsi
+        state: nymph
+        scale: 0.6, 0.6
+        offset: 0, -0.05
+      middle:
+      - sprite: Mobs/Animals/nymph.rsi
+        state: nymph
+        scale: 0.6, 0.6
+        offset: 0, -0.05
+  - type: Tag
+    tags:
+    - SafetyDepositBlacklist # it isn't saved, and the nymph would be lost with it
+  - type: WGHeldNymph
+  - type: StaticPrice
+    price: 0
+
+- type: alert
+  id: WGNymphOnLeg
+  clickEvent: !type:WGPullOffNymphAlertEvent
+  icons:
+  - sprite: Mobs/Animals/nymph.rsi
+    state: icon
+  name: wg-diona-throw-alert-name
+  description: wg-diona-throw-alert-desc

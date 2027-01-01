@@ -139,7 +139,7 @@ public sealed class SecondChanceTest : InteractionTest
         {
             var minds = SEntMan.System<SharedMindSystem>();
             var mind = minds.GetOrCreateMind(ServerSession.UserId);
-            body = SEntMan.SpawnEntity(Body, SEntMan.GetCoordinates(PlayerCoords));
+            body = SEntMan.SpawnAttachedTo(Body, SEntMan.GetCoordinates(PlayerCoords));
             minds.TransferTo(mind, body, mind: mind);
 
             var blunt = ProtoMan.Index<DamageTypePrototype>(BluntProto);

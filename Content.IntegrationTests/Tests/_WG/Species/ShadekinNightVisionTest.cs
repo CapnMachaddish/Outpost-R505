@@ -34,7 +34,7 @@ public sealed class ShadekinNightVisionTest
         var map = await pair.CreateTestMap();
 
         var shadekin = EntityUid.Invalid;
-        await server.WaitPost(() => shadekin = entMan.SpawnEntity("MobShadekin", map.GridCoords));
+        await server.WaitPost(() => shadekin = entMan.SpawnAttachedTo("MobShadekin", map.GridCoords));
 
         // The test map has no lights.
         await server.WaitRunTicks(UpdateTicks);
@@ -45,7 +45,7 @@ public sealed class ShadekinNightVisionTest
                 Is.True, "A Shadekin in the dark has no active night vision.");
         });
 
-        await server.WaitPost(() => entMan.SpawnEntity("WgShadekinTestLight", map.GridCoords));
+        await server.WaitPost(() => entMan.SpawnAttachedTo("WgShadekinTestLight", map.GridCoords));
         await server.WaitRunTicks(UpdateTicks);
         await server.WaitAssertion(() =>
         {

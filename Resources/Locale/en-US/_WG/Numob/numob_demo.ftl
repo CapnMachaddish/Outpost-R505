@@ -1,0 +1,11 @@
+cmd-numobdemo-desc = Builds a vgroid on a new map with convert on, puts a ship outside it and moves you onto the ship.
+cmd-numobdemo-help = Usage: numobdemo [seed] [vessel prototype] [dungeon event prototype] [mob family], in any order. Defaults: A random seed, Guppy, BluespaceDungeonBasalt, the vgroid's own mobs. A mob family swaps every vgroid mob for a random mob of that family.
+cmd-numobdemo-hint = <seed, vessel, BluespaceDungeon event or mob family>
+cmd-numobdemo-bad-arg = "{$arg}" is not a seed, a vessel, a dungeon event with a dungeon to build or a mob family.
+cmd-numobdemo-empty-family = No arena spawner has a mob that the {$family} family converts.
+cmd-numobdemo-swapped = Swapped {$count} vgroid mobs for {$family} mobs.
+cmd-numobdemo-start = Building the vgroid on map {$map} with seed {$seed}. This takes a while.
+cmd-numobdemo-failed = The vgroid failed to build: {$error}
+cmd-numobdemo-gone = The vgroid was deleted while it was building. Map {$map} was removed.
+cmd-numobdemo-no-ship = Could not load the ship for vessel "{$vessel}".
+cmd-numobdemo-done = Done. Map {$map}, seed {$seed}, vgroid grid {$vgroid}, ship grid {$ship}.

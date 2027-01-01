@@ -1,0 +1,69 @@
+- type: entity
+  parent: MediumRedLaser
+  id: WGTaroIRBeam
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 45
+
+- type: entity
+  parent: MediumXrayLaser
+  id: WGTaroXrayBeam
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: _WG/Xenoborgs/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_laser_pointer
+    travelFlash:
+      sprite: _WG/Xenoborgs/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: laser_pointer
+    impactFlash:
+      sprite: _WG/Xenoborgs/Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: impact_laser_pointer
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 26
+        Radiation: 14
+
+- type: entity
+  parent: MediumOverchargedLaser
+  id: WGTaroOverchargedBeam
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 95
+
+# BasicHitscan would fire a second ray.
+- type: entity
+  id: WGTaroPulseBeam
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanAmmo
+  - type: HitscanMultiRaycast
+    maxPierce: 1
+    collisionMask:
+    - Opaque
+    - LaserImpassable
+  - type: HitscanReflect
+  - type: HitscanBasicEffects
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 30
+        Shock: 5
+  - type: HitscanBasicVisuals
+    muzzleFlash:
+      sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/small_laser.rsi
+      state: muzzle_beam_light_xray
+    travelFlash:
+      sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/small_laser.rsi
+      state: beam_light_xray
+    impactFlash:
+      sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/small_laser.rsi
+      state: impact_beam_light_xray

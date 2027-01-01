@@ -1,13 +1,19 @@
+using Content.Server._WG.PlanetComms;
+using Content.Server.GameTicking;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 
 namespace Content.Server._WG.Cyborgs;
 
 /// <summary>
 /// Decides which networked borgs an AI can reach: any on its core's grid, plus the ones it has already controlled
-/// anywhere on the same map. Pulling the borg's network device breaks the link.
+/// anywhere on the same map or between space and a planet that has comms. Pulling the borg's network device breaks the
+/// link.
 /// </summary>
-public sealed class WGAiRemoteLinkSystem : EntitySystem
+public sealed partial class WGAiRemoteLinkSystem : EntitySystem
 {
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private WGPlanetCommsSystem _comms = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -29,9 +35,17 @@ public sealed class WGAiRemoteLinkSystem : EntitySystem
         if (aiXform.GridUid != null && aiXform.GridUid == deviceXform.GridUid)
             return true;
 
+        if (!TryComp<WGAiRemoteLinkComponent>(device, out var link) || link.Ai != ai)
+            return false;
+
         return aiXform.MapID == deviceXform.MapID
-            && TryComp<WGAiRemoteLinkComponent>(device, out var link)
-            && link.Ai == ai;
+            || InSector(ai) && InSector(device) && _comms.CanReach(ai, device);
+    }
+
+    /// <summary>Whether an entity is in the round's own space or on one of its planets, not on a private map such as an FTL jump.</summary>
+    private bool InSector(EntityUid uid)
+    {
+        return Transform(uid).MapID == _ticker.DefaultMap || _comms.WorldOf(uid) != null;
     }
 
     /// <summary>Links the device to the AI that just took control of it, replacing any earlier link.</summary>

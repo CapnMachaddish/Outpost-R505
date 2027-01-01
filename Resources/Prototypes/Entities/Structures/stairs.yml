@@ -6,6 +6,10 @@
   placement:
     mode: SnapgridCenter
   components:
+  # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
   - type: Anchorable
     flags:
     - Anchorable

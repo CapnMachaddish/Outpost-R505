@@ -11,6 +11,10 @@ public sealed partial class WGLatticeFieldComponent : Component
     [DataField, AutoNetworkedField]
     public ProtoId<WGLatticeProfilePrototype> Profile = "WGDefault";
 
+    /// <summary>The anchors on this map hold all fire. For admins (VV) and tests.</summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public bool Disarmed;
+
     /// <summary>Inner edge of each band for the intact Lattice, in metres from the centre; the first is 0.</summary>
     [DataField, AutoNetworkedField]
     public List<float> Edges = new();

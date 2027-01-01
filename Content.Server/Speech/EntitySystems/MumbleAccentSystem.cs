@@ -8,6 +8,7 @@ namespace Content.Server.Speech.EntitySystems;
 public sealed partial class MumbleAccentSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private Content.Server._WG.EmoteVoices.EmoteVoiceSystem _emoteVoice = default!; // WOLFGATE(EmoteVoices)
     [Dependency] private ReplacementAccentSystem _replacement = default!;
 
     public override void Initialize()
@@ -26,7 +27,8 @@ public sealed partial class MumbleAccentSystem : EntitySystem
         if (TryComp<VocalComponent>(ent.Owner, out var vocalComp))
         {
             // play a muffled version of the vocal emote
-            args.Handled = _chat.TryPlayEmoteSound(ent.Owner, vocalComp.EmoteSounds, args.Emote, ent.Comp.EmoteAudioParams);
+            args.Handled = _chat.TryPlayEmoteSound(ent.Owner, vocalComp.EmoteSounds, args.Emote,
+                _emoteVoice.AtPitch(ent, ent.Comp.EmoteAudioParams)); // WOLFGATE(EmoteVoices): a muffled emote keeps the character's pitch
         }
     }
 

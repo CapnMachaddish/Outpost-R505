@@ -1,5 +1,6 @@
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Atmos.Monitor.Components; // WOLFGATE: the alarm a pried firelock still has to answer
 using Content.Server.Atmos.Monitor.Systems;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -11,6 +12,7 @@ using Content.Shared.Doors.Systems;
 using Content.Shared.Power;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Timing; // WOLFGATE: the pried firelock's cooldown
 
 namespace Content.Server.Doors.Systems
 {
@@ -21,6 +23,7 @@ namespace Content.Server.Doors.Systems
         [Dependency] private SharedAppearanceSystem _appearance = default!;
         [Dependency] private SharedMapSystem _mapping = default!;
         [Dependency] private PointLightSystem _pointLight = default!;
+        [Dependency] private IGameTiming _wgTiming = default!; // WOLFGATE: the pried firelock's cooldown
 
         private const int UpdateInterval = 30;
         private int _accumulatedTicks;
@@ -62,6 +65,7 @@ namespace Content.Server.Doors.Systems
                     && door.State != DoorState.Welded
                     && door.State != DoorState.Denying)
                 {
+                    if (firelock.WgCloseAfterCooldown) WgRetryAlarmClose(uid, firelock, door); // WOLFGATE: answer the alarm the cooldown held off
                     continue;
                 }
 
@@ -91,6 +95,7 @@ namespace Content.Server.Doors.Systems
             if (!TryComp<DoorComponent>(uid, out var doorComponent))
                 return;
 
+            component.WgCloseAfterCooldown = false; // WOLFGATE: a new alarm level replaces the one that waited
             if (args.AlarmType == AtmosAlarmType.Normal)
             {
                 if (doorComponent.State == DoorState.Closed)
@@ -98,9 +103,28 @@ namespace Content.Server.Doors.Systems
             }
             else if (args.AlarmType == AtmosAlarmType.Danger)
             {
-                EmergencyPressureStop(uid, component, doorComponent);
+                // WOLFGATE START: the alarm is raised once, so one that comes during the cooldown has to wait for its end
+                // EmergencyPressureStop(uid, component, doorComponent);
+                if (!EmergencyPressureStop(uid, component, doorComponent))
+                    component.WgCloseAfterCooldown = _wgTiming.CurTime < component.EmergencyCloseCooldown;
+                // WOLFGATE END
             }
         }
+
+        // WOLFGATE START: an alarm raised while the firelock was pried open closes it once the cooldown ends
+        /// <summary>Closes a firelock for the alarm its cooldown held off, if that alarm still stands.</summary>
+        private void WgRetryAlarmClose(EntityUid uid, FirelockComponent firelock, DoorComponent door)
+        {
+            if (_wgTiming.CurTime < firelock.EmergencyCloseCooldown)
+                return;
+
+            firelock.WgCloseAfterCooldown = false;
+            if (TryComp<AtmosAlarmableComponent>(uid, out var alarm)
+                && alarm.LastAlarmState == AtmosAlarmType.Danger
+                && this.IsPowered(uid, EntityManager))
+                EmergencyPressureStop(uid, firelock, door);
+        }
+        // WOLFGATE END
 
         public (bool Pressure, bool Fire) CheckPressureAndFire(EntityUid uid, FirelockComponent firelock)
         {

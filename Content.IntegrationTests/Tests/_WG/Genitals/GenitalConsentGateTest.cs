@@ -66,7 +66,7 @@ public sealed class GenitalConsentGateTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entMan.SpawnEntity(GenitalConsentTestHelpers.HumanMob, map.GridCoords);
+            var body = entMan.SpawnAttachedTo(GenitalConsentTestHelpers.HumanMob, map.GridCoords);
             Assert.That(entMan.HasComponent<ConsentComponent>(body), Is.False,
                 "Precondition: a mob that was never possessed has no ConsentComponent.");
             Assert.Multiple(() =>
@@ -89,7 +89,7 @@ public sealed class GenitalConsentGateTest
             Assert.That(consent.TargetConsents(body), Is.True, "A present body with the master switch consents.");
 
             // Monkeys and kobolds have no SSD indicator, so their presence is unknown.
-            var monkey = entMan.SpawnEntity(MonkeyMob, map.GridCoords);
+            var monkey = entMan.SpawnAttachedTo(MonkeyMob, map.GridCoords);
             GrantConsent(entMan, monkey);
             Assert.Multiple(() =>
             {
@@ -240,7 +240,7 @@ public sealed class GenitalConsentGateTest
         // The mind moves to a ghost: ConsentSystem clears the body's toggles.
         await server.WaitAssertion(() =>
         {
-            var ghost = entMan.SpawnEntity(GameTicker.ObserverPrototypeName, entMan.GetComponent<TransformComponent>(body).Coordinates);
+            var ghost = entMan.SpawnAttachedTo(GameTicker.ObserverPrototypeName, entMan.GetComponent<TransformComponent>(body).Coordinates);
             mindSys.TransferTo(player.Mind, ghost);
             Assert.Multiple(() =>
             {
@@ -275,7 +275,7 @@ public sealed class GenitalConsentGateTest
         EntityUid target = default;
         await server.WaitPost(() =>
         {
-            target = sEntMan.SpawnEntity(GenitalConsentTestHelpers.HumanMob, player.Map.GridCoords.Offset(new Vector2(1f, 0f)));
+            target = sEntMan.SpawnAttachedTo(GenitalConsentTestHelpers.HumanMob, player.Map.GridCoords.Offset(new Vector2(1f, 0f)));
             GrantConsent(sEntMan, target);
             GenitalConsentTestHelpers.SetSsd(sEntMan, target, true);
         });
@@ -287,9 +287,9 @@ public sealed class GenitalConsentGateTest
         EntityUid plain = default;
         await client.WaitPost(() =>
         {
-            doll = cEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            doll = cEntMan.Spawn(null, MapCoordinates.Nullspace);
             cEntMan.EnsureComponent<GenitalsComponent>(doll).IsPreview = true;
-            plain = cEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            plain = cEntMan.Spawn(null, MapCoordinates.Nullspace);
         });
 
         NetEntity part = default;
@@ -407,7 +407,7 @@ public sealed class GenitalConsentGateTest
         EntityUid doll = default;
         await client.WaitPost(() =>
         {
-            doll = cEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            doll = cEntMan.Spawn(null, MapCoordinates.Nullspace);
             cEntMan.EnsureComponent<GenitalsComponent>(doll).IsPreview = true;
         });
 
@@ -453,7 +453,7 @@ public sealed class GenitalConsentGateTest
         EntityUid ghost = default;
         await server.WaitPost(() =>
         {
-            ghost = sEntMan.SpawnEntity(GameTicker.ObserverPrototypeName, player.Map.GridCoords);
+            ghost = sEntMan.SpawnAttachedTo(GameTicker.ObserverPrototypeName, player.Map.GridCoords);
             sEntMan.System<SharedMindSystem>().Visit(player.Mind, ghost);
         });
         await pair.RunTicksSync(5);
@@ -495,6 +495,8 @@ public sealed class GenitalConsentGateTest
         "wg-gen-under-sheath-outer", "wg-gen-under-sheath-inner", "wg-gen-under-penis",
         "wg-gen-over-vagina", "wg-gen-over-testicles", "wg-gen-over-breasts",
         "wg-gen-over-sheath-outer", "wg-gen-over-sheath-inner", "wg-gen-over-penis",
+        "wg-gen-below-vagina", "wg-gen-below-testicles", "wg-gen-below-breasts",
+        "wg-gen-below-sheath-outer", "wg-gen-below-sheath-inner", "wg-gen-below-penis",
     };
 
     /// <summary>Every consent gate for an adult actor and a present target with every toggle on.</summary>
@@ -538,7 +540,7 @@ internal static class GenitalConsentTestHelpers
     /// <summary>A MobHuman aged 30 that counts as present (not SSD). Server thread only.</summary>
     public static EntityUid SpawnPresentAdult(IEntityManager entMan, EntityCoordinates coords)
     {
-        var uid = entMan.SpawnEntity(HumanMob, coords);
+        var uid = entMan.SpawnAttachedTo(HumanMob, coords);
         var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(uid);
         humanoid.Age = 30;
         entMan.Dirty(uid, humanoid);

@@ -2,14 +2,16 @@
 
 Quieter ahelps for staff. A player's ahelp bwoinks staff until a staffer answers it (any staff message in the
 channel, Discord replies included); after that the player's messages arrive silently. Staff replies never bwoink
-other staff. The **Resolve** button in the admin help panel marks the ahelp resolved, tells the player and the other
-staff, and lets the player's next message bwoink again. Claims reset at round restart.
+other staff. The **Resolve** button in the admin help panel closes the player's ticket (AHelpTickets announces it to
+the player and staff) and lets the player's next message bwoink again. Claims reset at round restart.
 
 Also fixes the panel's **Play sound** and **Admin only** boxes being ignored while the panel is popped out, and the
 Play sound box being ignored for event staff.
 
 The round keeps each ahelp (up to 200 lines a player) and replays it silently on connect: staff get every ahelp
 they would have received, a player gets their own. It resets with the round (`BwoinkSystem.AHelpHistory`).
+
+`ResolveAHelp` resolves from code; Mentor Help uses it when staff move an ahelp to Mentor Help.
 
 Entry points: the `BwoinkSystem` partials (`AHelpStaffSound`, `OnAHelpResolve`, client `SendResolve`) and
 `AHelpResolveMessage`.

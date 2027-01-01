@@ -103665,14 +103665,14 @@ entities:
     - type: Transform
       pos: 120.5,27.5
       parent: 1
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 23133
     components:
     - type: Transform
       pos: 126.5,75.5
       parent: 1
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 35877
     components:

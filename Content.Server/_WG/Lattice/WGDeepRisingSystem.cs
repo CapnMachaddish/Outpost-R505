@@ -20,7 +20,7 @@ namespace Content.Server._WG.Lattice;
 /// In the Deep the dead don't stay down: a body lying there long enough turns Remade, unless its ship or the body is
 /// sheltered. A player's body offers them the risen Remade; if they say no, or nobody owned it, it is an NPC.
 /// </summary>
-public sealed class WGDeepRisingSystem : EntitySystem
+public sealed partial class WGDeepRisingSystem : EntitySystem
 {
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private IGameTiming _timing = default!;

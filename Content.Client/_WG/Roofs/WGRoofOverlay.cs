@@ -17,11 +17,10 @@ namespace Content.Client._WG.Roofs;
 /// eye of its own, offset and scaled for its depth, and this overlay with it, so the roof sits on that level's tiles.
 /// Drawn over the world after lighting, so it isn't darkened as the sunless indoors below it is.
 /// </summary>
-public sealed class WGRoofOverlay : Overlay
+public sealed partial class WGRoofOverlay : Overlay
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IResourceCache _resources = default!;
-    [Dependency] private ITileDefinitionManager _tileDefs = default!;
 
     private readonly SharedMapSystem _maps;
     private readonly SharedTransformSystem _transform;

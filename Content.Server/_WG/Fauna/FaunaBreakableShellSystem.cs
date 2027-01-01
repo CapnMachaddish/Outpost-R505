@@ -86,7 +86,7 @@ public sealed partial class FaunaBreakableShellSystem : EntitySystem
         var coords = Transform(ent).Coordinates;
         foreach (var loot in ent.Comp.Loot)
         {
-            Spawn(loot, coords);
+            SpawnAttachedTo(loot, coords);
         }
     }
 

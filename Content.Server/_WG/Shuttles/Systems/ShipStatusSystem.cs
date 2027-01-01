@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Runtime.InteropServices;
 using Content.Server.Atmos.Components;
 using Content.Server.Destructible;
 using Content.Server.Power.Components;
@@ -36,6 +37,13 @@ public sealed partial class ShipStatusSystem : EntitySystem
     /// </summary>
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>Turns each interval is split into. A hull is swept on one of them, so they don't all land on one tick.</summary>
+    private const int SweepTurns = 5;
+
+    private static readonly TimeSpan TurnInterval = UpdateInterval / SweepTurns;
+
+    private int _turn;
+
     /// <summary>
     /// Ceiling on reported tiles per ship, so a catastrophically wrecked capital can't flood the wire.
     /// </summary>
@@ -60,9 +68,13 @@ public sealed partial class ShipStatusSystem : EntitySystem
     private readonly Dictionary<EntityUid, Dictionary<EntityUid, (ShipOverlays Overlays, bool HullOnly)>> _listeners = new();
 
     /// <summary>
-    /// Rebuilt each sweep: the tiles being reported, keyed by grid then tile.
+    /// Refilled each sweep: the tiles being reported, keyed by grid then tile. A swept grid keeps its
+    /// dictionary between sweeps so it isn't regrown from empty every second.
     /// </summary>
     private readonly Dictionary<EntityUid, Dictionary<Vector2i, ShipTileStatus>> _gridTiles = new();
+
+    /// <summary>Scratch list for dropping the buffers of grids no longer swept.</summary>
+    private readonly List<EntityUid> _staleSweepGrids = new();
 
     /// <summary>Starts part way through the second, off the tick other one-second systems run on.</summary>
     private TimeSpan _nextUpdate = TimeSpan.FromSeconds(0.4);
@@ -77,6 +89,7 @@ public sealed partial class ShipStatusSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<GridSplitEvent>(OnHullSplit);
+        SubscribeLocalEvent<AnchorStateChangedEvent>(OnPartAnchored);
         InitializeHullConstruction();
 
         Subs.BuiEvents<ShuttleConsoleComponent>(ShuttleConsoleUiKey.Key, subs =>
@@ -112,9 +125,74 @@ public sealed partial class ShipStatusSystem : EntitySystem
         if (_timing.CurTime < _nextUpdate)
             return;
 
-        _nextUpdate = _timing.CurTime + UpdateInterval;
-        ForgetDeletedHulls();
+        _nextUpdate += TurnInterval;
+        if (_nextUpdate <= _timing.CurTime)
+            _nextUpdate = _timing.CurTime + TurnInterval;
 
+        var turn = _turn;
+        _turn = (turn + 1) % SweepTurns;
+        if (turn == 0)
+        {
+            ForgetDeletedHulls();
+            DropStaleListeners();
+        }
+
+        if (_listeners.Count == 0)
+        {
+            ReleaseSweepBuffers(null);
+            return;
+        }
+
+        // One sweep covers every console listening to a hull, so having several open costs no more than one.
+        var grids = new Dictionary<EntityUid, List<EntityUid>>();
+
+        foreach (var console in _listeners.Keys)
+        {
+            if (TerminatingOrDeleted(console) || GetConsoleGrid(console) is not { } grid)
+                continue;
+
+            grids.GetOrNew(grid).Add(console);
+        }
+
+        if (turn == 0)
+        {
+            ReleaseSweepBuffers(grids);
+            GatherFuel(grids.Keys.ToHashSet());
+        }
+
+        foreach (var grid in grids.Keys)
+        {
+            if ((uint) grid.Id % SweepTurns != turn)
+                grids.Remove(grid);
+        }
+
+        if (grids.Count == 0)
+            return;
+
+        var detailed = grids.Where(pair => pair.Value.Any(console => _listeners[console].Values.Any(request => !request.HullOnly)))
+            .Select(pair => pair.Key).ToHashSet();
+        GatherTiles(grids.Keys.ToHashSet(), detailed, fuel: false, relist: false);
+
+        foreach (var (grid, consoles) in grids)
+        {
+            foreach (var console in consoles)
+            {
+                var request = GetRequest(console);
+                var message = BuildMessage(grid, request.Overlays, request.HullOnly);
+                if (_lastSent.TryGetValue(console, out var last)
+                    && _timing.CurTime - last.Sent < ResendInterval
+                    && SameStatus(last.Message, message))
+                    continue;
+
+                _lastSent[console] = (message, _timing.CurTime);
+                _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key, message);
+            }
+        }
+    }
+
+    /// <summary>Drops the consoles and viewers that have closed the window since they asked.</summary>
+    private void DropStaleListeners()
+    {
         // ShuttleConsoleSystem already owns the BoundUIClosedEvent subscription for these consoles, and
         // Robust only allows one per component, so drop stale listeners by checking the UI instead.
         foreach (var console in _listeners.Keys.ToArray())
@@ -134,43 +212,6 @@ public sealed partial class ShipStatusSystem : EntitySystem
 
         foreach (var console in _lastSent.Keys.Where(console => !_listeners.ContainsKey(console)).ToArray())
             _lastSent.Remove(console);
-
-        if (_listeners.Count == 0)
-            return;
-
-        // One sweep covers every listening console, so having several open costs no more than one.
-        var grids = new Dictionary<EntityUid, List<EntityUid>>();
-
-        foreach (var console in _listeners.Keys)
-        {
-            if (GetConsoleGrid(console) is not { } grid)
-                continue;
-
-            grids.GetOrNew(grid).Add(console);
-        }
-
-        if (grids.Count == 0)
-            return;
-
-        var detailed = grids.Where(pair => pair.Value.Any(console => _listeners[console].Values.Any(request => !request.HullOnly)))
-            .Select(pair => pair.Key).ToHashSet();
-        GatherTiles(grids.Keys.ToHashSet(), detailed);
-
-        foreach (var (grid, consoles) in grids)
-        {
-            foreach (var console in consoles)
-            {
-                var request = GetRequest(console);
-                var message = BuildMessage(grid, request.Overlays, request.HullOnly);
-                if (_lastSent.TryGetValue(console, out var last)
-                    && _timing.CurTime - last.Sent < ResendInterval
-                    && SameStatus(last.Message, message))
-                    continue;
-
-                _lastSent[console] = (message, _timing.CurTime);
-                _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key, message);
-            }
-        }
     }
 
     /// <summary>
@@ -240,19 +281,49 @@ public sealed partial class ShipStatusSystem : EntitySystem
         return xform.GridUid;
     }
 
-    private void GatherTiles(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool fuel = true)
+    /// <summary>Drops the per-grid sweep buffers of grids the periodic sweep no longer covers.</summary>
+    private void ReleaseSweepBuffers(Dictionary<EntityUid, List<EntityUid>>? swept)
     {
-        _gridTiles.Clear();
-        _hullStructures.Clear();
-        _hullIntegrity.Clear();
-
-        foreach (var grid in grids)
+        foreach (var grid in _gridTiles.Keys)
         {
-            _gridTiles[grid] = new Dictionary<Vector2i, ShipTileStatus>();
-            _hullStructures[grid] = new Dictionary<Vector2i, (float Capacity, float Remaining)>();
+            if (swept == null || !swept.ContainsKey(grid))
+                _staleSweepGrids.Add(grid);
         }
 
-        GatherDamage(grids, detailed);
+        foreach (var grid in _staleSweepGrids)
+        {
+            _gridTiles.Remove(grid);
+            _hullStructures.Remove(grid);
+            _gridParts.Remove(grid);
+        }
+        _staleSweepGrids.Clear();
+
+        foreach (var grid in _fuelReserves.Keys)
+        {
+            if (swept == null || !swept.ContainsKey(grid))
+                _fuelReserves.Remove(grid);
+        }
+    }
+
+    private void GatherTiles(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool fuel = true, bool relist = true)
+    {
+        _hullIntegrity.Clear();
+
+        // Clearing keeps each grid's capacity; only grids in this sweep are read afterwards.
+        foreach (var grid in grids)
+        {
+            if (_gridTiles.TryGetValue(grid, out var tiles))
+                tiles.Clear();
+            else
+                _gridTiles[grid] = new Dictionary<Vector2i, ShipTileStatus>();
+
+            if (_hullStructures.TryGetValue(grid, out var structures))
+                structures.Clear();
+            else
+                _hullStructures[grid] = new Dictionary<Vector2i, (float Capacity, float Remaining)>();
+        }
+
+        GatherDamage(grids, detailed, relist);
         GatherHullIntegrity(grids);
         if (fuel)
             GatherFuel(grids);
@@ -263,11 +334,12 @@ public sealed partial class ShipStatusSystem : EntitySystem
         }
     }
 
-    /// <summary>Reads each listened grid's own anchored structures, which are direct children of the grid.</summary>
-    private void GatherDamage(HashSet<EntityUid> grids, HashSet<EntityUid> detailed)
+    /// <summary>
+    /// Reads each listened grid's own anchored structures, which are direct children of the grid. The periodic sweep
+    /// goes by the grid's list of parts; anything that asks for an answer now has it listed again.
+    /// </summary>
+    private void GatherDamage(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool relist)
     {
-        var destructibles = GetEntityQuery<DestructibleComponent>();
-        var damageables = GetEntityQuery<DamageableComponent>();
         var xforms = GetEntityQuery<TransformComponent>();
 
         foreach (var grid in grids)
@@ -278,22 +350,17 @@ public sealed partial class ShipStatusSystem : EntitySystem
             var showDamage = detailed.Contains(grid);
             var tiles = _gridTiles[grid];
             var structures = _hullStructures[grid];
-            var children = gridXform.ChildEnumerator;
 
-            while (children.MoveNext(out var uid))
+            foreach (var part in PartsOf(grid, gridXform, relist))
             {
-                if (!destructibles.TryGetComponent(uid, out var destructible)
-                    || !damageables.TryGetComponent(uid, out var damageable)
-                    || !xforms.TryGetComponent(uid, out var xform)
-                    || !xform.Anchored)
-                    continue;
+                var (uid, destructible, damageable, xform, hull) = part;
 
-                if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
-                    continue;
-
-                var hull = IsHullStructure(uid);
                 // Healthy furniture and machinery do not need destruction-threshold or tile lookups.
                 if (!hull && (!showDamage || damageable.TotalDamage <= 0))
+                    continue;
+
+                if (!xform.Anchored || xform.ParentUid != grid || TerminatingOrDeleted(uid)
+                    || EntityManager.IsQueuedForDeletion(uid))
                     continue;
 
                 // A surveyed structure keeps the threshold it was measured against.
@@ -321,15 +388,16 @@ public sealed partial class ShipStatusSystem : EntitySystem
                 {
                     if (!surveyed || known.Index != index)
                         ObserveHullStructure(uid, grid, index, capacity);
-                    var structure = structures.GetValueOrDefault(index);
-                    structures[index] = (structure.Capacity + capacity, structure.Remaining + remaining);
+                    // One hash per structure instead of a read and a write.
+                    ref var structure = ref CollectionsMarshal.GetValueRefOrAddDefault(structures, index, out _);
+                    structure = (structure.Capacity + capacity, structure.Remaining + remaining);
                 }
                 var integrity = remaining / capacity;
 
                 if (!showDamage || integrity > DamageReportThreshold)
                     continue;
 
-                var status = tiles.GetValueOrDefault(index);
+                ref var status = ref CollectionsMarshal.GetValueRefOrAddDefault(tiles, index, out _);
 
                 // The worst structure on a tile is the one worth showing.
                 if ((status.Flags & ShipTileFlags.Damaged) == 0 || integrity < status.Integrity / 255f)
@@ -337,7 +405,6 @@ public sealed partial class ShipStatusSystem : EntitySystem
 
                 status.Index = index;
                 status.Flags |= ShipTileFlags.Damaged;
-                tiles[index] = status;
             }
         }
     }

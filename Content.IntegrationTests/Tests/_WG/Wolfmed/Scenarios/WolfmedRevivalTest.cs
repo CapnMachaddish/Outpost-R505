@@ -115,9 +115,9 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            headless = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            coreless = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            battered = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            headless = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            coreless = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            battered = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             foreach (var ipc in new[] { headless, coreless, battered })
                 minds.TransferTo(minds.CreateMind(null).Owner, ipc);
@@ -183,8 +183,8 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             mind = minds.CreateMind(null).Owner;
             minds.TransferTo(mind, ipc);
@@ -224,9 +224,9 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
 
             var tools = new List<EntityUid>
             {
-                SEntMan.SpawnEntity("Wrench", map.GridCoords),
-                SEntMan.SpawnEntity("Multitool", map.GridCoords),
-                SEntMan.SpawnEntity("Welder", map.GridCoords),
+                SEntMan.SpawnAttachedTo("Wrench", map.GridCoords),
+                SEntMan.SpawnAttachedTo("Multitool", map.GridCoords),
+                SEntMan.SpawnAttachedTo("Welder", map.GridCoords),
             };
 
             Step("WGSurgeryStepUnseatCore", ipc, torso, tools);
@@ -279,9 +279,9 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            knife = SEntMan.SpawnEntity("KitchenKnife", map.GridCoords);
+            victim = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            knife = SEntMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -324,7 +324,7 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
         {
             var minds = SEntMan.System<SharedMindSystem>();
             minds.WipeMind(session.ContentData()?.Mind);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindId = minds.CreateMind(session.UserId).Owner;
             minds.TransferTo(mindId, body);
         });
@@ -364,8 +364,8 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            first = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            second = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            first = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -403,8 +403,8 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            warm = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            cold = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            warm = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            cold = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -449,14 +449,14 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            gloved = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bare = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            gloved = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bare = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
         await Server.WaitAssertion(() =>
         {
-            var gloves = SEntMan.SpawnEntity("ClothingHandsGlovesColorYellow", map.GridCoords);
+            var gloves = SEntMan.SpawnAttachedTo("ClothingHandsGlovesColorYellow", map.GridCoords);
             var electrocution = SEntMan.System<SharedElectrocutionSystem>();
             electrocution.SetInsulatedSiemensCoefficient(gloves, 0.4f);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(gloved, gloves, "gloves", silent: true, force: true), Is.True);
@@ -485,8 +485,8 @@ public sealed class WolfmedRevivalTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            sutured = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            open = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            sutured = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            open = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 

@@ -44,8 +44,8 @@ public sealed class WolfmedAntisepticSprayTest : WolfmedGameTest
         {
             var infection = SEntMan.System<WolfmedInfectionSystem>();
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            other = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            other = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var slash = SProtoMan.Index<DamageTypePrototype>(SlashProto);
             foreach (var patient in new[] { body, other })
                 SEntMan.System<DamageableSystem>().TryChangeDamage(patient, new DamageSpecifier(slash, FixedPoint2.New(15)),
@@ -57,7 +57,7 @@ public sealed class WolfmedAntisepticSprayTest : WolfmedGameTest
             infection.Contaminate(otherWound);
             Assert.That(Contamination(wound), Is.GreaterThan(1f));
 
-            spray = SEntMan.SpawnEntity("WGWolfmedAntisepticSpray", map.GridCoords);
+            spray = SEntMan.SpawnAttachedTo("WGWolfmedAntisepticSpray", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(body, spray), Is.True);
             Assert.That(solutions.TryGetSolution(spray, "spray", out _, out var before), Is.True);
             full = before!.Volume;

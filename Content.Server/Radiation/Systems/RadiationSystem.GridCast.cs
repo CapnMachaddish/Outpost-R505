@@ -58,6 +58,8 @@ public partial class RadiationSystem
             _sources.Add(new(intensity, (uid, source, xform), worldPos));
         }
 
+        WGGroupSources(); // WOLFGATE(Performance): a receiver only meets its own map's sources
+
         var debugRays = debug ? new List<DebugRadiationRay>() : null;
         var receiversTotalRads = new ValueList<(Entity<RadiationReceiverComponent>, float)>();
 
@@ -71,7 +73,9 @@ public partial class RadiationSystem
             var destWorld = _transform.GetWorldPosition(destTrs);
 
             var rads = 0f;
-            foreach (var source in _sources)
+            // WOLFGATE(Performance): sources on other maps never reach it
+            // foreach (var source in _sources)
+            foreach (var source in WGSourcesOn(destTrs.MapID))
             {
                 // send ray towards destination entity
                 if (Irradiate(source, destUid, destTrs, destWorld, debug) is not { } ray)

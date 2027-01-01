@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/26/2026 06:37:04
-  entityCount: 1633
+  entityCount: 1634
 maps: []
 grids:
 - 1
@@ -10119,6 +10119,11 @@ entities:
       parent: 1
 - proto: WGContractCargoPad
   entities:
+  - uid: 1634
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,0.5
   - uid: 1633
     components:
     - type: Transform

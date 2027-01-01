@@ -35,6 +35,9 @@ public sealed partial class WolfmedDormantSystem : EntitySystem
 
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>Ticks between walks of every body for the ones whose turn it is.</summary>
+    private const int WalkTicks = 5;
+
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _dormancy = default!;
@@ -68,12 +71,15 @@ public sealed partial class WolfmedDormantSystem : EntitySystem
         var period = WGTickSpread.Period(_timing, (float) TickInterval.TotalSeconds);
         var seconds = period / (float) _timing.TickRate;
         var curTick = _timing.CurTick;
+        if (curTick.Value % WalkTicks != 3)
+            return;
+
         _due.Clear();
         var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
         while (query.MoveNext(out var body, out var consciousness))
         {
-            if ((consciousness.State == WolfmedConsciousness.Unconscious || HasComp<WolfmedDormantComponent>(body)) &&
-                WGTickSpread.Due(body, curTick, period))
+            if (WGTickSpread.DueSince(body, curTick, period, WalkTicks) &&
+                (consciousness.State == WolfmedConsciousness.Unconscious || HasComp<WolfmedDormantComponent>(body)))
                 _due.Add(body);
         }
 

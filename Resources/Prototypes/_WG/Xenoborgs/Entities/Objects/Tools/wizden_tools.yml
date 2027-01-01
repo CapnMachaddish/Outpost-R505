@@ -106,8 +106,11 @@
       - RawMaterial
       - Ingot
       - XenoborgCrystal
+      # Circuit boards by their real components; there is no Circuitboard component here.
       components:
-      - Circuitboard
+      - DoorElectronics
+      - MachineBoard
+      - ComputerBoard
       - Flatpack
       - FloorTile
     blacklist:

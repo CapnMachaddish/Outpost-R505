@@ -769,8 +769,9 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
         if (!_bulletBox.TryConsume(box, transferAmount))
             return;
 
+        // Unloading spawns a new box, so an emptied one that stayed would be a free box each round trip.
         if (box.Comp.Amount <= 0)
-            _hands.TryDrop(user, box.Owner, Transform(loader.Owner).Coordinates, checkActionBlocker: false, doDropInteraction: false);
+            QueueDel(box);
 
         _hardpointAmmo.TryLoadIntoSlot((ammoUid, hardpointAmmo), ammo, ammoSlot, transferAmount);
 
@@ -808,7 +809,7 @@ public sealed partial class VehicleAmmoLoaderSystem : EntitySystem
         var unloaded = 0;
         while (remaining > 0)
         {
-            var spawned = Spawn(prototype, Transform(user).Coordinates);
+            var spawned = SpawnAttachedTo(prototype, Transform(user).Coordinates);
             if (!TryComp(spawned, out BulletBoxComponent? box))
             {
                 _hands.PickupOrDrop(user, spawned);

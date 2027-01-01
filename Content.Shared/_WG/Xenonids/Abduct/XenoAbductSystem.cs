@@ -147,7 +147,7 @@ public sealed partial class XenoAbductSystem : EntitySystem
                 //Dead, Incapacitated, stunned, or big
                 //Incapacitated includes dead and crit
                 if (HasComp<StunnedComponent>(ent) ||
-                    !_xeno.CanAbilityAttackTarget(xeno, ent) ||
+                    !_xeno.CanAreaAttackTarget(xeno, ent) ||
                     _mob.IsCritical(ent) ||
                     _size.TryGetSize(ent, out var targetSize) && targetSize >= RMCSizes.Big)
                 {

@@ -67,6 +67,16 @@ public sealed partial class BankSystem
         state.Balance = bank.Balance;
         state.Savings = GetEntSavings(player);
 
+        // WOLFGATE(SideServer) START: no cash comes out of a bank that never runs dry
+        if (!WgGivesCash)
+        {
+            ConsolePopup(args.Actor, Loc.GetString("wg-side-no-money"));
+            PlayDenySound(uid, component);
+            _uiSystem.SetUiState(uid, args.UiKey, state);
+            return;
+        }
+        // WOLFGATE END
+
         // check for sufficient funds
         if (bank.Balance < args.Amount)
         {
@@ -79,6 +89,7 @@ public sealed partial class BankSystem
         state.Enabled = true;
 
         // try to actually withdraw from the bank. Validation happens on the banking system but we still indicate error.
+        using var ledgerReason = EntityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Cash, Loc.GetString("wg-bank-ledger-note-atm")); // WOLFGATE(BankLedger): the ledger says this was ATM cash
         if (!TryBankWithdraw(player, args.Amount))
         {
             ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-transaction-denied"));
@@ -169,6 +180,7 @@ public sealed partial class BankSystem
         state.Enabled = true;
 
         // try to deposit the inserted cash into a player's bank acount. Validation happens on the banking system but we still indicate error.
+        using var ledgerReason = EntityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Cash, Loc.GetString("wg-bank-ledger-note-atm")); // WOLFGATE(BankLedger): the ledger says this was ATM cash
         if (!TryBankDeposit(player, deposit))
         {
             ConsolePopup(args.Actor, Loc.GetString("bank-atm-menu-transaction-denied"));

@@ -57,5 +57,6 @@ public abstract partial class CESharedZLevelsSystem : EntitySystem
         InitializeCacheHooks();
         InitializeMovement();
         InitializeView();
+        WGInitializeWallRegion(); // WOLFGATE(Performance): a wall anchored or unanchored drops the region caches on its grid
     }
 }

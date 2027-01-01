@@ -5,6 +5,7 @@
 
 using Content.Shared._Goobstation.MantisBlades;
 using Content.Server.Emp;
+using Content.Shared._Shitmed.Body.Events; // WOLFGATE(Augments)
 using Content.Shared.Actions;
 using Content.Shared.Body.Part;
 using Content.Shared.Emp;
@@ -25,16 +26,35 @@ public sealed class MantisBladesSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<MantisBladeArmComponent, ComponentInit>(OnInit);
-        SubscribeLocalEvent<MantisBladeArmComponent, BodyPartAddedEvent>(OnAttach);
+        // WOLFGATE(Augments) START: the arm hears this one; the added and removed events are raised on the body
+        // SubscribeLocalEvent<MantisBladeArmComponent, BodyPartAddedEvent>(OnAttach);
+        // SubscribeLocalEvent<MantisBladeArmComponent, BodyPartRemovedEvent>(OnDetach);
+        SubscribeLocalEvent<MantisBladeArmComponent, BodyPartComponentsModifyEvent>(OnPartModify);
+        // WOLFGATE END
         SubscribeLocalEvent<MantisBladeArmComponent, ToggleMantisBladeEvent>(OnToggle);
         SubscribeLocalEvent<MantisBladeArmComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<MantisBladeArmComponent, BodyPartRemovedEvent>(OnDetach);
         SubscribeLocalEvent<MantisBladeArmComponent, EmpPulseEvent>(OnEmpPulse);
     }
 
     private void OnInit(Entity<MantisBladeArmComponent> ent, ref ComponentInit args) => AddAction(ent);
 
-    private void OnAttach(Entity<MantisBladeArmComponent> ent, ref BodyPartAddedEvent args) => AddAction(ent);
+    // WOLFGATE(Augments) START: raised on the arm as it joins or leaves a body, and as it is switched on or off
+    // private void OnAttach(Entity<MantisBladeArmComponent> ent, ref BodyPartAddedEvent args) => AddAction(ent);
+    private void OnPartModify(Entity<MantisBladeArmComponent> ent, ref BodyPartComponentsModifyEvent args)
+    {
+        if (args.Add)
+        {
+            AddAction(ent);
+            return;
+        }
+
+        // Queued: the arm may be leaving a body that is itself being deleted.
+        QueueDel(ent.Comp.BladeUid);
+        QueueDel(ent.Comp.ActionUid);
+        ent.Comp.BladeUid = null;
+        ent.Comp.ActionUid = null;
+    }
+    // WOLFGATE END
 
     private void AddAction(Entity<MantisBladeArmComponent> ent)
     {
@@ -42,7 +62,10 @@ public sealed class MantisBladesSystem : EntitySystem
             || part.Body == null)
             return;
 
-        ent.Comp.ActionUid = _actions.AddAction(part.Body.Value, ent.Comp.ActionProto, ent);
+        // WOLFGATE(Augments) START: keeps the action the arm already gave instead of adding a second
+        // ent.Comp.ActionUid = _actions.AddAction(part.Body.Value, ent.Comp.ActionProto, ent);
+        _actions.AddAction(part.Body.Value, ref ent.Comp.ActionUid, ent.Comp.ActionProto, ent);
+        // WOLFGATE END
     }
 
     private void OnToggle(Entity<MantisBladeArmComponent> ent, ref ToggleMantisBladeEvent args)
@@ -69,7 +92,7 @@ public sealed class MantisBladesSystem : EntitySystem
             ent.Comp.BladeProto,
             handLocation,
             out ent.Comp.BladeUid,
-            ent.Comp.BladeUid);
+            ent.Comp.BladeUid, part: ent); // WOLFGATE(Augments): the blade comes out of its own arm's hand
 
         if (args.Handled)
             _audio.PlayPvs(ent.Comp.BladeUid == null ? ent.Comp.RetractSound : ent.Comp.ExtendSound, ent);
@@ -81,11 +104,13 @@ public sealed class MantisBladesSystem : EntitySystem
         Del(ent.Comp.ActionUid);
     }
 
-    private void OnDetach(Entity<MantisBladeArmComponent> ent, ref BodyPartRemovedEvent args)
-    {
-        Del(ent.Comp.BladeUid);
-        Del(ent.Comp.ActionUid);
-    }
+    // WOLFGATE(Augments) START: done in OnPartModify
+    // private void OnDetach(Entity<MantisBladeArmComponent> ent, ref BodyPartRemovedEvent args)
+    // {
+    //     Del(ent.Comp.BladeUid);
+    //     Del(ent.Comp.ActionUid);
+    // }
+    // WOLFGATE END
 
     private void OnEmpPulse(EntityUid uid, MantisBladeArmComponent comp, ref EmpPulseEvent args)
     {

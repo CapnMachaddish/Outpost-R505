@@ -1,5 +1,5 @@
 - type: guideEntry
   id: MedicalRecipes
   name: guide-entry-medicalrecipes
-  text: "/ServerInfo/_NF/Guidebook/Medical/MedicalRecipes.xml"
+  text: "/ServerInfo/_NF/Guidebook/Medical/MedicalRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True

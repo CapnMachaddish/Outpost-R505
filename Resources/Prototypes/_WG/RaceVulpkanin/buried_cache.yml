@@ -1,0 +1,90 @@
+# Dig (WGGroundNoseSystem): the ground underfoot, with bare paws.
+- type: entity
+  id: WGActionPawDig
+  name: Dig
+  description: Dig in soft planet ground. Makes a hole for a cache, covers the one you are filling, or opens what is buried there.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+    iconColor: "#D9B27C"
+    event: !type:WGDigActionEvent
+
+# Sniff the ground (WGGroundNoseSystem): what is buried close by.
+- type: entity
+  id: WGActionSniffGround
+  name: Sniff the Ground
+  description: Stop and put your nose to planet ground. You find anything buried within a few steps.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 10
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/magnifying-glass.svg.192dpi.png
+    iconColor: "#D9B27C"
+    event: !type:WGSniffGroundActionEvent
+
+# The open hole, dug and waiting to be covered (WGBuriedCacheSystem). Its one digger covers it.
+- type: entity
+  id: WGPawHole
+  name: dug hole
+  description: A small hole scratched into the ground. It has room for six small things.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Hydroponics/misc.rsi
+    state: soil
+    color: "#6E6259"
+    scale: 0.75, 0.75
+    drawdepth: FloorObjects
+  - type: Storage
+    grid:
+    - 0,0,5,1
+    maxItemSize: Small
+    blacklist:
+      components:
+      - MobState
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: FTLSmashImmune
+  - type: WGPawHole
+
+# The covered cache: loose soil to anyone who looks closely.
+- type: entity
+  id: WGBuriedCache
+  name: loose soil
+  description: The ground here has been disturbed not long ago. A shovel would tell you why.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Hydroponics/misc.rsi
+    state: soil
+    color: "#FFFFFF73"
+    scale: 0.55, 0.45
+    drawdepth: FloorObjects
+  - type: ContainerContainer
+    containers:
+      wg-buried-cache: !type:Container
+        ents: []
+  - type: FTLSmashImmune
+  - type: WGBuriedCache

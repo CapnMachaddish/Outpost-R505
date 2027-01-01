@@ -111,7 +111,7 @@ public sealed partial class WGReaverCampaignSystem
         return false;
     }
 
-    /// <summary>Breaks batteries whose lead is out of the fight or whose hub is gone, and strengthens each hub's shield while a battery of its stands.</summary>
+    /// <summary>Breaks batteries whose lead is out of the fight or whose hub is gone, has each standing one defend its hub, and strengthens each hub's shield while a battery of its stands.</summary>
     private void TendBatteries(WGReaverCampaignPrototype? campaign)
     {
         var standing = new HashSet<EntityUid>();
@@ -130,6 +130,10 @@ public sealed partial class WGReaverCampaignSystem
             }
 
             standing.Add(comp.Stronghold);
+            // The battery defends its hub: its doctrine may shift it into the line of fire of the hub's attackers.
+            if (!lead.Virtual && TryComp<WGReaverStrongholdComponent>(comp.Stronghold, out var home)
+                && hub.Ships.TryGetValue(home.Lead, out var hubLead) && !hubLead.Virtual)
+                _tactics.SetGuard(lead.Grid, hubLead.Grid);
         }
 
         if (campaign == null)

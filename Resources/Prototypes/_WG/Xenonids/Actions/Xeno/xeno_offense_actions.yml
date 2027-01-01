@@ -30,7 +30,7 @@
       sprite: _WG/Xenonids/Actions/xeno_actions.rsi
       state: ready_charge
     useDelay: 14
-    range: 7
+    range: 15
     checkCanAccess: false
     event: !type:XenoChargeActionEvent
 

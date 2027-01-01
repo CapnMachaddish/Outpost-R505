@@ -2,8 +2,8 @@
 
 Wolfgate's sidegrade pass over the TSF and PDV outer suits. Each tier has a protection budget, the sum of Blunt,
 Slash, Piercing and Heat damage taken: 2.5 at T2 and 2.1 at T3. Within a tier every suit spends that budget on a
-different role, and pays extra budget for speed (about 0.2 per +0.05 above the tier's standard) or a soft shield
-(about 0.4 for 100 charge, 0.5 for 200). No single type goes below 0.4 or above 0.8.
+different role, and pays extra budget for speed (about 0.2 per +0.05 above the tier's standard). No single type goes
+below 0.4 or above 0.8. Suit shields are retired except the M92-X's built-in one; energy shields are worn emitters (EnergyShield module).
 
 | Tier | Suit | Role |
 |---|---|---|
@@ -12,10 +12,10 @@ different role, and pays extra budget for speed (about 0.2 per +0.05 above the t
 | T2 | SCAF | PDV burn |
 | T2 | CV-32 | Anti-ballistic |
 | T2 | CV-280 | Mobility |
-| T2 | CV-53 | Soft shield (SoftShield module) |
+| T2 | CV-53 | Blast liner and auto-tourniquet |
 | T3 | M86 Mk.3 | Slow, tough generalist |
 | T3 | M86 Mk.4 | Fast heavy; its hard shield is removed |
-| T3 | M92-X | Fast soft-shield suit; 1.15 speed by design, outside the budget |
+| T3 | M92-X | Fast suit with a built-in Aegis-grade energy shield; 1.15 speed by design, outside the budget |
 | T3 | CV-82 | Fast medic, left as it was |
 | Command | M92 colonel | Leadership armor alongside the PDV CV-67; even 0.35 across brute, 0.45 Heat |
 | T3 | PDV Juggernaut | Left outside the budget (rule of cool); light rounds ricochet off it (ArmorDeflection module) |
@@ -57,12 +57,16 @@ prototypes in `_Mono` with `WOLFGATE(ArmorBalance)` markers.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Head/Hardsuits/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Head/Hardsuits/tsfmc.yml)
   - helmet tier rule, T2 0.9 and T3 0.85.
   - grammar pass.
+- [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Armor/bulletproof_vests.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Armor/bulletproof_vests.yml)
+  - vests take more armor for having no spaceproofing
+  - 0.9 -> 0.75, vests take more armor for having no spaceproofing
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/asakim.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/asakim.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/mercenaries.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/mercenaries.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/mmc.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/mmc.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/phaethon_dynasty.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/phaethon_dynasty.yml)
   - grammar pass.
   - sidegrade pass.
+  - Shuttle boosting to mirror the flightsuit
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/trauma.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/trauma.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml)
   - sidegrade pass.
@@ -73,13 +77,25 @@ prototypes in `_Mono` with `WOLFGATE(ArmorBalance)` markers.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/underground.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/underground.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml): grammar pass.
-- [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml): grammar pass.
+- [`Resources/Prototypes/_Mono/Loadouts/PDV/outer.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/outer.yml): Adding PDV SCAF to loadouts, to replace the t2 suits that were removed.
+- [`Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml)
+  - As per Drift, removing t2 suits from loadouts.
+  - PDV now spawn with SCAF.
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/outer.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/outer.yml): Adding TSF1 as a loadout option.
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/role_loadouts_tsfmc.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/role_loadouts_tsfmc.yml): Brigmedic outer clothing group replaces regular tsf outer clothing group.
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml)
+  - As per Drift, removing t2 suits from loadouts.
+  - T1 suit in loadout.
+  - Making separate group for corpsman.
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Factions/equipment_tsf.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Factions/equipment_tsf.yml): Added recipes for the TSFMC flightsuit, to mirror the PDV cv53. These are not craftable by default, but can be added to a lathe via research.
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/tsfmc.yml): Added recipe for the TSFMC flightsuit, to mirror the PDV cv53. This is not craftable by default, but can be added to a lathe via research.
+- [`Resources/Prototypes/_Mono/Research/TSF/faction_tacsuits.yml`](../../../Resources/Prototypes/_Mono/Research/TSF/faction_tacsuits.yml): Added recipe for the TSFMC flightsuit, to mirror the PDV cv53. This is not craftable by default, but can be added to a lathe via research.
 - [`Resources/Prototypes/_Mono/Research/TSF/tsf_weapons.yml`](../../../Resources/Prototypes/_Mono/Research/TSF/tsf_weapons.yml): reverts Monolith#4845.
 - [`Resources/Prototypes/_Mono/Shipyard/PDV/layak.yml`](../../../Resources/Prototypes/_Mono/Shipyard/PDV/layak.yml): the rebalanced SCAF in its EVA locker appraises higher; keeps the ship above its contents.
 - [`Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml): reverts Monolith#4845.
 - [`Resources/Prototypes/_Mono/Shipyard/TSF/cinquedea.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/cinquedea.yml): reverts Monolith#4845.
 - [`Resources/Prototypes/_Mono/Shipyard/TSF/paladin.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/paladin.yml): reverts Monolith#4845.
-- [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): grammar pass.
+- [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): grammar pass and the Sultan's pronoun.
 - [`Resources/SharedMaps/_Mono/Shuttles/TSF/calypso.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/TSF/calypso.yml): Reverts Monolith#4845, putting the mapped M82b and M82c suit storage back in place of the M86.
 - [`Resources/SharedMaps/_Mono/Shuttles/TSF/cinquedea.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/TSF/cinquedea.yml): Reverts Monolith#4845, putting the mapped M82b and M82c suit storage back in place of the M86.
 - [`Resources/SharedMaps/_Mono/Shuttles/TSF/fujian.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/TSF/fujian.yml): Reverts Monolith#4845, putting the mapped M82b and M82c suit storage back in place of the M86.

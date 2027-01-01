@@ -1,5 +1,6 @@
 using Content.Shared._NF.LoggingExtensions; // Frontier
 using Content.Shared._NF.Item; // Frontier
+using Content.Shared._WG.AiSight; // WOLFGATE(AiSight)
 using Content.Shared.Clothing.Components;
 using Content.Shared.Database;
 using Content.Shared.Hands.Components;
@@ -115,7 +116,8 @@ public abstract partial class SharedHandsSystem : EntitySystem
 
             if (itemPos.MapId == xform.MapID
                 && (itemPos.Position - TransformSystem.GetMapCoordinates(uid, xform: xform).Position).Length() <= MaxAnimationRange
-                && MetaData(entity).VisibilityMask == MetaData(uid).VisibilityMask) // Don't animate aghost pickups.
+                // WOLFGATE(AiSight): somebody an AI isn't shown is no ghost
+                && WGAiSightLayer.Without(MetaData(entity).VisibilityMask) == WGAiSightLayer.Without(MetaData(uid).VisibilityMask)) // Don't animate aghost pickups.
             {
                 var initialPosition = TransformSystem.ToCoordinates(coordinateEntity, itemPos);
                 _storage.PlayPickupAnimation(entity, initialPosition, xform.Coordinates, itemXform.LocalRotation, uid);

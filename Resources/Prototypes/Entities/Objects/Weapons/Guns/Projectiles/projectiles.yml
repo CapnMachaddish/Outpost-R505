@@ -85,7 +85,7 @@
       projectile:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.1,-0.1,0.1,0.3"
+          bounds: "-0.1,-0.4,0.1,0" # WOLFGATE(Weapons): the long end trailed behind the bullet, into whoever stood behind the shooter
         hard: false
         mask:
         - Impassable
@@ -157,6 +157,10 @@
   - type: Tracer # Mono
     color: "#CCCCCCFF"
     length: 3
+  # WOLFGATE(Contracts): ammunition contracts refuse practice rounds
+  - type: Tag
+    tags:
+    - WGNonLethalAmmo
 
 - type: entity
   id: BaseBulletIncendiary
@@ -177,25 +181,6 @@
     fireStacks: 0.4 # Mono
   - type: Tracer # Mono
     color: "#D1B479FF"
-    length: 3
-
-- type: entity
-  id: BaseBulletAP
-  name: base bullet armor-piercing
-  parent: BaseBullet
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
-    layers:
-    - state: piercing
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 11 # 20% decrease
-    ignoreResistances: true
-  - type: Tracer # Mono
-    color: "#71C978FF"
     length: 3
 
 - type: entity
@@ -591,7 +576,6 @@
   - type: Reflective
     reflective:
     - Energy
-
 
 - type: entity
   parent: AnomalousParticleDelta
@@ -1244,6 +1228,10 @@
       path: /Audio/Weapons/Guns/Hits/snap.ogg
   - type: StaminaDamageOnCollide
     damage: 22 # 5 hits to stun sounds reasonable
+  # WOLFGATE(Contracts): ammunition contracts refuse rubber rounds
+  - type: Tag
+    tags:
+    - WGNonLethalAmmo
 
 - type: entity
   id: BaseBulletEmp

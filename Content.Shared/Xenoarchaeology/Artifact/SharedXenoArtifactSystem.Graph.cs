@@ -469,7 +469,9 @@ public abstract partial class SharedXenoArtifactSystem
         var output = new HashSet<Entity<XenoArtifactNodeComponent>>();
         foreach (var p in predecessors)
         {
-            output.Add(GetNode((ent, ent.Comp), p));
+            // A client may not have every node yet.
+            if (TryGetNode(ent, p, out var predecessor))
+                output.Add(predecessor.Value);
         }
 
         return output;
@@ -521,7 +523,9 @@ public abstract partial class SharedXenoArtifactSystem
         var output = new HashSet<Entity<XenoArtifactNodeComponent>>();
         foreach (var s in successors)
         {
-            output.Add(GetNode((ent, ent.Comp), s));
+            // A client may not have every node yet.
+            if (TryGetNode(ent, s, out var successor))
+                output.Add(successor.Value);
         }
 
         return output;

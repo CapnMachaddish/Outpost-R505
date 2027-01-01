@@ -346,10 +346,10 @@
     tags:
     - Powerdrill
   - type: Sprite
-    sprite: Objects/Tools/drill.rsi
+    sprite: _WG/Resprites/_WG/Objects/Tools/drill.rsi # WOLFGATE(Resprites): first batch
     state: drill_screw
   - type: Item
-    sprite: Objects/Tools/drill.rsi
+    sprite: _WG/Resprites/_WG/Objects/Tools/drill.rsi # WOLFGATE(Resprites): first batch
     size: Small
   - type: Tool
     qualities:
@@ -361,7 +361,7 @@
     entries:
     - behavior: Screwing
       sprite:
-        sprite: Objects/Tools/drill.rsi
+        sprite: _WG/Resprites/_WG/Objects/Tools/drill.rsi # WOLFGATE(Resprites): first batch
         state: drill_screw
       useSound:
         path: /Audio/Items/drill_use.ogg
@@ -369,7 +369,7 @@
         path: /Audio/Items/change_drill.ogg
     - behavior: Anchoring
       sprite:
-        sprite: Objects/Tools/drill.rsi
+        sprite: _WG/Resprites/_WG/Objects/Tools/drill.rsi # WOLFGATE(Resprites): first batch
         state: drill_bolt
       useSound:
         path: /Audio/Items/drill_use.ogg
@@ -676,6 +676,7 @@
     - FilterGas
     # </Goobstation>
     - Deconstruct
+  - type: WGPipeLayerSwitch # WOLFGATE(Construction): alt-click picks the pipe layer it builds on
   - type: LimitedCharges
     maxCharges: 90
   - type: Sprite

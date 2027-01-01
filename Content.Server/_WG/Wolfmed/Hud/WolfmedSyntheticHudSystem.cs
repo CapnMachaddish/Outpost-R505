@@ -7,6 +7,7 @@ using Content.Server.Body.Systems;
 using Content.Server.Temperature.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Hud;
@@ -61,23 +62,28 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
     [Dependency] private WolfmedSyntheticHudLineSystem _lines = default!;
     [Dependency] private WolfmedWoundTraitSystem _traits = default!;
     [Dependency] private WoundSystem _wounds = default!;
+    [Dependency] private Content.Shared._WG.Wolfmed.Targeting.WoundTargetResolver _targets = default!;
     [Dependency] private Content.Server._HL.Silicons.Synths.Battery.SynthBatterySystem _synthBattery = default!; // M4
     [Dependency] private Content.Server._WG.Synthetics.WGRadCollectorSystem _radCollector = default!; // Synthetics
 
-    private TimeSpan _next;
+    private readonly WGTickBuckets _due = new();
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        if (_timing.CurTime < _next)
-            return;
-
-        _next = _timing.CurTime + Interval;
-
-        var query = EntityQueryEnumerator<WoundHostComponent, BodyComponent>();
-        while (query.MoveNext(out var body, out _, out _))
+        if (_due.Begin(_timing.CurTick, WGTickSpread.Period(_timing, (float) Interval.TotalSeconds)))
         {
-            if (TerminatingOrDeleted(body) || _dormancy.BodySleeps(body))
+            var query = EntityQueryEnumerator<WoundHostComponent>();
+            while (query.MoveNext(out var host, out _))
+            {
+                _due.Add(host);
+            }
+        }
+
+        foreach (var body in _due.Due)
+        {
+            if (TerminatingOrDeleted(body) || Paused(body) || !HasComp<BodyComponent>(body) || !HasComp<WoundHostComponent>(body)
+                || _dormancy.BodySleeps(body))
                 continue;
 
             if (!IsMechanicalBody(body))
@@ -94,14 +100,14 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
 
     /// <summary>
     /// A body whose chassis is a chassis. The torso decides, because that is the part a body cannot be
-    /// without: a human wearing one cybernetic arm is still flesh and still gets the organic view.
+    /// without: a human wearing one cybernetic arm or a plated chest is still flesh and still gets the organic view.
     /// </summary>
     public bool IsMechanicalBody(EntityUid body)
     {
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
             if (bodyPart.PartType == BodyPartType.Torso)
-                return TryComp(part, out WoundableComponent? woundable) && _traits.IsMechanical((part, woundable));
+                return TryComp(part, out WoundableComponent? woundable) && _traits.IsChassis((part, woundable));
         }
 
         return false;
@@ -116,18 +122,28 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
         var servos = 0f;
         var limbs = 0f;
 
+        // LimbTargeting: a custom body's limbs are named, and the ones it lost are known from what it was made with.
+        var custom = _targets.NamedLimbs(hud.Owner);
+        foreach (var lost in custom ?? new())
+        {
+            if (lost.Limb == null)
+                AddCondition(found, lost.Zone, WolfmedSyntheticCondition.PartMissing, lost.Name);
+        }
+
         foreach (var (part, bodyPart) in _body.GetBodyChildren(hud.Owner))
         {
             if (!TryComp(part, out WoundableComponent? woundable) ||
-                _body.GetTargetBodyPart(bodyPart.PartType, bodyPart.Symmetry) is not { } target)
+                _targets.GetZone(bodyPart) is not { } target)
                 continue;
+
+            var name = custom?.Find(limb => limb.Limb == part).Name ?? string.Empty;
 
             var share = bodyPart.PartType is BodyPartType.Torso or BodyPartType.Head ? 2f : 1f;
             integrity += share * PartIntegrity(part);
             weight += share;
 
             var state = _functionality.GetState((part, woundable));
-            if (bodyPart.PartType is BodyPartType.Arm or BodyPartType.Leg or BodyPartType.Hand or BodyPartType.Foot)
+            if (bodyPart.PartType is BodyPartType.Arm or BodyPartType.Leg or BodyPartType.Hand or BodyPartType.Foot || name.Length > 0)
             {
                 limbs += 1f;
                 servos += state switch
@@ -148,23 +164,25 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
                     !_lines.TryGetWoundLine(wound.Comp.Prototype, wound.Comp.Severity, mechanical, out var line, out var tag))
                     continue;
 
-                Add(found, target, line.Line, tag, line.Advice);
+                Add(found, target, line.Line, tag, line.Advice, name);
             }
 
             // Synthetics: a part the panel isolated says so, rather than reading as broken; one low power cut says that.
             if (CompOrNull<Content.Server._WG.Synthetics.WGLowPowerPartComponent>(part) is { UserIsolated: false })
-                AddCondition(found, target, WolfmedSyntheticCondition.LowPower);
+                AddCondition(found, target, WolfmedSyntheticCondition.LowPower, name);
             else if (HasComp<Content.Shared._WG.Synthetics.WGIsolatedPartComponent>(part))
-                AddCondition(found, target, WolfmedSyntheticCondition.PartIsolated);
+                AddCondition(found, target, WolfmedSyntheticCondition.PartIsolated, name);
             else if (state == BodyPartFunctionalityState.Disabled)
-                AddCondition(found, target, WolfmedSyntheticCondition.PartDisabled);
+                AddCondition(found, target, WolfmedSyntheticCondition.PartDisabled, name);
             else if (state == BodyPartFunctionalityState.Unavailable)
-                AddCondition(found, target, WolfmedSyntheticCondition.PartMissing);
+                AddCondition(found, target, WolfmedSyntheticCondition.PartMissing, name);
 
             // A severed part is not a body child any more, so the gap is read off this part's empty slots.
             foreach (var (slotId, _) in bodyPart.Children)
             {
+                // A custom body has its own limbs, so the sockets its species' come with are no guide; the head still is.
                 if (SlotPart(slotId) is not { } gone ||
+                    custom != null && gone != TargetBodyPart.Head ||
                     !_containers.TryGetContainer(part, SharedBodySystem.GetPartSlotContainerId(slotId), out var slot) ||
                     slot.ContainedEntities.Count > 0)
                     continue;
@@ -173,7 +191,7 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
             }
 
             if (_embedded.GetPartCount((part, woundable)) > 0)
-                AddCondition(found, target, WolfmedSyntheticCondition.Embedded);
+                AddCondition(found, target, WolfmedSyntheticCondition.Embedded, name);
         }
 
         var fluid = TryComp(hud.Owner, out BloodstreamComponent? bloodstream)
@@ -320,7 +338,7 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
         return fresh.Concat(kept).Take(WolfmedSyntheticHudComponent.MaxFaults).ToList();
     }
 
-    private static (TargetBodyPart, string) Key(WolfmedSyntheticFault fault) => (fault.Part, fault.Line);
+    private static (TargetBodyPart, string, string) Key(WolfmedSyntheticFault fault) => (fault.Part, fault.Line, fault.Name);
 
     /// <summary>The limb a body slot id names. Shitmed's slot ids are the part names ("left arm").</summary>
     private static TargetBodyPart? SlotPart(string slotId) => slotId switch
@@ -339,10 +357,10 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
         _ => null,
     };
 
-    private void AddCondition(List<WolfmedSyntheticFault> into, TargetBodyPart part, WolfmedSyntheticCondition condition)
+    private void AddCondition(List<WolfmedSyntheticFault> into, TargetBodyPart part, WolfmedSyntheticCondition condition, string name = "")
     {
         if (_lines.TryGetConditionLine(condition, out var line))
-            Add(into, part, line.Line, line.Severity, line.Advice);
+            Add(into, part, line.Line, line.Severity, line.Advice, name);
     }
 
     private static void Add(
@@ -350,15 +368,16 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
         TargetBodyPart part,
         string text,
         WolfmedSyntheticSeverity severity,
-        string advice)
+        string advice,
+        string name)
     {
         foreach (var existing in into)
         {
-            if (existing.Part == part && existing.Line == text)
+            if (existing.Part == part && existing.Line == text && existing.Name == name)
                 return;
         }
 
-        into.Add(new WolfmedSyntheticFault(part, text, severity, advice));
+        into.Add(new WolfmedSyntheticFault(part, text, severity, advice, name));
     }
 
     /// <summary>How whole one part is: 1 untouched, 0 at the damage that would take it off.</summary>

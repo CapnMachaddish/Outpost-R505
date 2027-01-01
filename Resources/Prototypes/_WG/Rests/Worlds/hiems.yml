@@ -1,0 +1,175 @@
+# Hiems: a tundra world in the Vorago pocket. Snowfields after Verda's highlands and cold after Thrascias, with thawed
+# hollows of woodland and meltwater lakes of its own. Built the first time a ship comes for it.
+
+- type: planetType
+  id: WGPlanetHiems
+  name: Hiems
+  # The rocky planet shader with a closer look (Resources/Textures/_WG/Rests/Shaders/rocky_planet.swsl).
+  shader: WGRockyPlanet
+  earthMass: 0.8
+  rotation: 0.5
+  palette: PaletteIceDeep
+  atmosphere: StandardAtmosphere
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.0
+      macroAmplitude: 0.6
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 4.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.95
+      polarCapCoverage: 0.55
+
+- type: wgPlanetSurface
+  id: WGSurfaceHiems
+  planetType: WGPlanetHiems
+  ground: WGHiemsSurface
+  # Its ruins (ruins.yml).
+  pois: WGPoisHiems
+  airLayers: 2
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: false
+  # Nobody has charted it: entering its orbit asks first.
+  sanctioned: false
+  climate: wg-planet-scan-climate-hiems
+  hazards:
+  - wg-planet-scan-hazard-snowstorms
+  - wg-planet-scan-hazard-cold
+  - wg-planet-scan-hazard-wildlife
+  gravity: 1.05
+  radius: 192
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 248.15
+      moles: [21.824879, 82.10312]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#aebfd0"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2a3340"
+
+- type: planet
+  id: WGHiemsSurface
+  biome: WGBiomeHiems
+  mapName: wg-planet-hiems-surface
+  mapLight: "#c5d3e0"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 248.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGBiomeHiems
+  layers:
+  # A guaranteed floor below the borrowed templates prevents incidental noise gaps.
+  - !type:BiomeTileLayer
+    threshold: -1
+    tile: FloorSnow
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGTemperateSnow
+  # Thawed hollows: woodland where the snow gives out.
+  - !type:BiomeMetaLayer
+    template: WGTemperateWoodland
+    threshold: 0.62
+    noise: { seed: 411, noiseType: OpenSimplex2, frequency: 0.006 }
+  # Meltwater lakes.
+  - !type:BiomeMetaLayer
+    template: WGTemperateLake
+    threshold: 0.8
+    noise: { seed: 412, noiseType: OpenSimplex2, frequency: 0.008 }
+  # Its own animals (Rests/life.yml): foxes, penguins and something large in the pines. Listed last, so a spawner of
+  # these stands where one of the borrowed snow's would not.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorSnow, WGFloorVerdaSnowRough]
+    entities: [WGFaunaHiems]
+    threshold: 0.955
+    noise: { seed: 461, noiseType: OpenSimplex2, frequency: 3 }
+
+- type: wgPlanetWeather
+  id: WGPlanetWeatherHiems
+  planetType: WGPlanetHiems
+  storms:
+  - main: WGSnowLight
+  - telegraph: WGSnowLight
+    main: WGSnowStorm
+    end: WGSnowLight
+  wolfWeathers:
+    WGSnowLight: WGSnow
+    WGSnowStorm: WGBlizzard
+  initialHour: 9
+  dayTemperatureSwing: 8
+  weatherTemperature:
+    WGSnowLight: -3
+    WGSnowStorm: -10
+
+- type: wgPlanetAmbience
+  id: WGPlanetAmbienceHiems
+  planetType: WGPlanetHiems
+  loops:
+  - path: /Audio/_WG/LivingWorld/ambience/xen_nih_wind1_mix.ogg
+  oneShots:
+  - path: /Audio/Effects/Weather/wind_5_1.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/wind_fall.ogg
+  loopVolume: -8
+  hullVolumeOffset: -6
+  oneShotVolume: -10
+  minInterval: 48
+  maxInterval: 110
+
+# Under it: the Hollow Drifts, cut like Thrascias's Rime Galleries.
+- type: wgCavern
+  id: WGCavernHiems
+  surface: WGSurfaceHiems
+  name: wg-cavern-hiems-name
+  level: WGCavernHiemsLevel
+  seedOffset: 8011
+  roofColor: "#070d13"
+  ambience: WGPlanetAmbienceThrasciasCavern
+  shaftLight: 0.5
+  mouths:
+    style: Round
+    minTiles: 7
+    maxTiles: 14
+    elongation: 1.5
+    roughness: 0.3
+    cellSize: 96
+    groundTiles: [FloorSnow, WGFloorVerdaSnowRough]
+    avoid: [MonoFloorWaterEntity, MonoPlanetmapOreSnow]
+    landingTile: WGCavernFloorSnowdrift
+    shade: WGCavernShadeThrascias
+    stairs: WGCavernStairsThrascias
+    rim: [CrystalCyan]
+
+- type: planet
+  id: WGCavernHiemsLevel
+  biome: WGCavernBiomeHiems
+  mapName: wg-cavern-hiems-map
+  mapLight: "#9fc3dc"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 250.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGCavernBiomeHiems
+  layers:
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGCavernBiomeThrascias

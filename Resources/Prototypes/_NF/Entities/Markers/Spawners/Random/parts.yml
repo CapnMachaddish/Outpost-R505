@@ -108,7 +108,7 @@
   - type: RandomSpawner
     prototypes:
     - QuadraticCapacitorStockPart
-    - PicoManipulatorStockPart
+    - FemtoManipulatorStockPart # WOLFGATE: the bluespace manipulator, the tier of the parts beside it
     - BluespaceMatterBinStockPart
     - ComponentBrickEconomy3 # Mono
     - ElectromagnetEconomy3 # Mono

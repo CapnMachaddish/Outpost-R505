@@ -24,8 +24,8 @@ public sealed class XenoEggCultivationTest
         EntityUid egg = default;
         await server.WaitAssertion(() =>
         {
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            egg = entities.SpawnEntity("XenoEgg", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            egg = entities.SpawnAttachedTo("XenoEgg", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(human, egg), "The human picks up the egg.");
             // clicking the floor with the egg in hand starts the plant do-after
             interaction.UserInteraction(human, map.GridCoords, null, checkCanInteract: false);

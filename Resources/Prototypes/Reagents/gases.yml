@@ -5,9 +5,18 @@
   physicalDesc: reagent-physical-desc-gaseous
   flavor: bitter
   color: "#c4f5ff"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: -183.0
   meltingPoint: -218.4
   metabolisms:
+    # WOLFGATE(BloodChemistry) START: oxygen in the bloodstream restores the blood chemistries that name it; lungs only take Gas
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+    # WOLFGATE END
     Gas:
       effects:
 #      # ES START
@@ -28,10 +37,6 @@
         conditions:
         - !type:OrganType
           type: Human
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -71,9 +76,34 @@
         - !type:OrganType
           type: Thaven
           shouldHave: false
+        # WOLFGATE(InnateOrgans): oxygen poisons plasma lungs, which don't use it up
+        - !type:OrganType
+          type: WGPlasma
+          shouldHave: false
         ratios:
           CarbonDioxide: 1.0
           Oxygen: -1.0
+      # WOLFGATE(InnateOrgans) START: oxygen poisons plasma lungs as it does a Vox
+      - !type:HealthChange
+        conditions:
+        - !type:OrganType
+          type: WGPlasma
+        scaleByQuantity: true
+        ignoreResistances: true
+        damage:
+          types:
+            Poison:
+              7
+      - !type:AdjustAlert
+        alertType: Toxins
+        conditions:
+          - !type:ReagentThreshold
+            min: 0.5
+          - !type:OrganType
+            type: WGPlasma
+        clear: true
+        time: 5
+      # WOLFGATE END
       - !type:HealthChange
         conditions:
         - !type:OrganType
@@ -110,11 +140,23 @@
   metabolisms:
     Poison:
       effects:
+      # WOLFGATE(Moyo) START: plasma is food to a Moyo
+      - !type:SatiateHunger
+        factor: 1.5
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+      # WOLFGATE END
       - !type:HealthChange
         conditions:
         - !type:OrganType # Goobstation - Yowie
           type: Yowie
           shouldHave: false
+        # WOLFGATE(Moyo) START: plasma does not poison a Moyo
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         damage:
           types:
             Poison: 3
@@ -123,10 +165,26 @@
         amount: -2.0
     Gas:
       effects:
-      - !type:Oxygenate # Mono - Hydrakin
+      # WOLFGATE(Moyo) START: the vent's share of plasma feeds a Moyo, as the macrochondria's share does
+      - !type:SatiateHunger
+        factor: 1.5
         conditions:
         - !type:OrganType
-          type: Hydrakin
+          type: WGMoyo
+      # WOLFGATE END
+      # WOLFGATE(InnateOrgans) START: plasma lungs breathe it, and breathe out CO2 so they don't fill a room with plasma
+      - !type:Oxygenate
+        conditions:
+        - !type:OrganType
+          type: WGPlasma
+      - !type:ModifyLungGas
+        conditions:
+        - !type:OrganType
+          type: WGPlasma
+        ratios:
+          CarbonDioxide: 1.0
+          Plasma: -1.0
+      # WOLFGATE END
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -142,15 +200,22 @@
           type: Yowie
           shouldHave: false
         - !type:OrganType
-          type: Hydrakin
-          shouldHave: false
-        - !type:OrganType
           type: IAS
           shouldHave: false
+        # WOLFGATE(InnateOrgans) START: plasma doesn't poison the lungs that breathe it
+        - !type:OrganType
+          type: WGPlasma
+          shouldHave: false
+        # WOLFGATE END
         # WOLFGATE(Species): thaven breathe every gas safely, as in HardLight; the port left these out and they suffocated in station air
         - !type:OrganType
           type: Thaven
           shouldHave: false
+        # WOLFGATE(Moyo) START: plasma does not poison a Moyo through the vent either
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         scaleByQuantity: true
         ignoreResistances: true
         damage:
@@ -167,18 +232,18 @@
           - !type:OrganType
             type: Thaven
             shouldHave: false
+          # WOLFGATE(InnateOrgans) START: nor does it raise an alert in them
+          - !type:OrganType
+            type: WGPlasma
+            shouldHave: false
+          # WOLFGATE END
+          # WOLFGATE(Moyo) START: plasma is food to a Moyo, so the vent raises no toxin alert
+          - !type:OrganType
+            type: WGMoyo
+            shouldHave: false
+          # WOLFGATE END
         clear: True
         time: 5
-      - !type:HealthChange # Mono
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
-        - !type:ReagentThreshold
-          reagent: Plasma
-          min: 0.01
-        damage:
-          types:
-            Heat: -0.5
   reactiveEffects:
     Flammable:
       methods: [ Touch ]
@@ -210,10 +275,6 @@
             Radiation: 3
     Gas:
       effects:
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       # WOLFGATE(Species): thaven breathe every gas safely, as in HardLight; the port left these out and they suffocated in station air
       - !type:Oxygenate
         conditions:
@@ -243,17 +304,6 @@
             shouldHave: false
         clear: True
         time: 5
-      - !type:HealthChange # Mono
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
-        - !type:ReagentThreshold
-          reagent: Tritium
-          min: 0.01
-        damage:
-          types:
-            Heat: -0.5
-            Poison: -0.5
 
 - type: reagent
   id: CarbonDioxide
@@ -269,10 +319,6 @@
         conditions:
         - !type:OrganType
           type: Plant
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -293,9 +339,6 @@
           shouldHave: false
         - !type:OrganType
           type: Vox
-          shouldHave: false
-        - !type:OrganType
-          type: Hydrakin
           shouldHave: false
         - !type:OrganType
           type: IAS
@@ -334,25 +377,33 @@
   physicalDesc: reagent-physical-desc-gaseous
   flavor: bitter
   color: "#a1e1ff"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: -195.8
   meltingPoint: -210.0
   metabolisms:
     Poison:
       effects:
       - !type:HealthChange
+        # WOLFGATE(BloodChemistry) START: liquid nitrogen doesn't chill the bodies it restores
+        conditions:
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
         damage:
           types:
             Cold: 1 # liquid nitrogen is cold
+      # WOLFGATE(BloodChemistry) START: nitrogen restores the blood chemistries that name it; in Poison so it isn't cleared faster
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+      # WOLFGATE END
     Gas:
       effects:
       - !type:Oxygenate
         conditions:
         - !type:OrganType
           type: Vox
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -394,10 +445,6 @@
   metabolisms:
     Gas:
       effects:
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -407,15 +454,6 @@
         conditions:
         - !type:OrganType
           type: Thaven
-      - !type:MovespeedModifier # Mono - Hydrakin
-        walkSpeedModifier: 1.15
-        sprintSpeedModifier: 1.15
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
-        - !type:ReagentThreshold
-          reagent: NitrousOxide
-          min: 0.05
       - !type:Emote
         conditions:
         - !type:ReagentThreshold
@@ -460,9 +498,6 @@
         - !type:OrganType
           type: Thaven
           shouldHave: false
-        - !type:OrganType # Mono - Hydrakin
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
@@ -478,9 +513,6 @@
           min: 1
         - !type:OrganType
           type: Slime
-          shouldHave: false
-        - !type:OrganType # Mono - Hydrakin
-          type: Hydrakin
           shouldHave: false
         - !type:OrganType
           type: IAS
@@ -504,9 +536,6 @@
         - !type:OrganType
           type: Thaven
           shouldHave: false
-        - !type:OrganType # Mono - Hydrakin
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
@@ -527,10 +556,6 @@
   metabolisms:
     Gas:
       effects:
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       # WOLFGATE(Species): thaven breathe every gas safely, as in HardLight; the port left these out and they suffocated in station air
       - !type:Oxygenate
         conditions:
@@ -553,9 +578,6 @@
         - !type:OrganType # Goobstation - Yowie
           type: Yowie
           shouldHave: false
-        - !type:OrganType # Mono - Hydrakin
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
@@ -576,9 +598,6 @@
         - !type:ReagentThreshold
           reagent: Frezon
           min: 1
-        - !type:OrganType # Mono
-          type: Hydrakin
-          shouldHave: false
         key: SeeingRainbows
         component: SeeingRainbows
         type: Add
@@ -590,9 +609,6 @@
         - !type:ReagentThreshold
           reagent: Frezon
           min: 1
-        - !type:OrganType # Mono
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
@@ -608,9 +624,6 @@
         - !type:OrganType
           type: Thaven
           shouldHave: false
-        - !type:OrganType # Mono
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
@@ -623,20 +636,7 @@
         - !type:ReagentThreshold
           reagent: Frezon
           min: 1
-        - !type:OrganType # Mono
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
-      - !type:AdjustTemperature # Mono - Hydrakin
-        conditions:
-        - !type:ReagentThreshold
-          reagent: Frezon
-          min: 0.045
-        - !type:Temperature
-          min: 215.15
-        - !type:OrganType
-          type: Hydrakin
-        amount: -10000
 

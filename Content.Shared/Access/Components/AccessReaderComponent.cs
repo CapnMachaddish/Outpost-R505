@@ -37,7 +37,8 @@ public sealed partial class AccessReaderComponent : Component
     /// A list of <see cref="StationRecordKey"/>s that grant access. Only a single matching key is required to gain
     /// access.
     /// </summary>
-    [DataField]
+    // WOLFGATE(LiveFixes): not saved; a key names a station of the current round, which is never in the save
+    [ViewVariables]
     public HashSet<StationRecordKey> AccessKeys = new();
 
     /// <summary>

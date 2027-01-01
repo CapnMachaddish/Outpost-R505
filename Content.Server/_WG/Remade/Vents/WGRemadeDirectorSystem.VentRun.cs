@@ -93,7 +93,7 @@ public sealed partial class WGRemadeDirectorSystem
         if (BuyRunner(ent) is not { } mob)
             return false;
 
-        var remade = Spawn(mob.Entity, Transform(origin).Coordinates);
+        var remade = SpawnAttachedTo(mob.Entity, Transform(origin).Coordinates);
         Enlist(remade, ent.Owner);
         EnsureComp<WGRemadeBehaviourComponent>(remade).AfterVent = WGRemadeMode.Hunt;
         if (!TryVentTravel(remade, origin, exit, Transform(exit).Coordinates, now, null))

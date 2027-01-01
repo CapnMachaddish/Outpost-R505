@@ -24,6 +24,7 @@ namespace Content.Shared.Examine
         [Dependency] private SharedInteractionSystem _interactionSystem = default!;
         [Dependency] private IEntityManager _entity = default!;
         [Dependency] protected MobStateSystem MobStateSystem = default!;
+        [Dependency] private Content.Shared._WG.AdultContent.SharedWGAdultContentSystem _wgAdult = default!; // WOLFGATE(AdultContent)
 
         public const float MaxRaycastRange = 100;
 
@@ -197,6 +198,14 @@ namespace Content.Shared.Examine
                 length = MaxRaycastRange;
             }
 
+            // WOLFGATE(Performance) START: open windows are checked on several threads, and two must not update the tree at once
+            // A query writes pending moves to the tree first. After this there are none left, so the rest only reads.
+            lock (_occluder)
+            {
+                _occluder.UpdateTreePositions();
+            }
+            // WOLFGATE END
+
             var ray = new Ray(origin.Position, dir.Normalized());
             var rayResults = _occluder
                 .IntersectRayWithPredicate(origin.MapId, ray, length, state, predicate, false);
@@ -268,18 +277,21 @@ namespace Content.Shared.Examine
 
             var hasDescription = false;
             var metadata = MetaData(entity);
+            var description = _wgAdult.DescriptionFor(entity, examiner.Value) ?? metadata.EntityDescription; // WOLFGATE(AdultContent): an adult item's own, for an examiner who may read it
 
+            // WOLFGATE(AdultContent) START: description, not metadata.EntityDescription
             // Add an entity description if one is declared
-            if (!string.IsNullOrEmpty(metadata.EntityDescription))
+            if (!string.IsNullOrEmpty(description))
             {
                 try
                 {
-                    message.AddMarkupOrThrow(metadata.EntityDescription);
+                    message.AddMarkupOrThrow(description);
                 }
                 catch (Exception _)
                 {
-                    message.AddText(metadata.EntityDescription);
+                    message.AddText(description);
                 }
+                // WOLFGATE END
                 hasDescription = true;
             }
 
@@ -459,7 +471,8 @@ namespace Content.Shared.Examine
         /// <seealso cref="PushMessage"/>
         public void PushMarkup(string markup, int priority=0)
         {
-            PushMessage(FormattedMessage.FromMarkupOrThrow(markup), priority);
+            // WOLFGATE: text a player wrote, such as a paper label, may hold a stray bracket; it is shown as it is
+            PushMessage(FormattedMessage.FromMarkupPermissive(markup), priority);
         }
 
         /// <summary>
@@ -507,7 +520,7 @@ namespace Content.Shared.Examine
         /// <seealso cref="AddMessage"/>
         public void AddMarkup(string markup, int priority=0)
         {
-            AddMessage(FormattedMessage.FromMarkupOrThrow(markup), priority);
+            AddMessage(FormattedMessage.FromMarkupPermissive(markup), priority); // WOLFGATE: as in PushMarkup
         }
 
         /// <summary>

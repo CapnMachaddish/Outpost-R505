@@ -15,18 +15,14 @@ namespace Content.Client._WG.CustomMarkings.UI;
 /// </summary>
 internal sealed class CustomMarkingEraseBrush : IDisposable
 {
-    private const int Frame = CustomMarkingRules.FrameSize;
-
     /// <summary>A clear rim around the mask: a sprite larger than the body samples it past the mask's edge.</summary>
     private const int Rim = 1;
-
-    private const int Side = Frame + Rim * 2;
-    private const int FacingBytes = CustomMarkingRules.EraseBytes / CustomMarkingRules.Facings;
 
     private readonly IClyde _clyde;
     private readonly ShaderPrototype _prototype;
     private readonly Dictionary<Vector2i, ShaderInstance> _shaders = new();
-    private readonly byte[] _shown = new byte[FacingBytes];
+    private byte[] _shown = Array.Empty<byte>();
+    private int _size = CustomMarkingRules.FrameSize;
     private OwnedTexture? _texture;
     private int _facing = -1;
 
@@ -37,27 +33,37 @@ internal sealed class CustomMarkingEraseBrush : IDisposable
     }
 
     /// <summary>
-    /// Sets what is erased: one facing of a mask. Returns false, leaving nothing to draw with, when the mask is
-    /// null or holds nothing of the facing.
+    /// Sets what is erased: one facing of a mask. Returns false, leaving nothing to draw with, when the mask
+    /// isn't for the canvas or holds nothing of the facing.
     /// </summary>
-    public bool Set(byte[]? mask, int facing)
+    /// <param name="size">The size of the canvas the mask is for.</param>
+    public bool Set(byte[] mask, int facing, int size)
     {
-        if (mask is not { Length: CustomMarkingRules.EraseBytes } || !CustomMarkingErase.Any(mask, facing))
+        if (mask.Length != CustomMarkingRules.EraseBytesFor(size) || !CustomMarkingErase.Any(mask, facing, size))
             return false;
 
-        var bits = mask.AsSpan(facing * FacingBytes, FacingBytes);
+        // The shaders are set to where a mask of the other size lay.
+        if (_size != size)
+        {
+            Dispose();
+            _size = size;
+        }
+
+        var facingBytes = mask.Length / CustomMarkingRules.Facings;
+        var bits = mask.AsSpan(facing * facingBytes, facingBytes);
         if (_texture != null && _facing == facing && bits.SequenceEqual(_shown))
             return true;
 
-        bits.CopyTo(_shown);
+        _shown = bits.ToArray();
         _facing = facing;
 
-        using var image = new Image<Rgba32>(Side, Side);
-        for (var y = 0; y < Frame; y++)
+        var side = size + Rim * 2;
+        using var image = new Image<Rgba32>(side, side);
+        for (var y = 0; y < size; y++)
         {
-            for (var x = 0; x < Frame; x++)
+            for (var x = 0; x < size; x++)
             {
-                if (CustomMarkingErase.Get(mask, facing, x, y))
+                if (CustomMarkingErase.Get(mask, facing, x, y, size))
                     image[x + Rim, y + Rim] = new Rgba32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
             }
         }
@@ -86,13 +92,14 @@ internal sealed class CustomMarkingEraseBrush : IDisposable
 
         // The mask's place in its texture for the corners of the sprite: first the bottom left, then the top
         // right, as a control's quad runs since engine v291. A texture's rows count from the bottom.
-        var overX = (size.X - Frame) / 2f;
-        var overY = (size.Y - Frame) / 2f;
+        var side = _size + Rim * 2;
+        var overX = (size.X - _size) / 2f;
+        var overY = (size.Y - _size) / 2f;
         shader.SetParameter(CustomMarkingSystem.EraseUVParameter, new Vector4(
-            (Rim - overX) / Side,
-            (Rim - overY) / Side,
-            (Side - Rim + overX) / Side,
-            (Side - Rim + overY) / Side));
+            (Rim - overX) / side,
+            (Rim - overY) / side,
+            (side - Rim + overX) / side,
+            (side - Rim + overY) / side));
 
         if (_texture != null)
             shader.SetParameter(CustomMarkingSystem.EraseMaskParameter, _texture);

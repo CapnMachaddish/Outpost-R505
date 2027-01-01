@@ -107,6 +107,43 @@ public sealed class DrydockDurasteelTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A hull is raised a grade at a time, and no line is owned, so walls left on another side stay on sale.</summary>
+    [Test]
+    public async Task WallStepsRaiseTheHull()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid;
+        var refits = server.System<WGShipRefitSystem>();
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var steps = new[] { "WGRefitReinforced", "WGRefitPlastitanium", "WGRefitDurasteel" };
+
+        await server.WaitAssertion(() =>
+        {
+            DrydockTest.SetFloor(pair, grid, 5);
+            DrydockTest.SpawnAnchored(pair, grid, "WallSolid", WallTile);
+            DrydockTest.SpawnAnchored(pair, grid, "WallSolid", SolidTile);
+            server.System<ShipRepairSystem>().GenerateRepairData(grid);
+
+            foreach (var step in steps)
+            {
+                var line = protoMan.Index<WGShipRefitPrototype>(step);
+                // Bought before, as a ship saved with the durasteel line has it: the walls below it are still on sale.
+                refits.SetRefit(grid, step, 1, 2);
+                Assert.That(refits.NextTier(grid, line, out var survey), Is.EqualTo(1), step);
+                Assert.That(survey!.Below, Has.Count.EqualTo(2), step);
+                foreach (var target in survey.Below)
+                    refits.Apply(line, target.Entity, 1);
+                Assert.That(refits.NextTier(grid, line, out _), Is.EqualTo(0), step);
+            }
+
+            Assert.That(FindAt(pair, grid, "WGWallDurasteel", WallTile).IsValid(), Is.True, "Three steps make a solid wall durasteel.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Anvilhold's consoles and mobile drydocks both sell the plating.</summary>
     [Test]
     public async Task DrydocksSellDurasteel()
@@ -120,7 +157,7 @@ public sealed class DrydockDurasteelTest
         {
             foreach (var console in new[] { "WGComputerDrydock", "WGComputerMobileDrydock" })
             {
-                Assert.That(protoMan.Index<EntityPrototype>(console).TryGetComponent<WGDrydockConsoleComponent>(out var comp, factory), console);
+                Assert.That(protoMan.Index<EntityPrototype>(console).TryComp<WGDrydockConsoleComponent>(out var comp, factory), console);
                 Assert.That(comp!.Refits, Does.Contain(DurasteelRefit), $"{console} should sell durasteel plating.");
             }
         });

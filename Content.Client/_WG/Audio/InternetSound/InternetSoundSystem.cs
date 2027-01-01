@@ -17,11 +17,12 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Network.Transfer;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Audio.InternetSound;
 
 /// <summary>
-/// Receives admin internet sounds and mounts them as resources, so a ship's PA can play them like ordinary
+/// Receives admin internet sounds and keeps them as resources, so a ship's PA can play them like ordinary
 /// sounds. A sound played to everyone runs as this client's own stream from the moment the server says so:
 /// a radio needs no tick-exact sync, and the engine's resync of a networked stream skipped at every server
 /// hiccup. Also runs the radio window, and frees a track's decoded audio once the server is done with it.
@@ -33,6 +34,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IClientConsoleHost _console = default!;
     [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IAudioManager _decoder = default!;
     [Dependency] private ShipPaMeshSystem _pa = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ContentAudioSystem _contentAudio = default!;
@@ -112,6 +114,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
         base.Initialize();
 
         _resources = InternetSoundResources.For(_resourceCache);
+        _resources.Stored += Decode;
         InitializeReplay();
         UpdatesBefore.Add(typeof(ShipPaMeshSystem));
 
@@ -174,6 +177,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
 
         _releasing.Clear();
         _resources.Clear();
+        _resources.Stored -= Decode;
         _globalStreams.Clear();
         _pendingPlays.Clear();
 
@@ -274,20 +278,18 @@ public sealed partial class InternetSoundSystem : EntitySystem
     }
 
     /// <summary>
-    /// Drops a track's decoded audio. The resource cache has no way to evict an audio resource, so the file
-    /// is swapped for a moment of silence and reloaded: that path frees the old OpenAL buffer and leaves a
-    /// harmless stub behind. Only safe once <see cref="IsPlaying"/> is false.
+    /// Drops a track's decoded audio. The resource cache has no way to evict an audio resource, so a moment of
+    /// silence takes its place, which frees the old OpenAL buffer and leaves a harmless stub behind. Only safe
+    /// once <see cref="IsPlaying"/> is false.
     /// </summary>
     private void Free(int id)
     {
         if (!_resources.Has(id))
             return;
 
-        _resources.Silence(id);
-
         try
         {
-            _resourceCache.ReloadResource<AudioResource>(InternetSoundResources.PathFor(id));
+            Decode(id, InternetSoundResources.SilentWav);
         }
         catch (Exception e)
         {
@@ -295,6 +297,22 @@ public sealed partial class InternetSoundSystem : EntitySystem
         }
 
         _resources.Remove(id);
+    }
+
+    /// <summary>
+    /// Decodes a track and puts it in the resource cache under its path, where whatever plays it looks. The one that was
+    /// there is freed: resource caches outlive reconnects, so an id of another server has its silent stub there.
+    /// </summary>
+    private void Decode(int id, byte[] audio)
+    {
+        var path = new ResPath(InternetSoundResources.PathFor(id));
+        using var stream = new MemoryStream(audio, false);
+        var decoded = audio.Length > 0 && audio[0] == (byte) 'R'
+            ? _decoder.LoadAudioWav(stream, path.ToString())
+            : _decoder.LoadAudioOggVorbis(stream, path.ToString());
+        if (_resourceCache.TryGetResource<AudioResource>(path, out var old))
+            old.AudioStream.Dispose();
+        _resourceCache.CacheResource(path, new AudioResource(decoded));
     }
 
     /// <summary>
@@ -372,12 +390,10 @@ public sealed partial class InternetSoundSystem : EntitySystem
     {
         if (_shutdown || _stopped.Contains(header.Id) || !_loading.Remove(header.Id))
             return;
-        _resources.Store(header.Id, audio);
-        // Resource caches outlive reconnects. Reusing an id on another server must replace its old
-        // silent stub, while a duplicate transfer in this session must never replace live audio.
+        // A duplicate transfer in this session never gets here, so it can't replace live audio.
         try
         {
-            _resourceCache.ReloadResource<AudioResource>(InternetSoundResources.PathFor(header.Id));
+            _resources.Store(header.Id, audio);
             _received.Add(header.Id);
         }
         catch (Exception e)
@@ -413,6 +429,13 @@ public sealed partial class InternetSoundSystem : EntitySystem
 
         EnsureComp<InternetSoundAudioComponent>(stream.Value.Entity);
         _globalStreams[id] = stream.Value.Entity;
+    }
+
+    /// <summary>Whether this client is playing a sound sent to everyone, and hasn't muted those.</summary>
+    public bool IsGlobalAudible(int id)
+    {
+        return _globalStreams.TryGetValue(id, out var stream) && Exists(stream)
+               && _cfg.GetCVar(CCVars.AdminSoundsEnabled) && _cfg.GetCVar(InternetSoundCVars.Volume) > 0f;
     }
 
     /// <summary>Stops this client's stream of a sound played to everyone, or every one of them for id 0.</summary>

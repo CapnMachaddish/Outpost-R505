@@ -331,6 +331,11 @@ public sealed partial class PlayTimeTrackingManager : ISharedPlaytimeManager, IP
 
     public void ClientDisconnected(ICommonSession session)
     {
+        // WOLFGATE(SideServer) START: a player who left while another server still held their account has none yet
+        if (!_playTimeData.ContainsKey(session))
+            return;
+        // WOLFGATE END
+
         SaveSession(session);
 
         _playTimeData.Remove(session);

@@ -146,9 +146,10 @@
         - WallLayer
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder # WOLFGATE(RaceDwarf): breaks into rocks for a forge
   id: FloraRockSolid
   components:
+  - type: WGPerchSpot # WOLFGATE(RaceHarpy): a boulder a bird can land on
   - type: Sprite
     layers:
     - state: rocksolid01

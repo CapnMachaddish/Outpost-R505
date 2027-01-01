@@ -24,12 +24,12 @@ public sealed class XenoHugEffectsTest
         EntityUid human = default;
         await server.WaitAssertion(() =>
         {
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var monkey = entities.SpawnEntity("MobMonkey", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var monkey = entities.SpawnAttachedTo("MobMonkey", map.GridCoords);
             Assert.That(entities.HasComponent<XenoNestableComponent>(human), "People can be nested.");
             Assert.That(entities.HasComponent<XenoNestableComponent>(monkey), "Monkeys can be nested.");
 
-            var hugger = entities.SpawnEntity("CMXenoParasite", map.GridCoords);
+            var hugger = entities.SpawnAttachedTo("CMXenoParasite", map.GridCoords);
             Assert.That(parasites.Infect((hugger, entities.GetComponent<XenoParasiteComponent>(hugger)), human, popup: false, force: true));
         });
         await pair.RunTicksSync(3);
@@ -52,9 +52,9 @@ public sealed class XenoHugEffectsTest
 
         await server.WaitAssertion(() =>
         {
-            var hugger = entities.SpawnEntity("WGXenoParasiteHunterBiter", map.GridCoords);
-            var drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
-            var monkey = entities.SpawnEntity("MobMonkey", map.GridCoords);
+            var hugger = entities.SpawnAttachedTo("WGXenoParasiteHunterBiter", map.GridCoords);
+            var drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            var monkey = entities.SpawnAttachedTo("MobMonkey", map.GridCoords);
             var hostiles = factions.GetNearbyHostiles(hugger, 10f).ToList();
             Assert.That(hostiles, Does.Not.Contain(drone), "A hunting hugger leaves other xenos alone.");
             Assert.That(hostiles, Does.Contain(monkey), "A hunting hugger goes for hosts.");

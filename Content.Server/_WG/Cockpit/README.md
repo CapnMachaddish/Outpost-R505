@@ -1,7 +1,8 @@
 # Cockpit
 
 Optional fullscreen flight deck for the shuttle console. Enter Cockpit requires piloting that console
-while buckled into any seat on the same grid. Unbuckling, losing piloting, closing the BUI,
+while buckled into any seat on the same grid. A station AI enters from its core instead, by the button only, and links
+the nearest gunnery console on its ship that its cameras cover and whose AI wire is whole. Unbuckling, losing piloting, closing the BUI,
 changing character or leaving gameplay restores the normal HUD. The existing server-side permissions
 still govern every flight, camera, access and shield request; cockpit mode only changes presentation.
 Entry selects EXT while preserving zoom and low-light settings; leaving restores that pilot's prior camera.
@@ -22,6 +23,10 @@ the cockpit by the Exit button, Escape or any other way never puts the pilot bac
 opening the helm again is a new request. Buckling after the window is already open does not trigger it. It goes through the
 same entry check as the button, so a helm the pilot cannot use, another active cockpit and replays are all excluded, and
 with the option off the helm opens as a window as before.
+
+The world view crops its sides instead of shrinking the picture, and is often narrower than the whole picture, most of
+all on the GUNS tab. `ScalingViewport.WgSharpWhenCropped` renders it at the scale it is drawn at rather than the scale
+that would fit its width, which looked blurry. `WGCockpitSharpnessTest` covers it.
 
 There is no header row: the Wolfgate wordmark and Exit Cockpit share one slim row at the top of the left column,
 which stays put in every arrangement, so the other columns start at the screen margin. Only a tractor capture
@@ -49,7 +54,7 @@ The speed limiter lives on SYS; flight controls retain dampeners and orbit contr
 The radar's IFF, detailed IFF and docks toggles sit on the NAV scope's glass in its bottom row (`WGCockpitRadarKeys`),
 or in a row above the mode buttons when the scope is too narrow for both.
 The MFD holds navigation, hull overlays, strategic travel, docking, access, shield details and auxiliary
-systems, plus mining (AsteroidMining) on ships with mining lasers. A page that implements `IWGCockpitOptionalPage`
+systems, the ship's engines (ThrusterControl), plus mining (AsteroidMining) on ships with mining lasers. A page that implements `IWGCockpitOptionalPage`
 shows its selector only while it has something to show; if it goes away while open the MFD falls back to NAV and
 returns to it when it comes back, as it does when it was the saved page. Its header has three toggles. Swap trades places between the world view and the MFD: the MFD
 takes the large centre area and the world view the full-height column beside it, and nothing else moves.
@@ -88,13 +93,19 @@ each selected weapon's own position to the aim point, on the NAV plot and on the
 ignores line of sight or nothing on its own grid is in the way, the check the server makes before it fires; the ship cam draws nothing while the world view is hidden. A native aiming reticle
 replaces the pointer over valid world and NAV targets while offensive weapons are selected, independently
 of character combat mode. HUD controls, chat, modifiers, lost focus and an unarmed bank retain ordinary
-cursors and mouse interactions. The cockpit holds gun control while GUNS is open or any weapon is selected,
+cursors and mouse interactions, except Shift held as the ShipFacing turn key: it is steering, so the reticle stays and
+a Shift+click fires instead of examining. **Shift+1** to **Shift+4** (`WGCockpitKeys`, rebindable under Shuttle)
+recall saved fire groups as their buttons do, on either tab, and take gun control at once. The cockpit holds gun control while GUNS is open or any weapon is selected,
 so weapons selected on GUNS stay armed when the pilot returns to FLIGHT to fly and shoot; the click is
 consumed by firing there. With nothing selected, FLIGHT releases gun control and keeps the normal pointer
-and clicks. A lost link clears the selection and releases control at once; a changed link does the same unless GUNS is open.
+and clicks. A lost link clears the selection and releases control at once; a changed link does the same unless GUNS is open. The client remembers the weapons selected on each gunnery console for the round (`WGCockpitGunneryMemorySystem`), so a bank rebuilt after the helm closes and reopens, or after the link comes back, has them selected again.
 Exiting or losing pilot eligibility releases the link and all input hooks. Reach follows normal body-fixture distance and obstruction checks,
 independent of the camera. Nearby unopened consoles discover their gun server when acquired. Temporary
 gunnery power or access loss clears the weapon link; restoring it reconnects without leaving cockpit mode.
+The server ends a pilot's gunnery session only when the helm window closes or the player leaves the body. A brief loss
+of the seat or of piloting only withholds the guns, and the pilot's last FLIGHT/GUNS request still applies when it
+comes back. The client sends that request only when it changes, so a session that was dropped or ignored at such a
+moment used to leave the pilot holding guns that would not fire until they relogged.
 Loss of helm power ends piloting and exits the cockpit.
 
 Commands travel through the existing helm BUI, with seat, reach, power, access and weapon ownership
@@ -110,6 +121,14 @@ Entry points: `WGCockpitUIController`, `WGCockpitView`, `WGCockpitLease` and the
 provide the embedded controls and aiming. `WGCockpitAimPreview` works out the aim lines in world space for both the
 NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added while the cockpit is open and removed through the lease). `WGCockpitSeatComponent` is inherited by seats; `SharedWGCockpitSystem` checks replicated eligibility.
 
+## Crew page
+
+On a ship with a working crew monitor aboard, the MFD offers a CRW page: everyone that monitor has coordinates for, the
+dead first and then the worst hurt, with their place, distance and a Mark key that sets a waypoint where they are now
+(`WGCockpitCrewPage`, `WGCockpitCrewSystem`). It shows what the monitor shows, so sensors off coordinates stay off it,
+and people on another map are listed without a key. The page asks for its list every 3 s while it is on show, and the
+server sends it every 2 s to those pilots alone; other open helms only learn whether there is a monitor.
+
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -120,6 +139,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 - [`Content.Server/_WG/Cockpit/FireControlSystem.Cockpit.cs`](FireControlSystem.Cockpit.cs)
 - [`Content.Server/_WG/Cockpit/ShuttleCameraSystem.Cockpit.cs`](ShuttleCameraSystem.Cockpit.cs)
 - [`Content.Server/_WG/Cockpit/ShuttleConsoleSystem.CockpitStatus.cs`](ShuttleConsoleSystem.CockpitStatus.cs)
+- [`Content.Server/_WG/Cockpit/WGCockpitCrewSystem.cs`](WGCockpitCrewSystem.cs)
 - [`Content.Server/_WG/Cockpit/WGCockpitGunnerySystem.Camera.cs`](WGCockpitGunnerySystem.Camera.cs)
 - [`Content.Server/_WG/Cockpit/WGCockpitGunnerySystem.cs`](WGCockpitGunnerySystem.cs)
 - [`Content.Server/_WG/Cockpit/WGCombatConsoleSystem.Cockpit.cs`](WGCombatConsoleSystem.Cockpit.cs)
@@ -128,11 +148,14 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 
 - [`Content.Shared/_WG/Cockpit/SharedWGCockpitSystem.cs`](../../../Content.Shared/_WG/Cockpit/SharedWGCockpitSystem.cs)
 - [`Content.Shared/_WG/Cockpit/WGCockpitAutopilotUpdateMessage.cs`](../../../Content.Shared/_WG/Cockpit/WGCockpitAutopilotUpdateMessage.cs)
+- [`Content.Shared/_WG/Cockpit/WGCockpitCrewMessages.cs`](../../../Content.Shared/_WG/Cockpit/WGCockpitCrewMessages.cs)
 - [`Content.Shared/_WG/Cockpit/WGCockpitGunneryMessages.cs`](../../../Content.Shared/_WG/Cockpit/WGCockpitGunneryMessages.cs)
+- [`Content.Shared/_WG/Cockpit/WGCockpitKeys.cs`](../../../Content.Shared/_WG/Cockpit/WGCockpitKeys.cs)
 - [`Content.Shared/_WG/Cockpit/WGCockpitSeatComponent.cs`](../../../Content.Shared/_WG/Cockpit/WGCockpitSeatComponent.cs)
 
 ### Client
 
+- [`Content.Client/_WG/Cockpit/ActionUIController.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ActionUIController.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/CollisionWarningBanner.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/CollisionWarningBanner.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/DefaultGameScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/DefaultGameScreen.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/DockingScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/DockingScreen.Cockpit.cs)
@@ -145,12 +168,14 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 - [`Content.Client/_WG/Cockpit/NavScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/NavScreen.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/NavScreen.CockpitStatus.cs`](../../../Content.Client/_WG/Cockpit/NavScreen.CockpitStatus.cs)
 - [`Content.Client/_WG/Cockpit/ResizableChatBox.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ResizableChatBox.Cockpit.cs)
+- [`Content.Client/_WG/Cockpit/ScalingViewport.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ScalingViewport.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/ShieldShuntScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ShieldShuntScreen.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/ShieldShuntScreen.CockpitStatus.cs`](../../../Content.Client/_WG/Cockpit/ShieldShuntScreen.CockpitStatus.cs)
 - [`Content.Client/_WG/Cockpit/ShipScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ShipScreen.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/ShuttleCameraBar.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ShuttleCameraBar.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/ShuttleConsoleBoundUserInterface.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ShuttleConsoleBoundUserInterface.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/ShuttleConsoleWindow.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ShuttleConsoleWindow.Cockpit.cs)
+- [`Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitCrew.cs`](../../../Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitCrew.cs)
 - [`Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitGunnery.cs`](../../../Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitGunnery.cs)
 - [`Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitLayout.cs`](../../../Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitLayout.cs)
 - [`Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitStatus.cs`](../../../Content.Client/_WG/Cockpit/ShuttleConsoleWindow.CockpitStatus.cs)
@@ -161,11 +186,15 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 - [`Content.Client/_WG/Cockpit/WGCockpitAimOverlay.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitAimOverlay.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitAimPreview.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitAimPreview.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitCoordinates.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitCoordinates.cs)
+- [`Content.Client/_WG/Cockpit/WGCockpitCrewPage.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitCrewPage.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitFireInput.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitFireInput.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitFuelBank.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitFuelBank.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitFuelLamp.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitFuelLamp.cs)
+- [`Content.Client/_WG/Cockpit/WGCockpitGunLockLamp.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitGunLockLamp.cs)
+- [`Content.Client/_WG/Cockpit/WGCockpitGunneryMemorySystem.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitGunneryMemorySystem.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitGunneryPanel.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitGunneryPanel.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitInstrumentSizing.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitInstrumentSizing.cs)
+- [`Content.Client/_WG/Cockpit/WGCockpitKeysSystem.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitKeysSystem.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitLease.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitLease.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitMfdLayout.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitMfdLayout.cs)
 - [`Content.Client/_WG/Cockpit/WGCockpitOptionalHost.cs`](../../../Content.Client/_WG/Cockpit/WGCockpitOptionalHost.cs)
@@ -192,6 +221,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitCameraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitCameraTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitCrewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitCrewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitDockingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitDockingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitFireInputTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitFireInputTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitFtlDriveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitFtlDriveTest.cs)
@@ -199,6 +229,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitGunneryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitGunneryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitPanInputTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitPanInputTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSeatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSeatTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSharpnessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSharpnessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitStatusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitStatusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTcasTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTcasTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTest.cs)
@@ -219,6 +250,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 - [`Resources/Locale/en-US/_WG/Cockpit/cockpit-pan.ftl`](../../../Resources/Locale/en-US/_WG/Cockpit/cockpit-pan.ftl)
 - [`Resources/Locale/en-US/_WG/Cockpit/cockpit-status.ftl`](../../../Resources/Locale/en-US/_WG/Cockpit/cockpit-status.ftl)
 - [`Resources/Locale/en-US/_WG/Cockpit/cockpit.ftl`](../../../Resources/Locale/en-US/_WG/Cockpit/cockpit.ftl)
+- [`Resources/Locale/en-US/_WG/Cockpit/crew.ftl`](../../../Resources/Locale/en-US/_WG/Cockpit/crew.ftl)
 - [`Resources/Locale/en-US/_WG/Cockpit/dock-plot.ftl`](../../../Resources/Locale/en-US/_WG/Cockpit/dock-plot.ftl)
 - [`Resources/Locale/en-US/_WG/Cockpit/fuel.ftl`](../../../Resources/Locale/en-US/_WG/Cockpit/fuel.ftl)
 - [`Resources/Locale/en-US/_WG/Cockpit/tcas.ftl`](../../../Resources/Locale/en-US/_WG/Cockpit/tcas.ftl)
@@ -233,10 +265,12 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 
 - [`Content.Client/_RMC14/CombatMode/RMCCombatModeUISystem.cs`](../../../Content.Client/_RMC14/CombatMode/RMCCombatModeUISystem.cs): let the cockpit controls own their reticle and ordinary HUD cursors.
 - [`Content.Client/CombatMode/CombatModeIndicatorsOverlay.cs`](../../../Content.Client/CombatMode/CombatModeIndicatorsOverlay.cs): character combat indicators must not cover the ship's aiming reticle.
+- [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): cockpit fire-group hotkeys
 - [`Content.Client/Pinpointer/UI/NavMapControl.cs`](../../../Content.Client/Pinpointer/UI/NavMapControl.cs)
   - department labels stay compact instead of growing with map zoom.
   - update shared right-mouse map panning.
 - [`Content.Client/Shuttles/BUI/ShuttleConsoleBoundUserInterface.cs`](../../../Content.Client/Shuttles/BUI/ShuttleConsoleBoundUserInterface.cs): enter the cockpit by itself when the helm opens while buckled.
+- [`Content.Client/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../../Content.Client/Shuttles/Systems/ShuttleConsoleSystem.cs): the fire-group hotkeys work while piloting
 - [`Content.Client/Shuttles/UI/ShuttleConsoleWindow.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleConsoleWindow.xaml.cs): consume authoritative autopilot status on every page.
 - [`Content.Client/Shuttles/UI/ShuttleDockControl.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleDockControl.xaml.cs)
   - selecting an approach target recentres its panned plot.
@@ -258,15 +292,20 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
   - Small cockpit viewports must retain a positive action grid limit.
   - Keep critical alerts in a compact bank beside the cockpit world view.
 - [`Content.Client/UserInterface/Screens/SeparatedChatGameScreen.xaml.cs`](../../../Content.Client/UserInterface/Screens/SeparatedChatGameScreen.xaml.cs): Hidden HUD containers can briefly have zero width while borrowed.
+- [`Content.Client/UserInterface/Systems/Actions/ActionUIController.cs`](../../../Content.Client/UserInterface/Systems/Actions/ActionUIController.cs)
+  - the hotbar needs to know which key a press is for
+  - a fire-group key rebound onto the hotbar's goes to the cockpit
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs)
   - the cockpit controls chat sizing.
   - preserve the normal chat margins while docked.
 - [`Content.Client/UserInterface/Systems/CloseWindow/CloseRecentWindowUIController.cs`](../../../Content.Client/UserInterface/Systems/CloseWindow/CloseRecentWindowUIController.cs): Escape must not close the hidden helm that supplies the cockpit.
 - [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs`](../../../Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs): Escape leaves the cockpit before it opens the game menu.
+- [`Content.Client/Viewport/ScalingViewport.cs`](../../../Content.Client/Viewport/ScalingViewport.cs): the cockpit view is narrower than its picture and rendered too coarsely
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs)
   - report confirmed steering in the initial helm snapshot.
   - keep autopilot lamps current while any helm page is open.
 - [`Content.Shared/Shuttles/BUIStates/ShuttleBoundUserInterfaceState.cs`](../../../Content.Shared/Shuttles/BUIStates/ShuttleBoundUserInterfaceState.cs): include confirmed autopilot activity in the initial helm state.
+- [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): cockpit fire-group hotkeys while piloting
 - [`Resources/Prototypes/Entities/Structures/Furniture/chairs.yml`](../../../Resources/Prototypes/Entities/Structures/Furniture/chairs.yml): allow every seat family to host the buckled piloting HUD.
 
 <!-- WOLFGATE-GENERATED END -->

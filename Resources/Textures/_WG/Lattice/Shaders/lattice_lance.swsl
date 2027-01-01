@@ -1,0 +1,92 @@
+light_mode unshaded;
+
+// A Lattice lance on a quad. UV: metres along, -1 to 1 across. UV2.x: fade, 1 to 0.
+// UV2.y: kind in the whole part (0 strike, 1 Hymnbreaker, 2 lash, 3 rift), seed in the fraction.
+
+const highp vec3 Haze = vec3(0.32, 0.06, 0.62);
+const highp vec3 Core = vec3(0.98, 0.92, 1.00);
+
+highp float hash1(highp vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+highp float vnoise(highp vec2 p) {
+    highp vec2 i = floor(p);
+    highp vec2 f = fract(p);
+    highp vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash1(i), hash1(i + vec2(1.0, 0.0)), u.x),
+               mix(hash1(i + vec2(0.0, 1.0)), hash1(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+highp float gauss(highp float x, highp float width) {
+    highp float k = x / width;
+    return exp(-k * k);
+}
+
+// Thin-film colours leaning violet.
+highp vec3 iris(highp float x) {
+    return vec3(0.60, 0.30, 0.92) + vec3(0.32, 0.24, 0.10) * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + x));
+}
+
+void fragment() {
+    highp float u = UV.x;
+    highp float v = UV.y;
+    highp float fade = clamp(UV2.x, 0.0, 1.0);
+    highp float kind = floor(UV2.y + 0.001);
+    highp float seed = fract(UV2.y) * 61.0;
+    highp float t = TIME;
+
+    highp float hymn = step(0.5, kind) * step(kind, 1.5);
+    highp float rift = step(2.5, kind);
+    highp float count = kind > 1.5 && kind < 2.5 ? 2.0 : (hymn > 0.5 ? 6.0 : 3.0);
+
+    highp float start = smoothstep(0.0, 6.0, u);
+
+    // Flows towards the start.
+    highp float flow = vnoise(vec2(u * 0.05 + t * 2.4 + seed, v * 2.5));
+    highp float bend = (flow - 0.5) * 0.25;
+
+    // Fading: thins and parts into beads.
+    highp float width = mix(0.22, 1.0, fade);
+    highp float beads = mix(smoothstep(0.3, 0.7, 0.5 + 0.5 * sin(u * 0.8 + t * 7.0 + seed)), 1.0, fade * fade);
+    highp float w = v / width;
+
+    highp float body = gauss(w + bend, 0.34);
+
+    // Helical strands; the near side of each turn is brighter.
+    highp float strands = 0.0;
+    highp float tint = 0.0;
+    for (int k = 0; k < 6; k++) {
+        if (float(k) >= count) {
+            continue;
+        }
+
+        highp float turn = float(k) * 6.2832 / count + seed;
+        highp float reach = 0.5 * (0.7 + 0.3 * sin(u * 0.03 + t + turn));
+        highp float angle = u * (0.16 + 0.08 * hymn) + t * 6.0 + turn;
+        highp float centre = reach * sin(angle) + bend;
+        highp float near = 0.5 + 0.5 * cos(angle);
+        highp float strand = gauss(w - centre, 0.06 + 0.03 * hymn) * (0.35 + 0.65 * near);
+        strands += strand;
+        tint += strand * float(k);
+    }
+
+    // Knots where the strands cross.
+    highp float knots = pow(0.5 + 0.5 * cos(u * 0.32 - seed), 14.0) * gauss(w, 0.45) * (0.6 + 0.4 * sin(t * 11.0 + seed));
+
+    highp float ridge = 1.0 - abs(vnoise(vec2(u * 0.08 + t * 4.0, w * 7.0 + seed)) * 2.0 - 1.0);
+    highp float filaments = pow(ridge, 6.0) * gauss(w, 0.4);
+
+    highp float core = gauss(w, 0.08);
+    highp vec3 film = iris(u * 0.004 + t * 0.35 + v * 0.25 + seed + tint * 0.07);
+
+    highp vec3 colour = Haze * body * 0.7
+        + film * (strands * (1.0 + rift) + filaments * 0.7 + body * 0.35)
+        + Core * (core * 1.1 + knots * (0.8 + 0.8 * hymn));
+    highp float glow = body * 0.55 + strands * 0.75 + filaments * 0.4 + core * 0.9 + knots * 0.8;
+    highp float alpha = clamp(glow, 0.0, 1.0) * pow(fade, 0.6) * beads * start;
+
+    COLOR = vec4(colour / max(glow, 0.001), alpha);
+}

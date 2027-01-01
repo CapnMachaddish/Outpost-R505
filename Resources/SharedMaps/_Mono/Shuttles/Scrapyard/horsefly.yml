@@ -153,7 +153,6 @@ entities:
           decals:
             4: 0,4
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnBoxGreyscale
           decals:
@@ -164,7 +163,6 @@ entities:
           decals:
             55: 0,2
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnLineGreyscaleN
           decals:

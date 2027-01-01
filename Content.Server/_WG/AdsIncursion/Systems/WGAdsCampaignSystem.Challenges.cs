@@ -212,7 +212,7 @@ public sealed partial class WGAdsCampaignSystem
             var (uid, comp, encounter) = interdictor;
             if (!encounter.Ships.TryGetValue(comp.Lead, out var lead) || !_encounters.InFight(lead))
             {
-                _encounters.Resolve(uid, LostResolution(encounter, comp.Lead));
+                BreakLead(uid, encounter, comp.Lead);
                 continue;
             }
 
@@ -260,7 +260,7 @@ public sealed partial class WGAdsCampaignSystem
         foreach (var (uid, comp, encounter) in Pickets())
         {
             if (!encounter.Ships.TryGetValue(comp.Lead, out var lead) || !_encounters.InFight(lead))
-                _encounters.Resolve(uid, LostResolution(encounter, comp.Lead));
+                BreakLead(uid, encounter, comp.Lead);
         }
 
         if (CampaignFor(State()) is not { } campaign)

@@ -273,7 +273,7 @@ public sealed partial class WGOrbitButton : BoxContainer
     /// <summary>Landed or lifting: the ready verdict, the liftoff button and the checklist with any hold.</summary>
     private void UpdateGrounded(WGConsoleOrbitTargetComponent target)
     {
-        var ready = !target.Busy && target.Hold == null && CanFly(target);
+        var ready = !target.Busy && target.Hold == null && target.SteadyLift;
 
         Show(_liftoffButton);
         _liftoffButton.Disabled = target.Busy || !target.LiftoffActive && !ready;
@@ -297,7 +297,7 @@ public sealed partial class WGOrbitButton : BoxContainer
             SetNote(_hintLabel, Loc.GetString("wg-flight-hint-grounded"));
     }
 
-    /// <summary>Lift and power rows, the lift bar and what to change when either falls short.</summary>
+    /// <summary>Lift and power rows, the lift bar and what to change when lift falls short.</summary>
     private void UpdateChecklist(WGConsoleOrbitTargetComponent target)
     {
         Show(_checks);
@@ -309,7 +309,8 @@ public sealed partial class WGOrbitButton : BoxContainer
                 ? LiftMarginal
                 : LiftBad;
 
-        _liftValue.Text = Loc.GetString("wg-flight-check-lift-value", ("percent", LiftPercent(target.LiftRatio)));
+        _liftValue.Text = Loc.GetString(PowerLimited(target) ? "wg-flight-check-lift-value-power-limited" : "wg-flight-check-lift-value",
+            ("percent", LiftPercent(target.LiftRatio)));
         _liftValue.FontColorOverride = liftColour;
         _liftBar.Value = float.IsFinite(target.LiftRatio) ? Math.Clamp(target.LiftRatio, 0f, LiftBarMax) : LiftBarMax;
         if (_liftBarColour != liftColour)
@@ -322,7 +323,7 @@ public sealed partial class WGOrbitButton : BoxContainer
         _powerValue.Text = target.AtmospherePowerDeficit
             ? Loc.GetString("wg-flight-check-power-short", ("short", shortKw))
             : Loc.GetString("wg-flight-check-power-ok", ("power", (target.AtmospherePowerDemand / 1000f).ToString("N0")));
-        _powerValue.FontColorOverride = target.AtmospherePowerDeficit ? LiftBad : LiftGood;
+        _powerValue.FontColorOverride = target.AtmospherePowerDeficit ? LiftMarginal : LiftGood;
 
         var cargo = target.CargoLoad >= 0.5f;
         _cargoName.Visible = cargo;
@@ -344,7 +345,7 @@ public sealed partial class WGOrbitButton : BoxContainer
             };
         }
 
-        if (target.AtmospherePowerDeficit)
+        if (PowerLimited(target))
         {
             var power = Loc.GetString("wg-flight-fix-power", ("short", shortKw));
             fix = fix == null ? power : fix + "\n" + power;
@@ -379,7 +380,7 @@ public sealed partial class WGOrbitButton : BoxContainer
         }
         else if (_entMan.HasComponent<WGLiftLostComponent>(grid))
         {
-            phase = Loc.GetString("wg-flight-phase-lift-lost");
+            phase = Loc.GetString(PowerLimited(target) ? "wg-flight-phase-lift-lost-power" : "wg-flight-phase-lift-lost");
             colour = LiftBad;
         }
         else if (target.Airborne)
@@ -409,7 +410,13 @@ public sealed partial class WGOrbitButton : BoxContainer
 
     private static bool CanFly(WGConsoleOrbitTargetComponent target)
     {
-        return target.LiftRatio >= FullLift && !target.AtmospherePowerDeficit;
+        return target.LiftRatio >= FullLift;
+    }
+
+    /// <summary>Lift short of flying while the engines are short of power, which pulses them and cuts their lift.</summary>
+    private static bool PowerLimited(WGConsoleOrbitTargetComponent target)
+    {
+        return target.LiftRatio < FullLift && target.AtmospherePowerDeficit;
     }
 
     private static int LiftPercent(float ratio)
@@ -479,10 +486,11 @@ public sealed partial class WGOrbitButton : BoxContainer
 
         _unsanctionedConfirm ??= new WGUnsanctionedOrbitConfirmWindow();
         _unsanctionedConfirm.Ask(target.PlanetName,
-            () => _ui.ClientSendUiMessage(console, ShuttleConsoleUiKey.Key, new WGEnterPlanetOrbitMessage(netConsole, planet, true)));
+            () => _ui.ClientSendUiMessage(console, ShuttleConsoleUiKey.Key, new WGEnterPlanetOrbitMessage(netConsole, planet, true)),
+            _entMan.TryGetEntity(planet, out var body) ? body : null);
     }
 
-    /// <summary>Drops out of orbit, confirming first on low lift or a power deficit; the server enforces the same gate.</summary>
+    /// <summary>Drops out of orbit, confirming first on low lift; the server enforces the same gate.</summary>
     private void OnAtmospherePressed(BaseButton.ButtonEventArgs args)
     {
         if (_console is not { } console
@@ -502,7 +510,7 @@ public sealed partial class WGOrbitButton : BoxContainer
         }
 
         _confirm ??= new WGEnterAtmosphereConfirmWindow();
-        _confirm.Ask(target.PlanetName, target.LiftRatio, target.AtmospherePowerDemand, target.AtmospherePowerDeficit,
+        _confirm.Ask(target.PlanetName, target.LiftRatio, target.AtmospherePowerDemand,
             () => _ui.ClientSendUiMessage(console, ShuttleConsoleUiKey.Key, new WGEnterAtmosphereMessage(netConsole, true)));
     }
 }

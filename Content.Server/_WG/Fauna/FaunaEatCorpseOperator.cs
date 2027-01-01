@@ -1,3 +1,4 @@
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -7,6 +8,7 @@ namespace Content.Server._WG.Fauna;
 /// <summary>
 /// Eats or cocoons the target corpse with the mob's <see cref="FaunaCorpseEaterComponent"/>, running until it's done.
 /// </summary>
+[NumobRequires(typeof(FaunaCorpseEaterComponent))]
 public sealed partial class FaunaEatCorpseOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;

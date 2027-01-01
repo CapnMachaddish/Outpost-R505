@@ -1,0 +1,200 @@
+# The sky behind each pocket: the sector's dust, one great nebula of the pocket's own shown once, a field of its own
+# stars that tiles (even all over, so the tiling cannot be seen), and its few great stars, shown once.
+
+- type: parallax
+  id: WGPocketSkyVorago
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/Parallaxes/layer1.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/vorago.png"
+      slowness: 0.9996
+      scale: "2, 2"
+      tiled: false
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/vorago_stars.png"
+      slowness: 0.9955
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/vorago_bright.png"
+      slowness: 0.9992
+      scale: "2, 2"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: ""
+        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
+        slowness: 0.875
+  layersLQUseHQ: false
+
+- type: parallax
+  id: WGPocketSkyPallor
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/Parallaxes/layer1.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/pallor.png"
+      slowness: 0.9996
+      scale: "2, 2"
+      tiled: false
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/pallor_stars.png"
+      slowness: 0.9955
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/pallor_bright.png"
+      slowness: 0.9992
+      scale: "2, 2"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: ""
+        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
+        slowness: 0.875
+  layersLQUseHQ: false
+
+- type: parallax
+  id: WGPocketSkyVestigia
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/Parallaxes/layer1.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/vestigia.png"
+      slowness: 0.9996
+      scale: "2, 2"
+      tiled: false
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/vestigia_stars.png"
+      slowness: 0.9955
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/vestigia_bright.png"
+      slowness: 0.9992
+      scale: "2, 2"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: ""
+        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
+        slowness: 0.875
+  layersLQUseHQ: false
+
+- type: parallax
+  id: WGPocketSkyNoctis
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/Parallaxes/layer1.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/noctis.png"
+      slowness: 0.9996
+      scale: "2, 2"
+      tiled: false
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/noctis_stars.png"
+      slowness: 0.9955
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/noctis_bright.png"
+      slowness: 0.9992
+      scale: "2, 2"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: ""
+        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
+        slowness: 0.875
+  layersLQUseHQ: false
+
+- type: parallax
+  id: WGPocketSkyFracta
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/Parallaxes/layer1.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/fracta.png"
+      slowness: 0.9996
+      scale: "2, 2"
+      tiled: false
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/fracta_stars.png"
+      slowness: 0.9955
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/fracta_bright.png"
+      slowness: 0.9992
+      scale: "2, 2"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: ""
+        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
+        slowness: 0.875
+  layersLQUseHQ: false
+
+- type: parallax
+  id: WGPocketSkyAmoena
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/Parallaxes/layer1.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/amoena.png"
+      slowness: 0.9996
+      scale: "2, 2"
+      tiled: false
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/amoena_stars.png"
+      slowness: 0.9955
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/Rests/Parallaxes/amoena_bright.png"
+      slowness: 0.9992
+      scale: "2, 2"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: ""
+        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
+        slowness: 0.875
+  layersLQUseHQ: false

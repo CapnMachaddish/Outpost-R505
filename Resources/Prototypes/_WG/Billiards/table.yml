@@ -1,0 +1,175 @@
+# Ported from OmuStation (ProjectOmu/OmuStation#2300 by Natch, MIT).
+- type: entity
+  parent: BaseStructure
+  id: WGBilliardsTable
+  name: billiards table
+  description: A felted table, used with cues for a game often played in shady bars by even shadier individuals.
+  components:
+  - type: Sprite
+    sprite: _WG/Billiards/billiards_table.rsi
+    layers:
+    - state: table
+    - state: balls
+      map: ["enum.WGBilliardsTableLayers.Balls"]
+  - type: Icon
+    sprite: _WG/Billiards/billiards_table.rsi
+    state: table
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-0.6,1.5,0.6"
+        density: 55
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        - BulletImpassable
+  # Like any table: vaulting it clumsily bonks your head, and walking on the felt is soft underfoot.
+  - type: Climbable
+  - type: Bonkable
+    bonkDamage:
+      types:
+        Blunt: 4
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepCarpet
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank:
+            min: 2
+            max: 4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Construction
+    graph: WGBilliardsTable
+    node: table
+  - type: WGBilliardsTable
+  - type: WGBilliardsCueRack
+  - type: UserInterface
+    interfaces:
+      enum.WGBilliardsUiKey.Key:
+        type: BilliardsBoundUserInterface
+        interactionRange: 3
+  - type: StaticPrice
+    price: 300
+
+- type: entity
+  parent: BaseStructure
+  id: WGBilliardsTableFrame
+  name: billiards table frame
+  description: The start of a billiards table, just needs some green carpet.
+  components:
+  - type: Sprite
+    sprite: _WG/Billiards/billiards_table.rsi
+    state: frame
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-0.6,1.5,0.6"
+        density: 55
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank:
+            min: 2
+            max: 4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Construction
+    graph: WGBilliardsTable
+    node: frame
+
+- type: constructionGraph
+  id: WGBilliardsTable
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DestroyEntity {}
+    edges:
+    - to: frame
+      completed:
+      - !type:SnapToGrid { }
+      steps:
+      - material: WoodPlank
+        amount: 10
+        doAfter: 4
+  - node: frame
+    entity: WGBilliardsTableFrame
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank
+        amount: 10
+      steps:
+      - tool: Prying
+        doAfter: 6
+    - to: table
+      steps:
+      - material: FloorCarpetGreen
+        amount: 4
+        doAfter: 4
+  - node: table
+    entity: WGBilliardsTable
+    edges:
+    - to: frame
+      completed:
+      - !type:SpawnPrototype
+        prototype: FloorCarpetItemGreen
+        amount: 4
+      steps:
+      - tool: Prying
+        doAfter: 6
+
+- type: construction
+  name: billiards table
+  id: WGBilliardsTable
+  graph: WGBilliardsTable
+  startNode: start
+  targetNode: table
+  category: construction-category-furniture
+  description: A felted table for billiards, three tiles wide.
+  icon:
+    sprite: _WG/Billiards/billiards_table.rsi
+    state: table
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  conditions:
+  - !type:TilesNotBlocked
+    tiles:
+    - -1,0
+    - 0,0
+    - 1,0

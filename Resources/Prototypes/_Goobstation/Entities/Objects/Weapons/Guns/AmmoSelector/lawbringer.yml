@@ -1,72 +1,128 @@
 # Lawbringer Projectiles
 - type: selectableAmmo
   id: BulletEnergyGunPulse
-  desc: Throws back enemies a fair distance, along with disorenting them.
+  desc: wg-lawbringer-baton-desc # WOLFGATE(Weapons): Localize the mode tooltip
   icon:
+    # WOLFGATE(Weapons) START: Use greyscale mode icons.
+    # state: pulse
     sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
-    state: pulse
+    state: pulseshot
+  iconColor: "#1A5FB4"
+  # WOLFGATE END
   color: blue
   protoId: BulletPulse
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Baton.wav # WOLFGATE(Weapons): Announce the selected mode
+  # WOLFGATE(Weapons): chemrail for a few modes
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail.ogg
   fireCost: 75
 
 - type: selectableAmmo
   id: BulletEnergyGunDetain
-  desc: Causes large amounts of stamina damage, and disorients the enemy.
+  desc: wg-lawbringer-disable-desc # WOLFGATE(Weapons): Localize the mode tooltip
   icon:
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
-    state: omnilaser
+    # WOLFGATE(Weapons) START: Use greyscale mode icons.
+    # sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    # state: omnilaser
+    sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    state: detain
+  iconColor: "#42DCFF"
+  # WOLFGATE END
   color: blue
   protoId: BulletDetain
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Disable.wav # WOLFGATE(Weapons): Announce the selected mode
+  # WOLFGATE(Weapons): chemrail for a few modes
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail.ogg
   fireCost: 20
 
 - type: selectableAmmo
   id: BulletEnergyGunExecute
-  desc: A highly damaging bolt. Great for putting things down.
+  desc: wg-lawbringer-execute-desc # WOLFGATE(Weapons): Localize the mode tooltip
   icon:
     sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
     state: execute
+  iconColor: "#69FF80" # WOLFGATE(Weapons): Match the projectile tint
   color: green
   protoId: BulletExecute
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Execute.wav # WOLFGATE(Weapons): Announce the selected mode
+  # WOLFGATE(Weapons): use the railgun sound for Execute
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/Gunshots/railgun.ogg
+    params:
+      volume: -3
+      pitch: 1.1
   fireCost: 50
 
 - type: selectableAmmo
   id: BulletEnergyGunHotshot
-  desc: A firey bolt, capable of lighting foes on fire.
+  desc: wg-lawbringer-hotshot-desc # WOLFGATE(Weapons): Localize the mode tooltip
   icon:
     sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
     state: hotshot
+  iconColor: "#FF4824" # WOLFGATE(Weapons): Match the projectile tint
   color: red
   protoId: BulletHotshot
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Hotshot.wav # WOLFGATE(Weapons): Announce the selected mode
+  # WOLFGATE(Weapons): different sounds would be cool
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/Weapons/Guns/Gunshots/flaregun.ogg
   fireCost: 50
 
 - type: selectableAmmo
   id: BulletEnergyGunSleepshot
-  desc: A lightly-damaging bolt, capable of removing stimulants from a targets system, and inducing drowsiness.
+  desc: wg-lawbringer-sleepy-shot-desc # WOLFGATE(Weapons): Localize the mode tooltip
   icon:
     sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
     state: sleepshot
+  iconColor: "#FF89D9" # WOLFGATE(Weapons): Match the projectile tint
   color: pink
   protoId: BulletSleepshot
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Sleepy_Shot.wav # WOLFGATE(Weapons): Announce the selected mode
+  # WOLFGATE(Weapons): back to laser
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail.ogg
   fireCost: 125
 
 - type: selectableAmmo
   id: BulletEnergyGunBigshot
-  desc: While dealing less damage to living creatures, this bolt is especially effective at tearing apart structures.
+  desc: wg-lawbringer-bulldoze-desc # WOLFGATE(Weapons): Localize the mode tooltip
   icon:
     sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
     state: bigshot
+  iconColor: "#E8F3FF" # WOLFGATE(Weapons): Match the projectile tint
   color: gray
   protoId: BulletBigshot
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Bulldoze.wav # WOLFGATE(Weapons): Announce the selected mode
+  # WOLFGATE(Weapons): chemrail for a few modes
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail.ogg
   fireCost: 50
 
 ## Mono start
 
 - type: selectableAmmo
   id: BulletEnergyGunExploShot
-  desc: An explosive bolt, effective againt multiple targets.
+  desc: wg-lawbringer-grenade-desc # WOLFGATE(Weapons): Localize the mode tooltip
   icon:
-    sprite: Objects/Weapons/Grenades/grenade.rsi
-    state: icon
+    # WOLFGATE(Weapons) START: Use greyscale mode icons.
+    # sprite: Objects/Weapons/Grenades/grenade.rsi
+    # state: icon
+    sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    state: exploshot
+  iconColor: "#FFA330"
+  # WOLFGATE END
   color: orange
   protoId: BulletExplode
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Grenade.wav # WOLFGATE(Weapons): Announce the selected mode
+  # WOLFGATE(Weapons): chemrail for a few modes
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/Gunshots/slammer.ogg
   fireCost: 125

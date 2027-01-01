@@ -3,6 +3,7 @@
 # species they come from: the IPC (_EinsteinEngines/Entities/Mobs/Player/ipc.yml, silicon_base.yml) and the organic
 # species bases (Entities/Mobs/base.yml, Entities/Mobs/Species/base.yml). WoundHost goes last: its startup takes the
 # health alerts over from the MobThresholds added before it.
+# What bodies of a biotype have on top, all of them or only some species', are wgBiotypeExtra prototypes in the module each belongs to.
 
 - type: wgBiotype
   id: WGBiotypeSynthetic
@@ -13,10 +14,10 @@
     sprite: Objects/Specific/Robotics/mmi.rsi
     state: posibrain
   body: IPC
+  # CPRTraining stays: a synthetic body gives CPR as chest compressions alone (Wolfmed).
   remove:
   - Barotrauma
   - Butcherable
-  - CPRTraining
   - Dna
   - EmitSoundOnInternalsActive
   - EmoteOnDamage
@@ -39,6 +40,9 @@
   - UniversalHealModifier
   - Uncloneable
   - Sanitized
+  # A chassis has no marrow for a Chitinid to risk, and no shell to climb out of.
+  - WGTakeGlow
+  - WGMoult
   ensure:
   - type: ItemSlots
     slots:
@@ -56,6 +60,8 @@
     # Synthetics playtest: HYDRAULIC PRESSURE LOW with no way out. Half a human's blood regeneration, so a sealed
     # chassis tops itself up in about half an hour; a pack or the autodoc is still the quick fix.
     bloodRefreshAmount: 0.5
+    # Low-fluid stutter and dizziness start at the Downed line, as on an IPC, not at 90%.
+    bloodlossThreshold: 0.5
     # Room for contaminants such as Letoferol; WGChassisFilter flushes everything else.
     chemicalMaxVolume: 30
     bloodlossDamage:
@@ -124,17 +130,23 @@
   - type: BatteryDrinker
   - type: EncryptionKeyHolder
     keySlots: 8
+    wgBuiltInChannels: [ Traffic ]
     examineWhileLocked: false
     keysExtractionMethod: Cutting
     keysUnlocked: false
+  # The radio is added after its key holder, so it starts with shortband itself until a key goes in.
   - type: ActiveRadio
+    channels: [ Traffic ]
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
+    channels: [ Common, Traffic ]
   - type: DeadStartupButton
     sound:
       path: /Audio/_EinsteinEngines/Effects/Silicon/startup.ogg
   - type: EmitBuzzWhileDamaged
   - type: WeldingHealable
+  - type: WGHelmPort # HelmLink: what an IPC pays
+    draw: 0.35
   - type: WGChassisFilter
   - type: Temperature
     interactionExchangeCoefficient: 0.002
@@ -237,6 +249,16 @@
   - EmitBuzzWhileDamaged
   - WeldingHealable
   - WGChassisFilter
+  - WGHelmPort # a machine species gets the one that flesh pays for back (HelmLink)
+  - WGLiveScreen # RaceIpc: an IPC of flesh has a wheel of moods instead of the pictures
+  # RaceSynth: what the fittings in the old torso put on the body, those that act on the others first
+  - WGSpareToolsOut
+  - WGSpareBay
+  - WGCoilFeeding
+  - WGCoilHot
+  - WGCoilBody
+  - WGConverterPrinting
+  - WGConverterBody
   - KillOnOverheat
   - ZombieImmune
   - SynthBattery

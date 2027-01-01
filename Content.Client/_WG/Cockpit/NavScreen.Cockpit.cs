@@ -146,6 +146,6 @@ public sealed partial class NavScreen
         });
         NetworkPortsBox.Columns = 2;
         return Column(new WGGlassReadout(Column(lease.Take(ShuttleDesignation), lease.Take(GridPosition))),
-            lease.Take(MaximumShuttleSpeedBox), lease.Take(IffSearchBox), lease.Take(MaximumIFFDistanceBox), lease.Take(NetworkPortsBox));
+            Row(lease.Take(MaximumShuttleSpeedBox), lease.Take(WgTurnLimit)), lease.Take(IffSearchBox), lease.Take(MaximumIFFDistanceBox), lease.Take(NetworkPortsBox));
     }
 }

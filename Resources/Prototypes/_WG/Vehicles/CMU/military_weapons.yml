@@ -249,6 +249,7 @@
   name: Improper L-39T Smoke Discharger
   description: A support module for the FV150, based off those used by the UA for their vehicles.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 7000
   - type: Sprite

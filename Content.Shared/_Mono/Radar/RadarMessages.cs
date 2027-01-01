@@ -16,7 +16,9 @@ public enum RadarBlipShape
     Diamond,
     Hexagon,
     Arrow,
-    Ring
+    Ring,
+    WGPyramid, // WOLFGATE(Pyramid): the Pyramid's own signature, drawn by ShuttleNavControl.Pyramid.cs
+    WGRift // WOLFGATE(Rests): a rift's own signature, drawn by ShuttleNavControl.Rift.cs
 }
 
 [Serializable, NetSerializable]
@@ -42,6 +44,17 @@ public sealed class GiveBlipsEvent : EntityEventArgs
     /// </summary>
     public readonly List<HitscanNetData> HitscanLines;
 
+    // WOLFGATE(Performance) START: blips bolted to a grid are sent only when what the radar sees of that grid changes
+    /// <summary>Whether the client drops every bolted blip it holds before taking these.</summary>
+    public bool WGFresh;
+
+    /// <summary>Grids whose bolted blips the client drops: they changed, or none of them is seen any more.</summary>
+    public List<NetEntity> WGDropped = new();
+
+    /// <summary>The bolted blips of each grid that changed, sharing <see cref="ConfigPalette"/>. Their position names the grid.</summary>
+    public List<BlipNetData> WGBolted = new();
+    // WOLFGATE END
+
     public GiveBlipsEvent(
         List<BlipConfig> configPalette,
         List<BlipNetData> blips,
@@ -59,6 +72,7 @@ public sealed class GiveBlipsEvent : EntityEventArgs
 public sealed class RequestBlipsEvent : EntityEventArgs
 {
     public NetEntity Radar;
+    public bool WGFresh = true; // WOLFGATE(Performance): whether the client holds no bolted blips and needs all of them
     public RequestBlipsEvent(NetEntity radar)
     {
         Radar = radar;

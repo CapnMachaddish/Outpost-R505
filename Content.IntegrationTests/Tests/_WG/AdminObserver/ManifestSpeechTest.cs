@@ -38,7 +38,7 @@ public sealed class ManifestSpeechTest
 
         await server.WaitAssertion(() =>
         {
-            var headset = entMan.SpawnEntity("ClothingHeadsetGrey", map.GridCoords);
+            var headset = entMan.SpawnAttachedTo("ClothingHeadsetGrey", map.GridCoords);
             Assert.That(inventory.TryEquip(human, headset, "ears", silent: true, force: true));
         });
 

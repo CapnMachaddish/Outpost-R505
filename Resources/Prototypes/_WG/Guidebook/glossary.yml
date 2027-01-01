@@ -1,0 +1,10 @@
+- type: guideEntry
+  id: WGGlossary
+  name: guide-entry-wg-glossary
+  text: "/ServerInfo/_WG/Guidebook/Glossary.md"
+  keywords:
+  - glossary
+  - terms
+  - slang
+  - abbreviations
+  - definitions

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Encounters.Components;
 using Content.Shared._WG.NpcCrew;
+using Robust.Shared.Player;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.Encounters.Systems;
@@ -18,8 +19,8 @@ public sealed partial class WGEncounterSystem
     private const float FleeTurn = 0.8f;
 
     /// <summary>
-    /// A ship that runs from player ships flies directly away from the nearest one inside its range, and with none
-    /// near goes back to its wander. It never starts a fight. A ship that turns on its attackers is left to its
+    /// A ship that runs from player ships flies directly away from the nearest one inside its range, its guards' aside, and
+    /// with none near goes back to its wander. It never starts a fight. A ship that turns on its attackers is left to its
     /// captain while it is alerted.
     /// </summary>
     private void Flee(Entity<WGEncounterComponent> encounter, string key, WGEncounterShipState ship)
@@ -28,7 +29,7 @@ public sealed partial class WGEncounterSystem
             || ship.Evades && _alerts.IsAlerted(ship.Grid, ship.Group))
             return;
 
-        if (NearestCrewedShip(ship.Grid, ship.Flees) is not { } chaser)
+        if (NearestCrewedShip(ship.Grid, ship.Flees, GuardShips(encounter)) is not { } chaser)
         {
             if (!ship.Fleeing)
                 return;
@@ -61,6 +62,23 @@ public sealed partial class WGEncounterSystem
         ship.FleeGoal = goal;
         ship.HasOrders = true;
         ship.Flown = false;
+    }
+
+    /// <summary>The ships an encounter's hired guards are aboard, or null if it has none.</summary>
+    private HashSet<EntityUid>? GuardShips(WGEncounterComponent encounter)
+    {
+        if (encounter.Guards.Count == 0)
+            return null;
+
+        var ships = new HashSet<EntityUid>();
+        var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (players.MoveNext(out _, out var actor, out var xform))
+        {
+            if (xform.GridUid is { } grid && encounter.Guards.Contains(actor.PlayerSession.UserId))
+                ships.Add(grid);
+        }
+
+        return ships;
     }
 
     /// <summary>

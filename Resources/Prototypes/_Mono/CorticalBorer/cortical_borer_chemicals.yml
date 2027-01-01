@@ -64,10 +64,7 @@
   cost: 5
   reagent: Leporazine
 
-- type: borerChemical
-  id: borerPax
-  cost: 20
-  reagent: Pax
+# WOLFGATE(WolfChem): Pax can no longer be obtained in play, so borers cannot inject it
 
 - type: borerChemical
   id: borerWeh

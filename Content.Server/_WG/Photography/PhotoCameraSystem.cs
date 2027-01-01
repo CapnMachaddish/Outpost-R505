@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server.Revenant.EntitySystems;
+using Content.Shared._WG.Cyborgs;
 using Content.Shared._WG.Photography;
 using Content.Shared.Database;
 using Content.Shared.Examine;
@@ -202,8 +203,16 @@ public sealed partial class PhotoCameraSystem : SharedPhotoCameraSystem
         var seen = new List<EntityUid>();
         var ghosts = new List<EntityUid>();
         var hidden = new HashSet<EntityUid>();
+
+        // An AI sees a marker where its own eye is; it isn't part of the scene.
+        if (HasComp<WGAiEyeComponent>(viewer))
+            hidden.Add(viewer);
+
         foreach (var uid in InSquare(square, visible, targetCoords.MapId))
         {
+            if (HasComp<WGAiEyeComponent>(uid))
+                continue;
+
             if (camera.SeeGhosts && IsSpirit(uid))
             {
                 _pvs.AddForceSend(uid, actor.PlayerSession);

@@ -208,6 +208,11 @@ public abstract partial class CESharedZLevelsSystem
         if (!_zMapQuery.TryComp(xform.MapUid, out var zMapComp))
             return 0;
 
+        // WOLFGATE(Planets) START: lift and transit hold a hull, not the tile at its origin; one with none there sank.
+        if (_gridQuery.HasComp(target))
+            return 0;
+        // WOLFGATE END
+
         var worldPos = _transform.GetWorldPosition(target);
 
         //Select current map by default
@@ -489,6 +494,7 @@ public abstract partial class CESharedZLevelsSystem
                 var deckDepth = _zMapQuery.TryComp(currentTransit.LowerMap, out var lowerZ) ? lowerZ.Depth : 0;
                 var deckEv = new CEZLevelMapMoveEvent(offset, deckDepth);
                 RaiseLocalEvent(ent, ref deckEv);
+                WgMoveRiders(ent, ref deckEv); // WOLFGATE(Planets): riders buckled to a moving seat take its level too
 
                 return true;
             }
@@ -516,6 +522,7 @@ public abstract partial class CESharedZLevelsSystem
 
         var ev = new CEZLevelMapMoveEvent(offset, targetMap.Comp.Depth);
         RaiseLocalEvent(ent, ref ev);
+        WgMoveRiders(ent, ref ev); // WOLFGATE(Planets): riders buckled to a moving seat take its level too
 
         return true;
     }

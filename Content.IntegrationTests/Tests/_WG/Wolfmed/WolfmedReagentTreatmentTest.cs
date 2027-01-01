@@ -128,9 +128,10 @@ public sealed class WolfmedReagentTreatmentTest : WolfmedGameTest
             {
                 // WOLFGATE (W0): BluntWound now sets `healingMultiplier: 0.15`, so WoundSystem.HealWounds
                 // takes 0.75 of severity off for -5 Blunt while the part's own damage drops the full 5.
-                // WolfmedReagentWoundMendSystem then closes wolfmed.reagent_wound_mend (1) per unit healed: 5 more.
+                // WolfmedReagentWoundMendSystem then closes wolfmed.reagent_wound_mend (1) per unit healed: 5 more,
+                // and takes the 0.75 the wound no longer stands for off the part, so both read 14.25.
                 Assert.That(wound.Comp.Severity, Is.EqualTo(FixedPoint2.New(14.25)));
-                Assert.That(damage.GetAllDamage(head).GetTotal(), Is.EqualTo(FixedPoint2.New(15)));
+                Assert.That(damage.GetAllDamage(head).GetTotal(), Is.EqualTo(FixedPoint2.New(14.25)));
             });
         });
     }
@@ -335,7 +336,7 @@ public sealed class WolfmedReagentTreatmentTest : WolfmedGameTest
 
             // D2: the HasComponent<WoundHostComponent> gate. The control body has the same graph and the same
             // parts and simply is not a wound host, so it has no fracture to mend and the effect returns early.
-            var control = entities.SpawnEntity("WolfmedReagentControlBody", map.GridCoords);
+            var control = entities.SpawnAttachedTo("WolfmedReagentControlBody", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(control), Is.False);
             new MendFractures { Amount = 10, Wounds = [] }.Effect(Args(entities, control));
             Assert.That(fracture.Comp1.Severity, Is.EqualTo(FixedPoint2.New(60)),
@@ -496,7 +497,7 @@ public sealed class WolfmedReagentTreatmentTest : WolfmedGameTest
         Robust.Shared.Map.EntityCoordinates coords,
         string prototype)
     {
-        var body = entities.SpawnEntity(prototype, coords);
+        var body = entities.SpawnAttachedTo(prototype, coords);
         var parts = entities.System<SharedBodySystem>().GetBodyChildren(body).ToList();
         return (body,
             parts.Single(part => part.Component.PartType == BodyPartType.Head).Id,

@@ -13,7 +13,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._White.Actions;
 
-public sealed class ActionsSystem : EntitySystem
+public sealed partial class ActionsSystem : EntitySystem // WOLFGATE(Chimera): partial, for the added dependencies
 {
     [Dependency] private readonly ITileDefinitionManager _tileDef = default!;
 
@@ -23,6 +23,8 @@ public sealed class ActionsSystem : EntitySystem
     [Dependency] private readonly DoAfterSystem _doAfter = default!;
     [Dependency] private readonly MapSystem _mapSystem = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private Content.Shared.Actions.SharedActionsSystem _wgActions = default!; // WOLFGATE(Chimera): starts the use delay of a delayed placement
+    [Dependency] private Content.Server._WG.Chimera.WGChimeraPlantSystem _wgPlant = default!; // WOLFGATE(Chimera): says why a tile is refused
 
     public override void Initialize()
     {
@@ -43,6 +45,11 @@ public sealed class ActionsSystem : EntitySystem
         if (args.Handled)
             return;
 
+        // WOLFGATE(Chimera) START: refuse a bad tile with a message before the do-after, not after it
+        if (_wgPlant.Refuses(args.Performer, args.Target, args.Entity, args.BlockedCollisionLayer, args.BlockedCollisionMask))
+            return;
+        // WOLFGATE END
+
         if (args.Length != 0)
         {
             if (CheckTileBlocked(args.Target, args.BlockedCollisionLayer, args.BlockedCollisionMask))
@@ -55,7 +62,8 @@ public sealed class ActionsSystem : EntitySystem
                 TileId = args.TileId,
                 Audio = args.Audio,
                 BlockedCollisionLayer = args.BlockedCollisionLayer,
-                BlockedCollisionMask = args.BlockedCollisionMask
+                BlockedCollisionMask = args.BlockedCollisionMask,
+                WgAction = GetNetEntity(args.Action.Owner) // WOLFGATE(Chimera): its use delay starts once this is placed
             };
 
             var doAfter = new DoAfterArgs(EntityManager, args.Performer, args.Length, ev, null)
@@ -77,8 +85,20 @@ public sealed class ActionsSystem : EntitySystem
 
     private void OnPlaceTileEntityDoAfter(PlaceTileEntityDoAfterEvent args)
     {
+        // WOLFGATE(Chimera) START: the tile may have been taken meanwhile; say so and play no sound
+        if (args.Cancelled || args.Handled ||
+            _wgPlant.Refuses(args.User, GetCoordinates(args.Target), args.Entity, args.BlockedCollisionLayer, args.BlockedCollisionMask))
+            return;
+        // WOLFGATE END
+
         if (!args.Cancelled && !args.Handled && CreationTileEntity(args.User, GetCoordinates(args.Target), args.TileId, args.Entity, args.Audio, args.BlockedCollisionLayer, args.BlockedCollisionMask))
+        // WOLFGATE(Chimera) START: a delayed placement never handled the action, so its use delay never started
+        {
             args.Handled = true;
+            if (TryGetEntity(args.WgAction, out var action))
+                _wgActions.StartUseDelay(action);
+        }
+        // WOLFGATE END
     }
 
     #region Helpers

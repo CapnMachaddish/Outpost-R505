@@ -3917,7 +3917,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 0.5,-3.5
       parent: 2
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 328
     components:
@@ -3932,7 +3932,7 @@ entities:
           occludes: True
           ents:
           - 329
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 437
     components:

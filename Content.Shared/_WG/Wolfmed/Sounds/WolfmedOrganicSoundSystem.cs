@@ -47,7 +47,7 @@ public sealed partial class WolfmedOrganicSoundSystem : EntitySystem
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
             if (bodyPart.PartType == BodyPartType.Torso && TryComp(part, out WoundableComponent? woundable))
-                return _traits.IsOrganic((part, woundable));
+                return !_traits.IsChassis((part, woundable));
         }
 
         return !HasComp<SiliconComponent>(body);

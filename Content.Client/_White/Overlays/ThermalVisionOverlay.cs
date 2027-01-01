@@ -4,6 +4,7 @@ using Content.Client.Stealth;
 using Content.Shared._White.Overlays;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Mobs.Components; // WOLFGATE(Augments)
 using Content.Shared.Stealth.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -50,7 +51,8 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture is null || Comp is null)
+        if (ScreenTexture is null || Comp is null
+            || _entity.HasComponent<Content.Shared._WG.InnateOrgans.WGSonarSightComponent>(_player.LocalEntity)) // WOLFGATE(InnateOrgans): sonar has no eyes to put them on
             return;
 
         var worldHandle = args.WorldHandle;
@@ -84,15 +86,21 @@ public sealed partial class ThermalVisionOverlay : Overlay
         var eyeRot = eye.Rotation;
 
         _entries.Clear();
-        var entities = _entity.EntityQueryEnumerator<BodyComponent, SpriteComponent, TransformComponent>();
-        while (entities.MoveNext(out var uid, out var body, out var sprite, out var xform))
+        // WOLFGATE(Augments) START: every mob shows, body or not (NF mercenaries have none); smoke hides only who is in it
+        // var entities = _entity.EntityQueryEnumerator<BodyComponent, SpriteComponent, TransformComponent>();
+        // while (entities.MoveNext(out var uid, out var body, out var sprite, out var xform))
+        var entities = _entity.EntityQueryEnumerator<MobStateComponent, SpriteComponent, TransformComponent>();
+        while (entities.MoveNext(out var uid, out _, out var sprite, out var xform))
         {
-            if (!CanSee(uid, sprite) || !body.ThermalVisibility)
+            // if (!CanSee(uid, sprite) || !body.ThermalVisibility)
+            if (!CanSee(uid, sprite)
+                || _entity.TryGetComponent(uid, out BodyComponent? body) && !body.ThermalVisibility)
                 continue;
 
             // Mono - teargas hides you from smoke
             if (_entity.HasComponent<SmokeAffectedComponent>(uid))
-                return;
+                continue; // return;
+            // WOLFGATE END
 
             var entity = uid;
 

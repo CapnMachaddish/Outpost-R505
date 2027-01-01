@@ -66,7 +66,7 @@ public sealed partial class CMUCargoVehicleSystem
 
         var xform = Transform(ent.Owner);
         var coords = xform.Coordinates;
-        var wreck = Spawn(ent.Comp.WreckPrototype, coords);
+        var wreck = SpawnAttachedTo(ent.Comp.WreckPrototype, coords);
         _transform.SetLocalRotation(wreck, xform.LocalRotation);
 
         if (ent.Comp.DebrisPrototypes.Count > 0)
@@ -76,7 +76,7 @@ public sealed partial class CMUCargoVehicleSystem
             for (var i = 0; i < debrisCount; i++)
             {
                 var debrisPrototype = ent.Comp.DebrisPrototypes[(firstDebris + i) % ent.Comp.DebrisPrototypes.Count];
-                var debris = Spawn(debrisPrototype, coords);
+                var debris = SpawnAttachedTo(debrisPrototype, coords);
                 _throwing.TryThrow(
                     debris,
                     _random.NextAngle().ToWorldVec(),

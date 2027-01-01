@@ -6,7 +6,7 @@ using Robust.Shared.Audio.Systems;
 namespace Content.Client._WG.Remade.Dread;
 
 /// <summary>Silences everything the stone left playing on this client when the server says every stone is gone.</summary>
-public sealed class WGRemadeClearSystem : EntitySystem
+public sealed partial class WGRemadeClearSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private WGBetrayalMusicSystem _music = default!;

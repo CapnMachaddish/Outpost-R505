@@ -300,7 +300,7 @@
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
   # WOLFGATE END
-  
+
   subgroups:
   - ContractorOuterClothing
 
@@ -381,6 +381,7 @@
   minLimit: 0
   loadouts:
   - PilotClothingHeadHatPilot
+  - WGLoadoutClothingHeadConductorCap #WOLFGATE: Adds colorable station rep cap for vagrants
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingHeadBeanie
   - WGMeridianLoadoutClothingHeadBeretEngi

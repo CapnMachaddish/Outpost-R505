@@ -1,0 +1,155 @@
+# One custom for each playable race. Humans can use any of them, and anyone can return one, so the lines keep to what every body can do.
+
+- type: wgGreeting
+  id: WGGreetingHuman
+  species: Human
+  name: wg-greeting-human
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingArachnid
+  species: Arachnid
+  name: wg-greeting-arachnid
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingAvali
+  species: Avali
+  name: wg-greeting-avali
+
+- type: wgGreeting
+  id: WGGreetingChitinid
+  species: Chitinid
+  name: wg-greeting-chitinid
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingDiona
+  species: Diona
+  name: wg-greeting-diona
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingDwarf
+  species: Dwarf
+  name: wg-greeting-dwarf
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingFelinid
+  species: Felinid
+  name: wg-greeting-felinid
+
+- type: wgGreeting
+  id: WGGreetingFelionoid
+  species: Felionoid
+  name: wg-greeting-felionoid
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingFeroxi
+  species: Feroxi
+  name: wg-greeting-feroxi
+
+- type: wgGreeting
+  id: WGGreetingGoblin
+  species: Goblin
+  name: wg-greeting-goblin
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingHarpy
+  species: Harpy
+  name: wg-greeting-harpy
+
+- type: wgGreeting
+  id: WGGreetingIPC
+  species: IPC
+  name: wg-greeting-ipc
+
+- type: wgGreeting
+  id: WGGreetingMoth
+  species: Moth
+  name: wg-greeting-moth
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingOni
+  species: Oni
+  name: wg-greeting-oni
+
+- type: wgGreeting
+  id: WGGreetingProtogen
+  species: Protogen
+  name: wg-greeting-protogen
+
+- type: wgGreeting
+  id: WGGreetingReptilian
+  species: Reptilian
+  name: wg-greeting-reptilian
+
+- type: wgGreeting
+  id: WGGreetingResomi
+  species: Resomi
+  name: wg-greeting-resomi
+
+- type: wgGreeting
+  id: WGGreetingRodentia
+  species: Rodentia
+  name: wg-greeting-rodentia
+
+- type: wgGreeting
+  id: WGGreetingShadekin
+  species: Shadekin
+  name: wg-greeting-shadekin
+
+- type: wgGreeting
+  id: WGGreetingSkrell
+  species: Skrell
+  name: wg-greeting-skrell
+
+- type: wgGreeting
+  id: WGGreetingSlimePerson
+  species: SlimePerson
+  name: wg-greeting-slimeperson
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingSynth
+  species: Synth
+  name: wg-greeting-synth
+
+- type: wgGreeting
+  id: WGGreetingTajaran
+  species: Tajaran
+  name: wg-greeting-tajaran
+
+- type: wgGreeting
+  id: WGGreetingThaven
+  species: Thaven
+  name: wg-greeting-thaven
+
+- type: wgGreeting
+  id: WGGreetingVox
+  species: Vox
+  name: wg-greeting-vox
+
+- type: wgGreeting
+  id: WGGreetingVulpkanin
+  species: Vulpkanin
+  name: wg-greeting-vulpkanin
+  touch: true
+
+- type: wgGreeting
+  id: WGGreetingCanine
+  species: WGCanine
+  name: wg-greeting-canine
+
+- type: wgGreeting
+  id: WGGreetingMoyo
+  species: WGMoyo
+  name: wg-greeting-moyo
+
+- type: wgGreeting
+  id: WGGreetingWave
+  name: wg-greeting-wave

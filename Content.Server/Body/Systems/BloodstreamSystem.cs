@@ -10,7 +10,6 @@ using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
-using Content.Shared.Drunk;
 using Content.Shared.FixedPoint;
 using Content.Shared.Forensics;
 using Content.Shared.Forensics.Components;
@@ -32,6 +31,10 @@ namespace Content.Server.Body.Systems;
 
 public sealed partial class BloodstreamSystem : EntitySystem
 {
+    // WOLFGATE(WolfChem): low blood holds a mild drunkenness
+    /// <summary>The drunk timer low blood holds, in seconds: under the time at which a drunk walks crooked.</summary>
+    private const float LowBloodDrunkSeconds = 30f;
+
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _wgDormancy = default!; // WOLFGATE(Dormancy): skips NPC bodies nobody is near
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -42,7 +45,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private PuddleSystem _puddleSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
-    [Dependency] private SharedDrunkSystem _drunkSystem = default!;
+    [Dependency] private Content.Server._WG.WolfChem.Narcotics.WGAlcoholSystem _wgAlcohol = default!; // WOLFGATE(WolfChem): low blood's mild drunkenness
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private SharedStutteringSystem _stutteringSystem = default!;
     [Dependency] private AlertsSystem _alertsSystem = default!;
@@ -50,6 +53,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private WolfmedConsciousnessSystem _wolfmedConsciousness = default!; // WOLFGATE(Wolfmed): CONSC
     [Dependency] private WGBloodColourSystem _wgBloodColour = default!; // WOLFGATE(BloodColour)
     [Dependency] private Content.Server._WG.Wolfmed.Life.WolfmedLifeSystem _wolfmedLife = default!; // WOLFGATE(Wolfmed): M3
+    [Dependency] private Content.Server._WG.BloodChemistry.WGBloodChemistrySystem _wgBloodChemistry = default!; // WOLFGATE(BloodChemistry): natural blood routes
 
     public override void Initialize()
     {
@@ -71,11 +75,13 @@ public sealed partial class BloodstreamSystem : EntitySystem
     private void OnMapInit(Entity<BloodstreamComponent> ent, ref MapInitEvent args)
     {
         ent.Comp.NextUpdate = _gameTiming.CurTime + ent.Comp.UpdateInterval;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     private void OnUnpaused(Entity<BloodstreamComponent> ent, ref EntityUnpausedEvent args)
     {
         ent.Comp.NextUpdate += args.PausedTime;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     private void OnReactionAttempt(Entity<BloodstreamComponent> entity, ref ReactionAttemptEvent args)
@@ -127,13 +133,19 @@ public sealed partial class BloodstreamSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<BloodstreamComponent>();
-        while (query.MoveNext(out var uid, out var bloodstream))
+        // WOLFGATE(Performance) START: only the due ones are visited, their next update already moved on
+        // var query = EntityQueryEnumerator<BloodstreamComponent>();
+        // while (query.MoveNext(out var uid, out var bloodstream))
+        foreach (var (uid, bloodstream) in _wgQueue.TakeDue(_gameTiming.CurTime, EntityManager))
         {
-            if (_gameTiming.CurTime < bloodstream.NextUpdate)
+            // if (_gameTiming.CurTime < bloodstream.NextUpdate)
+            //     continue;
+            //
+            // bloodstream.NextUpdate += bloodstream.UpdateInterval;
+            if (bloodstream.LifeStage > ComponentLifeStage.Running)
                 continue;
 
-            bloodstream.NextUpdate += bloodstream.UpdateInterval;
+            // WOLFGATE END
             if (_wgDormancy.BodySleeps(uid)) continue; // WOLFGATE(Dormancy): an NPC body no player is near on a planet skips its upkeep
 
             if (!_solutionContainerSystem.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var bloodSolution))
@@ -144,8 +156,16 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (bloodSolution.Volume < bloodSolution.MaxVolume && !_mobStateSystem.IsDead(uid)
                 && !HasComp<Content.Shared._WG.MeridianTraits.Hemophage.WGHemophageComponent>(uid))
             {
-                // WOLFGATE(Wolfmed): M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
-                TryModifyBloodLevel(uid, bloodstream.BloodRefreshAmount * _wolfmedLife.BloodRegenFactor(uid), bloodstream);
+                // WOLFGATE(RaceDiona) START: a Diona's sap doesn't come back by itself in winter
+                var wgMend = new Content.Shared._WG.Wolfmed.Body.WGNaturalMendAttemptEvent();
+                RaiseLocalEvent(uid, ref wgMend);
+                if (!wgMend.Cancelled)
+                {
+                    // WOLFGATE(Wolfmed): M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
+                    TryModifyBloodLevel(uid, bloodstream.BloodRefreshAmount * _wolfmedLife.BloodRegenFactor(uid), bloodstream);
+                    _wgBloodChemistry.NaturalRegen(uid, bloodstream); // WOLFGATE(BloodChemistry): the body's chemistry adds its natural route
+                }
+                // WOLFGATE END
             }
 
             // Removes blood from the bloodstream based on bleed amount (bleed rate)
@@ -173,37 +193,34 @@ public sealed partial class BloodstreamSystem : EntitySystem
                     ignoreResistances: false, interruptsDoAfters: false);
 
                 // Apply dizziness as a symptom of bloodloss.
-                // The effect is applied in a way that it will never be cleared without being healthy.
-                // Multiplying by 2 is arbitrary but works for this case, it just prevents the time from running out
-                _drunkSystem.TryApplyDrunkenness(
-                    uid,
-                    (float) bloodstream.UpdateInterval.TotalSeconds * 2,
-                    applySlur: false);
+                // WOLFGATE(WolfChem) START: held at a mild level that never builds up and wears off once the blood is back.
+                // A lightweight gets no more of it than anybody else.
+                _wgAlcohol.HoldDrunkenness(uid, LowBloodDrunkSeconds, slur: false, lightweight: false);
+                // WOLFGATE END
                 _stutteringSystem.DoStutter(uid, bloodstream.UpdateInterval * 2, refresh: false);
 
-                // storing the drunk and stutter time so we can remove it independently from other effects additions
+                // storing the stutter time so we can remove it independently from other effects additions
                 bloodstream.StatusTime += bloodstream.UpdateInterval * 2;
             }
             else if (!_mobStateSystem.IsDead(uid))
             {
                 // If they're healthy, we'll try and heal some bloodloss instead.
                 // WOLFGATE(Wolfmed) START: skip the damage pipeline when there is no bloodloss to heal.
-                var wgBloodHeal = bloodstream.BloodlossHealDamage * bloodPercentage;
-                if (Content.Server._WG.Wolfmed.Damage.WolfmedHealCheck.WouldHeal(CompOrNull<DamageableComponent>(uid), wgBloodHeal))
+                if (Content.Server._WG.Wolfmed.Damage.WolfmedHealCheck.WouldHeal(CompOrNull<DamageableComponent>(uid), bloodstream.BloodlossHealDamage))
                 // WOLFGATE END
                 _damageableSystem.TryChangeDamage(
                     uid,
-                    wgBloodHeal, // WOLFGATE(Wolfmed): was BloodlossHealDamage * bloodPercentage, computed above.
+                    bloodstream.BloodlossHealDamage * bloodPercentage,
                     ignoreResistances: true, interruptsDoAfters: false);
 
                 // WOLFGATE(Wolfmed) START: nothing to remove when low blood added no drunk or stutter time.
                 if (bloodstream.StatusTime > TimeSpan.Zero)
                 {
                 // WOLFGATE END
-                // Remove the drunk effect when healthy. Should only remove the amount of drunk and stutter added by low blood level
-                _drunkSystem.TryRemoveDrunkenessTime(uid, bloodstream.StatusTime.TotalSeconds);
+                // Should only remove the amount of stutter added by low blood level. WOLFGATE(WolfChem): the drunkenness
+                // is left to wear off by itself.
                 _stutteringSystem.DoRemoveStutterTime(uid, bloodstream.StatusTime.TotalSeconds);
-                // Reset the drunk and stutter time to zero
+                // Reset the stutter time to zero
                 bloodstream.StatusTime = TimeSpan.Zero;
                 } // WOLFGATE(Wolfmed)
             }
@@ -212,6 +229,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
     private void OnComponentInit(Entity<BloodstreamComponent> entity, ref ComponentInit args)
     {
+        _wgQueue.Enqueue(entity); // WOLFGATE(Performance): entities loaded already map-initialised get no MapInitEvent
         if (!_solutionContainerSystem.EnsureSolution(entity.Owner,
                 entity.Comp.ChemicalSolutionName,
                 out var chemicalSolution) ||
@@ -409,6 +427,11 @@ public sealed partial class BloodstreamSystem : EntitySystem
             return false;
         }
 
+        // WOLFGATE(Moyo) START: a Moyo makes its own deep-blue at a flat rate (WGMoyoDeepBlueSystem) and takes none from outside
+        if (amount > 0 && HasComp<Content.Server._WG.Moyo.WGMoyoDeepBlueComponent>(uid))
+            return false;
+        // WOLFGATE END
+
         if (amount >= 0)
             return _solutionContainerSystem.TryAddReagent(component.BloodSolution.Value, component.BloodReagent, amount, null, GetEntityBloodData(uid));
 
@@ -416,6 +439,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // since we also wanna handle moving it to the temporary solution
         // and then spilling it if necessary.
         var newSol = _solutionContainerSystem.SplitSolution(component.BloodSolution.Value, -amount);
+        // WOLFGATE(BioAugments) START: charge the reserve for actual bleeding
+        var lost = new Content.Server._WG.BioAugments.WGBloodLostEvent(newSol.Volume);
+        RaiseLocalEvent(uid, ref lost);
+        // WOLFGATE END
 
         if (!_solutionContainerSystem.ResolveSolution(uid, component.BloodTemporarySolutionName, ref component.TemporarySolution, out var tempSolution))
             return true;

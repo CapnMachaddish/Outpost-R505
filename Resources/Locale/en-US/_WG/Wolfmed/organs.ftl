@@ -42,8 +42,8 @@ wolfmed-vitals-cause-core = core damage
 wolfmed-vitals-breathing-laboured = Breathing laboured
 wolfmed-vitals-breathing-none-lungsdamaged = Not breathing: lungs damaged
 
-wolfmed-vitals-organ-band-impaired = { $organ } impaired
-wolfmed-vitals-organ-band-failed = { $organ } failed
+wolfmed-vitals-organ-band-impaired = { CAPITALIZE($organ) } impaired
+wolfmed-vitals-organ-band-failed = { CAPITALIZE($organ) } failed
 wolfmed-vitals-organ-brain = Brain
 wolfmed-vitals-organ-eyes = Eyes
 wolfmed-vitals-organ-lungs = Lungs
@@ -65,3 +65,7 @@ wolfmed-look-pulse-irregular-self = Your pulse is irregular.
 wolfmed-look-pulse-irregular-other = { CAPITALIZE(THE($target)) } has an irregular pulse.
 wolfmed-look-unequal-pupils-self = Your thoughts are foggy.
 wolfmed-look-unequal-pupils-other = { CAPITALIZE(THE($target)) } has unequal pupils and seems confused.
+
+# A body whose tongue is out of its slot, or back in it.
+wolfmed-tongue-lost = You can't shape your words without a tongue.
+wolfmed-tongue-back = You can speak clearly again.

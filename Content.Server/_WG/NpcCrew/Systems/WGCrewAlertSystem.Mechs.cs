@@ -8,8 +8,8 @@ public sealed partial class WGCrewAlertSystem
     /// <summary>How far up the parent chain a weapon or pilot is looked for in a mech.</summary>
     private const int MechDepth = 4;
 
-    /// <summary>A grid, or a piloted, working mech flying free of any grid: what ship crews take for a vessel.</summary>
-    public bool IsVessel(EntityUid uid) => HasComp<MapGridComponent>(uid) || IsFreeMech(uid);
+    /// <summary>A grid, a piloted, working mech flying free of any grid, or the Pyramid: what ship crews take for a vessel.</summary>
+    public bool IsVessel(EntityUid uid) => HasComp<MapGridComponent>(uid) || IsFreeMech(uid) || IsLivePyramid(uid);
 
     /// <summary>Whether a mech is piloted, working and off any grid.</summary>
     public bool IsFreeMech(EntityUid uid)

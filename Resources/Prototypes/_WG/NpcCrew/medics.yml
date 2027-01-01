@@ -80,6 +80,10 @@
   title: wg-crew-role-paramedic
   order: 40
   components:
+  # The role's capabilities (numob's one skill list), which work posts and crew job eligibility read.
+  - type: MobCapabilities
+    skills:
+      Medicine: 1
   - type: WGCrewMedic
     rank: Paramedic
 
@@ -92,5 +96,25 @@
   title: wg-crew-role-surgeon
   order: 41
   components:
+  - type: MobCapabilities
+    skills:
+      Medicine: 2
+      Surgery: 2
   - type: WGCrewMedic
     rank: Surgeon
+
+# Reach the patient, move them to a bed if needed and provide care: numob's shared job steps, for the Medic job. Each
+# step is a walk to the patient or where they go and WGCrewMedicSystem's Act there: the patient in his arms or in tow
+# put in the bed, drawer, pod or table (Carry); the autodoc stocked, run and emptied (Pod); the surgery a step at a time
+# (Table); hold of them again after they slipped it (Hold); a downed patient picked up for a free bed or drawer
+# (TakeIn); a bed patient taken to a free pod (ToPod) or, with none, a free operating table (ToTable); or what can be
+# done where they lie, the most urgent first (Treat).
+- type: htnCompound
+  id: WGCrewMedicCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobJobFilterOperator
+        jobs: [ Medic ]
+    - !type:HTNCompoundTask
+      task: WGNumobJobStepsCompound

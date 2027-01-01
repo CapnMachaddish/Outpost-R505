@@ -39,6 +39,7 @@
         layer:
         - MachineLayer
   - type: EntityStorage
+  - type: WGHopOver # WOLFGATE(RaceResomi): low enough to flutter over
   - type: PlaceableSurface
     isPlaceable: false # defaults to closed.
   - type: Damageable

@@ -18,6 +18,8 @@ wg-vehicle-shop-occupied = Empty the vehicle first.
 wg-vehicle-shop-no-licence = You need a heavy vehicle licence on you to buy that.
 wg-vehicle-shop-licence-required = Heavy vehicle licence required
 wg-vehicle-shop-handed = Handed over: { $item }.
+wg-vehicle-shop-remote-not-yours = That vehicle isn't one you bought.
+wg-vehicle-shop-remote-no-terminal = No vehicle terminal is open to buy it back.
 
 wg-vehicle-beacon-armed = Beacon set. It opens in { $seconds } seconds. Stand back.
 wg-vehicle-beacon-countdown = { $seconds }...

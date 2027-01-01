@@ -62,10 +62,10 @@ public sealed class ShipStatusTest
 
             mapSystem.SetTiles(grid.Owner, grid.Comp, tiles);
 
-            var console = entManager.SpawnEntity("ComputerShuttle",
+            var console = entManager.SpawnAttachedTo("ComputerShuttle",
                 new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
 
-            var wall = entManager.SpawnEntity("WallSolid",
+            var wall = entManager.SpawnAttachedTo("WallSolid",
                 new EntityCoordinates(grid.Owner, new Vector2(2.5f, 2.5f)));
 
             var wallTile = mapSystem.TileIndicesFor(grid.Owner, grid.Comp,
@@ -118,10 +118,10 @@ public sealed class ShipStatusTest
             var maps = em.System<SharedMapSystem>();
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(2, 0), map.Tile.Tile);
-            detailedViewer = em.SpawnEntity("MobHuman", map.GridCoords);
-            hullViewer = em.SpawnEntity("MobHuman", map.GridCoords);
+            detailedViewer = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            hullViewer = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, detailedViewer);
-            console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             em.GetComponent<ApcPowerReceiverComponent>(console).Powered = true;
             var ui = em.System<SharedUserInterfaceSystem>();
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, detailedViewer);
@@ -168,7 +168,7 @@ public sealed class ShipStatusTest
 
         void DamageWall(int x)
         {
-            var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(x + 0.5f, 0.5f)));
+            var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(x + 0.5f, 0.5f)));
             var prototype = pair.Server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>(BluntProto);
             em.System<DamageableSystem>().TryChangeDamage(wall, new DamageSpecifier(prototype, FixedPoint2.New(100)), ignoreResistances: true);
         }
@@ -192,9 +192,9 @@ public sealed class ShipStatusTest
         {
             var em = pair.Server.EntMan;
             var status = em.System<ShipStatusSystem>();
-            var console = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
-            var chair = em.SpawnEntity("ChairPilotSeat", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
-            var machine = em.SpawnEntity("ComputerGunneryConsole", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            var console = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            var chair = em.SpawnAttachedTo("ChairPilotSeat", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            var machine = em.SpawnAttachedTo("ComputerGunneryConsole", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
             Assert.That(em.GetComponent<TransformComponent>(chair).Anchored, Is.True);
             Assert.That(em.GetComponent<TransformComponent>(machine).Anchored, Is.True);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
@@ -227,8 +227,8 @@ public sealed class ShipStatusTest
             for (var y = 0; y < 3; y++)
                 tiles.Add((new Vector2i(x, y), map.Tile.Tile));
             maps.SetTiles(map.Grid.Owner, map.Grid.Comp, tiles);
-            console = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
-            wall = em.SpawnEntity("WallSolid", wallPosition);
+            console = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            wall = em.SpawnAttachedTo("WallSolid", wallPosition);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
 
             var prototypes = server.ResolveDependency<IPrototypeManager>();
@@ -250,7 +250,7 @@ public sealed class ShipStatusTest
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(14f / 16f).Within(0.001f),
                 "New construction adds hull without forgetting losses at old locations.");
 
-            var replacement = em.SpawnEntity("WallSolid", wallPosition);
+            var replacement = em.SpawnAttachedTo("WallSolid", wallPosition);
             Assert.That(replacement, Is.Not.EqualTo(wall));
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(15f / 16f).Within(0.001f),
                 "A replacement structure restores its original location while the deck hole remains.");
@@ -277,10 +277,10 @@ public sealed class ShipStatusTest
             var maps = em.System<SharedMapSystem>();
             for (var x = 1; x < 4; x++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
-            console = em.SpawnEntity("ComputerShuttle", At(0));
+            console = em.SpawnAttachedTo("ComputerShuttle", At(0));
             // These prototypes replace the Wall and Window tags with Diagonal alone.
-            structures.Add(em.SpawnEntity("WallReinforcedDiagonal", At(1)));
-            structures.Add(em.SpawnEntity("ReinforcedWindowDiagonal", At(2)));
+            structures.Add(em.SpawnAttachedTo("WallReinforcedDiagonal", At(1)));
+            structures.Add(em.SpawnAttachedTo("ReinforcedWindowDiagonal", At(2)));
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
 
             var blunt = server.ProtoMan.Index<DamageTypePrototype>(BluntProto);
@@ -319,8 +319,8 @@ public sealed class ShipStatusTest
                 tiles.Add((new Vector2i(x, y), map.Tile.Tile));
             maps.SetTiles(map.Grid.Owner, map.Grid.Comp, tiles);
             var position = new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f));
-            var console = em.SpawnEntity("ComputerShuttle", position);
-            var pilot = em.SpawnEntity("MobHuman", position);
+            var console = em.SpawnAttachedTo("ComputerShuttle", position);
+            var pilot = em.SpawnAttachedTo("MobHuman", position);
             em.EnsureComponent<PilotComponent>(pilot);
             em.System<ShuttleConsoleSystem>().AddPilot(console, pilot, em.GetComponent<ShuttleConsoleComponent>(console));
 
@@ -333,7 +333,7 @@ public sealed class ShipStatusTest
             var fragment = em.GetComponent<TransformComponent>(console).GridUid;
             Assert.That(fragment, Is.Not.Null);
             Assert.That(fragment, Is.Not.EqualTo(map.Grid.Owner), "The console must be on the newly created smaller grid.");
-            var originalConsole = em.SpawnEntity("ComputerShuttle",
+            var originalConsole = em.SpawnAttachedTo("ComputerShuttle",
                 new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(5, 0), map.Tile.Tile);
             var status = em.System<ShipStatusSystem>();

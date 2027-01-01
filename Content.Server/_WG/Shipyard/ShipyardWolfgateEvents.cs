@@ -13,6 +13,12 @@ public record struct ShipSoldEvent(
     int Appraisal);
 
 /// <summary>
+/// Broadcast once a ship's deed has been taken off a card at a shipyard console. The ship itself stays where it is.
+/// </summary>
+[ByRefEvent]
+public readonly record struct ShipDeedUnassignedEvent(EntityUid Shuttle, EntityUid Actor);
+
+/// <summary>
 /// Raised on a shipyard console before it sells or unassigns, so a trader hosting the
 /// console can refuse.
 /// </summary>

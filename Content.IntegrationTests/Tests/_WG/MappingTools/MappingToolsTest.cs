@@ -1,6 +1,8 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.IntegrationTests.Tests._WG.MappingMode;
 using Content.Server._WG.MappingTools;
 using Content.Shared._WG.MappingTools;
 using Content.Shared.Atmos;
@@ -72,15 +74,15 @@ public sealed class MappingToolsTest
             grid.Comp.CanSplit = false;
             mapSys.SetTiles(grid, grid, new() { (new Vector2i(10, 0), plating), (new Vector2i(11, 0), plating) });
 
-            var fixture = entMan.SpawnEntity("WGMappingToolsTestFixture", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
+            var fixture = entMan.SpawnAttachedTo("WGMappingToolsTestFixture", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
             var box = containers.EnsureContainer<Container>(fixture, "wg_test");
-            var item = entMan.SpawnEntity("WGMappingToolsTestItem", MapCoordinates.Nullspace);
+            var item = entMan.Spawn("WGMappingToolsTestItem", MapCoordinates.Nullspace);
             containers.Insert(item, box);
 
             Assert.That(FixtureAt(new Vector2i(10, 0)), Is.Not.EqualTo(EntityUid.Invalid));
 
             // A cable cuts itself if it is ever unanchored, so a move has to carry it anchored.
-            var cable = entMan.SpawnEntity("CableApcExtension", new EntityCoordinates(grid, new Vector2(11.5f, 0.5f)));
+            var cable = entMan.SpawnAttachedTo("CableApcExtension", new EntityCoordinates(grid, new Vector2(11.5f, 0.5f)));
             Assert.That(entMan.GetComponent<TransformComponent>(cable).Anchored, Is.True);
 
             // Move two tiles up.
@@ -195,12 +197,15 @@ public sealed class MappingToolsTest
             var coords = new EntityCoordinates(grid, new Vector2(1.5f, 0.5f));
             var plating = tileDefs["Plating"].TileId;
             mapSys.SetTile(grid, grid, cell, new Tile(plating));
-            entMan.EventBus.RaiseEvent(EventSource.Local, new PlacementTileEvent(plating, coords, session.UserId));
+            entMan.EventBus.RaiseEvent(EventSource.Local, new PlacementTileEvent(new Tile(plating),
+                new List<PlacementGridTiles> { new(grid, false, new List<Vector2i> { cell }) }, session.UserId));
 
             // The engine raises the erase event, then deletes.
-            var fixture = entMan.SpawnEntity("WGMappingToolsTestFixture", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            var fixture = entMan.SpawnAttachedTo("WGMappingToolsTestFixture", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             entMan.EventBus.RaiseEvent(EventSource.Local,
-                new PlacementEntityEvent(fixture, entMan.GetComponent<TransformComponent>(fixture).Coordinates, PlacementEventAction.Erase, session.UserId));
+                new PlacementEntityEvent(
+                    new List<PlacementEntityChange> { new(fixture, entMan.GetComponent<TransformComponent>(fixture).Coordinates) },
+                    PlacementEventAction.Erase, session.UserId));
             entMan.DeleteEntity(fixture);
 
             // Both happened in one tick, so one undo reverts both.
@@ -217,6 +222,56 @@ public sealed class MappingToolsTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A tile changed by something else earlier in the same tick is what undoing a placement over it restores.
+    /// </summary>
+    [Test]
+    public async Task PlacementUndoKeepsEarlierChange()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
+        var testMap = await pair.CreateTestMap();
+
+        var mapSys = entMan.System<MapSystem>();
+        var tools = entMan.System<MappingToolsSystem>();
+        var session = pair.Player!;
+        var grid = testMap.Grid;
+        var cell = new Vector2i(1, 0);
+        var coords = new EntityCoordinates(grid, new Vector2(1.5f, 0.5f));
+
+        int TileAt() => mapSys.TryGetTileRef(grid, grid, cell, out var tile) ? tile.Tile.TypeId : 0;
+
+        await server.WaitPost(() =>
+        {
+            mapSys.SetTile(grid, grid, cell, new Tile(tileDefs["Plating"].TileId));
+
+            // The engine ignores placements from a player without an entity.
+            if (session.AttachedEntity == null)
+                server.PlayerMan.SetAttachedEntity(session, entMan.SpawnAttachedTo(null, coords));
+        });
+        await pair.RunTicksSync(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var steel = tileDefs["FloorSteel"].TileId;
+            var white = tileDefs["FloorWhite"].TileId;
+            mapSys.SetTile(grid, grid, cell, new Tile(steel));
+            WGMappingModeTestUtil.RaiseAs(entMan, session, new RequestPlaceTilesEvent
+            {
+                TileType = white,
+                Coordinates = new List<NetCoordinates> { entMan.GetNetCoordinates(coords) },
+            });
+            Assert.That(TileAt(), Is.EqualTo(white), "The placement goes through.");
+
+            tools.StepHistory(session, redo: false);
+            Assert.That(TileAt(), Is.EqualTo(steel));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task HideWalls()
     {
@@ -228,7 +283,7 @@ public sealed class MappingToolsTest
         var wall = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            wall = server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(testMap.Grid, new Vector2(0.5f, 0.5f)));
+            wall = server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(testMap.Grid, new Vector2(0.5f, 0.5f)));
 
             // Maps opened with the mapping command are paused, which some entity queries skip.
             server.EntMan.System<MapSystem>().SetPaused(testMap.MapId, true);
@@ -272,14 +327,14 @@ public sealed class MappingToolsTest
         var wall = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            wall = server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(testMap.Grid, new Vector2(0.5f, 0.5f)));
+            wall = server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(testMap.Grid, new Vector2(0.5f, 0.5f)));
             server.EntMan.System<TransformSystem>().SetLocalRotation(wall, Angle.FromDegrees(90));
             server.EntMan.System<MapSystem>().SetPaused(testMap.MapId, true);
         });
         await pair.RunTicksSync(10);
 
         var tools = client.EntMan.System<Content.Client._WG.MappingTools.MappingToolsSystem>();
-        var placement = client.ResolveDependency<Robust.Client.Placement.IPlacementManager>();
+        var placement = client.EntMan.System<Robust.Client.Placement.PlacementSystem>();
         var clientWall = client.EntMan.GetEntity(server.EntMan.GetNetEntity(wall));
         var clientGrid = client.EntMan.GetEntity(server.EntMan.GetNetEntity(testMap.Grid.Owner));
 
@@ -324,10 +379,10 @@ public sealed class MappingToolsTest
             var plating = new Tile(server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
             mapSys.SetTiles(grid, grid, new() { (new Vector2i(10, 0), plating), (new Vector2i(11, 0), plating), (new Vector2i(12, 0), plating) });
 
-            var fixture = entMan.SpawnEntity("WGMappingToolsTestFixture", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
+            var fixture = entMan.SpawnAttachedTo("WGMappingToolsTestFixture", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
 
             // A bend is not symmetric: mirrored left-right, its east arm has to become a west arm.
-            var bend = entMan.SpawnEntity("GasPipeBend", new EntityCoordinates(grid, new Vector2(12.5f, 0.5f)));
+            var bend = entMan.SpawnAttachedTo("GasPipeBend", new EntityCoordinates(grid, new Vector2(12.5f, 0.5f)));
             PipeDirection Connections() => entMan.GetComponent<Content.Shared.NodeContainer.NodeContainerComponent>(bend)
                 .Nodes.Values.OfType<Content.Server.NodeContainer.Nodes.PipeNode>().Single().CurrentPipeDirection;
             var before = Connections();
@@ -376,8 +431,8 @@ public sealed class MappingToolsTest
             mapSys.SetTiles(grid, grid, new() { (new Vector2i(10, 0), plating), (new Vector2i(11, 0), plating) });
 
             // A conveyor's construction node snaps it to the grid on startup, which threw for a pasted one.
-            entMan.SpawnEntity("ConveyorBelt", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
-            entMan.SpawnEntity("GasPipeStraight", new EntityCoordinates(grid, new Vector2(11.5f, 0.5f)));
+            entMan.SpawnAttachedTo("ConveyorBelt", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
+            entMan.SpawnAttachedTo("GasPipeStraight", new EntityCoordinates(grid, new Vector2(11.5f, 0.5f)));
 
             tools.Copy(session, new MappingSelection { Grid = entMan.GetNetEntity(grid), Area = new Box2i(10, 0, 12, 1) }, cut: false);
             tools.Paste(session, new EntityCoordinates(grid, new Vector2(20.5f, 5.5f)), 0);

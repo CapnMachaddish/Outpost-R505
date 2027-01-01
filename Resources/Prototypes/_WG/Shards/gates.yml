@@ -1,0 +1,109 @@
+# Gates on the edges of zones, what is behind them, and what one thinks of.
+# They are drawn above the tops of trees, or one tree in front would hide the way home.
+
+- type: entity
+  abstract: true
+  id: WGGateBase
+  save: false
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Clickable
+  - type: Appearance
+
+- type: entity
+  parent: WGGateBase
+  id: WGGateArch
+  components:
+  - type: WGGate
+  - type: Sprite
+    sprite: ADT/Structures/Specific/necropolis_gate.rsi
+    noRot: true
+    offset: 0,0.9
+    drawdepth: Effects
+    layers:
+    - state: gate_open
+      map: [ "base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.WGGateVisuals.State:
+        base:
+          Dark: { color: "#6E6E78" }
+          Stirring: { color: "#A79E92" }
+          Open: { color: "#FFFFFF" }
+  - type: PointLight
+    enabled: false
+    radius: 4
+    energy: 1.2
+    color: "#C9B8FF"
+
+- type: entity
+  parent: WGGateBase
+  id: WGGateArrival
+  components:
+  - type: Sprite
+    sprite: ADT/Structures/Specific/necropolis_gate.rsi
+    noRot: true
+    offset: 0,0.9
+    drawdepth: Effects
+    layers:
+    - state: gate_open
+      color: "#55555E"
+
+# Broad and square where the others are narrow and round, so that it can be told apart without its colour.
+- type: entity
+  parent: WGGateBase
+  id: WGGateMarked
+  components:
+  - type: WGGate
+    marked: true
+  - type: Sprite
+    sprite: _WG/DecorImport/Structures/Decoration/gate.rsi
+    noRot: true
+    offset: 0,0.5
+    drawdepth: Effects
+    layers:
+    - state: gate-open
+      map: [ "base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.WGGateVisuals.State:
+        base:
+          Dark: { color: "#8A8478" }
+          Stirring: { color: "#C2B59C" }
+          Open: { color: "#FFFFFF" }
+  - type: PointLight
+    enabled: false
+    radius: 6
+    energy: 1.5
+    color: "#FFC37A"
+
+- type: wgThought
+  id: WGThoughtOre
+  held:
+    tags: [ Ore, Pickaxe ]
+
+- type: wgThought
+  id: WGThoughtWood
+  held:
+    tags: [ Wooden, FireAxe ]
+    components: [ Log ]
+
+- type: wgThought
+  id: WGThoughtGame
+  held:
+    tags: [ Meat ]
+
+# A flower is for somebody.
+- type: wgThought
+  id: WGThoughtPeople
+  priority: 1
+  ofPeople: true
+  held:
+    tags: [ Flower ]

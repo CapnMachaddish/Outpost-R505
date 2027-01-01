@@ -1,4 +1,4 @@
-wg-asf-department = Astraeus Solar Federation
+wg-asf-department = Astraeus Star Federation
 wg-asf-department-description = Staff Lantern Post for the Federation. Help whoever docks and study the sector.
 wg-asf-access-crew = ASF
 wg-asf-access-bridge = ASF Bridge
@@ -44,7 +44,7 @@ ent-WGAsfResearchServer = ASF R&D server
 ent-WGAsfLathe = ASF fabricator
     .desc = Prints ASF ship LPCs, coilguns, field modsuits and shipgun ammo from researched designs.
 
-wg-asf-research-discipline = Astraeus Solar Federation
+wg-asf-research-discipline = Astraeus Star Federation
 wg-asf-research-lpc-civilian = ASF civilian LPCs
 wg-asf-research-lpc-escort = ASFN escort LPCs
 wg-asf-research-lpc-lodestar = ASFN Lodestar LPCs

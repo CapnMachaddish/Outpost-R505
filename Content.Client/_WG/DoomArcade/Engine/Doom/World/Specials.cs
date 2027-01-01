@@ -22,7 +22,7 @@ using System.Collections.Generic;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class Specials
+    public sealed class Specials
     {
         private static readonly int maxButtonCount = 32;
         private static readonly int buttonTime = 35;

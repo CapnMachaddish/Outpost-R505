@@ -3,7 +3,6 @@ using Content.Server.Spawners.Components;
 using Content.Shared._WG.MappingMode;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
-using Robust.Shared.Network.Messages;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -118,14 +117,6 @@ public sealed partial class WGMappingModeSystem
     private static string ProtoName(EntityPrototype prototype)
     {
         return string.IsNullOrEmpty(prototype.Name) ? prototype.ID : prototype.Name;
-    }
-
-    /// <summary>The unsaved warning for an engine placement request: an entity, not a tile.</summary>
-    public void WarnPlacement(ICommonSession player, MsgPlacement msg)
-    {
-        if (Enabled && msg.PlaceType == PlacementManagerMessage.RequestPlacement && !msg.IsTile &&
-            msg.EntityTemplateName is { } id)
-            WarnUnsaved(player, id);
     }
 
     /// <summary>The unsaved warning for a mapping tools draw or paste that is going ahead.</summary>

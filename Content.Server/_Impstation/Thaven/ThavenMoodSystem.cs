@@ -22,6 +22,7 @@ using Content.Shared.Emag.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared._Impstation.Thaven;
 using Content.Shared._Impstation.Thaven.Components;
+using Content.Shared._WG.WindowAccess; // WOLFGATE(WindowAccess)
 using Content.Shared.Random;
 using Content.Shared.Random.Helpers;
 using Robust.Server.GameObjects;
@@ -48,6 +49,7 @@ public sealed partial class ThavenMoodsSystem : SharedThavenMoodSystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedMindSystem _mind = default!; // funky
     [Dependency] private readonly JobSystem _jobs = default!; // funky
+    [Dependency] private WGWindowAccessSystem _wgAccess = default!; // WOLFGATE(WindowAccess): checks who opens the moods window
 
     public IReadOnlyList<ThavenMood> SharedMoods => _sharedMoods.AsReadOnly();
     private readonly List<ThavenMood> _sharedMoods = new();
@@ -123,6 +125,11 @@ public sealed partial class ThavenMoodsSystem : SharedThavenMoodSystem
 
     private void OnBoundUIOpened(EntityUid uid, ThavenMoodsBoundComponent boundComponent, BoundUIOpenedEvent args)
     {
+        // WOLFGATE(WindowAccess) START: the moods go to their own window, which is the Thaven's alone
+        if (args.UiKey is not ThavenMoodsUiKey.Key || !_wgAccess.Admit(uid, args.UiKey, args.Actor, args.Actor == uid))
+            return;
+        // WOLFGATE END
+
         UpdateBUIState(uid, boundComponent);
     }
 
@@ -424,10 +431,10 @@ public sealed partial class ThavenMoodsSystem : SharedThavenMoodSystem
             TryAddMood(uid, mood, comp, true, false);
         */
 
-        comp.Action = _actions.AddAction(uid, ActionViewMoods);
+        _actions.AddAction(uid, ref comp.Action, ActionViewMoods); // WOLFGATE(Shards): one that comes back from disk has it already
     }
 
-    private void OnThavenMoodShutdown(EntityUid uid, ThavenMoodsBoundComponent comp, ComponentShutdown args)
+    private void OnThavenMoodShutdown(EntityUid uid, ThavenMoodsBoundComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _actions.RemoveAction(uid, comp.Action);
     }

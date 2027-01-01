@@ -17,10 +17,10 @@ public sealed class InternetSoundResourcesTest
     public void RegistryDoesNotKeepDiscardedResourceManagersAlive()
     {
         var manager = new Mock<IResourceManager>().Object;
-        var mounted = InternetSoundResources.For(manager);
+        var first = InternetSoundResources.For(manager);
         var reused = InternetSoundResources.For(manager);
-        Assert.That(reused, Is.SameAs(mounted),
-            "A live manager must reuse its mounted root across reconnects.");
+        Assert.That(reused, Is.SameAs(first),
+            "A live manager must keep its tracks across reconnects.");
         var discarded = CreateDiscardedManager();
         GC.Collect();
         GC.WaitForPendingFinalizers();
@@ -30,13 +30,10 @@ public sealed class InternetSoundResourcesTest
     }
 
     [Test]
-    public void MountedRootSurvivesReconnectAndDelegatesFileAccess()
+    public void TracksSurviveReconnectAndAreFilesForTheServer()
     {
-        var mounts = new List<IContentRoot>();
         var manager = new Mock<IResourceManager>();
-        manager.Setup(x => x.AddRoot(InternetSoundResources.Prefix, It.IsAny<IContentRoot>()))
-            .Callback<ResPath, IContentRoot>((_, root) => mounts.Add(root));
-        var rootReference = MountTrack(manager.Object);
+        var rootReference = StoreTrack(manager.Object);
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -44,8 +41,10 @@ public sealed class InternetSoundResourcesTest
         var root = InternetSoundResources.For(manager.Object);
         Assert.That(rootReference.TryGetTarget(out var original), Is.True);
         Assert.That(root, Is.SameAs(original));
-        Assert.That(mounts, Has.Count.EqualTo(1), "Reconnect must not add another permanent root.");
-        var mounted = mounts[0];
+        Assert.That(InternetSoundResources.Exists(manager.Object, new ResPath(InternetSoundResources.PathFor(123))), Is.True);
+        Assert.That(InternetSoundResources.Exists(manager.Object, new ResPath(InternetSoundResources.PathFor(124))), Is.False);
+
+        IContentRoot mounted = root.Files;
         mounted.Mount();
         var path = new ResPath("123.ogg");
         Assert.That(mounted.FileExists(path), Is.True);
@@ -64,7 +63,7 @@ public sealed class InternetSoundResourcesTest
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference<InternetSoundResources> MountTrack(IResourceManager manager)
+    private static WeakReference<InternetSoundResources> StoreTrack(IResourceManager manager)
     {
         var root = InternetSoundResources.For(manager);
         root.Store(123, new byte[] { 1, 2, 3 });

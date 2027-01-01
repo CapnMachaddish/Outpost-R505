@@ -100,6 +100,7 @@
     whitelist:
       tags:
       - WGPhoto
+  - type: PhotoAlbum
   - type: StaticPrice
     price: 20
 

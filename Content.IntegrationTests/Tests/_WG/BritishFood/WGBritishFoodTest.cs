@@ -40,8 +40,8 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
-            eater = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            food = SEntMan.SpawnEntity("WGFoodPackHuntersChicken", map.GridCoords);
+            eater = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            food = SEntMan.SpawnAttachedTo("WGFoodPackHuntersChicken", map.GridCoords);
             Assert.That(SEntMan.HasComponent<WGPipingHotComponent>(food), "vendor food spawns hot.");
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(eater, food));
             Assert.That(Feed(eater, food).Success);
@@ -76,7 +76,7 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
-            eater = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            eater = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
             var stomach = SEntMan.System<SharedBodySystem>().GetBodyOrgans(eater)
                 .First(organ => SEntMan.HasComponent<StomachComponent>(organ.Id)).Id;
@@ -85,7 +85,7 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
             Assert.That(solutions.TryAddReagent(full!.Value, "Fat", held!.AvailableVolume),
                 "the stomach filled up.");
 
-            food = SEntMan.SpawnEntity("WGFoodPackHuntersChicken", map.GridCoords);
+            food = SEntMan.SpawnAttachedTo("WGFoodPackHuntersChicken", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(eater, food));
             Assert.That(Feed(eater, food).Success);
         });
@@ -113,9 +113,9 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
-            eater = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            eater = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<PainNumbnessComponent>(eater);
-            food = SEntMan.SpawnEntity("WGFoodPackHuntersChicken", map.GridCoords);
+            food = SEntMan.SpawnAttachedTo("WGFoodPackHuntersChicken", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(eater, food));
             Feed(eater, food);
         });
@@ -143,8 +143,8 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
         {
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
             var hands = SEntMan.System<SharedHandsSystem>();
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var pack = SEntMan.SpawnEntity("WGFoodPackCheesyBeanMelt", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pack = SEntMan.SpawnAttachedTo("WGFoodPackCheesyBeanMelt", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(user, pack));
 
             solutions.TryGetSolution(pack, "food", out var packSoln, out _);
@@ -179,8 +179,8 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var pack = SEntMan.SpawnEntity("WGFoodPackHuntersChicken", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pack = SEntMan.SpawnAttachedTo("WGFoodPackHuntersChicken", map.GridCoords);
 
             // What the deep fryer does to food: room for twice the oil, then the oil.
             solutions.TryGetSolution(pack, "food", out var packSoln, out var packFood);
@@ -211,8 +211,8 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var pack = SEntMan.SpawnEntity("WGFoodPackHuntersChicken", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pack = SEntMan.SpawnAttachedTo("WGFoodPackHuntersChicken", map.GridCoords);
             // Food with no food solution to fill.
             SEntMan.GetComponent<WGUnwrapFoodComponent>(pack).Food = "Crowbar";
             var crowbars = Count("Crowbar");
@@ -237,9 +237,9 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var slicer = SEntMan.System<SliceableFoodSystem>();
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var hot = SEntMan.SpawnEntity("WGFoodPieSteakAleVendor", map.GridCoords);
-            var cold = SEntMan.SpawnEntity("WGFoodPieSteakAleVendor", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var hot = SEntMan.SpawnAttachedTo("WGFoodPieSteakAleVendor", map.GridCoords);
+            var cold = SEntMan.SpawnAttachedTo("WGFoodPieSteakAleVendor", map.GridCoords);
             var coolAt = Server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromSeconds(20);
             SEntMan.AddComponent(hot, new WGPipingHotComponent { CoolAt = coolAt });
 
@@ -268,8 +268,8 @@ public sealed class WGBritishFoodTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
-            over = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            under = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            over = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            under = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 

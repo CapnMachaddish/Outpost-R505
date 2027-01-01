@@ -32,7 +32,7 @@ public sealed class AugmentPreviewTest
         var humanoids = entities.System<SharedHumanoidAppearanceSystem>();
 
         var plain = HumanoidCharacterProfile.DefaultWithSpecies("Human");
-        var augmented = plain.WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var augmented = plain.WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleEEZengHu"),
             [WGAugmentSlot.LeftArm] = new("WGTestPreviewMissingLeftArm", null),
@@ -40,7 +40,7 @@ public sealed class AugmentPreviewTest
 
         await client.WaitAssertion(() =>
         {
-            var doll = entities.SpawnEntity("MobHumanDummy", MapCoordinates.Nullspace);
+            var doll = entities.Spawn("MobHumanDummy", MapCoordinates.Nullspace);
             var sprites = entities.System<SpriteSystem>();
             var sprite = entities.GetComponent<SpriteComponent>(doll);
 

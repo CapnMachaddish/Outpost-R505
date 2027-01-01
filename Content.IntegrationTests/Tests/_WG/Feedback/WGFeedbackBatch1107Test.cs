@@ -54,7 +54,7 @@ public sealed class WGFeedbackBatch1107Test
 
         await server.WaitAssertion(() =>
         {
-            var mob = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(40f, 0f), map.MapId));
+            var mob = em.Spawn("MobHuman", new MapCoordinates(new Vector2(40f, 0f), map.MapId));
             var organs = new List<EntityUid>();
             var query = em.EntityQueryEnumerator<OrganComponent>();
             while (query.MoveNext(out var organ, out _))
@@ -90,8 +90,8 @@ public sealed class WGFeedbackBatch1107Test
 
         await server.WaitAssertion(() =>
         {
-            var xeno = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(10f, 0f), map.MapId));
-            target = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(14f, 0f), map.MapId));
+            var xeno = em.Spawn("MobHuman", new MapCoordinates(new Vector2(10f, 0f), map.MapId));
+            target = em.Spawn("MobHuman", new MapCoordinates(new Vector2(14f, 0f), map.MapId));
             var hook = em.EnsureComponent<XenoHookComponent>(xeno);
             Assert.That(hooks.TryHookTarget((xeno, hook), target), Is.True);
             Assert.That(em.HasComponent<RMCTetherComponent>(target), Is.True);

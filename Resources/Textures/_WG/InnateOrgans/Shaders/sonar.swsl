@@ -1,0 +1,76 @@
+// The world by sonar. Outlines of things and creatures, only where a wave has passed, fading after it.
+light_mode unshaded;
+
+uniform sampler2D THINGS;
+uniform sampler2D BODIES;
+// The view's size, the player's place and every wave's place, in tiles from the bottom left.
+uniform highp vec2 span;
+uniform highp vec2 self;
+uniform highp float feel;
+uniform highp int count;
+uniform highp vec2[24] at;
+// How far each wave has got, and how far it reaches, in tiles.
+uniform highp vec2[24] wave;
+// How strong each wave is, and 1 for the player's own clicks.
+uniform highp vec2[24] power;
+uniform highp float fall;
+uniform highp float deaf;
+uniform highp float motion;
+
+highp float wgLight(highp vec4 c) {
+    return dot(c.rgb, vec3(0.3, 0.6, 0.1));
+}
+
+highp float wgNoise(highp vec2 p) {
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void fragment() {
+    highp vec2 px = SCREEN_PIXEL_SIZE.xy;
+    highp vec2 uv = FRAGCOORD.xy * px;
+    highp vec2 here = uv * span;
+
+    // What can be felt is always there.
+    highp float near = distance(here, self);
+    highp float lit = 0.55 * (1.0 - smoothstep(feel * 0.6, feel, near));
+    highp float ring = 0.0;
+    for (int i = 0; i < 24; i++) {
+        if (i >= count) {
+            break;
+        }
+        highp float d = distance(here, at[i]);
+        highp float passed = wave[i].x - d;
+        if (passed >= 0.0) {
+            highp float edge = 1.0 - smoothstep(wave[i].y * 0.75, wave[i].y, d);
+            lit = max(lit, power[i].x * edge * exp(-passed * fall));
+            ring = max(ring, power[i].y * edge * exp(-passed * 2.5));
+        }
+    }
+
+    highp vec4 left = zTextureSpec(THINGS, uv - vec2(px.x, 0.0));
+    highp vec4 right = zTextureSpec(THINGS, uv + vec2(px.x, 0.0));
+    highp vec4 up = zTextureSpec(THINGS, uv + vec2(0.0, px.y));
+    highp vec4 down = zTextureSpec(THINGS, uv - vec2(0.0, px.y));
+    highp float shape = abs(left.a - right.a) + abs(up.a - down.a);
+    highp float relief = abs(wgLight(left) - wgLight(right)) + abs(wgLight(up) - wgLight(down));
+    highp float line = clamp(shape * 1.2 + relief * 0.6, 0.0, 1.0);
+    highp float solid = zTextureSpec(THINGS, uv).a;
+
+    // Creatures: the outline alone, so nothing on them tells who they are.
+    highp float bl = zTextureSpec(BODIES, uv - vec2(px.x, 0.0)).a;
+    highp float br = zTextureSpec(BODIES, uv + vec2(px.x, 0.0)).a;
+    highp float bu = zTextureSpec(BODIES, uv + vec2(0.0, px.y)).a;
+    highp float bd = zTextureSpec(BODIES, uv - vec2(0.0, px.y)).a;
+    highp float body = zTextureSpec(BODIES, uv).a;
+    highp float skin = clamp(abs(bl - br) + abs(bu - bd), 0.0, 1.0);
+
+    highp vec3 col = vec3(0.35, 0.78, 0.9) * (line + 0.05 * solid);
+    col = mix(col, vec3(0.85, 1.0, 1.0) * (skin + 0.16 * body), clamp(body + skin, 0.0, 1.0));
+    col *= lit;
+    col += vec3(0.25, 0.6, 0.7) * ring * (0.12 + 0.5 * solid);
+
+    // A deaf head is full of ringing.
+    highp float grain = wgNoise(floor(FRAGCOORD.xy * 0.5) + floor(TIME * 14.0) * motion);
+    col += vec3(0.3, 0.5, 0.55) * deaf * 0.35 * grain * grain * grain;
+    COLOR = vec4(col, 1.0);
+}

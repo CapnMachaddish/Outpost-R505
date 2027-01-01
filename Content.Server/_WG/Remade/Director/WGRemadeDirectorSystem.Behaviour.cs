@@ -115,37 +115,13 @@ public sealed partial class WGRemadeDirectorSystem
             return;
         }
 
+        // Going in is its own step once it stands there (EnterVent, its Retreat step). One that has got
+        // into a fight at the vent's mouth has no plan that reaches the step, and still goes in.
         var at = Transform(vent).Coordinates;
-        if (!Arrived(remade, at, 2.2f))
-        {
+        if (behaviour.Known == null || !Arrived(remade, at, RetreatReach))
             SetKnown(remade, behaviour, at, now);
-            return;
-        }
-
-        // The sighting goes in even with eyes on it; that is the point of it.
-        if (!behaviour.Sighting && SeenByCrew(at, CrewSight))
-            return;
-
-        var grid = Transform(remade).GridUid;
-        var destination = grid == null ? null : FarVent(grid.Value, vent);
-        if (destination == null)
-        {
-            behaviour.Mode = WGRemadeMode.Hunt;
-            return;
-        }
-
-        if (TryComp<DamageableComponent>(remade, out var damageable))
-            _damageable.TryChangeDamage(remade, damageable.Damage * -RetreatHeal, ignoreResistances: true);
-
-        behaviour.AfterVent = WGRemadeMode.Hunt;
-        var hold = CompOrNull<WGRemadeDirectorComponent>(CompOrNull<WGRemadeComponent>(remade)?.Source);
-        var returnAt = now + TimeSpan.FromSeconds(_random.NextFloat(hold?.RetreatMin ?? 30f, hold?.RetreatMax ?? 60f));
-        if (behaviour.Sighting && hold != null && hold.FirstWaveAt > returnAt)
-            returnAt = hold.FirstWaveAt;
-
-        behaviour.Sighting = false;
-        if (!TryVentTravel(remade, vent, destination.Value, Transform(destination.Value).Coordinates, now, returnAt))
-            behaviour.Mode = WGRemadeMode.Hunt;
+        else if (InFight(remade))
+            EnterVent(remade);
     }
 
     /// <summary>A stalker eats its sight down to nothing so it never starts the fight, and watches the crewman instead.</summary>

@@ -2,7 +2,7 @@
   parent: ComputerComms
   id: TSFComputerComms
   name: TSFMC communications computer
-  description: A communications console used by Trans-Solar installations to make sector-wide announcements.
+  description: A communications console used by UN Trans-Solar installations to make sector-wide announcements. # WOLFGATE(LoreBook): the UN name
   components:
   - type: Sprite
     layers:

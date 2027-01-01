@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.Server._Crescent.ShipShields;
 using Content.Server._WG.Remade.Director;
 using Content.Server._WG.Remade.Monolith;
 using Content.Server._WG.Remade.Ward;
@@ -34,7 +35,7 @@ public sealed class WardTest
 
     private static Entity<WGMonolithComponent> SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var uid = entMan.SpawnEntity(Scion, at);
+        var uid = entMan.SpawnAttachedTo(Scion, at);
         entMan.RemoveComponent<WGRemadeDirectorComponent>(uid);
         var comp = entMan.GetComponent<WGMonolithComponent>(uid);
         comp.Resonance = resonance;
@@ -56,7 +57,7 @@ public sealed class WardTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 20f);
-            var biggest = entMan.SpawnEntity("ShieldGeneratorPOI", At(map, 8, 8));
+            var biggest = entMan.SpawnAttachedTo("ShieldGeneratorPOI", At(map, 8, 8));
             fortress = entMan.GetComponent<ShipShieldEmitterComponent>(biggest).DamageLimit;
             entMan.DeleteEntity(biggest);
             Assert.That(monoliths.GetDial(scion, WGGift.Ward), Is.Zero, "the Ward starts up.");
@@ -100,6 +101,59 @@ public sealed class WardTest
         {
             Assert.That(entMan.GetComponent<ShipShieldEmitterComponent>(scion).Shield, Is.Null, "the field stayed up with the dial off.");
             entMan.DeleteEntity(scion);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A Ward keeps its damage fraction and any overload across a trip through zero on the dial.</summary>
+    [TestCase(1f, false)]
+    [TestCase(0.5f, false)]
+    [TestCase(1f, true)]
+    public async Task WardDialPreservesImpactDamage(float restoredDial, bool overload)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var monoliths = entities.System<WGMonolithSystem>();
+        var shields = entities.System<ShipShieldsSystem>();
+        Entity<WGMonolithComponent> scion = default;
+        await server.WaitPost(() =>
+        {
+            WGRemadeDirectorTest.LayDeck(pair, map);
+            scion = SpawnScion(entities, At(map, 0, 0), 20f);
+            entities.System<SharedTransformSystem>().AnchorEntity(scion.Owner);
+            monoliths.SetDial(scion, WGGift.Ward, 1f);
+        });
+        await pair.RunSeconds(4f);
+
+        await server.WaitAssertion(() =>
+        {
+            var emitter = entities.GetComponent<ShipShieldEmitterComponent>(scion);
+            var point = entities.System<SharedTransformSystem>().GetWorldPosition(map.Grid.Owner);
+            var energy = emitter.DamageLimit * (overload ? 2f : 1f);
+            var left = shields.AbsorbWolfgateCollision(map.Grid.Owner, point, energy, 1f, ramming: true);
+            Assert.That(left, Is.EqualTo(energy * 0.5f).Within(1f));
+            Assert.That(emitter.OverloadAccumulator > 0f, Is.EqualTo(overload));
+            monoliths.SetDial(scion, WGGift.Ward, 0f);
+        });
+        await pair.RunSeconds(2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<ShipShieldEmitterComponent>(scion).Shield, Is.Null);
+            monoliths.SetDial(scion, WGGift.Ward, restoredDial);
+        });
+        await pair.RunSeconds(3f);
+        await server.WaitAssertion(() =>
+        {
+            var emitter = entities.GetComponent<ShipShieldEmitterComponent>(scion);
+            // Five seconds of natural mending should leave most of the original damage.
+            var fraction = overload ? 1f : 0.5f;
+            Assert.That(emitter.Damage / emitter.DamageLimit, Is.InRange(fraction - 0.1f, fraction));
+            Assert.That(emitter.OverloadAccumulator > 0f, Is.EqualTo(overload));
+            Assert.That(emitter.Recharging, Is.EqualTo(overload));
+            Assert.That(emitter.Shield == null, Is.EqualTo(overload));
+            entities.DeleteEntity(scion);
         });
         await pair.CleanReturnAsync();
     }
@@ -249,11 +303,11 @@ public sealed class WardTest
             transforms.SetWorldPosition(ship, new Vector2(radius + 25f, 0f));
             physics.SetLinearVelocity(ship, new Vector2(-8f, 0f));
             physics.SetAngularVelocity(ship, 0f);
-            walker = entMan.SpawnEntity("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(radius + 6f, 6f)));
+            walker = entMan.SpawnAttachedTo("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(radius + 6f, 6f)));
             physics.SetLinearVelocity(walker, new Vector2(-12f, 0f));
 
             // A ship's shell fired at the stone from outside.
-            round = entMan.SpawnEntity("BulletDebugZoom", new EntityCoordinates(map.MapUid, new Vector2(-radius - 40f, 0f)));
+            round = entMan.SpawnAttachedTo("BulletDebugZoom", new EntityCoordinates(map.MapUid, new Vector2(-radius - 40f, 0f)));
             entMan.EnsureComponent<ShipWeaponProjectileComponent>(round);
             physics.SetLinearVelocity(round, new Vector2(120f, 0f));
             entMan.GetComponent<ShipShieldEmitterComponent>(scion).Damage = 5_000_000f;
@@ -272,6 +326,101 @@ public sealed class WardTest
             Assert.That(emitter.Shield, Is.Not.Null, "the rooted stone's field fell.");
             Assert.That(emitter.Damage, Is.Zero, "a rooted stone's shield kept damage.");
             entMan.DeleteEntity(scion);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Raises a shield hit on a grid as if fired by a weapon.</summary>
+    private static void Hit(IEntityManager entMan, EntityUid grid, EntityUid attacker, EntityUid weapon, int times)
+    {
+        for (var i = 0; i < times; i++)
+        {
+            var ev = new Content.Server._WG.ShipShields.WGShipShieldAttackedEvent(grid, attacker, null, weapon);
+            entMan.EventBus.RaiseLocalEvent(grid, ref ev, true);
+        }
+    }
+
+    [Test]
+    public async Task ABreakingGunShattersTheWardEvenRooted()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var wards = entMan.System<WGWardSystem>();
+        Entity<WGMonolithComponent> scion = default;
+        WGWardComponent ward = default!;
+        EntityUid lance = default, plain = default, attacker = default;
+
+        await server.WaitPost(() =>
+        {
+            WGRemadeDirectorTest.LayDeck(pair, map);
+            scion = SpawnScion(entMan, At(map, 0, 0), 20f);
+            entMan.System<WGMonolithSystem>().SetDial(scion, WGGift.Ward, 1f);
+            ward = entMan.GetComponent<WGWardComponent>(scion);
+            ward.ShatterTime = TimeSpan.FromSeconds(4);
+            var far = new MapCoordinates(new Vector2(500f, 0f), map.MapId);
+            lance = entMan.Spawn("WGLatticeWardenLance", far);
+            plain = entMan.Spawn(null, far);
+            attacker = entMan.System<SharedMapSystem>().CreateGridEntity(map.MapId).Owner;
+        });
+        await pair.RunSeconds(4f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<WGWardBreakerComponent>(lance), Is.True, "the anchor lance doesn't break Wards.");
+            Assert.That(entMan.GetComponent<ShipShieldEmitterComponent>(scion).Shield, Is.Not.Null, "the stone raised no field.");
+            Hit(entMan, map.Grid.Owner, attacker, plain, 500);
+            Assert.That(ward.Fracture, Is.Zero, "an ordinary gun cracked the Ward.");
+            Hit(entMan, map.Grid.Owner, attacker, lance, (int) ward.FractureLimit - 1);
+            Assert.That(wards.IsShattered(scion), Is.False, "the Ward shattered short of its limit.");
+            Hit(entMan, map.Grid.Owner, attacker, lance, 1);
+            Assert.That(wards.IsShattered(scion), Is.True, "the Ward didn't shatter at its limit.");
+            Assert.That(entMan.GetComponent<ShipShieldEmitterComponent>(scion).Shield, Is.Null, "the field outlived the shatter.");
+        });
+        await pair.RunSeconds(1.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<ShipShieldEmitterComponent>(scion).Shield, Is.Null, "a shattered Ward's field stayed up.");
+        });
+        await pair.RunSeconds(5f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(wards.IsShattered(scion), Is.False);
+            Assert.That(entMan.GetComponent<ShipShieldEmitterComponent>(scion).Shield, Is.Not.Null, "the Ward didn't come back after its shatter.");
+            Hit(entMan, map.Grid.Owner, attacker, lance, 50);
+        });
+        await pair.RunSeconds((float) ward.FractureQuiet.TotalSeconds + 4f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(ward.Fracture, Is.LessThan(50f), "the cracks didn't close once the guns fell quiet.");
+            ward.Fracture = 0f;
+            scion.Comp!.Resonance = 100f;
+        });
+        await pair.RunSeconds(4f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(scion.Comp!.Stage, Is.EqualTo(WGMonolithStage.Crescendo));
+            Assert.That(wards.IsWalled(scion), Is.True, "the rooted stone raised no wall.");
+            Hit(entMan, map.Grid.Owner, attacker, lance, (int) ward.FractureLimit);
+            Assert.That(wards.IsShattered(scion), Is.False, "a rooted Ward shattered at the loose limit.");
+            Hit(entMan, map.Grid.Owner, attacker, lance, (int) (ward.RootedFractureLimit - ward.FractureLimit));
+            Assert.That(wards.IsShattered(scion), Is.True, "a rooted Ward didn't shatter at its limit.");
+        });
+        await pair.RunSeconds(1.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<ShipShieldEmitterComponent>(scion).Shield, Is.Null, "a shattered rooted Ward's field stayed up.");
+            Assert.That(wards.IsWalled(scion), Is.False, "a shattered rooted Ward still holds ships out.");
+            entMan.DeleteEntity(scion);
+            entMan.DeleteEntity(lance);
+            entMan.DeleteEntity(plain);
+            entMan.DeleteEntity(attacker);
         });
         await pair.CleanReturnAsync();
     }
@@ -302,7 +451,7 @@ public sealed class WardTest
             for (var y = 0; y < 4; y++)
                 maps.SetTile(ship.Owner, ship.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            ordinary = entMan.SpawnEntity("ShieldGeneratorPOI", new EntityCoordinates(ship.Owner, new Vector2(1.5f, 1.5f)));
+            ordinary = entMan.SpawnAttachedTo("ShieldGeneratorPOI", new EntityCoordinates(ship.Owner, new Vector2(1.5f, 1.5f)));
         });
         await pair.RunSeconds(5f);
 

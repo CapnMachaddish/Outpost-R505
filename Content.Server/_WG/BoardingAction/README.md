@@ -17,14 +17,16 @@ one slips the hack.
 
 ## Hacking harpoon
 
-The gun and its darts aren't sold to the public. PDV buys them at its requisition station with Doubloons, the
-Underground at `UndergroundVend` with Telecrystals, and Viper Group researches `WGViperGroupHackHarpoon` and prints them
-at the Viper lathe. The listings, tech and recipes are in `hack_harpoon_sources.yml`.
+Anyone can order the gun's flatpack (shuttle category) and its darts (ship ammo) from cargo, and Viper Group researches
+`WGViperGroupHackHarpoon` and prints them at the Viper lathe. The cargo products, tech and recipes are in
+`hack_harpoon_sources.yml`.
 
 `WGHackHarpoonGun` is a universal gun for any hardpoint of Light size or larger, fired from gunnery or the cockpit and
 built on the Tether module's harpoon (`ShipHarpoonTurret` with `manned: false`). It is loaded by hand with one
 `WGHackDart`. A dart that glances, misses or
-meets a shield is destroyed, and a hit has to be square on, as with any harpoon.
+meets a shield is destroyed, and a hit has to be square on, as with any harpoon. A field whose ship holds at least
+half its heat capacity (`ShieldPierceHeat`, `WGHackHarpoonSystem.Shields.cs`) lets the dart through instead, by the
+shield's own intercept event, so a hacker has to press a ship's shield before it can latch.
 
 The cable (`WGRopeHackCable`) pulls on nothing and has sparks running along it. It pays out as the ships move, keeping
 a little slack, and parts at 250 m. On the latch:
@@ -32,7 +34,8 @@ a little slack, and parts at 250 m. On the latch:
 - The target's FTL drops at once, its helms sound an alarm and show a warning, and blue arcs run across all its
   engines until the last cable is gone, with bursts of sparks.
 - After 8 seconds it is locked down: its dampening is clamped at four times park, and no pilot, autopilot or crew can
-  change that (`ShuttleSystem.WgSetLockdownDamping`). Its guns won't fire along any line that crosses the hacker's hull, its
+  change that (`ShuttleSystem.WgSetLockdownDamping`). Its guns won't fire along any line that crosses the hacker's hull, or
+  that will once the hull has moved into it (a led shot). NPC gunners, NPC ships and raiders stop aiming at it at all. Its
   seekers won't take the hacker, and its guided missiles won't steer onto it. Only the ship the gun is on is protected,
   not what is docked to it.
 - For as long as the cable is out, no ship gun on the hacker or on a ship docked to it can fire, flares included. A
@@ -74,6 +77,7 @@ reloads itself.
 - [`Content.Server/_WG/BoardingAction/WGEngineDisruptorSystem.cs`](WGEngineDisruptorSystem.cs)
 - [`Content.Server/_WG/BoardingAction/WGFtlDisruptionSystem.cs`](WGFtlDisruptionSystem.cs)
 - [`Content.Server/_WG/BoardingAction/WGHackHarpoonSystem.cs`](WGHackHarpoonSystem.cs)
+- [`Content.Server/_WG/BoardingAction/WGHackHarpoonSystem.Shields.cs`](WGHackHarpoonSystem.Shields.cs)
 
 ### Shared
 
@@ -89,6 +93,7 @@ reloads itself.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/BoardingAction/WGBoardingActionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BoardingAction/WGBoardingActionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BoardingAction/WGHackDartShieldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BoardingAction/WGHackDartShieldTest.cs)
 
 ### Prototypes
 
@@ -114,6 +119,7 @@ reloads itself.
 - [`Content.Client/Shuttles/UI/ShuttleConsoleWindow.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleConsoleWindow.xaml.cs): hacks and disruption
 - [`Content.Server/_Mono/FireControl/FireControlSystem.Console.cs`](../../_Mono/FireControl/FireControlSystem.Console.cs): tell the gunner why locked guns stay silent.
 - [`Content.Server/_Mono/FireControl/FireControlSystem.TargetGuided.cs`](../../_Mono/FireControl/FireControlSystem.TargetGuided.cs): a locked-down ship can't launch a missile at the hacker.
+- [`Content.Server/_Mono/NPC/HTN/ShipTargetingSystem.cs`](../../_Mono/NPC/HTN/ShipTargetingSystem.cs): an NPC's guns go silent on a ship it is locked out of.
 - [`Content.Server/_Mono/Projectiles/TargetGuided/TargetGuidedSystem.cs`](../../_Mono/Projectiles/TargetGuided/TargetGuidedSystem.cs): a locked-down ship can't steer a missile onto the hacker.
 - [`Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingSystem.cs`](../../_Mono/Projectiles/TargetSeeking/TargetSeekingSystem.cs): a locked-down ship's seekers can't take the hacker.
 - [`Content.Server/_NF/Shuttles/Systems/ShuttleSystem.cs`](../../_NF/Shuttles/Systems/ShuttleSystem.cs)

@@ -2,6 +2,7 @@
 using System.Numerics;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.NpcCrew;
 using Robust.Shared.GameObjects;
@@ -36,6 +37,46 @@ public sealed partial class WGCrewTest
 
             Server.System<WGCrewAlertSystem>().ReportShipThreat(deck, "sleep", attacker);
             Assert.That(sleep.StaysAwake(idle), Is.True, "An alerted ship keeps its crew awake.");
+            Assert.That(sleep.WakeOf(idle), Is.EqualTo(WGCrewWake.Full), "A fight needs full-rate thinking.");
+        });
+    }
+
+    /// <summary>A new fire keeps a distant firefighter awake before an extinguisher is assigned.</summary>
+    [Test]
+    public async Task FireWakesIdleCrew()
+    {
+        await AddAtmosphere();
+        var deck = await CreateDeck(new Vector2(70, 0), 5, gravity: true);
+        await Server.WaitAssertion(() =>
+        {
+            FillCrewTestAir(deck);
+            var crew = Server.System<WGCrewSystem>().SpawnCrewman(WGCrewRoles.Deckhand,
+                new EntityCoordinates(deck, new Vector2(2.5f)), "fire")!.Value;
+            var plank = SEntMan.SpawnAttachedTo("MaterialWoodPlank1", new EntityCoordinates(deck, new Vector2(3.5f)));
+            Server.System<FlammableSystem>().Ignite(plank, plank);
+            Assert.That(Server.System<WGCrewFireSystem>().Burns(deck), Is.True);
+            Assert.That(Server.System<WGCrewSleepSystem>().WakeOf(crew), Is.EqualTo(WGCrewWake.Full));
+        });
+    }
+
+    /// <summary>A walk back to the post is a chore: it keeps a crewman awake, but not at full rate.</summary>
+    [Test]
+    public async Task WalkingCrewNeedNotThinkAtFullRate()
+    {
+        await AddAtmosphere();
+        var deck = await CreateDeck(new Vector2(6, 0), 11, gravity: true);
+        await Server.WaitAssertion(() =>
+        {
+            FillCrewTestAir(deck);
+            var sleep = Server.System<WGCrewSleepSystem>();
+            var crew = Server.System<WGCrewSystem>().SpawnCrewman(WGCrewRoles.Deckhand,
+                new EntityCoordinates(deck, new Vector2(1.5f)), "stroll")!.Value;
+            SEntMan.GetComponent<HTNComponent>(crew).Enabled = false;
+            Assert.That(sleep.WakeOf(crew), Is.EqualTo(WGCrewWake.None), "Precondition: it has nothing to do at its post.");
+
+            Server.System<SharedTransformSystem>().SetCoordinates(crew, new EntityCoordinates(deck, new Vector2(9.5f)));
+            Assert.That(sleep.WakeOf(crew), Is.EqualTo(WGCrewWake.Unhurried));
+            Assert.That(sleep.StaysAwake(crew), Is.True);
         });
     }
 }

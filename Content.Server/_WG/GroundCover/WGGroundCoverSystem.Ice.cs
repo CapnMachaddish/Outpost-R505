@@ -1,18 +1,26 @@
 using Content.Server._WG.Planets;
 using Content.Server.Atmos.Components;
 using Content.Shared._WG.GroundCover;
+using Content.Shared._WG.Performance;
 using Content.Shared.Atmos;
+using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
+using Robust.Shared.Map;
 using Content.Shared.Movement.Systems;
 using Content.Shared.StepTrigger.Components;
 using Content.Shared.StepTrigger.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Enums;
+using Robust.Shared.Player;
 
 namespace Content.Server._WG.GroundCover;
 
 public sealed partial class WGGroundCoverSystem
 {
+    [Dependency] private TurfSystem _lakeTurf = default!;
+    private readonly List<(Vector2i, Tile)> _phaseChanges = new();
+
     [Dependency] private WGPlanetClimateSystem _climate = default!;
     [Dependency] private FrictionContactsSystem _friction = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -56,11 +64,33 @@ public sealed partial class WGGroundCoverSystem
     private readonly HashSet<(EntityUid Grid, Vector2i Chunk)> _iceQueued = new();
     private readonly HashSet<EntityUid> _contacts = new();
     private readonly Queue<int> _shoreQueue = new();
-    private TimeSpan _nextIceScan;
+
+    /// <summary>Starts once the snow scan has gone round the players.</summary>
+    private TimeSpan _nextIceScan = TimeSpan.FromSeconds(0.4);
+    private readonly WGPassShare<ICommonSession> _iceScan = new();
 
     private void InitializeIce()
     {
         SubscribeLocalEvent<WGFreezableWaterComponent, MapInitEvent>(OnWaterInit);
+        SubscribeLocalEvent<WGIceCoverComponent, TileChangedEvent>(OnLakeChanged);
+    }
+
+    private void OnLakeChanged(Entity<WGIceCoverComponent> ent, ref TileChangedEvent args)
+    {
+        foreach (var cell in args.Changes)
+        {
+            var index = WGSnowCover.ChunkOf(cell.GridIndices);
+            if (!ent.Comp.Chunks.TryGetValue(index, out var chunk))
+                continue;
+            var was = _lakeTurf.GetContentTileDefinition(cell.OldTile).WGPhaseTile;
+            var now = _lakeTurf.GetContentTileDefinition(cell.NewTile).WGPhaseTile;
+            if (was.HasValue == now.HasValue)
+                continue;
+            if (chunk == null)
+                ent.Comp.Chunks.Remove(index);
+            else
+                chunk.Stale = true;
+        }
     }
 
     private void UpdateIce(TimeSpan now)
@@ -68,13 +98,18 @@ public sealed partial class WGGroundCoverSystem
         if (now >= _nextIceScan)
         {
             _nextIceScan = now + ScanInterval;
-            foreach (var session in _player.Sessions)
-            {
-                _view.Clear();
-                CollectViewCached(session, _view, ice: true);
-                foreach (var key in _view)
-                    QueueIce(key);
-            }
+            _iceScan.Start(_player.Sessions, ScanTicks);
+        }
+
+        foreach (var session in _iceScan.Take())
+        {
+            if (session.Status != SessionStatus.InGame)
+                continue;
+
+            _view.Clear();
+            CollectViewCached(session, _view, ice: true);
+            foreach (var key in _view)
+                QueueIce(key);
         }
 
         for (var i = 0; i < IceChunksPerTick && _iceQueue.TryDequeue(out var key); i++)
@@ -269,6 +304,32 @@ public sealed partial class WGGroundCoverSystem
     private bool ApplyIce(EntityUid gridUid, Vector2i index, WGIceChunk chunk)
     {
         var changed = false;
+        if (chunk.Terrain.Count > 0 && TryComp<MapGridComponent>(gridUid, out var grid))
+        {
+            _phaseChanges.Clear();
+            foreach (var i in chunk.Terrain)
+            {
+                var cell = WGSnowCover.TileAt(index, i);
+                if (!_map.TryGetTile(grid, cell, out var tile))
+                    continue;
+
+                var def = _lakeTurf.GetContentTileDefinition(tile);
+                if (def.WGPhaseTile is not { } other)
+                    continue;
+                var frozen = chunk.IsFrozen(i);
+                if (frozen == (def.WGLiquidDepth > 0))
+                    _phaseChanges.Add((cell, new Tile(_proto.Index(other).TileId)));
+                if (!frozen && GetDepth(gridUid, cell) > 0)
+                    SetDepth(gridUid, cell, 0);
+            }
+
+            if (_phaseChanges.Count > 0)
+            {
+                _map.SetTiles(gridUid, grid, _phaseChanges);
+                changed = true;
+            }
+        }
+
         foreach (var (i, water) in chunk.Waters)
         {
             if (!TryComp<WGFreezableWaterComponent>(water, out var comp) || TerminatingOrDeleted(water))
@@ -371,8 +432,10 @@ public sealed partial class WGGroundCoverSystem
     /// <summary>The air over a chunk's water, or null where it has none to freeze in.</summary>
     private float? IceTemperature(EntityUid grid, EntityUid map, Vector2i index, WGIceChunk chunk)
     {
-        foreach (var i in chunk.Waters.Keys)
+        for (var i = 0; i < chunk.Shore.Length; i++)
         {
+            if (chunk.Shore[i] == 0)
+                continue;
             var tile = WGSnowCover.TileAt(index, i);
             var outdoors = _weather.WgPlanetExposure(grid) == true && IsOpen(grid, tile);
             var air = AirOver(grid, map, tile, outdoors);
@@ -392,11 +455,17 @@ public sealed partial class WGGroundCoverSystem
         var origin = index * WGSnowCover.ChunkSize;
         for (var i = 0; i < WGSnowCover.ChunkArea; i++)
         {
-            if (WaterAt(grid, WGSnowCover.TileAt(index, i)) is { } water)
+            var cell = WGSnowCover.TileAt(index, i);
+            if (IsLake(grid, cell))
+                chunk.Terrain.Add(i);
+            else if (WaterAt(grid, cell) is { } water)
                 chunk.Waters[i] = water;
+            else
+                continue;
+            chunk.Shore[i] = 1;
         }
 
-        if (chunk.Waters.Count == 0)
+        if (chunk.Waters.Count == 0 && chunk.Terrain.Count == 0)
             return null;
 
         foreach (var water in chunk.Waters.Values)
@@ -420,8 +489,8 @@ public sealed partial class WGGroundCoverSystem
                 var local = new Vector2i(x - MaxShore, y - MaxShore);
                 var inside = local.X >= 0 && local.Y >= 0 && local.X < WGSnowCover.ChunkSize && local.Y < WGSnowCover.ChunkSize;
                 var wet = inside
-                    ? chunk.Waters.ContainsKey(local.X + local.Y * WGSnowCover.ChunkSize)
-                    : WaterAt(grid, origin + local) != null;
+                    ? chunk.Shore[local.X + local.Y * WGSnowCover.ChunkSize] != 0
+                    : IsLake(grid, origin + local) || WaterAt(grid, origin + local) != null;
 
                 if (wet)
                 {
@@ -455,8 +524,10 @@ public sealed partial class WGGroundCoverSystem
             }
         }
 
-        foreach (var i in chunk.Waters.Keys)
+        for (var i = 0; i < chunk.Shore.Length; i++)
         {
+            if (chunk.Shore[i] == 0)
+                continue;
             var cell = i % WGSnowCover.ChunkSize + MaxShore + (i / WGSnowCover.ChunkSize + MaxShore) * side;
             chunk.Shore[i] = Math.Min(distance[cell], (byte) MaxShore);
         }
@@ -475,9 +546,15 @@ public sealed partial class WGGroundCoverSystem
         return chunk;
     }
 
+    private bool IsLake(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        return _map.TryGetTile(grid.Comp, tile, out var ground) &&
+               _lakeTurf.GetContentTileDefinition(ground).WGPhaseTile != null;
+    }
+
     private EntityUid? WaterAt(Entity<MapGridComponent> grid, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(grid, grid, tile);
         while (anchored.MoveNext(out var ent))
         {
             if (HasComp<WGFreezableWaterComponent>(ent.Value))

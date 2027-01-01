@@ -21,6 +21,9 @@
   - type: Currency
     price:
       MMCIndustrialCredit: 1
+  - type: Tag # WOLFGATE(Currency): faction money goes in wallets
+    tags:
+    - WGFactionCurrency
 
 - type: entity
   parent: MMCIndustrialCredit

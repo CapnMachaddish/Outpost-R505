@@ -25,7 +25,12 @@ public sealed partial class CustomMarkingBlockCommand : LocalizedEntityCommands
             return;
         }
 
-        var found = await _customMarkings.SetBlocked(args[0], blocked, shell.Player?.Name ?? "Server");
+        if (await _customMarkings.TrySetBlocked(args[0], blocked, shell.Player?.Name ?? "Server") is not { } found)
+        {
+            shell.WriteError(Loc.GetString("cmd-custommarkingblock-failed"));
+            return;
+        }
+
         shell.WriteLine(Loc.GetString(!found ? "cmd-custommarkingblock-unknown"
             : blocked ? "cmd-custommarkingblock-blocked"
             : "cmd-custommarkingblock-unblocked"));

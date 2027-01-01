@@ -126,6 +126,11 @@ public static class ServerPackaging
         }
 
         logger.Info($"Finished packaging server in {sw.Elapsed}");
+
+        // WOLFGATE(Ci) START: a hybrid ACZ build packages the client before the server
+        if (hybridAcz)
+            ClientPackaging.WriteSymbols(Path.Combine("release", $"SS14.Server_{platform.Rid}.zip"), logger);
+        // WOLFGATE END
     }
 
     private static async Task PublishClientServer(string runtime, string targetOs, string configuration)

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client._WG.Shuttles.Systems; // WOLFGATE(Shuttles)
+using Content.Client.Overlays; // WOLFGATE(Wolfmed)
 using Content.Shared.DoAfter;
 using Content.Client.UserInterface.Systems;
 using Robust.Client.GameObjects;
@@ -25,6 +26,7 @@ public sealed class DoAfterOverlay : Overlay
     private readonly ProgressColorSystem _progressColor;
     private readonly SharedContainerSystem _container;
     private readonly SpriteSystem _sprite;
+    private readonly Content.Client._WG.BodyRig.BodyRigSystem _wgBodies; // WOLFGATE(BodyRig)
 
     private readonly Texture _barTexture;
     private readonly ShaderInstance _unshadedShader;
@@ -51,6 +53,7 @@ public sealed class DoAfterOverlay : Overlay
 
     public DoAfterOverlay(IEntityManager entManager, IPrototypeManager protoManager, IGameTiming timing, IPlayerManager player)
     {
+        ZIndex = Content.Client._WG.InnateOrgans.SonarOverlay.SonarZIndex + 1; // WOLFGATE(InnateOrgans): shows over the sonar view
         _entManager = entManager;
         _timing = timing;
         _player = player;
@@ -58,6 +61,7 @@ public sealed class DoAfterOverlay : Overlay
         _meta = _entManager.EntitySysManager.GetEntitySystem<MetaDataSystem>();
         _container = _entManager.EntitySysManager.GetEntitySystem<SharedContainerSystem>();
         _progressColor = _entManager.System<ProgressColorSystem>();
+        _wgBodies = _entManager.System<Content.Client._WG.BodyRig.BodyRigSystem>(); // WOLFGATE(BodyRig)
         _sprite = _entManager.System<SpriteSystem>();
         var sprite = new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/progress_bar.rsi"), "icon");
         _barTexture = _entManager.EntitySysManager.GetEntitySystem<SpriteSystem>().Frame0(sprite);
@@ -80,6 +84,7 @@ public sealed class DoAfterOverlay : Overlay
 
         var bounds = args.WorldAABB.Enlarged(5f);
         var localEnt = _player.LocalSession?.AttachedEntity;
+        IoCManager.Resolve<IOverlayManager>().TryGetOverlay<EntityHealthBarOverlay>(out var healthBars); // WOLFGATE(Wolfmed)
 
         var metaQuery = _entManager.GetEntityQuery<MetaDataComponent>();
         var enumerator = _entManager.AllEntityQueryEnumerator<ActiveDoAfterComponent, DoAfterComponent, SpriteComponent, TransformComponent>();
@@ -90,6 +95,9 @@ public sealed class DoAfterOverlay : Overlay
 
             // WOLFGATE(Shuttles): a progress bar would give away a mob the external pilot view hides
             if (_entManager.System<ShuttleExternalCameraSystem>().IsHidden(uid))
+                continue;
+
+            if (_entManager.System<Content.Client._WG.GhostHide.WGGhostHideSystem>().Hides(uid)) // WOLFGATE(GhostHide): nor somebody the player hid
                 continue;
 
             if (comp.DoAfters.Count == 0)
@@ -143,8 +151,13 @@ public sealed class DoAfterOverlay : Overlay
 
                 // Use the sprite itself if we know its bounds. This means short or tall sprites don't get overlapped
                 // by the bar.
-                var spriteBounds = _sprite.GetLocalBounds((uid, sprite));
-                var yFinished = spriteBounds.Height / 2f + 0.05f;
+                // WOLFGATE(BodyRig) START: a custom body's canvas is larger than what is drawn on it
+                // var spriteBounds = _sprite.GetLocalBounds((uid, sprite));
+                // var yFinished = spriteBounds.Height / 2f + 0.05f;
+                var yFinished = _wgBodies.TopOf((uid, sprite)) + 0.05f;
+                // WOLFGATE END
+                if (healthBars?.BarTop(uid, sprite) is { } barTop) // WOLFGATE(Wolfmed): the bar goes over the health bar, not under it
+                    yFinished = Math.Max(yFinished, barTop + 1f / EyeManager.PixelsPerMeter);
                 var yStart = yFinished / 6f;
                 var yOffset = MathHelper.Lerp(yStart, yFinished, Easings.OutSine((float)Math.Clamp(elapsed / MaxYPosTime, 0.0, 1.0)));
 

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using Content.Shared._WG.Prototypes;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared.Roles;
 using Robust.Shared.ContentPack;
@@ -23,6 +24,12 @@ public sealed partial class WGRoundSetupSystem
         public WGSavedSetup[] Setups { get; set; } = Array.Empty<WGSavedSetup>();
     }
 
+    // Value 5 was Underground in version 1 crew saves.
+    private const WGCrewFaction RetiredUnderground = (WGCrewFaction) 5;
+
+    // Value 4 was the Doomed scenario in version 1 crew saves.
+    private const WGRoundScenario RetiredDoomed = (WGRoundScenario) 4;
+
     private static ResPath SavePath(NetUserId user, string suffix = ".json") => new($"/round-setups/{user}{suffix}");
 
     /// <summary>Loads bounded private data once per round; damaged files are never silently overwritten.</summary>
@@ -43,11 +50,21 @@ public sealed partial class WGRoundSetupSystem
                 if (stream.Length > 524288)
                     throw new IOException("Saved setup file exceeds its size limit.");
                 var document = JsonSerializer.Deserialize<SavedDocument>(stream);
-                if (document is not { Version: 1, Setups: not null } || document.Setups.Length > WGRoundSetupPolicy.MaximumSavedSetups ||
-                    document.Setups.Any(setup => setup == null || !ValidSavedSetup(setup)) ||
-                    document.Setups.Select(setup => setup.Id).Distinct().Count() != document.Setups.Length)
+                if (document is not { Version: 1, Setups: not null } || document.Setups.Length > WGRoundSetupPolicy.MaximumSavedSetups)
                     throw new IOException("Invalid saved setup document.");
-                result = document.Setups;
+
+                var setups = document.Setups.Where(setup => setup is not
+                    { Scenario: WGRoundScenario.FactionShip, Faction: RetiredUnderground } and not { Scenario: RetiredDoomed }).ToArray();
+                if (setups.Any(setup => setup == null || !ValidSavedSetup(setup)) ||
+                    setups.Select(setup => setup.Id).Distinct().Count() != setups.Length)
+                    throw new IOException("Invalid saved setup document.");
+                result = setups;
+                foreach (var setup in result)
+                {
+                    if (setup.Vessel != null && WGLegacyPrototypeIds.Vessels.TryGetValue(WGLegacyPrototypeIds.Prefix(setup.Vessel), out var vessel))
+                        setup.Vessel = vessel;
+                }
+
                 foreach (var setup in result.Where(setup => setup.Scenario == WGRoundScenario.FactionShip))
                 {
                     setup.JobTitle = string.Empty;

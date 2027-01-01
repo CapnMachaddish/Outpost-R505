@@ -17,7 +17,7 @@
 
 - type: company
   id: TSFCivilian
-  name: Trans-Solarian Federation
+  name: United Nations Trans-Solar Federation # WOLFGATE(LoreBook): the UN name; was "Trans-Solarian Federation"
   color: "#047ABD"
   disabled: true
   companyUplinkCurrency: FederationMilitaryCredit

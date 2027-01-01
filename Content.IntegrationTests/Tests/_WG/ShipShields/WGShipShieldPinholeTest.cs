@@ -53,7 +53,7 @@ public sealed class WGShipShieldPinholeTest
         {
             var entities = pair.Server.EntMan;
             var system = entities.System<ShipShieldsSystem>();
-            var generator = entities.SpawnEntity("ShieldGenerator", map.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGenerator", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             system.Update(1.5f);
@@ -61,19 +61,19 @@ public sealed class WGShipShieldPinholeTest
             var shield = emitter.Shield!.Value;
             var visuals = entities.GetComponent<WGShipShieldVisualsComponent>(shield);
             var coordinate = entities.System<SharedTransformSystem>().ToMapCoordinates(new EntityCoordinates(shield, visuals.Contours[0][0]));
-            var shell = entities.SpawnEntity(prototype, coordinate);
+            var shell = entities.Spawn(prototype, coordinate);
             var projectile = entities.GetComponent<ProjectileComponent>(shell);
             entities.TryGetComponent<ExplosiveComponent>(shell, out var explosive);
             var body = entities.GetComponent<PhysicsComponent>(shell);
             var expectedDamage = (float) projectile.Damage.GetTotal();
             if (explosive != null)
-                expectedDamage += explosive.TotalIntensity *
-                    (float) pair.Server.ResolveDependency<IPrototypeManager>().Index(explosive.ExplosionType).DamagePerIntensity.GetTotal();
+                expectedDamage += WGShipShieldEffects.AbsorbedBlastDamage(explosive.TotalIntensity,
+                    (float) pair.Server.ResolveDependency<IPrototypeManager>().Index(explosive.ExplosionType).DamagePerIntensity.GetTotal());
             BatteryComponent? empObserver = null;
             if (entities.TryGetComponent<EmpOnTriggerComponent>(shell, out var emp))
             {
                 expectedDamage += Math.Clamp(emp.EnergyConsumption, 0f, 10000f);
-                var cell = entities.SpawnEntity("PowerCellHigh", coordinate.Offset(Vector2.UnitY));
+                var cell = entities.Spawn("PowerCellHigh", coordinate.Offset(Vector2.UnitY));
                 empObserver = entities.GetComponent<BatteryComponent>(cell);
                 Assert.That(empObserver.CurrentCharge, Is.GreaterThan(0f));
             }
@@ -86,7 +86,7 @@ public sealed class WGShipShieldPinholeTest
                 timer.TimeRemaining = 0f;
             entities.TryGetComponent<ProjectileGrenadeComponent>(shell, out var grenade);
             var unspawned = grenade?.UnspawnedCount;
-            var target = shieldContact ? shield : entities.SpawnEntity("WallSolid", coordinate);
+            var target = shieldContact ? shield : entities.Spawn("WallSolid", coordinate);
             if (consumeBeforeCollisionEvent)
                 entities.System<ProjectileSystem>().ProjectileCollide((shell, projectile, body), shield);
             var fixture = entities.GetComponent<FixturesComponent>(shell).Fixtures["projectile"];
@@ -114,7 +114,13 @@ public sealed class WGShipShieldPinholeTest
             {
                 absorbedExplosive = explosive;
                 Assert.That(projectile.ProjectileSpent, Is.True);
-                Assert.That(emitter.Damage, Is.EqualTo(expectedDamage).Within(0.01f), "Direct and explosive damage must charge exactly once.");
+                // One hit adds no more than a share of the ship's capacity, so a big warhead can't overrun a cool field.
+                var heat = system.GetWolfgateShipHeat(map.Grid.Owner);
+                var expectedHeat = MathF.Min(expectedDamage * WGShipShieldEffects.HitHeat * WGShipShieldEffects.HitWeight(expectedDamage),
+                    heat.Capacity * WGShipShieldEffects.HitHeatCap);
+                Assert.That(heat.Heat, Is.EqualTo(expectedHeat).Within(MathF.Max(0.01f, expectedHeat * 0.00001f)),
+                    "Direct and explosive damage must charge exactly once, up to the most one hit adds.");
+                Assert.That(emitter.OverloadAccumulator, Is.Zero, "One hit doesn't overload a cool field.");
             }
             else
                 Assert.That(emitter.Damage, Is.Zero);
@@ -140,7 +146,7 @@ public sealed class WGShipShieldPinholeTest
             var entities = pair.Server.EntMan;
             pair.Server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-            var carrier = entities.SpawnEntity(carrierPrototype, map.GridCoords);
+            var carrier = entities.SpawnAttachedTo(carrierPrototype, map.GridCoords);
             entities.EnsureComponent<ProjectileGridPhaseComponent>(carrier).SourceGrid = map.Grid.Owner;
             entities.System<TriggerSystem>().Trigger(carrier);
             var found = 0;

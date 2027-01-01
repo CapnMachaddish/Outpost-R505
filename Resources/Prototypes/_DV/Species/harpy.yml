@@ -51,8 +51,9 @@
       points: 1
       required: false # WOLFGATE(Species): tails are optional so players can go without one
       defaultMarkings: [ HarpyTailPhoenix ]
+    # HeadSide has no entry, so harpies may take any number of head side markings.
     HeadTop:
-      points: 1
+      points: 2 # WOLFGATE(Species): was 1, which the default ear tuft used up
       required: false # WOLFGATE(Species): the head tuft is optional, so removing it in the editor sticks
       defaultMarkings: [ HarpyEarsDefault ]
     Chest:

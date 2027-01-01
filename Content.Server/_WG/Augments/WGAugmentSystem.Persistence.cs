@@ -7,6 +7,7 @@ using Content.Server.Preferences.Managers;
 using Content.Server.Traits;
 using Content.Shared._Shitmed.BodyEffects.Subsystems;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.BioAugments;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -43,11 +44,20 @@ public sealed partial class WGAugmentSystem
     internal sealed record PlayedCharacter(int Slot,
         EntityUid Mind,
         EntityUid Body,
-        Dictionary<WGAugmentSlot, WGAugmentChoice> Spawned,
-        HashSet<ProtoId<WGAugmentPrototype>> SpawnedImplants)
+        Dictionary<WGAugmentPlace, WGAugmentChoice> Spawned,
+        HashSet<WGAugmentPick> SpawnedImplants)
     {
         /// <summary>The picks that never reached the body: it had no part or organ to take them.</summary>
-        public HashSet<ProtoId<WGAugmentPrototype>> Unfitted { get; init; } = new();
+        public HashSet<WGAugmentPick> Unfitted { get; init; } = new();
+
+        /// <summary>The picks its body spawned with.</summary>
+        public HashSet<WGAugmentPick> Fitted()
+        {
+            return Spawned.Select(s => new WGAugmentPick(s.Value.Augment, s.Key.Index))
+                .Concat(SpawnedImplants)
+                .Where(pick => !Unfitted.Contains(pick))
+                .ToHashSet();
+        }
     }
 
     private readonly Dictionary<NetUserId, PlayedCharacter> _played = new();
@@ -61,11 +71,13 @@ public sealed partial class WGAugmentSystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete, after: new[] { typeof(TraitSystem) });
         SubscribeLocalEvent<BodyComponent, CryosleepBeforeMindRemovedEvent>(OnCryosleep);
         SubscribeLocalEvent<BodyComponent, CryosleepWakeUpEvent>(OnCryoWakeUp);
+        SubscribeLocalEvent<BodyComponent, EntityTerminatingEvent>(OnSleepingBodyDeleted);
         SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnded);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             _played.Clear();
             _asleep.Clear();
+            RaiseNetworkEvent(new WGBioDeploymentEvent(null, null));
         });
     }
 
@@ -75,53 +87,76 @@ public sealed partial class WGAugmentSystem
         if (!HasComp<HumanoidAppearanceComponent>(args.Mob))
             return;
 
-        ReapplyOverTraits(args.Mob, args.Profile);
-        var unfitted = Unfitted(args.Mob, args.Profile);
-        if (unfitted.Count > 0)
-            Log.Warning($"User {args.Player.UserId}'s {args.Profile.Name} spawned without picked augments: {string.Join(", ", unfitted)}.");
-
         // Selection is locked once a player joins, so the selected slot is the one that spawned.
+        WGAugmentSpawnSlot? slot = null;
         if (_preferences.GetPreferencesOrNull(args.Player.UserId) is { SelectedCharacter: HumanoidCharacterProfile selected } prefs
             && selected.Name == args.Profile.Name
             && _mind.TryGetMind(args.Mob, out var mind, out _))
-        {
-            Track(args.Player.UserId, new PlayedCharacter(prefs.SelectedCharacterIndex,
-                mind,
-                args.Mob,
-                new(args.Profile.Augments),
-                new(args.Profile.AugmentImplants)) { Unfitted = unfitted });
-            MarkPaid(args.Mob, selected, new WGAugmentOwner(args.Player.UserId, prefs.SelectedCharacterIndex));
-        }
+            slot = new WGAugmentSpawnSlot(prefs.SelectedCharacterIndex, mind);
+
+        ReapplyOverTraits(args.Mob, args.Profile);
+        OnSpawned(args.Mob, args.Player.UserId, args.Profile, slot);
+    }
+
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
+    /// <summary>Notes which augments a character spawned with, and marks the paid-for ones as its own.</summary>
+    internal void OnSpawned(EntityUid mob, NetUserId user, HumanoidCharacterProfile profile, WGAugmentSpawnSlot? spawnSlot)
+    {
+        var unfitted = Unfitted(mob, profile);
+        if (unfitted.Count > 0)
+            Log.Warning($"User {user}'s {profile.Name} spawned without picked augments: {string.Join(", ", unfitted)}.");
+
+        if (spawnSlot is not { } slot)
+            return;
+
+        if (profile.BioAugments.Length > 0 && WGBioOrder.Organic(profile, _proto)
+            && !WGBioOrder.HasCyberware(profile, _proto))
+            Bio.Restore(mob, profile.BioAugments, newRound: true);
+
+        // On a side server the body has them for the round, and nothing that becomes of them is the character's.
+        if (_side.IsSide)
+            return;
+
+        Track(user, new PlayedCharacter(slot.Slot,
+            slot.Mind,
+            mob,
+            new(profile.Augments),
+            new(profile.AugmentImplants)) { Unfitted = unfitted });
+
+        if (_preferences.GetPreferencesOrNull(user)?.Characters.GetValueOrDefault(slot.Slot) is HumanoidCharacterProfile stored)
+            MarkPaid(mob, stored, new WGAugmentOwner(user, slot.Slot));
     }
 
     internal void Track(NetUserId user, PlayedCharacter character)
     {
         _played[user] = character;
         _asleep.Remove(user);
+        SendBioDeployment(user);
     }
 
     /// <summary>The profile's picks a freshly spawned body doesn't carry.</summary>
-    internal HashSet<ProtoId<WGAugmentPrototype>> Unfitted(EntityUid uid, HumanoidCharacterProfile profile)
+    internal HashSet<WGAugmentPick> Unfitted(EntityUid uid, HumanoidCharacterProfile profile)
     {
-        var unfitted = new HashSet<ProtoId<WGAugmentPrototype>>();
+        var unfitted = new HashSet<WGAugmentPick>();
         if (!TryComp<BodyComponent>(uid, out var comp))
             return unfitted;
 
         Entity<BodyComponent> body = (uid, comp);
-        foreach (var (slot, choice) in profile.Augments)
+        foreach (var (place, choice) in profile.Augments)
         {
             if (!_proto.TryIndex(choice.Augment, out var augment))
                 continue;
 
             var fitted = augment.Kind switch
             {
-                WGAugmentKind.Limb => FindLimb(body, slot) is { } limb && Prototype(limb.Id) == augment.Part?.Id,
-                WGAugmentKind.Organ => OrganIn(body, slot) is { } organ && Prototype(organ) == augment.Organ?.Id,
-                WGAugmentKind.Missing => FindLimb(body, slot) == null,
+                WGAugmentKind.Limb => FindLimb(body, place) is { } limb && Prototype(limb.Id) == augment.Part?.Id,
+                WGAugmentKind.Organ => OrganIn(body, place.Slot) is { } organ && Prototype(organ) == augment.Organ?.Id,
+                WGAugmentKind.Missing => FindLimb(body, place) == null,
                 _ => true,
             };
             if (!fitted)
-                unfitted.Add(choice.Augment);
+                unfitted.Add(new WGAugmentPick(choice.Augment, place.Index));
         }
 
         var carried = ReadImplants(uid);
@@ -144,6 +179,7 @@ public sealed partial class WGAugmentSystem
             }
 
             // Out of play from here: the stored body is deleted when its player goes to the lobby or it expires.
+            Bio.SetSleeping(uid, true);
             SaveBody(user, played, uid);
             _played.Remove(user);
             _asleep[user] = played;
@@ -153,7 +189,24 @@ public sealed partial class WGAugmentSystem
     private void OnCryoWakeUp(EntityUid uid, BodyComponent body, CryosleepWakeUpEvent args)
     {
         if (args.User is { } user && _asleep.Remove(user, out var played) && uid == played.Body)
+        {
+            Bio.SetSleeping(uid, false);
             _played[user] = played;
+        }
+    }
+
+    /// <summary>Cryo discards the saved body on expiry or lobby return without sending a wake-up event.</summary>
+    private void OnSleepingBodyDeleted(Entity<BodyComponent> body, ref EntityTerminatingEvent args)
+    {
+        foreach (var (user, asleep) in _asleep)
+        {
+            if (asleep.Body != body.Owner)
+                continue;
+
+            _asleep.Remove(user);
+            SendBioDeployment(user);
+            return;
+        }
     }
 
     private void OnRoundEnded(RoundEndedEvent args)
@@ -182,6 +235,10 @@ public sealed partial class WGAugmentSystem
                 || HasComp<GhostComponent>(mind.Value.Comp.OwnedEntity) && !_mind.TryGetMind(played.Body, out _, out _)))
             return SaveBody(user, played, played.Body);
 
+        // A character its player gave to another mind lives on, and keeps what is still in it.
+        if (!Deleted(played.Body) && !_mobState.IsDead(played.Body) && EntityManager.System<RaceDiona.WGBorrowedBodySystem>().BelongsTo(played.Body, user))
+            return SaveBody(user, played, played.Body);
+
         return _cryoSleep.HasCryosleepingBody(user) ? null : Forfeit(user, played, "wg-augments-forfeit-dead");
     }
 
@@ -189,7 +246,7 @@ public sealed partial class WGAugmentSystem
     /// <returns>The profile save, or null if nothing changed.</returns>
     internal Task? SaveBody(NetUserId user, PlayedCharacter played, EntityUid body)
     {
-        if (!_players.TryGetSessionById(user, out var session))
+        if (!_players.TryGetSessionById(user, out _))
             return SaveBodyOffline(user, played, body);
 
         if (!_preferences.TryGetCachedPreferences(user, out var prefs)
@@ -197,34 +254,71 @@ public sealed partial class WGAugmentSystem
             return null;
 
         // A character it was taken from no longer owns it.
-        var updated = Reconcile(user, played, body, profile, out var taken);
+        var updated = Reconcile(user, played, body, profile, out var taken, out var released);
         var saves = taken.Select(t => Revoke(t.Key, t.Value)).ToList();
-        if (updated != null)
-            saves.Add(Save(session, played.Slot, updated));
+        if (updated != null || released.Count > 0)
+        {
+            saves.Add(Save(user, played.Slot,
+                latest => Carried(latest, profile, updated, released, user, played, body),
+                GiveUp(new WGAugmentOwner(user, played.Slot), released)));
+        }
 
         return saves.Count == 0 ? null : Task.WhenAll(saves);
     }
 
-    /// <summary>Writes the cyberware in the body of a player who has left to their stored profile.</summary>
-    private async Task SaveBodyOffline(NetUserId user, PlayedCharacter played, EntityUid body)
+    /// <summary>
+    /// The profile as it is now with the cyberware read from the body, which had to wait for a payment. If its cyberware was
+    /// changed since then, it is counted with the body again. Null if there is nothing to change.
+    /// </summary>
+    private HumanoidCharacterProfile? Carried(HumanoidCharacterProfile latest, HumanoidCharacterProfile before, HumanoidCharacterProfile? updated,
+        List<ProtoId<WGAugmentPrototype>> released, NetUserId user, PlayedCharacter played, EntityUid body)
     {
+        if (ReferenceEquals(latest, before))
+            return updated;
+
+        if (latest.BioAugments != before.BioAugments
+            || !WGAugmentRules.SameCopies(latest.AugmentUnlocks, before.AugmentUnlocks)
+            || latest.Augments.Count != before.Augments.Count
+            || latest.Augments.Except(before.Augments).Any()
+            || !latest.AugmentImplants.SetEquals(before.AugmentImplants))
+            return Deleted(body) ? null : Reconcile(user, played, body, latest, out _, out _, released);
+
+        return updated == null ? null : latest.WithBioAugments(updated.BioAugments)
+            .WithAugments(updated.Augments)
+            .WithAugmentImplants(updated.AugmentImplants)
+            .WithAugmentUnlocks(updated.AugmentUnlocks)
+            .WithAugmentFound(updated.AugmentFound);
+    }
+
+    /// <summary>Writes the cyberware in the body of a player who has left to their stored profile.</summary>
+    internal async Task SaveBodyOffline(NetUserId user, PlayedCharacter played, EntityUid body)
+    {
+        // Cryo may expire while this write waits for the profile or a previous save.
+        var mutations = Bio.CaptureDna(body);
         var revokes = new List<Task>();
         await Queued(user, async () =>
         {
             try
             {
-                // A body deleted while the profile loaded leaves the profile as it was.
-                var stored = await _db.GetPlayerPreferencesAsync(user, default);
-                if (Deleted(body) || stored?.Characters.GetValueOrDefault(played.Slot) is not HumanoidCharacterProfile profile)
-                    return;
+                var name = string.Empty;
+                if (await _preferences.EditHardware(user, played.Slot, profile =>
+                    {
+                        name = profile.Name;
+                        if (mutations.Length > 0)
+                            return mutations == profile.BioAugments ? null : profile.WithBioAugments(mutations);
 
-                var updated = Reconcile(user, played, body, profile, out var taken);
-                revokes.AddRange(taken.Select(t => Revoke(t.Key, t.Value)));
-                if (updated == null)
-                    return;
+                        if (Deleted(body))
+                            return null;
 
-                await _db.SaveCharacterSlotAsync(user, updated, played.Slot);
-                Log.Info($"Offline user {user}'s {profile.Name} kept the augments in their body.");
+                        var updated = Reconcile(user, played, body, profile, out var taken, out _);
+                        revokes.AddRange(taken.Select(t => Revoke(t.Key, t.Value)));
+                        return updated;
+                    }))
+                {
+                    Log.Info($"Offline user {user}'s {name} kept the augments in their body.");
+                    // They may be back by now, with the profile as it was.
+                    _preferences.ResendPreferences(user);
+                }
             }
             catch (Exception e)
             {
@@ -238,142 +332,201 @@ public sealed partial class WGAugmentSystem
 
     /// <summary>
     /// The profile with the paid-for cyberware the body carries, and the characters it was taken from in
-    /// <paramref name="taken"/>; null if the profile is already in step.
+    /// <paramref name="taken"/>; null if the profile is already in step. <paramref name="released"/> has the character's own
+    /// paid-for copies that aren't in the body.
     /// </summary>
     private HumanoidCharacterProfile? Reconcile(NetUserId user,
         PlayedCharacter played,
         EntityUid body,
         HumanoidCharacterProfile profile,
-        out Dictionary<WGAugmentOwner, HashSet<ProtoId<WGAugmentPrototype>>> taken)
+        out Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>> taken,
+        out List<ProtoId<WGAugmentPrototype>> released,
+        List<ProtoId<WGAugmentPrototype>>? gone = null)
     {
-        var installed = ReadBody(body, played.Spawned, profile.Augments);
-        var augments = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
-        foreach (var slot in Enum.GetValues<WGAugmentSlot>())
+        released = new();
+        var mutations = Bio.CaptureDna(body);
+        if (mutations.Length > 0)
         {
-            var picked = profile.Augments.TryGetValue(slot, out var p) ? p : (WGAugmentChoice?) null;
-            var spawned = played.Spawned.TryGetValue(slot, out var s) ? s : (WGAugmentChoice?) null;
+            // DNA cannot inherit a paid mark from a donor, even after forced surgery.
+            taken = new();
+            return mutations == profile.BioAugments ? null : profile.WithBioAugments(mutations);
+        }
 
-            // A slot changed in the creator since the spawn keeps the new pick; it reaches the body next round.
+        var installed = ReadBody(body, played.Spawned, profile.Augments);
+        var augments = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
+        foreach (var place in profile.Augments.Keys.Concat(played.Spawned.Keys).Concat(installed.Keys).Distinct())
+        {
+            var picked = profile.Augments.TryGetValue(place, out var p) ? p : (WGAugmentChoice?) null;
+            var spawned = played.Spawned.TryGetValue(place, out var s) ? s : (WGAugmentChoice?) null;
+
+            // A place changed in the creator since the spawn keeps the new pick; it reaches the body next round.
             if (picked != spawned)
             {
                 if (picked is { } kept)
-                    augments[slot] = kept;
+                    augments[place] = kept;
             }
-            else if (installed.TryGetValue(slot, out var found))
+            else if (installed.TryGetValue(place, out var found))
             {
-                augments[slot] = found;
+                augments[place] = found;
             }
-            else if (picked is { } unfitted && played.Unfitted.Contains(unfitted.Augment))
+            else if (picked is { } unfitted && played.Unfitted.Contains(new WGAugmentPick(unfitted.Augment, place.Index)))
             {
-                augments[slot] = unfitted;
+                augments[place] = unfitted;
             }
         }
 
         // Implants changed in the creator since the spawn are kept as picked; else the body's are, with the ones
         // that never went in.
         var carried = ReadImplants(body);
-        var implants = WGAugmentRules.ValidateImplants(profile.Species,
-            augments,
-            profile.AugmentImplants.SetEquals(played.SpawnedImplants)
-                ? carried.Concat(played.SpawnedImplants.Where(played.Unfitted.Contains))
-                : profile.AugmentImplants,
-            profile.TraitPreferences,
-            _proto,
-            _factory,
-            profile.Biotype);
-
-        // What the body carried and the character keeps is owned now; what it spawned with and lost is not.
-        var owned = profile.AugmentUnlocks.Concat(installed.Values.Select(c => c.Augment)).Concat(carried).ToHashSet();
-        var unlocks = profile.AugmentUnlocks.ToHashSet();
-        unlocks.ExceptWith(played.Spawned.Values.Select(c => c.Augment)
-            .Concat(played.SpawnedImplants)
-            .Where(a => !played.Unfitted.Contains(a)));
-        unlocks.UnionWith(augments.Values.Select(c => c.Augment).Concat(implants)
-            .Where(a => owned.Contains(a) && _proto.TryIndex(a, out var augment) && augment.Price > 0));
+        var candidates = profile.AugmentImplants.SetEquals(played.SpawnedImplants)
+            ? carried.Concat(played.SpawnedImplants.Where(played.Unfitted.Contains)).ToHashSet()
+            : profile.AugmentImplants.ToHashSet();
+        var implants = FitImplants(body, profile, played, augments, candidates);
 
         // Only paid-for hardware outlasts the round, whoever paid for it; what the round put in unpaid ends with it.
         var owner = new WGAugmentOwner(user, played.Slot);
-        var inBody = installed.Values.Select(c => c.Augment).Concat(carried).ToHashSet();
-        var claims = new Dictionary<WGAugmentOwner, HashSet<ProtoId<WGAugmentPrototype>>>();
-        taken = claims;
-        unlocks.RemoveWhere(u => !ClaimPaid(body, u, inBody.Contains(u), owner, profile, claims));
-        ReleasePaid(body, owner);
+        var unlocks = ClaimPaid(body,
+            played,
+            owner,
+            profile,
+            augments.Select(a => new WGAugmentPick(a.Value.Augment, a.Key.Index)).Concat(implants),
+            installed.Select(i => new WGAugmentPick(i.Value.Augment, i.Key.Index)).Concat(carried).ToHashSet(),
+            out var backed,
+            out taken,
+            gone);
+        released = ReleasePaid(body, owner);
 
-        bool Kept(ProtoId<WGAugmentPrototype> id) => unlocks.Contains(id) || _proto.TryIndex(id, out var a) && a.Price == 0;
-        foreach (var slot in augments.Where(a => !Kept(a.Value.Augment)).Select(a => a.Key).ToList())
-            augments.Remove(slot);
-        implants = WGAugmentRules.ValidateImplants(profile.Species,
-            augments,
-            implants.Where(Kept).ToHashSet(),
-            profile.TraitPreferences,
-            _proto,
-            _factory,
-            profile.Biotype);
+        bool Kept(WGAugmentPick pick) => backed.Contains(pick) || _proto.TryIndex(pick.Augment, out var a) && a.Price == 0;
+        foreach (var place in augments.Where(a => !Kept(new WGAugmentPick(a.Value.Augment, a.Key.Index))).Select(a => a.Key).ToList())
+            augments.Remove(place);
+        implants = FitImplants(body, profile, played, augments, implants.Where(Kept).ToHashSet());
 
-        if (augments.Count == profile.Augments.Count
+        if (mutations == profile.BioAugments
+            && augments.Count == profile.Augments.Count
             && augments.All(a => profile.Augments.TryGetValue(a.Key, out var c) && c == a.Value)
             && implants.SetEquals(profile.AugmentImplants)
-            && unlocks.SetEquals(profile.AugmentUnlocks)
+            && WGAugmentRules.SameCopies(unlocks, profile.AugmentUnlocks)
             && profile.AugmentFound.Count == 0)
             return null;
 
-        return profile.WithAugments(augments)
+        return profile.WithBioAugments(mutations)
+            .WithAugments(augments)
             .WithAugmentImplants(implants)
             .WithAugmentUnlocks(unlocks)
-            .WithAugmentFound(new HashSet<ProtoId<WGAugmentPrototype>>());
+            .WithAugmentFound(new List<ProtoId<WGAugmentPrototype>>());
+    }
+
+    /// <summary>
+    /// The implants that fit the parts the choices leave. The character's own come first and what the round put in
+    /// unpaid comes last, so a kit's autosurgeon never takes the place of an implant that was paid for.
+    /// </summary>
+    private HashSet<WGAugmentPick> FitImplants(EntityUid body,
+        HumanoidCharacterProfile profile,
+        PlayedCharacter played,
+        Dictionary<WGAugmentPlace, WGAugmentChoice> augments,
+        HashSet<WGAugmentPick> candidates)
+    {
+        HashSet<WGAugmentPick> Valid(IEnumerable<WGAugmentPick> implants)
+        {
+            return WGAugmentRules.ValidateImplants(profile.Species,
+                augments,
+                implants,
+                profile.TraitPreferences,
+                _proto,
+                _factory,
+                profile.Biotype,
+                profile.BodyRig != null);
+        }
+
+        bool Marked(WGAugmentPick pick)
+        {
+            return TryComp<WGAugmentPaidComponent>(Holder(body, pick), out var paid)
+                   && paid.Augments.ContainsKey(pick.Augment);
+        }
+
+        bool Own(WGAugmentPick pick)
+        {
+            return played.SpawnedImplants.Contains(pick) || profile.AugmentImplants.Contains(pick);
+        }
+
+        var fitted = Valid(candidates.Where(Own));
+        foreach (var id in candidates.Where(c => !Own(c)).OrderByDescending(Marked).ThenBy(c => c.Augment.Id).ThenBy(c => c.Index).ToList())
+        {
+            var grown = Valid(fitted.Append(id));
+            if (grown.Count > fitted.Count)
+                fitted = grown;
+        }
+
+        return fitted;
     }
 
     /// <summary>
     /// The augments a body carries in its slots: each slot's part or organ that is one. A limb keeps the style it was
     /// picked with, else gets the one trait limbs wear. Missing limbs and plating are kept as picked.
     /// </summary>
-    internal Dictionary<WGAugmentSlot, WGAugmentChoice> ReadBody(EntityUid uid,
-        IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice> spawned,
-        IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice> picked)
+    internal Dictionary<WGAugmentPlace, WGAugmentChoice> ReadBody(EntityUid uid,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> spawned,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> picked)
     {
-        var found = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
+        var found = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
         if (!TryComp<BodyComponent>(uid, out var bodyComp))
             return found;
 
         Entity<BodyComponent> body = (uid, bodyComp);
         foreach (var augment in _proto.EnumeratePrototypes<WGAugmentPrototype>().OrderBy(a => a.Order).ThenBy(a => a.ID))
         {
-            var slot = augment.Slot;
-            if (augment.Kind == WGAugmentKind.Upgrade || found.ContainsKey(slot))
+            if (augment.Kind == WGAugmentKind.Upgrade)
                 continue;
 
-            var present = augment.Kind switch
+            var count = Count(body, augment.Slot);
+            for (var i = 0; i < count; i++)
             {
-                WGAugmentKind.Limb => FindLimb(body, slot) is { } limb
-                                      && Prototype(limb.Id) == augment.Part?.Id
-                                      && !IsStockChild(limb.Id),
-                WGAugmentKind.Organ => OrganIn(body, slot) is { } organ && Prototype(organ) == augment.Organ?.Id,
-                WGAugmentKind.Missing => FindLimb(body, slot) == null && Picked(spawned, slot, augment) != null,
-                _ => Picked(spawned, slot, augment) != null,
-            };
-            if (!present)
-                continue;
+                var place = new WGAugmentPlace(augment.Slot, (byte) i);
+                if (found.ContainsKey(place))
+                    continue;
 
-            var style = Picked(spawned, slot, augment)?.Style ?? Picked(picked, slot, augment)?.Style;
-            if (style == null && augment.Styled && _proto.TryIndex(TraitLimbStyle, out var traitStyle)
-                && WGAugmentRules.StyleFits(traitStyle, slot))
-                style = TraitLimbStyle;
-            found[slot] = new WGAugmentChoice(augment.ID, style);
+                var present = augment.Kind switch
+                {
+                    WGAugmentKind.Limb => FindLimb(body, place) is { } limb
+                                          && Prototype(limb.Id) == augment.Part?.Id
+                                          && !IsStockChild(limb.Id),
+                    WGAugmentKind.Organ => OrganIn(body, place.Slot) is { } organ && Prototype(organ) == augment.Organ?.Id,
+                    WGAugmentKind.Missing => FindLimb(body, place) == null && Picked(spawned, place, augment) != null,
+                    _ => Picked(spawned, place, augment) != null,
+                };
+                if (!present)
+                    continue;
+
+                var style = Picked(spawned, place, augment)?.Style ?? Picked(picked, place, augment)?.Style;
+                if (style == null && augment.Styled && _proto.TryIndex(WGAugmentRules.TraitLimbStyle, out var traitStyle)
+                    && WGAugmentRules.StyleFits(traitStyle, place.Slot))
+                    style = WGAugmentRules.TraitLimbStyle;
+                found[place] = new WGAugmentChoice(augment.ID, style);
+            }
         }
 
         return found;
     }
 
-    /// <summary>The implants a body carries: every upgrade whose components its part or organ has.</summary>
-    internal HashSet<ProtoId<WGAugmentPrototype>> ReadImplants(EntityUid uid)
+    /// <summary>The implants a body carries: every upgrade whose components a part or organ for it has.</summary>
+    internal HashSet<WGAugmentPick> ReadImplants(EntityUid uid)
     {
-        var found = new HashSet<ProtoId<WGAugmentPrototype>>();
+        var found = new HashSet<WGAugmentPick>();
+        if (!TryComp<BodyComponent>(uid, out var bodyComp))
+            return found;
+
+        Entity<BodyComponent> body = (uid, bodyComp);
         foreach (var augment in _proto.EnumeratePrototypes<WGAugmentPrototype>())
         {
-            if (augment.Kind == WGAugmentKind.Upgrade
-                && Surgeon(augment) is { } surgeon
-                && _autoSurgeon.WgHasUpgrade(uid, surgeon))
-                found.Add(augment.ID);
+            if (augment.Kind != WGAugmentKind.Upgrade || Surgeon(augment) is not { } surgeon)
+                continue;
+
+            var count = Count(body, augment.Slot);
+            for (var i = 0; i < count; i++)
+            {
+                if (UpgradeTarget(body, augment, i) is { } target && _autoSurgeon.WgHasUpgrade(target, surgeon))
+                    found.Add(new WGAugmentPick(augment.ID, (byte) i));
+            }
         }
 
         return found;
@@ -382,22 +535,29 @@ public sealed partial class WGAugmentSystem
     /// <summary>Every augment in a body, in slot order with a part's implants after it: what a scan shows.</summary>
     public List<ProtoId<WGAugmentPrototype>> ReadInstalled(EntityUid uid)
     {
-        var none = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
-        return ReadBody(uid, none, none).Values.Select(choice => choice.Augment)
+        return ReadPicks(uid).Select(pick => pick.Augment).ToList();
+    }
+
+    /// <summary>Every augment in a body and the limb it is in, in slot order with a part's implants after it.</summary>
+    private List<WGAugmentPick> ReadPicks(EntityUid uid)
+    {
+        var none = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
+        return ReadBody(uid, none, none).Select(found => new WGAugmentPick(found.Value.Augment, found.Key.Index))
             .Concat(ReadImplants(uid))
-            .Select(id => _proto.Index(id))
-            .OrderBy(augment => augment.Slot)
-            .ThenBy(augment => augment.Kind == WGAugmentKind.Upgrade)
-            .ThenBy(augment => augment.ID)
-            .Select(augment => new ProtoId<WGAugmentPrototype>(augment.ID))
+            .Select(pick => (Pick: pick, Augment: _proto.Index(pick.Augment)))
+            .OrderBy(a => a.Augment.Slot)
+            .ThenBy(a => a.Pick.Index)
+            .ThenBy(a => a.Augment.Kind == WGAugmentKind.Upgrade)
+            .ThenBy(a => a.Augment.ID)
+            .Select(a => a.Pick)
             .ToList();
     }
 
-    private static WGAugmentChoice? Picked(IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice> choices,
-        WGAugmentSlot slot,
+    private static WGAugmentChoice? Picked(IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
+        WGAugmentPlace place,
         WGAugmentPrototype augment)
     {
-        return choices.TryGetValue(slot, out var choice) && choice.Augment == augment.ID ? choice : null;
+        return choices.TryGetValue(place, out var choice) && choice.Augment == augment.ID ? choice : null;
     }
 
     private string? Prototype(EntityUid uid) => MetaData(uid).EntityPrototype?.ID;
@@ -446,30 +606,45 @@ public sealed partial class WGAugmentSystem
     internal Task? Forfeit(NetUserId user, PlayedCharacter played, string message)
     {
         _played.Remove(user);
-        ReleasePaid(null, new WGAugmentOwner(user, played.Slot));
+        SendBioDeployment(user);
+        var owner = new WGAugmentOwner(user, played.Slot);
+        var givenUp = GiveUp(owner, ReleasePaid(null, owner));
         if (!_players.TryGetSessionById(user, out var session))
-            return Queued(user, () => ForfeitOffline(user, played));
+            return Queued(user, () => ForfeitOffline(user, played, givenUp));
 
         if (_preferences.GetPreferencesOrNull(user)?.Characters.GetValueOrDefault(played.Slot) is not HumanoidCharacterProfile profile
-            || Stripped(profile, played) is not { } stripped)
+            || Stripped(profile, played) == null)
+        {
+            givenUp.Dispose();
             return null;
+        }
 
         _chat.DispatchServerMessage(session, Loc.GetString(message, ("name", profile.Name)));
         Log.Info($"User {user}'s {profile.Name} lost their augments ({message}).");
-        return Save(session, played.Slot, stripped);
+        return Save(user, played.Slot, latest => Stripped(latest, played), givenUp);
     }
 
-    private async Task ForfeitOffline(NetUserId user, PlayedCharacter played)
+    internal Task ForfeitOffline(NetUserId user, PlayedCharacter played)
     {
+        var owner = new WGAugmentOwner(user, played.Slot);
+        return ForfeitOffline(user, played, GiveUp(owner, ReleasePaid(null, owner)));
+    }
+
+    private async Task ForfeitOffline(NetUserId user, PlayedCharacter played, GivenUpCopies givenUp)
+    {
+        using var _ = givenUp;
         try
         {
-            var stored = await _db.GetPlayerPreferencesAsync(user, default);
-            if (stored?.Characters.GetValueOrDefault(played.Slot) is HumanoidCharacterProfile profile
-                && Stripped(profile, played) is { } stripped)
-            {
-                await _db.SaveCharacterSlotAsync(user, stripped, played.Slot);
-                Log.Info($"Offline user {user}'s {profile.Name} lost their augments.");
-            }
+            if (!await _preferences.EditHardware(user, played.Slot, profile =>
+                {
+                    givenUp.Dispose();
+                    return Stripped(profile, played);
+                }))
+                return;
+
+            Log.Info($"Offline user {user}'s character {played.Slot} lost their augments.");
+            // They may be back by now, with the profile as it was.
+            _preferences.ResendPreferences(user);
         }
         catch (Exception e)
         {
@@ -481,30 +656,32 @@ public sealed partial class WGAugmentSystem
     /// The profile without the augments and implants the character's body spawned with, or their unlocks; null if it
     /// has none of them to lose.
     /// </summary>
-    private static HumanoidCharacterProfile? Stripped(HumanoidCharacterProfile profile, PlayedCharacter played)
+    private HumanoidCharacterProfile? Stripped(HumanoidCharacterProfile profile, PlayedCharacter played)
     {
-        var spawned = played.Spawned.Values.Select(c => c.Augment)
-            .Concat(played.SpawnedImplants)
-            .Where(a => !played.Unfitted.Contains(a))
-            .ToHashSet();
-        if (!WGAugmentRules.Picked(profile).Concat(profile.AugmentUnlocks).Any(spawned.Contains))
-            return null;
-
-        return profile.WithAugments(profile.Augments.Where(a => !spawned.Contains(a.Value.Augment)).ToDictionary(a => a.Key, a => a.Value))
-            .WithAugmentImplants(profile.AugmentImplants.Where(i => !spawned.Contains(i)))
-            .WithAugmentUnlocks(profile.AugmentUnlocks.Where(u => !spawned.Contains(u)));
+        var spawned = played.Fitted();
+        var ids = spawned.Select(pick => pick.Augment).ToHashSet();
+        return profile.BioAugments.Length > 0 || WGAugmentRules.Picked(profile).Any(spawned.Contains) || profile.AugmentUnlocks.Any(ids.Contains)
+            ? WGAugmentRules.Without(profile, spawned, _proto).WithBioAugments("")
+            : null;
     }
 
-    private async Task Save(ICommonSession session, int slot, HumanoidCharacterProfile profile)
+    /// <param name="givenUp">What the edit takes off the character that its body no longer has.</param>
+    private async Task Save(NetUserId user, int slot, Func<HumanoidCharacterProfile, HumanoidCharacterProfile?> edit, GivenUpCopies? givenUp = null)
     {
+        using var _ = givenUp;
         try
         {
-            await _preferences.SetProfile(session.UserId, slot, profile);
-            _preferences.ResendPreferences(session.UserId);
+            await _preferences.EditHardware(user, slot, latest =>
+            {
+                var changed = edit(latest);
+                givenUp?.Dispose();
+                return changed;
+            });
+            _preferences.ResendPreferences(user);
         }
         catch (Exception e)
         {
-            Log.Error($"Failed to save the augments of {session.UserId}'s {profile.Name}: {e}");
+            Log.Error($"Failed to save the augments of {user}'s character {slot}: {e}");
         }
     }
 }

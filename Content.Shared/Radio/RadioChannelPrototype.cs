@@ -1,4 +1,5 @@
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility; // WOLFGATE(ChatInput)
 
 namespace Content.Shared.Radio;
 
@@ -25,6 +26,12 @@ public sealed partial class RadioChannelPrototype : IPrototype
 
     [DataField("color")]
     public Color Color { get; private set; } = Color.Lime;
+
+    // WOLFGATE(ChatInput) START: the channel's icon in the chat channel selector
+    /// <summary>The icon beside the channel in the chat box, tinted its colour; a headset when unset.</summary>
+    [DataField("wgIcon")]
+    public SpriteSpecifier? WgIcon { get; private set; }
+    // WOLFGATE END
 
     [IdDataField, ViewVariables]
     public string ID { get; private set; } = default!;

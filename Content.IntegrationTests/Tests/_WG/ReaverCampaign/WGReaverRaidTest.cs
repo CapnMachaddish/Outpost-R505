@@ -9,8 +9,11 @@ using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.ReaverCampaign.Components;
 using Content.Server._WG.ReaverCampaign.Systems;
+using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Newbie;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.SectorControl;
+using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.ReaverCampaign;
@@ -88,6 +91,85 @@ public sealed class WGReaverRaidTest : WGReaverTestBase
             // The same ship is not raided again, and nobody else is there to be.
             Assert.That(campaign.TryLaunchRaid(), Is.False);
             Assert.That(Raids(), Has.Count.EqualTo(1));
+        });
+    }
+
+    private const string BoardersPreset = "WGTestReaverBoardersPreset";
+
+    // A campaign with nothing but boarders to send, so what goes at a ship is not left to chance.
+    [TestPrototypes]
+    private const string BoardersPrototypes = @"
+- type: wgEncounterPreset
+  id: WGTestReaverBoardersPreset
+  name: wg-encounter-preset-standard
+  votable: false
+
+- type: wgReaverCampaign
+  id: WGTestReaverBoardersCampaign
+  preset: WGTestReaverBoardersPreset
+  faction: WGSectorFactionReavers
+  firstStrongholdDelay: 30m
+  regroupDelay: 30m
+  spreadInterval: 30m
+  foundInterval: 30m
+  maxStrongholds: 3
+  patrols: [ 0 ]
+  intercepts: [ 0 ]
+  strongholdBounty: [ 5000, 6000, 7000, 8000, 9000, 10000 ]
+  patrolBounty: 2000
+  stronghold: WGTestReaverStronghold
+  reinforcementInterval: 30m
+  maxLevelByTier: [ 0, 1, 2, 2, 3, 4 ]
+  reinforcements: [ WGTestReaverReinforcement, WGTestReaverReinforcement, WGTestReaverReinforcement, WGTestReaverReinforcement ]
+  citadel: WGTestReaverCitadel
+  patrol: WGTestReaverPatrol
+  raidPack: WGTestReaverBoarders
+  raidBoarders: WGTestReaverBoarders
+  raidStation: WGTestReaverStationRaid
+";
+
+    /// <summary>A new player's ship may be sent the pack, with its guns, and not the boarders; without the tag it may be sent either.</summary>
+    [Test]
+    public async Task ANewbieShipIsRaidedByThePackAlone()
+    {
+        await StartCampaign();
+        await Server.WaitAssertion(() =>
+        {
+            var campaign = Server.System<WGReaverCampaignSystem>();
+            FoundAt(Home);
+            var target = SpawnGrid(CentreOf(Home.Neighbour(1)) + new Vector2(0f, 1500f), "Test Hauler");
+            Board(target);
+            Assert.That(campaign.RaidKinds(campaign.Campaign!, target).Select(kind => kind.ID), Is.EqualTo(new[] { Pack, Boarders }));
+
+            SEntMan.EnsureComponent<WGNewbieShipComponent>(target);
+            Assert.That(campaign.RaidKinds(campaign.Campaign!, target).Select(kind => kind.ID), Is.EqualTo(new[] { Pack }));
+            Assert.That(campaign.TryLaunchRaid(), Is.True, "The pack still comes for a new player's ship.");
+            Assert.That(SEntMan.GetComponent<WGEncounterComponent>(Raids().Single()).Prototype.Id, Is.EqualTo(Pack));
+        });
+    }
+
+    /// <summary>With only boarders to send, no raid goes at a new player's ship, and one does at the same ship without the tag.</summary>
+    [Test]
+    public async Task BoardersAreNotSentAtANewbieShip()
+    {
+        await StartCampaign();
+        await Server.WaitPost(() => Server.ResolveDependency<IConfigurationManager>().SetCVar(EncountersCVars.Preset, BoardersPreset));
+        await Server.WaitAssertion(() =>
+        {
+            var campaign = Server.System<WGReaverCampaignSystem>();
+            Assert.That(campaign.Campaign?.ID, Is.EqualTo("WGTestReaverBoardersCampaign"));
+            FoundAt(Home);
+            var target = SpawnGrid(CentreOf(Home.Neighbour(1)) + new Vector2(0f, 1500f), "Test Hauler");
+            Board(target);
+            SEntMan.EnsureComponent<WGNewbieShipComponent>(target);
+            Assert.That(campaign.TryLaunchRaid(), Is.False, "Boarders were sent at a new player's ship.");
+            Assert.That(Raids(), Is.Empty);
+
+            SEntMan.RemoveComponent<WGNewbieShipComponent>(target);
+            Assert.That(campaign.TryLaunchRaid(), Is.True);
+            var encounter = SEntMan.GetComponent<WGEncounterComponent>(Raids().Single());
+            Assert.That(encounter.Prototype.Id, Is.EqualTo(Boarders));
+            Assert.That(encounter.Ships["boarder"].Prey, Is.EqualTo(target));
         });
     }
 

@@ -21,7 +21,7 @@ public sealed class WolfmedConcussionHandlessTest
         var mob = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            mob = server.EntMan.SpawnEntity("WGWreckZombieVerda", new EntityCoordinates(map.MapUid, default));
+            mob = server.EntMan.SpawnAttachedTo("WGWreckZombieVerda", new EntityCoordinates(map.MapUid, default));
             // Zombifying a mob takes its hands.
             server.EntMan.RemoveComponent<HandsComponent>(mob);
             var concussion = server.EntMan.EnsureComponent<WolfmedConcussionComponent>(mob);

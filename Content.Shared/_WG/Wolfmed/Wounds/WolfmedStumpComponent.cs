@@ -14,4 +14,8 @@ public sealed partial class WolfmedStumpComponent : Component
 
     [DataField]
     public BodyPartSymmetry Symmetry = BodyPartSymmetry.None;
+
+    /// <summary>The slot the part was in, as a custom body may have several of a type and side on one part.</summary>
+    [DataField]
+    public string? Slot;
 }

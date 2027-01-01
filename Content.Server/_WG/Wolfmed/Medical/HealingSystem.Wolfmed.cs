@@ -3,6 +3,7 @@
 // (hooks-a.md 5a/5b/5d). Kept out of the upstream file so it carries only the call site.
 
 using System.Linq;
+using Content.Server._WG.Synthetics;
 using Content.Shared.FixedPoint;
 using Content.Server.Body.Components;
 using Content.Server.Medical.Components;
@@ -73,6 +74,10 @@ public sealed partial class HealingSystem
                 out var healed, out var stoppedBleeding))
             return;
 
+        // Synthetics: a chassis logs what was used on it.
+        var repaired = new WGChassisRepairedEvent(args.User, WGChassisRepair.Treated, used);
+        RaiseLocalEvent(entity, ref repaired);
+
         if (sterilePart is { } cleanPart)
             _wgInfection.CleanPart(cleanPart);
 
@@ -82,7 +87,8 @@ public sealed partial class HealingSystem
         if (suturedPart is { } closedPart)
             _wgInfection.MarkSutured(closedPart, healing.TreatedDamageTypes?.Select(type => type.Id).ToList());
 
-        if (healing.ModifyBloodLevel != 0)
+        // WOLFGATE(MeridianTraits): a hemophage keeps a pack's blood past a full bloodstream
+        if (healing.ModifyBloodLevel != 0 && !WgHemophageTakesBlood(entity.Owner, healing.ModifyBloodLevel))
             _bloodstreamSystem.TryModifyBloodLevel(entity.Owner, healing.ModifyBloodLevel);
 
         if (stoppedBleeding)

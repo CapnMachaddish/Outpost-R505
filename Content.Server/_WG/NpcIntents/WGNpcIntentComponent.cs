@@ -23,7 +23,10 @@ public sealed partial class WGNpcIntentComponent : Component
     [DataField(required: true)]
     public ProtoId<WGNpcIntentSetPrototype> Set;
 
-    /// <summary>Whether its brain has the hold branch (<c>WGIntentHold</c>), so it can hold someone up.</summary>
+    /// <summary>
+    /// Whether its brain runs the intent tree (<c>WGIntentCompound</c>): it can hold someone up, and the tree walks it
+    /// to a downed victim and off afterwards.
+    /// </summary>
     [DataField]
     public bool Holds;
 
@@ -73,6 +76,18 @@ public sealed partial class WGNpcIntentComponent : Component
     [ViewVariables]
     public TimeSpan PhaseEnd;
 
+    /// <summary>When the harvest wind-up under way lands, or null with none.</summary>
+    [ViewVariables]
+    public TimeSpan? WindupEnd;
+
+    /// <summary>When it goes up to its victim again after a failed try, or null when it is not waiting.</summary>
+    [ViewVariables]
+    public TimeSpan? NextTry;
+
+    /// <summary>Failed harvest tries on this victim.</summary>
+    [ViewVariables]
+    public int Tries;
+
     /// <summary>When the engagement started.</summary>
     [ViewVariables]
     public TimeSpan Started;
@@ -91,6 +106,17 @@ public sealed partial class WGNpcIntentComponent : Component
     /// <summary>Where it walks off to, so only its own walk is cancelled.</summary>
     [ViewVariables]
     public EntityCoordinates? LeaveTo;
+
+    /// <summary>Whether the intent tree's walk off has ended, there or not.</summary>
+    [ViewVariables]
+    public bool WalkedOff;
+
+    /// <summary>A new engagement can pick the same target as its predecessor.</summary>
+    public int Revision;
+
+    /// <summary>The phase the intent tree's walk under way was planned for.</summary>
+    [ViewVariables]
+    public WGNpcIntentPhase WalkPhase;
 
     /// <summary>When it last saw its target; a fight it can no longer find ends.</summary>
     [ViewVariables]

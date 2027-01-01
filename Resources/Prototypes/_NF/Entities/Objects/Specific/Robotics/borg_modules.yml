@@ -52,13 +52,23 @@
   id: BorgModuleJetpack
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: jetpack cyborg module
+  description: Comes with a GPS, a mass scanner and a station map. # WOLFGATE(Cyborgs)
   components:
   - type: Sprite
     layers:
     - state: generic
     - state: icon-jetpack
       sprite: _NF/Objects/Specific/Robotics/borgmodule.rsi
+  # WOLFGATE(Cyborgs) START: the GPS module's items, so flying takes one module
+  - type: ItemBorgModule
+    moduleId: NFJetpack
+    items:
+    - HandheldGPSBasic
+    - HandHeldMassScannerBorg
+    - HandheldStationMapUnpowered
+  # WOLFGATE END
   - type: DroppableBorgModule
+    wgOpenFirst: true # WOLFGATE(Cyborgs): opens on the jetpack
     moduleId: NFJetpack
     items:
     - id: JetpackBlueFilled # JetpackMiniFilled -> JetpackBlueFilled Mono

@@ -1,6 +1,8 @@
 using System.Linq;
 using Robust.Shared.Random;
 using System.Numerics;
+using Content.Server._WG.MappingTools;
+using Content.Server._WG.RaceOni.HoldOn;
 using Content.Server._WG.Shrapnel;
 using Content.Server.Destructible;
 using Content.Server.Explosion.EntitySystems;
@@ -11,9 +13,12 @@ using Content.Shared.Destructible;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Robust.Shared;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -28,8 +33,13 @@ public sealed partial class WGFlightSystem
     [Dependency] private IRobustRandom _crashRandom = default!;
     [Dependency] private DamageableSystem _crashDamage = default!;
     [Dependency] private SharedStunSystem _crashStun = default!;
+    [Dependency] private WGHoldOnSystem _crashHoldOn = default!;
     [Dependency] private SharedDestructibleSystem _crashDestructible = default!;
     [Dependency] private IConfigurationManager _crashCfg = default!;
+    [Dependency] private SharedContainerSystem _crashContainers = default!;
+    [Dependency] private MobStateSystem _crashMobs = default!;
+    [Dependency] private StandingStateSystem _crashStanding = default!;
+    [Dependency] private MappingProtectionSystem _crashProtection = default!;
 
     /// <summary>Hull tiles kept between a crash burst and anything that goes off; a burst hurts the tiles beside it.</summary>
     private const int CrashBurstClearance = 2;
@@ -114,7 +124,8 @@ public sealed partial class WGFlightSystem
             var damage = new DamageSpecifier();
             damage.DamageDict.Add("Blunt", (int) MathF.Ceiling(amount * (restrained ? 0.5f : 1f)));
             _crashDamage.TryChangeDamage(uid, damage, ignoreResistances: true, canSever: false);
-            _crashStun.TryKnockdown(uid, TimeSpan.FromSeconds(Math.Clamp(2f + severity * 3f, 2f, 7f)), true);
+            if (!_crashHoldOn.TryEndure(uid, WGShipJolt.Crash))
+                _crashStun.TryKnockdown(uid, TimeSpan.FromSeconds(Math.Clamp(2f + severity * 3f, 2f, 7f)), true);
         }
         return true;
     }
@@ -166,6 +177,7 @@ public sealed partial class WGFlightSystem
         }
         foreach (var uid in machinery)
         {
+            EvacuateSeamMachine(uid);
             _crashDestructible.BreakEntity(uid);
             if (!TerminatingOrDeleted(uid))
                 QueueDel(uid);
@@ -176,12 +188,44 @@ public sealed partial class WGFlightSystem
         foreach (var (tile, position) in bursts)
         {
             // Explicit above-deck animation remains visible when the explosion flood selects the terrain grid below.
-            Spawn("WGCrashBurst", new EntityCoordinates(ground, position));
+            SpawnAttachedTo("WGCrashBurst", new EntityCoordinates(ground, position));
             // A burst would set off a hazard beside it, and a gyroscope's shrapnel chains through the wreck.
             if (hazards.Any(e => Math.Max(Math.Abs(e.X - tile.X), Math.Abs(e.Y - tile.Y)) <= CrashBurstClearance))
                 continue;
             _explosion.QueueExplosion(new EntityCoordinates(ground, position), ExplosionSystem.DefaultExplosionPrototypeId,
                 15f, 3f, 3.5f, cause: hull, maxTileBreak: 0, canCreateVacuum: false, addLog: false, silent: true);
+        }
+    }
+
+    /// <summary>Takes anyone inside a machine on the seam, such as a sleeper in a pod, out before it is removed with them.</summary>
+    private void EvacuateSeamMachine(EntityUid machine)
+    {
+        var inside = new List<EntityUid>();
+        var parents = new Stack<EntityUid>();
+        parents.Push(machine);
+        while (parents.TryPop(out var parent))
+        {
+            var children = Transform(parent).ChildEnumerator;
+            while (children.MoveNext(out var child))
+            {
+                if (HasComp<MobStateComponent>(child) || _crashProtection.IsProtectedSelf(child))
+                    inside.Add(child);
+                else
+                    parents.Push(child);
+            }
+        }
+
+        // Straight to the deck: a plain removal puts a body taken out of a bag back into the machine holding the bag.
+        var deck = Transform(machine).Coordinates;
+        foreach (var uid in inside)
+        {
+            if (!_crashContainers.TryGetContainingContainer(uid, out var container)
+                || !_crashContainers.Remove(uid, container, force: true, destination: deck))
+                continue;
+
+            // A cryo pod keeps its patient upright, and only its own ejection lays them down again.
+            if (_crashMobs.IsIncapacitated(uid) || HasComp<KnockedDownComponent>(uid))
+                _crashStanding.Down(uid);
         }
     }
 

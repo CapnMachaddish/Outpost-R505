@@ -1,0 +1,818 @@
+# Every gesture of a ship. Times are in seconds; WGGestureTrack says what each field does. Lamps start at 1, everything else at 0.
+# WGShipGestureTest holds each one to the flash limits.
+
+# Answers
+
+- type: wgShipGesture
+  id: WGGestureNod
+  name: wg-ship-gesture-nod
+  words: wg-ship-gesture-nod-words
+  icon: check
+  group: Answers
+  order: 0
+  linked: true
+  highFive: true
+  length: 1.2
+  cooldown: 0.6
+  tracks:
+  - part: Lamps
+    keys: [ "0, 1", "0.2, 0.45", "0.4, 1", "0.8, 1", "1, 0.6", "1.2, 1" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyTick
+    at: [ 0, 0.8 ]
+    from: Lamps
+
+- type: wgShipGesture
+  id: WGGestureShake
+  name: wg-ship-gesture-shake
+  words: wg-ship-gesture-shake-words
+  icon: xmark
+  group: Answers
+  order: 1
+  linked: true
+  length: 1.3
+  cooldown: 0.6
+  tracks:
+  - part: Lamps
+    pick: Left
+    keys: [ "0, 1", "0.15, 0.5", "0.4, 0.5", "0.5, 1", "0.8, 1", "0.95, 0.5", "1.2, 0.5", "1.3, 1" ]
+  - part: Lamps
+    pick: Right
+    keys: [ "0.4, 1", "0.55, 0.5", "0.8, 0.5", "0.9, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/low.ogg
+    at: [ 0, 0.4, 0.8 ]
+    from: Lamps
+
+- type: wgShipGesture
+  id: WGGestureShrug
+  name: wg-ship-gesture-shrug
+  words: wg-ship-gesture-shrug-words
+  icon: question
+  group: Answers
+  order: 2
+  length: 1.2
+  cooldown: 2
+  tracks:
+  - part: Leaves
+    order: Turns
+    step: 0.03
+    keys: [ "0, 0", "0.3, 1", "0.6, 1", "0.7, 0" ]
+  - part: Lamps
+    keys: [ "0, 1", "0.3, 1.2", "0.6, 1.2", "0.75, 1" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyClack
+    at: [ 0.7 ]
+    from: Leaves
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/sigh.ogg
+    at: [ 0.3 ]
+
+- type: wgShipGesture
+  id: WGGestureLaugh
+  name: wg-ship-gesture-laugh
+  words: wg-ship-gesture-laugh-words
+  icon: face-laugh
+  group: Answers
+  order: 3
+  length: 1.8
+  cooldown: 2
+  tracks:
+  - part: Shiver
+    order: Turns
+    step: 0.2
+    repeat: 2
+    every: 0.7
+    keys: [ "0, 0", "0.04, 1", "0.15, 1", "0.2, 0" ]
+  - part: Lamps
+    order: Turns
+    step: 0.05
+    keys: [ "0, 1", "0.12, 0.8", "0.3, 1" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyClack
+      params:
+        volume: -5
+    at: [ 0, 0.2, 0.4, 0.7, 0.9 ]
+    from: Leaves
+  - part: Voice
+    sound:
+      collection: WGShipBodyTick
+    at: [ 1.6 ]
+    from: Lamps
+
+- type: wgShipGesture
+  id: WGGestureSulk
+  name: wg-ship-gesture-sulk
+  words: wg-ship-gesture-sulk-words
+  icon: face-frown
+  group: Answers
+  order: 4
+  mood: true
+  reach: Ship
+  cost: 2
+  length: 180
+  cooldown: 20
+  tracks:
+  - part: Lamps
+    keys: [ "0, 1", "2, 0.6" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/sigh.ogg
+    at: [ 0.2 ]
+
+- type: wgShipGesture
+  id: WGGestureHello
+  name: wg-ship-gesture-hello
+  words: wg-ship-gesture-hello-words
+  icon: hand
+  group: Answers
+  order: 5
+  length: 1.8
+  cooldown: 2
+  tracks:
+  - part: Doors
+    pick: Nearest
+    keys: [ "0, 0", "0.3, 1", "1.4, 1", "1.8, 0" ]
+  - part: Lamps
+    order: Outward
+    step: 0.05
+    keys: [ "0, 1", "0.3, 0.65", "0.7, 1.2", "1, 1.2", "1.3, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/up.ogg
+    at: [ 0.3 ]
+    from: Doors
+
+- type: wgShipGesture
+  id: WGGestureLookOut
+  name: wg-ship-gesture-look-out
+  words: wg-ship-gesture-look-out-words
+  icon: triangle-exclamation
+  group: Answers
+  order: 6
+  warning: true
+  length: 2
+  cooldown: 5
+  tracks:
+  - part: Lamps
+    order: Outward
+    step: 0.04
+    repeat: 2
+    every: 1.1
+    keys: [ "0, 1", "0.15, 0.55", "0.35, 1.3", "0.6, 1.3", "0.8, 1" ]
+  - part: Voice
+    sound:
+      collection: MetalThud
+      params:
+        volume: 3
+    at: [ 0, 0.17, 1.1, 1.27 ]
+  - part: Shove
+    keys: [ "0, 0", "0.05, 1", "0.1, 0" ]
+
+- type: wgShipGesture
+  id: WGGestureKnockBack
+  name: wg-ship-gesture-knock-back
+  words: wg-ship-gesture-knock-back-words
+  icon: hand-back-fist
+  group: Answers
+  order: 7
+  knockBack: true
+  length: 2.5
+  cooldown: 2
+  tracks:
+  - part: Lamps
+    pick: Nearest
+    keys: [ "0, 1", "0.3, 1.25", "2, 1.25", "2.5, 1" ]
+  - part: Voice
+    sound:
+      collection: MetalThud
+      params:
+        volume: 2
+
+# Pointing and leading
+
+- type: wgShipGesture
+  id: WGGesturePoint
+  name: wg-ship-gesture-point
+  words: wg-ship-gesture-point-words
+  icon: hand-point-right
+  group: Leading
+  order: 0
+  reach: Deck
+  target: Thing
+  route: ToTarget
+  length: 4
+  cooldown: 2
+  tracks:
+  - part: Lamps
+    order: Turns
+    step: 0.12
+    repeat: 3
+    every: 0.9
+    keys: [ "0, 1", "0.1, 1.35", "0.3, 1.35", "0.45, 1" ]
+  - part: Target
+    keys: [ "0.4, 0", "0.8, 1", "3.5, 1", "4, 0" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyTick
+    at: [ 0, 0.12, 0.24, 0.9, 1.02, 1.14 ]
+    from: Lamps
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/ping.ogg
+    at: [ 1.8 ]
+    from: Target
+
+- type: wgShipGesture
+  id: WGGestureFollowMe
+  name: wg-ship-gesture-follow-me
+  words: wg-ship-gesture-follow-me-words
+  icon: route
+  group: Leading
+  order: 1
+  reach: Ship
+  target: Thing
+  route: ToTarget
+  cost: 2
+  length: 60
+  cooldown: 10
+  tracks:
+  - part: Lamps
+    keys: [ "0, 1", "0.5, 0.75" ]
+  - part: Lamps
+    pick: Ahead
+    color: "#ffe2b0"
+    keys: [ "0, 1", "0.3, 1.35" ]
+  - part: Target
+    keys: [ "0, 0", "1, 0.7" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/ping.ogg
+    at: [ 0.3 ]
+    from: Lamps
+
+- type: wgShipGesture
+  id: WGGestureThisOne
+  name: wg-ship-gesture-this-one
+  words: wg-ship-gesture-this-one-words
+  icon: bullseye
+  group: Leading
+  order: 2
+  target: Thing
+  length: 2.8
+  cooldown: 2
+  tracks:
+  - part: Lamps
+    keys: [ "0, 1", "0.4, 0.45", "2.4, 0.45", "2.8, 1" ]
+  - part: Target
+    color: "#70ff70"
+    repeat: 3
+    every: 0.8
+    keys: [ "0, 0", "0.3, 1", "0.7, 0" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/ping.ogg
+    at: [ 0, 0.8, 1.6 ]
+    from: Target
+
+- type: wgShipGesture
+  id: WGGestureNotThatOne
+  name: wg-ship-gesture-not-that-one
+  words: wg-ship-gesture-not-that-one-words
+  icon: ban
+  group: Leading
+  order: 3
+  target: Thing
+  length: 1.6
+  cooldown: 1
+  tracks:
+  - part: Target
+    color: "#ffa040"
+    repeat: 2
+    every: 0.8
+    keys: [ "0, 0", "0.1, 1", "0.45, 1", "0.6, 0" ]
+  - part: Lamps
+    pick: Left
+    keys: [ "0, 1", "0.1, 0.65", "0.35, 0.65", "0.45, 1" ]
+  - part: Lamps
+    pick: Right
+    keys: [ "0.35, 1", "0.45, 0.65", "0.7, 0.65", "0.8, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/buzz.ogg
+    at: [ 0, 0.8 ]
+    from: Target
+
+- type: wgShipGesture
+  id: WGGestureComeHere
+  name: wg-ship-gesture-come-here
+  words: wg-ship-gesture-come-here-words
+  icon: arrows-to-dot
+  group: Leading
+  order: 4
+  reach: Deck
+  route: ToView
+  length: 2.4
+  cooldown: 2
+  tracks:
+  - part: Lamps
+    order: Turns
+    step: 0.12
+    repeat: 2
+    every: 0.9
+    keys: [ "0, 1", "0.1, 1.35", "0.3, 1.35", "0.45, 1" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyTick
+    at: [ 0, 0.12, 0.24, 1.8, 1.95 ]
+
+- type: wgShipGesture
+  id: WGGestureStare
+  name: wg-ship-gesture-stare
+  words: wg-ship-gesture-stare-words
+  icon: eye
+  group: Leading
+  order: 5
+  reach: Ship
+  target: Person
+  length: 20
+  cooldown: 10
+  tracks:
+  - part: Lamps
+    pick: Others
+    radius: 7
+    keys: [ "0, 1", "0.5, 0.8" ]
+  - part: Lamps
+    pick: Nearest
+    radius: 7
+    keys: [ "0, 1", "0.5, 1.35" ]
+
+- type: wgShipGesture
+  id: WGGestureShoo
+  name: wg-ship-gesture-shoo
+  words: wg-ship-gesture-shoo-words
+  icon: door-open
+  group: Leading
+  order: 6
+  target: Person
+  length: 3.6
+  cooldown: 5
+  tracks:
+  - part: Lamps
+    order: Outward
+    step: 0.12
+    keys: [ "0, 1", "0.4, 0.65", "3, 0.65", "3.6, 1" ]
+  - part: Doors
+    pick: Nearest
+    color: "#7fd694"
+    repeat: 4
+    every: 0.8
+    keys: [ "0, 0", "0.2, 1", "0.6, 0" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/puff.ogg
+    at: [ 0, 0.8, 1.6 ]
+    from: Doors
+
+# Care
+
+- type: wgShipGesture
+  id: WGGestureMourning
+  name: wg-ship-gesture-mourning
+  words: wg-ship-gesture-mourning-words
+  icon: dove
+  group: Care
+  order: 0
+  mood: true
+  reach: Ship
+  target: Maybe
+  cost: 2
+  length: 600
+  cooldown: 60
+  tracks:
+  - part: Lamps
+    pick: Others
+    keys: [ "0, 1", "3, 0.45" ]
+  - part: Lamps
+    pick: Nearest
+    keys: [ "0, 1", "3, 1.1" ]
+
+- type: wgShipGesture
+  id: WGGestureEmbrace
+  name: wg-ship-gesture-embrace
+  words: wg-ship-gesture-embrace-words
+  icon: hand-holding-heart
+  group: Care
+  order: 1
+  target: Person
+  length: 60
+  cooldown: 20
+  tracks:
+  - part: Lamps
+    keys: [ "0, 1", "1, 0.7" ]
+  - part: Lamps
+    radius: 3.2
+    color: "#ffc890"
+    keys: [ "0, 1", "1, 1.2" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/purr.ogg
+      params:
+        volume: -4
+    at: [ 1, 5, 9, 13 ]
+
+# Ship to ship
+
+- type: wgShipGesture
+  id: WGGestureDipTheLights
+  name: wg-ship-gesture-dip-the-lights
+  words: wg-ship-gesture-dip-the-lights-words
+  icon: ship
+  group: Ships
+  order: 0
+  reach: Ship
+  outside: true
+  cost: 2
+  length: 1.5
+  cooldown: 5
+  tracks:
+  - part: Lamps
+    keys: [ "0, 1", "0.5, 0.4", "1, 0.4", "1.5, 1" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyTick
+    at: [ 0, 1 ]
+
+- type: wgShipGesture
+  id: WGGestureWag
+  name: wg-ship-gesture-wag
+  words: wg-ship-gesture-wag-words
+  icon: dog
+  group: Ships
+  order: 1
+  reach: Ship
+  outside: true
+  cost: 2
+  length: 1.2
+  cooldown: 5
+  tracks:
+  - part: Plumes
+    pick: Left
+    repeat: 2
+    every: 0.8
+    keys: [ "0, 0", "0.05, 1", "0.3, 1", "0.35, 0" ]
+  - part: Plumes
+    pick: Right
+    keys: [ "0.4, 0", "0.45, 1", "0.7, 1", "0.75, 0" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/puff.ogg
+      params:
+        volume: 4
+    at: [ 0, 0.4, 0.8 ]
+    from: Plumes
+
+- type: wgShipGesture
+  id: WGGestureBareTeeth
+  name: wg-ship-gesture-bare-teeth
+  words: wg-ship-gesture-bare-teeth-words
+  icon: teeth-open
+  group: Ships
+  order: 2
+  reach: Ship
+  outside: true
+  cost: 2
+  length: 3
+  cooldown: 10
+  tracks:
+  - part: Doors
+    color: "#ff4030"
+    keys: [ "0, 0", "0.2, 1", "2.4, 1", "3, 0" ]
+  - part: Lamps
+    keys: [ "0, 1", "0.3, 0.75", "2.4, 0.75", "3, 1" ]
+  - part: Shiver
+    keys: [ "0.3, 0", "0.4, 0.8", "1.4, 0.8", "1.5, 0" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyClack
+      params:
+        volume: -4
+    at: [ 0.3, 0.6, 0.9, 1.2 ]
+    from: Leaves
+  - part: Voice
+    sound:
+      collection: WGShipBodyGroan
+    at: [ 0.3 ]
+
+- type: wgShipGesture
+  id: WGGestureDockKiss
+  name: wg-ship-gesture-dock-kiss
+  words: wg-ship-gesture-dock-kiss-words
+  icon: heart
+  group: Ships
+  order: 3
+  reach: Ship
+  outside: true
+  length: 1.8
+  cooldown: 5
+  tracks:
+  - part: Doors
+    color: "#ffb0b8"
+    keys: [ "0, 0", "1, 1", "1.8, 0" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyClack
+    at: [ 1.2, 1.35 ]
+    from: Doors
+
+- type: wgShipGesture
+  id: WGGesturePlayDead
+  name: wg-ship-gesture-play-dead
+  words: wg-ship-gesture-play-dead-words
+  icon: skull
+  group: Ships
+  order: 4
+  mood: true
+  reach: Ship
+  outside: true
+  cost: 2
+  length: 60
+  cooldown: 30
+  tracks:
+  - part: Lamps
+    order: Turns
+    step: 0.1
+    keys: [ "0, 1", "1.5, 0.35" ]
+  - part: Lamps
+    pick: Nearest
+    repeat: 11
+    every: 5
+    keys: [ "2.5, 0.35", "3.2, 0.75", "3.8, 0.35", "5, 0.35" ]
+  - part: Plumes
+    keys: [ "0, 0", "0.5, -1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/sigh.ogg
+    at: [ 0 ]
+
+# What a ship does by itself. Nobody can choose these.
+
+- type: wgShipGesture
+  id: WGGestureFlinch
+  chosen: false
+  reflex: true
+  reach: Ship
+  length: 0.6
+  tracks:
+  - part: Lamps
+    pick: HitSide
+    keys: [ "0, 1", "0.1, 0.4", "0.6, 1" ]
+  - part: Shiver
+    pick: HitSide
+    keys: [ "0, 0", "0.03, 1", "0.2, 0" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyGroan
+    at: [ 0 ]
+    from: Lamps
+  - part: Shove
+    keys: [ "0, 0", "0.05, 0.6", "0.1, 0" ]
+
+- type: wgShipGesture
+  id: WGGestureClench
+  chosen: false
+  reflex: true
+  reach: Ship
+  length: 11
+  tracks:
+  - part: Lamps
+    pick: HitSide
+    keys: [ "0, 1", "0.1, 0.4", "0.6, 0.85", "10, 0.85", "11, 1" ]
+  - part: Shiver
+    pick: HitSide
+    keys: [ "0, 0", "0.03, 1", "0.2, 0" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyGroan
+    at: [ 0 ]
+    from: Lamps
+
+- type: wgShipGesture
+  id: WGGestureGoosebumps
+  chosen: false
+  reflex: true
+  reach: Ship
+  length: 1.8
+  tracks:
+  - part: Shiver
+    keys: [ "0, 0", "0.1, 0.5", "1.5, 0.5", "1.8, 0" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/puff.ogg
+    at: [ 0.2, 1.1 ]
+    from: Leaves
+
+- type: wgShipGesture
+  id: WGGestureFever
+  chosen: false
+  reflex: true
+  length: 9
+  tracks:
+  - part: Lamps
+    color: "#ff9a4a"
+    keys: [ "0, 1", "1, 0.88", "8, 0.88", "9, 1" ]
+
+- type: wgShipGesture
+  id: WGGesturePurr
+  chosen: false
+  reflex: true
+  length: 8
+  tracks:
+  - part: Lamps
+    color: "#ffe2b0"
+    keys: [ "0, 1", "2, 1.06", "6, 1.06", "8, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/purr.ogg
+      params:
+        volume: -6
+    at: [ 0.5, 4 ]
+
+- type: wgShipGesture
+  id: WGGestureEarsUp
+  chosen: false
+  reflex: true
+  reach: Ship
+  length: 1.4
+  tracks:
+  - part: Lamps
+    radius: 6
+    keys: [ "0, 1", "0.2, 1.2", "1, 1.2", "1.4, 1" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyTick
+    at: [ 0 ]
+
+- type: wgShipGesture
+  id: WGGestureWaking
+  words: wg-ship-gesture-waking-words
+  chosen: false
+  reflex: true
+  reach: Ship
+  length: 7
+  tracks:
+  - part: Lamps
+    order: Outward
+    step: 0.15
+    before: 0.45
+    keys: [ "0, 0.45", "0.4, 1.2", "0.9, 1" ]
+  - part: Doors
+    order: Outward
+    step: 0.15
+    keys: [ "0.2, 0", "0.4, 1", "1, 0" ]
+  - part: Shiver
+    order: Outward
+    step: 0.15
+    keys: [ "0.2, 0", "0.25, 0.6", "0.4, 0" ]
+  - part: Screens
+    keys: [ "5, 0", "5.4, 1", "7, 0" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/sigh.ogg
+    at: [ 0 ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/up.ogg
+    at: [ 5.2 ]
+    from: Screens
+
+- type: wgShipGesture
+  id: WGGestureSleep
+  words: wg-ship-gesture-sleep-words
+  chosen: false
+  reflex: true
+  mindless: true
+  reach: Ship
+  length: 3.5
+  tracks:
+  - part: Lamps
+    order: Inward
+    step: 0.1
+    keys: [ "0, 1", "0.5, 0.6", "2.5, 0.6", "3.5, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/sigh.ogg
+    at: [ 0.5 ]
+
+- type: wgShipGesture
+  id: WGGestureLastBreath
+  words: wg-ship-gesture-last-breath-words
+  chosen: false
+  reflex: true
+  mindless: true
+  reach: Ship
+  length: 8
+  tracks:
+  - part: Lamps
+    order: Inward
+    step: 0.15
+    keys: [ "0, 1", "0.6, 0.35", "5, 0.35", "8, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/sigh.ogg
+      params:
+        volume: 3
+    at: [ 0, 2, 4 ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyGroan
+    at: [ 3 ]
+
+- type: wgShipGesture
+  id: WGGestureBrace
+  chosen: false
+  reflex: true
+  reach: Ship
+  length: 0.8
+  tracks:
+  - part: Shiver
+    keys: [ "0, 0", "0.1, 1", "0.6, 1", "0.8, 0" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyGroan
+    at: [ 0 ]
+    from: Leaves
+
+- type: wgShipGesture
+  id: WGGestureBreatheOut
+  chosen: false
+  reflex: true
+  reach: Ship
+  length: 2.5
+  tracks:
+  - part: Lamps
+    keys: [ "0, 1", "1, 0.8", "2.5, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/sigh.ogg
+    at: [ 0 ]
+
+- type: wgShipGesture
+  id: WGGestureGlow
+  chosen: false
+  reflex: true
+  length: 1.6
+  tracks:
+  - part: Lamps
+    radius: 3
+    color: "#ffe2b0"
+    keys: [ "0, 1", "0.3, 1.2", "1, 1.2", "1.6, 1" ]
+
+- type: wgShipGesture
+  id: WGGestureLeanIn
+  chosen: false
+  reflex: true
+  length: 60
+  tracks:
+  - part: Lamps
+    pick: Nearest
+    color: "#ffe2b0"
+    keys: [ "0, 1", "0.8, 1.2" ]
+
+- type: wgShipGesture
+  id: WGGestureHighFive
+  chosen: false
+  reflex: true
+  length: 0.8
+  tracks:
+  - part: Lamps
+    radius: 4
+    keys: [ "0, 1", "0.1, 1.35", "0.4, 1.35", "0.6, 1" ]
+  - part: Shiver
+    pick: Nearest
+    keys: [ "0, 0", "0.03, 1", "0.2, 0" ]
+  - part: Voice
+    sound:
+      collection: WGShipBodyClack
+      params:
+        volume: 2
+    at: [ 0.05 ]
+
+- type: wgShipGesture
+  id: WGGestureWince
+  chosen: false
+  reflex: true
+  length: 0.6
+  tracks:
+  - part: Lamps
+    radius: 3
+    keys: [ "0, 1", "0.1, 0.6", "0.5, 1" ]
+  - part: Voice
+    sound:
+      path: /Audio/_WG/ShipBody/low.ogg
+    at: [ 0.05 ]

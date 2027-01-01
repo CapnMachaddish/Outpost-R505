@@ -1,0 +1,4 @@
+- files: ["square.svg.192dpi.png", "square-check.svg.192dpi.png"]
+  license: "CC-BY-4.0"
+  copyright: "Font Awesome Free 6.7.2 icons by Fonticons, Inc. (https://fontawesome.com), recoloured white and rendered to PNG by Tools/_WG/FontAwesome/font_awesome.py. Full licence in ../LICENSE.txt."
+  source: "https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/regular"

@@ -24,7 +24,9 @@ public sealed class PathPoly : IEquatable<PathPoly>
     private HashSet<PathPoly>? _neighbors; // Mono
 
     [ViewVariables]
-    public HashSet<PathPoly> Neighbors => _neighbors ??= []; // Mono
+    // WOLFGATE(Performance): one tile polygon is one object, so it is told apart by that and not by hashing eight fields
+    // public HashSet<PathPoly> Neighbors => _neighbors ??= []; // Mono
+    public HashSet<PathPoly> Neighbors => _neighbors ??= new HashSet<PathPoly>(ReferenceEqualityComparer.Instance);
 
     public bool HasNeighbors => _neighbors is { Count: > 0 }; // Mono
 

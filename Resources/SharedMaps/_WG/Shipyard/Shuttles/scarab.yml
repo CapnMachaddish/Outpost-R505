@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/18/2026 19:40:13
-  entityCount: 2140
+  entityCount: 2141
 maps: []
 grids:
 - 1
@@ -13541,11 +13541,13 @@ entities:
     components:
     - type: Transform
       parent: 1
+      rot: 3.141592653589793 rad
       pos: 0.5,18.5
   - uid: 2127
     components:
     - type: Transform
       parent: 1
+      rot: 3.141592653589793 rad
       pos: 18.5,18.5
 - proto: WGShower
   entities:
@@ -13557,6 +13559,13 @@ entities:
       pos: 4.5,-15.5
     - type: Fixtures
       fixtures: {}
+- proto: WGSpawnBorgAiShip
+  entities:
+  - uid: 2141
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,-6.5
 - proto: WGTetherAnchorEye
   entities:
   - uid: 2129

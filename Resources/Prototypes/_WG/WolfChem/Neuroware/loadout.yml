@@ -1,0 +1,10 @@
+# The pocket stick, among the contractor's trinkets beside the flasks, for bodies with a port.
+- type: loadout
+  id: WGContractorNeurowareStickPersonal
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: WGSyntheticBody
+  price: 0
+  storage:
+    back:
+    - WGNeurowareStickPersonal

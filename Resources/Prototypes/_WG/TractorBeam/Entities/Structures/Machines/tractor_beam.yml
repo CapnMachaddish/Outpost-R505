@@ -6,6 +6,9 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: ShipRepairable
+    repairTime: 15
+    repairCost: 100
   - type: Sprite
     sprite: _WG/TractorBeam/Structures/Machines/tractor_dish.rsi
     state: base
@@ -107,11 +110,14 @@
         volume: -6
 
 - type: entity
-  parent: BaseComputer
+  parent: BaseComputerAiAccess # a ship's AI works it, as it does the guns, until its AI wire is cut
   id: WGComputerTractorBeam
   name: tractor beam control computer
   description: Selects targets and controls powered tractor dishes installed on this vessel. Beam strain shows how hard a target is resisting the lock.
   components:
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
   - type: TractorBeamConsole
   - type: Computer
     board: WGTractorBeamComputerCircuitboard

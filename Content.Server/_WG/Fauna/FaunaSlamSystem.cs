@@ -149,7 +149,7 @@ public sealed partial class FaunaSlamSystem : EntitySystem
                     Math.Abs(Angle.ShortestDistance(ent.Comp.Direction, offset.ToWorldAngle()).Degrees) > halfArc)
                     continue;
 
-                Spawn(proto, coords);
+                SpawnAttachedTo(proto, coords);
             }
         }
     }

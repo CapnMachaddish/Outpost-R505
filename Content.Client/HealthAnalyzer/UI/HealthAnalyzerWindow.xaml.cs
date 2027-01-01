@@ -129,7 +129,7 @@ namespace Content.Client.HealthAnalyzer.UI
                 return;
             }
 
-            SetActiveButtons(_entityManager.HasComponent<TargetingComponent>(_target.Value));
+            SetActiveButtons(_entityManager.TryGetComponent(_target.Value, out TargetingComponent? aim) && aim.TakesLimbHits); // WOLFGATE(LimbTargeting): a cyborg has no limbs to pick
 
             // ReturnButton.Visible = isPart; // WOLFGATE(Wolfmed): UI3 - the return button and its frame are gone with the part-view path.
             PartNameLabel.Visible = isPart;
@@ -170,6 +170,7 @@ namespace Content.Client.HealthAnalyzer.UI
                     out var humanoidAppearanceComponent)
                     ? Loc.GetString(_prototypes.Index<SpeciesPrototype>(humanoidAppearanceComponent.Species).Name)
                     : Loc.GetString("health-analyzer-window-entity-unknown-species-text");
+            SpeciesLabel.ToolTip = _entityManager.System<Content.Shared._WG.BodyRig.BodyRigShapeSystem>().Measurements(_target.Value); // WOLFGATE(CharacterSize): show stature and measured mass
 
             // Basic Diagnostic
 
@@ -180,6 +181,8 @@ namespace Content.Client.HealthAnalyzer.UI
             BloodLabel.Text = !float.IsNaN(msg.BloodLevel)
                 ? $"{msg.BloodLevel * 100:F1} %"
                 : Loc.GetString("health-analyzer-window-entity-unknown-value-text");
+            BloodChemistryRow.Populate(msg, BloodChemistryTitle, BloodChemistryName); // WOLFGATE(BloodChemistry): the blood chemistry, with its treatment while blood is low
+            HemophageRow.Populate(msg); // WOLFGATE(MeridianTraits): a hemophage's tumor and blood reserve
 
             StatusLabel.Text =
                 _entityManager.TryGetComponent<MobStateComponent>(_target.Value, out var mobStateComponent)

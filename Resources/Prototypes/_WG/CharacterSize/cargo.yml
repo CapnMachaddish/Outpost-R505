@@ -1,0 +1,56 @@
+- type: entity
+  id: WGReinforcedChairFlatpack
+  parent: BaseFlatpack
+  components:
+  - type: Flatpack
+    entity: WGReinforcedChair
+
+- type: entity
+  id: WGReinforcedBenchFlatpack
+  parent: BaseFlatpack
+  components:
+  - type: Flatpack
+    entity: WGReinforcedBench
+
+- type: entity
+  id: WGOversizedBedFlatpack
+  parent: BaseFlatpack
+  components:
+  - type: Flatpack
+    entity: WGOversizedBed
+
+- type: entity
+  id: WGOversizedLockerFlatpack
+  parent: BaseFlatpack
+  components:
+  - type: Flatpack
+    entity: WGOversizedLocker
+
+- type: entity
+  id: WGWeighingScaleFlatpack
+  parent: BaseFlatpack
+  components:
+  - type: Flatpack
+    entity: WGWeighingScale
+
+- type: entity
+  id: WGAccommodationKit
+  parent: CrateGenericSteel
+  components:
+  - type: StorageFill
+    contents:
+    - id: WGReinforcedChairFlatpack
+    - id: WGReinforcedBenchFlatpack
+    - id: WGOversizedBedFlatpack
+    - id: WGOversizedLockerFlatpack
+    - id: WGWeighingScaleFlatpack
+
+- type: cargoProduct
+  id: WGAccommodationKit
+  icon:
+    sprite: Objects/Specific/Janitorial/drain.rsi
+    state: icon
+  product: WGAccommodationKit
+  cost: 4000
+  category: cargoproduct-category-name-service
+  group: market

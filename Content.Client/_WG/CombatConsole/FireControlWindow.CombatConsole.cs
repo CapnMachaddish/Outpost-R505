@@ -171,10 +171,9 @@ public sealed partial class FireControlWindow
             button.SetWidth = 72;
             button.AddStyleClass("WgCompact");
             button.Margin = new Thickness(0);
+            button.VerticalAlignment = VAlignment.Center;
         }
-        var footer = Row(IFFToggle, IFFDetailedToggle);
-        footer.HorizontalExpand = false;
-        footer.HorizontalAlignment = HAlignment.Right;
+        var footer = Row(WgMotionGauges(), IFFToggle, IFFDetailedToggle);
         var body = Column(header, instruments, footer);
         body.Margin = new Thickness(10);
         body.HorizontalExpand = body.VerticalExpand = true;
@@ -183,6 +182,15 @@ public sealed partial class FireControlWindow
         Install(this);
         OnWeaponSelectionChanged += WgUpdateSelection;
         WgUpdateSelection();
+    }
+
+    /// <summary>Recalls a group as its button would, doing nothing where the button is disabled.</summary>
+    internal bool WgTryRecallGroup(int slot)
+    {
+        if (slot < 0 || slot >= WGWeaponGroups.Count || _wgRecall[slot].Disabled)
+            return false;
+        WgRecallGroup(slot);
+        return true;
     }
 
     private void WgRecallGroup(int slot)

@@ -142,7 +142,7 @@ public sealed class CavernFallTest
         var uid = EntityUid.Invalid;
 
         await server.WaitPost(() =>
-            uid = entMan.SpawnEntity(proto, new EntityCoordinates(world.Ground, TileCentre(ClimbTile(gate)))));
+            uid = entMan.SpawnAttachedTo(proto, new EntityCoordinates(world.Ground, TileCentre(ClimbTile(gate)))));
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
 
         await server.WaitAssertion(() =>

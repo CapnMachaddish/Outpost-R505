@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Hud;
 using Content.Shared._WG.Wolfmed.Wounds;
@@ -21,7 +22,7 @@ public sealed partial class WGChassisPanelWindow
     private Dictionary<string, WolfmedSyntheticHudLinePrototype>? _linesByText;
 
     /// <summary>Lets the label take the mouse so its tooltip can show.</summary>
-    private static void Hoverable(Control control) => control.MouseFilter = Control.MouseFilterMode.Pass;
+    internal static void Hoverable(Control control) => control.MouseFilter = Control.MouseFilterMode.Pass;
 
     private void InitTips()
     {
@@ -30,23 +31,30 @@ public sealed partial class WGChassisPanelWindow
         OpenBayButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-bay-open"));
         RebootButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-reboot"));
         OverclockButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-overclock-off"));
+        MuteSoftwareButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-mute-software-off"));
+        MuteBatteryButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-mute-battery"));
     }
 
     private void UpdateControlTips(WGChassisPanelState state)
     {
         OpenBayButton.ToolTip = Wrap(Loc.GetString(state.BayOpen ? "wg-chassis-ui-tip-bay-close" : "wg-chassis-ui-tip-bay-open"));
         OverclockButton.ToolTip = Wrap(Loc.GetString(state.Overclocked ? "wg-chassis-ui-tip-overclock-on" : "wg-chassis-ui-tip-overclock-off"));
+        MuteSoftwareButton.ToolTip = Wrap(Loc.GetString(state.MuteSoftware ? "wg-chassis-ui-tip-mute-software-on" : "wg-chassis-ui-tip-mute-software-off"));
     }
 
     private void ApplyPartTips(PartRow row, WGChassisPartEntry entry, string stateTipKey)
     {
+        // A name its player gave it may not fit the column.
+        row.Name.ToolTip = entry.Label.Length > 0 ? entry.Label : null;
         row.State.ToolTip = Wrap(Loc.GetString(stateTipKey));
         row.Load.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-load"));
         row.Faults.ToolTip = entry.Faults.Count == 0
             ? Wrap(Loc.GetString("wg-chassis-ui-tip-faults-none"))
             : string.Join("\n", entry.Faults.Select(FaultTip));
 
-        row.Isolate.ToolTip = Wrap(Loc.GetString(entry.Isolated ? "wg-chassis-ui-tip-restore" : "wg-chassis-ui-tip-isolate"));
+        row.Isolate.ToolTip = Wrap(Loc.GetString(entry.Isolated ? "wg-chassis-ui-tip-restore"
+            : entry.Slot == TargetBodyPart.Groin ? "wg-chassis-ui-tip-isolate-carrier"
+            : "wg-chassis-ui-tip-isolate"));
         row.Detach.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-detach"));
     }
 

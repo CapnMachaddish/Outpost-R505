@@ -21,7 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class ToggleMenuItem : MenuItem
+    public sealed class ToggleMenuItem : MenuItem
     {
         private string name;
         private int itemX;

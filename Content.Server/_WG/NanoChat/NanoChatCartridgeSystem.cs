@@ -18,6 +18,7 @@ using Content.Shared.PDA;
 using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -32,7 +33,7 @@ namespace Content.Server._WG.NanoChat;
 /// hear that channel, as headsets do. Ghosts read delivered messages in chat unless they are sent subtle; admin
 /// ghosts read those too. Group chats (<see cref="NanoChatGroupSystem"/>) reach every member the same way.
 /// </summary>
-public sealed class NanoChatCartridgeSystem : EntitySystem
+public sealed partial class NanoChatCartridgeSystem : EntitySystem
 {
     [Dependency] private CartridgeLoaderSystem _loader = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
@@ -43,6 +44,7 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
     [Dependency] private NanoChatGroupSystem _groups = default!;
     [Dependency] private NanoChatTypingSystem _typing = default!;
     [Dependency] private NanoChatSystem _nanoChat = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private WGPlanetCommsSystem _planetComms = default!;
@@ -221,6 +223,9 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
         }
 
         content = Clean(_typing.Impair(msg.Actor, content), NanoChatMessage.MaxContentLength) ?? content;
+        // The Coda can't be typed out either.
+        content = Clean(Content.Shared._WG.Lattice.WGWrittenTextEvent.Apply(EntityManager, msg.Actor, content),
+            NanoChatMessage.MaxContentLength) ?? content;
 
         if (SharedNanoChatSystem.IsGroup(number))
         {
@@ -414,6 +419,8 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
         var filter = Filter.Empty().AddWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
         if (subtle)
             filter.RemoveWhere(session => !_admin.IsAdmin(session));
+        var hides = EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>();
+        filter.RemoveWhere(session => hides.Hides(session.UserId, sender));
 
         var wrapped = Loc.GetString(subtle ? "nano-chat-ghost-message-subtle" : "nano-chat-ghost-message",
             ("sender", FormattedMessage.EscapeText(senderName ?? string.Empty)),
@@ -471,7 +478,8 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
         if (map == MapId.Nullspace)
             return false;
 
-        var servers = EntityQueryEnumerator<TelecomServerComponent, EncryptionKeyHolderComponent, ApcPowerReceiverComponent, TransformComponent>();
+        // One on a station in stasis still relays.
+        var servers = AllEntityQuery<TelecomServerComponent, EncryptionKeyHolderComponent, ApcPowerReceiverComponent, TransformComponent>();
         while (servers.MoveNext(out _, out var keys, out var power, out var xform))
         {
             if (xform.MapID == map && power.Powered && keys.Channels.Contains(channel))
@@ -523,9 +531,19 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
                 Loc.GetString("nano-chat-new-message-body",
                     ("message", SharedNanoChatSystem.Truncate(message.Content, NotificationMaxLength, " [...]"))),
                 loader);
+            if (loader.NotificationsEnabled)
+                AlertHolder(pda);
         }
 
         UpdateUIForPda(pda);
+    }
+
+    /// <summary>Alerts whoever carries the PDA, at the volume they set; the ringtone is the same for everyone near.</summary>
+    private void AlertHolder(EntityUid pda)
+    {
+        if (_container.TryGetContainingContainer((pda, null, null), out var container)
+            && TryComp<ActorComponent>(container.Owner, out var actor))
+            RaiseNetworkEvent(new NanoChatAlertEvent(), actor.PlayerSession);
     }
 
     /// <summary>Sends a notice to the PDA reading a card, unless its notifications are muted.</summary>

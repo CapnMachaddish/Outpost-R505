@@ -52,10 +52,8 @@ public sealed partial class RoleLoadout
         if (index < 0)
             return;
 
-        loadouts[index] = new Loadout
-        {
-            Prototype = loadouts[index].Prototype,
-            WGGagsColors = GagsColors.Sanitize(colors),
-        };
+        var changed = loadouts[index].WGCopy();
+        changed.WGGagsColors = GagsColors.Sanitize(colors);
+        loadouts[index] = changed;
     }
 }

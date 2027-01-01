@@ -13,3 +13,4 @@
     DoubleEmergencyNitrogenTankFilled: 4294967295 # Frontier: 10<Infinite
     WaterVaporTankFilled: 4294967295 # Goob, Feroxi
     DoubleEmergencyWaterVaporTankFilled: 4294967295 # Goob, Feroxi
+    WGDoubleEmergencyPlasmaTankFilled: 10 # WOLFGATE(InnateOrgans): refills for plasma lungs; limited, as plasma burns and sells

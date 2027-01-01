@@ -127,7 +127,7 @@ public sealed class WolfmedPainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var pain = entities.System<PainSystem>();
 
             // M1a (P13): the body's pain is the sum of its parts, so the pain goes on the torso; a direct set on
@@ -184,7 +184,7 @@ public sealed class WolfmedPainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedPainShockBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedPainShockBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var pain = entities.System<PainSystem>();
@@ -249,8 +249,8 @@ public sealed class WolfmedPainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var control = entities.SpawnEntity("WolfmedPainControlBody", map.GridCoords);
-            var traited = entities.SpawnEntity("WolfmedHighPainThresholdBody", map.GridCoords);
+            var control = entities.SpawnAttachedTo("WolfmedPainControlBody", map.GridCoords);
+            var traited = entities.SpawnAttachedTo("WolfmedHighPainThresholdBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var pain = entities.System<PainSystem>();
@@ -292,7 +292,7 @@ public sealed class WolfmedPainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedPainNumbBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedPainNumbBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var pain = entities.System<PainSystem>();

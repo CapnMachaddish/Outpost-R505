@@ -12,6 +12,9 @@ get the staff ahelp window and receive and answer only gameplay ahelps; they can
 who has none, which makes it a gameplay one. Every ahelp line, in game and on Discord, is tagged `(GAMEPLAY)` or
 `(PLAYER)`. Categories reset at round restart.
 
+The picker has a third entry, **How Do I…?**, for the MentorHelp module: text sent under it goes to Mentor Help
+instead of staff (`AHelpCategorySelector.HowTo`).
+
 Admin chat and admin alerts now go only to `ADMINCHAT` holders (the client already hid them from everyone else), so
 an event-only rank never receives them.
 
@@ -56,7 +59,7 @@ Entry points: `AdminFlags.Event`, `EventChatCommand` (`esay`), `ChatManager.Send
 - [`Content.Client/Chat/Managers/ChatManager.cs`](../../../Content.Client/Chat/Managers/ChatManager.cs): event staff chat
 - [`Content.Client/UserInterface/Systems/Bwoink/AHelpUIController.cs`](../../../Content.Client/UserInterface/Systems/Bwoink/AHelpUIController.cs)
   - event staff get the staff window
-  - send the picked category
+  - send the picked category, from either player window
   - ahelp category picker
   - ahelp category picker above the chat
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): event staff see / filter esay

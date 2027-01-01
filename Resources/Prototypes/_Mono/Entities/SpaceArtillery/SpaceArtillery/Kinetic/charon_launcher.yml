@@ -98,10 +98,15 @@
 - type: entity
   id: WeaponTurretCharonReload
   name: M381 CHARON mass driver
-  parent: [WeaponTurretCharonBase, BallisticArtilleryUnanchorableCartridge]
+  # WOLFGATE(Weapons): sold and dropped as a flatpack (M381Flatpack), so it must unwrench
+  # parent: [WeaponTurretCharonBase, BallisticArtilleryUnanchorableCartridge]
+  parent: [WeaponTurretCharonBase, BallisticArtilleryCartridge]
   suffix: Spinal, T4
   description: A capital-class railgun that fires a massive slug at extreme velocity, capable of catastrophic damage to enemy ships. Heavy linear accelerator, can be remotely activated or linked up to a GCS.
   components:
+  # WOLFGATE(Weapons): a spinal gun takes as long to wrench as the other heavy guns, not the cartridge base's 10 s
+  - type: Anchorable
+    delay: 30
   - type: BallisticAmmoProvider
     whitelist:
       tags:

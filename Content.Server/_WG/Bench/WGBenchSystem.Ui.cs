@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Contracts;
 using Content.Server.CartridgeLoader;
 using Content.Shared._WG.Bench;
 using Content.Shared._WG.CCVar;
@@ -12,6 +13,8 @@ namespace Content.Server._WG.Bench;
 public sealed partial class WGBenchSystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
+
+    private int _benchSequence;
 
     private void OnCartridgeReady(Entity<WGBenchCartridgeComponent> ent, ref CartridgeUiReadyEvent args)
     {
@@ -43,11 +46,20 @@ public sealed partial class WGBenchSystem
         PushTerminal(ent, args.Actor);
     }
 
-    /// <summary>Carries out a button press from the app or terminal. Everything but a refresh needs a judge.</summary>
+    /// <summary>Carries out a button press from the app or terminal. Everything but a refresh and paying one's own debt needs a judge.</summary>
     private void Handle(EntityUid actor, WGBenchAction action)
     {
         if (action is WGBenchRefreshAction)
             return;
+
+        if (action is WGBenchPayAction)
+        {
+            var owed = PayDebt(actor, out var paid);
+            _popup.PopupEntity(paid > 0
+                ? Loc.GetString("wg-bench-pay-done", ("amount", paid), ("owed", owed))
+                : Loc.GetString("wg-bench-pay-nothing"), actor, actor);
+            return;
+        }
 
         if (!IsJudge(actor))
         {
@@ -57,6 +69,10 @@ public sealed partial class WGBenchSystem
 
         switch (action)
         {
+            case WGBenchRespondAction respond:
+                var refused = EntityManager.System<WGContractSystem>().TakeDispatch(actor, respond.Id);
+                _popup.PopupEntity(refused ?? Loc.GetString("wg-bench-dispatch-accepted"), actor, actor);
+                break;
             case WGBenchIssueAction issue:
                 var offender = GetEntity(issue.Offender);
                 WGBenchTicket? ticket = null;
@@ -92,13 +108,14 @@ public sealed partial class WGBenchSystem
             && distance <= range;
     }
 
-    /// <summary>What one viewer sees: the laws always, the ledger and nearby people only for a judge.</summary>
+    /// <summary>What one viewer sees: the laws and their own debt always, the ledger and nearby people only for a judge.</summary>
     public WGBenchUiState State(EntityUid viewer)
     {
         var judge = IsJudge(viewer);
         var state = new WGBenchUiState
         {
             Judge = judge,
+            Owed = TryComp<ActorComponent>(viewer, out var actor) ? Owed(actor.PlayerSession.UserId) : 0,
             Ordinances = _ordinances.Select(o => new WGBenchOrdinanceView
             {
                 Id = o.Id, Title = o.Title, Text = o.Text, Fine = o.Fine, Level = o.Level, PostedBy = o.PostedBy,
@@ -107,6 +124,8 @@ public sealed partial class WGBenchSystem
 
         if (!judge)
             return state;
+
+        EntityManager.System<WGContractSystem>().FillDispatch(viewer, state);
 
         // The same reach Issue allows, so whoever is listed can be ticketed and someone stepping back stays listed.
         foreach (var person in _lookup.GetEntitiesInRange<ActorComponent>(Transform(viewer).Coordinates, _cfg.GetCVar(BenchCVars.Range) + IssueSlack))
@@ -134,10 +153,14 @@ public sealed partial class WGBenchSystem
     private void PushCartridge(EntityUid loader)
     {
         var holder = Transform(loader).ParentUid;
-        if (!TryComp<ActorComponent>(holder, out var actor))
+        if (!TryComp<ActorComponent>(holder, out var actor)
+            || !TryComp<CartridgeLoaderComponent>(loader, out var cartridge)
+            || !_ui.GetActors(loader, cartridge.UiKey).Contains(holder))
             return;
 
-        _cartridgeLoader.UpdateCartridgeUiState(loader, State(holder), actor.PlayerSession);
+        var sequence = ++_benchSequence;
+        RaiseNetworkEvent(new WGBenchPrivateState(sequence, GetNetEntity(loader), GetNetEntity(holder), State(holder)), actor.PlayerSession);
+        _cartridgeLoader.UpdateCartridgeUiState(loader, new WGBenchRefresh(sequence), loader: cartridge);
     }
 
     private void PushTerminal(EntityUid terminal, EntityUid viewer)

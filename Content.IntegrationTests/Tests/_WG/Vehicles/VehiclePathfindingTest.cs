@@ -33,7 +33,7 @@ public sealed class VehiclePathfindingTest
             for (var x = 0; x < 32; x++)
             for (var y = 0; y < 12; y++)
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            tank = em.SpawnEntity("VehicleSPPTank", new EntityCoordinates(grid, StartX, StartY));
+            tank = em.SpawnAttachedTo("VehicleSPPTank", new EntityCoordinates(grid, StartX, StartY));
         });
         await server.WaitRunTicks(30);
 
