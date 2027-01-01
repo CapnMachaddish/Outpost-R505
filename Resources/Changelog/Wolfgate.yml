@@ -19613,3 +19613,10 @@ Entries:
   id: 110234
   time: '2027-01-01T13:41:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1603
+- author: MacaroniCritter
+  changes:
+    - type: Tweak
+      message: Updates the Natisk Ship.
+  id: 110235
+  time: '2027-01-01T13:43:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1026
