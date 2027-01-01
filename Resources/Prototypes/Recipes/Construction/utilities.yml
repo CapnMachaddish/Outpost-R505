@@ -331,7 +331,7 @@
   description: An air alarm. Alarms... air?
   icon:
     sprite: Structures/Wallmounts/air_monitors.rsi
-    state: alarm0
+    state: base # WOLFGATE: alarm0 is only the indicator lights now
   placementMode: SnapgridCenter
   objectType: Structure
   canRotate: true

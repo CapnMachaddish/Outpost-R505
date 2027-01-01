@@ -893,10 +893,28 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/Entities/Structures/Machines/chemistry.yml`](../../Resources/Prototypes/Entities/Structures/Machines/chemistry.yml): a tabletop machine's fixture, so it anchors on tables and counters like the grinder
 - [`Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml`](../../Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/Entities/Structures/Machines/smartfridge.yml`](../../Resources/Prototypes/Entities/Structures/Machines/smartfridge.yml): taking it apart deleted everything inside
+- [`Resources/Prototypes/Entities/Structures/Power/chargers.yml`](../../Resources/Prototypes/Entities/Structures/Power/chargers.yml): say what the slot takes
 - [`Resources/Prototypes/Entities/Structures/Specific/Atmospherics/vox.yml`](../../Resources/Prototypes/Entities/Structures/Specific/Atmospherics/vox.yml): a gas missing from this list crashed the air alarm UI
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml`](../../Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml)
+  - describe the alarm's function
+  - use the resprited monitor indicator layer
   - this sprite's alarm1 is amber and alarm2 red, the other way round from upstream's
+  - apply the power state to the indicator
+  - align the alarm with the monitor sprite
+  - draw the monitor casing behind the indicator
+  - bind the indicator to the visualizer
+  - clarify the assembly's state
+  - align the assembly with the monitor sprite
+  - the xeno art was not redrawn, so it keeps its old position
   - the xeno sprite keeps upstream's colours, alarm1 red and alarm2 amber
+- [`Resources/Prototypes/Entities/Structures/Wallmounts/fire_alarm.yml`](../../Resources/Prototypes/Entities/Structures/Wallmounts/fire_alarm.yml)
+  - clarify the alarm's use
+  - keep the alarm state visible in low light
+  - the alert level light goes over fire_off, which would hide it
+  - clarify the assembly's state
+  - the resprited fire_b2 sits 8 px off this frame
+  - the xeno art was not redrawn, so it keeps its old position
+  - the xeno frames line up, so it keeps showing its electronics
 - [`Resources/Prototypes/Entities/Structures/Windows/plasma.yml`](../../Resources/Prototypes/Entities/Structures/Windows/plasma.yml): the grille under a window without this tag is live
 - [`Resources/Prototypes/Entities/Structures/Windows/plastitanium.yml`](../../Resources/Prototypes/Entities/Structures/Windows/plastitanium.yml): the grille under a window without this tag is live
 - [`Resources/Prototypes/Entities/Structures/Windows/reinforced.yml`](../../Resources/Prototypes/Entities/Structures/Windows/reinforced.yml): the grille under a window without this tag is live
@@ -923,6 +941,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_binary.yml`](../../Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_binary.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_trinary.yml`](../../Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_trinary.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/Recipes/Construction/structures.yml`](../../Resources/Prototypes/Recipes/Construction/structures.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/Recipes/Construction/utilities.yml`](../../Resources/Prototypes/Recipes/Construction/utilities.yml): alarm0 is only the indicator lights now
 - [`Resources/Prototypes/Recipes/Reactions/pyrotechnic.yml`](../../Resources/Prototypes/Recipes/Reactions/pyrotechnic.yml)
   - only a batch overheated past 400 K explodes, so a controlled one can be made
   - the explosion popup shows only when it explodes

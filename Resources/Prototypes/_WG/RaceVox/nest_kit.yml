@@ -109,7 +109,7 @@
   suffix: Vox nest
   components:
   - type: AtmosAlarmableVisuals
-    layerMap: "airAlarmBase"
+    layerMap: "airAlarmIndicator"
     alarmStates:
       Normal: alarm1
       Warning: alarm1
