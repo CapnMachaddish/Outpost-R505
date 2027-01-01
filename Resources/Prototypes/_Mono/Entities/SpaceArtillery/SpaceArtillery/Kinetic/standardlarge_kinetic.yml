@@ -543,7 +543,7 @@
   - type: Gun
     projectileSpeed: 290
     minAngle: 0
-    maxAngle: 7
+    maxAngle: 5 # WOLFGATE(Weapons): reduce Longbow spread
     fireRate: 6
     recoil: 15
     burstCooldown: 4

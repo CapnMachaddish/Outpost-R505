@@ -529,7 +529,11 @@ The chips and rounds are defined in `lawbringer_upgrades.yml`.
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml)
   - a blast this small makes no explosion effect or sound, so the hit shows one
   - the wide circle is for rounds and things adrift, not for people behind a hull
-- [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml): refill from linked ammo loaders after each shot
+  - Longbow range from 1160 m to 1508 m
+  - guided Longbow round reaches about 1500 m
+- [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml)
+  - refill from linked ammo loaders after each shot
+  - reduce Longbow spread
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml)
   - give judges attachments
   - Fabricate the Lawbringer and its chips at the Caelestinus security techfab
