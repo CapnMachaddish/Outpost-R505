@@ -32,7 +32,7 @@ public sealed class WGLatticeTrespassTest
             station = entities.EntityQuery<WGLatticeAnchorStationComponent>().First().Owner;
             var core = entities.GetComponent<WGLatticeAnchorStationComponent>(station).Core;
             var at = entities.GetComponent<TransformComponent>(core).Coordinates.Offset(new Vector2(2f, 0f));
-            mob = entities.SpawnEntity("MobHuman", at);
+            mob = entities.SpawnAttachedTo("MobHuman", at);
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -43,8 +43,8 @@ public sealed class WGLatticeTrespassTest
             Assert.That(comp.Trespassers.ContainsKey(mob), Is.True, "a player aboard an anchor station wasn't named.");
 
             // On open deck, away from the station's walls.
-            var hauler = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var scion = entities.SpawnEntity("WGMonolithScion", map.GridCoords);
+            var hauler = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var scion = entities.SpawnAttachedTo("WGMonolithScion", map.GridCoords);
             entities.System<SharedTransformSystem>().Unanchor(scion);
             var pulling = entities.System<PullingSystem>();
             Assert.That(pulling.TryStartPull(hauler, scion), Is.True);
@@ -53,7 +53,7 @@ public sealed class WGLatticeTrespassTest
             pulling.TryStopPull(scion, entities.GetComponent<PullableComponent>(scion));
             Assert.That(entities.HasComponent<WGHeavyPullingComponent>(hauler), Is.False);
             // Central's anchor won't come loose, and the one who tries is struck.
-            var central = entities.SpawnEntity("WGLatticeCentralAnchor", entities.GetComponent<TransformComponent>(mob).Coordinates);
+            var central = entities.SpawnAttachedTo("WGLatticeCentralAnchor", entities.GetComponent<TransformComponent>(mob).Coordinates);
             var tamper = new UnanchorAttemptEvent(mob, mob);
             entities.EventBus.RaiseLocalEvent(central, tamper);
             Assert.That(tamper.Cancelled, Is.True, "Central's anchor could be unbolted.");

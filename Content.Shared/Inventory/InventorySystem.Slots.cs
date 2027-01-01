@@ -88,9 +88,12 @@ public partial class InventorySystem : EntitySystem
         if (!_prototypeManager.TryIndex(ent.Comp.TemplateId, out InventoryTemplatePrototype? invTemplate))
             return;
 
-        DebugTools.Assert(ent.Comp.Slots.Length == invTemplate.Slots.Length);
+        // WOLFGATE(GearMounts) START: a body's mounts follow its template's slots
+        var slots = WgWithMounts(ent.Comp, invTemplate.Slots);
+        DebugTools.Assert(ent.Comp.Slots.Length == slots.Length);
 
-        ent.Comp.Slots = invTemplate.Slots;
+        ent.Comp.Slots = slots;
+        // WOLFGATE END
 
         var ev = new InventoryTemplateUpdated();
         RaiseLocalEvent(ent, ref ev);

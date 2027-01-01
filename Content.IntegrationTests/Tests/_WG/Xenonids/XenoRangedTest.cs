@@ -30,10 +30,10 @@ public sealed class XenoRangedTest
         await server.WaitAssertion(() =>
         {
             // CMXenoBoiler is abstract; RMCXenoBoiler is the playable boiler
-            var boiler = entities.SpawnEntity("RMCXenoBoiler", map.GridCoords);
-            var spitter = entities.SpawnEntity("CMXenoSpitter", map.GridCoords);
-            var sentinel = entities.SpawnEntity("CMXenoSentinel", map.GridCoords);
-            var burrower = entities.SpawnEntity("CMXenoBurrower", map.GridCoords);
+            var boiler = entities.SpawnAttachedTo("RMCXenoBoiler", map.GridCoords);
+            var spitter = entities.SpawnAttachedTo("CMXenoSpitter", map.GridCoords);
+            var sentinel = entities.SpawnAttachedTo("CMXenoSentinel", map.GridCoords);
+            var burrower = entities.SpawnAttachedTo("CMXenoBurrower", map.GridCoords);
 
             foreach (var xeno in new[] { boiler, spitter, sentinel, burrower })
             {
@@ -71,7 +71,7 @@ public sealed class XenoRangedTest
         var map = await pair.CreateTestMap();
 
         EntityUid boiler = default;
-        await server.WaitPost(() => boiler = entities.SpawnEntity("RMCXenoBoiler", map.GridCoords));
+        await server.WaitPost(() => boiler = entities.SpawnAttachedTo("RMCXenoBoiler", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -108,7 +108,7 @@ public sealed class XenoRangedTest
         var map = await pair.CreateTestMap();
 
         EntityUid burrower = default;
-        await server.WaitPost(() => burrower = entities.SpawnEntity("CMXenoBurrower", map.GridCoords));
+        await server.WaitPost(() => burrower = entities.SpawnAttachedTo("CMXenoBurrower", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

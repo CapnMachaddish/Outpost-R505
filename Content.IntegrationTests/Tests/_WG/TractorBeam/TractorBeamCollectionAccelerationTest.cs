@@ -30,7 +30,7 @@ public sealed class TractorBeamCollectionAccelerationTest
         {
             entities.DeleteEntity(map.Grid);
             var (source, target, emitter, _) = TractorBeamTest.CreateLock(entities, maps, map.MapId);
-            var caught = entities.SpawnEntity(prototype, new MapCoordinates(new Vector2(36, 3), map.MapId));
+            var caught = entities.Spawn(prototype, new MapCoordinates(new Vector2(36, 3), map.MapId));
             var physics = entities.System<SharedPhysicsSystem>();
             var system = entities.System<TractorBeamSystem>();
             var beam = entities.GetComponent<TractorBeamEmitterComponent>(emitter);
@@ -270,7 +270,7 @@ public sealed class TractorBeamCollectionAccelerationTest
         }
         else
         {
-            uid = entities.SpawnEntity("SheetSteel1", new MapCoordinates(position, map));
+            uid = entities.Spawn("SheetSteel1", new MapCoordinates(position, map));
             Assert.That(entities.GetComponent<TransformComponent>(uid).GridUid, Is.Null);
         }
 

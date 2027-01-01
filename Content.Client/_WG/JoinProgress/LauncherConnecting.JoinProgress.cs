@@ -52,7 +52,9 @@ public sealed partial class LauncherConnecting
         _joinProgress.TransferModeReceived += OnJoinTransferMode;
         ConnectFailed += OnJoinConnectFailed;
 
-        OnJoinConnectState(_clientNetManager.ClientConnectState);
+        // After a session this screen opens while the old connection is still closing, which is no attempt to join.
+        if (_clientNetManager.ClientConnectState != ClientConnectionState.Connected)
+            OnJoinConnectState(_clientNetManager.ClientConnectState);
     }
 
     private void StopJoinProgress()
@@ -76,6 +78,7 @@ public sealed partial class LauncherConnecting
     /// <summary>Drops a hung connection and starts over. The engine has no other way out of a stuck handshake.</summary>
     public void ReconnectJoin()
     {
+        StopRejoin();
         if (_clientNetManager.ClientConnectState != ClientConnectionState.NotConnecting)
         {
             JoinTracker.AddLog(Loc.GetString("join-console-log-reconnect"), JoinNow);

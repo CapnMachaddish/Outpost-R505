@@ -33,7 +33,8 @@ internal static class WGCombatSnapshotEquality
             first.UnlimitedSupply != second.UnlimitedSupply || first.Threats != second.Threats ||
             first.Cooldown != second.Cooldown || first.Groups.Length != second.Groups.Length ||
             !first.FlareLaunchers.SetEquals(second.FlareLaunchers) ||
-            !Same(first.WeaponTypes, second.WeaponTypes) || !Same(first.WeaponSupplies, second.WeaponSupplies))
+            !Same(first.WeaponTypes, second.WeaponTypes) || !Same(first.WeaponSupplies, second.WeaponSupplies) ||
+            !Same(first.NextShots, second.NextShots))
             return false;
         for (var i = 0; i < first.Groups.Length; i++)
         {
@@ -63,7 +64,8 @@ internal static class WGCombatSnapshotEquality
                 if (a.Name != b.Name || !a.Coordinates.Equals(b.Coordinates) || !a.Angle.Equals(b.Angle) ||
                     a.Entity != b.Entity || a.GridDockedWith != b.GridDockedWith || a.LabelName != b.LabelName ||
                     a.RadarColor != b.RadarColor || a.HighlightedRadarColor != b.HighlightedRadarColor ||
-                    a.ReceiveOnly != b.ReceiveOnly || a.DockType != b.DockType || a.WgClampedBy != b.WgClampedBy)
+                    a.ReceiveOnly != b.ReceiveOnly || a.DockType != b.DockType || a.WgClampedBy != b.WgClampedBy ||
+                    a.WgDockLocked != b.WgDockLocked)
                     return false;
             }
         }

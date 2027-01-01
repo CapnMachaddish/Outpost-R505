@@ -18,11 +18,11 @@ namespace Content.Server._WG.Augments;
 
 /// <summary>
 /// Gives a body the action of each deployable implant in its parts, and folds the implant's item out into that
-/// side's hand and back. An implant with several items opens a wheel for its owner to pick one from. An EMP folds
+/// side's hand, on a custom body that limb's own, and back. An implant with several items opens a wheel for its owner to pick one from. An EMP folds
 /// the item in and locks the implant until it wears off. An item whose implant keeps its charge comes back out with
 /// the battery it went in with, plus what it recharged meanwhile.
 /// </summary>
-public sealed class WGDeployableImplantSystem : EntitySystem
+public sealed partial class WGDeployableImplantSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -39,6 +39,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
         Subscribe<WGFingerLighterComponent>();
         Subscribe<WGArmLaserComponent>();
         Subscribe<WGHandShieldComponent>();
+        Subscribe<WGGrappleHandComponent>();
         SubscribeNetworkEvent<WGDeployableWheelPickEvent>(OnPick);
     }
 
@@ -93,6 +94,21 @@ public sealed class WGDeployableImplantSystem : EntitySystem
         _audio.PlayPvs(implant.RetractSound, part);
     }
 
+    /// <summary>Folds an implant item away if one of the part's deployables put it out, and returns whether one did.</summary>
+    public bool TryStowItem(EntityUid part, EntityUid item)
+    {
+        foreach (var implant in AllComps<WGDeployableImplantComponent>(part))
+        {
+            if (implant.Deployed != item)
+                continue;
+
+            Stow(part, implant);
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Whether the part's implant may fold an item out into the body's hand.</summary>
     private bool CanDeploy(EntityUid part, EntityUid body)
     {
@@ -127,6 +143,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
         if (implant.Items.Count > 1)
         {
             // The wheel's pick starts the action's delay, not opening it.
+            args.WheelOpened = true;
             if (TryComp<ActorComponent>(body, out var actor))
             {
                 RaiseNetworkEvent(new WGDeployableWheelOpenEvent
@@ -144,7 +161,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
             return;
 
         StoreCharge(implant);
-        args.Handled = _extendable.ToggleExtendable(body, implant.Items[0], side, out implant.Deployed, implant.Deployed);
+        args.Handled = _extendable.ToggleExtendable(body, implant.Items[0], side, out implant.Deployed, implant.Deployed, part: part);
         if (!args.Handled)
             return;
 
@@ -173,7 +190,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
             return false;
 
         WGDeployableImplantComponent? implant = null;
-        foreach (var candidate in EntityManager.GetComponents<WGDeployableImplantComponent>(part))
+        foreach (var candidate in AllComps<WGDeployableImplantComponent>(part))
         {
             if (candidate.ActionEntity == action)
                 implant = candidate;
@@ -196,7 +213,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
             Del(implant.Deployed);
         implant.Deployed = null;
 
-        if (!stow && !_extendable.ToggleExtendable(body, implant.Items[index], side, out implant.Deployed))
+        if (!stow && !_extendable.ToggleExtendable(body, implant.Items[index], side, out implant.Deployed, part: part))
             return false;
 
         RestoreCharge(implant);

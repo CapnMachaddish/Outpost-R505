@@ -57,7 +57,7 @@ public sealed class AvaliChemistryTest
 
         EntityUid Spawn(string group, string species, string reagent)
         {
-            var mob = entMan.SpawnEntity(species, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(species, map.GridCoords);
             subjects[(group, reagent)] = mob;
             return mob;
         }
@@ -132,7 +132,7 @@ public sealed class AvaliChemistryTest
 
         await server.WaitAssertion(() =>
         {
-            var pen = entMan.SpawnEntity("AvaliAutoInjector", map.GridCoords);
+            var pen = entMan.SpawnAttachedTo("AvaliAutoInjector", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pen, "pen", out _, out var solution), Is.True, "The pen has no solution.");
             Assert.Multiple(() =>
             {

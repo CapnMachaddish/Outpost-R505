@@ -31,9 +31,14 @@
   physicalDesc: reagent-physical-desc-sweet
   flavor: cola
   color: "#262019"
+  # WOLFGATE(DrinkPorts) START: fill-level glass sprite from upstream #33570
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/royrogers.rsi
-    state: icon
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  # WOLFGATE END
   metabolisms:
     Drink:
       effects:
@@ -179,9 +184,14 @@
   physicalDesc: reagent-physical-desc-fizzy
   flavor: gingersoda
   color: "#ccb87e"
+  # WOLFGATE(DrinkPorts) START: fill-level glass sprite from upstream #33570
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/sol_dry_glass.rsi
-    state: icon
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  # WOLFGATE END
 
 - type: reagent
   id: ShirleyTemple
@@ -191,9 +201,14 @@
   physicalDesc: reagent-physical-desc-fizzy
   flavor: sweet
   color: "#af2221"
+  # WOLFGATE(DrinkPorts) START: fill-level glass sprite from upstream #33570
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/shirleytemple.rsi
-    state: icon
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  # WOLFGATE END
   metabolisms:
     Drink:
       effects:
@@ -247,6 +262,14 @@
   physicalDesc: reagent-physical-desc-fizzy
   flavor: fourteenlokosoda
   color: "#deb928"
+  # WOLFGATE(DrinkPorts) START: fill-level glass sprite from upstream #33570
+  metamorphicSprite:
+    sprite: Objects/Consumable/Drinks/fourteen_loko_glass.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  # WOLFGATE END
   metabolisms:
     Drink:
       effects:

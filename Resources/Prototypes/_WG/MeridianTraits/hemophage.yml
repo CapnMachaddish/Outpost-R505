@@ -1,64 +1,6 @@
-# Hemophagia, ported from Meridian Rift's quirk. The trait swaps the heart for a pulsating tumor; the tumor makes the
-# body a hemophage and corrupts its liver, lungs and stomach. Only species with ordinary red blood can host it.
-
-- type: trait
-  id: WGHemophagia
-  name: trait-wg-hemophagia-name
-  description: trait-wg-hemophagia-desc
-  category: Quirks
-  speciesBlacklist:
-  - Arachnid
-  - Asakim
-  - Avali
-  - Chitinid
-  - Diona
-  - Gingerbread
-  - Goblin
-  - Hydrakin
-  - Moth
-  - Resomi
-  - Shadekin
-  - Skeleton
-  - Skrell
-  - SlimePerson
-  - Thaven
-  - Vox
-  biotypeBlacklist:
-  - Synthetic
-  mutuallyExclusiveTraits:
-  - WGHemophagiaMasquerade
-  components:
-  - type: WGHemophageTrait
-
-- type: trait
-  id: WGHemophagiaMasquerade
-  name: trait-wg-hemophagia-masquerade-name
-  description: trait-wg-hemophagia-masquerade-desc
-  category: Quirks
-  speciesBlacklist:
-  - Arachnid
-  - Asakim
-  - Avali
-  - Chitinid
-  - Diona
-  - Gingerbread
-  - Goblin
-  - Hydrakin
-  - Moth
-  - Resomi
-  - Shadekin
-  - Skeleton
-  - Skrell
-  - SlimePerson
-  - Thaven
-  - Vox
-  biotypeBlacklist:
-  - Synthetic
-  mutuallyExclusiveTraits:
-  - WGHemophagia
-  components:
-  - type: WGHemophageTrait
-    masquerade: true
+# Hemophagia, ported from Meridian Rift's quirk. It is an organ picked in the character studio (WGHemophageTumor in
+# _WG/InnateOrgans/options.yml): the tumor takes the heart's place, makes the body a hemophage and corrupts its liver,
+# lungs and stomach. Only species with ordinary red blood can host it.
 
 - type: entity
   id: WGOrganHemophageTumor
@@ -83,13 +25,12 @@
     sprite: Mobs/Species/Human/organs.rsi
     heldPrefix: heart
 
-# Wolfgate bodies have no tongue slot; the trait gives the head one for this. Once corrupted it grants Drain Victim.
+# Most Wolfgate bodies have no tongue slot; the tumor gives the head one for this. Once corrupted it grants Drain
+# Victim. Its slot id comes from OrganHumanTongue: the engine asserts on a child that repeats an inherited one.
 - type: entity
   id: WGOrganHemophageTongue
   parent: OrganHumanTongue
   components:
-  - type: Organ
-    slotId: tongue
   - type: Sprite
     sprite: _WG/MeridianTraits/hemophage_organs.rsi
     state: tongue
@@ -157,6 +98,22 @@
       state: drain
     event: !type:WGHemophageDrainActionEvent
 
+# Asks a person in reach to be fed on. The same person can only be asked again after a cooldown on the drainer.
+- type: entity
+  id: WGActionHemophageAskFeed
+  components:
+  - type: EntityTargetAction
+    useDelay: 5
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    whitelist:
+      components:
+      - HumanoidAppearance
+    icon:
+      sprite: _WG/MeridianTraits/hemophage_actions.rsi
+      state: drain
+    event: !type:WGHemophageAskFeedActionEvent
+
 # Alerts
 
 - type: alert
@@ -190,13 +147,75 @@
   name: wg-alert-hemophage-blood-name
   description: wg-alert-hemophage-blood-desc
 
+# Hunger stages. A hemophage has no hunger of its own, so these take the hunger alerts' place.
+- type: alert
+  id: WGHemophageSated
+  category: Hunger
+  icons:
+  - sprite: /Textures/_Crescent/Interface/Alerts/hunger.rsi
+    state: overfed
+  name: wg-alert-hemophage-sated-name
+  description: wg-alert-hemophage-sated-desc
+
+- type: alert
+  id: WGHemophageFed
+  category: Hunger
+  icons:
+  - sprite: /Textures/_WG/MeridianTraits/hemophage_alerts.rsi
+    state: blood6
+  name: wg-alert-hemophage-fed-name
+  description: wg-alert-hemophage-fed-desc
+
+- type: alert
+  id: WGHemophageHungry
+  category: Hunger
+  icons:
+  - sprite: /Textures/_Crescent/Interface/Alerts/hunger.rsi
+    state: peckish
+  name: wg-alert-hemophage-hungry-name
+  description: wg-alert-hemophage-hungry-desc
+
+- type: alert
+  id: WGHemophageStarving
+  category: Hunger
+  icons:
+  - sprite: /Textures/_Crescent/Interface/Alerts/hunger.rsi
+    state: starving
+  name: wg-alert-hemophage-starving-name
+  description: wg-alert-hemophage-starving-desc
+
 - type: alert
   id: WGHemophageSatiated
   icons:
-  - sprite: /Textures/Interface/Alerts/bleed.rsi
-    state: bleed10
+  - sprite: /Textures/_Crescent/Interface/Alerts/thirst.rsi
+    state: overhydrated
   name: wg-alert-hemophage-satiated-name
   description: wg-alert-hemophage-satiated-desc
+
+- type: alert
+  id: WGHemophageDormant
+  icons:
+  - sprite: /Textures/_WG/MeridianTraits/hemophage_actions.rsi
+    state: dormant_on
+  name: wg-alert-hemophage-dormant-name
+  description: wg-alert-hemophage-dormant-desc
+
+- type: alert
+  id: WGHemophageNausea
+  icons:
+  - sprite: /Textures/_WG/Xenonids/Interface/Alerts/xeno_toxins.rsi
+    state: tox1
+  name: wg-alert-hemophage-nausea-name
+  description: wg-alert-hemophage-nausea-desc
+
+- type: alert
+  id: WGHemophageMeal
+  clickEvent: !type:WGHemophageMealAlertEvent
+  icons:
+  - sprite: /Textures/_WG/MeridianTraits/hemophage_actions.rsi
+    state: drain
+  name: wg-alert-hemophage-meal-name
+  description: wg-alert-hemophage-meal-desc
 
 - type: alert
   id: WGHemophageRegen

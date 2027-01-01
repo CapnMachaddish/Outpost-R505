@@ -16,7 +16,8 @@ The first node, and a regrouped one after the last falls, appear far out (16 to 
 space). Later ones fly out as deployments from the standing node nearest the chosen cell, the cell shown contested
 meanwhile; one stopped on the way pays half a node's bounty. A node that has stood its interval gets a sentinel, a
 Wyrm that flies in from the sector edge and circles it, up to a cap by tier; when the node is hit its sentinels go
-after the top attacker and come back three minutes after the last hit. Breaking a node (its lead out of the fight)
+after the greatest threat near it (ShipTactics' `TopThreat`: the ship that has lately done the node and its sentinels
+the most damage, a big hull counting for more) and come back three minutes after the last hit. Breaking a node (its lead out of the fight)
 frees its cells and pays `nodeBounty[tier]` times one plus half a sentinel alive, to those who hit it or its sentinels,
 with a fifth for the ships that stood by. A sweep or sentinel killed pays the sweep bounty, and a sweep frees the cell
 it died in. Every spesos bounty is multiplied by the `population` bracket's `bountyScale` and grows by
@@ -24,17 +25,41 @@ it died in. Every spesos bounty is multiplied by the `population` bracket's `bou
 `nodeVoucher` (node, deployment, dreadnought) or `sweepVoucher` (anything else), unless it still holds one. A crewed ship that stays `interdictDwell` in ADS space has the nearest sweep sent to hold beside it and
 query it.
 
+A sweep or interdictor is a Wyrm with a `WGAdsRazor` fighter on `Escort`, so a pack has a light ship to send after one
+that outranges it. The encounter breaks with its Wyrm, and the Razor turns for home.
+
+ADS crews are numob mobs with traits of their own, named on `WGCrewProfileAds`. On foot `WGAdsAutomaton`
+(`Resources/Prototypes/_WG/AdsIncursion/numob.yml`) lets them see in the dark and never duck between bursts. A wrecked
+automaton sells for 3,000 thalers (`MobPrice` on `WGMobCrewBodyIpc`). Their
+ships fight by `WGShipDoctrineMachine` (ShipTactics): every unit alike, with no runs, no temper and no pack retreat,
+though a single ship still falls back while its hull is under 0.5 or its shield is down. Two or more sweeps and
+sentinels sent at one ship shadow it until all are in place, for 20 s at most (a lone ship goes straight in), enclose it, take stations as two wings, cross its bow
+or pin it between a line and a strike group, shoot only for its engines and send half their small ships ahead of
+one that runs. A big ADS hull turns an undamaged side to its target like any line ship.
+
 Emergencies (`.Hijack`) pull sweeps off patrol, past the leash and out of held space: an ADS hull seized by boarders
 goes on the campaign's `Stolen` list and has the three nearest sweeps, at any range, sent to destroy it, made up again
 every 30 s until it is broken or back in ADS hands; an ADS ship fired on, tampered with by a boarder, or with a
 crewman downed by a player has two sent after the attacking vessel, or the nearest ship within 1.5 km taken for the
-boarders', or one sent to hold beside it when there is none. With no sweep in reach the nearest node launches one. A
+boarders', or one sent to hold beside it when there is none. With no sweep in reach the nearest node launches one, 3 to
+5 km from the fight on the node's side and clear of a battle hot enough to hold spawns back (`BattleLoad`), and it flies
+in; launched beside the node it would start inside the fight, where the encounter system refuses to spawn it. Nothing
+is sent after a vessel already disabled or docked at a station (the emergency sends one to hold beside the ship
+instead), and an emergency launches no new sweep once six are hunting or the live sweeps number the patrol cap plus six;
+sweeps already out can still be pulled onto a hunt. A long fight can't pile up sweeps (report 2024). A
 hunt ends when its target is out of the fight, docked at a station or back in ADS hands, and one after anything but a
 stolen hull after ten minutes.
 
-Every ADS zone interrogates (`zoneTargets: Interrogate`, `WGEncounterInterrogationSystem` in `Encounters`): each crewed
-player ship in a warning zone is hailed and asked whether it is a threat. Only a ship that answers YES or fires on the
-ADS is warned off and fired on; NO leaves it alone for 15 minutes, no answer for 3. The crews are bare IPC automatons,
+Every ADS zone interrogates (`zoneTargets: Interrogate`, `WGEncounterInterrogationSystem` in `Encounters`): each
+unknown crewed player ship in a warning zone is hailed and scanned before it is asked whether it is a threat.
+`WGAdsThreatScanSystem` registers ordered scan rules with a detector, result line, scan duration and engagement grace;
+Tajaran life signs are the first rule, followed by living xenos and Chimeras under a generic hostile-lifeform result.
+A match plays a scan line, reports the result, then declares the vessel after
+the configured grace. A clear scan is followed by the question and YES/NO choices. Attackers are remembered
+round-wide, while each ADS grid separately remembers which vessels attacked it. That same grid attacks its known
+attacker on warning-zone entry without another hail; other ADS ships hail and scan first, then declare a known
+attacker hostile. A YES answer declares a threat. NO leaves it alone for 15 minutes, no answer for 3.
+The crews are bare IPC automatons,
 immune to vacuum, with their guns in the belt and back slots.
 
 Rocks in held space are protected (`.Mining`). A crewed ship with a mining beam on one is warned once; a ship that stops
@@ -107,6 +132,8 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 - [`Content.Server/_WG/AdsIncursion/Systems/WGAdsCampaignSystem.Spread.cs`](Systems/WGAdsCampaignSystem.Spread.cs)
 - [`Content.Server/_WG/AdsIncursion/Systems/WGAdsCampaignSystem.Sweeps.cs`](Systems/WGAdsCampaignSystem.Sweeps.cs)
 - [`Content.Server/_WG/AdsIncursion/Systems/WGAdsCampaignSystem.Threat.cs`](Systems/WGAdsCampaignSystem.Threat.cs)
+- [`Content.Server/_WG/AdsIncursion/Systems/WGAdsThreatScanSystem.cs`](Systems/WGAdsThreatScanSystem.cs)
+- [`Content.Server/_WG/AdsIncursion/Systems/WGEncounterInterrogationSystem.Ads.cs`](Systems/WGEncounterInterrogationSystem.Ads.cs)
 
 ### Shared
 
@@ -138,9 +165,11 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 - [`Resources/Prototypes/_WG/AdsIncursion/guidebook.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/guidebook.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/manifests.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/manifests.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/names.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/names.yml)
+- [`Resources/Prototypes/_WG/AdsIncursion/numob.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/numob.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/profiles.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/profiles.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/speech_verbs.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/speech_verbs.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/standing.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/standing.yml)
+- [`Resources/Prototypes/_WG/AdsIncursion/turrets.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/turrets.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/vessels.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/vessels.yml)
 
 ### Localization
@@ -155,6 +184,7 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 ### Shared maps
 
 - [`Resources/SharedMaps/_WG/AdsIncursion/nebula.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/nebula.yml)
+- [`Resources/SharedMaps/_WG/AdsIncursion/razor.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/razor.yml)
 - [`Resources/SharedMaps/_WG/AdsIncursion/razorn.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/razorn.yml)
 - [`Resources/SharedMaps/_WG/AdsIncursion/wyrm.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/wyrm.yml)
 - [`Resources/SharedMaps/_WG/AdsIncursion/wyvern.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/wyvern.yml)
@@ -162,7 +192,7 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.xml`](../../../Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.xml)
+- [`Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.md`](../../../Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.md)
 
 ### Docs
 

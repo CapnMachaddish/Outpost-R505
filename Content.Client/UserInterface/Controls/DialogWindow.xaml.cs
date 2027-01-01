@@ -31,6 +31,8 @@ public sealed partial class DialogWindow : FancyWindow
     /// </summary>
     private bool _finished;
 
+    private const int LongPrompt = 40; // WOLFGATE: the most characters a prompt has and still shares a row with its box
+
     private List<(string, LineEdit)> _promptLines;
 
     /// <summary>
@@ -58,7 +60,13 @@ public sealed partial class DialogWindow : FancyWindow
         {
             var entry = entries[i];
 
-            var box = new BoxContainer();
+            // WOLFGATE: a long prompt goes above its box, as beside it the label takes most of the row
+            var box = new BoxContainer
+            {
+                Orientation = entry.Prompt.Length > LongPrompt
+                    ? BoxContainer.LayoutOrientation.Vertical
+                    : BoxContainer.LayoutOrientation.Horizontal,
+            };
             box.AddChild(new Label() { Text = entry.Prompt, HorizontalExpand = true, SizeFlagsStretchRatio = 0.5f });
 
             var edit = new LineEdit() { HorizontalExpand = true };

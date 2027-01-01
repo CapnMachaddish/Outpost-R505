@@ -105,6 +105,7 @@
           tags:
           - PowerCell
           - PowerCellSmall
+          - MilitaryPowerCellRevolver # WOLFGATE(Weapons): Allow Taro cells in cell rechargers.
 
 - type: entity
   parent: [ BaseItemRecharger, ConstructibleMachine ]
@@ -196,9 +197,11 @@
   parent: BaseItemRecharger
   id: WallWeaponCapacitorRecharger
   name: wall recharger
+  description: A wall-mounted recharger for energy weapons and stun batons. Charges whatever is put in its central slot. Do not stick an arm inside if you value it. # WOLFGATE: say what the slot takes
   components:
   - type: Sprite
     sprite: Structures/Power/wall_recharger.rsi
+    snapCardinals: false
     layers:
     - map: ["enum.PowerChargerVisualLayers.Base"]
       state: "empty"
@@ -240,7 +243,7 @@
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
       visible: false
   - type: Charger
-    chargeRate: 75 # Frontier: 30 Mono
+    chargeRate: 1000 # Frontier: 30 Mono # WOLFGATE(Modsuits): TG-scaled MOD cells need a high fixed rate, and this charger has no upgrades
     slotId: entity_storage
     whitelist:
       components:

@@ -16,6 +16,7 @@
     prob: 0
     raffle:
       settings: parasiteTimeRequirement
+    rules: cm-xeno-rules
   - type: Sprite
     sprite: _WG/Xenonids/Mobs/Xenonids/Parasite/parasite.rsi
   # WOLFGATE: cut FiremanCarriable
@@ -107,7 +108,7 @@
     size: Small
   - type: CanEscapeInventory
     baseResistTime: 1
-  # WOLFGATE: cut HTN (the parasite AI needs RMC's NPC module, not ported) and TacticalMapIcon
+  # WOLFGATE: cut HTN (RMC's parasite AI needs its NPC module, not ported; WGParasiteAI hunts instead) and TacticalMapIcon
   - type: AddAccentClothing
     accent: ReplacementAccent
     replacement: mumble
@@ -142,6 +143,11 @@
   components:
   # WOLFGATE: cut SleepNPC (RMC's NPC module) and RMCActionOrder
   - type: ParasiteAI
+  # A leap from further than ParasiteAI's maxInfectRange hits without infecting.
+  - type: WGParasiteAI
+    rootTask: WGParasiteHatchedCompound
+    leapRange: 3
+    wakeRange: 10
   - type: XenoEvolution
     strains:
     - RMCXenoParasiteWatcher

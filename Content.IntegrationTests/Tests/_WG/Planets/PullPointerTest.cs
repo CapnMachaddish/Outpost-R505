@@ -35,8 +35,8 @@ public sealed class PullPointerTest
         var pulled = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            puller = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, Vector2.Zero));
-            pulled = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(1f, 0f)));
+            puller = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, Vector2.Zero));
+            pulled = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(1f, 0f)));
             server.PlayerMan.SetAttachedEntity(session, puller);
             Assert.That(entMan.System<PullingSystem>().TryStartPull(puller, pulled), Is.True, "The puller could not start pulling.");
         });
@@ -77,9 +77,9 @@ public sealed class PullPointerTest
         var camera = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            puller = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, Vector2.Zero));
-            pulled = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(1f, 0f)));
-            camera = entMan.SpawnEntity(null, new EntityCoordinates(otherMap.MapUid, new Vector2(8f, 8f)));
+            puller = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, Vector2.Zero));
+            pulled = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(1f, 0f)));
+            camera = entMan.SpawnAttachedTo(null, new EntityCoordinates(otherMap.MapUid, new Vector2(8f, 8f)));
             server.PlayerMan.SetAttachedEntity(session, puller);
             entMan.System<SharedEyeSystem>().SetTarget(puller, camera);
             Assert.That(entMan.System<PullingSystem>().TryStartPull(puller, pulled), Is.True, "The puller could not start pulling.");

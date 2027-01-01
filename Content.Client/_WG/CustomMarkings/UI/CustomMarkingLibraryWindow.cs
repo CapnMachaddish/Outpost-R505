@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.Stylesheets;
 using Content.Client.Lobby;
 using Content.Client.Stylesheets;
@@ -18,7 +19,8 @@ namespace Content.Client._WG.CustomMarkings.UI;
 
 /// <summary>
 /// A player's library of custom markings, opened from the character creator: draw or import new ones, change or
-/// remove old ones, and pick which the character being edited wears.
+/// remove old ones, and pick which the character being edited wears. It lists the character's own markings and the
+/// shared ones; each can be switched between the two.
 /// </summary>
 public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 {
@@ -32,9 +34,11 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
     private readonly CustomMarkingSystem _system;
     private readonly Func<HumanoidCharacterProfile?> _profile;
+    private readonly Func<int?> _slot;
     private readonly BoxContainer _rows;
     private readonly Label _counts;
     private readonly Label _status;
+    private readonly Button _openFolder;
     private readonly Button _newButton;
     private readonly Button _importButton;
 
@@ -42,7 +46,6 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
     private EntityUid? _doll;
 
     private List<CustomMarking> _worn = new();
-    private CustomMarkingEditorWindow? _editor;
 
     /// <summary>The entry whose Delete was pressed once and waits for a second press.</summary>
     private int _confirmingDelete;
@@ -52,12 +55,17 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
     /// <summary>Raised with the new list whenever the character's worn markings change here.</summary>
     public Action<List<CustomMarking>>? OnWornChanged;
 
+    /// <summary>Raised when the character studio opened from here changes the character's custom body.</summary>
+    public Action<string?>? OnBodyChanged;
+
     /// <param name="profile">The character being edited, as it is now.</param>
-    public CustomMarkingLibraryWindow(Func<HumanoidCharacterProfile?> profile)
+    /// <param name="slot">The character's slot; null, for a character not saved yet, lists only shared markings.</param>
+    public CustomMarkingLibraryWindow(Func<HumanoidCharacterProfile?> profile, Func<int?>? slot = null)
     {
         IoCManager.InjectDependencies(this);
         _system = _entMan.System<CustomMarkingSystem>();
         _profile = profile;
+        _slot = slot ?? (() => null);
 
         Title = Loc.GetString("wg-custom-marking-library-title");
         // A set size to open at: sizing itself, the window grows as wide as the screen to fit the hint on one line.
@@ -74,7 +82,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
         _newButton = new Button { Text = Loc.GetString("wg-custom-marking-library-new"), StyleClasses = { StyleWolfgate.StyleClassCreatorPrimary } };
         _newButton.OnPressed += _ => OpenEditor(null, new CustomMarkingArt(), string.Empty);
-        _importButton = new Button { Text = Loc.GetString("wg-custom-marking-library-import"), ToolTip = Loc.GetString("wg-custom-marking-library-import-tooltip") };
+        _importButton = new Button { Text = Loc.GetString("wg-custom-marking-library-import") };
         _importButton.OnPressed += _ => Import();
         _counts = new Label
         {
@@ -91,7 +99,9 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             SeparationOverride = 6,
         };
 
-        _status = new Label { ClipText = true };
+        _status = new Label { ClipText = true, HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
+        _openFolder = new Button { Text = Loc.GetString("wg-custom-marking-library-open-folder"), Visible = false };
+        _openFolder.OnPressed += _ => _res.UserData.OpenOsWindow(ExportFolder);
 
         Contents.AddChild(new BoxContainer
         {
@@ -129,7 +139,12 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
                     HScrollEnabled = false,
                     Children = { _rows },
                 },
-                _status,
+                new BoxContainer
+                {
+                    Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                    SeparationOverride = 6,
+                    Children = { _status, _openFolder },
+                },
             },
         });
 
@@ -139,7 +154,6 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         {
             _system.LibraryUpdated -= Rebuild;
             _system.ArtLoaded -= OnArtLoaded;
-            _editor?.Close();
             if (_doll is { } doll)
                 _entMan.DeleteEntity(doll);
 
@@ -170,10 +184,19 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
         var library = _system.Library;
         var limit = _cfg.GetCVar(CustomMarkingCVars.LibraryLimit);
+        var slot = _slot();
+        var offered = library?.Where(entry => entry.OfferedTo(slot)).ToList() ?? new List<CustomMarkingEntry>();
         _counts.Text = Loc.GetString("wg-custom-marking-library-counts",
-            ("saved", library?.Count ?? 0), ("limit", limit), ("worn", _worn.Count), ("max", MaxWorn));
-        _newButton.Disabled = library == null || library.Count >= limit;
-        _importButton.Disabled = _newButton.Disabled;
+            ("saved", library?.Count ?? 0), ("limit", limit),
+            ("worn", CustomMarkingRules.CountWorn(_worn.Select(marking => marking.Placement))), ("max", MaxWorn),
+            ("elsewhere", (library?.Count ?? 0) - offered.Count));
+        var full = library == null
+            ? Loc.GetString("wg-custom-marking-reason-loading")
+            : library.Count >= limit
+                ? Loc.GetString("wg-custom-marking-reason-library-full", ("limit", limit))
+                : null;
+        Allow(_newButton, Loc.GetString("wg-custom-marking-library-new-tooltip"), full);
+        Allow(_importButton, Loc.GetString("wg-custom-marking-library-import-tooltip"), full);
 
         if (library == null)
         {
@@ -181,25 +204,27 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             return;
         }
 
-        if (library.Count == 0 && _worn.Count == 0)
+        if (offered.Count == 0 && _worn.Count == 0)
             _rows.AddChild(new Label { Text = Loc.GetString("wg-custom-marking-library-empty"), StyleClasses = { "LabelSubText" } });
 
-        foreach (var entry in library)
+        foreach (var entry in offered)
         {
-            _rows.AddChild(EntryRow(entry));
+            _rows.AddChild(EntryRow(entry, slot));
         }
 
-        // Worn markings with no entry behind them: deleted from the library since, or from an imported character.
+        // Worn markings with no entry here: deleted from the library since, kept for another character, or from an
+        // imported character.
         foreach (var marking in _worn)
         {
-            if (!library.Any(entry => entry.Hash == marking.Hash && entry.Placement == marking.Placement))
-                _rows.AddChild(StrayRow(marking, library.Count < limit));
+            if (!offered.Any(entry => entry.ToWorn() == marking))
+                _rows.AddChild(StrayRow(marking, full));
         }
     }
 
-    private Control EntryRow(CustomMarkingEntry entry)
+    /// <param name="slot">The slot of the character being edited, which a marking is narrowed to.</param>
+    private Control EntryRow(CustomMarkingEntry entry, int? slot)
     {
-        var marking = new CustomMarking(entry.Hash, entry.Placement);
+        var marking = entry.ToWorn();
         var worn = _worn.Contains(marking);
         var loaded = _system.TryGetArt(entry.Hash, out var rsi);
 
@@ -208,20 +233,24 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             Text = Loc.GetString(worn ? "wg-custom-marking-library-take-off" : "wg-custom-marking-library-wear"),
             ToggleMode = true,
             Pressed = worn,
-            Disabled = !worn && _worn.Count >= MaxWorn,
             MinWidth = 90,
             StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
         };
+        if (!worn && !CustomMarkingRules.HasRoom(_worn, marking.Placement, MaxWorn))
+            Allow(wear, string.Empty, Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)));
         wear.OnPressed += _ => SetWorn(marking, !worn);
 
-        var edit = new CustomMarkingIconButton("pencil", Loc.GetString("wg-custom-marking-library-edit")) { Disabled = !loaded };
+        var loading = loaded ? null : Loc.GetString("wg-custom-marking-reason-loading");
+        var edit = new CustomMarkingIconButton("pencil", string.Empty);
+        Allow(edit, Loc.GetString("wg-custom-marking-library-edit"), loading);
         edit.OnPressed += _ =>
         {
             if (ReadArt(entry.Hash) is { } art)
                 OpenEditor(entry, art, entry.Name);
         };
 
-        var export = new CustomMarkingIconButton("export", Loc.GetString("wg-custom-marking-library-export")) { Disabled = !loaded };
+        var export = new CustomMarkingIconButton("export", string.Empty);
+        Allow(export, Loc.GetString("wg-custom-marking-library-export"), loading);
         export.OnPressed += _ => Export(entry);
 
         // Deleting takes two presses: the icon turns into a question, which deletes.
@@ -246,43 +275,65 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             };
         }
 
-        return Row(rsi, entry.Hash, entry.Name, entry.Placement, wear, edit, export, delete);
+        // Pressed, every character is offered the marking; up, only this one.
+        var shared = new Button
+        {
+            Text = Loc.GetString("wg-custom-marking-library-all-characters"),
+            ToggleMode = true,
+            Pressed = entry.Slot == null,
+            StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
+        };
+        Allow(shared, Loc.GetString("wg-custom-marking-library-all-characters-tooltip"),
+            slot == null && entry.Slot == null ? Loc.GetString("wg-custom-marking-reason-unsaved-character") : null);
+        shared.OnToggled += args => _system.SetScope(entry.Id, args.Pressed ? null : slot);
+
+        var placement = Loc.GetString(CustomMarkingPlacementNames.Name(entry.Placement));
+        var subtitle = Loc.GetString(entry.Slot == null ? "wg-custom-marking-library-subtitle-all" : "wg-custom-marking-library-subtitle-character",
+            ("placement", placement));
+        return Row(rsi, marking, entry.Name, subtitle, wear, shared, edit, export, delete);
     }
 
-    private Control StrayRow(CustomMarking marking, bool room)
+    /// <param name="full">Why the library can't take the marking, or null when it can.</param>
+    private Control StrayRow(CustomMarking marking, string? full)
     {
         _system.TryGetArt(marking.Hash, out var rsi);
 
         var takeOff = new Button { Text = Loc.GetString("wg-custom-marking-library-take-off"), MinWidth = 90 };
         takeOff.OnPressed += _ => SetWorn(marking, false);
 
-        var keep = new Button
-        {
-            Text = Loc.GetString("wg-custom-marking-library-keep"),
-            ToolTip = Loc.GetString("wg-custom-marking-library-keep-tooltip"),
-            Disabled = !room || rsi == null,
-        };
+        var keep = new Button { Text = Loc.GetString("wg-custom-marking-library-keep") };
+        Allow(keep, Loc.GetString("wg-custom-marking-library-keep-tooltip"),
+            full ?? (rsi == null ? Loc.GetString("wg-custom-marking-reason-loading") : null));
         keep.OnPressed += _ =>
         {
             if (ReadArt(marking.Hash) is { } art)
-                _system.Save(0, string.Empty, marking.Placement, art);
+                _system.Save(0, string.Empty, marking.Placement, art, _slot(), marking.Sides);
         };
 
-        return Row(rsi, marking.Hash, Loc.GetString("wg-custom-marking-library-stray"), marking.Placement, takeOff, keep);
+        var subtitle = Loc.GetString("wg-custom-marking-library-stray-subtitle",
+            ("placement", Loc.GetString(CustomMarkingPlacementNames.Name(marking.Placement))));
+        return Row(rsi, marking, Loc.GetString("wg-custom-marking-default-name"), subtitle, takeOff, keep);
+    }
+
+    /// <summary>Enables a button with its tooltip, or disables it with the reason why under the tooltip.</summary>
+    private static void Allow(BaseButton button, string tooltip, string? reason)
+    {
+        button.Disabled = reason != null;
+        button.ToolTip = reason == null ? tooltip : tooltip.Length == 0 ? reason : $"{tooltip}\n{reason}";
     }
 
     /// <summary>
-    /// A row: the marking on the character from each side, as it will look, its name and placement, and its
+    /// A row: the marking on the character from each side, as it will look, its name, a line under it, and its
     /// actions.
     /// </summary>
-    private Control Row(RSI? rsi, string hash, string name, CustomMarkingPlacement placement, params BaseButton[] actions)
+    private Control Row(RSI? rsi, CustomMarking marking, string name, string subtitle, params BaseButton[] actions)
     {
         RSI.State? state = null;
         rsi?.TryGetState(CustomMarkingResources.State, out state);
 
         byte[]? erase = null;
         if (rsi != null && _system.EraseEnabled)
-            _system.TryGetErase(hash, out erase);
+            _system.TryGetErase(marking.Hash, out erase);
 
         var thumbnails = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 2 };
         for (var facing = 0; facing < CustomMarkingRules.Facings; facing++)
@@ -292,7 +343,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
                 ArtState = state,
                 Facing = facing,
                 Body = _doll,
-                Placement = placement,
+                Placement = marking.PlacementAt(facing),
                 Erase = erase,
             });
         }
@@ -327,7 +378,8 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
                         new Label { Text = name, ClipText = true, ToolTip = name, StyleClasses = { StyleWolfgate.StyleClassCreatorCardTitle } },
                         new Label
                         {
-                            Text = Loc.GetString(CustomMarkingEditorWindow.PlacementName(placement)),
+                            Text = subtitle,
+                            ToolTip = subtitle,
                             ClipText = true,
                             StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel },
                         },
@@ -347,7 +399,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
     private void SetWorn(CustomMarking marking, bool worn)
     {
-        if (worn == _worn.Contains(marking) || worn && _worn.Count >= MaxWorn)
+        if (worn == _worn.Contains(marking) || worn && !CustomMarkingRules.HasRoom(_worn, marking.Placement, MaxWorn))
             return;
 
         if (worn)
@@ -370,31 +422,12 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         return _system.TryReadArt(hash, out var art) ? art : null;
     }
 
+    /// <summary>Opens the character studio on a marking; saving there swaps a changed one the character wears.</summary>
     private void OpenEditor(CustomMarkingEntry? entry, CustomMarkingArt art, string name)
     {
-        _editor?.Close();
-
-        // The body under the art wears everything else, but not the marking being changed.
-        var body = _profile();
-        if (body != null && entry is { } editing)
-            body = body.WithCustomMarkings(_worn.Where(marking => marking.Hash != editing.Hash || marking.Placement != editing.Placement));
-
-        var editor = new CustomMarkingEditorWindow(entry, art, name, body);
-        editor.OnSaved += OnSaved;
-        editor.OnClose += () =>
-        {
-            if (_editor == editor)
-                _editor = null;
-        };
-        _editor = editor;
-        editor.OpenCentered();
-    }
-
-    /// <summary>A changed marking stays on the character; a new one goes on if there is room.</summary>
-    private void OnSaved(CustomMarkingEntry? before, CustomMarkingEntry saved)
-    {
-        if (CustomMarkingRules.ApplySaved(_worn, before, saved, MaxWorn))
-            WornChanged();
+        UserInterfaceManager.GetUIController<CharacterStudioUIController>()
+            .OpenMarking(entry, art, name, _profile, worn => OnWornChanged?.Invoke(worn), hash => OnBodyChanged?.Invoke(hash),
+                slot: _slot());
     }
 
     private async void Import()
@@ -409,10 +442,20 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             if (file == null || Disposed)
                 return;
 
-            var art = file.Length <= CustomMarkingPng.MaxFileBytes ? CustomMarkingPng.Read(file.CopyToArray()) : null;
+            // A 64 sheet is only art for a character with a 64 custom body.
+            CustomMarkingArt? art = null;
+            var canvas = _system.BodyCanvas(_profile());
+            var needsLargeBody = false;
+            if (file.Length <= CustomMarkingPng.MaxFileBytesFor(CustomMarkingRules.LargeFrameSize))
+            {
+                var png = file.CopyToArray();
+                art = CustomMarkingPng.Read(png, Math.Min(canvas, CustomMarkingPng.CanvasOf(png)));
+                needsLargeBody = CustomMarkingPng.NeedsLargeBody(png, canvas);
+            }
+
             if (art == null)
             {
-                SetStatus("wg-custom-marking-error-import", true);
+                SetStatus(needsLargeBody ? "wg-custom-marking-error-import-large" : "wg-custom-marking-error-import", true);
                 return;
             }
 
@@ -434,8 +477,9 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
     private static readonly ResPath ExportFolder = new("/CustomMarkings");
 
     /// <summary>
-    /// Writes the marking to the user data folder as "name.png" and opens that folder. The native save dialog let a
-    /// name be typed without ".png" and wrote it as a file with no extension; the client can't rename what it picked.
+    /// Writes the marking to the user data folder as "name.png" and offers to open that folder. The native save
+    /// dialog let a name be typed without ".png" and wrote it as a file with no extension; the client can't rename
+    /// what it picked.
     /// </summary>
     private void Export(CustomMarkingEntry entry)
     {
@@ -451,7 +495,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
             _status.Text = Loc.GetString("wg-custom-marking-exported", ("file", path.Filename));
             _status.StyleClasses.Remove("Danger");
-            _res.UserData.OpenOsWindow(ExportFolder);
+            _openFolder.Visible = true;
         }
         catch (Exception e)
         {
@@ -475,6 +519,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
     private void SetStatus(string? loc, bool error)
     {
+        _openFolder.Visible = false;
         _status.Text = loc == null ? string.Empty : Loc.GetString(loc);
         if (error)
             _status.StyleClasses.Add("Danger");

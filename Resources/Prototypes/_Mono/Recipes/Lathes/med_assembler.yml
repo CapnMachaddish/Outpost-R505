@@ -95,7 +95,7 @@
   entities:
     BlankMediPen: 1
   reagents:
-    Desoxyephedrine: 10
+    Desoxyephedrine: 4 # WOLFGATE(WolfChem): was 10, what the pen now holds
     Dylovene: 10
 
 - type: latheRecipe
@@ -178,7 +178,7 @@
   result: MedicatedSuture
   completetime: 5
   entities:
-    Brutepack: 1
+    WGWolfmedSuture: 1 # WOLFGATE(Wolfmed): a plain suture, not a bruise pack
     MaterialCloth1: 1
   reagents:
     TranexamicAcid: 20

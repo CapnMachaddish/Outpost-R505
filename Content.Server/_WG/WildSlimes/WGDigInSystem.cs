@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.WildSlimes;
 
 /// <summary>Digs a mob with <see cref="WGDigInComponent"/> in when it is hurt, and out again once it has been left alone.</summary>
-public sealed class WGDigInSystem : EntitySystem
+public sealed partial class WGDigInSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mob = default!;

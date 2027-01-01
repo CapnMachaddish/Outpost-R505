@@ -71,7 +71,7 @@ namespace Content.Client._WG.DoomArcade.Engine
         // Save game
         ////////////////////////////////////////////////////////////
         
-        private class SaveGame
+        private sealed class SaveGame
         {
             private byte[] data;
             private int ptr;
@@ -558,7 +558,7 @@ namespace Content.Client._WG.DoomArcade.Engine
         // Load game
         ////////////////////////////////////////////////////////////
 
-        private class LoadGame
+        private sealed class LoadGame
         {
             private byte[] data;
             private int ptr;

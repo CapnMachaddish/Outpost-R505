@@ -46,7 +46,7 @@ public sealed partial class EyeLerpingSystem : EntitySystem
             AddEye(uid, component, true);
     }
 
-    private void OnEyeShutdown(EntityUid uid, EyeComponent component, ComponentShutdown args)
+    private void OnEyeShutdown(EntityUid uid, EyeComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         RemCompDeferred<LerpingEyeComponent>(uid);
     }
@@ -172,7 +172,7 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         // If we can move then tie our eye to our inputs (these also get lerped so it should be fine).
         if (Resolve(uid, ref mover, false))
         {
-            return -_mover.GetParentGridAngle(mover);
+            return WgFacingRotation(uid, -_mover.GetParentGridAngle(mover)); // WOLFGATE(ShipFacing): the camera stands still while the pilot steers by the cursor
         }
 
         // if not tied to a mover then lock it to map / grid

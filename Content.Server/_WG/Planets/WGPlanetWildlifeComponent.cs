@@ -8,6 +8,9 @@ public sealed partial class WGPlanetWildlifeComponent : Component
 {
     [DataField] public EntityUid Ground;
     [DataField] public bool Protected;
+
+    /// <summary>Whether someone dragged it or it left the ground it was born on; its corpse is then somebody's.</summary>
+    [DataField] public bool Taken;
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan LastNearby;
 }

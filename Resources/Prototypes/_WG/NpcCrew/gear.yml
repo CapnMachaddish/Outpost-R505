@@ -1,5 +1,6 @@
-# Crew loadouts. Weapons and ammunition sit in equipment slots and pockets, never in a bag: the crew draws from
-# slots. What a crewman carries is what a boarder loots.
+# Crew loadouts. Weapons sit in equipment slots and pockets, never in a bag: the crew draws from slots. A magazine
+# sits in a pocket and the rest in webbing on the belt, which the crew reloads from once the pocket is spent. What a
+# crewman carries is what a boarder loots.
 
 - type: startingGear
   id: WGCrewDeckhandGear
@@ -8,12 +9,16 @@
     shoes: ClothingShoesColorBlack
     ears: WGCrewHeadset
     outerClothing: ClothingOuterHardsuitSpatio
-    head: ClothingHeadHelmetHardsuitSpatio
     mask: ClothingMaskBreath
     suitstorage: OxygenTankFilled
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: ClothingBeltSalvageWebbing
+    pocket1: WeaponPistolMk58
     pocket2: Magazine45_ACPPistolFMJ
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
   id: WGCrewJanitorGear
@@ -32,35 +37,107 @@
     shoes: ClothingShoesColorBlack
     ears: WGCrewHeadset
     outerClothing: ClothingOuterHardsuitSpatio
-    head: ClothingHeadHelmetHardsuitSpatio
     mask: ClothingMaskBreath
     suitstorage: OxygenTankFilled
     back: WeaponRifleLecter
-    belt: WeaponPistolMk58
+    belt: ClothingBeltSecurityWebbing
     pocket1: Magazine68x52mmCaseless
-    pocket2: Magazine45_ACPPistolFMJ
+    pocket2: WeaponPistolMk58
+  storage:
+    belt:
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
+  parent: WGCrewDeckhandGear
   id: WGCrewOfficerGear
   equipment:
     jumpsuit: ClothingUniformJumpsuitColorBlue
-    shoes: ClothingShoesColorBlack
-    ears: WGCrewHeadset
-    outerClothing: ClothingOuterHardsuitSpatio
-    head: ClothingHeadHelmetHardsuitSpatio
+
+# The mask and air every void kit shares. Each kit below adds its suit.
+- type: startingGear
+  id: WGCrewVoidKitBase
+  equipment:
     mask: ClothingMaskBreath
-    suitstorage: OxygenTankFilled
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    pocket1: DoubleEmergencyOxygenTankFilled
 
 # Put on crew posted where their ship has no air, over whatever their loadout wore in these slots.
 - type: startingGear
+  parent: WGCrewVoidKitBase
   id: WGCrewVoidKitGear
   equipment:
     outerClothing: ClothingOuterHardsuitSpatio
-    head: ClothingHeadHelmetHardsuitSpatio
-    mask: ClothingMaskBreath
-    suitstorage: OxygenTankFilled
+
+# Faction pressure kits, put on when a crewman's air goes bad (see voidKit on wgCrewProfile).
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitCargo
+  equipment:
+    outerClothing: ClothingOuterEVASuitCargo
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitSalvage
+  equipment:
+    outerClothing: ClothingOuterEVASuitSalvage
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitMercenaryEva
+  equipment:
+    outerClothing: ClothingOuterEVASuitMercenary
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitMercenary
+  equipment:
+    outerClothing: ClothingOuterHardsuitMercenary
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitTsf
+  equipment:
+    outerClothing: ClothingOuterEVASuitNfsd
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitTsfGuard
+  equipment:
+    outerClothing: ClothingOuterHardsuitM82c
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitContractor
+  equipment:
+    outerClothing: ClothingOuterEVASuitContractor
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitUssp
+  equipment:
+    outerClothing: ClothingOuterHardsuitUsspL10
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitUsspGuard
+  equipment:
+    outerClothing: ClothingOuterHardsuitUsspL27
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitReaverRaider
+  equipment:
+    outerClothing: WGClothingOuterHardsuitReaver
+
+- type: startingGear
+  parent: WGCrewVoidKitBase
+  id: WGCrewVoidKitReaver
+  equipment:
+    outerClothing: WGClothingOuterHardsuitReaverVoid
 
 - type: entity
   parent: ClothingHeadsetGrey
@@ -129,6 +206,7 @@
   keycode: '6'
   frequency: 1027
   color: "#8a8f7a"
+  wgIcon: /Textures/_WG/FontAwesome/Solid/phone.svg.192dpi.png
   maxRange: 400
 
 - type: entity
@@ -143,7 +221,7 @@
     defaultChannel: WGCrewIntercom
 
 # The Reavers' raider suit: a death squad hardsuit in their red and black, with a pirate's armour under it. The
-# riflemen wear it, so it is what a boarding party meets and what a looter takes home; the rest of the kit is in ReaverGear.
+# riflemen wear it, and the officers in bad air, so it is what a boarding party meets and what a looter takes home; the rest of the kit is in ReaverGear.
 - type: entity
   parent: ClothingOuterHardsuitBase
   id: WGClothingOuterHardsuitReaver

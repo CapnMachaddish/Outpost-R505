@@ -7,6 +7,7 @@
     jumpsuit: ClothingUniformJumpsuitCargo
     shoes: ClothingShoesBootsWork
     head: ClothingHeadHatCargosoft
+    back: ClothingBackpackSatchelCargo
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -17,6 +18,7 @@
     shoes: ClothingShoesBootsWork
     head: ClothingHeadHatHardhatYellow
     gloves: ClothingHandsGlovesColorYellow
+    belt: ClothingBeltUtility
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -25,6 +27,7 @@
     jumpsuit: ClothingUniformOveralls
     shoes: ClothingShoesBootsWork
     gloves: ClothingHandsGlovesFingerless
+    belt: ClothingBeltUtility
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -42,6 +45,7 @@
     jumpsuit: ClothingUniformJumpsuitColorBrown
     outerClothing: ClothingOuterWinterCargo
     shoes: ClothingShoesColorBlack
+    back: ClothingBackpackCargo
     ears: WGCrewHeadset
 
 # The odd hand keeps something heavy in a pocket.
@@ -52,6 +56,7 @@
     shoes: ClothingShoesBootsWork
     head: ClothingHeadBandRed
     pocket1: Wrench
+    belt: ClothingBeltUtility
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -60,6 +65,7 @@
     jumpsuit: ClothingUniformJumpsuitSalvageSpecialist
     shoes: ClothingShoesBootsJack
     pocket1: Crowbar
+    back: ClothingBackpackSatchelSalvage
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -67,6 +73,7 @@
   equipment:
     jumpsuit: ClothingUniformJumpsuitQM
     shoes: ClothingShoesColorBlack
+    back: ClothingBackpackSatchelCargo
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -76,6 +83,7 @@
     outerClothing: ClothingOuterCoatBomber
     shoes: ClothingShoesBootsJack
     head: ClothingHeadHatBeret
+    back: ClothingBackpackSatchelLeather
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -84,6 +92,7 @@
     jumpsuit: ClothingUniformJumpsuitBartender
     outerClothing: ClothingOuterCoatJensen
     shoes: ClothingShoesColorBlack
+    back: ClothingBackpackSatchelLeather
     ears: WGCrewHeadset
 
 # The one gun aboard, with one spare magazine.
@@ -96,6 +105,7 @@
     head: ClothingHeadHatCapcap
     belt: WeaponPistolMk58
     pocket1: Magazine45_ACPPistolFMJ
+    back: ClothingBackpackSatchel
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -108,6 +118,7 @@
     belt: WeaponPistolMk58
     pocket1: Magazine45_ACPPistolFMJ
     pocket2: Magazine45_ACPPistolFMJ
+    back: ClothingBackpackSatchel
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -120,12 +131,14 @@
     gloves: ClothingHandsGlovesColorBlack
     back: WeaponRifleLecter
     pocket1: Magazine68x52mmCaseless
+    belt: ClothingBeltMercenaryWebbing
     ears: WGCrewHeadset
 
 # An independent freighter's crew: every kind of spacer in working clothes. Hands fight only whoever attacks them; the officers defend
 # themselves, and one of them may have the ship's only gun. One hand in five is a coward who runs for the bridge instead.
 - type: wgCrewProfile
   id: WGCrewProfileHauler
+  shipKit: WGCrewShipKitHauler
   bodies:
   - WGMobCrewBodyHuman
   - WGMobCrewBodyHuman
@@ -145,6 +158,12 @@
     WGCrewDeckhand: WhenAttacked
   cowards:
     WGCrewDeckhand: 0.2
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitCargo
+  voidKits:
+    WGCrewHaulerHandCrowbar: WGCrewVoidKitSalvage
+    WGCrewHaulerGuardSidearm: WGCrewVoidKitMercenaryEva
+    WGCrewHaulerGuardCarbine: WGCrewVoidKitMercenaryEva
   loadouts:
     WGCrewDeckhand:
     - WGCrewHaulerHandCargo
@@ -186,21 +205,32 @@
     jumpsuit: ClothingUniformTSFMCEngi
     shoes: ClothingShoesBootsCombat
     head: ClothingHeadHatUtilityTsfmc
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: ClothingBeltSecurityWebbing
+    pocket1: WeaponPistolMk58
+    pocket2: Magazine45_ACPPistolFMJ
     ears: WGCrewHeadsetTsf
     id: TsfEngiIDCard
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
   id: WGCrewTsfOfficer
   equipment:
     jumpsuit: ClothingUniformTSFMCDress
     shoes: ClothingShoesBootsCombat
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: ClothingBeltSecurityWebbing
+    pocket1: WeaponPistolMk58
     pocket2: Magazine45_ACPPistolFMJ
     ears: WGCrewHeadsetTsf
     id: SergeantIDCard
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
   id: WGCrewTsfGuard
@@ -211,14 +241,25 @@
     shoes: ClothingShoesBootsCombat
     gloves: ClothingHandsGlovesColorBlack
     back: WeaponRifleLecter
-    belt: WeaponPistolMk58
+    belt: ClothingBeltSecurityWebbing
     pocket1: Magazine68x52mmCaseless
-    pocket2: Magazine45_ACPPistolFMJ
+    pocket2: WeaponPistolMk58
     ears: WGCrewHeadsetTsf
     id: DeputyIDCard
+  storage:
+    belt:
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: wgCrewProfile
   id: WGCrewProfileTsf
+  # Numob: a navy's ships fight in line (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineBattleLine ]
+  shipKit: WGCrewShipKitTsf
   firstNames: WGNamesTsfFirst
   lastNames: WGNamesTsfLast
   bodies:
@@ -231,6 +272,10 @@
   - WGMobCrewBodyVulpkanin
   - WGMobCrewBodyTajaran
   skills: [ Green, Regular, Regular ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitTsf
+  voidKits:
+    WGCrewTsfGuard: WGCrewVoidKitTsfGuard
   loadouts:
     WGCrewDeckhand: [ WGCrewTsfHand ]
     WGCrewEngineer: [ WGCrewTsfHand ]
@@ -248,10 +293,16 @@
     jumpsuit: ClothingUniformPDVInfantry
     shoes: ClothingShoesBootsCombat
     head: ClothingHeadHatNfsdBeretBrown
-    belt: WeaponPistolViper
-    pocket1: Magazine9x19mmPistolFMJ
+    belt: ClothingBeltPDVInfantry
+    pocket1: WeaponPistolViper
+    pocket2: Magazine9x19mmPistolFMJ
     ears: WGCrewHeadsetPdv
     id: PDVRakhshanIDCard
+  storage:
+    belt:
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
 
 - type: startingGear
   id: WGCrewPdvOfficer
@@ -259,11 +310,16 @@
     jumpsuit: ClothingUniformJumpsuitNfsdTacCream
     shoes: ClothingShoesBootsCombat
     head: ClothingHeadHatNfsdBeretCream
-    belt: WeaponPistolViper
-    pocket1: Magazine9x19mmPistolFMJ
+    belt: ClothingBeltPDVInfantry
+    pocket1: WeaponPistolViper
     pocket2: Magazine9x19mmPistolFMJ
     ears: WGCrewHeadsetPdv
     id: PDVDenasvarIDCard
+  storage:
+    belt:
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
 
 - type: startingGear
   id: WGCrewPdvGuard
@@ -274,14 +330,25 @@
     shoes: ClothingShoesBootsCombat
     gloves: ClothingHandsGlovesColorBlack
     back: WeaponRifleVympel
-    belt: WeaponPistolViper
+    belt: ClothingBeltPDVInfantry
     pocket1: Magazine556x45mmFMJ
-    pocket2: Magazine9x19mmPistolFMJ
+    pocket2: WeaponPistolViper
     ears: WGCrewHeadsetPdv
     id: PDVAsvaranIDCard
+  storage:
+    belt:
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
 
 - type: wgCrewProfile
   id: WGCrewProfilePdv
+  # Numob: a navy's ships fight in line (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineBattleLine ]
+  shipKit: WGCrewShipKitPdv
   firstNames: WGNamesPdvFirst
   lastNames: WGNamesPdvLast
   bodies:
@@ -294,6 +361,8 @@
   - WGMobCrewBodyVulpkanin
   - WGMobCrewBodyTajaran
   skills: [ Green, Regular, Regular ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitContractor
   loadouts:
     WGCrewDeckhand: [ WGCrewPdvHand ]
     WGCrewEngineer: [ WGCrewPdvHand ]
@@ -312,40 +381,54 @@
     shoes: ClothingShoesBootsPirate
     head: ClothingHeadBandRed
     gloves: ClothingHandsGlovesFingerless
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: WGClothingBeltReaverChestRig
+    pocket1: WeaponPistolMk58
     pocket2: Magazine45_ACPPistolFMJ
     ears: WGCrewHeadset
     id: PirateIDCard
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
   id: WGCrewPirateBruiser
   equipment:
     jumpsuit: WGClothingUniformReaverFatigues
     outerClothing: WGClothingOuterHardsuitReaverCombat
-    head: WGClothingHeadHelmetHardsuitReaverCombat
     eyes: ClothingEyesEyepatch
     shoes: ClothingShoesBootsPirate
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: WGClothingBeltReaverChestRig
+    pocket1: WeaponPistolMk58
     pocket2: Crowbar
     ears: WGCrewHeadset
     id: PirateIDCard
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
   id: WGCrewPirateRifle
   equipment:
     jumpsuit: ClothingUniformJumpsuitPirate
     outerClothing: WGClothingOuterHardsuitReaver
-    head: WGClothingHeadHelmetHardsuitReaver
     shoes: ClothingShoesBootsPirate
     gloves: ClothingHandsGlovesColorBlack
     back: WeaponRifleLecter
-    belt: ExGrenade
+    belt: WGClothingBeltReaverChestRig
     pocket1: Magazine68x52mmCaseless
-    pocket2: Magazine68x52mmCaseless
+    pocket2: ExGrenade
     ears: WGCrewHeadset
     id: PirateIDCard
+  storage:
+    belt:
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
 
 - type: startingGear
   id: WGCrewPirateOfficer
@@ -355,14 +438,22 @@
     head: ClothingHeadHatPirateTricord
     neck: WGClothingNeckReaverCaptainCloak
     shoes: ClothingShoesBootsPirate
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: WGClothingBeltReaverChestRig
+    pocket1: WeaponPistolMk58
     pocket2: Magazine45_ACPPistolFMJ
     ears: WGCrewHeadset
     id: PirateIDCard
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: wgCrewProfile
   id: WGCrewProfilePirate
+  # Numob: raiders on foot (ReaverCampaign/numob.yml) and their ships as a wolfpack (ShipTactics/numob.yml).
+  traits: [ WGReaverCrew, WGShipDoctrineWolfpack ]
+  shipKit: WGCrewShipKitPirate
   firstNames: WGNamesPirateFirst
   lastNames: WGNamesPirateLast
   # Pirates never fly durasteel: any durasteel plating is swapped for plain plastitanium when they crew a hull.
@@ -392,6 +483,11 @@
   - WGMobCrewBodyArachnid
   - WGMobCrewBodyMoth
   skills: [ Green, Regular, Regular, Veteran ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitReaver
+  voidKits:
+    WGCrewPirateHand: WGCrewVoidKitReaver
+    WGCrewPirateOfficer: WGCrewVoidKitReaverRaider
   loadouts:
     WGCrewDeckhand: [ WGCrewPirateHand, WGCrewPirateHand, WGCrewPirateBruiser, WGCrewPirateRifle ]
     WGCrewEngineer: [ WGCrewPirateHand ]
@@ -412,10 +508,16 @@
     jumpsuit: ClothingUniformUSSP
     shoes: ClothingShoesBootsCombat
     head: ClothingHeadHelmetCombatUSSP
-    belt: WeaponPistolMk32
-    pocket1: Magazine9x19mmPistolFMJ
+    belt: ClothingBeltMercenaryWebbing
+    pocket1: WeaponPistolMk32
+    pocket2: Magazine9x19mmPistolFMJ
     ears: WGCrewHeadsetUssp
     id: USSPRiflemanIDCard
+  storage:
+    belt:
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
 
 - type: startingGear
   id: WGCrewUsspOfficer
@@ -424,11 +526,16 @@
     outerClothing: ClothingOuterCoatUSSP
     shoes: ClothingShoesBootsCombat
     head: ClothingHeadHatUSSPOfficerCap
-    belt: WeaponPistolMk32
-    pocket1: Magazine9x19mmPistolFMJ
+    belt: ClothingBeltMercenaryWebbing
+    pocket1: WeaponPistolMk32
     pocket2: Magazine9x19mmPistolFMJ
     ears: WGCrewHeadsetUssp
     id: USSPSergeantIDCard
+  storage:
+    belt:
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
 
 - type: startingGear
   id: WGCrewUsspGuard
@@ -439,14 +546,25 @@
     shoes: ClothingShoesBootsCombat
     gloves: ClothingHandsGlovesColorBlack
     back: WeaponRifleAk
-    belt: WeaponPistolMk32
+    belt: ClothingBeltMercenaryWebbing
     pocket1: Magazine762x39mmFMJ
-    pocket2: Magazine9x19mmPistolFMJ
+    pocket2: WeaponPistolMk32
     ears: WGCrewHeadsetUssp
     id: USSPRiflemanIDCard
+  storage:
+    belt:
+    - Magazine762x39mmFMJ
+    - Magazine762x39mmFMJ
+    - Magazine762x39mmFMJ
+    - Magazine762x39mmFMJ
+    - Magazine9x19mmPistolFMJ
+    - Magazine9x19mmPistolFMJ
 
 - type: wgCrewProfile
   id: WGCrewProfileUssp
+  # Numob: a navy's ships fight in line (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineBattleLine ]
+  shipKit: WGCrewShipKitUssp
   firstNames: WGNamesUsspFirst
   lastNames: WGNamesUsspLast
   components:
@@ -458,6 +576,10 @@
   - WGMobCrewBodyDwarf
   - WGMobCrewBodyReptilian
   skills: [ Regular, Regular, Veteran ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitUssp
+  voidKits:
+    WGCrewUsspGuard: WGCrewVoidKitUsspGuard
   loadouts:
     WGCrewDeckhand: [ WGCrewUsspHand ]
     WGCrewEngineer: [ WGCrewUsspHand ]
@@ -475,10 +597,16 @@
     jumpsuit: ClothingUniformJumpsuitMilitaryContractor
     shoes: ClothingShoesBootsCombat
     gloves: ClothingHandsGlovesCombat
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: ClothingBeltMercenaryWebbing
+    pocket1: WeaponPistolMk58
+    pocket2: Magazine45_ACPPistolFMJ
     ears: WGCrewHeadset
     id: MercenaryIDCard
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
   id: WGCrewMercOfficer
@@ -488,10 +616,16 @@
     shoes: ClothingShoesBootsCombat
     gloves: ClothingHandsGlovesCombat
     eyes: ClothingEyesGlassesSunglasses
-    belt: WeaponPistolMk58
-    pocket1: Magazine45_ACPPistolFMJ
+    belt: ClothingBeltMercenaryWebbing
+    pocket1: WeaponPistolMk58
+    pocket2: Magazine45_ACPPistolFMJ
     ears: WGCrewHeadset
     id: MercenaryIDCard
+  storage:
+    belt:
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: startingGear
   id: WGCrewMercGuard
@@ -502,14 +636,25 @@
     shoes: ClothingShoesBootsCombat
     gloves: ClothingHandsGlovesCombat
     back: WeaponRifleLecter
-    belt: WeaponPistolMk58
+    belt: ClothingBeltMercenaryWebbing
     pocket1: Magazine68x52mmCaseless
-    pocket2: Magazine45_ACPPistolFMJ
+    pocket2: WeaponPistolMk58
     ears: WGCrewHeadset
     id: MercenaryIDCard
+  storage:
+    belt:
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine45_ACPPistolFMJ
+    - Magazine45_ACPPistolFMJ
 
 - type: wgCrewProfile
   id: WGCrewProfileMercenary
+  # Numob: hired guns (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineMercenary ]
+  shipKit: WGCrewShipKitMercenary
   bodies:
   - WGMobCrewBodyHuman
   - WGMobCrewBodyHuman
@@ -519,6 +664,10 @@
   - WGMobCrewBodyVulpkanin
   - WGMobCrewBodyTajaran
   skills: [ Regular, Veteran, Veteran ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitMercenaryEva
+  voidKits:
+    WGCrewMercGuard: WGCrewVoidKitMercenary
   loadouts:
     WGCrewDeckhand: [ WGCrewMercHand ]
     WGCrewEngineer: [ WGCrewMercHand ]

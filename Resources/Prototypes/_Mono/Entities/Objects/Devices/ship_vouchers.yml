@@ -84,7 +84,6 @@
     - Hoplite
     - Spica
     - Syringe
-    - Tumour
     - Razorback
     # WOLFGATE END
     # WOLFGATE(Shipyard) START: New WG T0 Ships
@@ -107,14 +106,19 @@
       color: "#05ffff"
       shader: unshaded
   - type: ShipyardVoucher
-    destroyOnEmpty: false # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
-    redemptionsLeft: 12 # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
-    cooldown: 1800 # 30 minutes
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use (was 12)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 1800)
     companyName: TSF
     vessels:
     - Calypso
     - Dagger
     - Fracture
+    # WOLFGATE(Shipyard) START: New WG TSF T1 Ships
+    - WGSolarInterceptor1
+    - WGCauterizer
+    - WGTSFMCLongma
+    # WOLFGATE END
 
 - type: entity
   parent: ShipVoucherTsfT1
@@ -131,9 +135,9 @@
       color: "#05ffff"
       shader: unshaded
   - type: ShipyardVoucher
-    destroyOnEmpty: false # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
-    redemptionsLeft: 12 # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
-    cooldown: 3600 # one hour
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use (was 12)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 3600)
     companyName: TSF
     vessels:
     - Fujian
@@ -143,7 +147,6 @@
     - Cinquedea
     # WOLFGATE(OldVessels) START: classic ships returned at this tier
     - Aldebaran
-    - Sentinel
     - Tarantula
     # WOLFGATE END
 
@@ -165,9 +168,9 @@
   - type: Item
     heldPrefix: tsf
   - type: ShipyardVoucher
-    destroyOnEmpty: false # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
-    redemptionsLeft: 12 # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
-    cooldown: 5100 # hour and 25 minutes
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use (was 12)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 5100)
     companyName: TSF
     vessels:
     - TSFNPolaris
@@ -190,10 +193,10 @@
   - type: Item
     heldPrefix: tsf
   - type: ShipyardVoucher
-    destroyOnEmpty: false # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
-    redemptionsLeft: 12 # WOLFGATE: TSF Balance Pack, giving the TSF its renewable vouchers back
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use (was 12)
     companyName: TSF
-    cooldown: 14400 # two hour
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 14400)
     vessels:
     - Luda
 
@@ -255,9 +258,7 @@
     - Kynda
     - Tethys
     # WOLFGATE(OldVessels) START: classic ships returned at this tier
-    - Hazel
     - Metis
-    - Carrion
     - Eris
     - Prowler
     # WOLFGATE END
@@ -278,9 +279,9 @@
       color: "#1eff00"
       shader: unshaded
   - type: ShipyardVoucher
-    redemptionsLeft: 1 # WOLFGATE(Drydock): single use; the renewable parent would give 12
-    destroyOnEmpty: false
-    cooldown: 1800 # 30 minutes
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use (was 1)
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 1800)
     companyName: PDV
     vessels:
     - Layak
@@ -308,15 +309,15 @@
       color: "#1eff00"
       shader: unshaded
   - type: ShipyardVoucher
-    destroyOnEmpty: false
-    cooldown: 3600 # one hour
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 3600)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use
     companyName: PDV
     vessels:
     - MotleyAnne
     - Neptune
-    # WOLFGATE(OldVessels) START: classic ships returned at this tier
+    # WOLFGATE(OldVessels) START: Ganymede restored at this tier
     - Ganymede
-    - Vulture
     # WOLFGATE END
 
 - type: entity
@@ -335,8 +336,9 @@
       color: "#1eff00"
       shader: unshaded
   - type: ShipyardVoucher
-    destroyOnEmpty: false
-    cooldown: 5400 # 1.5 hours
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 5400)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use
     companyName: PDV
     vessels:
     - KortikR
@@ -363,8 +365,9 @@
   - type: Item
     heldPrefix: pdv
   - type: ShipyardVoucher
-    destroyOnEmpty: false
-    cooldown: 5400 # 1 & 1/2 hours
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 5400)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use
     companyName: PDV
     vessels:
     - KortikR
@@ -389,8 +392,9 @@
   - type: Item
     heldPrefix: pdv
   - type: ShipyardVoucher
-    destroyOnEmpty: false
-    cooldown: 5400 # 1 & 1/2 hours
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 5400)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use
     companyName: PDV
     vessels:
     - Europa
@@ -415,9 +419,10 @@
   - type: Item
     heldPrefix: pdv
   - type: ShipyardVoucher
-    destroyOnEmpty: false
+    destroyOnEmpty: true # WOLFGATE(FactionBalance): single-use, each ship costs a card (was false)
+    redemptionsLeft: 1 # WOLFGATE(FactionBalance): single-use
     companyName: PDV
-    cooldown: 14400 # two hour
+    cooldown: 0 # WOLFGATE(FactionBalance): no cooldown, the card is single-use (was 14400)
     vessels:
     - Saturn
 
@@ -518,12 +523,12 @@
     vessels:
     - Strayk
     # WOLFGATE(OldVessels) START: classic ships returned at this tier
-    - Natisk
-    - Akula
     - Gruznyk
     - Sekunda
     - Svinya
     # WOLFGATE END
+    # WOLFGATE(Community): USSP T0 voucher includes the community Natisk
+    - WGNatisk
 
 - type: entity
   parent: BaseShipLPCRenewable
@@ -773,6 +778,11 @@
     vessels:
     - Hornet
     - Lightning
+    # WOLFGATE(Shipyard) START: new CASC T0 ships on the Colonial voucher
+    - Arbiter
+    - Magistrat
+    - Prosecutor
+    # WOLFGATE END
 
 # Start T1
 - type: entity
@@ -796,3 +806,6 @@
     companyName: Colonial
     vessels:
     - Petra
+    # WOLFGATE(Shipyard) START: add Bailiff to the Colonial voucher
+    - Bailiff
+    # WOLFGATE END

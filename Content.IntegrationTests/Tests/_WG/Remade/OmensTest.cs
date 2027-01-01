@@ -28,7 +28,7 @@ public sealed class OmensTest
     /// <summary>A Growth Scion whose Director plans nothing of its own, so a test can drive one omen at a time.</summary>
     private static EntityUid QuietScion(IEntityManager entMan, IGameTiming timing, Robust.Shared.Map.EntityCoordinates at)
     {
-        var scion = entMan.SpawnEntity("WGMonolithScion", at);
+        var scion = entMan.SpawnAttachedTo("WGMonolithScion", at);
         var director = entMan.GetComponent<WGRemadeDirectorComponent>(scion);
         var far = timing.CurTime + TimeSpan.FromHours(1);
         director.BuildUp = false;
@@ -58,7 +58,7 @@ public sealed class OmensTest
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, 0, 0));
             scion = QuietScion(entMan, timing, At(map, -18, -18));
-            locker = entMan.SpawnEntity("ClosetMaintenance", At(map, 10, 0));
+            locker = entMan.SpawnAttachedTo("ClosetMaintenance", At(map, 10, 0));
         });
 
         await pair.RunSeconds(2f);
@@ -98,7 +98,7 @@ public sealed class OmensTest
         {
             LayDeck(pair, map);
             var crewman = SpawnCrewman(pair, At(map, 0, 0));
-            locker = entMan.SpawnEntity("ClosetMaintenance", At(map, 0, 0));
+            locker = entMan.SpawnAttachedTo("ClosetMaintenance", At(map, 0, 0));
             Assert.That(entMan.System<SharedEntityStorageSystem>().Insert(crewman, locker), Is.True);
             scion = QuietScion(entMan, timing, At(map, 6, 0));
         });
@@ -132,8 +132,8 @@ public sealed class OmensTest
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, -15, -15));
             scion = QuietScion(entMan, timing, At(map, -18, -18));
-            corpse = entMan.SpawnEntity("MobHuman", At(map, 8, 8));
-            var headset = entMan.SpawnEntity("ClothingHeadsetGrey", At(map, 8, 8));
+            corpse = entMan.SpawnAttachedTo("MobHuman", At(map, 8, 8));
+            var headset = entMan.SpawnAttachedTo("ClothingHeadsetGrey", At(map, 8, 8));
             Assert.That(entMan.System<InventorySystem>().TryEquip(corpse, headset, "ears", true, true), Is.True, "the headset wouldn't go on.");
             entMan.EnsureComponent<WGRemadeStressComponent>(corpse);
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
@@ -176,7 +176,7 @@ public sealed class OmensTest
         {
             before = monoliths.StingsPlayed;
             monoliths.NextSting = TimeSpan.Zero;
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 0, 0));
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 20f;
         });
 
@@ -205,20 +205,20 @@ public sealed class OmensTest
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
             scion = QuietScion(entMan, timing, At(map, -18, -18));
-            entMan.SpawnEntity("Airlock", At(map, 5, 0));
+            entMan.SpawnAttachedTo("Airlock", At(map, 5, 0));
             // A small room round the crewman, so the crawl always finds a wall.
             for (var k = -2; k <= 2; k++)
             {
-                entMan.SpawnEntity("WallSolid", At(map, k, 2));
-                entMan.SpawnEntity("WallSolid", At(map, k, -2));
+                entMan.SpawnAttachedTo("WallSolid", At(map, k, 2));
+                entMan.SpawnAttachedTo("WallSolid", At(map, k, -2));
                 if (k is > -2 and < 2)
                 {
-                    entMan.SpawnEntity("WallSolid", At(map, 2, k));
-                    entMan.SpawnEntity("WallSolid", At(map, -2, k));
+                    entMan.SpawnAttachedTo("WallSolid", At(map, 2, k));
+                    entMan.SpawnAttachedTo("WallSolid", At(map, -2, k));
                 }
             }
 
-            camera = entMan.SpawnEntity("SurveillanceCameraGeneral", At(map, 15, 15));
+            camera = entMan.SpawnAttachedTo("SurveillanceCameraGeneral", At(map, 15, 15));
         });
 
         await pair.RunSeconds(2f);

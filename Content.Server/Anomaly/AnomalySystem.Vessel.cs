@@ -50,7 +50,7 @@ public sealed partial class AnomalySystem
             : Loc.GetString("anomaly-vessel-component-assigned"));
     }
 
-    private void OnVesselShutdown(EntityUid uid, AnomalyVesselComponent component, ComponentShutdown args)
+    private void OnVesselShutdown(EntityUid uid, AnomalyVesselComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (component.Anomaly is not { } anomaly)
             return;
@@ -93,6 +93,10 @@ public sealed partial class AnomalySystem
     private void OnVesselGetPointsPerSecond(EntityUid uid, AnomalyVesselComponent component, ref ResearchServerGetPointsPerSecondEvent args)
     {
         if (!this.IsPowered(uid, EntityManager) || component.Anomaly is not {} anomaly)
+            return;
+
+        // WOLFGATE(Dormancy): an anomaly asleep with its site neither pulses nor grows, so it makes no points either.
+        if (Paused(anomaly))
             return;
 
         var rawPointValue = GetAnomalyPointValue(anomaly); // Frontier: cache value

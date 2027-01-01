@@ -128,6 +128,7 @@
   parent: BaseWeaponBattery
   abstract: true
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): energy sidearms fire beside a shield, as ballistic ones do
   - type: Item
     size: Small
     shape:
@@ -165,6 +166,7 @@
   parent: BaseWeaponPowerCell
   abstract: true
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): energy sidearms fire beside a shield, as ballistic ones do
   - type: Item
     size: Small
   - type: Tag
@@ -208,6 +210,7 @@
   - type: Item
     sprite: Objects/Weapons/Guns/Battery/svalinn.rsi
   - type: Gun
+    fireRate: 3 # WOLFGATE(Weapons): was 2; part of the laser sustain buff
     burstCooldown: 0.75
     burstFireRate: 3
     shotsPerBurst: 3
@@ -239,6 +242,15 @@
   - type: HitscanBatteryAmmoProvider
     proto: RedMediumLaser
     fireCost: 33.3 # Mono: 83.3 >> 33.3
+  # WOLFGATE(Weapons) START: faster fire and a shot back every 4 s after 2 s idle
+  - type: Gun
+    fireRate: 3
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 8
+    autoRechargePause: true
+    autoRechargePauseTime: 2
+  # WOLFGATE END
   - type: MagazineVisuals
     magState: mag
     steps: 5
@@ -274,6 +286,15 @@
   - type: Battery
     maxCharge: 500
     startingCharge: 500
+  # WOLFGATE(Weapons) START: a little faster fire and a shot back every 6 s after 2 s idle
+  - type: Gun
+    fireRate: 2.5
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 6
+    autoRechargePause: true
+    autoRechargePauseTime: 2
+  # WOLFGATE END
 
 - type: entity
   name: tesla gun
@@ -281,6 +302,7 @@
   id: WeaponTeslaGun
   description: The power of the primordial element of lightning in your hands. An experimental and illegal weapon.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     sprite: Objects/Weapons/Guns/Battery/tesla_gun.rsi
     layers:
@@ -349,10 +371,18 @@
   - type: PirateBountyItem # Mono
     id: StandardFactionLongarm
   - type: Gun
+    fireRate: 3 # WOLFGATE(Weapons): was 2; part of the laser sustain buff
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
     - FullAuto
+  # WOLFGATE(Weapons) START: a shot back every 4 s after 2 s idle
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 7.5
+    autoRechargePause: true
+    autoRechargePauseTime: 2
+  # WOLFGATE END
 
 - type: entity
   name: VCD QSH-13 Pulse Pistol
@@ -564,7 +594,7 @@
   - type: Clothing
     sprite: Objects/Weapons/Guns/Battery/laser_cannon.rsi
   - type: Gun
-    fireRate: 1.5
+    fireRate: 2 # WOLFGATE(Weapons): was 1.5; part of the laser sustain buff
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
   - type: HitscanBatteryAmmoProvider
@@ -573,6 +603,13 @@
   - type: Battery
     maxCharge: 4000
     startingCharge: 4000
+  # WOLFGATE(Weapons) START: a shot back every 5 s after 2 s idle
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 32
+    autoRechargePause: true
+    autoRechargePauseTime: 2
+  # WOLFGATE END
   - type: Tag
     tags:
     - TurretCompatibleWeapon
@@ -685,7 +722,7 @@
   description: A civilian grade self-defense weapon that exhausts organic targets, weakening them until they collapse.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Battery/disabler.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -693,7 +730,7 @@
       map: ["enum.GunVisualLayers.MagUnshaded"]
       shader: unshaded
   - type: Clothing
-    sprite: Objects/Weapons/Guns/Battery/disabler.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler.rsi # WOLFGATE(Resprites): first batch
     quickEquip: false
     slots:
     - suitStorage
@@ -708,19 +745,22 @@
   id: WeaponDisablerSMG
   description: Advanced weapon that exhausts organic targets, weakening them until they collapse. On the handle is a label that says 'for authorized use only.'
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): a one-handed SMG fires beside a shield
   - type: Item
     size: Large
   - type: Tag
     tags:
     - Taser
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Battery/disabler_smg.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler_smg.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
     - state: mag-unshaded-0
       map: ["enum.GunVisualLayers.MagUnshaded"]
       shader: unshaded
+  - type: Clothing
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler_smg.rsi # WOLFGATE(Resprites): first batch
   - type: Gun
     selectedMode: FullAuto
     fireRate: 4.5
@@ -1006,7 +1046,7 @@
     autoRecharge: true
     autoRechargeRate: 24
     autoRechargePause: true
-    autoRechargePauseTime: 30
+    autoRechargePauseTime: 2 #WOLFGATE(Weapons): Was 30, makes the delay the same as baseline energy weapons.
 
 - type: entity
   parent: WeaponAdvancedLaser

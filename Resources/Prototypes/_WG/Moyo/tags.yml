@@ -1,0 +1,4 @@
+# Solid food only a Moyo can eat: the Deep-Blue sac's whitelist takes it. Give the item's Food
+# requiresSpecialDigestion too, so every other stomach refuses it. Plasma sheets carry it.
+- type: Tag
+  id: WGMoyoEdible

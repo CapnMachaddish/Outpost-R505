@@ -71,7 +71,11 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
             if (stationAiCore.Comp?.RemoteEntity == null || stationAiCore.Comp.Remote)
                 continue;
 
-            var xform = Transform(stationAiCore.Comp.RemoteEntity.Value);
+            // WOLFGATE(Cyborgs) START: a core whose hologram or eye was deleted no longer breaks every IC message
+            // var xform = Transform(stationAiCore.Comp.RemoteEntity.Value);
+            if (!TryComp(stationAiCore.Comp.RemoteEntity.Value, out TransformComponent? xform))
+                continue;
+            // WOLFGATE END
 
             var range = (xform.MapID != sourceXform.MapID)
                 ? -1
@@ -137,7 +141,8 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
         foreach (var ai in _ais)
         {
             // TODO: Filter API?
-            if (TryComp(ai.Owner, out ActorComponent? actorComp))
+            // WOLFGATE(Cyborgs): the player is on the brain in the core, or in the cyborg it drives, and never on the core
+            if (TryGetHeld(new Entity<StationAiCoreComponent?>(ai.Owner, ai.Comp), out var brain) && TryComp(WGBodyOf(brain), out ActorComponent? actorComp))
             {
                 filter.AddPlayer(actorComp.PlayerSession);
             }

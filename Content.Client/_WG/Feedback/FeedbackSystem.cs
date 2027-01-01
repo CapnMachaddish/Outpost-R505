@@ -26,6 +26,12 @@ public sealed class FeedbackSystem : EntitySystem
         SubscribeNetworkEvent<FeedbackSurveyPromptEvent>(ev => SurveyPrompt?.Invoke(ev));
     }
 
+    /// <summary>Tells the server that the player opened the form, so that it takes down where they are.</summary>
+    public void Open(Guid moment)
+    {
+        RaiseNetworkEvent(new FeedbackOpenEvent { Moment = moment });
+    }
+
     public void Submit(FeedbackSubmitEvent report)
     {
         RaiseNetworkEvent(report);
@@ -34,6 +40,12 @@ public sealed class FeedbackSystem : EntitySystem
     public void RequestHistory()
     {
         RaiseNetworkEvent(new FeedbackHistoryRequestEvent());
+    }
+
+    /// <summary>Takes back one of the player's own open reports.</summary>
+    public void Withdraw(int id, string reason)
+    {
+        RaiseNetworkEvent(new FeedbackWithdrawEvent { Id = id, Reason = reason });
     }
 
     /// <summary>Tells the server the player has seen the notice for these reports.</summary>

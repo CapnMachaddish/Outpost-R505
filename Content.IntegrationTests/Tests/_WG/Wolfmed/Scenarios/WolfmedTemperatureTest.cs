@@ -118,6 +118,38 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
             $"{what}: {actual} against {derived} derived.");
 
     /// <summary>
+    /// A cooled core follows the skin as it is now, not as the last tick read it: what cools a core (a Moyo's vent,
+    /// membrane or hardsuit) has just cooled the skin. It never goes under normal.
+    /// </summary>
+    [Test]
+    public async Task CooledCoreFollowsTheSkinOfNowTest()
+    {
+        await Pin();
+        var map = await CreateTestMap();
+        EntityUid body = default;
+        await Server.WaitPost(() => body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var core = Server.System<WolfmedBodyTemperatureSystem>();
+            var skin = Server.System<TemperatureSystem>();
+            skin.ForceChangeTemperature(body, 320f);
+            core.SetCore(body, 320f);
+            Assert.That(core.GetCore(body), Is.EqualTo(320f).Within(0.01f), "Precondition: skin and core are both 320 K.");
+
+            skin.ForceChangeTemperature(body, 315f);
+            core.CoolCore(body, 1f, 10f);
+            Assert.That(core.GetCore(body), Is.EqualTo(320f - 5f * (1f - MathF.Exp(-0.1f))).Within(0.01f),
+                "The core was cooled toward the skin as the last tick read it.");
+
+            skin.ForceChangeTemperature(body, 290f);
+            core.CoolCore(body, 1000f, 10f);
+            Assert.That(core.GetCore(body), Is.EqualTo(core.GetLines(body)!.Value.Normal).Within(0.01f), "A cooled core didn't stop at normal.");
+        });
+    }
+
+    /// <summary>
     /// <c>HypothermiaScenarioTest</c> (plan §3.10), with the lines from the M5 measurement: a human held at the 256 K
     /// surface of a 235 K freezer is Downed at the hypothermia line (290 K), Unconscious and breathing at 275 K, and
     /// the heart stops at 262 K with cause "cold", each at the time the core's cooling derives, ±20%. In the cold arrest
@@ -136,8 +168,8 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            frozen = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            rewarmed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            frozen = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            rewarmed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -239,12 +271,12 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            hot = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            cooled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            graced = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            stroke = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            relit = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            renewed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            hot = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            cooled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            graced = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            stroke = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            relit = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            renewed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -356,9 +388,9 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            asakim = SEntMan.SpawnEntity("MobAsakim", map.GridCoords);
-            avali = SEntMan.SpawnEntity("MobAvali", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            asakim = SEntMan.SpawnAttachedTo("MobAsakim", map.GridCoords);
+            avali = SEntMan.SpawnAttachedTo("MobAvali", map.GridCoords);
         });
         await RunSeconds(10);
 
@@ -407,12 +439,12 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
             {
                 atmos.SetMapAtmosphere(map.MapUid, false, AirAt(kelvin));
                 s.KeepGrid(map.Grid);
-                bodies.Add(SEntMan.SpawnEntity("MobReptilian", map.GridCoords));
+                bodies.Add(SEntMan.SpawnAttachedTo("MobReptilian", map.GridCoords));
                 if (scarfed.IsValid())
                     return;
 
-                scarfed = SEntMan.SpawnEntity("MobReptilian", map.GridCoords);
-                var scarf = SEntMan.SpawnEntity("ClothingNeckScarfStripedRed", map.GridCoords);
+                scarfed = SEntMan.SpawnAttachedTo("MobReptilian", map.GridCoords);
+                var scarf = SEntMan.SpawnAttachedTo("ClothingNeckScarfStripedRed", map.GridCoords);
                 Assert.That(SEntMan.System<InventorySystem>().TryEquip(scarfed, scarf, "neck", force: true), Is.True);
             });
         }
@@ -466,7 +498,7 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, true, GasMixture.SpaceGas);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         var derived = 0f;
@@ -546,7 +578,7 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
             {
                 s.SetAir(map.MapUid, true);
                 s.KeepGrid(map.Grid);
-                body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             });
             await RunSeconds(3);
 

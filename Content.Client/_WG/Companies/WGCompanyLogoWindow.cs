@@ -120,22 +120,26 @@ public sealed partial class WGCompanyLogoWindow : DefaultWindow
             var button = new Button { MinSize = new Vector2(30, 30), ToolTip = icon.ID };
             button.AddChild(new TextureRect { Texture = sprites.Frame0(icon.Icon), Stretch = TextureRect.StretchMode.KeepAspectCentered,
                 TextureScale = new Vector2(2, 2), MouseFilter = MouseFilterMode.Ignore });
-            button.OnPressed += _ => OnPreset(_entities.System<WGCompanyClientSystem>().ReadIconPreset(icon.Icon));
+            button.OnPressed += _ =>
+            {
+                if (!_entities.System<WGCompanyClientSystem>().ReadIconPreset(icon.Icon, OnPreset))
+                    _status.Text = Loc.GetString("wg-company-icon-preset-failed");
+            };
             grid.AddChild(button);
         }
         box.AddChild(new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, MinHeight = 140, Children = { grid } });
         return box;
     }
 
-    /// <summary>Copies a job icon the server read onto the canvas.</summary>
-    private void OnPreset(byte[]? pixels)
+    /// <summary>Puts a job icon that was read onto the canvas.</summary>
+    private void OnPreset(byte[] pixels)
     {
-        if (pixels?.Length != _size * _size * 4)
+        if (pixels.Length != _size * _size * 4)
         {
             _status.Text = Loc.GetString("wg-company-icon-preset-failed");
             return;
         }
-        _canvas.Pixels = (byte[]) pixels.Clone();
+        _canvas.Pixels = pixels;
         _status.Text = Loc.GetString("wg-company-icon-preset-loaded");
     }
 

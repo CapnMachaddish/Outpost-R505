@@ -65,6 +65,9 @@ public abstract partial class WGAbility
     /// <summary>What it does to the mob's movement speed while it runs.</summary>
     public virtual float SpeedModifier => 1f;
 
+    /// <summary>Whether this ability can target a crewed vehicle or mech.</summary>
+    public virtual bool TargetsChassis => false;
+
     /// <summary>Called each tick the mob has a target and nothing is running. Return what happened.</summary>
     public virtual WGAbilityResult TryStart(in WGAbilityContext ctx)
     {
@@ -92,7 +95,8 @@ public abstract partial class WGAbility
     protected bool InRange(in WGAbilityContext ctx, out EntityUid target)
     {
         target = default;
-        if (ctx.Target is not { } found || !ctx.System.IsLive(found))
+        if (ctx.Target is not { } found ||
+            !(ctx.System.IsChassis(found) ? TargetsChassis : ctx.System.IsLive(found)))
             return false;
 
         target = found;

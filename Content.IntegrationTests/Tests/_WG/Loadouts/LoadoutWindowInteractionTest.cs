@@ -3,9 +3,11 @@ using Content.IntegrationTests.Tests._WG.EngineCompat;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.CustomItems;
 using Content.Client._WG.Gags;
 using Content.Client._WG.Loadouts;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Shared._WG.CustomItems;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Robust.Client.Graphics;
@@ -14,9 +16,11 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared;
 using Robust.Shared.Configuration;
+using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.Loadouts;
 
@@ -433,6 +437,96 @@ public sealed class LoadoutWindowInteractionTest : InteractionTest
         {
             return Descendants(row).OfType<PanelContainer>().Where(p => p.PanelOverride is StyleBoxFlat && p.ChildCount == 0).ToList();
         }
+    }
+
+    /// <summary>A pick takes a name and a description, cleaned as they are typed, and both can be cleared again.</summary>
+    [Test]
+    public async Task PickTakesANameAndDescription()
+    {
+        await Open();
+
+        var proto = Client.ResolveDependency<IPrototypeManager>();
+        var factory = Client.ResolveDependency<IComponentFactory>();
+        LoadoutEntry entry = default!;
+
+        await Client.WaitPost(() =>
+        {
+            _window.OnLoadoutTextChanged += (group, loadout, nested, name, description) =>
+                _loadout.SetWGCustomText(group, loadout, name, description, nested);
+            entry = _window.Catalog.Groups
+                .Where(g => g.Single)
+                .SelectMany(g => g.Entries)
+                .First(e => !e.Locked && !e.Selected && WGCustomItemRules.ItemOf(e.Proto, proto, factory) != null);
+            _window.OpenGroup(entry.Group);
+            _window.TrySelect(entry);
+        });
+        await RunTicks(4);
+
+        await Client.WaitAssertion(() =>
+        {
+            var fields = Descendants(_window).OfType<WGCustomItemFields>().First();
+            Assert.That(fields.Toggle.Pressed, Is.False, "the fields stay folded until they are used");
+
+            fields.NameEdit.SetText("Old  Faithful", invokeEvent: true);
+            var pick = _loadout.SelectedLoadouts[entry.Group.Id].Single();
+            Assert.That(pick.WGCustomName, Is.EqualTo("Old Faithful"));
+
+            fields.DescriptionEdit.TextRope = new Rope.Leaf("One\nline");
+            fields.NameEdit.SetText(string.Empty, invokeEvent: true);
+            pick = _loadout.SelectedLoadouts[entry.Group.Id].Single();
+            Assert.That(pick.WGCustomName, Is.Null, "an emptied name is cleared");
+            Assert.That(pick.WGCustomDescription, Is.EqualTo("One line"));
+            _window.Teardown();
+        });
+    }
+
+    /// <summary>The items inside a pick have fields of their own, and what is typed there stays off the pick's item.</summary>
+    [Test]
+    public async Task ItemsInsideAPickTakeTheirOwnNames()
+    {
+        await Open();
+
+        var proto = Client.ResolveDependency<IPrototypeManager>();
+        var factory = Client.ResolveDependency<IComponentFactory>();
+        LoadoutEntry entry = default!;
+        EntProtoId inside = default;
+
+        await Client.WaitPost(() =>
+        {
+            _window.OnLoadoutTextChanged += (group, loadout, nested, name, description) =>
+                _loadout.SetWGCustomText(group, loadout, name, description, nested);
+            entry = _window.Catalog.Groups
+                .Where(g => g.Single)
+                .SelectMany(g => g.Entries)
+                .First(e => !e.Locked && !e.Selected
+                            && WGCustomItemRules.ItemOf(e.Proto, proto, factory) != null
+                            && WGCustomItemRules.NestedOf(e.Proto, proto, factory).Count > 0);
+            inside = WGCustomItemRules.NestedOf(entry.Proto, proto, factory)[0];
+            _window.OpenGroup(entry.Group);
+            _window.TrySelect(entry);
+        });
+        await RunTicks(4);
+
+        await Client.WaitAssertion(() =>
+        {
+            var fields = Descendants(_window).OfType<WGCustomItemFields>().ToList();
+            Assert.That(fields, Has.Count.EqualTo(1 + WGCustomItemRules.NestedOf(entry.Proto, proto, factory).Count),
+                "the pick's item and each item inside it have fields");
+            Assert.That(fields[1].Toggle.Text, Is.EqualTo(proto.Index(inside).Name), "the fields say which item they are for");
+            Assert.That(fields[1].VisibleInTree, Is.False, "the items inside stay folded until they are used");
+
+            fields[0].NameEdit.SetText("Outside", invokeEvent: true);
+            fields[1].NameEdit.SetText("Inside", invokeEvent: true);
+            var pick = _loadout.SelectedLoadouts[entry.Group.Id].Single();
+            Assert.That(pick.WGCustomName, Is.EqualTo("Outside"), "the pick's item keeps its own name");
+            Assert.That(pick.WGNestedText?.Select(t => (t.Item, t.Name)), Is.EqualTo(new[] { (inside, (string?) "Inside") }));
+
+            fields[1].NameEdit.SetText(string.Empty, invokeEvent: true);
+            pick = _loadout.SelectedLoadouts[entry.Group.Id].Single();
+            Assert.That(pick.WGNestedText, Is.Null, "an emptied name is cleared");
+            Assert.That(pick.WGCustomName, Is.EqualTo("Outside"));
+            _window.Teardown();
+        });
     }
 
     private static IEnumerable<Control> Descendants(Control root)

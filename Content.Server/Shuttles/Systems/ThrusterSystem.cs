@@ -21,7 +21,6 @@ using Robust.Shared.Utility;
 using Content.Shared.Localizations;
 using Content.Shared.Power;
 using Content.Server.Construction; // Frontier
-using Content.Shared.DeviceLinking.Events; // Frontier
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -61,35 +60,7 @@ public sealed partial class ThrusterSystem : EntitySystem
 
         SubscribeLocalEvent<ThrusterComponent, RefreshPartsEvent>(OnRefreshParts);
         SubscribeLocalEvent<ThrusterComponent, UpgradeExamineEvent>(OnUpgradeExamine);
-        SubscribeLocalEvent<ThrusterComponent, SignalReceivedEvent>(OnSignalReceived); // Frontier
     }
-
-    // Frontier: signal handler
-    private void OnSignalReceived(EntityUid uid, ThrusterComponent component, ref SignalReceivedEvent args)
-    {
-        if (args.Port == component.OffPort)
-            component.Enabled = false;
-        else if (args.Port == component.OnPort)
-            component.Enabled = true;
-        else if (args.Port == component.TogglePort)
-            component.Enabled ^= true;
-        else
-            return; // Invalid port, don't change the thruster.
-
-        if (!component.Enabled)
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != 0 && apcPower.Load != 1)
-                apcPower.Load = 1;
-            DisableThruster(uid, component);
-        }
-        else if (CanEnable(uid, component))
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != apcPower.Load)
-                apcPower.Load = component.OriginalLoad;
-            EnableThruster(uid, component);
-        }
-    }
-    // End Frontier: signal handler
 
     private void OnThrusterExamine(EntityUid uid, ThrusterComponent component, ExaminedEvent args)
     {
@@ -99,6 +70,7 @@ public sealed partial class ThrusterSystem : EntitySystem
         using (args.PushGroup(nameof(ThrusterComponent)))
         {
             args.PushMarkup(enabled);
+            args.PushMarkup(Loc.GetString("wg-engines-examine")); // WOLFGATE(ThrusterControl): say where the switch is
             WgExamineAtmosphere(uid, args); // WOLFGATE(Planets): show atmospheric rating and conversion status.
 
             if (component.Type == ThrusterType.Linear &&
@@ -174,22 +146,10 @@ public sealed partial class ThrusterSystem : EntitySystem
         if (args.Handled || !args.Complex)
             return;
 
-        component.Enabled ^= true;
-
-        if (!component.Enabled)
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != 0 && apcPower.Load != 1) // Frontier
-                apcPower.Load = 1;  // Frontier
-            DisableThruster(uid, component);
-            args.Handled = true;
-        }
-        else if (CanEnable(uid, component))
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != apcPower.Load) // Frontier
-                apcPower.Load = component.OriginalLoad; // Frontier
-            EnableThruster(uid, component);
-            args.Handled = true;
-        }
+        // WOLFGATE(ThrusterControl) START: engines are switched from a shuttle console, so a click only says so
+        _wgPopup.PopupEntity(Loc.GetString("wg-engines-click"), uid, args.User);
+        args.Handled = true;
+        // WOLFGATE END
     }
 
     /// <summary>
@@ -281,7 +241,7 @@ public sealed partial class ThrusterSystem : EntitySystem
         // Frontier: togglable thrusters
         if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad == 0)
         {
-            component.OriginalLoad = apcPower.Load;
+            component.OriginalLoad = WgRatedLoad(uid, component, apcPower); // WOLFGATE(ThrusterControl): an engine saved while off holds only its idle draw
         }
         // End Frontier: togglable thrusters
 
@@ -303,7 +263,7 @@ public sealed partial class ThrusterSystem : EntitySystem
         ent.Comp.NextFire = _timing.CurTime + ent.Comp.FireCooldown;
     }
 
-    private void OnThrusterShutdown(EntityUid uid, ThrusterComponent component, ComponentShutdown args)
+    private void OnThrusterShutdown(EntityUid uid, ThrusterComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         DisableThruster(uid, component);
     }
@@ -522,24 +482,27 @@ public sealed partial class ThrusterSystem : EntitySystem
         WgUpdateAtmosphereThrusters(); // WOLFGATE(Planets): atmospheric efficiency and continuous power demand.
         WgUpdateCrashThrust(); // WOLFGATE(Planets): severed engines retain their last firing command while powered.
 
-        var query = EntityQueryEnumerator<ThrusterComponent>();
-        var curTime = _timing.CurTime;
-
-        while (query.MoveNext(out var comp))
-        {
-            if (comp.NextFire > curTime)
-                continue;
-
-            comp.NextFire += comp.FireCooldown;
-
-            if (!comp.Firing || comp.Colliding.Count == 0 || comp.Damage == null)
-                continue;
-
-            foreach (var uid in comp.Colliding.ToArray())
-            {
-                _damageable.TryChangeDamage(uid, comp.Damage);
-            }
-        }
+        // WOLFGATE(Performance) START: visits the thrusters with something in their flame, not every thruster
+        WGBurn();
+        // var query = EntityQueryEnumerator<ThrusterComponent>();
+        // var curTime = _timing.CurTime;
+        //
+        // while (query.MoveNext(out var comp))
+        // {
+        //     if (comp.NextFire > curTime)
+        //         continue;
+        //
+        //     comp.NextFire += comp.FireCooldown;
+        //
+        //     if (!comp.Firing || comp.Colliding.Count == 0 || comp.Damage == null)
+        //         continue;
+        //
+        //     foreach (var uid in comp.Colliding.ToArray())
+        //     {
+        //         _damageable.TryChangeDamage(uid, comp.Damage);
+        //     }
+        // }
+        // WOLFGATE END
     }
 
     private void OnStartCollide(EntityUid uid, ThrusterComponent component, ref StartCollideEvent args)
@@ -548,6 +511,7 @@ public sealed partial class ThrusterSystem : EntitySystem
             return;
 
         component.Colliding.Add(args.OtherEntity);
+        WGStartBurning((uid, component)); // WOLFGATE(Performance)
     }
 
     private void OnEndCollide(EntityUid uid, ThrusterComponent component, ref EndCollideEvent args)

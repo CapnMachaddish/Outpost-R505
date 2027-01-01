@@ -3,6 +3,9 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath>..\bin\Content.Tests\</OutputPath>
     <Nullable>disable</Nullable>
+    <!-- WOLFGATE(Ci): tests write prototype ids out, and make prototypes and patterns on the spot -->
+    <NoWarn>$(NoWarn);RA0026;RA0033;RA0039</NoWarn>
+
   </PropertyGroup>
   <Import Project="../MSBuild/Content.props" />
   <ItemGroup>
@@ -21,6 +24,12 @@
     <ProjectReference Include="..\Content.Server\Content.Server.csproj" />
     <ProjectReference Include="..\Content.Shared\Content.Shared.csproj" />
   </ItemGroup>
+
+  <!-- WOLFGATE(Harness) START: the harness's own logic, without its assembly, which only a dev client may load -->
+  <ItemGroup>
+    <Compile Include="..\Tools\_WG\Harness\Content.Client.Harness\Protocol\*.cs" LinkBase="_WG\Harness\Protocol" />
+  </ItemGroup>
+  <!-- WOLFGATE END -->
 
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
 </Project>

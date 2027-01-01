@@ -19,7 +19,7 @@ namespace Content.Server._WG.Lattice;
 /// Cutting the song out of a Choir member's head. It uses up a shard of exotic matter and hurts the brain; most of
 /// the time the patient wakes free of the Choir, and sometimes the song takes them on the table and they rise Remade.
 /// </summary>
-public sealed class WGSongExcisionSystem : EntitySystem
+public sealed partial class WGSongExcisionSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IRobustRandom _random = default!;

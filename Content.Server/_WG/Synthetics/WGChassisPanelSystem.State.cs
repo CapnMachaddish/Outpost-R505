@@ -3,11 +3,16 @@ using System.Linq;
 using Content.Server._HL.Silicons.Synths.Battery;
 using Content.Server.PowerCell;
 using Content.Shared._EinsteinEngines.Silicon.Components;
+using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.InnateOrgans;
+using Content.Shared._WG.RaceSynth;
+using Content.Shared._WG.RaceSynth.Software;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Hud;
+using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -48,11 +53,20 @@ public sealed partial class WGChassisPanelSystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SynthBatterySystem _synthBattery = default!;
     [Dependency] private WGRadCollectorSystem _radCollector = default!;
+    [Dependency] private WoundTargetResolver _targets = default!;
+
+    /// <summary>Slots the panel keeps to itself: of organs for private interactions, and of modules nobody can pull.</summary>
+    private HashSet<string>? _hiddenSlots;
 
     /// <summary>Everything the panel shows for this body, read fresh.</summary>
     public WGChassisPanelState BuildState(EntityUid body)
     {
         var state = new WGChassisPanelState();
+        _hiddenSlots ??= _prototypes.EnumeratePrototypes<WGOrganOptionPrototype>()
+            .Where(option => option.Adult
+                             || option.Organ is { } organ && _prototypes.TryIndex(organ, out var made) && made.TryComp<WGFixedModuleComponent>(out _, EntityManager.ComponentFactory))
+            .Select(option => option.Slot)
+            .ToHashSet();
         var chassis = CompOrNull<WGChassisComponent>(body);
         var hud = CompOrNull<WolfmedSyntheticHudComponent>(body);
         var softCap = CompOrNull<PainComponent>(body)?.SoftPainCap ?? FixedPoint2.Zero;
@@ -69,8 +83,13 @@ public sealed partial class WGChassisPanelSystem
             ? prototype.Slots.Keys.ToHashSet()
             : null;
 
+        var limbs = _targets.NamedLimbs(body);
         foreach (var (slot, target) in PartSlots)
         {
+            // A custom body's limbs are its own, not its species'.
+            if (limbs != null && target is not (TargetBodyPart.Head or TargetBodyPart.Torso))
+                continue;
+
             if (slots != null ? !slots.Contains(slot) : !attached.ContainsKey(target))
                 continue;
 
@@ -78,10 +97,17 @@ public sealed partial class WGChassisPanelSystem
             state.Parts.Add(PartEntry(target, attached.TryGetValue(target, out var present) ? present : null, hud, softCap));
         }
 
-        foreach (var (target, part) in attached.OrderBy(pair => Array.FindIndex(PartSlots, s => s.Target == pair.Key)))
+        // By zone, as the species' are, with the tails and segments last.
+        foreach (var (zone, name, limb) in (limbs ?? new()).OrderBy(limb => Place(limb.Zone)))
         {
-            foreach (var slot in part.Comp.Organs.Keys)
-                state.Organs.Add(OrganEntry(part, target, slot, chassis));
+            Entity<BodyPartComponent>? present = limb is { } id && TryComp(id, out BodyPartComponent? comp) ? (id, comp) : null;
+            state.Parts.Add(PartEntry(zone, present, hud, softCap, name));
+        }
+
+        foreach (var (part, bodyPart) in _body.GetBodyChildren(body).OrderBy(part => Place(_targets.GetZone(part.Component))))
+        {
+            foreach (var slot in bodyPart.Organs.Keys.Where(slot => !_hiddenSlots.Contains(slot)))
+                state.Organs.Add(OrganEntry((part, bodyPart), _targets.GetZone(bodyPart) ?? TargetBodyPart.Torso, slot, chassis));
         }
 
         if (state.Organs.All(organ => organ.Slot != BatterySlot))
@@ -89,6 +115,9 @@ public sealed partial class WGChassisPanelSystem
 
         state.BayOpen = chassis?.BayOpen ?? false;
         state.Overclocked = chassis?.Overclocked ?? false;
+        state.MuteSoftware = chassis?.MuteSoftware ?? false;
+        state.MuteBattery = chassis?.MuteBattery ?? false;
+        state.HasBatteryWarning = HasComp<SynthBatteryComponent>(body);
         state.Shutdown = _shutdown.IsShutDown(body);
         state.Power = hud?.Power ?? (TryGetCell(body, out var cell) ? ChargeFraction(cell.Value.Comp) : -1f);
         state.Fluid = hud?.Fluid ?? 1f;
@@ -105,26 +134,43 @@ public sealed partial class WGChassisPanelSystem
             : state.Overclocked ? "wg-chassis-status-overclocked"
             : "wg-chassis-status-nominal";
 
+        // A Protogen with a synthetic biotype has no fittings in its chest, but does have programs.
+        if (HasComp<WGSynthMemoryComponent>(body) || _body.GetBodyChildren(body).Any(part => HasComp<WGSynthFrameComponent>(part.Id)))
+        {
+            state.Synth = new WGSynthPanelState();
+            var build = new WGChassisPanelBuildEvent(state.Synth);
+            RaiseLocalEvent(body, ref build);
+        }
+
         return state;
+    }
+
+    /// <summary>Where the panel lists a zone.</summary>
+    private static int Place(TargetBodyPart? zone)
+    {
+        var place = Array.FindIndex(PartSlots, slot => slot.Target == zone);
+        return place < 0 ? PartSlots.Length : place;
     }
 
     private WGChassisPartEntry PartEntry(
         TargetBodyPart target,
         Entity<BodyPartComponent>? part,
         WolfmedSyntheticHudComponent? hud,
-        FixedPoint2 softCap)
+        FixedPoint2 softCap,
+        string label = "")
     {
         var entry = new WGChassisPartEntry
         {
             Slot = target,
             Name = WolfmedSyntheticHudLineSystem.PartKey(target),
+            Label = label,
         };
 
         if (hud != null)
         {
             foreach (var fault in hud.Faults)
             {
-                if (fault.Part == target)
+                if (fault.Part == target && fault.Name == label)
                     entry.Faults.Add(fault.Line);
             }
         }
@@ -143,7 +189,7 @@ public sealed partial class WGChassisPanelSystem
         entry.Pain = softCap > FixedPoint2.Zero && TryComp(attached, out PainComponent? pain)
             ? Math.Clamp(pain.Value.Float() / softCap.Float(), 0f, 1f)
             : 0f;
-        entry.CanDetach = WGChassisIsolationSystem.CanIsolate(attached.Comp);
+        entry.CanDetach = WGChassisIsolationSystem.CanIsolate(attached.Comp) && _wolfmedBody.MayDetach(attached);
         return entry;
     }
 

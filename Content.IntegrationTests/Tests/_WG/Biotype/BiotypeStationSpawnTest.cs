@@ -64,7 +64,7 @@ public sealed class BiotypeStationSpawnTest : WolfmedGameTest
             var mob = SEntMan.System<StationSpawningSystem>()
                 .SpawnPlayerMob(map.GridCoords, job: "WGBiotypeTester", profile, station: null);
 
-            var organic = SEntMan.SpawnEntity("MobVulpkanin", map.GridCoords);
+            var organic = SEntMan.SpawnAttachedTo("MobVulpkanin", map.GridCoords);
             SEntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(organic, profile.WithBiotype(WGBiotype.Organic));
             var native = SEntMan.GetComponent<HumanoidAppearanceComponent>(organic);
 

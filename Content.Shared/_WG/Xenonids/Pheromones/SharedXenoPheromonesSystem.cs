@@ -168,7 +168,7 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
 
     private void OnWardingGetGraceTime(Entity<XenoWardingPheromonesComponent> warding, ref GetCriticalGraceTimeEvent args)
     {
-        args.Time += TimeSpan.FromSeconds(1) * Math.Max(warding.Comp.Multiplier.Int() - 1, 0);
+        args.Time += TimeSpan.FromSeconds(0.5) * Math.Max(warding.Comp.Multiplier.Int() - 1, 0);
     }
 
     private void OnWardingRemove(Entity<XenoWardingPheromonesComponent> ent, ref ComponentRemove args)
@@ -187,8 +187,13 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
             var damageReduct = _rmcDamageable.DistributeDamageCached(warding.Owner, warding.Comp.CritDamageGroup, warding.Comp.Multiplier * 0.25);
             args.Damage -= damageReduct;
         }
-        else
-            args.Damage = -_rmcDamageable.DistributeDamageCached(warding.Owner, warding.Comp.CritDamageGroup, warding.Comp.Multiplier * 0.5f);
+        else if (_timing.CurTime >= xeno.HealAfter)
+        {
+            var strength = CompOrNull<AffectableByWeedsComponent>(warding)?.WeedHealingMultiplier ?? 1f;
+            args.Damage = -_rmcDamageable.DistributeDamageCached(warding.Owner,
+                warding.Comp.CritDamageGroup,
+                warding.Comp.Multiplier * 0.5f * strength);
+        }
     }
 
     private void OnFrenzyRemove(Entity<XenoFrenzyPheromonesComponent> ent, ref ComponentRemove args)

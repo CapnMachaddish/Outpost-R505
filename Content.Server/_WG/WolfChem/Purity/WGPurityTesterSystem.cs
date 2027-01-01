@@ -12,7 +12,7 @@ namespace Content.Server._WG.WolfChem.Purity;
 /// <summary>
 /// Reports reagent grades when a <see cref="WGPurityTesterComponent"/> is used on something.
 /// </summary>
-public sealed class WGPurityTesterSystem : EntitySystem
+public sealed partial class WGPurityTesterSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedPopupSystem _popup = default!;

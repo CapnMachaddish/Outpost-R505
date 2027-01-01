@@ -199,13 +199,6 @@
       - !type:GroupSelector
         weight: 0.2
         children:
-        - id: Magazine762x51mmPlasteelAP
-        - id: Magazine762x54mmRPlasteelAP
-        - id: Magazine762x39mmPlasteelAP
-        - id: Magazine556x45mmPlasteelAP
-      - !type:GroupSelector
-        weight: 0.2
-        children:
         - id: Magazine762x51mmRIP
         - id: Magazine762x54mmRRIP
         - id: Magazine762x39mmRIP
@@ -223,7 +216,7 @@
         - id: Magazine127x99mmExplosive
 
 - type: entityTable
-  id: POILootAmmoBoxes
+  id: POILootAmmoBoxes # WOLFGATE(Weapons): armor-piercing rounds were removed from the POI ammo tables
   table: !type:GroupSelector
     children:
     - !type:GroupSelector
@@ -272,7 +265,6 @@
       - !type:GroupSelector
         weight: 0.05
         children:
-        - id: AmmoBox357_magnumAP
         - id: AmmoBox127x99mmExplosive
         - id: AmmoBox8x65mmSKRIncendiary
         - id: AmmoBox635x40mmCaselessBig

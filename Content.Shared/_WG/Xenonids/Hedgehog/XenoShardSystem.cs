@@ -110,7 +110,7 @@ public sealed partial class XenoShardSystem : EntitySystem
         if (ent.Comp.ShardsPerArmorBonus <= 0 || !TryComp<XenoEnergyComponent>(ent, out var shards))
             return;
 
-        // Bonus armor is 2.5 per 50 shards
+        // Only whole points of bonus armor count.
         var bonusArmor = (shards.Current / ent.Comp.ShardsPerArmorBonus) * ent.Comp.ArmorPerShard;
         args.XenoArmor += (int)bonusArmor;
     }

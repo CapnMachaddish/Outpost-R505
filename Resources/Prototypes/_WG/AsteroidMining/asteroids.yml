@@ -22,7 +22,8 @@
   - type: Physics
     bodyType: Static
   - type: Damageable
-    damageContainer: Inorganic
+    # Structural, so ship guns (the M25 mining pulsar is nearly all Structural) can shatter a rock as noted above.
+    damageContainer: StructuralInorganic
     damageModifierSet: Metallic
   - type: RangedDamageSound
     soundGroups:

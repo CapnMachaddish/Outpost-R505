@@ -1,5 +1,5 @@
 - type: guideEntry
   id: WGAds
   name: guide-entry-wg-ads
-  text: "/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.xml"
+  text: "/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.md"
   priority: 14

@@ -45,7 +45,7 @@ public sealed class GatherSoundThrottleTest
         }
 
         EntityUid SpawnRock(float x, float y) =>
-            entMan.SpawnEntity(Rock, new EntityCoordinates(map.Grid.Owner, x, y));
+            entMan.SpawnAttachedTo(Rock, new EntityCoordinates(map.Grid.Owner, x, y));
 
         async Task<int> GatherAndCount(params EntityUid[] rocks)
         {

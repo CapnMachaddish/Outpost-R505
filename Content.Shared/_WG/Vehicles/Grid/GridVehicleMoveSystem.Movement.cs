@@ -1105,6 +1105,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
     private float GetModifiedSpeed(EntityUid uid, GridVehicleMoverComponent mover, float baseSpeed)
     {
         var speed = baseSpeed * GetSmashSlowdownMultiplier(mover);
+        if (_timing.CurTime < mover.SwarmSlowdownUntil)
+            speed *= mover.SwarmSpeedMultiplier;
 
         if (TryComp<VehicleOverchargeComponent>(uid, out var overcharge) && _timing.CurTime < overcharge.ActiveUntil)
             speed *= overcharge.SpeedMultiplier;

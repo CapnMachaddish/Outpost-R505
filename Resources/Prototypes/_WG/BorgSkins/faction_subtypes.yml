@@ -1166,6 +1166,7 @@
   id: WGBorgSkinPdvEngineerZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba
 
 - type: borgSubtype
   id: WGBorgSkinTsfEngineerZoomba
@@ -1177,6 +1178,7 @@
   id: WGBorgSkinTsfEngineerZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba
 
 - type: borgSubtype
   id: WGBorgSkinPdvMedicalZoomba
@@ -1188,6 +1190,7 @@
   id: WGBorgSkinPdvMedicalZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba
 
 - type: borgSubtype
   id: WGBorgSkinTsfMedicalZoomba
@@ -1199,6 +1202,7 @@
   id: WGBorgSkinTsfMedicalZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba
 
 - type: borgSubtype
   id: WGBorgSkinPdvAssaultZoomba
@@ -1210,6 +1214,7 @@
   id: WGBorgSkinPdvAssaultZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba
 
 - type: borgSubtype
   id: WGBorgSkinTsfAssaultZoomba
@@ -1221,3 +1226,4 @@
   id: WGBorgSkinTsfAssaultZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba

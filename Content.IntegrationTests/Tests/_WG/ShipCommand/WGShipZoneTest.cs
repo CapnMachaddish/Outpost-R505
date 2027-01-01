@@ -52,7 +52,7 @@ public sealed class WGShipZoneTest
         await server.WaitPost(() =>
         {
             door = SpawnZoneDoor(entMan, map, Zone);
-            outside = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            outside = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             entMan.RemoveComponent<ApcPowerReceiverComponent>(outside);
             (owner, var deed) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             ShipAccessTest.GiveDeed(entMan, deed, grid);
@@ -238,8 +238,8 @@ public sealed class WGShipZoneTest
         await server.WaitPost(() =>
         {
             door = SpawnZoneDoor(entMan, map, Zone);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var card = entMan.SpawnEntity("PassengerIDCard", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var card = entMan.SpawnAttachedTo("PassengerIDCard", map.GridCoords);
             entMan.EnsureComponent<StationRecordKeyStorageComponent>(card);
             entMan.System<StationRecordKeyStorageSystem>().AssignKey(card, new StationRecordKey(7, map.MapUid));
             Assert.That(entMan.System<InventorySystem>().TryEquip(body, card, "id", force: true), Is.True, "Precondition: the admin wears the card.");
@@ -298,8 +298,8 @@ public sealed class WGShipZoneTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var crewman = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var crewman = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<Content.Server.Mind.MindSystem>().ControlMob(session.UserId, body);
             if (admins.IsAdmin(session, includeDeAdmin: true))
                 admins.ReAdmin(session);
@@ -355,7 +355,7 @@ public sealed class WGShipZoneTest
         await server.WaitAssertion(() =>
         {
             var zoned = SpawnZoneDoor(entMan, map, Zone);
-            var plain = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            var plain = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             var ship = (grid, entMan.EnsureComponent<WGShipAccessComponent>(grid));
             entMan.EnsureComponent<WGShipCommandComponent>(grid);
             AddZone(entMan, grid, Zone, WGShipZoneMode.Public);
@@ -374,7 +374,7 @@ public sealed class WGShipZoneTest
 
     private static EntityUid SpawnZoneDoor(IEntityManager entMan, TestMapData map, string zone)
     {
-        var door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+        var door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
         // Bolts need power and the test map has none; without a receiver the bolt system treats the door as powered.
         entMan.RemoveComponent<ApcPowerReceiverComponent>(door);
         var rule = entMan.EnsureComponent<WGDoorAccessRuleComponent>(door);

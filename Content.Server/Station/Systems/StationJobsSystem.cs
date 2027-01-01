@@ -36,6 +36,8 @@ public sealed partial class StationJobsSystem : EntitySystem
     /// </summary>
     private const int MaxJobSlots = 10;
 
+    private float _wgJobsCooldown; // WOLFGATE(Performance): seconds until the job list may go out again
+
     /// <inheritdoc/>
     public override void Initialize()
     {
@@ -62,15 +64,20 @@ public sealed partial class StationJobsSystem : EntitySystem
 
     public override void Update(float _)
     {
-        if (_availableJobsDirty)
+        // WOLFGATE(Performance) START: the job list goes to every player at most once a second
+        // Each crew ship bought or set up mid-round dirtied it, and each rebuild walks every station.
+        _wgJobsCooldown -= _;
+        if (_availableJobsDirty && _wgJobsCooldown <= 0f)
         {
+            _wgJobsCooldown = 1f;
+        // WOLFGATE END
             _cachedAvailableJobs = GenerateJobsAvailableEvent();
             RaiseNetworkEvent(_cachedAvailableJobs, Filter.Empty().AddPlayers(_player.Sessions));
             _availableJobsDirty = false;
         }
     }
 
-    private void OnStationDeletion(EntityUid uid, StationJobsComponent component, ComponentShutdown args)
+    private void OnStationDeletion(EntityUid uid, StationJobsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         UpdateJobsAvailable(); // we no longer exist so the jobs list is changed.
     }

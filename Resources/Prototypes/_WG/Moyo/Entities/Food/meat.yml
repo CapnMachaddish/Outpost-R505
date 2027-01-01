@@ -1,0 +1,11 @@
+# What a butchered Moyo leaves. The slimeball's art until Moyo food sprites exist.
+- type: entity
+  parent: FoodMeatSlime
+  id: WGFoodMeatMoyo
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
+  components:
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: WGDeepBlue
+        Quantity: 10

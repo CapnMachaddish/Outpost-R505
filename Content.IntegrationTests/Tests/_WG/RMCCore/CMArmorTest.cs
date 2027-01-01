@@ -51,8 +51,8 @@ public sealed class CMArmorTest
 
         await server.WaitAssertion(() =>
         {
-            var plain = entities.SpawnEntity(Plain, map.GridCoords);
-            var armored = entities.SpawnEntity(Armored, map.GridCoords);
+            var plain = entities.SpawnAttachedTo(Plain, map.GridCoords);
+            var armored = entities.SpawnAttachedTo(Armored, map.GridCoords);
             Assert.That(entities.GetComponent<RMCSizeComponent>(armored).Size, Is.EqualTo(RMCSizes.Humanoid));
 
             var heat = new DamageSpecifier(prototypes.Index<DamageTypePrototype>(HeatProto), FixedPoint2.New(20));

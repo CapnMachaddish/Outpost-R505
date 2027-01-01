@@ -107,7 +107,7 @@ public sealed partial class VehicleArmedWeaponsTest
             SEntMan.System<SharedPhysicsSystem>().SetBodyType(other.Owner, BodyType.Static);
             Transform.SetWorldPositionRotation(other.Owner, centre - turn.RotateVec(new Vector2(0.5f, 0.5f)), turn);
 
-            var barrier = SEntMan.SpawnEntity(windoor ? "WindoorSecure" : "WallSolid", new EntityCoordinates(other.Owner, new Vector2(0.5f, 0.5f)));
+            var barrier = SEntMan.SpawnAttachedTo(windoor ? "WindoorSecure" : "WallSolid", new EntityCoordinates(other.Owner, new Vector2(0.5f, 0.5f)));
             if (windoor)
             {
                 // Back along the line of fire, as near as the ship's squares allow.
@@ -133,7 +133,7 @@ public sealed partial class VehicleArmedWeaponsTest
             _ => "WallSolid",
         };
 
-        var obstacle = SEntMan.SpawnEntity(proto, new EntityCoordinates(grid, ObstacleCentre));
+        var obstacle = SEntMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, ObstacleCentre));
 
         // An edge barrier sits on the edge of its tile that faces the way it points; this one faces the gun.
         if (kind is Obstacle.DirectionalWindow or Obstacle.Windoor)
@@ -390,17 +390,17 @@ public sealed partial class VehicleArmedWeaponsTest
                 switch (kind)
                 {
                     case PassThrough.OpenDoor:
-                        var door = SEntMan.SpawnEntity("Airlock", new EntityCoordinates(grid, ObstacleCentre));
+                        var door = SEntMan.SpawnAttachedTo("Airlock", new EntityCoordinates(grid, ObstacleCentre));
                         var doors = SEntMan.System<SharedDoorSystem>();
                         doors.SetState(door, DoorState.Open);
                         SEntMan.System<SharedPhysicsSystem>().SetCanCollide(door, false);
                         placed.Add(door);
                         break;
                     case PassThrough.Mob:
-                        placed.Add(SEntMan.SpawnEntity("MobMouse", new EntityCoordinates(grid, ObstacleCentre)));
+                        placed.Add(SEntMan.SpawnAttachedTo("MobMouse", new EntityCoordinates(grid, ObstacleCentre)));
                         break;
                     case PassThrough.LooseItem:
-                        placed.Add(SEntMan.SpawnEntity("Crowbar", new EntityCoordinates(grid, ObstacleCentre)));
+                        placed.Add(SEntMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(grid, ObstacleCentre)));
                         break;
                 }
             });
@@ -587,7 +587,7 @@ public sealed partial class VehicleArmedWeaponsTest
         {
             foreach (var x in new[] { 7, 8, 9 })
             {
-                walls.Add(SEntMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, new Vector2(x + 0.5f, ObstacleTile.Y + 0.5f))));
+                walls.Add(SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, new Vector2(x + 0.5f, ObstacleTile.Y + 0.5f))));
             }
 
             SetShipMoving(grid, new Vector2(1.5f, 0.75f), 0.08f);
@@ -754,7 +754,7 @@ public sealed partial class VehicleArmedWeaponsTest
                 await Server.WaitPost(() =>
                 {
                     // The barrier's tile is y 6 to 7 on the grid, an edge barrier on its y = 7 edge; the gun is at y 8.5 and the muzzle at 5.5.
-                    var barrier = SEntMan.SpawnEntity(kind switch
+                    var barrier = SEntMan.SpawnAttachedTo(kind switch
                     {
                         Obstacle.Windoor => "WindoorSecure",
                         Obstacle.DirectionalWindow => "WindowReinforcedDirectional",
@@ -763,10 +763,10 @@ public sealed partial class VehicleArmedWeaponsTest
                     if (kind != Obstacle.Wall)
                         Transform.SetLocalRotation(barrier, Angle.FromDegrees(180));
 
-                    var gun = SEntMan.SpawnEntity("VehicleHumveeLauncher", new EntityCoordinates(grid, new Vector2(8.5f, 8.5f)));
+                    var gun = SEntMan.SpawnAttachedTo("VehicleHumveeLauncher", new EntityCoordinates(grid, new Vector2(8.5f, 8.5f)));
                     SEntMan.GetComponent<GunComponent>(gun).ShootCoordinates = new EntityCoordinates(grid, new Vector2(8.5f, 0.5f));
 
-                    round = SEntMan.SpawnEntity("WGVehicleGrenadeHEShell", new EntityCoordinates(grid, new Vector2(8.5f, 5.5f)));
+                    round = SEntMan.SpawnAttachedTo("WGVehicleGrenadeHEShell", new EntityCoordinates(grid, new Vector2(8.5f, 5.5f)));
                     SEntMan.RemoveComponent<ExplosiveComponent>(round);
                     SEntMan.GetComponent<ProjectileComponent>(round).Weapon = gun;
 
@@ -831,10 +831,10 @@ public sealed partial class VehicleArmedWeaponsTest
             var gun = EntityUid.Invalid;
             await Server.WaitPost(() =>
             {
-                gun = SEntMan.SpawnEntity("VehicleHumveeLauncher", new EntityCoordinates(grid, new Vector2(8.5f, 8.5f)));
+                gun = SEntMan.SpawnAttachedTo("VehicleHumveeLauncher", new EntityCoordinates(grid, new Vector2(8.5f, 8.5f)));
                 SEntMan.GetComponent<GunComponent>(gun).ShootCoordinates = point();
 
-                round = SEntMan.SpawnEntity("WGVehicleGrenadeHEShell", new EntityCoordinates(grid, new Vector2(8.5f, 7.5f)));
+                round = SEntMan.SpawnAttachedTo("WGVehicleGrenadeHEShell", new EntityCoordinates(grid, new Vector2(8.5f, 7.5f)));
                 SEntMan.RemoveComponent<ExplosiveComponent>(round);
                 SEntMan.GetComponent<ProjectileComponent>(round).Weapon = gun;
 

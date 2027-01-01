@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WG.Numob.HTN;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Limbs;
 using Content.Server.NPC;
@@ -11,6 +12,7 @@ using Robust.Shared.Map;
 namespace Content.Server._WG.Remade.AI;
 
 /// <summary>Finds the nearest corpse, crew or animal, that can still turn and puts it, and where it lies, on the blackboard.</summary>
+[NumobRequires]
 public sealed partial class WGPickCorpseOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;

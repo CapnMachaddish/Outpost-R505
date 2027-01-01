@@ -12,7 +12,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Remade.Counterplay;
 
 /// <summary>When a Monolith falls its Remade aren't dropped dead: they go feral, hurt and weak, and waste away later.</summary>
-public sealed class WGFeralSystem : EntitySystem
+public sealed partial class WGFeralSystem : EntitySystem
 {
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IGameTiming _timing = default!;

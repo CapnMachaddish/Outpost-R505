@@ -25,6 +25,7 @@
   # Healing block below cannot reach it; replacing the run is a procedure, and this is what it needs.
   - type: WolfmedServoKit
   - type: SurgeryTool # a tool without it has no Surgery verb, so nobody could start the servo step with a coil
+  - type: WolfmedKitItem # WOLFGATE(Wolfmed): a coil mends a synthetic, so it goes in a first aid kit as it did by Healing
   - type: Clickable
   - type: StaticPrice
     price: 0

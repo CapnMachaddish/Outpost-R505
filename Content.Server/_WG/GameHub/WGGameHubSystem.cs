@@ -2,6 +2,7 @@ using Content.Server.CartridgeLoader;
 using Content.Server.Database;
 using Content.Server.Popups;
 using Content.Shared._WG.GameHub;
+using Content.Shared._WG.Synthetics;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.GameTicking;
 using Content.Shared.PDA;
@@ -30,6 +31,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
     [Dependency] private ITaskManager _task = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     private readonly Dictionary<NetUserId, (TimeSpan Second, int Count)> _noise = new();
     private readonly Dictionary<NetUserId, TimeSpan> _lastLevel = new();
@@ -115,7 +117,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
         if (prized.Count >= _cfg.GetCVar(WGGameHubCVars.MaxPrizesPerRound) || !prized.Add((game, level)))
             return;
 
-        Spawn(score >= cabinet.HighPrizeScore ? cabinet.HighPrize : cabinet.LowPrize, Transform(uid).Coordinates);
+        SpawnAttachedTo(score >= cabinet.HighPrizeScore ? cabinet.HighPrize : cabinet.LowPrize, Transform(uid).Coordinates);
         _popup.PopupEntity(Loc.GetString("wg-gamehub-prize"), uid);
     }
 
@@ -153,6 +155,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
         broadcast.Game = ev.Game;
         broadcast.Track = ev.Track;
         broadcast.Loop = ev.Loop;
+        broadcast.Volume = ev.Volume;
         broadcast.Player = session.UserId;
         Dirty(source.Value, broadcast);
     }
@@ -204,14 +207,21 @@ public sealed partial class WGGameHubSystem : EntitySystem
         }
     }
 
-    /// <summary>The source must be a cabinet or PDA within reach of the player's body.</summary>
+    /// <summary>The source must be a cabinet, PDA or synthetic chassis within reach of the player's body.</summary>
     private bool CanPlayOn(ICommonSession session, EntityUid source)
     {
-        if (session.AttachedEntity is not { } body || !HasComp<WGGameCabinetComponent>(source) && !HasComp<PdaComponent>(source))
+        if (session.AttachedEntity is not { } body
+            || !HasComp<WGGameCabinetComponent>(source) && !HasComp<PdaComponent>(source) && !CanPlayOnChassis(body, source))
             return false;
 
         var bodyPosition = _transform.GetMapCoordinates(body);
         var sourcePosition = _transform.GetMapCoordinates(source);
         return bodyPosition.InRange(sourcePosition, WGGameHubProtocol.PlayRange);
+    }
+
+    /// <summary>A synthetic plays on its own chassis; anyone else needs that chassis's panel open.</summary>
+    private bool CanPlayOnChassis(EntityUid body, EntityUid source)
+    {
+        return HasComp<WGChassisComponent>(source) && (source == body || _ui.IsUiOpen(source, WGChassisPanelUiKey.Key, body));
     }
 }

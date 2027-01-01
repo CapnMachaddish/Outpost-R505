@@ -191,8 +191,8 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var bullet = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
             entities.System<DamageableSystem>().TryChangeDamage(body, Spec(25, "Piercing"),
                 origin: null, targetPart: TargetBodyPart.Torso, tool: bullet);
             Blunt(entities, body, TargetBodyPart.Torso, 30);
@@ -273,7 +273,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
 
@@ -332,7 +332,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             entities.System<WoundSystem>().CreateOrMergeWound(arm, "WGWolfmedDislocationWound", FixedPoint2.New(20));
 
@@ -379,13 +379,13 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         {
             var autodoc = entities.System<AutodocSystem>();
             var slots = entities.System<ItemSlotsSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             entities.System<WoundSystem>().CreateOrMergeWound(arm, "WGWolfmedDislocationWound", FixedPoint2.New(20));
 
             pod = Pod(entities, map, "WolfmedSeamAutodocLoop");
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                entities.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                entities.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             autodoc.SetAuto(pod, true);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
@@ -430,7 +430,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Slash(entities, body, TargetBodyPart.Torso, 40);
             Slash(entities, body, TargetBodyPart.LeftHand, 10);
 
@@ -493,7 +493,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         {
             var autodoc = entities.System<AutodocSystem>();
             var slots = entities.System<ItemSlotsSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // M1a: two broken legs sum to about 200 pain, past the 189 faint line now that the pain shock's
             // adrenaline no longer takes 30% off it. This test is about dosing, so the patient feels nothing.
@@ -506,7 +506,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
 
             // A jug is not a beaker: it carries DrainableSolution and no FitsInDispenser, which is why
             // loading one used to do nothing at all.
-            jug = entities.SpawnEntity("WolfmedLoopTestOpiateJug", map.GridCoords);
+            jug = entities.SpawnAttachedTo("WolfmedLoopTestOpiateJug", map.GridCoords);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[0], jug, null), Is.True,
                 "the reservoir refused a chemistry jug.");
             Assert.That(autodoc.TryGetReservoirSolution(jug, out _, out var solution), Is.True,
@@ -584,7 +584,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
 
@@ -643,13 +643,13 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
         {
             var autodoc = entities.System<AutodocSystem>();
             var slots = entities.System<ItemSlotsSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
 
             pod = Pod(entities, map, "WolfmedLoopTestAutodoc");
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                entities.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                entities.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             autodoc.SetAuto(pod, true);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
@@ -691,7 +691,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
             var autodoc = entities.System<AutodocSystem>();
             var slots = entities.System<ItemSlotsSystem>();
             var life = entities.System<Content.Server._WG.Wolfmed.Life.WolfmedLifeSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var brain = life.GetBrainOrgan(body);
             Assert.That(brain, Is.Not.Null, "the fixture needs a brain to damage.");
@@ -705,7 +705,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
 
             pod = Pod(entities, map, "WolfmedLoopTestAutodoc");
             slots.TryInsert(pod.Owner, AutodocComponent.DiskSlotId,
-                entities.SpawnEntity("WGAutodocProgramDiskNeuro", map.GridCoords), null);
+                entities.SpawnAttachedTo("WGAutodocProgramDiskNeuro", map.GridCoords), null);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
 
@@ -751,7 +751,7 @@ public sealed class WolfmedAutodocLoopTest : WolfmedGameTest
 
     private static Entity<AutodocComponent> Pod(IEntityManager entities, TestMapData map, string prototype)
     {
-        var pod = entities.SpawnEntity(prototype, map.GridCoords);
+        var pod = entities.SpawnAttachedTo(prototype, map.GridCoords);
         return (pod, entities.GetComponent<AutodocComponent>(pod));
     }
 

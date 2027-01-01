@@ -22,8 +22,10 @@ public sealed class AmmoLoaderBoundUserInterface : BoundUserInterface
         base.Open();
 
         _window = this.CreateWindow<AmmoLoaderWindow>();
-        _window.OnUnloadOne += (protoId, emptyOnly) => SendMessage(new AmmoLoaderUnloadOneMessage(protoId, emptyOnly));
-        _window.OnLoadTurret += (turret, protoId) => SendMessage(new AmmoLoaderLoadTurretMessage(turret, protoId));
+        // WOLFGATE(AmmoLoader) START: each says whether it was the part-used tile
+        _window.OnUnloadOne += (protoId, emptyOnly, partUsed) => SendMessage(new AmmoLoaderUnloadOneMessage(protoId, emptyOnly, partUsed));
+        _window.OnLoadTurret += (turret, protoId, partUsed) => SendMessage(new AmmoLoaderLoadTurretMessage(turret, protoId, partUsed));
+        // WOLFGATE END
         _window.OnUnloadTurret += turret => SendMessage(new AmmoLoaderUnloadTurretMessage(turret));
     }
 

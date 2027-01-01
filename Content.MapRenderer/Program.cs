@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -155,17 +155,23 @@ namespace Content.MapRenderer
             Console.WriteLine($"Creating images for {arguments.Maps.Count} maps and {arguments.Grids.Count} grids");
 
             var mapNames = new List<string>();
+            // WOLFGATE(Ci) START: a render that throws fails the process once every map is tried; each was `continue`
             foreach (var map in arguments.Maps)
                 if (!await TryDraw(arguments, mapNames, map))
-                    continue;
+                    Environment.ExitCode = 1;
 
             // Mono
             foreach (var grid in arguments.Grids)
                 if (!await TryDraw(arguments, mapNames, grid, true))
-                    continue;
+                    Environment.ExitCode = 1;
+            // WOLFGATE END
 
             var mapNamesString = $"[{string.Join(',', mapNames.Select(s => $"\"{s}\""))}]";
-            Console.WriteLine($@"::set-output name=map_names::{mapNamesString}");
+            // WOLFGATE(Ci) START: GitHub drops the set-output command; outputs go in a file
+            // Console.WriteLine($@"::set-output name=map_names::{mapNamesString}");
+            if (Environment.GetEnvironmentVariable("GITHUB_OUTPUT") is { Length: > 0 } output)
+                File.AppendAllText(output, $"map_names={mapNamesString}\n");
+            // WOLFGATE END
             Console.WriteLine($"Processed {arguments.Maps.Count} maps.");
             Console.WriteLine($"It's now safe to manually exit the process (automatic exit in a few moments...)");
 

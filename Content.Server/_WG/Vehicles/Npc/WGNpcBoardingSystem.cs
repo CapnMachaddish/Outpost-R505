@@ -49,7 +49,7 @@ public sealed partial class WGVehicleBoarderComponent : Component
     public TimeSpan? LeaveAt;
 }
 
-public sealed class WGNpcBoardingSystem : EntitySystem
+public sealed partial class WGNpcBoardingSystem : EntitySystem
 {
     [Dependency] private HTNSystem _htn = default!;
     [Dependency] private IGameTiming _timing = default!;

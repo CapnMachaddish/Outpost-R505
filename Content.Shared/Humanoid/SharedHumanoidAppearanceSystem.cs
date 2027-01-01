@@ -10,6 +10,7 @@ using Content.Shared._WG.Prototypes; // WOLFGATE(Prototypes)
 using Content.Shared._WG.Biotype; // WOLFGATE(Biotype)
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.IdentityManagement;
+using Content.Shared.IdentityManagement.Components; // WOLFGATE(Humanoid)
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Robust.Shared;
@@ -94,6 +95,11 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             return;
         }
 
+        // WOLFGATE(Shards) START: a body loaded from disk has its looks already
+        if (humanoid.WGKept)
+            return;
+        // WOLFGATE END
+
         if (string.IsNullOrEmpty(humanoid.Initial)
             || !_proto.TryIndex(humanoid.Initial, out HumanoidProfilePrototype? startingSet))
         {
@@ -113,7 +119,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
     private void OnExamined(EntityUid uid, HumanoidAppearanceComponent component, ExaminedEvent args)
     {
         var identity = Identity.Entity(uid, EntityManager);
-        var species = GetSpeciesRepresentation(component.Species, component.CustomSpeciesName).ToLower(); // WOLFGATE(Humanoid)
+        var species = GetVisibleSpecies(uid, component).ToLower(); // WOLFGATE(Humanoid): the custom species name shows only while the face does
         var age = GetAgeRepresentation(component.Species, component.Age);
 
         // WWDP EDIT
@@ -124,6 +130,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 
         args.PushText(Loc.GetString(locale, ("user", identity), ("age", age), ("species", species)), 100); // priority for examine
         // WWDP EDIT END
+        EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Examine(args); // WOLFGATE(CharacterSize): compare the two standing heights
     }
 
     /// <summary>
@@ -166,17 +173,26 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.Age = sourceHumanoid.Age;
         targetHumanoid.Height = sourceHumanoid.Height;
         targetHumanoid.Width = sourceHumanoid.Width;
+        targetHumanoid.Density = sourceHumanoid.Density; // WOLFGATE(CharacterSize): copies weigh the same
         SetSex(target, sourceHumanoid.Sex, false, targetHumanoid);
         targetHumanoid.CustomBaseLayers = new(sourceHumanoid.CustomBaseLayers);
         targetHumanoid.MarkingSet = new(sourceHumanoid.MarkingSet);
         targetHumanoid.MismatchedParts = sourceHumanoid.MismatchedParts; // WOLFGATE(Species): copies keep drawing mismatched hair
         targetHumanoid.CustomMarkings = new(sourceHumanoid.CustomMarkings); // WOLFGATE(CustomMarkings): copies wear the same custom markings
+        targetHumanoid.MarkingGlow = new(sourceHumanoid.MarkingGlow); // WOLFGATE(MarkingGlow): copies glow alike
+        targetHumanoid.Visor = sourceHumanoid.Visor; // WOLFGATE(RaceProtogen): copies wear the same visor
         targetHumanoid.LegStyle = sourceHumanoid.LegStyle; // WOLFGATE(LegStyle): copies keep the clothing fit of the copied legs
+        targetHumanoid.BodyRig = sourceHumanoid.BodyRig; // WOLFGATE(BodyRig): copies have the same custom body
+        targetHumanoid.BodyRigUnderwear = sourceHumanoid.BodyRigUnderwear; // WOLFGATE(BodyRig): and show the same underwear on it
 
         targetHumanoid.Gender = sourceHumanoid.Gender;
         if (TryComp<GrammarComponent>(target, out var grammar))
             grammar.Gender = sourceHumanoid.Gender;
 
+        // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
+        if (sourceHumanoid.Height == 1.0f && sourceHumanoid.Width == 1.0f)
+            RemComp<ScaleVisualsComponent>(target);
+        // WOLFGATE END
         // Apply scaling (height and width)
         if (sourceHumanoid.Height != 1.0f || sourceHumanoid.Width != 1.0f)
         {
@@ -185,6 +201,10 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             _appearance.SetData(target, ScaleVisuals.Scale, new Vector2(sourceHumanoid.Width, sourceHumanoid.Height), appearance);
         }
 
+        // WOLFGATE(CharacterSize) START: copy the fitted measurements alongside the appearance
+        var sizeCopy = new Content.Shared._WG.CharacterSize.SizeCopiedEvent(source);
+        RaiseLocalEvent(target, ref sizeCopy);
+        // WOLFGATE END
         Dirty(target, targetHumanoid);
     }
 
@@ -474,7 +494,13 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 
         EnsureDefaultMarkings(uid, humanoid);
         humanoid.CustomMarkings = ProfileCustomMarkings(profile); // WOLFGATE(CustomMarkings): the profile's custom markings
+        humanoid.BodyRig = ProfileBodyRig(profile); // WOLFGATE(BodyRig): the profile's custom body
+        humanoid.BodyRigUnderwear = profile.BodyRigUnderwear; // WOLFGATE(BodyRig): whether underwear shows on it
+        humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig): a loaded body has all its parts
+        humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): what the profile makes glow
+        humanoid.Visor = profile.Visor; // WOLFGATE(RaceProtogen): the visor the player made
         humanoid.HiddenCustomMarkings.Clear(); // WOLFGATE(MarkingToggles): a loaded character shows all its markings
+        profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): start each garment as the wearer chose
 
         humanoid.Gender = profile.Gender;
         if (TryComp<GrammarComponent>(uid, out var grammar))
@@ -485,7 +511,12 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.Age = profile.Age;
         humanoid.Height = profile.Appearance.Height;
         humanoid.Width = profile.Appearance.Width;
+        humanoid.Density = profile.Density; // WOLFGATE(CharacterSize): fitted with the size
 
+        // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
+        if (profile.Appearance.Height == 1.0f && profile.Appearance.Width == 1.0f)
+            RemComp<ScaleVisualsComponent>(uid);
+        // WOLFGATE END
         // Apply scaling (height and width)
         if (profile.Appearance.Height != 1.0f || profile.Appearance.Width != 1.0f)
         {
@@ -496,7 +527,9 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 
         ApplyLegStyle(profile, humanoid); // WOLFGATE(LegStyle): the picked legs replace the species' leg layers
         _biotype.Apply(uid, profile, humanoid); // WOLFGATE(Biotype): converts the body before the profile-load handlers see it
+        ApplyBodyRig(uid, profile); // WOLFGATE(BodyRig): fits the limbs to the custom body before anything goes in them
         ApplyAugments(uid, profile, humanoid); // WOLFGATE(Augments): swaps in the augmented parts and draws their styles
+        ApplyInnateOrgans(uid, profile); // WOLFGATE(InnateOrgans): puts the picked organs in the parts the body ends up with
         RaiseLocalEvent(uid, new ProfileLoadFinishedEvent { Profile = profile }); // Shitmed Change, WOLFGATE(Genitals): pass profile
         Dirty(uid, humanoid);
     }
@@ -577,6 +610,19 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         return string.IsNullOrWhiteSpace(customSpeciesName)
             ? GetSpeciesRepresentation(speciesId)
             : customSpeciesName;
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Humanoid) START: the custom species name shows only while the face does
+    /// <summary>
+    /// The species others see on a humanoid: its custom species name while its face shows, else the base species,
+    /// so a free-text name can't give away a masked character.
+    /// </summary>
+    public string GetVisibleSpecies(EntityUid uid, HumanoidAppearanceComponent humanoid)
+    {
+        var see = new SeeIdentityAttemptEvent();
+        RaiseLocalEvent(uid, see);
+        return GetSpeciesRepresentation(humanoid.Species, see.Cancelled ? null : humanoid.CustomSpeciesName);
     }
     // WOLFGATE END
 

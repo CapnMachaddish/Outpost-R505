@@ -1,12 +1,15 @@
 using Content.Server._Corvax.Respawn;
 using Content.Server._WG.Augments; // WOLFGATE(Augments)
+using Content.Server.Administration.Managers; // WOLFGATE(Respawn)
 using Content.Server.GameTicking;
 using Content.Server.Mind;
+using Content.Server.Popups; // WOLFGATE(Respawn)
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
 using Content.Shared._NF.CCVar;
+using Content.Shared.Popups; // WOLFGATE(Respawn)
 using Content.Shared.Roles;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -23,6 +26,7 @@ public sealed partial class GhostRespawnCommand : IConsoleCommand
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IConfigurationManager _configurationManager = default!;
     [Dependency] private IEntitySystemManager _entity = default!;
+    [Dependency] private IAdminManager _admin = default!; // WOLFGATE(Respawn)
 
     public string Command => "ghostrespawn";
     public string Description => "Allows the player to return to the lobby if they've been dead long enough, allowing re-entering the round AS ANOTHER CHARACTER.";
@@ -56,12 +60,16 @@ public sealed partial class GhostRespawnCommand : IConsoleCommand
 
         var respawnResetTime = _entity.GetEntitySystem<RespawnSystem>().GetRespawnTime(shell.Player.UserId);
 
-        if (respawnResetTime is not null)
+        if (respawnResetTime is not null && !_admin.IsAdmin(shell.Player)) // WOLFGATE(Respawn): admins skip the respawn timer
         {
             if (_gameTiming.CurTime < respawnResetTime.Value)
             {
                 var timeLeft = (respawnResetTime.Value - _gameTiming.CurTime).TotalSeconds;
                 shell.WriteLine($"You haven't been dead long enough. You can respawn in {timeLeft} seconds.");
+                // WOLFGATE(Respawn) START: the button runs this command, and nobody saw the refusal in the console
+                _entity.GetEntitySystem<PopupSystem>().PopupCursor(
+                    Loc.GetString("wg-respawn-too-early", ("seconds", (int) Math.Ceiling(timeLeft))), shell.Player, PopupType.Medium);
+                // WOLFGATE END
                 return;
             }
         }

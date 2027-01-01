@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/befb32659f47a447605a1b28abac75048d98235e (icons/mob/silicon/pai.dmi, states fox, fox_rest, fox_dead), first added in tgstation PR #21871 by kevinz000, ported from Yogstation (changelog credit: Mekhi Anderson). Converted to RSI for Wolfgate (idle unrolled from rewind; rest kept as one direction). Glow recoloured from green to cyan for Wolfgate.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "fox",
+      "directions": 4,
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "fox_rest",
+      "delays": [
+        [
+          0.1,
+          0.2,
+          0.1,
+          0.5,
+          0.1,
+          0.2,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.2,
+          0.1,
+          0.2,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "fox_dead"
+    }
+  ]
+}

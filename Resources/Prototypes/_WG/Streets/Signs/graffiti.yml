@@ -34,6 +34,7 @@
   components:
   - type: Sprite
     state: wallblood_floorblood
+  - type: WolfmedCleanable
 
 - type: entity
   parent: RMCWallPropBloodWallFloor

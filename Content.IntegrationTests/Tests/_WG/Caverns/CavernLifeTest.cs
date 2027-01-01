@@ -12,6 +12,7 @@ using Content.Shared._WG.Planets;
 using Content.Shared.Atmos;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
+using Content.Shared.EntityTable;
 using Content.Shared.FixedPoint;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Parallax.Biomes;
@@ -147,7 +148,7 @@ public sealed class CavernLifeTest
             foreach (var id in Mobs.Concat(Plants).Concat(markers))
             {
                 Assert.That(server.ProtoMan.HasIndex<EntityPrototype>(id), Is.True, $"{id} is not a prototype.");
-                var uid = entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var uid = entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 spawned.Add(uid);
                 if (!id.StartsWith("WGCavernFauna"))
                     kept.Add(uid);
@@ -166,6 +167,38 @@ public sealed class CavernLifeTest
                 {
                     var proto = server.ProtoMan.Index<EntityPrototype>(id);
                     Assert.That(proto.HasComponent<BreathingImmunityComponent>(server.ResolveDependency<IComponentFactory>()), Is.True, $"{id} needs air.");
+                }
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Aerumna and Thrascias name no natives, so whatever their fauna tables spawn has to be immune by prototype.</summary>
+    [Test]
+    public async Task NoFaunaChokesOnAerumnaOrThrascias()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        await server.WaitAssertion(() =>
+        {
+            var context = new EntityTableContext();
+            var tables = server.ProtoMan.EnumeratePrototypes<EntityTablePrototype>()
+                .Where(table => table.ID.Contains("Fauna") && (table.ID.Contains("Aerumna") || table.ID.Contains("Thrascias")))
+                .ToList();
+            Assert.That(tables, Is.Not.Empty, "Neither world has a fauna table.");
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var table in tables)
+                {
+                    foreach (var (id, _) in table.Table.ListSpawns(server.EntMan, server.ProtoMan, context))
+                    {
+                        var components = server.ProtoMan.Index<EntityPrototype>(id).Components;
+                        if (components.ContainsKey("Respirator"))
+                            Assert.That(components.ContainsKey("BreathingImmunity"), Is.True, $"{id} from {table.ID} chokes there.");
+                    }
                 }
             }
         });
@@ -247,7 +280,7 @@ public sealed class CavernLifeTest
         await server.WaitPost(() =>
         {
             foreach (var (plant, _) in Harvests)
-                plants.Add(entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+                plants.Add(entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
         });
 
         int Count(string id) => entMan.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == id);
@@ -373,9 +406,9 @@ public sealed class CavernLifeTest
             for (var y = -8; y <= 8; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            plantUid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            plantUid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             for (var i = 0; i < distances.Length; i++)
-                mobs[i] = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
+                mobs[i] = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
         });
 
         return (plantUid, mobs);

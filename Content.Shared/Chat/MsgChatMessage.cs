@@ -38,6 +38,19 @@ namespace Content.Shared.Chat
         public string? AudioPath;
         public float AudioVolume;
 
+        // WOLFGATE(ChatTabs) START: what the chat tabs and the muted speakers go by
+        /// <summary>The radio channel prototype a line came over, or null if it isn't a radio line.</summary>
+        public string? WgRadioChannel;
+
+        /// <summary>The name of the machine or service that sent a radio line by itself, or null if someone spoke it.</summary>
+        public string? WgAnnouncer;
+        // WOLFGATE END
+
+        // WOLFGATE(ChatPortraits) START: the speaker's headshot, for a listener who could see it by examining them
+        /// <summary>The hash of the headshot to show beside the line, or null for none.</summary>
+        public string? WgPortrait;
+        // WOLFGATE END
+
         [NonSerialized]
         public bool Read;
 

@@ -27,13 +27,13 @@ health-analyzer-wound-banner-sedation = Sedation
 # Wolfmed's own painkiller ladder.
 
 reagent-name-wolfmed-analgesic = analgesic
-reagent-desc-wolfmed-analgesic = A plain painkiller. Enough to get a wounded crewman back on their feet, never enough to keep them awake.
+reagent-desc-wolfmed-analgesic = Eases moderate pain. Severe injuries can still keep you down.
 
 reagent-name-wolfmed-opiate = opiate
-reagent-desc-wolfmed-opiate = A heavy painkiller. It will walk a patient off the field on a broken leg, and it will stop them breathing if you keep going.
+reagent-desc-wolfmed-opiate = May end a pain faint. Slows movement and can suppress breathing with repeated doses. Severe trauma still needs treatment.
 
 reagent-name-wolfmed-stim = stim
-reagent-desc-wolfmed-stim = Thirty seconds of standing upright, bought against the next thirty. Does nothing for blood or air.
+reagent-desc-wolfmed-stim = Suppresses pain for 15 seconds, then forces a 15-second crash. Cannot overcome severe trauma or blood loss.
 
 # M1a: causes (plan §5.1-5.2). Every line that names a cause and promises anything is conditional, and the
 # blocked forms are shown while something else also holds the body.
@@ -60,9 +60,9 @@ wolfmed-condition-adrenaline-end = The adrenaline fades.
 
 # Playtest 1: the patient feels a painkiller arrive and leave. Keys are built from the tier name.
 wolfmed-painkiller-takes-hold-weak = The painkiller takes the edge off.
-wolfmed-painkiller-takes-hold-strong = The opiate takes hold.
+wolfmed-painkiller-takes-hold-strong = The opiate takes hold. Your movements feel sluggish.
 wolfmed-painkiller-takes-hold-stimulant = The stimulant kicks in.
-wolfmed-painkiller-takes-hold-emergency = The stim hits. You have seconds on your feet.
+wolfmed-painkiller-takes-hold-emergency = The stim hits. Expect a crash in 15 seconds.
 wolfmed-painkiller-fading = The stronger painkiller wears off.
 wolfmed-painkiller-worn-off = The painkiller wears off.
 
@@ -158,7 +158,7 @@ wolfmed-cause-shutdown-title = Shutdown: { $source }
 wolfmed-cause-shutdown-source-power = no power
 wolfmed-cause-shutdown-source-pump = coolant pump offline
 wolfmed-cause-shutdown-source-fluid = hydraulic pressure lost
-wolfmed-cause-shutdown-symptom = Systems down. Nothing is getting worse.
+wolfmed-cause-shutdown-symptom = Systems down. Without a pump or fluid the core is slowly burning out; a flat cell alone does no harm.
 wolfmed-cause-shutdown-help-out = A charged cell, a working pump or hydraulic fluid brings you back, unless something else holds you. You may let go.
 wolfmed-cause-shutdown-out = Power lost. Shutting down.
 wolfmed-cause-shutdown-wake = Systems online.
@@ -238,5 +238,12 @@ alerts-wolfmed-pain-mechanical-desc = { $severity ->
         [5] Heavy fault signals.
         [6] Sensors near overload. A little more and they drop you.
         [7] Sensors overloaded, at or past the point they drop you.
-       *[other] Sensors overloaded: dropped. Repairs clear it.
+        [8] Sensors overloaded: dropped. Repairs clear it.
+       *[other] Sensor overload forced a reboot. Back online in seconds.
     }
+
+wolfmed-grab-resist-self = You struggle against {THE($puller)}'s grip!
+wolfmed-grab-resist-others = {CAPITALIZE(THE($user))} struggles against {THE($puller)}'s grip!
+wolfmed-grab-resist-fail = You can't break free!
+wolfmed-grab-resist-free = {CAPITALIZE(THE($user))} breaks free of {THE($puller)}'s grip!
+wolfmed-grab-resist-held = {CAPITALIZE(THE($puller))} has you pinned. You can't break free!

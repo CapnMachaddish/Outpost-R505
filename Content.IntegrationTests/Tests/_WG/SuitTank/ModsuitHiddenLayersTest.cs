@@ -31,8 +31,8 @@ public sealed class ModsuitHiddenLayersTest
             var maps = entMan.System<SharedMapSystem>();
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            mob = entMan.SpawnEntity("MobHuman", coords);
-            suit = entMan.SpawnEntity(suitId, coords);
+            mob = entMan.Spawn("MobHuman", coords);
+            suit = entMan.Spawn(suitId, coords);
             Assert.That(inventory.TryEquip(mob, suit, "back", silent: true, force: true));
         });
 

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WG.Numob;
 using Content.Server._WG.Remade.Abilities;
 using Content.Server.Chat.Systems;
 using Content.Server.NPC.HTN;
@@ -22,7 +23,6 @@ public sealed partial class WGRemadeDirectorSystem
     [Dependency] private WGAbilitySystem _abilities = default!;
 
     private const float GunRange = 30f;
-    private const float QuietGunRange = 8f;
     private const float BlastRange = 25f;
     private const float BlastRangePerStep = 2f;
     private const float BlastRangeMax = 80f;
@@ -45,7 +45,7 @@ public sealed partial class WGRemadeDirectorSystem
 
     private void InitializeHearing()
     {
-        SubscribeLocalEvent<GunComponent, GunShotEvent>(OnGunShot);
+        SubscribeLocalEvent<MobGunHeardEvent>(OnGunHeard);
         SubscribeLocalEvent<ExplosionShockwaveEvent>(OnBlast);
         SubscribeLocalEvent<EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
@@ -58,13 +58,13 @@ public sealed partial class WGRemadeDirectorSystem
         _nextNoise = TimeSpan.Zero;
     }
 
-    private void OnGunShot(Entity<GunComponent> ent, ref GunShotEvent args)
+    private void OnGunHeard(ref MobGunHeardEvent args)
     {
-        Noise(_transform.GetMapCoordinates(ent), ent.Comp.SoundGunshot == null ? QuietGunRange : GunRange);
+        Noise(_transform.GetMapCoordinates(args.Gun), args.Quiet ? MobSensesSystem.QuietGunRange : GunRange);
 
         // Remade that dodge get to react to a shot going by close, which is no event of their own.
-        if (args.ToCoordinates.IsValid(EntityManager))
-            _abilities.NearMiss(args.User, _transform.ToMapCoordinates(args.ToCoordinates));
+        if (args.To.IsValid(EntityManager))
+            _abilities.NearMiss(args.User, _transform.ToMapCoordinates(args.To));
     }
 
     private void OnBlast(ref ExplosionShockwaveEvent args)

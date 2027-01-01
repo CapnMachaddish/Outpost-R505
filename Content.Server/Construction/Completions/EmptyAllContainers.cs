@@ -25,6 +25,8 @@ namespace Content.Server.Construction.Completions
 
         public void PerformAction(EntityUid uid, EntityUid? userUid, IEntityManager entityManager)
         {
+            entityManager.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(uid); // WOLFGATE(LazyParts): parts still left as data come out too
+
             if (!entityManager.TryGetComponent(uid, out ContainerManagerComponent? containerManager))
                 return;
 

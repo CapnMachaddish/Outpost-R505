@@ -1,7 +1,9 @@
+using Content.Server._WG.Planets;
 using Content.Server.Power.Components;
 using Content.Server.Radio;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Planets;
+using Content.Shared._WG.Vehicles.Core;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
 using Content.Shared.Item;
@@ -225,9 +227,31 @@ public sealed partial class WGPlanetCommsSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("wg-planet-comms-no-signal"), target, target, PopupType.SmallCaution);
     }
 
-    /// <summary>The planet network a map belongs to, or null for any map that is not a planet layer.</summary>
+    /// <summary>
+    /// A wrecked transceiver has been repaired, just before it turns back into a working one: raises
+    /// <see cref="WGPlanetCommsRestoredEvent"/> for its world. Power coming back is not a repair.
+    /// </summary>
+    public void Repaired(EntityUid transceiver, EntityUid? actor)
+    {
+        if (!TryComp<WGMassTransceiverComponent>(transceiver, out var comp) || !comp.Broken
+            || !TryComp<WGPlanetNetworkComponent>(NetworkOf(Transform(transceiver).MapUid), out var network))
+            return;
+
+        RaiseLocalEvent(new WGPlanetCommsRestoredEvent(network.GroundMap, actor));
+    }
+
+    /// <summary>The planet network an entity is on, or null off a planet.</summary>
+    public EntityUid? WorldOf(EntityUid uid) => NetworkOf(Transform(uid).MapUid);
+
+    /// <summary>
+    /// The planet network a map belongs to, or null for any map that is not a planet layer. A vehicle's cabin belongs
+    /// to the world its hull is on.
+    /// </summary>
     private EntityUid? NetworkOf(EntityUid? map)
     {
+        if (TryComp<VehicleInteriorLinkComponent>(map, out var cabin) && !TerminatingOrDeleted(cabin.Vehicle))
+            map = Transform(cabin.Vehicle).MapUid;
+
         if (map is not { } mapUid || !TryComp<WGPlanetLayerComponent>(mapUid, out var layer) || layer.Network is not { } net)
             return null;
 

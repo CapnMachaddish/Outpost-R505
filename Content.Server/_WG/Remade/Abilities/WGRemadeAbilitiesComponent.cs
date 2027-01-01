@@ -14,4 +14,8 @@ public sealed partial class WGRemadeAbilitiesComponent : Component
     /// <summary>The target it had last tick, to tell when it first sees a new one.</summary>
     [ViewVariables]
     public EntityUid? LastTarget;
+
+    /// <summary>The target numob was last asked to decide about hiding from or circling.</summary>
+    [ViewVariables]
+    public EntityUid? Weighed;
 }

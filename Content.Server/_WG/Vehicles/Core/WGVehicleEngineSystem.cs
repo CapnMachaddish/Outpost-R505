@@ -16,7 +16,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.Vehicles.Core;
 
 /// <summary>Authorizes ignition with the matching key and consumes or replenishes vehicle fuel.</summary>
-public sealed class WGVehicleEngineSystem : EntitySystem
+public sealed partial class WGVehicleEngineSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -290,7 +290,7 @@ public sealed class WGVehicleEngineSystem : EntitySystem
             }
         }
 
-        var spawned = Spawn(NpcKey, Transform(vehicle).Coordinates);
+        var spawned = SpawnAttachedTo(NpcKey, Transform(vehicle).Coordinates);
         if (!TryComp(spawned, out VehicleKeyComponent? spawnedKey))
         {
             Del(spawned);

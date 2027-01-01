@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.Inventory;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.BorgSkins;
@@ -25,4 +26,8 @@ public sealed partial class WGBorgSkinPrototype : IPrototype
     /// <summary>The voluntary poses the RSI has a state for, each offered to the borg as an action.</summary>
     [DataField]
     public List<WGBorgPose> Poses = new();
+
+    /// <summary>Where the worn slots sit on this skin, when that isn't where its borg type puts them.</summary>
+    [DataField]
+    public ProtoId<InventoryTemplatePrototype>? InventoryTemplate;
 }

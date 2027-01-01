@@ -14,8 +14,9 @@ public sealed partial class BallisticAmmoSelfRefillerSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<BallisticAmmoProviderComponent, BallisticAmmoSelfRefillerComponent>();
-        while (query.MoveNext(out var uid, out var ammo, out var refiller))
+        // A query walks its first component's table: the few refillers, not every gun, magazine and box of ammo.
+        var query = EntityQueryEnumerator<BallisticAmmoSelfRefillerComponent, BallisticAmmoProviderComponent>();
+        while (query.MoveNext(out var uid, out var refiller, out var ammo))
         {
             _gun.BallisticSelfRefillerUpdate((uid, ammo, refiller));
         }

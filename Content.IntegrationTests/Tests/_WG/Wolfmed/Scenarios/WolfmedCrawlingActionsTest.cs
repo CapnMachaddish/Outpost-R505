@@ -120,10 +120,10 @@ public sealed class WolfmedCrawlingActionsTest : WolfmedGameTest
             for (var x = 1; x <= 3; x++)
                 mapSystem.SetTile(map.Grid, new Robust.Shared.Maths.Vector2i(x, 0), map.Tile.Tile);
 
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            underfoot = SEntMan.SpawnEntity("Crowbar", map.GridCoords);
-            gun = SEntMan.SpawnEntity("WolfmedCrawlTestGun", map.GridCoords.Offset(new System.Numerics.Vector2(1f, 0f)));
-            far = SEntMan.SpawnEntity("Crowbar", map.GridCoords.Offset(new System.Numerics.Vector2(3f, 0f)));
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            underfoot = SEntMan.SpawnAttachedTo("Crowbar", map.GridCoords);
+            gun = SEntMan.SpawnAttachedTo("WolfmedCrawlTestGun", map.GridCoords.Offset(new System.Numerics.Vector2(1f, 0f)));
+            far = SEntMan.SpawnAttachedTo("Crowbar", map.GridCoords.Offset(new System.Numerics.Vector2(3f, 0f)));
         });
         await RunTicksSync(5);
         await Server.WaitPost(() => PutDown(body));
@@ -199,7 +199,7 @@ public sealed class WolfmedCrawlingActionsTest : WolfmedGameTest
             // M3: station air, so no barotrauma lands on the caller while the test waits.
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
             minds.WipeMind(session.ContentData()?.Mind);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, body);
         });
         await RunTicksSync(30);

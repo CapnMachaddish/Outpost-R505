@@ -24,7 +24,7 @@ public sealed class XenoNicknameTest
 
         await server.WaitAssertion(() =>
         {
-            var drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
+            var drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
             var nickname = entities.GetComponent<XenoNicknameComponent>(drone);
             Assert.That(nickname.ActionEntity, Is.Not.Null, "An unnamed xeno has the naming action.");
 
@@ -53,7 +53,7 @@ public sealed class XenoNicknameTest
         {
             foreach (var id in new[] { "CMXenoDrone", "CMXenoQueen", "CMXenoLarva", "CMXenoParasite" })
             {
-                var xeno = entities.SpawnEntity(id, map.GridCoords);
+                var xeno = entities.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(entities.HasComponent<RadarConsoleComponent>(xeno), $"{id} is a radar console.");
                 Assert.That(ui.HasUi(xeno, RadarConsoleUiKey.Key), $"{id} has the radar window.");
                 Assert.That(entities.GetComponent<XenoMassScannerComponent>(xeno).ActionEntity, Is.Not.Null, $"{id} has the scanner action.");

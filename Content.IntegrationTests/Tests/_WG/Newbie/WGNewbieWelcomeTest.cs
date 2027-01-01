@@ -71,6 +71,26 @@ public sealed class WGNewbieWelcomeTest : GameTest
         await RunTicksSync(2);
     }
 
+    /// <summary>A round restart closes every window in one loop: the crew advice must not open during it.</summary>
+    [Test]
+    public async Task WelcomeClosesWithTheRound()
+    {
+        await OverrideCVar(Side.Client, WGNewbieCVars.ShowWelcome, true);
+        await CloseAll();
+        // The engine closes the oldest window of each type, and a pooled client may have made some before.
+        await Client.WaitPost(() => Client.ResolveDependency<IUserInterfaceManager>().ClearWindows());
+        await RunTicksSync(2);
+        await Rejoin(true);
+        Assert.That(await OpenWindows(), Is.EqualTo((1, 0)), "Precondition: the welcome is open.");
+
+        await Client.WaitAssertion(() =>
+            Assert.DoesNotThrow(() => Client.ResolveDependency<IUserInterfaceManager>().ClearWindows()));
+        Assert.That(await OpenWindows(), Is.EqualTo((0, 0)), "The welcome stayed open, or something opened in its place.");
+        await RunTicksSync(2);
+        Assert.That(await OpenWindows(), Is.EqualTo((0, 1)), "The crew advice was lost.");
+        await CloseAll();
+    }
+
     [Test]
     public async Task WelcomeThenCrewTest()
     {

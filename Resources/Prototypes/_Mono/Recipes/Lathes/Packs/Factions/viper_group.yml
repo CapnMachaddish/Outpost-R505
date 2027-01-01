@@ -16,6 +16,15 @@
   # WOLFGATE(BoardingAction): Viper Group researches the hacking harpoon
   - WGHackHarpoonGunFlatpack
   - WGHackDart
+  # WOLFGATE(BoardingTube): and the boarding tube
+  - WGBoardingTubeFlatpack
+  # WOLFGATE(Weapons) START: 'new' VG weapons (just the EG-1 Taro and ammo for now)
+  - WGTaro
+  - WGTaroIRCell
+  - WGTaroXrayCell
+  - WGTaroOverchargedCell
+  - WGTaroPulseCell
+  # WOLFGATE END
 
 - type: latheRecipePack
   id: MonoViperGroupStatic

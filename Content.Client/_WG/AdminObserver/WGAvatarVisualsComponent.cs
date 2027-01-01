@@ -17,4 +17,4 @@ public sealed partial class WGAvatarVisualsComponent : Component
 }
 
 /// <summary>Everything that decides a manifested observer's sprite.</summary>
-public readonly record struct WGAvatarLook(WGAvatarKind Kind, EntProtoId? Prototype, EntityUid? Body, bool Hologram);
+public readonly record struct WGAvatarLook(WGAvatarKind Kind, EntProtoId? Prototype, EntityUid? Body, bool Hologram, bool Resting);

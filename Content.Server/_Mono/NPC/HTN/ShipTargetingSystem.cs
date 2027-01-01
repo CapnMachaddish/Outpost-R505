@@ -1,5 +1,6 @@
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.Projectiles.TargetSeeking;
+using Content.Server._WG.BoardingAction; // WOLFGATE(BoardingAction)
 using Content.Server._WG.ShipMissiles; // WOLFGATE(ShipMissiles)
 using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared.Weapons.Hitscan.Components;
@@ -27,6 +28,7 @@ public sealed partial class ShipTargetingSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TargetSeekingSystem _seeking = default!;
+    [Dependency] private WGHackHarpoonSystem _wgHack = default!; // WOLFGATE(BoardingAction)
 
     [Dependency] private EntityQuery<GunComponent> _gunQuery;
     [Dependency] private EntityQuery<PhysicsComponent> _physQuery;
@@ -72,6 +74,10 @@ public sealed partial class ShipTargetingSystem : EntitySystem
                 continue;
 
             var targetGrid = Transform(targetUid).GridUid;
+
+            // WOLFGATE(BoardingAction): an NPC's guns go silent on a ship it is locked out of.
+            if (targetGrid is { } wgTarget && _wgHack.IsLockedOut(shipUid, wgTarget))
+                continue;
 
             var shipXform = Transform(shipUid.Value);
 
@@ -191,6 +197,11 @@ public sealed partial class ShipTargetingSystem : EntitySystem
             }
 
             var targetMapPos = destMapPos.Offset(leadBy * hitTime);
+
+            // WOLFGATE(Drones) START: a drone holds fire while its carrier or a friendly ship is in the line
+            if (WGDroneHoldsFire(user, uid, targetMapPos))
+                continue;
+            // WOLFGATE END
 
             _cannon.AttemptFire(uid, user ?? uid, _transform.ToCoordinates(targetMapPos), noServer: true); // WOLFGATE(NpcCrew): attribute crew bursts without changing the muzzle.
         }

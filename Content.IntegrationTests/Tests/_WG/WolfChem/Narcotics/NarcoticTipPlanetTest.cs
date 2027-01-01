@@ -35,7 +35,7 @@ public sealed class NarcoticTipPlanetTest
             EntityUid listener = default;
             await server.WaitPost(() =>
             {
-                listener = entMan.SpawnEntity(null, offworld.GridCoords);
+                listener = entMan.SpawnAttachedTo(null, offworld.GridCoords);
                 entMan.EnsureComponent<ActiveRadioComponent>(listener).Channels.Add("Security");
                 entMan.EnsureComponent<WGPlanetCommsTestReceiverComponent>(listener);
             });
@@ -45,8 +45,8 @@ public sealed class NarcoticTipPlanetTest
             {
                 Assert.That(server.System<WGPlanetCommsSystem>().IsCommsUp(ground), Is.False, "The world should start with its comms down.");
                 var pad = new EntityCoordinates(ground, new Vector2(0.5f, 0.5f));
-                var seller = entMan.SpawnEntity("MobHuman", pad);
-                var console = entMan.SpawnEntity("ComputerPalletConsole", pad);
+                var seller = entMan.SpawnAttachedTo("MobHuman", pad);
+                var console = entMan.SpawnAttachedTo("ComputerPalletConsole", pad);
                 spy.Deliveries.Clear();
                 server.System<WGNarcoticHeatSystem>().Sold(seller, console, ground, 100);
             });

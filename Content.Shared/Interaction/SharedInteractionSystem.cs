@@ -1,7 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._NF.LoggingExtensions;
+using Content.Shared._WG.AiStations; // WOLFGATE(AiStations)
 using Content.Shared._WG.InteractionParticles; // WOLFGATE(InteractionParticles)
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared._WG.Traders; // WOLFGATE(Traders)
 using Content.Shared._WG.Xenonids.Devour; // WOLFGATE(Xenonids)
 using Content.Shared.ActionBlocker;
@@ -75,6 +77,7 @@ namespace Content.Shared.Interaction
         [Dependency] private ISharedChatManager _chat = default!;
 
         [Dependency] private INetManager _net = default!; // Mono
+        [Dependency] private Content.Shared._WG.BodyRig.BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
 
         private EntityQuery<IgnoreUIRangeComponent> _ignoreUiRangeQuery;
         private EntityQuery<FixturesComponent> _fixtureQuery;
@@ -157,7 +160,7 @@ namespace Content.Shared.Interaction
         /// <summary>
         ///     Check that the user that is interacting with the BUI is capable of interacting and can access the entity.
         /// </summary>
-        private void OnBoundInterfaceInteractAttempt(BoundUserInterfaceMessageAttempt ev)
+        private void OnBoundInterfaceInteractAttempt(ref BoundUserInterfaceMessageAttempt ev) // WOLFGATE(EngineCompat): engine v292 made the event by-ref
         {
             _uiQuery.TryComp(ev.Target, out var uiComp);
             if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target))
@@ -173,7 +176,8 @@ namespace Content.Shared.Interaction
             var range = _ui.GetUiRange(ev.Target, ev.UiKey);
 
             // As long as range>0, the UI frame updates should have auto-closed the UI if it is out of range.
-            DebugTools.Assert(range <= 0 || UiRangeCheck(ev.Actor, ev.Target, range));
+            // WOLFGATE(Performance): a window may outlive its range by the few ticks between checks
+            // DebugTools.Assert(range <= 0 || UiRangeCheck(ev.Actor, ev.Target, range));
 
             if (range <= 0 && !IsAccessible(ev.Actor, ev.Target))
             {
@@ -432,6 +436,8 @@ namespace Content.Shared.Interaction
             if (!ValidateInteractAndFace(user, coordinates))
                 return;
 
+            WgAiClicked(user, target); // WOLFGATE(AiCockpit): an AI is told why a click does nothing
+
             if (altInteract && target != null)
             {
                 // Perform alternative interactions, using context menu verbs.
@@ -505,6 +511,10 @@ namespace Content.Shared.Interaction
         {
             if (IsDeleted(user) || IsDeleted(target))
                 return false; // Goobstation
+
+            // WOLFGATE(Xenonids): xenonids can't use what people built
+            if (!WgMayUse(user, target))
+                return false;
 
             var complexInteractions = _actionBlockerSystem.CanComplexInteract(user);
             if (!complexInteractions)
@@ -800,6 +810,7 @@ namespace Content.Shared.Interaction
                 var xfA = new Transform(worldPosA, worldRotA);
                 var parentRotB = _transform.GetWorldRotation(otherCoordinates.EntityId);
                 var xfB = new Transform(targetPos.Position, parentRotB + otherAngle);
+                targetRot = parentRotB + otherAngle; // WOLFGATE: a wall mount's arc turns with it and its ship, fixtures or not
 
                 // Different map or the likes.
                 if (!_broadphase.TryGetNearest(
@@ -815,6 +826,13 @@ namespace Content.Shared.Interaction
                 {
                     inRange = false;
                 }
+                // WOLFGATE(BodyRig) START: a large body reaches, and is reached, as far as any
+                // Only corrects the distance, for the branches below: it is never negative.
+                else if ((distance = _wgShape.Distance(origin, worldPosA, other, targetPos.Position, distance)) < 0f)
+                {
+                    inRange = false;
+                }
+                // WOLFGATE END
                 // Overlap, early out and no raycast.
                 else if (overlapCheck && distance.Equals(0f))
                 {
@@ -1063,6 +1081,10 @@ namespace Content.Shared.Interaction
             if (RangedInteractDoBefore(user, used, target, clickLocation, canReach: true, checkDeletion: false))
                 return true;
 
+            // WOLFGATE(Xenonids): xenonids can't use what people built, but may use what they hold beside it, such as to plant an egg
+            if (!WgMayUse(user, target))
+                return InteractDoAfter(user, used, target, clickLocation, canReach: true, checkDeletion: false);
+
             DebugTools.Assert(!IsDeleted(user) && !IsDeleted(used) && !IsDeleted(target));
             // all interactions should only happen when in range / unobstructed, so no range check is needed
             var interactUsingEvent = new InteractUsingEvent(user, used, target, clickLocation);
@@ -1115,6 +1137,10 @@ namespace Content.Shared.Interaction
 
             // Prevent firing assertion if the target was deleted after do-after completion
             if (IsDeleted(target))
+                return false;
+
+            // WOLFGATE(Xenonids): what a xenonid holds may act on a machine, but the machine doesn't take it, as a disposal unit would
+            if (!WgMayUse(user, target.Value))
                 return false;
 
             DebugTools.Assert(!IsDeleted(user) && !IsDeleted(used) && !IsDeleted(target));
@@ -1173,6 +1199,20 @@ namespace Content.Shared.Interaction
 
             if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, used))
                 return false;
+
+            // WOLFGATE(Xenonids): xenonids can't use what people built
+            if (!WgMayUse(user, used))
+                return false;
+
+            // WOLFGATE(AiStations) START: what a repair lets through doesn't let another side's machine be activated
+            if (checkCanInteract)
+            {
+                var operate = new WGStationOperateAttemptEvent(used);
+                RaiseLocalEvent(user, ref operate);
+                if (operate.Cancelled)
+                    return false;
+            }
+            // WOLFGATE END
 
             if (checkAccess && !InRangeUnobstructed(user, used))
                 return false;
@@ -1456,6 +1496,10 @@ namespace Content.Shared.Interaction
             if (uidA == uidB.Value)
                 return;
 
+            // WOLFGATE(HelmLink): a click through a ship's cameras touches nothing
+            if (WgReachedByHelm(uidA, uidB.Value))
+                return;
+
             if (!TryComp(uidA, out MetaDataComponent? metaA) || metaA.EntityPaused)
                 return;
 
@@ -1480,6 +1524,14 @@ namespace Content.Shared.Interaction
         {
             if (ev.Result == BoundUserInterfaceRangeResult.Fail)
                 return;
+
+            // WOLFGATE(Performance) START: the server checks each player's open windows every fifth tick
+            if (_net.IsServer && !WGTickSpread.Due(ev.Actor.Owner, _gameTiming.CurTick, 5))
+            {
+                ev.Result = BoundUserInterfaceRangeResult.Pass;
+                return;
+            }
+            // WOLFGATE END
 
             ev.Result = UiRangeCheck(ev.Actor!, ev.Target, ev.Data.InteractionRange)
                     ? BoundUserInterfaceRangeResult.Pass

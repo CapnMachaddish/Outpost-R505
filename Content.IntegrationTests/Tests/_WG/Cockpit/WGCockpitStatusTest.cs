@@ -75,8 +75,8 @@ public sealed class WGCockpitStatusTest
         var entities = pair.Server.EntMan;
         await pair.Server.WaitAssertion(() =>
         {
-            var console = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var console = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var helms = entities.System<ShuttleConsoleSystem>();
             var htn = entities.GetComponent<HTNComponent>(console);
             var helm = entities.GetComponent<ShuttleConsoleComponent>(console);
@@ -168,9 +168,9 @@ public sealed class WGCockpitStatusTest
 
         await pair.Server.WaitAssertion(() =>
         {
-            console = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
-            actor = entities.SpawnEntity("MobHuman", map.GridCoords);
-            observer = entities.SpawnEntity("MobHuman", map.GridCoords);
+            console = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            observer = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
             var ui = entities.System<SharedUserInterfaceSystem>();
             // The power network must not rebuild the cached helm snapshot while real ticks run.

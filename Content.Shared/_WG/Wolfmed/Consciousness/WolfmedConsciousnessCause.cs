@@ -14,7 +14,7 @@ public enum WolfmedCause : byte
     None = 0,
     Pain = 1,
 
-    /// <summary>A pain faint: Critical for a fixed time, then Downed.</summary>
+    /// <summary>A timed pain faint, with one extension for a new injury.</summary>
     PainFaint = 2,
     Blood = 3,
 
@@ -66,6 +66,8 @@ public enum WolfmedCause : byte
     /// under the line. Not Dying: only the organ damage that follows kills, through the failing lungs.
     /// </summary>
     SepticShock = 21,
+    Trauma = 22,
+    StructuralFailure = 23,
 }
 
 /// <summary>One bit per <see cref="WolfmedCause"/>: 1 shifted by the cause's value.</summary>
@@ -73,6 +75,8 @@ public enum WolfmedCause : byte
 public enum WolfmedCauseFlags : uint
 {
     None = 0,
+    Trauma = 1u << (int) WolfmedCause.Trauma,
+    StructuralFailure = 1u << (int) WolfmedCause.StructuralFailure,
     Pain = 1u << (int) WolfmedCause.Pain,
     PainFaint = 1u << (int) WolfmedCause.PainFaint,
     Blood = 1u << (int) WolfmedCause.Blood,
@@ -164,6 +168,8 @@ public static class WolfmedCauses
         WolfmedCause.Other,
         WolfmedCause.Brain,
         WolfmedCause.Core,
+        WolfmedCause.Trauma,
+        WolfmedCause.StructuralFailure,
         WolfmedCause.HeadBlow,
         WolfmedCause.PainFaint,
         WolfmedCause.Pain,
@@ -184,8 +190,12 @@ public static class WolfmedCauses
         }
     }
 
-    /// <summary>A faint: unconscious for a fixed time, not for as long as a cause lasts. M3 adds the head blow.</summary>
+    /// <summary>A faint has a wake timer. M3 adds the head blow.</summary>
     public static bool IsFaint(WolfmedCause cause) => cause is WolfmedCause.PainFaint or WolfmedCause.HeadBlow;
+
+    /// <summary>A faint can end on its own only if every other blocker is also timed.</summary>
+    public static bool IsUnblockedFaint(WolfmedCause cause, WolfmedCauseFlags blockers) =>
+        IsFaint(cause) && (blockers & ~(WolfmedCauseFlags.PainFaint | WolfmedCauseFlags.HeadBlow)) == 0;
 
     /// <summary>M4 (OD16): the cause prototype a heartless species' arrest reads instead of Arrest's.</summary>
     public const string CirculatoryCollapse = "CirculatoryCollapse";

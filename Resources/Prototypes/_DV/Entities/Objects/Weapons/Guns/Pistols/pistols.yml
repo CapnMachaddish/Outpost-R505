@@ -5,14 +5,14 @@
   description: A cheap, civilian grade, ubiquitous sidearm, produced by Midnight Arms Co. While it shares similarities to the MK58, it has been fully improved upon from it's Corporate War counterpart. Uses 9x19mm ammo.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Pistols/mk32.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk32.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
     - state: mag-0
       map: ["enum.GunVisualLayers.Mag"]
   - type: Clothing
-    sprite: Objects/Weapons/Guns/Pistols/mk32.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk32.rsi # WOLFGATE(Resprites): first batch
   - type: Gun
     fireRate: 4 # Frontier: 3<4
     availableModes:

@@ -1,0 +1,76 @@
+# The book a Skrell keeps from round to round. Its pages are in the database; the item only shows them.
+- type: entity
+  id: WGSkrellChronicle
+  parent: BaseItem
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_strong
+      color: "#2f6f73"
+    - state: decor_spine
+      color: "#9fd8c8"
+    - state: icon_time
+      color: "#d9e8c4"
+    - state: detail_bookmark
+      color: "#7a4d8f"
+  - type: WGChronicle
+  - type: ActivatableUI
+    key: enum.WGChronicleUiKey.Key
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.WGChronicleUiKey.Key:
+        type: WGChronicleBoundUserInterface
+  - type: Tag
+    tags:
+    - Book
+  - type: EmitSoundOnPickup
+    sound:
+      path: /Audio/_Goobstation/Items/handling/book_pickup.ogg
+      params:
+        volume: -4
+  - type: EmitSoundOnDrop
+    sound:
+      path: /Audio/_Goobstation/Items/handling/book_drop.ogg
+      params:
+        volume: -4
+  - type: Appearance
+  - type: Flammable
+    fireSpread: true
+    alwaysCombustible: true
+    damage:
+      types:
+        Heat: 1
+  - type: FireVisuals
+    sprite: Effects/fire.rsi
+    normalState: fire
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Ash:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: StaticPrice
+    price: 0
+
+# Someone asks for a signature in their chronicle.
+- type: alert
+  id: WGChronicleSign
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/file-signature.svg.192dpi.png
+  name: wg-chronicle-alert-name
+  description: wg-chronicle-alert-desc

@@ -32,7 +32,7 @@ namespace Content.Server._WG.Cowardice;
 /// Civilians lose their nerve (<see cref="WGCowardiceComponent"/>): a gun drawn near one, or a few hits on him, may make
 /// him cower where he is or run, and until he calms down he moves no more than that and attacks nobody.
 /// </summary>
-public sealed class WGCowardiceSystem : EntitySystem
+public sealed partial class WGCowardiceSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private ChatSystem _chat = default!;
@@ -289,10 +289,12 @@ public sealed class WGCowardiceSystem : EntitySystem
     private void Calm(Entity<WGCowardiceComponent> ent)
     {
         var coward = ent.Comp;
+        // Only RunFrom started a walk here. A trader's flight and next assignment belong to Numob.
+        if (coward.State == WGCowardState.Fleeing && !HasComp<TraderComponent>(ent))
+            _steering.Unregister(ent);
         coward.State = WGCowardState.None;
         coward.Threat = null;
         coward.RestUntil = _timing.CurTime + TimeSpan.FromSeconds(coward.RestSeconds);
-        _steering.Unregister(ent);
         _blocker.UpdateCanMove(ent);
         if (_mobs.IsAlive(ent))
             _laying.TryStandUp(ent);

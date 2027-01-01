@@ -9,13 +9,14 @@ namespace Content.Server.Store.Components;
 /// <summary>
 ///     Keeps track of entities bought from stores for refunds, especially useful if entities get deleted before they can be refunded.
 /// </summary>
-[RegisterComponent, Access(typeof(StoreSystem))]
+// WOLFGATE(LiveFixes): not saved; the store isn't in the save with the item, so there is nothing left to refund to
+[RegisterComponent, UnsavedComponent, Access(typeof(StoreSystem))]
 public sealed partial class StoreRefundComponent : Component
 {
     /// <summary>
     ///     The store this entity was bought from
     /// </summary>
-    [DataField]
+    [ViewVariables]
     public EntityUid? StoreEntity;
 
     /// <summary>

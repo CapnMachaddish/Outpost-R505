@@ -7,7 +7,7 @@ using Content.Shared.Mobs.Components;
 namespace Content.Server._WG.StructureIntegrity;
 
 /// <summary>Shows an anchored structure's remaining integrity on examine, such as 490/500.</summary>
-public sealed class StructureIntegritySystem : EntitySystem
+public sealed partial class StructureIntegritySystem : EntitySystem
 {
     [Dependency] private DestructibleSystem _destructible = default!;
 

@@ -3,6 +3,8 @@
   id: DarkPackTableCountertopBubway
   suffix: bubway
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/countertop_bubway.rsi
     snapCardinals: false
@@ -28,6 +30,8 @@
   id: DarkPackTableCountertopFastfood
   suffix: fastfood
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/countertop_fastfood.rsi
     snapCardinals: false
@@ -53,6 +57,8 @@
   id: DarkPackTableCountertopTeal
   suffix: teal
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/countertop_teal.rsi
     snapCardinals: false
@@ -78,6 +84,8 @@
   id: DarkPackTableCountertopYellow
   suffix: yellow
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/countertop_yellow.rsi
     snapCardinals: false

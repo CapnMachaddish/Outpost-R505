@@ -61,21 +61,6 @@
         Piercing: 35
     armorPenetration: -0.8
 
-#armor-piercing:
-
-- type: entity
-  id: Bullet68x52mmCaselessPlasteelAP
-  parent: BaseBullet
-  name: bullet (6.8x52mm Caseless AP)
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 7
-        Structural: 35
-    armorPenetration: 0.8
-
 # plasma
 
 - type: entity

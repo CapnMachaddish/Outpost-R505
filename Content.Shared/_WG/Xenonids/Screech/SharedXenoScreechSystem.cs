@@ -64,7 +64,7 @@ public sealed partial class XenoScreechSystem : EntitySystem
 
         foreach (var receiver in _closeMobs)
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, receiver))
+            if (!_xeno.CanAreaAttackTarget(xeno, receiver))
                 continue;
 
             if (!Stun(xeno, receiver, xeno.Comp.ParalyzeTime, false))
@@ -79,7 +79,7 @@ public sealed partial class XenoScreechSystem : EntitySystem
 
         foreach (var receiver in _mobs)
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, receiver))
+            if (!_xeno.CanAreaAttackTarget(xeno, receiver))
                 continue;
 
             if (_closeMobs.Contains(receiver))

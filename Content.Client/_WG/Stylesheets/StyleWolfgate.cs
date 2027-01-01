@@ -13,6 +13,10 @@ namespace Content.Client._WG.Stylesheets;
 /// </summary>
 public sealed partial class StyleWolfgate
 {
+    /// <summary>Rows the window header strip keeps above and below its contents for its border lines.</summary>
+    public const float HeaderInsetTop = 2;
+    public const float HeaderInsetBottom = 3;
+
     private readonly IResourceCache _resCache;
     private readonly WolfgateSkin _skin;
     private readonly StyleRule[] _rules;
@@ -109,8 +113,8 @@ public sealed partial class StyleWolfgate
             PatchMarginRight = 2,
             PatchMarginTop = 8,
             PatchMarginBottom = 4,
-            ContentMarginTopOverride = 2,
-            ContentMarginBottomOverride = 3,
+            ContentMarginTopOverride = HeaderInsetTop,
+            ContentMarginBottomOverride = HeaderInsetBottom,
         };
     }
 

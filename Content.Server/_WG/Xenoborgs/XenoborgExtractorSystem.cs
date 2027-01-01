@@ -38,8 +38,9 @@ public sealed partial class XenoborgExtractorSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<PowerConsumerComponent, PowerConsumerBatteryChargerComponent, BatteryComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var consumer, out var charger, out var battery, out var xform))
+        // Walk the chargers, not every power consumer.
+        var query = EntityQueryEnumerator<PowerConsumerBatteryChargerComponent, PowerConsumerComponent, BatteryComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var charger, out var consumer, out var battery, out var xform))
         {
             var consuming = xform.Anchored && consumer.ReceivedPower > 0;
             _appearance.SetData(uid, XenoborgExtractorVisuals.Consuming, consuming);
@@ -62,13 +63,13 @@ public sealed partial class XenoborgExtractorSystem : EntitySystem
     {
         if (ent.Comp.Proto is { } proto)
         {
-            Spawn(proto, xform.Coordinates);
+            SpawnAttachedTo(proto, xform.Coordinates);
             return;
         }
 
         foreach (var spawn in _entityTable.GetSpawns(ent.Comp.Table))
         {
-            Spawn(spawn, xform.Coordinates);
+            SpawnAttachedTo(spawn, xform.Coordinates);
         }
     }
 

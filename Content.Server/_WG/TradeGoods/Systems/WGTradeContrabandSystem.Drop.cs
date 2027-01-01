@@ -3,6 +3,8 @@ using Content.Server.GameTicking;
 using Content.Shared._WG.TradeGoods;
 using Content.Shared.GameTicking;
 using Robust.Shared.Random;
+using Content.Server._WG.CodaSites;
+using Content.Server._WG.TradeGoods.Components;
 
 namespace Content.Server._WG.TradeGoods.Systems;
 
@@ -83,7 +85,7 @@ public sealed partial class WGTradeContrabandSystem
         DropLeaked = false;
 
         _market.TellCompanies(profile.UndergroundCompanies, Loc.GetString("wg-trade-contraband-drop",
-            ("station", Name(drop)), ("minutes", (int) profile.ContrabandDropInterval.TotalMinutes)));
+            ("station", Name(drop)), ("minutes", (int)profile.ContrabandDropInterval.TotalMinutes)));
         return drop;
     }
 
@@ -115,13 +117,18 @@ public sealed partial class WGTradeContrabandSystem
         return DropActive && Profile.ContrabandGoods.Contains(good);
     }
 
-    /// <summary>The open stations the drop may move to: those with a chute listing contraband.</summary>
+    /// <summary>
+    /// The open stations the drop may move to, excluding
+    /// generated Coda sites and explicitly exempt grids.
+    /// </summary>
     private List<EntityUid> DropCandidates(WGTradeMarketPrototype profile)
     {
         return _sector.OpenChutes()
             .Where(chute => profile.ContrabandGoods.Any(good => chute.Dispenser.Inventory.ContainsKey(good.Id)))
             .Select(chute => chute.Grid)
             .Distinct()
+            .Where(grid => !HasComp<WGCodaSiteGridComponent>(grid))
+            .Where(grid => !HasComp<WGContrabandDropExemptComponent>(grid))
             .ToList();
     }
 }

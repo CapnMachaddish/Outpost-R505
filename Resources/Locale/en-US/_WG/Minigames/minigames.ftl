@@ -13,10 +13,10 @@ wg-minigame-difficulty-hard = high table
 
 ## Offer
 
-wg-minigame-offer = {$game}, {$difficulty}. Stake {$stake}. A win pays {$prize}. Play?
-wg-minigame-offer-ladder = {$game}, {$difficulty}. Stake {$stake}. A full run pays {$prize}; cash out sooner for less. Play?
+wg-minigame-offer = {$game} ({$difficulty}). Bet {$stake} to win {$prize}. Play?
+wg-minigame-offer-ladder = {$game} ({$difficulty}). Bet {$stake} to win {$prize} for a full run. You can cash out early for less. Play?
 wg-minigame-declined = Suit yourself.
-wg-minigame-cooldown = You've had your win off me. Come back in {$minutes ->
+wg-minigame-cooldown = Give someone else a turn. Come back in {$minutes ->
     [one] a minute
    *[other] {$minutes} minutes
 }.
@@ -39,7 +39,7 @@ wg-minigame-line-start = Your move.
 
 ## Ore Piles
 
-wg-minigame-ore-rules = Take 1 to 3 ore in turn. Whoever takes the last one loses.
+wg-minigame-ore-rules = Take turns removing 1 to 3 pieces of ore. Whoever takes the last one loses.
 wg-minigame-ore-take = Take {$count}
 wg-minigame-ore-pile = {$pile} ore left
 wg-minigame-ore-start = {$pile} ore on the table. You go first.
@@ -50,7 +50,7 @@ wg-minigame-ore-npc-last = They had to take the last ore.
 
 ## Liar's Dice
 
-wg-minigame-dice-rules = Bid how many dice on the table show a face, or call the last bid a lie.
+wg-minigame-dice-rules = Guess how many dice show the same number across both cups. Raise the bid or call a bluff.
 wg-minigame-dice-bid = Bid
 wg-minigame-dice-call = Liar!
 wg-minigame-dice-pick = {$count} x {$face}
@@ -72,7 +72,7 @@ wg-minigame-dice-round-won = Round to you: there were {$count} x {$face}. {$won}
 
 ## Lockbox
 
-wg-minigame-lock-rules = Guess the code. Hits: right digit, right place. Near: right digit, wrong place.
+wg-minigame-lock-rules = Guess the code. A hit means the digit is in the right place. A near miss means it belongs somewhere else.
 wg-minigame-lock-placeholder = Code
 wg-minigame-lock-try = Try
 wg-minigame-lock-tries = {$left ->
@@ -121,7 +121,7 @@ wg-minigame-cards-suit-3 = Spades
 
 ## Memory
 
-wg-minigame-memory-rules = Watch the pads light up, then press them back in order.
+wg-minigame-memory-rules = Watch the pads light up, then press them in the same order.
 wg-minigame-memory-progress = {$entered} of {$length} pressed. Reach {$target} to win.
 wg-minigame-memory-start = Reach a sequence of {$length}.
 wg-minigame-memory-next = Right. Now {$length} of {$target}.
@@ -131,7 +131,7 @@ wg-minigame-memory-won = Every one right.
 ## Riddles
 
 wg-minigame-riddle-number = Riddle {$number} of {$total}
-wg-minigame-riddle-start = Answer {$count} riddles right in a row.
+wg-minigame-riddle-start = Solve {$count} riddles in a row.
 wg-minigame-riddle-right = Right. {$left} to go.
 wg-minigame-riddle-wrong = Wrong.
 wg-minigame-riddle-won = Every one right.
@@ -141,41 +141,41 @@ wg-minigame-riddle-won = Every one right.
 wg-minigame-prompt-rules = How does this work?
 
 wg-minigame-dealer-greeting = Take a seat. Cards, dice or the lockbox?
-wg-minigame-dealer-farewell = Come back when your luck's in.
+wg-minigame-dealer-farewell = See you at the table.
 wg-minigame-dealer-prompt-cards = Deal me Higher or Lower.
 wg-minigame-dealer-response-cards = Fresh deck, every card.
 wg-minigame-dealer-prompt-dice = Liar's Dice.
 wg-minigame-dealer-response-dice = Shake the cup.
 wg-minigame-dealer-prompt-lock = I'll crack your lockbox.
-wg-minigame-dealer-response-lock = Four digits. Not many tries.
-wg-minigame-dealer-response-rules = Put your stake on the counter or show me your ID. Win and I pay several times over. Win once and you wait a while before I play you again.
+wg-minigame-dealer-response-lock = Four digits. Make those guesses count.
+wg-minigame-dealer-response-rules = Cash on the counter, or show me your ID. I'll tell you the payout before we play. Win and you'll have to sit out a while.
 
-wg-minigame-sage-greeting = Ah, a visitor. Do you like puzzles?
+wg-minigame-sage-greeting = Have you heard any good riddles lately?
 wg-minigame-sage-farewell = Think on it.
 wg-minigame-sage-prompt-riddles = Ask me your riddles.
-wg-minigame-sage-response-riddles = Three in a row, and no guessing.
+wg-minigame-sage-response-riddles = Let's see if you can get three in a row.
 wg-minigame-sage-prompt-memory = The memory game.
 wg-minigame-sage-response-memory = Watch closely.
 wg-minigame-sage-prompt-ore = Ore piles, high stakes.
-wg-minigame-sage-response-ore = Nobody beats me at this. You can try.
-wg-minigame-sage-response-rules = A stake on the counter, or your ID. Win and I pay well. Lose and I keep it.
+wg-minigame-sage-response-ore = You can take the first turn.
+wg-minigame-sage-response-rules = Put your stake on the counter or let me see your ID. If you lose, I keep the stake.
 
-wg-minigame-gambler-greeting = Hey, friend. Got a few credits? Let's make it interesting.
+wg-minigame-gambler-greeting = Got time for a hand?
 wg-minigame-gambler-farewell = See you down the road.
 wg-minigame-gambler-prompt-ore = Ore piles.
-wg-minigame-gambler-response-ore = Last one loses. Easy, right?
+wg-minigame-gambler-response-ore = Don't get stuck with the last piece.
 wg-minigame-gambler-prompt-dice = Liar's Dice.
-wg-minigame-gambler-response-dice = Don't lie to me now.
+wg-minigame-gambler-response-dice = Give the cup a good shake.
 wg-minigame-gambler-prompt-cards = Higher or Lower.
 wg-minigame-gambler-response-cards = Here's your first card.
-wg-minigame-gambler-response-rules = Cash on the table or your ID. I pay three to one. Don't win too often.
+wg-minigame-gambler-response-rules = I pay three to one. Cash on the table or show me your ID.
 
-wg-minigame-miner-greeting = Hm. Don't get many visitors this deep. You play?
+wg-minigame-miner-greeting = Haven't seen anyone down here in hours. Fancy a game?
 wg-minigame-miner-farewell = Mind the ceiling.
 wg-minigame-miner-prompt-ore-easy = A friendly game of ore piles.
 wg-minigame-miner-response-ore-easy = I'll go easy. Gold and silver if you win.
 wg-minigame-miner-prompt-dice = Liar's Dice for diamonds.
 wg-minigame-miner-response-dice = Diamonds and uranium in the pot.
 wg-minigame-miner-prompt-ore-hard = Ore piles. Your best game.
-wg-minigame-miner-response-ore-hard = Beat me and the diamond drill is yours. You won't.
-wg-minigame-miner-response-rules = Stake in cash, on the crate or from your account. I don't pay in money. I pay in ore, and the best drill you've ever held.
+wg-minigame-miner-response-ore-hard = I put my diamond drill up for this one.
+wg-minigame-miner-response-rules = Leave the cash on the crate or pay from your account. Depending on the game, you can win ore or my diamond drill.

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.IntegrationTests.Pair;
 using Content.Server._NF.Market.Components;
 using Content.Server._NF.Market.Systems;
 using Content.Server._WG.Encounters;
@@ -38,7 +39,7 @@ public sealed class MaterialMarketTest
     private const string Plasma = "SheetPlasma1";
 
     /// <summary>A station on its own grid with a cargo market.</summary>
-    private static (EntityUid Station, EntityUid Grid) Market(IEntityManager entMan, TestMapData map)
+    internal static (EntityUid Station, EntityUid Grid) Market(IEntityManager entMan, TestMapData map)
     {
         var grid = TradeTestWorld.Grid(entMan, map, new Vector2(0f, 80f), "WG test market");
         var station = entMan.Spawn();
@@ -48,15 +49,15 @@ public sealed class MaterialMarketTest
         return (station, grid);
     }
 
-    private static EntityUid Stack(IEntityManager entMan, EntityUid grid, string proto, int count)
+    internal static EntityUid Stack(IEntityManager entMan, EntityUid grid, string proto, int count)
     {
-        var stack = entMan.SpawnEntity(proto, new EntityCoordinates(grid, 0.5f, 0.5f));
+        var stack = entMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, 0.5f, 0.5f));
         entMan.System<StackSystem>().SetCount(stack, count);
         return stack;
     }
 
     /// <summary>Full stacks of a material, since a stack holds at most 100.</summary>
-    private static HashSet<EntityUid> Stacks(IEntityManager entMan, EntityUid grid, string proto, int stacks)
+    internal static HashSet<EntityUid> Stacks(IEntityManager entMan, EntityUid grid, string proto, int stacks)
     {
         var spawned = new HashSet<EntityUid>();
         for (var i = 0; i < stacks; i++)
@@ -67,7 +68,7 @@ public sealed class MaterialMarketTest
         return spawned;
     }
 
-    private static void Sell(IEntityManager entMan, EntityUid grid, HashSet<EntityUid> sold)
+    internal static void Sell(IEntityManager entMan, EntityUid grid, HashSet<EntityUid> sold)
     {
         var ev = new EntitySoldEvent(sold, grid);
         entMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
@@ -157,7 +158,7 @@ public sealed class MaterialMarketTest
             Assert.That(adjustments[0], Is.GreaterThan(adjustments[^1]), "Later stacks in a sale should fetch less.");
             Assert.That(value + adjustments[^1], Is.EqualTo(value * profile.MaterialPayMin).Within(value * 0.01));
 
-            var cash = entMan.SpawnEntity("SpaceCash1000", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var cash = entMan.SpawnAttachedTo("SpaceCash1000", new EntityCoordinates(grid, 0.5f, 0.5f));
             Assert.That(market.WgPalletAdjustment(cash, grid), Is.Zero, "Cash is not a material.");
         });
 
@@ -203,6 +204,162 @@ public sealed class MaterialMarketTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A home station of a faction and a plain one, each with a lathe that prints ship vouchers, so the first keeps half of
+    /// what it is sold.
+    /// </summary>
+    private static async Task<(EntityUid Station, EntityUid Grid, EntityUid Plain, EntityUid PlainGrid)> FactionAndPlain(TestPair pair)
+    {
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        (EntityUid Station, EntityUid Grid) home = default;
+        (EntityUid Station, EntityUid Grid) plain = default;
+        await server.WaitPost(() =>
+        {
+            home = Market(entMan, map);
+            plain = Market(entMan, map);
+            entMan.System<MetaDataSystem>().SetEntityName(home.Station, server.ProtoMan.Index<GameMapPrototype>("Hokkaido").MapName);
+            FactionStockTest.Lathe(server, home.Grid);
+            FactionStockTest.Lathe(server, plain.Grid);
+        });
+
+        // The contractors' homes are looked up again after a couple of seconds.
+        await pair.RunSeconds(3f);
+        return (home.Station, home.Grid, plain.Station, plain.Grid);
+    }
+
+    /// <summary>
+    /// Sales, freight stops, buy-outs and time, in both orders, leave a faction's pallet paying what one that keeps nothing
+    /// pays.
+    /// </summary>
+    [Test]
+    public async Task AFactionPalletPaysAsIfItKeptNothing()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var market = entMan.System<MarketSystem>();
+        var (station, grid, plain, plainGrid) = await FactionAndPlain(pair);
+        var goods = new List<EntProtoId> { Steel };
+        var target = 0;
+        var unit = 0.0;
+
+        await server.WaitPost(() =>
+        {
+            var single = Stack(entMan, grid, Steel, 1);
+            unit = entMan.System<PricingSystem>().GetPrice(single);
+            target = (int) (entMan.System<WGTradeMarketSystem>().Profile(null).MaterialStockTarget / unit);
+            entMan.DeleteEntity(single);
+        });
+
+        double Kept() => entMan.GetComponent<WGMaterialPriceLagComponent>(station).Kept.GetValueOrDefault(Steel);
+
+        // Each step runs on both stations. The next tick prices one more stack at each, as a tick's sales are priced together.
+        async Task Step(string name, Action<EntityUid, EntityUid> act)
+        {
+            await server.WaitPost(() =>
+            {
+                act(station, grid);
+                act(plain, plainGrid);
+            });
+            await pair.RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                var next = Stack(entMan, grid, Steel, 100);
+                var plainNext = Stack(entMan, plainGrid, Steel, 100);
+                Assert.That(market.WgPalletAdjustment(next, grid), Is.EqualTo(market.WgPalletAdjustment(plainNext, plainGrid)).Within(1.0),
+                    $"The faction's pallet pays something else after: {name}.");
+                entMan.DeleteEntity(next);
+                entMan.DeleteEntity(plainNext);
+            });
+            await pair.RunTicksSync(1);
+        }
+
+        void Sale(EntityUid _, EntityUid pad) => FactionStockTest.Sale(entMan, pad, Stacks(entMan, pad, Steel, target / 100));
+        void Freight(EntityUid _, EntityUid pad) => market.WgRestock(pad, 0.5f, goods);
+        void HalfLife(EntityUid at, EntityUid _)
+        {
+            market.WgConsume((at, entMan.GetComponent<CargoMarketDataComponent>(at)), entMan.System<WGTradeMarketSystem>().Profile(null).MaterialHalfLife);
+        }
+
+        // Both sell what the faction's shelf holds. Half a unit under it, as the draw rounds up.
+        async Task BuyOut(string name)
+        {
+            var units = TradeTestWorld.Stock(entMan, station, Steel);
+            Assert.That(units, Is.GreaterThan(0));
+            await Step(name, (_, pad) => market.WgDraw(pad, goods, (float) ((units - 0.5) * unit)));
+            Assert.That(TradeTestWorld.Stock(entMan, station, Steel), Is.Zero);
+        }
+
+        await Step("a sale", Sale);
+        Assert.That(Kept(), Is.EqualTo(target / 100 * 50).Within(1.0), "The faction should have kept half.");
+        await Step("freight after a sale", Freight);
+        await BuyOut("a buy-out after freight");
+        await Step("freight after a buy-out", Freight);
+
+        var before = Kept();
+        await Step("a half-life", HalfLife);
+        Assert.That(Kept(), Is.EqualTo(before / 2.0).Within(1.0), "The kept half should wear off as the shelf does.");
+
+        await BuyOut("a second buy-out");
+        await Step("freight before a sale", Freight);
+        await Step("a sale after freight", Sale);
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Buying out a glutted faction station and selling it all back in lots loses money, half kept each time.</summary>
+    [Test]
+    public async Task BuyingOutAFactionStationAndSellingBackNeverProfits()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var market = entMan.System<MarketSystem>();
+        var pricing = entMan.System<PricingSystem>();
+        var (station, grid, _, _) = await FactionAndPlain(pair);
+        const double pallet = 1.25;
+        const double console = 1.5;
+        const int lots = 5;
+        const int lot = 10;
+        var spent = 0.0;
+        var earned = 0.0;
+
+        await server.WaitAssertion(() =>
+        {
+            // About three times the target, where the console is cheapest, and none of it kept from a sale here.
+            Sell(entMan, grid, Stacks(entMan, grid, Steel, lots * lot));
+            Reprice(entMan, station);
+            entMan.GetComponent<WGMaterialPriceLagComponent>(station).Pending.Clear();
+            Reprice(entMan, station);
+            var stock = entMan.GetComponent<CargoMarketDataComponent>(station).MarketDataList.First(entry => entry.Prototype == Steel);
+            spent = stock.Price * stock.Quantity * console;
+            Assert.That(stock.Quantity, Is.EqualTo(lots * lot * 100).Within(5));
+            market.WgDraw(grid, new List<EntProtoId> { Steel }, 1e9f);
+            Assert.That(TradeTestWorld.Stock(entMan, station, Steel), Is.Zero);
+        });
+
+        for (var i = 0; i < lots; i++)
+        {
+            await pair.RunTicksSync(1);
+            await server.WaitPost(() =>
+            {
+                var goods = Stacks(entMan, grid, Steel, lot);
+                earned += goods.Sum(stack => pricing.GetPrice(stack) + market.WgPalletAdjustment(stack, grid)) * pallet;
+                FactionStockTest.Sale(entMan, grid, goods);
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<WGMaterialPriceLagComponent>(station).Kept.GetValueOrDefault(Steel), Is.EqualTo(lots * lot * 50).Within(5.0));
+            Assert.That(earned, Is.GreaterThan(0.0));
+            Assert.That(earned, Is.LessThan(spent), "A station's stock was bought and sold back at a profit.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
     [Test]
     public async Task FreightRestocksEverydayMaterialsUpToTheTarget()
     {
@@ -247,7 +404,7 @@ public sealed class MaterialMarketTest
         await server.WaitAssertion(() =>
         {
             ship = TradeTestWorld.Grid(entMan, map, new Vector2(0f, 120f), "WG test miner", 4);
-            entMan.SpawnEntity("SpaceCash1000", new EntityCoordinates(ship, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("SpaceCash1000", new EntityCoordinates(ship, 0.5f, 0.5f));
             var ev = new WGCargoValueQueryEvent(ship);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
             Assert.That(ev.Value, Is.Zero, "Cash is not cargo.");
@@ -262,7 +419,7 @@ public sealed class MaterialMarketTest
             entMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
             Assert.That(ev.Value, Is.EqualTo(value).Within(1), "Loose sheets should count as cargo.");
 
-            var silo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(ship, 1.5f, 0.5f));
+            var silo = entMan.SpawnAttachedTo("MachineMaterialSilo", new EntityCoordinates(ship, 1.5f, 0.5f));
             Assert.That(entMan.System<SharedMaterialStorageSystem>().TryChangeMaterialAmount(silo, "Plasma", 1000), Is.True);
         });
 
@@ -282,8 +439,8 @@ public sealed class MaterialMarketTest
     {
         entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
         var (station, grid) = Market(entMan, map);
-        var console = entMan.SpawnEntity("ComputerMarketConsoleNFNormal", new EntityCoordinates(grid, 0.5f, 0.5f));
-        entMan.SpawnEntity("ComputerPalletConsoleNFNormalMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
+        var console = entMan.SpawnAttachedTo("ComputerMarketConsoleNFNormal", new EntityCoordinates(grid, 0.5f, 0.5f));
+        entMan.SpawnAttachedTo("ComputerPalletConsoleNFNormalMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
         return (station, grid, console);
     }
 
@@ -299,7 +456,7 @@ public sealed class MaterialMarketTest
         await server.WaitAssertion(() =>
         {
             var (station, grid, _) = Trading(entMan, map);
-            var pda = entMan.SpawnEntity(null, map.GridCoords);
+            var pda = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             var empty = cartridge.BuildState(pda).Materials.First(material => material.Good == "steel");
             Assert.That(empty.BestPay, Is.GreaterThan(0.0), "A pallet should still quote a material nobody stocks.");
@@ -330,12 +487,12 @@ public sealed class MaterialMarketTest
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
             var (station, grid) = Market(entMan, map);
-            entMan.SpawnEntity("ComputerPalletConsoleNFHighMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("ComputerPalletConsoleNFHighMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
             entMan.System<MarketSystem>().WgRestock(grid, 0.5f);
             Reprice(entMan, station);
             Assert.That(TradeTestWorld.Stock(entMan, station, Steel), Is.GreaterThan(0));
 
-            var steel = cartridge.BuildState(entMan.SpawnEntity(null, map.GridCoords)).Materials.First(material => material.Good == "steel");
+            var steel = cartridge.BuildState(entMan.SpawnAttachedTo(null, map.GridCoords)).Materials.First(material => material.Good == "steel");
             Assert.That(steel.BestPayStation, Is.EqualTo("WG test market"), "A pallet with no console should still be listed as a sale.");
             Assert.That(steel.Cheapest, Is.Zero);
             Assert.That(steel.CheapestStation, Is.Empty, "Stock with no console to buy it from shouldn't be listed.");
@@ -396,7 +553,7 @@ public sealed class MaterialMarketTest
         var server = pair.Server;
         var stationProto = server.ProtoMan.Index<GameMapPrototype>(gameMap).Stations[gameMap].StationPrototype;
 
-        Assert.That(server.ProtoMan.Index<EntityPrototype>(stationProto).TryGetComponent<CargoMarketDataComponent>(out _, server.EntMan.ComponentFactory),
+        Assert.That(server.ProtoMan.Index<EntityPrototype>(stationProto).TryComp<CargoMarketDataComponent>(out _, server.EntMan.ComponentFactory),
             $"{gameMap} sells materials outside the market.");
 
         await pair.CleanReturnAsync();
@@ -420,7 +577,7 @@ public sealed class MaterialMarketTest
             var before = Pays();
             var quantity = TradeTestWorld.Stock(entMan, station, Steel);
 
-            var buyer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var buyer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<BankAccountComponent>(buyer);
             var carting = new MarketConsoleCartMessage(quantity, Steel, false) { Actor = buyer };
             entMan.EventBus.RaiseLocalEvent(console, carting);
@@ -491,8 +648,8 @@ public sealed class MaterialMarketTest
             foreach (var good in profile.MaterialGoods)
             {
                 var proto = protoMan.Index<EntityPrototype>(good);
-                Assert.That(proto.TryGetComponent<MaterialComponent>(out _, factory), Is.True, $"{good} isn't a material.");
-                Assert.That(proto.TryGetComponent<StackComponent>(out var stack, factory), Is.True, $"{good} isn't a stack.");
+                Assert.That(proto.TryComp<MaterialComponent>(out _, factory), Is.True, $"{good} isn't a material.");
+                Assert.That(proto.TryComp<StackComponent>(out var stack, factory), Is.True, $"{good} isn't a stack.");
                 Assert.That(protoMan.Index<StackPrototype>(stack!.StackTypeId).Spawn.Id, Is.EqualTo(good.Id), $"{good} isn't its stack's single unit.");
                 Assert.That(pricing.GetEstimatedPrice(proto), Is.GreaterThan(0.0), $"{good} has no value.");
             }

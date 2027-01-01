@@ -15,6 +15,7 @@ using Content.Shared.Roles;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi; // Corvax-Next-AiRemoteControl
+using Content.Shared._WG.WindowAccess; // WOLFGATE(WindowAccess)
 using Content.Shared.Tag; // Corvax-Next-AiRemoteControl
 using Content.Shared.Wires;
 using Robust.Server.GameObjects;
@@ -39,6 +40,7 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private TagSystem _tagSystem = default!; // Corvax-Next-AiRemoteControl
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private WGWindowAccessSystem _wgAccess = default!; // WOLFGATE(WindowAccess): checks who opens the laws window
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -91,14 +93,19 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
 
     private void OnLawProviderMindAdded(Entity<SiliconLawProviderComponent> ent, ref MindAddedMessage args)
     {
-        if (!ent.Comp.Subverted)
+        // WOLFGATE(Cyborgs) START: the role goes by the body a mind comes into; a cyborg an AI drives is as subverted as that AI
+        if (!WGSubverted(ent))
+        {
+            RemoveSubvertedSiliconRole(args.Mind);
             return;
+        }
+        // WOLFGATE END
         EnsureSubvertedSiliconRole(args.Mind);
     }
 
     private void OnLawProviderMindRemoved(Entity<SiliconLawProviderComponent> ent, ref MindRemovedMessage args)
     {
-        if (!ent.Comp.Subverted)
+        if (WGStaysAi(ent, args.Mind)) // WOLFGATE(Cyborgs): the role comes off with any silicon body, but an AI going out to its cyborg or back keeps it
             return;
         RemoveSubvertedSiliconRole(args.Mind);
 
@@ -116,6 +123,21 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
 
     private void OnBoundUIOpened(EntityUid uid, SiliconLawBoundComponent component, BoundUIOpenedEvent args)
     {
+        // WOLFGATE(WindowAccess) START: the laws go to their own window, which is the silicon's alone
+        if (args.UiKey is not SiliconLawsUiKey.Key || !_wgAccess.Admit(uid, args.UiKey, args.Actor, args.Actor == uid))
+            return;
+        // WOLFGATE END
+
+        // WOLFGATE(ShipAi) START: split out, so that an open window follows a change of laws
+        WgShowLaws(uid);
+    }
+
+    private void WgShowLaws(EntityUid uid)
+    {
+        if (!_userInterface.IsUiOpen(uid, SiliconLawsUiKey.Key))
+            return;
+
+        // WOLFGATE END
         TryComp(uid, out IntrinsicRadioTransmitterComponent? intrinsicRadio);
         HashSet<string>? radioChannels = null;
         if (intrinsicRadio != null)
@@ -126,7 +148,7 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
         }
 
         var state = new SiliconLawBuiState(GetLaws(uid).Laws, radioChannels);
-        _userInterface.SetUiState(args.Entity, SiliconLawsUiKey.Key, state);
+        _userInterface.SetUiState(uid, SiliconLawsUiKey.Key, state); // WOLFGATE(ShipAi): was args.Entity, the same one
     }
 
     private void OnPlayerSpawnComplete(EntityUid uid, SiliconLawBoundComponent component, PlayerSpawnCompleteEvent args)
@@ -269,6 +291,7 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
     public override void NotifyLawsChanged(EntityUid uid, SoundSpecifier? cue = null)
     {
         base.NotifyLawsChanged(uid, cue);
+        WgShowLaws(uid); // WOLFGATE(ShipAi): an open window shows the new laws
 
         if (!TryComp<ActorComponent>(uid, out var actor))
             return;
@@ -314,6 +337,10 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
         component.Lawset.Laws = newLaws;
         if (!silent) // AiRemoteControl - silent
             NotifyLawsChanged(target, cue);
+        // WOLFGATE(ShipAi) START: a silent change still shows in an open window
+        else
+            WgShowLaws(target);
+        // WOLFGATE END
     }
 
     protected override void OnUpdaterInsert(Entity<SiliconLawUpdaterComponent> ent, ref EntInsertedIntoContainerMessage args)

@@ -1,5 +1,7 @@
 using System.Numerics;
+using Content.Server._WG.ColdStorage;
 using Content.Server.Physics.Controllers;
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.Tether;
 using Robust.Server.GameStates;
 using Robust.Shared.Audio.Systems;
@@ -28,6 +30,7 @@ public sealed partial class RopeSystem : VirtualController
     [Dependency] private IPrototypeManager _protos = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
 
     /// <summary>Seconds above the break force before a rope snaps. Twice the force snaps instantly.</summary>
     private const float OverloadDuration = 0.25f;
@@ -43,6 +46,12 @@ public sealed partial class RopeSystem : VirtualController
 
     /// <summary>Guards the bookkeeping while an attach point is tearing down its own ropes.</summary>
     private readonly HashSet<EntityUid> _detaching = new();
+
+    /// <summary>Ticks between looks at which grids a rope's ends are on.</summary>
+    private const int PinCheckTicks = 30;
+
+    /// <summary>The grids each rope holds out of stasis.</summary>
+    private readonly Dictionary<EntityUid, List<EntityUid>> _pinned = new();
 
     public override void Initialize()
     {
@@ -77,7 +86,7 @@ public sealed partial class RopeSystem : VirtualController
             return false;
 
         length = Math.Clamp(length, RopeMath.MinLength, MathF.Max(RopeMath.MinLength, proto.MaxLength));
-        var uid = Spawn(null, xformA.Coordinates);
+        var uid = SpawnAttachedTo(null, xformA.Coordinates);
         var comp = EnsureComp<RopeComponent>(uid);
         comp.EndA = GetNetEntity(a);
         comp.EndB = GetNetEntity(b);
@@ -93,6 +102,7 @@ public sealed partial class RopeSystem : VirtualController
         pointB.Ropes.Add(net);
         Dirty(b, pointB);
         RefreshJoint(uid, comp, proto);
+        PinEnds(uid, comp);
 
         var attachedA = new RopeAttachedEvent(uid, b, type);
         RaiseLocalEvent(a, ref attachedA);
@@ -174,8 +184,61 @@ public sealed partial class RopeSystem : VirtualController
 
     #region Lifecycle
 
+    /// <summary>
+    /// Keeps the grids at both ends of a rope out of stasis until it goes, and lets go of any it left; call once its ends
+    /// are set.
+    /// </summary>
+    public void PinEnds(EntityUid rope, RopeComponent comp)
+    {
+        var grids = new List<EntityUid>(2);
+        AddEndGrid(comp.EndA, grids);
+        AddEndGrid(comp.EndB, grids);
+        if (_pinned.TryGetValue(rope, out var held) && held.Count == grids.Count && held.TrueForAll(grids.Contains))
+            return;
+
+        var reason = $"rope {rope}";
+        foreach (var grid in grids)
+        {
+            _stasis.Pin(grid, reason);
+        }
+
+        if (held != null)
+        {
+            foreach (var grid in held)
+            {
+                if (!grids.Contains(grid))
+                    _stasis.Unpin(grid, reason);
+            }
+        }
+
+        _pinned[rope] = grids;
+    }
+
+    private void AddEndGrid(NetEntity end, List<EntityUid> grids)
+    {
+        if (!TryGetEntity(end, out var point) || TerminatingOrDeleted(point.Value))
+            return;
+
+        var grid = HasComp<MapGridComponent>(point.Value) ? point : Transform(point.Value).GridUid;
+        if (grid is { } found && !grids.Contains(found))
+            grids.Add(found);
+    }
+
+    private void UnpinEnds(EntityUid rope)
+    {
+        if (!_pinned.Remove(rope, out var grids))
+            return;
+
+        var reason = $"rope {rope}";
+        foreach (var grid in grids)
+        {
+            _stasis.Unpin(grid, reason);
+        }
+    }
+
     private void OnRopeShutdown(Entity<RopeComponent> ent, ref ComponentShutdown args)
     {
+        UnpinEnds(ent.Owner);
         RemoveRopeJoint(ent.Comp);
         _pvs.RemoveGlobalOverride(ent.Owner);
         TryGetEntity(ent.Comp.EndA, out var endA);
@@ -325,6 +388,10 @@ public sealed partial class RopeSystem : VirtualController
                 _pendingBreaks.Add((uid, false));
                 continue;
             }
+
+            // An end can change grids without the rope parting: its hull split, or it was carried across.
+            if (WGTickSpread.Due(uid, _timing.CurTick, PinCheckTicks))
+                PinEnds(uid, rope);
 
             var map = Transform(endA.Value).MapID;
             // Joints cannot span maps, so an FTL jump by one end is a severing event.

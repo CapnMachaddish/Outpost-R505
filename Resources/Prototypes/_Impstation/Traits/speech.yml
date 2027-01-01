@@ -1,0 +1,19 @@
+# WOLFGATE(Speech): ported from Impstation (AGPL-3.0)
+
+- type: trait
+  id: StiltedSpeech
+  name: trait-stiltedspeech-name
+  description: trait-stiltedspeech-desc
+  category: SpeechTraits
+  cost: 0
+  components:
+  - type: StiltedSpeech
+
+- type: trait
+  id: NoContractions
+  name: trait-nocontractions-name
+  description: trait-nocontractions-desc
+  category: SpeechTraits
+  cost: 1
+  components:
+  - type: NoContractionsAccent

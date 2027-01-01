@@ -1,6 +1,7 @@
 using Content.Server.Spreader;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._WG.Planets;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._WG.Planets;
@@ -15,6 +16,8 @@ public sealed partial class WGPlanetBiomassRestrictionComponent : Component;
 /// </summary>
 public sealed partial class WGPlanetBiomassSystem : EntitySystem
 {
+    [Dependency] private SharedTransformSystem _transform = default!;
+
     public const int MaxHullBiomass = 256;
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _aboard = new();
     private readonly Dictionary<EntityUid, EntityUid> _grids = new();
@@ -46,15 +49,33 @@ public sealed partial class WGPlanetBiomassSystem : EntitySystem
     /// True when the entity is on one of a planet's maps, on terrain or on a hull, or in the gap between two of them:
     /// where growth is capped and kept to its hull.
     /// </summary>
-    private bool OnPlanetMap(EntityUid uid)
-    {
-        var map = Transform(uid).MapUid;
+    private bool OnPlanetMap(EntityUid uid) => IsPlanetMap(Transform(uid).MapUid);
 
+    private bool IsPlanetMap(EntityUid? map)
+    {
         // A hull climbing or hovering between two layers rides a transit map of its own.
         if (TryComp<CEZTransitMapComponent>(map, out var transit))
             map = transit.LowerMap ?? transit.UpperMap;
 
         return HasComp<WGPlanetLayerComponent>(map);
+    }
+
+    /// <summary>True when biomass put here would land on planet terrain and be deleted.</summary>
+    public bool IsTerrain(EntityCoordinates coordinates)
+    {
+        var grid = _transform.GetGrid(coordinates);
+        if (HasComp<WGDetachedTerrainComponent>(grid))
+            return true;
+
+        var map = _transform.GetMap(coordinates);
+        return (grid == null || grid == map) && HasComp<WGPlanetLayerComponent>(map);
+    }
+
+    /// <summary>True when biomass put here would be over its hull's cap and be deleted.</summary>
+    public bool IsFull(EntityCoordinates coordinates)
+    {
+        return _transform.GetGrid(coordinates) is { } grid && HullCount(grid) >= MaxHullBiomass &&
+               IsPlanetMap(_transform.GetMap(coordinates));
     }
 
     public int HullCount(EntityUid grid) => _aboard.TryGetValue(grid, out var entities) ? entities.Count : 0;

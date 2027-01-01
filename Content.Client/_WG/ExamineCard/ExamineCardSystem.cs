@@ -1,7 +1,10 @@
 using Content.Client._WG.Headshot;
 using Content.Client._WG.Wolfmed.Medical;
 using Content.Client.Examine;
+using Content.Shared._WG.CCVar;
 using Content.Shared._WG.ExamineCard;
+using Robust.Shared.Configuration;
+using Content.Shared._WG.MarkupTags;
 using Content.Shared._WG.Wolfmed.Examine;
 using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
@@ -19,12 +22,14 @@ namespace Content.Client._WG.ExamineCard;
 /// <summary>Rebuilds a character's examine tooltip around their ID card.</summary>
 public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private ExamineSystem _examine = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private SpriteSystem _sprites = default!;
+    [Dependency] private HeadshotSystem _headshot = default!;
 
     /// <summary>Widest the tooltip may grow with the detailed look open beside the card.</summary>
     private const float MaxTooltipWidth = 980f;
@@ -58,6 +63,8 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
     {
         base.Initialize();
 
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnAdultContentChanged);
+        Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnAdultContentChanged);
         SubscribeNetworkEvent<ExamineCardEvent>(OnCard);
         SubscribeLocalEvent<HumanoidAppearanceComponent, ClientExaminedEvent>(OnClientExamined);
         // After the headshot, so its portrait can move into the card's photo frame.
@@ -75,6 +82,18 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 
         var detailed = _examine.IsInDetailsRange(args.Examiner, ent);
         Build(box, ent, BuildCard(ent, args.Examiner, detailed, predicted: true), new FormattedMessage());
+    }
+
+    /// <summary>Drop open descriptions and pending responses when the server disables adult content.</summary>
+    private void OnAdultContentChanged(bool enabled)
+    {
+        if (enabled)
+            return;
+
+        _nsfwOpen = false;
+        _pending = null;
+        LastShown = null;
+        _examine.DismissCard();
     }
 
     private void OnCard(ExamineCardEvent ev)
@@ -182,8 +201,9 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
             },
             Visible = _detailsOpen,
         };
+        var hasNsfw = WolfgateCVars.AllowsAnatomy(_cfg) && (data.NsfwText != null || data.NsfwHeadshot != null);
         var description = SidePanel(_descriptionOpen && data.Description != null);
-        var nsfw = SidePanel(_nsfwOpen && data.NsfwText != null, ExamineCardHeartToggle.Rose);
+        var nsfw = SidePanel(_nsfwOpen && hasNsfw, ExamineCardHeartToggle.Rose);
         side.AddChild(description);
         side.AddChild(nsfw);
         side.AddChild(detail);
@@ -212,17 +232,21 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 
         if (data.Description != null)
             FillDescription(description, FormattedMessage.FromMarkupPermissive(data.Description), "wg-examine-card-description-title");
-        if (data.NsfwText != null)
-            FillDescription(nsfw, FormattedMessage.FromUnformatted(data.NsfwText), "wg-examine-card-nsfw-title");
+        if (hasNsfw)
+        {
+            FillDescription(nsfw, data.NsfwText == null ? null : FormattedMessage.FromUnformatted(data.NsfwText),
+                "wg-examine-card-nsfw-title",
+                data.NsfwHeadshot is { } hash ? _headshot.CreatePortrait(hash) : null);
+        }
 
-        if (data.Description != null || data.NsfwText != null)
+        if (data.Description != null || hasNsfw)
         {
             card.SetDescription(data.Description, _descriptionOpen, open =>
                 {
                     _descriptionOpen = open;
                     description.Visible = open;
                 },
-                data.NsfwText != null, _nsfwOpen, open =>
+                hasNsfw, _nsfwOpen, open =>
                 {
                     _nsfwOpen = open;
                     nsfw.Visible = open;
@@ -250,12 +274,10 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
         };
     }
 
-    /// <summary>The whole description, scrolling if it runs long.</summary>
-    private void FillDescription(PanelContainer panel, FormattedMessage text, string title)
+    /// <summary>The whole description, scrolling if it runs long, under an optional portrait.</summary>
+    private void FillDescription(PanelContainer panel, FormattedMessage? text, string title, Control? portrait = null)
     {
-        var label = new RichTextLabel { MaxWidth = 380 };
-        label.SetMessage(text);
-        panel.AddChild(new BoxContainer
+        var column = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
             Children =
@@ -266,15 +288,28 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
                     FontColorOverride = ExamineCardControl.InsetText,
                     Margin = new Thickness(0, 0, 0, 4),
                 },
-                new ScrollContainer
-                {
-                    MaxHeight = 260,
-                    MaxWidth = 390,
-                    HScrollEnabled = false,
-                    ReturnMeasure = true,
-                    Children = { label },
-                },
             },
+        };
+        panel.AddChild(column);
+
+        if (portrait != null)
+        {
+            portrait.Margin = new Thickness(0, 0, 0, 4);
+            column.AddChild(portrait);
+        }
+
+        if (text == null)
+            return;
+
+        var label = new RichTextLabel { MaxWidth = 380 };
+        label.SetMessage(text.DropStrayClosings());
+        column.AddChild(new ScrollContainer
+        {
+            MaxHeight = 260,
+            MaxWidth = 390,
+            HScrollEnabled = false,
+            ReturnMeasure = true,
+            Children = { label },
         });
     }
 

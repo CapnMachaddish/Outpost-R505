@@ -27,10 +27,18 @@
       path: /Audio/Machines/button.ogg
       params:
         variation: 0.250
+  # WOLFGATE(MeleeCombat) START: a lit baton hits as a shock club instead of for nothing
+  # - type: ItemToggleMeleeWeapon
+  #   activatedDamage:
+  #     types:
+  #       Blunt: 0
   - type: ItemToggleMeleeWeapon
     activatedDamage:
       types:
-        Blunt: 0
+        Blunt: 7
+        Shock: 5
+    activatedSoundOnHit: /Audio/Weapons/egloves.ogg
+  # WOLFGATE END
   - type: MeleeWeapon # goob edited
     angle: 0
     wideAnimationRotation: -135
@@ -43,10 +51,12 @@
   - type: ESSparkOnItemToggle
     count: 1
   # WOLFGATE END
-  - type: StaminaDamageOnHit # goob edited
-    damage: 15
-    overtime: 40
-    sound: /Audio/Weapons/egloves.ogg
+  # WOLFGATE(MeleeCombat) START: batons are clubs in melee; only a thrown baton still stuns
+  # - type: StaminaDamageOnHit # goob edited
+  #   damage: 15
+  #   overtime: 40
+  #   sound: /Audio/Weapons/egloves.ogg
+  # WOLFGATE END
   - type: StaminaDamageOnCollide
     damage: 15
     overtime: 40
@@ -120,10 +130,18 @@
       path: /Audio/Machines/button.ogg
       params:
         variation: 0.250
+  # WOLFGATE(MeleeCombat) START: a lit baton hits as a shock club instead of for nothing
+  # - type: ItemToggleMeleeWeapon
+  #   activatedDamage:
+  #     types:
+  #       Blunt: 0
   - type: ItemToggleMeleeWeapon
     activatedDamage:
       types:
-        Blunt: 0
+        Blunt: 7
+        Shock: 5
+    activatedSoundOnHit: /Audio/Weapons/egloves.ogg
+  # WOLFGATE END
   - type: MeleeWeapon
     wideAnimationRotation: -135
     damage:
@@ -136,9 +154,11 @@
   - type: ESSparkOnItemToggle
     count: 1
 # ES END
-  - type: StaminaDamageOnHit
-    damage: 35
-    sound: /Audio/Weapons/egloves.ogg
+  # WOLFGATE(MeleeCombat) START: batons are clubs in melee; only a thrown baton still stuns
+  # - type: StaminaDamageOnHit
+  #   damage: 35
+  #   sound: /Audio/Weapons/egloves.ogg
+  # WOLFGATE END
   - type: StaminaDamageOnCollide
     damage: 35
     sound: /Audio/Weapons/egloves.ogg
@@ -200,7 +220,10 @@
         Blunt: 20
     soundHit:
       collection: MetalThud
-    bluntStaminaDamageFactor: 1.5
+    # WOLFGATE(MeleeCombat) START: half the winding, so its concussive heavy can't chain into a stamina knockdown
+    # bluntStaminaDamageFactor: 1.5
+    bluntStaminaDamageFactor: 0.75
+    # WOLFGATE END
   - type: Item
     size: Normal
   - type: Tag

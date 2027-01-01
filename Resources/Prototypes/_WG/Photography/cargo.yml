@@ -1,0 +1,21 @@
+# Film for photographers, ordered from any cargo console (#854).
+- type: entity
+  parent: CrateGenericSteel
+  id: WGCrateCameraFilm
+  name: camera film crate
+  description: Three canisters of camera film.
+  components:
+  - type: StorageFill
+    contents:
+    - id: WGCameraFilm
+      amount: 3
+
+- type: cargoProduct
+  id: WGCargoCameraFilm
+  icon:
+    sprite: _WG/Photography/film.rsi
+    state: icon
+  product: WGCrateCameraFilm
+  cost: 500
+  category: cargoproduct-category-name-service
+  group: market

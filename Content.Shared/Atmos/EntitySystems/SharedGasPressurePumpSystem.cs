@@ -51,6 +51,9 @@ public abstract partial class SharedGasPressurePumpSystem : EntitySystem
         {
             args.PushMarkup(str);
         }
+
+        if (!pump.Enabled) // WOLFGATE(PumpFlow): unanchoring a pump switches it off, and nothing said so
+            args.PushMarkup(Loc.GetString("wg-pump-flow-off"), -1); // WOLFGATE(PumpFlow)
     }
 
     private void OnMapInit(EntityUid uid, GasPressurePumpComponent pump, MapInitEvent args) // Frontier - Init on map

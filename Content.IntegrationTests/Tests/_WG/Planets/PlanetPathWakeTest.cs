@@ -55,7 +55,7 @@ public sealed class PlanetPathWakeTest
             for (var y = -1; y <= 1; y++)
             {
                 if (y != 0)
-                    entMan.SpawnEntity("WallSolid", new EntityCoordinates(map, WallX + 0.5f, y + 0.5f));
+                    entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map, WallX + 0.5f, y + 0.5f));
             }
 
             var air = new GasMixture(Atmospherics.CellVolume) { Temperature = Atmospherics.T20C };
@@ -136,7 +136,7 @@ public sealed class PlanetPathWakeTest
         EntityUid npc = default;
         await server.WaitPost(() =>
         {
-            npc = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map, 0.5f, 0.5f));
+            npc = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map, 0.5f, 0.5f));
             entMan.EnsureComponent<ActiveNPCComponent>(npc);
             server.System<NPCSteeringSystem>().Register(npc, target);
         });

@@ -17,11 +17,29 @@ public static class FeedbackRules
     public const int MaxClientInfoEntries = 64;
     public const int MaxClientInfoKey = 48;
     public const int MaxClientInfoValue = 512;
-    public const int MaxClientLogLines = 60;
-    public const int MaxClientLogLine = 800;
+
+    /// <summary>Longest line of a log that is kept, on the client and on the server.</summary>
+    public const int MaxLogLine = 4000;
+    public const int MaxLogSawmill = 100;
+
+    /// <summary>Most lines of its log a client sends, and most of their size in characters.</summary>
+    public const int MaxClientLogLines = 400;
+    public const int MaxClientLogSize = 96 * 1024;
+
+    /// <summary>What a line of a log costs on top of its text.</summary>
+    public const int LogLineOverhead = 180;
+
+    /// <summary>How long what the server took down when the form was opened is held.</summary>
+    public static readonly TimeSpan MomentHold = TimeSpan.FromMinutes(15);
+
+    /// <summary>How much further back a report's logs go when the player says it happened a few minutes ago.</summary>
+    public const int MinutesAgo = 10;
 
     /// <summary>Longest message staff can attach to a status.</summary>
     public const int MaxStaffMessage = 1000;
+
+    /// <summary>Longest reason a player can give for withdrawing a report.</summary>
+    public const int MaxWithdrawReason = 300;
 
     /// <summary>Most of a player's own reports their list shows.</summary>
     public const int MaxHistory = 50;
@@ -35,7 +53,7 @@ public static class FeedbackRules
     public static readonly string[] Kinds = { "bug", "suggestion", "survey" };
 
     /// <summary>The statuses as the database and the panel write them, in <see cref="FeedbackStatus"/> order.</summary>
-    public static readonly string[] Statuses = { "pending", "checked", "fixed", "non_issue", "accepted", "declined", "read", "resolved" };
+    public static readonly string[] Statuses = { "pending", "checked", "fixed", "non_issue", "accepted", "declined", "read", "resolved", "withdrawn" };
 
     /// <summary>The areas a report can be filed under. Each has a wg-feedback-category-* string.</summary>
     public static readonly string[] Categories =
@@ -71,6 +89,12 @@ public static class FeedbackRules
         return Statuses[(int) status];
     }
 
+    /// <summary>Whether a player can still withdraw a report: a bug or suggestion staff haven't answered for good.</summary>
+    public static bool CanWithdraw(FeedbackKind kind, FeedbackStatus status)
+    {
+        return kind != FeedbackKind.Survey && status is (FeedbackStatus.Pending or FeedbackStatus.Checked);
+    }
+
     /// <summary>Reads a stored status. False for a word this build doesn't know.</summary>
     public static bool TryParseStatus(string? id, out FeedbackStatus status)
     {
@@ -79,17 +103,27 @@ public static class FeedbackRules
         return index >= 0;
     }
 
+    /// <summary>
+    /// How many minutes before the form was opened a report's logs start, from the wg.feedback.log_minutes setting. For
+    /// "earlier" that is the least; they go back as far as the logs do.
+    /// </summary>
+    public static int WindowMinutes(FeedbackWhen when, int setting)
+    {
+        return Math.Clamp(setting, 1, 60) + (when == FeedbackWhen.Now ? 0 : MinutesAgo);
+    }
+
     /// <summary>The Fluent id of what is wrong with the report's text, or null when it may be sent.</summary>
     public static string? Validate(FeedbackSubmitEvent report)
     {
         // The client builds this event, so any field may arrive null.
         if (report.Category == null || report.Title == null || report.Description == null || report.Steps == null
-            || report.Expected == null || report.Frustrations == null || report.ClientInfo == null || report.ClientLog == null)
+            || report.Expected == null || report.Frustrations == null || report.ClientInfo == null || report.ClientLog?.Lines == null)
         {
             return "wg-feedback-error-invalid";
         }
 
-        if (!Enum.IsDefined(report.Kind) || !Enum.IsDefined(report.Severity) || Array.IndexOf(Categories, report.Category) < 0)
+        if (!Enum.IsDefined(report.Kind) || !Enum.IsDefined(report.Severity) || !Enum.IsDefined(report.When)
+            || Array.IndexOf(Categories, report.Category) < 0)
             return "wg-feedback-error-invalid";
 
         // A survey has no title; the rating is the one answer it needs.

@@ -42,12 +42,14 @@ public sealed partial class WorldControllerSystem : EntitySystem
         SubscribeLocalEvent<WorldChunkComponent, ComponentShutdown>(OnChunkShutdown);
         WGInitializeUnloadGrace(); // WOLFGATE(Performance): chunk unload grace
         WGInitializeIdleHelms(); // WOLFGATE(Performance): idle helms load nothing
+        WGInitializeFreeChunks(); // WOLFGATE(Performance): unloaded chunks are deleted after a while
+        WGInitializeEmptyChunks(); // WOLFGATE(Performance): loaded chunks with nothing in them are data
     }
 
     /// <summary>
     ///     Handles deleting chunks properly.
     /// </summary>
-    private void OnChunkShutdown(EntityUid uid, WorldChunkComponent component, ComponentShutdown args)
+    private void OnChunkShutdown(EntityUid uid, WorldChunkComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _wgUnneededSince.Remove(uid); // WOLFGATE(Performance): drop a deleted chunk's unload grace timer
         if (!TryComp<WorldControllerComponent>(component.Map, out var controller))
@@ -71,6 +73,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
         if (!TryComp<WorldChunkComponent>(uid, out var chunk))
             return;
 
+        WGNoteChunkLoaded(uid); // WOLFGATE(Performance): no longer a candidate for freeing
         var ev = new WorldChunkLoadedEvent(uid, chunk.Coordinates);
         RaiseLocalEvent(chunk.Map, ref ev);
         RaiseLocalEvent(uid, ref ev, broadcast: true);
@@ -80,7 +83,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
     /// <summary>
     ///     Handles the inner logic of unloading a chunk, i.e. events.
     /// </summary>
-    private void OnChunkUnloadedCore(EntityUid uid, LoadedChunkComponent component, ComponentShutdown args)
+    private void OnChunkUnloadedCore(EntityUid uid, LoadedChunkComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp<WorldChunkComponent>(uid, out var chunk))
             return;
@@ -88,6 +91,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
         if (Terminating(uid))
             return; // SAFETY: This is in case a loaded chunk gets deleted, to avoid double unload.
 
+        WGNoteChunkUnloaded(uid); // WOLFGATE(Performance): freed once it has been unloaded long enough
         var ev = new WorldChunkUnloadedEvent(uid, chunk.Coordinates);
         RaiseLocalEvent(chunk.Map, ref ev);
         RaiseLocalEvent(uid, ref ev);
@@ -97,7 +101,11 @@ public sealed partial class WorldControllerSystem : EntitySystem
     /// <inheritdoc />
     public override void Update(float frameTime)
     {
+        WGLoadPending(); // WOLFGATE(Performance): loads the next few chunks the last sweep asked for
+
         _updateAccumulator += frameTime;
+        if (WGContinueSweep()) // WOLFGATE(Performance): the sweep's four parts run on successive ticks
+            return;
         if (_updateAccumulator < _updateInterval)
             return;
         _updateAccumulator -= _updateInterval; // Mono - Delay between updates
@@ -131,6 +139,14 @@ public sealed partial class WorldControllerSystem : EntitySystem
             TryAddChunkLoader(uid, xform, (int) Math.Ceiling(worldLoader.Radius / (float) WorldGen.ChunkSize) + 1);
         }
 
+        // WOLFGATE(Performance) START: the next part, run by WGContinueSweep a tick later
+        _wgSweepPart = 1;
+    }
+
+    /// <summary>Asks for the chunks around players and chunk loaders.</summary>
+    private void WGCollectPlayerChunks()
+    {
+        // WOLFGATE END
         var mindEnum = EntityQueryEnumerator<MindContainerComponent, TransformComponent>();
         var chunkLoaderEnum = EntityQueryEnumerator<ChunkLoaderComponent, TransformComponent>();
         var ghostQuery = GetEntityQuery<GhostComponent>();
@@ -161,6 +177,13 @@ public sealed partial class WorldControllerSystem : EntitySystem
         }
         // Mono edit end.
 
+        // WOLFGATE(Performance) START: the next part, run by WGContinueSweep a tick later
+    }
+
+    /// <summary>Unloads the chunks no loader asked for.</summary>
+    private void WGUnloadChunks()
+    {
+        // WOLFGATE END
         var loadedEnum = EntityQueryEnumerator<LoadedChunkComponent, WorldChunkComponent>();
         var chunksUnloaded = 0;
 
@@ -171,7 +194,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
 
             // WOLFGATE(Performance): wait out the unload grace, so passing ships don't unload and respawn debris
             // if (!_chunksToLoad[chunk.Map].ContainsKey(coords))
-            if (WGShouldUnload(uid, _chunksToLoad[chunk.Map].ContainsKey(coords)))
+            if (WGShouldUnload(uid, WGChunkWanted(uid, chunk)))
             {
                 RemCompDeferred<LoadedChunkComponent>(uid);
                 chunksUnloaded++;
@@ -181,7 +204,18 @@ public sealed partial class WorldControllerSystem : EntitySystem
         if (chunksUnloaded > 0)
             _sawmill.Debug($"Queued {chunksUnloaded} chunks for unload.");
 
+        WGUnloadEmpty(); // WOLFGATE(Performance): forget empty chunks past the unload grace
+        WGFreeIdleChunks(); // WOLFGATE(Performance): delete chunks unloaded long ago
         WGLogChunkCount(); // WOLFGATE(Performance): loaded-chunk counter
+
+        // WOLFGATE(Performance) START: the next part, run by WGContinueSweep a tick later
+    }
+
+    /// <summary>Loads the chunks that were asked for and aren't loaded yet.</summary>
+    private void WGLoadChunks()
+    {
+        WGClearLoads(); // this sweep asks again for whatever is still wanted
+        // WOLFGATE END
 
         if (_chunksToLoad.All(x => x.Value.Count == 0))
             return;
@@ -192,9 +226,21 @@ public sealed partial class WorldControllerSystem : EntitySystem
         var controllerQuery = GetEntityQuery<WorldControllerComponent>();
         foreach (var (map, chunks) in _chunksToLoad)
         {
-            var controller = controllerQuery.GetComponent(map);
+            // WOLFGATE(Performance): the map can be deleted between the sweep's parts
+            // var controller = controllerQuery.GetComponent(map);
+            if (TerminatingOrDeleted(map) || !controllerQuery.TryGetComponent(map, out var controller))
+                continue;
+
             foreach (var (chunk, loaders) in chunks)
             {
+                // WOLFGATE(Performance): loaded already, and with nothing in it
+                if (WGRefreshEmpty(map, chunk, loaders))
+                    continue;
+
+                // WOLFGATE(Performance): new chunks load over the next few ticks
+                if (WGQueueLoad(map, controller, chunk, loaders))
+                    continue;
+
                 var ent = GetOrCreateChunk(chunk, map, controller); // Ensure everything loads.
                 LoadedChunkComponent? c = null;
                 if (ent is not null && !loadedQuery.TryGetComponent(ent.Value, out c))
@@ -207,6 +253,8 @@ public sealed partial class WorldControllerSystem : EntitySystem
                     c.Loaders = loaders;
             }
         }
+
+        WGStartLoads(); // WOLFGATE(Performance): the nearest ones load now
 
         if (count > 0)
         {
@@ -230,7 +278,12 @@ public sealed partial class WorldControllerSystem : EntitySystem
 
         if (controller.Chunks.TryGetValue(chunk, out var ent))
             return ent;
-        return CreateChunkEntity(chunk, map, controller);
+        // WOLFGATE(Performance) START: an empty chunk kept as data gets its entity back, still loaded
+        // return CreateChunkEntity(chunk, map, controller);
+        var wgMade = CreateChunkEntity(chunk, map, controller);
+        WGUnfoldEmpty(map, chunk, wgMade);
+        return wgMade;
+        // WOLFGATE END
     }
 
     /// <summary>

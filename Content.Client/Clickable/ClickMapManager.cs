@@ -78,7 +78,7 @@ namespace Content.Client.Clickable
 
         public bool IsOccluding(RSI rsi, RSI.StateId state, RsiDirection dir, int frame, Vector2i pos)
         {
-            if (!_rsiMaps.TryGetValue(rsi, out var rsiData))
+            if (!TryGetClickMap(rsi, state, out var rsiData)) // WOLFGATE(BodyRig): a state may be another RSI's
             {
                 return false;
             }
@@ -104,7 +104,7 @@ namespace Content.Client.Clickable
         public bool HasOpaquePixels(RSI rsi, RSI.StateId state, RsiDirection dir, int frame)
         {
             // No click map means the RSI is not loaded or was skipped; claim it draws so nothing is hidden wrongly.
-            if (!_rsiMaps.TryGetValue(rsi, out var rsiData))
+            if (!TryGetClickMap(rsi, state, out var rsiData)) // WOLFGATE(BodyRig): a state may be another RSI's
                 return true;
 
             var key = (rsi, state, dir, frame);
@@ -149,7 +149,7 @@ namespace Content.Client.Clickable
         public bool IsOpaque(RSI rsi, RSI.StateId state, RsiDirection dir, int frame, Vector2i pos)
         {
             if (pos.X < 0 || pos.Y < 0 || pos.X >= rsi.Size.X || pos.Y >= rsi.Size.Y
-                || !_rsiMaps.TryGetValue(rsi, out var rsiData)
+                || !TryGetClickMap(rsi, state, out var rsiData) // WOLFGATE(BodyRig): a state may be another RSI's
                 || !rsiData.Offsets.TryGetValue(state, out var stateDat)
                 || stateDat.Length <= (int) dir
                 || stateDat[(int) dir].Length <= frame)

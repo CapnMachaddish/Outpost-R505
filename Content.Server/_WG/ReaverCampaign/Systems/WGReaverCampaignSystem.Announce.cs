@@ -131,7 +131,7 @@ public sealed partial class WGReaverCampaignSystem
         if (!_map.TryGetMap(map, out var mapUid) || mapUid is not { } uid)
             return null;
 
-        var watch = Spawn(null, new EntityCoordinates(uid, Vector2.Zero));
+        var watch = SpawnAttachedTo(null, new EntityCoordinates(uid, Vector2.Zero));
         // A hull passing over the map origin would otherwise pick it up.
         Transform(watch).GridTraversal = false;
         _meta.SetEntityName(watch, Loc.GetString("wg-reaver-watch"));

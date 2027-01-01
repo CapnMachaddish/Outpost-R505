@@ -1,3 +1,4 @@
+using Content.Server._WG.HeldBreath;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -19,7 +20,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// tile, which builds up in closed rooms and thins out in big or scrubbed ones; what by the reservoirs' size and
 /// distance.
 /// </summary>
-public sealed class WGSecondhandSmokeSystem : EntitySystem
+public sealed partial class WGSecondhandSmokeSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
@@ -29,6 +30,7 @@ public sealed class WGSecondhandSmokeSystem : EntitySystem
     [Dependency] private ReactiveSystem _reactive = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SolutionContainerSystem _solutions = default!;
+    [Dependency] private WGHeldBreathSystem _heldBreath = default!;
 
     /// <summary>Share of everything smoked that stays in the air for others.</summary>
     public const float CarryFraction = 0.15f;
@@ -48,7 +50,8 @@ public sealed class WGSecondhandSmokeSystem : EntitySystem
     /// <summary>Seconds for a reservoir to lose half of what it holds.</summary>
     public const float HalfLife = 90f;
 
-    private const float Interval = 2f;
+    /// <summary>Seconds between updates. The share of the slowest burn, a cigarette's 0.02 a second, must come to at least 0.01.</summary>
+    private const float Interval = 4f;
 
     private readonly Dictionary<EntityUid, Emission> _emissions = new();
     private readonly HashSet<Entity<RespiratorComponent>> _breathers = new();
@@ -108,6 +111,7 @@ public sealed class WGSecondhandSmokeSystem : EntitySystem
         if (smokeMoles < MinMoles
             || _mobState.IsDead(uid)
             || _internals.AreInternalsWorking(uid)
+            || _heldBreath.IsHolding(uid)
             || !HasComp<BloodstreamComponent>(uid))
             return;
 

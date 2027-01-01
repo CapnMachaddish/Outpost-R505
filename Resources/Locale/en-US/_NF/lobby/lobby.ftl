@@ -12,7 +12,6 @@ frontier-lobby-frontier-description = Awaken from cryosleep here to:
    - Find a crew to join
    - Purchase ships
    - Socialize with other pioneers
- Some of the roles on this station are whitelist-only and require an application in the discord to be accepted.
 
 frontier-lobby-exped-subtext = Where seasoned mercenaries gather.
 frontier-lobby-exped-description = This is base camp for mercenaries and alike. Here you can:

@@ -1,0 +1,7 @@
+- type: entity
+  id: WGActionToggleScope
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: /Textures/_WG/FontAwesome/Solid/magnifying-glass.svg.192dpi.png
+    event: !type:WGToggleScopeActionEvent

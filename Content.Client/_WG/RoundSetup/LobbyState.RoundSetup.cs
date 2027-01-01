@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client._NF.LateJoin.Windows;
+using Content.Client._WG.FactionLock;
 using Content.Client._WG.RoundSetup;
 using Content.Shared._WG.RoundSetup;
 
@@ -114,7 +115,11 @@ public sealed partial class LobbyState
         if (_gameTicker.IsGameStarted)
             OpenStationRoles();
         else
-            SetReady(true);
+            _entityManager.System<WGFactionLockClientSystem>().ConfirmPriorities(() =>
+            {
+                if (!_gameTicker.IsGameStarted)
+                    SetReady(true);
+            });
     }
 
     private void OpenStationRoles()

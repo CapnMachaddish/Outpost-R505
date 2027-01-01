@@ -17,6 +17,7 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private Content.Shared._WG.Liquids.WGLiquidSystem _wgWater = default!; // WOLFGATE(Liquids)
     [Dependency] private TurfSystem _turf = default!;
 
     private readonly Dictionary<EntityUid, (string Id, ShaderInstance Instance)> _instances = new();
@@ -33,11 +34,15 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
 
         SubscribeLocalEvent<TileShaderTargetComponent, BeforePostShaderRenderEvent>(OnBeforeRender);
         SubscribeLocalEvent<TileShaderTargetComponent, EntityTerminatingEvent>(OnTerminating);
+        SubscribeLocalEvent<TileShaderTargetComponent, ComponentShutdown>(OnWaterExit); // WOLFGATE(Liquids): release transient water shaders
     }
 
     private void OnBeforeRender(Entity<TileShaderTargetComponent> ent, ref BeforePostShaderRenderEvent args)
     {
-        if (!_instances.TryGetValue(ent.Owner, out var owned) || args.Sprite.PostShader != owned.Instance)
+        // WOLFGATE(Liquids) START: identify the water pass even when clothing also has a coating
+        // if (!_instances.TryGetValue(ent.Owner, out var owned) || args.Sprite.PostShader != owned.Instance)
+        if (!_instances.TryGetValue(ent.Owner, out var owned) || args.Shader != owned.Instance)
+        // WOLFGATE END
             return;
 
         var shader = owned.Instance;
@@ -71,8 +76,12 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
 
         // Pixels per world unit, measured off the viewport rather than assumed, so zoom is accounted
         // for. Only a scale: the frame of reference is the sprite itself, via UV.
-        var pixelsPerUnit = MathF.Abs(
-            args.Viewport.WorldToLocal(world + Vector2.UnitY).Y - args.Viewport.WorldToLocal(world).Y);
+        // WOLFGATE(Liquids) START: screen Y alone vanishes when the camera rotates a quarter turn
+        // var pixelsPerUnit = MathF.Abs(
+        //     args.Viewport.WorldToLocal(world + Vector2.UnitY).Y - args.Viewport.WorldToLocal(world).Y);
+        var pixelsPerUnit = Vector2.Distance(
+            args.Viewport.WorldToLocal(world + Vector2.UnitY), args.Viewport.WorldToLocal(world));
+        // WOLFGATE END
 
         if (pixelsPerUnit <= 0f)
             return;
@@ -139,12 +148,15 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
                 continue;
             }
 
-            if (owned.Instance != null && sprite.PostShader == owned.Instance)
-                continue;
-
+            // WOLFGATE(Liquids) START: allow water to coexist with coating and shield passes
+            // if (owned.Instance != null && sprite.PostShader == owned.Instance)
+            //     continue;
             // Something else already has a postshader on the entity. Not our problem!
-            if (sprite.PostShader != null && sprite.PostShader != owned.Instance)
+            // if (sprite.PostShader != null && sprite.PostShader != owned.Instance)
+            //     continue;
+            if (owned.Instance != null && _sprite.HasPostShader(sprite, "TileEntityShader"))
                 continue;
+            // WOLFGATE END
 
             var instance = owned.Instance ?? _proto.Index<ShaderPrototype>(wanted).InstanceUnique();
             _instances[uid] = (wanted, instance);
@@ -164,13 +176,31 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
         owned.Instance.Dispose();
     }
 
+    // WOLFGATE(Liquids) START: release the water pass when a loose object leaves the pool
+    private void OnWaterExit(Entity<TileShaderTargetComponent> ent, ref ComponentShutdown args)
+    {
+        if (!_instances.TryGetValue(ent.Owner, out var owned))
+            return;
+        if (TryComp<SpriteComponent>(ent, out var sprite))
+            Release(ent.Owner, sprite, owned.Instance);
+        else
+        {
+            _instances.Remove(ent.Owner);
+            owned.Instance.Dispose();
+        }
+    }
+    // WOLFGATE END
+
     private void Release(EntityUid uid, SpriteComponent sprite, ShaderInstance instance)
     {
-        if (sprite.PostShader == instance)
-        {
-            sprite.PostShader = null;
-            sprite.RaiseShaderEvent = false;
-        }
+        // WOLFGATE(Liquids) START: leave other passes intact on leaving the water
+        // if (sprite.PostShader == instance)
+        // {
+        //     sprite.PostShader = null;
+        //     sprite.RaiseShaderEvent = false;
+        // }
+        _sprite.RemovePostShader((uid, sprite), "TileEntityShader");
+        // WOLFGATE END
 
         _instances.Remove(uid);
         instance.Dispose();
@@ -181,7 +211,16 @@ public sealed partial class TileEntityShaderSystem : EntitySystem
         if (xform.GridUid == null || !_turf.TryGetTileRef(xform.Coordinates, out var tileRef))
             return null;
 
-        return _turf.GetContentTileDefinition(tileRef.Value).EntityShader;
+        // WOLFGATE(Liquids) START: empty basins and dry floors leave the sprite alone
+        // return _turf.GetContentTileDefinition(tileRef.Value).EntityShader;
+        var tile = tileRef.Value;
+        var def = _turf.GetContentTileDefinition(tile);
+        if (def.WGLiquidDepth <= 0 && _wgWater.At(tile.GridUid, tile.GridIndices, tile.Tile) is { Depth: > 0, Frozen: false })
+            return "MonoSubmerged";
+        if (def.WGBasinDepth > 0)
+            return null;
+        return def.EntityShader;
+        // WOLFGATE END
     }
 
 }

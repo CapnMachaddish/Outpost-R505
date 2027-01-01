@@ -5,12 +5,14 @@ using Content.Shared._WG.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Projectiles;
+using Robust.Shared.Audio;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.UnitTesting.Pool;
+using ClientLightSound = Content.Client._WG.Performance.WGLightSoundSystem;
 
 namespace Content.IntegrationTests.Tests._WG.Weapons;
 
@@ -92,6 +94,72 @@ public sealed class WGHullImpactTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A small HE round's blast makes no effects of its own, so its hit shows and sounds like an explosion.</summary>
+    [TestCase("30mmBulletHE")]
+    [TestCase("35mmBulletHE")]
+    public async Task SmallHeRoundShowsAnExplosion(string ammo)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var sounds = client.System<ClientLightSound>();
+        var wall = EntityUid.Invalid;
+        var wallNet = NetEntity.Invalid;
+
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(BattleLoadCVars.MicroExplosions, true);
+            (wall, _) = SpawnHull(entities, map, "WallPlastitanium");
+            wallNet = entities.GetNetEntity(wall);
+        });
+        await pair.RunTicksSync(10);
+
+        var heard = 0;
+        void OnSound(NetEntity from)
+        {
+            if (from == wallNet)
+                heard++;
+        }
+
+        await client.WaitPost(() => sounds.SoundPlayed += OnSound);
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                var shell = FireShell(entities, map, ammo, 12f, 0f);
+                var projectile = entities.GetComponent<ProjectileComponent>(shell);
+                Assert.That((projectile.SoundHit as SoundCollectionSpecifier)?.Collection, Is.EqualTo("ExplosionSmall"));
+                Assert.That(projectile.ForceSound, Is.True, "A wall's own bullet sound would play instead.");
+            });
+
+            var shown = false;
+            for (var i = 0; i < 30 && !shown; i++)
+            {
+                await pair.RunTicksSync(1);
+                await client.WaitPost(() =>
+                {
+                    var query = client.EntMan.AllEntityQueryEnumerator<MetaDataComponent>();
+                    while (query.MoveNext(out _, out var meta))
+                    {
+                        shown |= meta.EntityPrototype?.ID == "WGSmallShellImpactEffect";
+                    }
+                });
+            }
+
+            await pair.RunTicksSync(5);
+            Assert.That(shown, Is.True, "The client never showed the burst.");
+            Assert.That(heard, Is.EqualTo(1), "The client should hear the hit on the wall once.");
+        }
+        finally
+        {
+            await client.WaitPost(() => sounds.SoundPlayed -= OnSound);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// A shell stops at a closing hull from any range, not only where its sweep happens to land on the wall.
     /// </summary>
@@ -163,8 +231,8 @@ public sealed class WGHullImpactTest
                 maps.SetTile(map.Grid, new Vector2i(x, 0), map.Tile.Tile);
             }
 
-            first = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
-            second = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
+            first = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            second = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
 
             // Wear the first wall down so one AP hit breaks it.
             var structural = server.ProtoMan.Index<DamageTypePrototype>(StructuralProto);
@@ -201,13 +269,13 @@ public sealed class WGHullImpactTest
                     continue;
 
                 var proto = x == 0 && y == 0 ? wallPrototype : "WallPlastitanium";
-                var spawned = entities.SpawnEntity(proto, new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
+                var spawned = entities.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
                 if (x == 0 && y == 0)
                     wall = spawned;
             }
         }
 
-        var inside = entities.SpawnEntity("Girder", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+        var inside = entities.SpawnAttachedTo("Girder", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
         return (wall, inside);
     }
 
@@ -218,7 +286,7 @@ public sealed class WGHullImpactTest
         var physics = entities.System<SharedPhysicsSystem>();
         var direction = new Vector2(1f, 0f);
 
-        var shell = entities.SpawnEntity(prototype, transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, -start, 0.5f)));
+        var shell = entities.Spawn(prototype, transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, -start, 0.5f)));
         transform.SetWorldRotation(shell, direction.ToWorldAngle() + entities.GetComponent<ProjectileComponent>(shell).Angle);
         physics.SetLinearVelocity(shell, direction * ShellSpeed);
         physics.WakeBody(shell);

@@ -53,6 +53,8 @@ namespace Content.Client.UserInterface.Controls
             var fixedFactor = _cfg.GetCVar(CCVars.ViewportFixedScaleFactor);
             var verticalFit = _cfg.GetCVar(CCVars.ViewportVerticalFit);
 
+            WgResetHeight(); // WOLFGATE(DisplayOptions): the scale is picked before the view grows
+
             if (stretch)
             {
                 var snapFactor = CalcSnappingFactor();
@@ -78,6 +80,10 @@ namespace Content.Client.UserInterface.Controls
 
                 // Found snap, set fixed factor and run non-stretching code.
                 fixedFactor = snapFactor.Value;
+
+                // WOLFGATE(DisplayOptions): a vertically fitted view shows more tiles instead of bars above and below
+                if (verticalFit)
+                    WgFillHeight(fixedFactor);
             }
 
             Viewport.FixedStretchSize = Viewport.ViewportSize * fixedFactor;

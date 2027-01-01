@@ -3,7 +3,7 @@ using Content.Shared.PDA;
 
 namespace Content.Server.PDA;
 
-/// <summary>Shows the sector DEFCON on the PDA, under the war level.</summary>
+/// <summary>Shows the sector DEFCON on the PDA's alert line.</summary>
 public sealed partial class PdaSystem
 {
     [Dependency] private WGDefconSystem _defcon = default!;
@@ -29,8 +29,25 @@ public sealed partial class PdaSystem
         }
     }
 
-    private string? WithDefcon(string? warLevel)
+    /// <summary>
+    /// Puts the sector DEFCON in the PDA's alert line in place of the legacy alert level, while DEFCON is on. Once it is
+    /// off, a DEFCON level left on the PDA is cleared, so the line falls back to the legacy level or to unknown.
+    /// </summary>
+    private bool WgDefconAlertLevel(PdaComponent pda)
     {
-        return _defcon.PdaLine() is { } line ? $"{warLevel}\n{line}" : warLevel;
+        if (_defcon.PdaAlert() is not { } alert)
+        {
+            if (pda.StationAlertLevel?.StartsWith(WGDefconSystem.PdaAlertPrefix, StringComparison.Ordinal) == true)
+            {
+                pda.StationAlertLevel = null;
+                pda.StationAlertColor = Color.White;
+            }
+
+            return false;
+        }
+
+        pda.StationAlertLevel = alert.Level;
+        pda.StationAlertColor = alert.Color;
+        return true;
     }
 }

@@ -4,6 +4,10 @@
   name: nuclear reactor monitor
   description: A device that monitors the state of a connected nuclear reactor.
   components:
+  # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
   - type: ApcPowerReceiver
     powerLoad: 500
   - type: PointLight
@@ -48,6 +52,10 @@
   name: gas turbine monitor
   description: A device that monitors the state of a connected gas turbine.
   components:
+  # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
   - type: ApcPowerReceiver
     powerLoad: 500
   - type: PointLight

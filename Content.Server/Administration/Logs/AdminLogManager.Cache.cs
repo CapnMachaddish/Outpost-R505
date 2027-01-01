@@ -46,6 +46,7 @@ public sealed partial class AdminLogManager
 
         _roundsLogCache.Add(_currentRoundId, list);
         CacheRoundCount.Set(_roundsLogCache.Count);
+        WGForgetUncachedRounds(); // WOLFGATE(Performance): forget dropped rounds that left the cache queue
     }
 
     private void CacheLog(AdminLog log)
@@ -59,20 +60,36 @@ public sealed partial class AdminLogManager
     private void CacheLog(SharedAdminLog log)
     {
         // TODO ADMIN LOGS remove redundant data and don't do a dictionary lookup per log
+        if (WGCacheDropped()) // WOLFGATE(Performance): a round past the cache cap is searched in the database
+            return; // WOLFGATE(Performance)
+
         var cache = _roundsLogCache[_currentRoundId];
         cache.Add(log);
         CacheLogCount.Set(cache.Count);
+        WGCheckCacheCap(cache); // WOLFGATE(Performance): drop the round's cache past wg.admin_logs.cache_max
     }
 
     private void CacheLogs(IEnumerable<SharedAdminLog> logs)
     {
+        if (WGCacheDropped()) // WOLFGATE(Performance): a round past the cache cap is searched in the database
+            return; // WOLFGATE(Performance)
+
         var cache = _roundsLogCache[_currentRoundId];
         cache.AddRange(logs);
         CacheLogCount.Set(cache.Count);
+        WGCheckCacheCap(cache); // WOLFGATE(Performance): drop the round's cache past wg.admin_logs.cache_max
     }
 
     private bool TryGetCache(int roundId, [NotNullWhen(true)] out List<SharedAdminLog>? cache)
     {
+        // WOLFGATE(Performance) START: a round whose cache was dropped at the cap is read from the database
+        if (_wgUncachedRounds.Contains(roundId))
+        {
+            cache = null;
+            return false;
+        }
+        // WOLFGATE END
+
         return _roundsLogCache.TryGetValue(roundId, out cache);
     }
 
@@ -87,13 +104,22 @@ public sealed partial class AdminLogManager
         // TODO ADMIN LOGS a better heuristic than linq spaghetti
         var query = cache.AsEnumerable();
 
+        // WOLFGATE(LogInvestigator) START: ordered by id, since pages continue from the last id and pre-round logs join the cache late
         query = filter.DateOrder switch
         {
-            DateOrder.Ascending => query,
-            DateOrder.Descending => query.Reverse(),
+            DateOrder.Ascending => query.OrderBy(log => log.Id),
+            DateOrder.Descending => query.OrderByDescending(log => log.Id),
             _ => throw new ArgumentOutOfRangeException(nameof(filter),
                 $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
         };
+        // query = filter.DateOrder switch
+        // {
+        //     DateOrder.Ascending => query,
+        //     DateOrder.Descending => query.Reverse(),
+        //     _ => throw new ArgumentOutOfRangeException(nameof(filter),
+        //         $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
+        // };
+        // WOLFGATE END
 
         if (filter.Search != null)
         {
@@ -141,10 +167,19 @@ public sealed partial class AdminLogManager
             query = query.Where(log => log.Players.Length == 0);
         }
 
-        if (filter.LogsSent != 0)
+        // WOLFGATE(LogInvestigator) START: page by the last log sent; new logs at the front made Skip repeat the tail
+        if (filter.LastLogId != null)
         {
-            query = query.Skip(filter.LogsSent);
+            var wgLast = filter.LastLogId.Value;
+            query = filter.DateOrder == DateOrder.Ascending
+                ? query.Where(log => log.Id > wgLast)
+                : query.Where(log => log.Id < wgLast);
         }
+        // if (filter.LogsSent != 0)
+        // {
+        //     query = query.Skip(filter.LogsSent);
+        // }
+        // WOLFGATE END
 
         if (filter.Limit != null)
         {

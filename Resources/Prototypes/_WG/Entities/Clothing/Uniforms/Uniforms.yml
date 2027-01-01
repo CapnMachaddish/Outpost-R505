@@ -1,0 +1,48 @@
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUnderTacticalMaid
+  components:
+  - type: Sprite
+    sprite: _WG/Clothing/Uniforms/tacticalmaid.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#444444"
+    - state: icon-2-c2
+      color: "#4A77A1"
+      shader: unshaded
+    - state: icon-3-c3
+      color: "#EEEEEE"
+  - type: Clothing
+    sprite: _WG/Clothing/Uniforms/tacticalmaid.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#444444"
+      - state: equipped-INNERCLOTHING-2-c2
+        color: "#4A77A1"
+        shader: unshaded
+      - state: equipped-INNERCLOTHING-3-c3
+        color: "#EEEEEE"
+  - type: Item
+    inhandVisuals:
+      left:
+        - state: inhand-left-1-c1
+          color: "#444444"
+        - state: inhand-left-2-c2
+          color: "#4A77A1"
+          shader: unshaded
+        - state: inhand-left-3-c3
+          color: "#EEEEEE"
+      right:
+        - state: inhand-right-1-c1
+          color: "#444444"
+        - state: inhand-right-2-c2
+          color: "#4A77A1"
+          shader: unshaded
+        - state: inhand-right-3-c3
+          color: "#EEEEEE"
+  - type: WGGags
+    colors:
+    - "#444444"
+    - "#4A77A1"
+    - "#EEEEEE"

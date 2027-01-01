@@ -24,6 +24,14 @@ public sealed partial class WGTailStabAbility : WGAbility
     [DataField]
     public float KnockdownTime;
 
+    /// <summary>Seconds whatever it hits is slowed, on their feet.</summary>
+    [DataField]
+    public float StaggerTime;
+
+    /// <summary>Their speed as a multiple of normal while staggered.</summary>
+    [DataField]
+    public float StaggerSlow = 0.5f;
+
     [DataField]
     public DamageSpecifier Damage = new();
 
@@ -83,6 +91,7 @@ public sealed partial class WGTailStabAbility : WGAbility
             if (KnockdownTime > 0f)
                 ctx.System.Knockdown(prey, KnockdownTime);
 
+            ctx.System.Stagger(prey, StaggerTime, StaggerSlow);
             ctx.System.Play(prey, HitSound);
             ctx.System.Popup(Loc.GetString("wg-remade-stab-hit", ("mob", ctx.Owner), ("target", prey)), prey, PopupType.LargeCaution);
         }

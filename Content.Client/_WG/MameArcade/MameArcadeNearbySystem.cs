@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.MameArcade;
 
 /// <summary>Plays the sound of games on cabinets near the player, from the cabinets.</summary>
-public sealed class MameArcadeNearbySystem : EntitySystem
+public sealed partial class MameArcadeNearbySystem : EntitySystem
 {
     // Under the player's own game, like other games heard nearby.
     private const float Volume = -4f;

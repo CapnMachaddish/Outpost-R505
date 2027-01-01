@@ -197,6 +197,7 @@
   parent: ClothingEyesHudDiagnostic
   id: WGMeridianClothingGlassesHudArAviatorDiagnostic
   components:
+  - type: WGSunglasses
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/hud_ar_aviator_diagnostic.rsi
     state: icon
@@ -207,6 +208,7 @@
   parent: ClothingEyesHudMedical
   id: WGMeridianClothingGlassesHudArAviatorHealth
   components:
+  - type: WGSunglasses
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/hud_ar_aviator_health.rsi
     state: icon
@@ -227,6 +229,7 @@
   parent: ClothingEyesBase
   id: WGMeridianClothingGlassesHudArAviatorScience
   components:
+  - type: WGSunglasses
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/hud_ar_aviator_science.rsi
     state: icon
@@ -540,9 +543,13 @@
     sprite: _WG/MeridianClothing/Eyes/material.rsi
 
 - type: entity
-  parent: ClothingEyesGlassesMeson
+  parent: [ClothingEyesGlassesMeson, BaseToggleClothing]
   id: WGMeridianClothingGlassesMesonEngine
   components:
+  - type: ToggleClothing
+    action: ActionToggleTray
+  - type: TrayScanner
+    enabled: false
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/meson_engine.rsi
     state: icon
@@ -560,9 +567,13 @@
     sprite: _WG/MeridianClothing/Eyes/meson_engine_shuttle.rsi
 
 - type: entity
-  parent: ClothingEyesGlassesMeson
+  parent: [ClothingEyesGlassesMeson, BaseToggleClothing]
   id: WGMeridianClothingGlassesMesonEngineTray
   components:
+  - type: ToggleClothing
+    action: ActionToggleTray
+  - type: TrayScanner
+    enabled: false
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/meson_engine_tray.rsi
     state: icon
@@ -623,6 +634,7 @@
   parent: ClothingEyesBase
   id: WGMeridianClothingGlassesOrange
   components:
+  - type: WGSunglasses
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/orange.rsi
     state: icon
@@ -633,6 +645,7 @@
   parent: ClothingEyesBase
   id: WGMeridianClothingGlassesOsi
   components:
+  - type: WGSunglasses
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/osi.rsi
     state: icon

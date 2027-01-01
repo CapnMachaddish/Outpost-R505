@@ -23,6 +23,7 @@ public sealed partial class ChangeNameInContainerSystem : EntitySystem
             return;
 
         args.VoiceName = Name(container.Owner);
+        args.WgDisguised = true; // WOLFGATE(ChatFormatting): the speaker's voice colour would show through
         if (TryComp<SpeechComponent>(container.Owner, out var speechComp))
             args.SpeechVerb = speechComp.SpeechVerb;
     }

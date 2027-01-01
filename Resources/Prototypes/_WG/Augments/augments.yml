@@ -80,6 +80,18 @@
   implantSlots: 3
   price: 400000
 
+# A look for an organic head: free, and nothing in the head changes. The head art is human-shaped, so species whose head has
+# another outline are left out until there is art for them, and so are those that are machines already.
+- type: wgAugment
+  id: WGAugmentHeadShell
+  name: wg-augment-head-shell
+  description: wg-augment-head-shell-desc
+  icon: { sprite: Objects/Specific/Robotics/cyborg_parts.rsi, state: borg_head }
+  slot: Head
+  kind: Shell
+  styled: true
+  speciesBlacklist: [IPC, Synth, Diona, Vox, Chitinid, Thaven, Resomi, Felionoid]
+
 # The cyberware found, bought and installed in rounds. Each is bought once in the creator or kept from a round
 # it was installed in; scavengers find the part, organ or autosurgeon, rarer the dearer it is. Better limbs hold more
 # implants (implantSlots); an implant's slot is the part it goes in, and host says whether that part must be synthetic.
@@ -190,12 +202,15 @@
   organ: WGAugmentScrubberLiver
   price: 150000
 
+# The hearts: a Moyo's macrochondria sits in the heart slot, and without it the membrane never seals against vacuum and
+# the plasma diet is gone, so a Moyo can't pick one.
 - type: wgAugment
   id: WGAugmentPDVHeart
   slot: Heart
   kind: Organ
   organ: OrganPDVAdvancedHeart
   price: 250000
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentSakimotoHeart
@@ -204,6 +219,7 @@
   organ: OrganHeartMMCSakimoto
   price: 500000
   order: 10
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentShuntHeart
@@ -212,6 +228,7 @@
   organ: OrganHeartTSFShunt
   price: 750000
   order: 10
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentLeukoSandevistan
@@ -220,6 +237,7 @@
   organ: OrganHeartTSFSandevistan
   price: 1500000
   order: 20
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentSandevistan
@@ -228,6 +246,7 @@
   organ: OrganHeartSandevistan
   price: 2500000
   order: 20
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentLeftMantisBlade
@@ -496,6 +515,46 @@
   autosurgeon: WGAutosurgeonRightThreatSole
   price: 300000
   speciesBlacklist: [ Felinid, Tajaran, Harpy ]
+
+- type: wgAugment
+  id: WGAugmentLeftGrapple
+  name: wg-augment-grapple
+  description: wg-augment-grapple-desc
+  icon: { sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi, state: base }
+  slot: LeftHand
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonLeftGrapple
+  price: 100000
+
+- type: wgAugment
+  id: WGAugmentRightGrapple
+  name: wg-augment-grapple
+  description: wg-augment-grapple-desc
+  icon: { sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi, state: base }
+  slot: RightHand
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonRightGrapple
+  price: 100000
+
+- type: wgAugment
+  id: WGAugmentLeftMagSole
+  name: wg-augment-mag-sole
+  description: wg-augment-mag-sole-desc
+  icon: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon }
+  slot: LeftFoot
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonLeftMagSole
+  price: 100000
+
+- type: wgAugment
+  id: WGAugmentRightMagSole
+  name: wg-augment-mag-sole
+  description: wg-augment-mag-sole-desc
+  icon: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon }
+  slot: RightFoot
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonRightMagSole
+  price: 100000
 
 - type: wgAugment
   id: WGAugmentNutrimentPump

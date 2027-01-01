@@ -12,6 +12,8 @@ namespace Content.Shared.PDA
         public const string PdaIdSlotId = "PDA-id";
         public const string PdaPenSlotId = "PDA-pen";
         public const string PdaPaiSlotId = "PDA-pai";
+        // WOLFGATE(PdaStorage): dedicated data disk slot
+        public const string PdaDiskSlotId = "PDA-disk";
 
         [DataField("idSlot")]
         public ItemSlot IdSlot = new();
@@ -22,6 +24,10 @@ namespace Content.Shared.PDA
         [DataField("paiSlot")]
         public ItemSlot PaiSlot = new();
 
+        // WOLFGATE(PdaStorage): removable data disk
+        [DataField("diskSlot")]
+        public ItemSlot DiskSlot = new();
+
         // Really this should just be using ItemSlot.StartingItem. However, seeing as we have so many different starting
         // PDA's and no nice way to inherit the other fields from the ItemSlot data definition, this makes the yaml much
         // nicer to read.
@@ -31,7 +37,7 @@ namespace Content.Shared.PDA
         [ViewVariables] public EntityUid? ContainedId;
         [ViewVariables] public bool FlashlightOn;
 
-        [ViewVariables(VVAccess.ReadWrite)] public string? OwnerName;
+        [ViewVariables(VVAccess.ReadWrite), DataField] public string? OwnerName; // WOLFGATE(Shards): it keeps its name on disk
         // The Entity that "owns" the PDA, usually a player's character.
         // This is useful when we are doing stuff like renaming a player and want to find their PDA to change the name
         // as well.

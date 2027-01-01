@@ -1,3 +1,5 @@
+using Content.Server.Body.Components; // WOLFGATE(Augments)
+using Content.Server.Body.Systems; // WOLFGATE(Augments)
 using Content.Shared._Goobstation.Sandevistan;
 using Content.Shared._Goobstation.Wizard.Projectiles;
 using Content.Shared.Abilities;
@@ -19,6 +21,10 @@ public sealed class SandevistanSystem : EntitySystem
     [Dependency] private readonly MovementSpeedModifierSystem _speed = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private BloodstreamSystem _wgBloodstream = default!; // WOLFGATE(Augments): blood cost
+
+    // WOLFGATE(Augments): share of the user's full blood volume each burst costs
+    private const float WgBloodCost = 0.15f;
 
     public override void Initialize()
     {
@@ -101,6 +107,20 @@ public sealed class SandevistanSystem : EntitySystem
             // Recharge has completed.
             ent.Comp.RechargeAt = null;
         }
+
+        // WOLFGATE(Augments) START: a burst is paid for up front in blood, and can't start without enough of it
+        if (TryComp<BloodstreamComponent>(ent, out var wgBlood))
+        {
+            var wgCost = wgBlood.BloodMaxVolume * WgBloodCost;
+            if (_wgBloodstream.GetBloodLevelPercentage(ent, wgBlood) < WgBloodCost)
+            {
+                _popup.PopupEntity(Loc.GetString("wg-sandevistan-no-blood"), ent, ent, PopupType.MediumCaution);
+                return;
+            }
+
+            _wgBloodstream.TryModifyBloodLevel(ent, -wgCost, wgBlood);
+        }
+        // WOLFGATE END
 
         Activate(ent);
     }

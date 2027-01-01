@@ -87,14 +87,14 @@ public sealed class ThrasciasLifeTest
         {
             foreach (var id in Mobs)
             {
-                var mob = entMan.SpawnEntity(id, new EntityCoordinates(grid, 0.5f, 0.5f));
+                var mob = entMan.SpawnAttachedTo(id, new EntityCoordinates(grid, 0.5f, 0.5f));
                 Assert.That(entMan.HasComponent<MobStateComponent>(mob), Is.True, $"{id} is not a mob.");
                 entMan.DeleteEntity(mob);
             }
 
             var factions = server.System<NpcFactionSystem>();
-            var bear = entMan.SpawnEntity("WGMobThrasciasFrostBear", new EntityCoordinates(grid, 0.5f, 0.5f));
-            var yeti = entMan.SpawnEntity("WGMobThrasciasYeti", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var bear = entMan.SpawnAttachedTo("WGMobThrasciasFrostBear", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var yeti = entMan.SpawnAttachedTo("WGMobThrasciasYeti", new EntityCoordinates(grid, 0.5f, 0.5f));
             Assert.That(factions.IsMember(bear, "SimpleHostile"), Is.True, "Frost bears hunt.");
             Assert.That(factions.IsMember(yeti, "Passive"), Is.True, "The yeti only fights back.");
 
@@ -131,7 +131,7 @@ public sealed class ThrasciasLifeTest
         await server.WaitPost(() =>
         {
             foreach (var id in new[] { "WGMobThrasciasPenguin", "WGMobThrasciasSnowFox", "WGMobThrasciasYeti" })
-                natives.Add(entMan.SpawnEntity(id, new EntityCoordinates(grid, 0.5f, 0.5f)));
+                natives.Add(entMan.SpawnAttachedTo(id, new EntityCoordinates(grid, 0.5f, 0.5f)));
         });
         await pair.RunSeconds(40);
 
@@ -162,7 +162,7 @@ public sealed class ThrasciasLifeTest
             void Pick(string plant, string loot)
             {
                 var before = Count(loot);
-                var uid = entMan.SpawnEntity(plant, new EntityCoordinates(grid, 0.5f, 0.5f));
+                var uid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(grid, 0.5f, 0.5f));
                 harvest.Harvest((uid, entMan.GetComponent<WGRegrowingHarvestComponent>(uid)), null);
                 Assert.That(Count(loot), Is.GreaterThan(before), $"{plant} gave no {loot}.");
                 Assert.That(entMan.GetComponent<WGRegrowingHarvestComponent>(uid).Harvested, Is.True);
@@ -174,15 +174,15 @@ public sealed class ThrasciasLifeTest
             Pick("WGFloraFrozenFungus", "WGFrozenFungus");
             Pick("WGFloraWhipvine", "WGPlantFibre");
 
-            var crystal = entMan.SpawnEntity("WGFloraIceCrystal", new EntityCoordinates(grid, 2.5f, 0.5f));
+            var crystal = entMan.SpawnAttachedTo("WGFloraIceCrystal", new EntityCoordinates(grid, 2.5f, 0.5f));
             var needs = entMan.GetComponent<WGRegrowingHarvestComponent>(crystal).Tool;
             Assert.That(needs?.Id, Is.EqualTo("Digging"), "Ice crystals are chipped with a digging tool.");
-            var shovel = entMan.SpawnEntity("Shovel", new EntityCoordinates(grid, 2.5f, 0.5f));
+            var shovel = entMan.SpawnAttachedTo("Shovel", new EntityCoordinates(grid, 2.5f, 0.5f));
             Assert.That(tools.HasQuality(shovel, needs!.Value.Id), Is.True, "A shovel should be able to chip an ice crystal.");
             Assert.That(entMan.GetComponent<WGRegrowingHarvestComponent>(crystal).ToolTags.Select(tag => tag.Id), Does.Contain("Pickaxe"),
                 "A pickaxe should chip an ice crystal too.");
             Assert.That(entMan.HasComponent<WGRegrowingHarvestComponent>(
-                entMan.SpawnEntity("WGFloraIceCrystal", new EntityCoordinates(grid, 3.5f, 0.5f))), Is.True);
+                entMan.SpawnAttachedTo("WGFloraIceCrystal", new EntityCoordinates(grid, 3.5f, 0.5f))), Is.True);
         });
         await pair.CleanReturnAsync();
     }
@@ -197,14 +197,14 @@ public sealed class ThrasciasLifeTest
         await server.WaitAssertion(() =>
         {
             var solutions = server.System<SharedSolutionContainerSystem>();
-            var bloom = entMan.SpawnEntity("WGFrostbelleBloom", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var bloom = entMan.SpawnAttachedTo("WGFrostbelleBloom", new EntityCoordinates(grid, 0.5f, 0.5f));
             Assert.That(solutions.TryGetSolution(bloom, "food", out _, out var food), Is.True);
             Assert.That(food!.GetReagentQuantity(new ReagentId("WGWolfmedAnalgesic", null)), Is.GreaterThan(FixedPoint2.Zero),
                 "A frostbelle bloom is a painkiller.");
             Assert.That(food.GetReagentQuantity(new ReagentId("WGFrostbelleChill", null)), Is.GreaterThan(FixedPoint2.Zero),
                 "A frostbelle bloom slows you.");
 
-            var soup = entMan.SpawnEntity("WGFoodSoupFrozenFungus", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var soup = entMan.SpawnAttachedTo("WGFoodSoupFrozenFungus", new EntityCoordinates(grid, 0.5f, 0.5f));
             Assert.That(solutions.TryGetSolution(soup, "food", out _, out var broth), Is.True);
             Assert.That(broth!.GetReagentQuantity(new ReagentId("WGWarmBroth", null)), Is.GreaterThan(FixedPoint2.Zero));
 
@@ -225,10 +225,10 @@ public sealed class ThrasciasLifeTest
         EntityUid vine = default, victim = default, fox = default, far = default;
         await server.WaitPost(() =>
         {
-            vine = entMan.SpawnEntity("WGFloraWhipvine", new EntityCoordinates(grid, 0.5f, 0.5f));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 1.5f, 0.5f));
-            far = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 5.5f, 0.5f));
-            fox = entMan.SpawnEntity("WGMobThrasciasSnowFox", new EntityCoordinates(grid, -0.5f, 0.5f));
+            vine = entMan.SpawnAttachedTo("WGFloraWhipvine", new EntityCoordinates(grid, 0.5f, 0.5f));
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 1.5f, 0.5f));
+            far = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 5.5f, 0.5f));
+            fox = entMan.SpawnAttachedTo("WGMobThrasciasSnowFox", new EntityCoordinates(grid, -0.5f, 0.5f));
         });
         await pair.RunSeconds(1.5f);
 
@@ -257,8 +257,8 @@ public sealed class ThrasciasLifeTest
         EntityUid victim = default;
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("WGFloraFrostPod", new EntityCoordinates(grid, 0.5f, 0.5f));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 1f, 0.5f));
+            entMan.SpawnAttachedTo("WGFloraFrostPod", new EntityCoordinates(grid, 0.5f, 0.5f));
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 1f, 0.5f));
         });
         await pair.RunSeconds(1);
 

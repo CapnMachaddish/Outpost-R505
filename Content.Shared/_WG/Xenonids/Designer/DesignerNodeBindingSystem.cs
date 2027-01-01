@@ -25,6 +25,7 @@ public sealed partial class DesignerNodeBindingSystem : EntitySystem
         SubscribeLocalEvent<DesignNodeComponent, ComponentStartup>(OnNodeStartup);
         SubscribeLocalEvent<DesignNodeComponent, MapInitEvent>(OnNodeMapInit);
         SubscribeLocalEvent<DesignNodeComponent, EntityTerminatingEvent>(OnNodeTerminating);
+        SubscribeLocalEvent<DesignerStrainComponent, ComponentShutdown>(OnDesignerShutdown);
     }
 
     private void OnNodeStartup(Entity<DesignNodeComponent> node, ref ComponentStartup args)
@@ -42,6 +43,24 @@ public sealed partial class DesignerNodeBindingSystem : EntitySystem
     private void OnNodeTerminating(Entity<DesignNodeComponent> node, ref EntityTerminatingEvent args)
     {
         CleanupNode(node.Owner, node.Comp);
+    }
+
+    /// <summary>Nodes outlive their designer, such as one that evolves or is gibbed, so they let go of it.</summary>
+    private void OnDesignerShutdown(Entity<DesignerStrainComponent> designer, ref ComponentShutdown args)
+    {
+        if (_net.IsClient)
+            return;
+
+        foreach (var uid in designer.Comp.DesignNodes)
+        {
+            if (TerminatingOrDeleted(uid) || !TryComp(uid, out DesignNodeComponent? node) || node.BoundXeno != designer.Owner)
+                continue;
+
+            node.BoundXeno = null;
+            Dirty(uid, node);
+        }
+
+        designer.Comp.DesignNodes.Clear();
     }
 
     public void CleanupNode(EntityUid uid, DesignNodeComponent nodeComp)

@@ -41,7 +41,7 @@ public sealed class WGFeedbackBatch1101Test : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             stomach = SEntMan.System<SharedBodySystem>().GetBodyOrganEntityComps<StomachComponent>(body).First().Owner;
             var system = SEntMan.System<StomachSystem>();
             Assert.That(system.TryTransferSolution(stomach, new Solution("TableSalt", FixedPoint2.New(2))));
@@ -66,7 +66,7 @@ public sealed class WGFeedbackBatch1101Test : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             stomach = SEntMan.System<SharedBodySystem>().GetBodyOrganEntityComps<StomachComponent>(body).First().Owner;
             Assert.That(solutions.TryGetSolution(stomach, StomachSystem.DefaultSolutionName, out var soln, out _));
             solutions.TryAddReagent(soln!.Value, "Saline", FixedPoint2.New(5));
@@ -114,7 +114,7 @@ public sealed class WGFeedbackBatch1101Test : WolfmedGameTest
         {
             wounds = SEntMan.System<WoundSystem>();
             bleeding = SEntMan.System<WoundBleedingSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(bleeding.ApplyReagentBleeding(body, 2f));
             Assert.That(HasSystemic());
             Assert.That(bleeding.StopBodyBleeding(body));
@@ -146,8 +146,8 @@ public sealed class WGFeedbackBatch1101Test : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            worn = SEntMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            worn = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(user, worn, "jumpsuit", silent: true, force: true));
         });
         await RunSeconds(1);
@@ -172,9 +172,9 @@ public sealed class WGFeedbackBatch1101Test : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var projectors = SEntMan.System<SharedChameleonProjectorSystem>();
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var projector = SEntMan.SpawnEntity("ChameleonProjector", map.GridCoords);
-            var target = SEntMan.SpawnEntity("CrateGeneric", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var projector = SEntMan.SpawnAttachedTo("ChameleonProjector", map.GridCoords);
+            var target = SEntMan.SpawnAttachedTo("CrateGeneric", map.GridCoords);
             var physics = SEntMan.GetComponent<PhysicsComponent>(user);
             Assert.That(physics.BodyType, Is.EqualTo(BodyType.KinematicController));
 
@@ -199,7 +199,7 @@ public sealed class WGFeedbackBatch1101Test : WolfmedGameTest
             SEntMan.EventBus.RaiseLocalEvent(projector, ev);
             Assert.That(physics.BodyType, Is.EqualTo(BodyType.Static));
             var containers = SEntMan.System<SharedContainerSystem>();
-            var holder = SEntMan.SpawnEntity(null, map.GridCoords);
+            var holder = SEntMan.SpawnAttachedTo(null, map.GridCoords);
             Assert.That(containers.Insert(user, containers.EnsureContainer<Container>(holder, "wg-test")));
             Assert.That(SEntMan.HasComponent<ChameleonDisguisedComponent>(user), Is.False);
             Assert.That(physics.BodyType, Is.EqualTo(BodyType.KinematicController), "a container left the mob anchored in body.");

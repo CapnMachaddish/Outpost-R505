@@ -24,3 +24,12 @@ wg-observer-preset-stock-ghost = Ghost
 wg-observer-preset-stock-own = My character
 wg-observer-preset-stock-subspace = Subspace Technician
 wg-observer-preset-pick-outfit-confirm = Use this outfit
+
+# The holo-fox avatars. Name and description chosen and written by Kiki (2026-12-01).
+# A child prototype does not inherit its parent's message, so the cyan one points at the green one.
+ent-WGHoloFox = holo-fox
+    .desc = A hardlight shell wrapped in the image of a small holographic fox. It looks rather smug.
+    .suffix = Green
+ent-WGHoloFoxCyan = { ent-WGHoloFox }
+    .desc = { ent-WGHoloFox.desc }
+    .suffix = Cyan

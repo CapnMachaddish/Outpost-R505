@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Redrawn for Wolfgate by Tools/_WG/FieldOfDreams/art.py from Objects/Decoration/Flora: flora_trees, flora_treeslarge, flora_treesconifer and flora_treessnow, taken from tgstation (https://github.com/tgstation/tgstation); flora_treeslight, created by TheShuEd for Space Station 14; flora_shadow_trees, taken from tgstation (https://github.com/tgstation/tgstation) and recoloured by TheShuEd.",
+  "size": {
+    "x": 128,
+    "y": 160
+  },
+  "states": [
+    {
+      "name": "pink1"
+    },
+    {
+      "name": "pink2"
+    },
+    {
+      "name": "pink3"
+    },
+    {
+      "name": "pink4"
+    },
+    {
+      "name": "pink5"
+    },
+    {
+      "name": "pink6"
+    },
+    {
+      "name": "great1"
+    },
+    {
+      "name": "great2"
+    },
+    {
+      "name": "great3"
+    },
+    {
+      "name": "spire1"
+    },
+    {
+      "name": "spire2"
+    },
+    {
+      "name": "spire3"
+    },
+    {
+      "name": "willow1"
+    },
+    {
+      "name": "willow2"
+    },
+    {
+      "name": "pale1"
+    },
+    {
+      "name": "pale2"
+    },
+    {
+      "name": "pale3"
+    },
+    {
+      "name": "bare1"
+    },
+    {
+      "name": "bare2"
+    },
+    {
+      "name": "bare3"
+    },
+    {
+      "name": "sapling1"
+    },
+    {
+      "name": "sapling2"
+    },
+    {
+      "name": "sapling3"
+    },
+    {
+      "name": "sapling4"
+    }
+  ]
+}

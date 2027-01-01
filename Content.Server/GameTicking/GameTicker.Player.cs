@@ -56,15 +56,28 @@ namespace Content.Server.GameTicking
 
                     // Make the player actually join the game.
                     // timer time must be > tick length
-                    Timer.Spawn(0, () => _playerManager.JoinGame(args.Session));
+                    // WOLFGATE(JoinQueue) START: a full server holds the player in the queue instead
+                    // Timer.Spawn(0, () => _playerManager.JoinGame(args.Session));
+                    var queued = await _joinQueue.TryHold(args.Session);
+                    if (!queued)
+                        Timer.Spawn(0, () => _playerManager.JoinGame(args.Session));
+                    // WOLFGATE END
 
                     var record = await _db.GetPlayerRecordByUserId(args.Session.UserId);
                     var firstConnection = record != null &&
                                           Math.Abs((record.FirstSeenTime - record.LastSeenTime).TotalMinutes) < 1;
 
-                    _chatManager.SendAdminAnnouncement(firstConnection
-                        ? Loc.GetString("player-first-join-message", ("name", args.Session.Name))
-                        : Loc.GetString("player-join-message", ("name", args.Session.Name)));
+                    // WOLFGATE(JoinQueue) START: a queued player is announced as waiting; the queue announces them when let in
+                    // _chatManager.SendAdminAnnouncement(firstConnection
+                    //     ? Loc.GetString("player-first-join-message", ("name", args.Session.Name))
+                    //     : Loc.GetString("player-join-message", ("name", args.Session.Name)));
+                    if (queued)
+                        _chatManager.SendAdminAnnouncement(Loc.GetString("join-queue-admin-waiting", ("name", args.Session.Name)));
+                    else
+                        _chatManager.SendAdminAnnouncement(firstConnection
+                            ? Loc.GetString("player-first-join-message", ("name", args.Session.Name))
+                            : Loc.GetString("player-join-message", ("name", args.Session.Name)));
+                    // WOLFGATE END
 
                     RaiseNetworkEvent(GetConnectionStatusMsg(), session.Channel);
 
@@ -189,7 +202,9 @@ namespace Content.Server.GameTicking
                 _chatManager.DispatchServerMessage(session, Loc.GetString("game-ticker-player-join-game-message"));
 
             _playerGameStatuses[session.UserId] = PlayerGameStatus.JoinedGame;
-            _db.AddRoundPlayers(RoundId, session.UserId);
+            // WOLFGATE: a player who joins before the first round has its number has no round to be listed in yet
+            if (RoundId != 0)
+                _db.AddRoundPlayers(RoundId, session.UserId);
 
             if (_adminManager.HasAdminFlag(session, AdminFlags.Admin))
             {
@@ -206,7 +221,9 @@ namespace Content.Server.GameTicking
         private void PlayerJoinLobby(ICommonSession session)
         {
             _playerGameStatuses[session.UserId] = LobbyEnabled ? PlayerGameStatus.NotReadyToPlay : PlayerGameStatus.ReadyToPlay;
-            _db.AddRoundPlayers(RoundId, session.UserId);
+            // WOLFGATE: a player who joins before the first round has its number has no round to be listed in yet
+            if (RoundId != 0)
+                _db.AddRoundPlayers(RoundId, session.UserId);
 
             var client = session.Channel;
             RaiseNetworkEvent(new TickerJoinLobbyEvent(), client);

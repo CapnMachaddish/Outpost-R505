@@ -1,0 +1,4 @@
+- files: ["spines.ogg", "tendril.ogg", "transfusion.ogg", "acid.ogg", "shroud.ogg", "boil.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Sound direction by Happyowl93. Source in Tools/_WG/BioAugments/build_sounds.py."
+  source: "https://github.com/VanguardControl/Wolfgate"

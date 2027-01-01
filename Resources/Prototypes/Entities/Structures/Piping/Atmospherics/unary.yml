@@ -28,6 +28,7 @@
   placement:
     mode: SnapgridCenter
   components:
+    - type: WGMousehole # WOLFGATE(RaceFelinid): something small to catch
     - type: ApcPowerReceiver
     - type: ExtensionCableReceiver
     - type: DeviceNetwork
@@ -87,6 +88,7 @@
   placement:
     mode: SnapgridCenter
   components:
+    - type: WGMousehole # WOLFGATE(RaceFelinid): something small to catch
     - type: SubFloorHide
       visibleLayers:
       - enum.SubfloorLayers.FirstLayer
@@ -120,6 +122,7 @@
   placement:
     mode: SnapgridCenter
   components:
+    - type: WGMousehole # WOLFGATE(RaceFelinid): something small to catch
     - type: ApcPowerReceiver
     - type: ExtensionCableReceiver
     - type: DeviceNetwork
@@ -287,9 +290,11 @@
         # WOLFGATE(Resprites) START: Imp Sprite Ports
         - state: freezerOn
           map: ["enum.PowerDeviceVisualLayers.Powered"]
+          visible: false
         - state: freezer-Unshaded
           shader: unshaded
           map: ["freezing"]
+          visible: false
         # WOLFGATE END
         - state: freezerPanelOpen
           map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
@@ -323,6 +328,7 @@
     # WOLFGATE(Resprites) START: Imp Sprite Ports
     - type: LitOnPowered
     - type: PointLight
+      enabled: false # LitOnPowered switches it on
       radius: 1.5
       energy: 1.5
       color: "#47bfff"
@@ -354,9 +360,11 @@
         # WOLFGATE(Resprites) START: Imp Sprite Ports
         - state: heaterOn
           map: ["enum.PowerDeviceVisualLayers.Powered"]
+          visible: false
         - state: heater-Unshaded
           shader: unshaded
           map: ["heating"]
+          visible: false
         # WOLFGATE END
         - state: heaterPanelOpen
           map: ["enum.WiresVisualLayers.MaintenancePanel"]
@@ -390,6 +398,7 @@
     # WOLFGATE(Resprites) START: Imp Sprite Ports
     - type: LitOnPowered
     - type: PointLight
+      enabled: false # LitOnPowered switches it on
       radius: 1.5
       energy: 1.5
       color: "#ffc747"
@@ -418,9 +427,11 @@
       - state: freezerOff
       - state: freezerOn
         map: ["enum.PowerDeviceVisualLayers.Powered"]
+        visible: false
       - state: freezer-Unshaded
         shader: unshaded
         map: ["hellfreezing"]
+        visible: false
       - state: freezerPanelOpen
         map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       - state: pipe
@@ -457,9 +468,11 @@
       - state: heaterOff
       - state: heaterOn
         map: ["enum.PowerDeviceVisualLayers.Powered"]
+        visible: false
       - state: heater-Unshaded
         shader: unshaded
         map: ["hellheating"]
+        visible: false
       - state: heaterPanelOpen
         map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
       - state: pipe

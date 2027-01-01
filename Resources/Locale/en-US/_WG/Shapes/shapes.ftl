@@ -1,0 +1,14 @@
+wg-land-shape-island = Island
+wg-land-shape-cove = Cove
+wg-land-shape-lakeshore = Lakeshore
+wg-land-shape-glade = Glade
+wg-land-shape-river-bend = River Bend
+wg-land-shape-terraces = Terraces
+wg-land-shape-long-valley = Long Valley
+wg-land-shape-twin-isles = Twin Isles
+wg-land-shape-crater-lake = Crater Lake
+wg-land-shape-marsh = Marsh
+wg-land-shape-sinkhole = Sinkhole
+wg-land-shape-canyon = Canyon
+wg-land-shape-shards = Shards
+wg-land-shape-burnt-shore = Burnt Shore

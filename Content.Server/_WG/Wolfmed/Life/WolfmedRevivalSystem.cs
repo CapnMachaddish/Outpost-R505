@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Wolfmed.Consciousness;
+using Content.Server.Body.Components;
 using Content.Server.EUI;
 using Content.Server.Ghost;
 using Content.Server.Popups;
@@ -13,6 +14,7 @@ using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Life;
+using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Atmos.Rotting;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Prototypes;
@@ -31,8 +33,7 @@ namespace Content.Server._WG.Wolfmed.Life;
 
 /// <summary>What a defibrillator and a pair of hands on a chest are worth on a wound host.</summary>
 /// <remarks>
-/// Nothing here ever marks a body unrevivable. A failed shock is a shock that can be tried again; rot and
-/// other content's <see cref="UnrevivableComponent"/> are the only hard stops, and neither is this system's.
+/// A failed shock can be tried again. This system never marks a body unrevivable.
 /// A shock succeeds on a roll, so no line here ever promises one will work.
 /// </remarks>
 public sealed partial class WolfmedRevivalSystem : EntitySystem
@@ -49,12 +50,16 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
     [Dependency] private SharedRottingSystem _rotting = default!;
     [Dependency] private WolfmedConsciousnessSystem _consciousness = default!;
     [Dependency] private WolfmedLifeSystem _life = default!;
+    [Dependency] private WolfmedBreathingSystem _breathing = default!;
     [Dependency] private PopupSystem _popup = default!; // M2
     [Dependency] private SharedAudioSystem _audio = default!; // M2
     [Dependency] private SharedBodySystem _body = default!; // M2
     [Dependency] private WolfmedShutdownSystem _shutdown = default!; // M2
     [Dependency] private WolfmedBodyTemperatureSystem _temperature = default!; // M5
     [Dependency] private OrganHealthSystem _organs = default!; // Playtest 5
+
+    /// <summary>The share of upstream CPR's resuscitation chance chest compressions alone keep, off a wound host.</summary>
+    public const float CompressionChanceShare = 0.5f;
 
     /// <summary>Test seam, mirroring <c>WolfmedEviscerationSystem.ForcedRoll</c>: a forced chance roll.</summary>
     public float? ForcedRoll;
@@ -73,6 +78,8 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
     /// <summary>Playtest 5: only a destroyed positronic core. A destroyed brain comes back damaged instead.</summary>
     public const string BrainDead = "wolfmed-defib-brain-dead";
     public const string NoHeart = "wolfmed-defib-no-heart";
+    /// <summary>A burst chest keeps the host dead until a surgeon mends it.</summary>
+    public const string BurstChest = "wolfmed-defib-burst-chest";
     public const string PulsePresent = "wolfmed-defib-pulse-present";
     public const string NoBlood = "wolfmed-defib-no-blood";
 
@@ -99,18 +106,20 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
 
         if (!Roll(GetChance(body)))
         {
+            var streak = EnsureComp<WolfmedDefibStreakComponent>(body);
+            streak.Failed = GetFailedShocks(body) + 1;
+            streak.Last = _timing.CurTime;
             message = NoResponse;
             return false;
         }
 
+        RemComp<WolfmedDefibStreakComponent>(body);
         Revive(body);
         message = Success;
         return true;
     }
 
-    /// <summary>The locale key for why the paddles will not charge, or null when they will.</summary>
-    // Shared by the hand defibrillator and the pod. Checked in order: rot, UnrevivableComponent, no brain, a destroyed
-    // positronic core, no heart, a pulse, then the blood gate. LocalizeLine fills in the numbers.
+    /// <summary>Why the paddles, pod or reviver must refuse a shock, or null when they can fire.</summary>
     public string? GetRefusal(EntityUid body)
     {
         if (TerminatingOrDeleted(body) || !OwnsRevival(body))
@@ -123,6 +132,9 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
         if (TryComp(body, out UnrevivableComponent? unrevivable) && _mobState.IsDead(body))
             return unrevivable.ReasonMessage;
 
+        if (HasComp<VictimBurstComponent>(body))
+            return BurstChest;
+
         if (!_life.HasBrain(body))
             return NoBrain;
 
@@ -134,6 +146,10 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
             return BrainDead;
 
         if (_life.GetHeartHealth(body) == null && ExpectsHeart(body))
+            return NoHeart;
+
+        // A destroyed heart stops again on the tick it restarts, so no number of shocks would ever hold.
+        if (_life.GetHeartHealth(body) is { } heart && heart <= FixedPoint2.Zero)
             return NoHeart;
 
         // Not in arrest and not dead: the heart is beating, and a shock would do nothing but hurt.
@@ -207,13 +223,24 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
             organ.Comp.Health <= FixedPoint2.Zero && _shutdown.IsMechanical(body))
             return 0f;
 
-        var chance = _cfg.GetCVar(WolfmedCVars.DefibChance);
-        if (_mobState.IsDead(body))
-            return Math.Clamp(chance, 0f, 1f);
-
+        var chance = Math.Clamp(_cfg.GetCVar(WolfmedCVars.DefibChance), 0f, 1f);
         var floor = Math.Clamp(_cfg.GetCVar(WolfmedCVars.DefibOxygenationFloor), 0f, 1f);
         var oxygen = Math.Clamp(_life.GetOxygenation(body), 0f, 1f);
-        return Math.Clamp(chance * (floor + (1f - floor) * oxygen), 0f, 1f);
+        var basis = _mobState.IsDead(body) ? chance : chance * (floor + (1f - floor) * oxygen);
+
+        // Each failed shock in a row adds to the next, up to the best chance a defibrillator has.
+        var bonus = GetFailedShocks(body) * MathF.Max(0f, _cfg.GetCVar(WolfmedCVars.DefibStreakBonus));
+        return Math.Clamp(MathF.Min(basis + bonus, MathF.Max(basis, chance)), 0f, 1f);
+    }
+
+    /// <summary>Failed shocks in a row on this body, or 0 once the run has gone cold.</summary>
+    public int GetFailedShocks(EntityUid body)
+    {
+        if (!TryComp(body, out WolfmedDefibStreakComponent? streak))
+            return 0;
+
+        var window = TimeSpan.FromSeconds(MathF.Max(0f, _cfg.GetCVar(WolfmedCVars.DefibStreakSeconds)));
+        return _timing.CurTime - streak.Last > window ? 0 : streak.Failed;
     }
 
     /// <summary>Restarts the heart after a successful shock and runs the post-shock course.</summary>
@@ -349,21 +376,65 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
 
     /// <summary>
     /// CPR: hands on the chest for the duration of the do-after. It buys time on the oxygenation clock and
-    /// moves a little blood; it never restarts the heart and it never revives anybody on its own.
+    /// moves a little blood; it never restarts the heart and it never revives anybody on its own. With
+    /// <paramref name="breaths"/> off it is chest compressions alone (<see cref="GetCprKind"/>).
     /// </summary>
-    public bool StartCpr(EntityUid body, TimeSpan duration)
+    public bool StartCpr(EntityUid body, TimeSpan duration, bool breaths = true)
     {
         if (TerminatingOrDeleted(body) || !OwnsRevival(body))
             return false;
 
+        // Two rescuers: neither cuts the other's cycle short, and breaths last only as long as their giver's.
         var cpr = EnsureComp<WolfmedCprComponent>(body);
-        cpr.Ends = _timing.CurTime + duration;
+        var ends = _timing.CurTime + duration;
+        if (ends > cpr.Ends)
+            cpr.Ends = ends;
+
+        if (breaths && ends > cpr.BreathsEnd)
+            cpr.BreathsEnd = ends;
+
         return true;
     }
+
+    /// <summary>
+    /// What a rescuer's hands are worth to a body. Rescue breaths need lungs at both ends; without them it is
+    /// chest compressions alone. A body with no lungs can still use those when it was built with a heart to press
+    /// on and its brain runs the oxygenation clock. A machine has no such clock, and gets nothing.
+    /// </summary>
+    public WolfmedCprKind GetCprKind(EntityUid rescuer, EntityUid body)
+    {
+        if (HasLungs(body))
+            return HasLungs(rescuer) ? WolfmedCprKind.Full : WolfmedCprKind.Compressions;
+
+        return OwnsRevival(body) && _life.GetBrain(body) != null && !_life.IsHeartless(body)
+            ? WolfmedCprKind.Compressions
+            : WolfmedCprKind.None;
+    }
+
+    /// <summary>
+    /// Lungs to give or take a rescue breath with: a body that breathes and still has a lung in it. A surgeon who
+    /// takes the lungs out leaves the Respirator behind, so the organs are counted; an entity with no body to count
+    /// them in is taken at its Respirator's word.
+    /// </summary>
+    private bool HasLungs(EntityUid uid) =>
+        HasComp<RespiratorComponent>(uid) && _breathing.CollectLungs(uid) is not { Count: 0 };
 
     private bool Roll(float chance)
     {
         var clamped = Math.Clamp(chance, 0f, 1f);
         return ForcedRoll is { } forced ? forced < clamped : _random.Prob(clamped);
     }
+}
+
+/// <summary>What CPR is worth between one rescuer and one patient.</summary>
+public enum WolfmedCprKind : byte
+{
+    /// <summary>Nothing to press on and nothing to breathe into.</summary>
+    None,
+
+    /// <summary>Chest compressions alone: the rescuer or the patient has no lungs.</summary>
+    Compressions,
+
+    /// <summary>Compressions and rescue breaths.</summary>
+    Full,
 }

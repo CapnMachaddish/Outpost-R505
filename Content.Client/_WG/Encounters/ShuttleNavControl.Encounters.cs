@@ -12,6 +12,9 @@ public partial class ShuttleNavControl
     /// <summary>The ships of one side of one encounter, gathered for a frame.</summary>
     private readonly Dictionary<(NetEntity Encounter, string Side), (Vector2 Sum, int Count, bool Named, bool OnScope, Color Color, WGEncounterIcon Icon, WGEncounterCategory Category, float Warn, float Attack)> _encounterGroups = new();
 
+    /// <summary>Whether any ship on a side is attacking this frame.</summary>
+    private readonly HashSet<(NetEntity Encounter, string Side)> _encounterAttacking = new();
+
     /// <summary>Where each side's ships were drawn this frame, for the spread of its zone envelope.</summary>
     private readonly Dictionary<(NetEntity Encounter, string Side), List<Vector2>> _encounterPoints = new();
 
@@ -55,14 +58,20 @@ public partial class ShuttleNavControl
         _encounterGroups.Clear();
         _encounterPoints.Clear();
         _encounterNamers.Clear();
+        _encounterAttacking.Clear();
         var here = _transform.GetWorldPosition(consoleXform);
         foreach (var marker in system.Markers)
         {
-            if (marker.Map != consoleXform.MapID
-                || (Vector2.Transform(system.GetPosition(marker), worldToView) - centre).Length() > rim)
+            if (marker.Map != consoleXform.MapID)
                 continue;
 
             var key = (marker.Encounter, marker.Side);
+            if (marker.Attacking)
+                _encounterAttacking.Add(key);
+
+            if ((Vector2.Transform(system.GetPosition(marker), worldToView) - centre).Length() > rim)
+                continue;
+
             if (!_encounterNamers.TryGetValue(key, out var namer) || marker.Grid.Id < namer.Id)
                 _encounterNamers[key] = marker.Grid;
         }
@@ -100,6 +109,8 @@ public partial class ShuttleNavControl
                     var close = (system.GetPosition(marker) - here).Length() <= WgTagCloseRange;
                     WgBeginTag(point, point + new Vector2(10f, -54f) * UIScale, 2, always: close, key: HashCode.Combine(marker.Encounter, marker.Side));
                     WgTagLine(handle, marker.Name, UIScale * 0.8f, color);
+                    if (_encounterAttacking.Contains(key))
+                        WgTagLine(handle, Loc.GetString("wg-encounter-marker-attacking"), UIScale * 0.7f, Color.FromHex("#ff4b4b"));
                     var rank = handle.GetDimensions(Font, marker.Name, UIScale * 0.8f).Y;
                     var width = WGEncounterRanks.Width(marker.Threat, rank);
                     if (width > 0f)

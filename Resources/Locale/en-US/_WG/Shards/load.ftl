@@ -1,0 +1,24 @@
+wg-dial-group-shard-load = Load Control
+
+wg-dial-wg-shards-empty-seconds-soon = Empty Zones Leave After
+wg-dial-wg-shards-empty-seconds-soon-help = Seconds after which an empty zone goes to disk while the third step counts.
+wg-dial-wg-shards-load-seconds = Averaged Over
+wg-dial-wg-shards-load-seconds-help = Seconds over which the work in a tick is averaged. Less reacts faster, and to less.
+wg-dial-wg-shards-load-calm-seconds = Calm Before a Step Ends
+wg-dial-wg-shards-load-calm-seconds-help = Seconds it has to be a tenth better than the limit before a step ends. They end one at a time.
+wg-dial-wg-shards-load-no-homes-ms = Step 1, No New Homes: Tick
+wg-dial-wg-shards-load-no-homes-ms-help = From how many milliseconds of work in a tick on nobody gets a new home. 0 turns this limit off.
+wg-dial-wg-shards-load-no-homes-gb = Step 1, No New Homes: Memory
+wg-dial-wg-shards-load-no-homes-gb-help = From how little free memory on, in GB, nobody gets a new home. 0 turns this limit off.
+wg-dial-wg-shards-load-no-wild-ms = Step 2, No New Wild Zones: Tick
+wg-dial-wg-shards-load-no-wild-ms-help = From how many milliseconds of work in a tick on gates nobody has been through stay dark. 0 turns this limit off.
+wg-dial-wg-shards-load-no-wild-gb = Step 2, No New Wild Zones: Memory
+wg-dial-wg-shards-load-no-wild-gb-help = From how little free memory on, in GB, gates nobody has been through stay dark. 0 turns this limit off.
+wg-dial-wg-shards-load-store-soon-ms = Step 3, Empty Zones Leave Soon: Tick
+wg-dial-wg-shards-load-store-soon-ms-help = From how many milliseconds of work in a tick on empty zones go to disk sooner. 0 turns this limit off.
+wg-dial-wg-shards-load-store-soon-gb = Step 3, Empty Zones Leave Soon: Memory
+wg-dial-wg-shards-load-store-soon-gb-help = From how little free memory on, in GB, empty zones go to disk sooner. 0 turns this limit off.
+wg-dial-wg-shards-load-quiet-ms = Step 4, Quiet: Tick
+wg-dial-wg-shards-load-quiet-ms-help = From how many milliseconds of work in a tick on no more animals come and no events begin. 0 turns this limit off.
+wg-dial-wg-shards-load-quiet-gb = Step 4, Quiet: Memory
+wg-dial-wg-shards-load-quiet-gb-help = From how little free memory on, in GB, no more animals come and no events begin. 0 turns this limit off.

@@ -67,15 +67,15 @@ public sealed class HeadshotTest
             var entMan = server.EntMan;
             var headshot = entMan.System<HeadshotSystem>();
             var inventory = entMan.System<InventorySystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(headshot.IsFaceVisible(mob), Is.True, "bare face");
 
-            var glasses = entMan.SpawnEntity("ClothingEyesGlassesSunglasses", map.GridCoords);
+            var glasses = entMan.SpawnAttachedTo("ClothingEyesGlassesSunglasses", map.GridCoords);
             Assert.That(inventory.TryEquip(mob, glasses, "eyes", silent: true, force: true));
             Assert.That(headshot.IsFaceVisible(mob), Is.True, "sunglasses cover only the eyes");
 
-            var mask = entMan.SpawnEntity("ClothingMaskGas", map.GridCoords);
+            var mask = entMan.SpawnAttachedTo("ClothingMaskGas", map.GridCoords);
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
             Assert.That(headshot.IsFaceVisible(mob), Is.False, "a gas mask hides the face");
 

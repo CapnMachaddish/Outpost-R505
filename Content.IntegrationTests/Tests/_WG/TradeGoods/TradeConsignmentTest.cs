@@ -108,14 +108,14 @@ public sealed class TradeConsignmentTest
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
             var merchant = CargoDeck.Create(entMan, map, new Vector2(30f, 0f));
-            var chute = entMan.SpawnEntity(TradeTestWorld.Chute, new EntityCoordinates(merchant, 1.5f, 1.5f));
+            var chute = entMan.SpawnAttachedTo(TradeTestWorld.Chute, new EntityCoordinates(merchant, 1.5f, 1.5f));
             var ship = CargoDeck.Create(entMan, map, new Vector2(30f, 10f));
             CargoDeck.Dock(entMan, CargoDeck.AddPort(entMan, merchant, new Vector2(4.5f, 9.5f), 180f),
                 CargoDeck.AddPort(entMan, ship, new Vector2(4.5f, 0.5f), 0f));
             var loose = CargoDeck.Create(entMan, map, new Vector2(60f, 10f));
 
-            var docked = entMan.SpawnEntity(TradeTestWorld.Fabric, new EntityCoordinates(ship, 1.5f, 1.5f));
-            var undocked = entMan.SpawnEntity(TradeTestWorld.Fabric, new EntityCoordinates(loose, 1.5f, 1.5f));
+            var docked = entMan.SpawnAttachedTo(TradeTestWorld.Fabric, new EntityCoordinates(ship, 1.5f, 1.5f));
+            var undocked = entMan.SpawnAttachedTo(TradeTestWorld.Fabric, new EntityCoordinates(loose, 1.5f, 1.5f));
             Assert.That(entMan.GetComponent<WGTradeOriginComponent>(docked).Docked, Does.Contain(merchant));
 
             // The merchant wanders off with the ship still docked; the crates ride along to its chute.

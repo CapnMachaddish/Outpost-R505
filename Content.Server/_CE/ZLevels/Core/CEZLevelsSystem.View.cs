@@ -118,6 +118,7 @@ public sealed partial class CEZLevelsSystem
     private void OnCompRemove(Entity<CEZLevelViewerComponent> ent, ref ComponentRemove args)
     {
         _actions.RemoveAction(ent.Comp.ActionEntity);
+        QueueDel(ent.Comp.ActionEntity); // WOLFGATE(Shards): or every return to a body leaves one more in it
         _meta.RemoveFlag(ent, MetaDataFlags.ExtraTransformEvents);
         _dirtyViewers.Remove(ent.Owner);
 

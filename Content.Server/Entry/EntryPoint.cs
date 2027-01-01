@@ -109,11 +109,14 @@ namespace Content.Server.Entry
                 IoCManager.Resolve<IAdminLogManager>().Initialize();
                 IoCManager.Resolve<IConnectionManager>().Initialize();
                 _dbManager.Init();
+                IoCManager.Resolve<_WG.SideServer.WGSideServerManager>().Initialize(); // WOLFGATE(SideServer): right after the database, before anyone can join
                 IoCManager.Resolve<IServerPreferencesManager>().Init();
                 IoCManager.Resolve<IServerConsentManager>().Initialize(); // WOLFGATE(Genitals): consent system
                 IoCManager.Resolve<INodeGroupFactory>().Initialize();
                 IoCManager.Resolve<ContentNetworkResourceManager>().Initialize();
+                IoCManager.Resolve<_WG.JoinSteps.JoinStepsManager>().Initialize(); // WOLFGATE(JoinSteps): after the connection manager, whose verdict it counts
                 IoCManager.Resolve<_WG.JoinProgress.JoinProgressManager>().Initialize(); // WOLFGATE(JoinProgress): tells joining clients their download size
+                IoCManager.Resolve<_WG.JoinQueue.JoinQueueManager>().Initialize(); // WOLFGATE(JoinQueue): holds players a full server has no slot for
                 IoCManager.Resolve<GhostKickManager>().Initialize();
                 IoCManager.Resolve<ServerInfoManager>().Initialize();
                 IoCManager.Resolve<ServerApi>().Initialize();
@@ -197,6 +200,14 @@ namespace Content.Server.Entry
         protected override void Dispose(bool disposing)
         {
             _playTimeTracking?.Shutdown();
+            // WOLFGATE(Shards): saves the zones that are awake while they and the database are still there
+            if (_dbManager != null && _sysMan != null && _sysMan.TryGetEntitySystem(out _WG.Shards.WGShardSystem? shards))
+                shards.SaveAllNow();
+
+            // WOLFGATE(SideServer) START: lets go of its accounts while the database is still there
+            if (_dbManager != null)
+                IoCManager.Resolve<_WG.SideServer.WGSideServerManager>().Shutdown();
+            // WOLFGATE END
             _dbManager?.Shutdown();
             IoCManager.Resolve<ServerApi>().Shutdown();
 

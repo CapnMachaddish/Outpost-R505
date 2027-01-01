@@ -9,6 +9,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: _NF/Clothing/Neck/Misc/classic_poncho_web.rsi
     state: icon
@@ -25,6 +27,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: _NF/Clothing/Neck/Misc/poncho_web.rsi
     state: icon
@@ -41,6 +45,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: _NF/Clothing/Neck/Cloaks/cloak_web.rsi
     state: icon

@@ -68,6 +68,9 @@ namespace Content.Server.Rotatable
                 physics.BodyType == BodyType.Static)
                 return;
 
+            if (HasComp<Content.Shared._WG.FloorWeld.WGFloorWeldComponent>(uid)) // WOLFGATE(FloorWeld): welded to the floor
+                return;
+
             Verb resetRotation = new()
             {
                 DoContactInteraction = true,
@@ -112,7 +115,8 @@ namespace Content.Server.Rotatable
             var entity = EntityManager.SpawnEntity(component.MirrorEntity, oldTransform.Coordinates);
             var newTransform = EntityManager.GetComponent<TransformComponent>(entity);
             newTransform.LocalRotation = oldTransform.LocalRotation;
-            newTransform.Anchored = false;
+            // newTransform.Anchored = false;
+            EntityManager.System<SharedTransformSystem>().Unanchor(entity, newTransform); // WOLFGATE(EngineCompat): engine v292 removed the Anchored setter
             EntityManager.DeleteEntity(uid);
         }
 
@@ -125,6 +129,9 @@ namespace Content.Server.Rotatable
                 return false;
 
             if (!_actionBlocker.CanInteract(player, entity) || !_interaction.InRangeAndAccessible(player, entity))
+                return false;
+
+            if (WgFloorWelded(entity, player)) // WOLFGATE(FloorWeld): welded to the floor
                 return false;
 
             // Check if the object is anchored, and whether we are still allowed to rotate it.
@@ -148,6 +155,9 @@ namespace Content.Server.Rotatable
                 return false;
 
             if (!_actionBlocker.CanInteract(player, entity) || !_interaction.InRangeAndAccessible(player, entity))
+                return false;
+
+            if (WgFloorWelded(entity, player)) // WOLFGATE(FloorWeld): welded to the floor
                 return false;
 
             // Check if the object is anchored, and whether we are still allowed to rotate it.

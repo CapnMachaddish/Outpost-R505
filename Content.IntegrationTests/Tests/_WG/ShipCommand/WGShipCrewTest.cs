@@ -5,6 +5,7 @@ using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.ShipAccess;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server._WG.ShipCommand;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
@@ -89,8 +90,7 @@ public sealed class WGShipCrewTest
             // An attacker loses the welcome, whatever his standing.
             command.SetZoneMode(grid, "core", WGShipZoneMode.Public);
             Assert.That(security.IsAuthorized(crew, staffer), Is.True, "Precondition: the zone is public.");
-            var memories = entMan.EnsureComponent<NPCRetaliationComponent>(crew).AttackMemories;
-            memories[staffer] = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMinutes(1);
+            entMan.System<MobAggroSystem>().Grudge(crew, staffer, server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMinutes(1));
             Assert.That(security.IsAuthorized(crew, staffer), Is.False, "Someone who attacked the crew is not welcome.");
             Assert.That(security.BoardingResponse(crew, staffer, rules), Is.EqualTo(WGCrewSecurityResponse.Hostile));
 
@@ -120,7 +120,7 @@ public sealed class WGShipCrewTest
             entMan.EnsureComponent<WGShipCommandComponent>(grid);
             var zones = entMan.EnsureComponent<WGShipZonesComponent>(grid);
             zones.Zones.Add(new WGShipZone { Id = "core", Name = "wg-ship-zone-test", Mode = WGShipZoneMode.Public });
-            var door = entMan.SpawnEntity("AirlockShuttle", map.GridCoords);
+            var door = entMan.SpawnAttachedTo("AirlockShuttle", map.GridCoords);
             entMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(door);
             entMan.EnsureComponent<WGDoorAccessRuleComponent>(door).Zone = "core";
 

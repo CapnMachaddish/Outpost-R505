@@ -21,9 +21,9 @@ public sealed class WGCockpitSeatTest
         var em = pair.Server.EntMan;
         await pair.Server.WaitAssertion(() =>
         {
-            var actor = em.SpawnEntity("MobHuman", map.GridCoords);
-            var helm = em.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var otherHelm = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            var actor = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var helm = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var otherHelm = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             var buckle = em.System<SharedBuckleSystem>();
             var cockpit = em.System<SharedWGCockpitSystem>();
             em.EnsureComponent<Content.Shared.Shuttles.Components.PilotComponent>(actor);
@@ -31,7 +31,7 @@ public sealed class WGCockpitSeatTest
             Assert.That(cockpit.CanEnter(actor, helm), Is.False, "Operating the helm without being buckled is insufficient.");
             foreach (var prototype in new[] { "Chair", "Stool", "SteelBench", "ChairOfficeLight", "ChairFolding", "ChairWoodFancyBlack", "ChairPilotSeat" })
             {
-                var seat = em.SpawnEntity(prototype, map.GridCoords);
+                var seat = em.SpawnAttachedTo(prototype, map.GridCoords);
                 Assert.That(em.HasComponent<WGCockpitSeatComponent>(seat), Is.True, prototype);
                 Assert.That(buckle.TryBuckle(actor, actor, seat), Is.True, prototype);
                 Assert.That(cockpit.CanEnter(actor, helm), Is.True, $"{prototype} must support the optional cockpit.");
@@ -49,17 +49,17 @@ public sealed class WGCockpitSeatTest
             }
             foreach (var prototype in new[] { "Bed", "DogBed", "RollerBed" })
             {
-                var bed = em.SpawnEntity(prototype, map.GridCoords);
+                var bed = em.SpawnAttachedTo(prototype, map.GridCoords);
                 Assert.That(buckle.TryBuckle(actor, actor, bed), Is.True, prototype);
                 Assert.That(cockpit.CanEnter(actor, helm), Is.False, $"{prototype} has straps but is not a seat.");
                 buckle.Unbuckle((actor, em.GetComponent<BuckleComponent>(actor)), actor);
                 em.DeleteEntity(bed);
             }
-            var folded = em.SpawnEntity("ChairFoldingSpawnFolded", map.GridCoords);
+            var folded = em.SpawnAttachedTo("ChairFoldingSpawnFolded", map.GridCoords);
             Assert.That(buckle.TryBuckle(actor, actor, folded), Is.False, "A folded seat has no usable buckle.");
             Assert.That(cockpit.CanEnter(actor, helm), Is.False);
             em.DeleteEntity(folded);
-            var chair = em.SpawnEntity("Chair", map.GridCoords);
+            var chair = em.SpawnAttachedTo("Chair", map.GridCoords);
             Assert.That(buckle.TryBuckle(actor, actor, chair), Is.True);
             Assert.That(cockpit.CanEnter(actor, helm), Is.True, "The final chair must grant eligibility before anything is taken away.");
             buckle.Unbuckle((actor, em.GetComponent<BuckleComponent>(actor)), actor);

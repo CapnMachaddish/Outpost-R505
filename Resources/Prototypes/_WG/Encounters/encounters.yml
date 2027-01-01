@@ -121,6 +121,7 @@
 - type: wgEncounter
   id: WGEncounterFreightSmall
   freight: true
+  avoidStations: [ Lantern ] # five docks, all needed by its own crew and visitors
   name: wg-encounter-name-freighter
   announcement: wg-encounter-announce-freight-run
   announceOnRadio: true
@@ -141,7 +142,6 @@
     navigation: WGCrewNavigationFreight
     vessels:
     - Plutomkii
-    - Twilight
     - Piva
     - Hermes
     side: freight
@@ -158,6 +158,7 @@
 - type: wgEncounter
   id: WGEncounterFreightMedium
   freight: true
+  avoidStations: [ Lantern ] # five docks, all needed by its own crew and visitors
   name: wg-encounter-name-freighter
   announcement: wg-encounter-announce-freight-run
   announceOnRadio: true
@@ -194,6 +195,7 @@
 - type: wgEncounter
   id: WGEncounterFreightLarge
   freight: true
+  avoidStations: [ Lantern ] # five docks, all needed by its own crew and visitors
   name: wg-encounter-name-freighter
   announcement: wg-encounter-announce-freight-run
   announceOnRadio: true
@@ -213,7 +215,6 @@
   - key: freighter
     navigation: WGCrewNavigationFreight
     vessels:
-    - Olympus
     - Autumn
     - Windreign
     side: freight
@@ -231,7 +232,7 @@
 # other companies off at a kilometre and fires on them inside four hundred metres.
 - type: wgEncounter
   id: WGEncounterTsfTransport
-  avoidStations: [ Helios, PDV ]
+  avoidStations: [ Helios, PDV, Caelestinus ]
   name: wg-encounter-name-tsf-transport
   announcement: wg-encounter-announce-tsf-transport
   announceOnRadio: true
@@ -287,7 +288,7 @@
 # happens, warns ships of the Dynasty's enemies off at a kilometre and fires on them inside four hundred metres.
 - type: wgEncounter
   id: WGEncounterPdvTransport
-  avoidStations: [ TSF ]
+  avoidStations: [ TSF, Caelestinus ]
   name: wg-encounter-name-pdv-transport
   announcement: wg-encounter-announce-pdv-transport
   announceOnRadio: true
@@ -391,7 +392,7 @@
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, Rosetta, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
@@ -450,7 +451,7 @@
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, Rosetta, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
@@ -490,7 +491,7 @@
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, Rosetta, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
@@ -546,7 +547,7 @@
   ships:
   - key: hauler
     navigation: WGCrewNavigationFreight
-    vessels: [ Olympus, Autumn, Windreign ]
+    vessels: [ Autumn, Windreign ]
     side: freight
     profile: WGCrewProfileHauler
     company: TSFCivilian
@@ -571,7 +572,7 @@
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, Rosetta, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
@@ -595,26 +596,26 @@
       target: hauler
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [ Horsefly, Tick, Carrion ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [ Carrion, Hazel, Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [ Carrion, Horsefly, Tick, Hazel ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [ Carrion, Horsefly, Tick, Hazel ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0
@@ -662,7 +663,7 @@
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [ Windreign, Zhuangzi, Rosetta, WGDredger, Kalisto, Metis, Bastion, Garm ]
+      vessels: [ Windreign, Zhuangzi, WGDredger, Kalisto, Metis, Bastion, Garm ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
@@ -686,26 +687,26 @@
     zoneLines: wg-encounter-pirate-zone
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [ Horsefly, Tick, Carrion ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [ Carrion, Hazel, Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [ Carrion, Horsefly, Tick, Hazel ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [ Carrion, Horsefly, Tick, Hazel ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0
@@ -746,7 +747,7 @@
   - key: boarder
     stealth: true
     navigation: WGCrewNavigationHunter
-    vessels: [ Hazel, Metis, Mudskipper ]
+    vessels: [Metis, Mudskipper]
     tiers:
     - minTier: 0
       vessels: [ Spessbite, Takeaway, Caracara ]
@@ -757,7 +758,7 @@
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 4
-      vessels: [ Hazel, Metis, Mudskipper ]
+      vessels: [Metis, Mudskipper]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     side: pirates
@@ -793,7 +794,7 @@
   ships:
   - key: trader
     navigation: WGCrewNavigationFreight
-    vessel: Twilight
+    vessel: Piva
     side: trader
     profile: WGCrewProfileHauler
     captain: false
@@ -866,7 +867,7 @@
       target: patrol
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1015,7 +1016,7 @@
   ships:
   - key: trader
     navigation: WGCrewNavigationFreight
-    vessel: Kestrel
+    vessel: Piva
     side: trader
     profile: WGCrewProfileHauler
     captain: false
@@ -1170,7 +1171,7 @@
   ships:
   - key: freighter
     navigation: WGCrewNavigationFreight
-    vessels: [ Plutomkii, Piva, Twilight ]
+    vessels: [ Plutomkii, Piva ]
     side: freight
     profile: WGCrewProfileHauler
     deckhands: 1
@@ -1250,7 +1251,7 @@
   ships:
   - key: freighter
     navigation: WGCrewNavigationFreight
-    vessels: [ Olympus, Autumn, Windreign ]
+    vessels: [ Autumn, Windreign ]
     side: freight
     profile: WGCrewProfileHauler
     deckhands: 3
@@ -1306,7 +1307,7 @@
     stranded: Thrusters
   - key: ambusher
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1325,7 +1326,7 @@
       duration: 300
     - kind: Hold
 
-# The trap again with a larger bait and two ships in wait, for more players. It claims an Olympus; the bait is a Brute or an Argent.
+# The trap again with a larger bait and two ships in wait, for more players. The bait is a Brute or an Argent.
 - type: wgEncounter
   id: WGEncounterFalseMaydayLarge
   name: wg-encounter-name-stranded
@@ -1358,7 +1359,7 @@
     stranded: Thrusters
   - key: ambusher
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1378,7 +1379,7 @@
     - kind: Hold
   - key: second
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1467,7 +1468,7 @@
       target: raider
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1487,7 +1488,7 @@
       target: escort
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1534,7 +1535,7 @@
   ships:
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1551,7 +1552,7 @@
       target: corsair
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1887,7 +1888,7 @@
   ships:
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1908,7 +1909,7 @@
       target: corsair
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2024,7 +2025,7 @@
       target: raider
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2048,7 +2049,7 @@
       target: escort
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2216,7 +2217,7 @@
   ships:
   - key: smuggler
     navigation: WGCrewNavigationFreight
-    vessel: Twilight
+    vessel: Piva
     side: smugglers
     faction: PirateNF
     company: paycheckbratva
@@ -2303,7 +2304,7 @@
   ships:
   - key: smuggler
     navigation: WGCrewNavigationFreight
-    vessels: [ Olympus, Autumn, Windreign ]
+    vessels: [ Autumn, Windreign ]
     side: smugglers
     faction: PirateNF
     company: paycheckbratva
@@ -2393,7 +2394,7 @@
   stationClearance: 2000
   ships:
   - key: hulk
-    vessels: [ Piva, Plutomkii, Twilight ]
+    vessels: [ Piva, Plutomkii ]
     side: hulk
     distress: false
     derelict:
@@ -2519,7 +2520,7 @@
       target: frigate
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2539,7 +2540,7 @@
       target: frigate
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2559,7 +2560,7 @@
       target: frigate
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2579,7 +2580,7 @@
       target: frigate
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2916,7 +2917,7 @@
 
 # A remnant of the Union's fleet, still flying the flag in open space: a gunboat and a fighter that patrol a patch of
 # nothing, leg by leg around where they were found, and warn everyone off it. They take no company's word for anything
-# and fire on whoever presses in.
+# and fire on whoever presses in. A ship lying still, such as a miner at its rock, is hailed and no more.
 - type: wgEncounter
   id: WGEncounterUsspRemnantPatrol
   name: wg-encounter-name-ussp-patrol
@@ -2935,7 +2936,7 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationWarship
-    vessels: [ Natisk, Akula, Tayfun, Sekunda ]
+    vessels: [ Natisk, WGAkula, Tayfun, Sekunda ]
     deckhands: 1
     guards: 1
     side: remnant
@@ -2950,6 +2951,7 @@
     attackRange: 550
     zoneLines: wg-encounter-ussp-zone
     zoneTargets: Everyone
+    sparesParked: true
     iffColor: "#d94c4c"
     wander: 12
     wanderRadius: 1500
@@ -2975,6 +2977,7 @@
     attackRange: 550
     zoneLines: wg-encounter-ussp-zone
     zoneTargets: Everyone
+    sparesParked: true
     objectives:
     - kind: Escort
       target: lead
@@ -3358,7 +3361,7 @@
       target: capital
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3378,7 +3381,7 @@
       target: capital
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3398,7 +3401,7 @@
       target: capital
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3418,7 +3421,7 @@
       target: capital
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3438,7 +3441,7 @@
       target: capital
   - key: wingfive
     navigation: WGCrewNavigationRaider
-    vessels: [ Fenrir, Ganymede, Vulture ]
+    vessels: [ Fenrir, Ganymede ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3773,7 +3776,7 @@
       target: capital
   - key: fifth
     navigation: WGCrewNavigationRaider
-    vessels: [ Fenrir, Ganymede, Vulture ]
+    vessels: [ Fenrir, Ganymede ]
     deckhands: 2
     offset: 900, 900
     side: pirates
@@ -3791,7 +3794,7 @@
       target: capital
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3811,7 +3814,7 @@
       target: capital
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3831,7 +3834,7 @@
       target: capital
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3851,7 +3854,7 @@
       target: capital
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3871,7 +3874,7 @@
       target: capital
   - key: wingfive
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3891,7 +3894,7 @@
       target: capital
   - key: wingsix
     navigation: WGCrewNavigationRaider
-    vessels: [ Carrion, Horsefly, Tick, Hazel ]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]

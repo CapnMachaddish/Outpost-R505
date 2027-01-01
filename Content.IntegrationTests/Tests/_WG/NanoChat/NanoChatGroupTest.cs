@@ -181,11 +181,11 @@ public sealed class NanoChatGroupTest
         var pdas = new EntityUid[count];
         await pair.Server.WaitPost(() =>
         {
-            var telecom = entMan.SpawnEntity(Server, map.GridCoords);
+            var telecom = entMan.SpawnAttachedTo(Server, map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(telecom, false);
             for (var i = 0; i < count; i++)
             {
-                pdas[i] = entMan.SpawnEntity(Pda, map.GridCoords);
+                pdas[i] = entMan.SpawnAttachedTo(Pda, map.GridCoords);
             }
         });
 

@@ -48,8 +48,8 @@ public sealed class VehicleShopTest
             for (var y = -5; y < 25; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            terminal = entMan.SpawnEntity(Terminal, new EntityCoordinates(map.Grid.Owner, 3.5f, 3.5f));
-            pad = entMan.SpawnEntity("WGVehicleDeliveryPad", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
+            terminal = entMan.SpawnAttachedTo(Terminal, new EntityCoordinates(map.Grid.Owner, 3.5f, 3.5f));
+            pad = entMan.SpawnAttachedTo("WGVehicleDeliveryPad", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
             payer = DrydockTest.CreatePayer(pair, map.MapId);
             server.System<BankSystem>().TryBankDeposit(payer, price * 2, tax: false);
         });
@@ -59,8 +59,8 @@ public sealed class VehicleShopTest
         EntityUid crate = default, tool = default;
         await server.WaitPost(() =>
         {
-            crate = entMan.SpawnEntity("CrateGenericSteel", new EntityCoordinates(map.Grid.Owner, 13.5f, 12.5f));
-            tool = entMan.SpawnEntity("Wrench", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
+            crate = entMan.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(map.Grid.Owner, 13.5f, 12.5f));
+            tool = entMan.SpawnAttachedTo("Wrench", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
         });
         await server.WaitRunTicks(3);
         await server.WaitAssertion(() =>
@@ -193,9 +193,9 @@ public sealed class VehicleShopTest
             for (var y = -5; y < 25; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            terminal = entMan.SpawnEntity(Terminal, new EntityCoordinates(map.Grid.Owner, 3.5f, 3.5f));
-            pad = entMan.SpawnEntity("WGVehicleDeliveryPad", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
-            vehicle = entMan.SpawnEntity("VehicleHumveeTransport", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
+            terminal = entMan.SpawnAttachedTo(Terminal, new EntityCoordinates(map.Grid.Owner, 3.5f, 3.5f));
+            pad = entMan.SpawnAttachedTo("WGVehicleDeliveryPad", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
+            vehicle = entMan.SpawnAttachedTo("VehicleHumveeTransport", new EntityCoordinates(map.Grid.Owner, 12.5f, 12.5f));
             payer = DrydockTest.CreatePayer(pair, map.MapId);
             server.System<SharedTransformSystem>().SetCoordinates(payer, new EntityCoordinates(map.Grid.Owner, 10.5f, 12.5f));
             server.System<BankSystem>().TryBankDeposit(payer, 100000, tax: false);
@@ -270,9 +270,9 @@ public sealed class VehicleShopTest
             foreach (var (flatpack, built) in new[] { ("WGVehicleBayTerminalFlatpack", "WGComputerVehicleBay"), ("WGVehicleDeliveryPadFlatpack", "WGVehicleDeliveryPad") })
             {
                 Assert.That(stock, Does.ContainKey(flatpack));
-                var pack = server.EntMan.SpawnEntity(flatpack, map.GridCoords);
+                var pack = server.EntMan.SpawnAttachedTo(flatpack, map.GridCoords);
                 Assert.That(server.EntMan.GetComponent<Content.Shared.Construction.Components.FlatpackComponent>(pack).Entity?.Id, Is.EqualTo(built));
-                Assert.That(server.EntMan.HasComponent<WGVehicleShopComponent>(server.EntMan.SpawnEntity("WGComputerVehicleBay", map.GridCoords)), Is.True);
+                Assert.That(server.EntMan.HasComponent<WGVehicleShopComponent>(server.EntMan.SpawnAttachedTo("WGComputerVehicleBay", map.GridCoords)), Is.True);
             }
         });
 

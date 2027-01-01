@@ -13,7 +13,7 @@ namespace Content.Server._WG.MilitaryVehicles;
 /// Heavy vehicle licences: made out to whoever buys one, handed to faction crew at spawn, and checked by the vehicle
 /// terminals before they sell anything military.
 /// </summary>
-public sealed class WGHeavyVehicleLicenceSystem : EntitySystem
+public sealed partial class WGHeavyVehicleLicenceSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -62,7 +62,7 @@ public sealed class WGHeavyVehicleLicenceSystem : EntitySystem
             if (!issue.Jobs.Contains(job))
                 continue;
 
-            var licence = Spawn(issue.Licence, Transform(mob).Coordinates);
+            var licence = SpawnAttachedTo(issue.Licence, Transform(mob).Coordinates);
             if (TryComp<WGHeavyVehicleLicenceComponent>(licence, out var comp))
                 Issue((licence, comp), holder);
 
@@ -94,7 +94,7 @@ public sealed class WGHeavyVehicleLicenceSystem : EntitySystem
                 if (parent == user)
                     return true;
 
-                if (!TryComp<TransformComponent>(parent, out var parentXform) || parentXform.GridUid == parent || parentXform.MapUid == parent)
+                if (!TryComp(parent, out TransformComponent? parentXform) || parentXform.GridUid == parent || parentXform.MapUid == parent)
                     break;
 
                 parent = parentXform.ParentUid;

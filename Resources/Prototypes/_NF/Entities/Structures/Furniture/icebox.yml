@@ -22,6 +22,8 @@
       reagents:
       - ReagentId: Ice
         Quantity: 1
+  - type: WGSink # WOLFGATE(Sinks): an ice box has no tap
+    tap: false
 
 - type: entity
   name: ice box

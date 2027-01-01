@@ -6,7 +6,7 @@
   - type: Sprite
     layers:
       - state: green
-      - sprite: Objects/Specific/Mech/mecha.rsi
+      - sprite: _WG/Resprites/Tgstation/Mechs/ripley.rsi # WOLFGATE(Resprites): modern tgstation Ripley sprites
         state: ripleymkii
   - type: ConditionalSpawner
     prototypes:

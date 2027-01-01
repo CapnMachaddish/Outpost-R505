@@ -1,3 +1,4 @@
+using Content.Server._WG.ShipAi;
 using Content.Server.Administration.Logs;
 using Content.Server.Storage.Components;
 using Content.Shared._Mono.Shipyard;
@@ -25,6 +26,7 @@ public sealed partial class WGShipAccessServerSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private WGAiDeedServerSystem _aiDeeds = default!;
     [Dependency] private WGShipAccessSystem _access = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
@@ -285,11 +287,26 @@ public sealed partial class WGShipAccessServerSystem : EntitySystem
         return TryComp<WGShipAccessComponent>(grid, out var comp) ? ClearAllowList((grid, comp)) : 0;
     }
 
-    /// <summary>Console verb bridge: a guest swiped in at the console also joins the allow list.</summary>
-    public void OnGuestAccessGranted(EntityUid grid, EntityUid user)
+    /// <summary>
+    /// Console verb bridge: a guest swiped in at the console also joins the allow list. False when the doors can't be
+    /// keyed to the guest's card; they are told why at the console, in place of the granted popup.
+    /// </summary>
+    public bool OnGuestAccessGranted(EntityUid grid, EntityUid user, EntityUid? console = null)
     {
-        if (TryComp<WGShipAccessComponent>(grid, out var comp))
-            TryAddPerson((grid, comp), user, Loc.GetString("ship-access-label-guest"));
+        if (!TryComp<WGShipAccessComponent>(grid, out var comp)
+            || TryAddPerson((grid, comp), user, Loc.GetString("ship-access-label-guest")))
+            return true;
+
+        // The doors only know cards by their crew record, so a guest whose card can't be listed was let in by name only.
+        var at = console ?? user;
+        if (!_access.TryGetCard(user, out var card))
+            _popup.PopupEntity(Loc.GetString("wg-ship-access-guest-no-card"), at, user, PopupType.MediumCaution);
+        else if (!_access.TryGetKey(card, out _))
+            _popup.PopupEntity(Loc.GetString("wg-ship-access-guest-no-record"), at, user, PopupType.MediumCaution);
+        else
+            return true; // Already on the list.
+
+        return false;
     }
 
     private void OnDoorParentChanged(Entity<DoorComponent> ent, ref EntParentChangedMessage args)

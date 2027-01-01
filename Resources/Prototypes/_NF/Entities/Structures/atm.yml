@@ -281,6 +281,8 @@
   description: Used to transfer funds to and from TSFMC-FOB's bank account.
   suffix: TSFMC
   components:
+  - type: StationAiWhitelist # WOLFGATE(Cyborgs): the TSFMC AI carries the company and access this asks for
+    wgNeedsCamera: true
   - type: StationBankATM
     account: Nfsd
   - type: CompanyAccessReader
@@ -325,6 +327,8 @@
     radius: 2.0
     energy: 1.5
   - type: LitOnPowered
+  - type: StationAiWhitelist # WOLFGATE(Cyborgs): the PDV AI carries the company and access this asks for
+    wgNeedsCamera: true
   - type: StationBankATM
     account: BlackMarket
   - type: AccessReader

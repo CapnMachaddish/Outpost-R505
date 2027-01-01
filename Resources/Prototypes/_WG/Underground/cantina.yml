@@ -1,0 +1,167 @@
+- type: entity
+  id: WGContractBoardHollow
+  parent: WGContractBoard
+  components:
+  - type: WGContractBoard
+    board: Hollow
+  - type: PointLight
+    color: "#e28456"
+
+- type: entity
+  id: WGHollowVendor
+  parent: [BaseStructureDisableToolUse, VendingMachineSyndieContraband]
+  components:
+  - type: AccessReader
+    access: []
+  - type: WGHollowVendor
+  - type: Store
+    name: wg-hollow-store
+    balance:
+      Telecrystal: 0
+
+# Sells what every public order console does. Its cut goes where the Grail's shipyard sends one, not to Central or the TSF.
+- type: entity
+  id: WGComputerCargoOrdersHollow
+  parent: ComputerCargoOrders
+  suffix: Grail
+  components:
+  - type: CargoOrderConsole
+    taxAccounts:
+      BlackMarket: 0.1
+
+- type: entity
+  id: WGHollowCase
+  parent: BriefcaseBrown
+  components:
+  - type: StorageFill
+    contents:
+    - id: ClothingMaskGasVoiceChameleon
+    - id: ClothingEyesGlassesSunglasses
+    - id: AgentIDCard
+
+- type: humanoidProfile
+  id: WGHollowBartenderProfile
+  profile:
+    name: Mara Vale
+    species: Human
+    age: 41
+    sex: Female
+    gender: Female
+    appearance:
+      hair: HumanHairBraid
+      hairColor: "#793C36"
+      facialHair: FacialHairShaved
+      facialHairColor: "#793C36"
+      eyeColor: "#4B3B2C"
+      skinColor: "#8C5A3C"
+
+- type: startingGear
+  id: WGHollowBartenderGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitBartender
+    shoes: ClothingShoesColorBlack
+
+- type: traderDialogue
+  id: WGHollowBartenderDialogue
+  greeting: wg-hollow-bartender-hello
+  farewell: wg-hollow-bartender-bye
+  options:
+  - prompt: wg-hollow-drink
+    response: wg-hollow-menu
+    action: OpenShop
+  - prompt: wg-hollow-work
+    response: wg-hollow-rumour
+    action: Hollow
+    argument: contact
+  - prompt: wg-hollow-news
+    response: wg-hollow-tip
+  - prompt: wg-hollow-trade-prompt
+    response: wg-hollow-trade-reply
+    action: Hollow
+    argument: news
+  - prompt: wg-hollow-drop-prompt
+    response: wg-hollow-drop-reply
+    action: Hollow
+    argument: drop
+  - prompt: wg-hollow-cup-prompt
+    response: wg-hollow-cup-reply
+
+- type: entity
+  id: WGHollowBartender
+  parent: WGBaseTrader
+  components:
+  - type: HumanoidAppearance
+    species: Human
+    initial: WGHollowBartenderProfile
+  - type: Loadout
+    prototypes: [ WGHollowBartenderGear ]
+  - type: Trader
+    dialogue: WGHollowBartenderDialogue
+  - type: WGHollowContact
+  - type: TraderShop
+    vendors: [ VendingMachineBooze ]
+
+- type: humanoidProfile
+  id: WGHollowFixerProfile
+  profile:
+    name: Ellis Rook
+    species: Human
+    age: 64
+    sex: Male
+    gender: Male
+    appearance:
+      hair: HumanHairBalding
+      hairColor: "#544A49"
+      facialHair: HumanFacialHairFullbeard
+      facialHairColor: "#544A49"
+      eyeColor: "#7C93A0"
+      skinColor: "#B98862"
+
+- type: startingGear
+  id: WGHollowFixerGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitLawyerBlack
+    shoes: ClothingShoesColorBlack
+    eyes: ClothingEyesGlassesSunglasses
+    head: ClothingHeadHatFedoraBrown
+
+- type: traderDialogue
+  id: WGHollowFixerDialogue
+  greeting: wg-hollow-fixer-hello
+  farewell: wg-hollow-fixer-bye
+  options:
+  - prompt: wg-hollow-work
+    response: wg-hollow-ledger
+    action: Hollow
+    argument: rook
+  - prompt: wg-hollow-private-prompt
+    response: wg-hollow-private-reply
+    action: Hollow
+    argument: private
+  - prompt: wg-hollow-crew
+    response: wg-hollow-terms
+  - prompt: wg-hollow-order
+    response: wg-hollow-order-reply
+    action: Hollow
+    argument: order
+  - prompt: wg-wire-buy
+    response: wg-wire-buy-reply
+    action: Hollow
+    argument: skimmer
+  - prompt: wg-wire-redeem
+    response: wg-wire-redeem-reply
+    action: Hollow
+    argument: launder
+
+- type: entity
+  id: WGHollowFixer
+  parent: WGBaseTrader
+  components:
+  - type: HumanoidAppearance
+    species: Human
+    initial: WGHollowFixerProfile
+  - type: Loadout
+    prototypes: [ WGHollowFixerGear ]
+  - type: Trader
+    dialogue: WGHollowFixerDialogue
+  - type: WGHollowContact

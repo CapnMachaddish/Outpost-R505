@@ -2834,7 +2834,7 @@ entities:
     - type: Transform
       pos: 5.5,-8.5
       parent: 1
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 445
     components:

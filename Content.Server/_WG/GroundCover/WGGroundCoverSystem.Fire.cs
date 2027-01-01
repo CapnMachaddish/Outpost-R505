@@ -24,7 +24,7 @@ public sealed partial class WGGroundCoverSystem
     private static readonly TimeSpan FireInterval = TimeSpan.FromSeconds(2);
 
     private readonly List<EntityUid> _burning = new();
-    private TimeSpan _nextFire;
+    private TimeSpan _nextFire = TimeSpan.FromSeconds(0.9);
 
     /// <summary>
     /// Gives what is on fire a temporary radiant heater, so the heat pass melts the snow round it and nearby bodies

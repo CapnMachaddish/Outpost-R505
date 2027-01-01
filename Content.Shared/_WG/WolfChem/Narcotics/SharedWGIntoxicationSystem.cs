@@ -1,3 +1,4 @@
+using Content.Shared._WG.Genitals.Systems;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Movement.Systems;
@@ -9,12 +10,13 @@ namespace Content.Shared._WG.WolfChem.Narcotics;
 /// <summary>
 /// Drug levels, tiers and the speed they give. The server ticks levels and runs effects; the client draws overlays.
 /// </summary>
-public abstract class SharedWGIntoxicationSystem : EntitySystem
+public abstract partial class SharedWGIntoxicationSystem : EntitySystem
 {
     [Dependency] protected IPrototypeManager Proto = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] protected MovementSpeedModifierSystem Movement = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] protected GenitalConsentSystem Consent = default!;
 
     /// <summary>Speed while nodding: a drift, not a fall.</summary>
     public const float NodSpeed = 0.2f;
@@ -59,6 +61,12 @@ public abstract class SharedWGIntoxicationSystem : EntitySystem
         return false;
     }
 
+    /// <summary>True for an adult drug on a body whose player hasn't agreed to adult content: it must do nothing there.</summary>
+    public bool Refuses(EntityUid body, WGDrugProfilePrototype drug)
+    {
+        return drug.Adult && !Consent.CanAffect(body);
+    }
+
     /// <summary>How much a family's tolerance blunts its drugs in the blood: 1 with none, up to 2.</summary>
     public float ToleranceFactor(EntityUid uid, WGDrugFamily family)
     {
@@ -70,7 +78,7 @@ public abstract class SharedWGIntoxicationSystem : EntitySystem
     /// <summary>Raises a profile's fed level, as a neuroware program does.</summary>
     public void AddLevel(EntityUid uid, ProtoId<WGDrugProfilePrototype> profile, float amount)
     {
-        if (amount <= 0f || !Proto.TryIndex(profile, out _))
+        if (amount <= 0f || !Proto.TryIndex(profile, out var proto) || Refuses(uid, proto))
             return;
 
         var comp = EnsureComp<WGIntoxicationComponent>(uid);
@@ -90,7 +98,7 @@ public abstract class SharedWGIntoxicationSystem : EntitySystem
     /// </summary>
     public void RegisterDose(EntityUid uid, ProtoId<WGDrugProfilePrototype> profile, float amount, bool track = true)
     {
-        if (amount <= 0f || !Proto.TryIndex(profile, out var proto))
+        if (amount <= 0f || !Proto.TryIndex(profile, out var proto) || Refuses(uid, proto))
             return;
 
         if (track)
@@ -174,7 +182,7 @@ public abstract class SharedWGIntoxicationSystem : EntitySystem
         }
     }
 
-    /// <summary>True while any profile of a family is at or above its first tier.</summary>
+    /// <summary>True while any profile of a family is at or above its first tier, leaving out quiet ones.</summary>
     public bool IsFamilyHigh(EntityUid uid, WGDrugFamily family)
     {
         if (!TryComp<WGIntoxicationComponent>(uid, out var comp))
@@ -182,20 +190,20 @@ public abstract class SharedWGIntoxicationSystem : EntitySystem
 
         foreach (var (profile, level) in comp.Levels)
         {
-            if (Proto.TryIndex(profile, out var proto) && proto.Family == family && proto.TierAt(level) >= 0)
+            if (Proto.TryIndex(profile, out var proto) && !proto.Quiet && proto.Family == family && proto.TierAt(level) >= 0)
                 return true;
         }
 
         return false;
     }
 
-    /// <summary>The furthest phase any profile of a family is in.</summary>
+    /// <summary>The furthest phase any profile of a family is in, leaving out quiet ones.</summary>
     public WGDrugPhase FamilyPhase(WGIntoxicationComponent comp, WGDrugFamily family)
     {
         var phase = WGDrugPhase.None;
         foreach (var (profile, level) in comp.Levels)
         {
-            if (!Proto.TryIndex(profile, out var proto) || proto.Family != family)
+            if (!Proto.TryIndex(profile, out var proto) || proto.Quiet || proto.Family != family)
                 continue;
 
             var reached = proto.PhaseOf(proto.TierAt(level));

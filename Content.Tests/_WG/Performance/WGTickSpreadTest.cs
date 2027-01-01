@@ -29,6 +29,26 @@ public sealed class WGTickSpreadTest
         }
     }
 
+    [TestCase(30)]
+    [TestCase(47)]
+    [TestCase(240)]
+    public void EachEntityRunsOncePerPeriodOfSparseWalks(int period)
+    {
+        const int walk = 5;
+        for (var id = 1; id < 300; id++)
+        {
+            var uid = new EntityUid(id);
+            var runs = 0;
+            for (uint tick = 1000; tick < 1000 + period * walk; tick++)
+            {
+                if (tick % walk == 3 && WGTickSpread.DueSince(uid, new GameTick(tick), period, walk))
+                    runs++;
+            }
+
+            Assert.That(runs, Is.EqualTo(walk), $"Entity {id} over {walk} periods of {period}");
+        }
+    }
+
     [Test]
     public void EntitiesSpreadAcrossTicks()
     {

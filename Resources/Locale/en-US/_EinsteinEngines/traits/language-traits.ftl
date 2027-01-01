@@ -20,8 +20,9 @@ trait-language-signlanguage-desc =
     If you are mute for any reason, you can still communicate with sign language.
 
 trait-language-solcommon-name = Sol Common
+# WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
 trait-language-solcommon-desc =
-    With its roots in Mandarin Chinese - Common evolved as the official language of the Trans-Solar Federation - with officials working to tie it together with a common tongue.
+    With its roots in Mandarin Chinese - Common evolved as the official language of the United Nations Trans-Solar Federation - with officials working to tie it together with a common tongue.
     It's spoken by state officials, the armed forces, by those who either feel a sense of national pride in the Federation or otherwise fell sway to the culture.
 
 trait-language-tradeband-name = Tradeband
@@ -39,9 +40,10 @@ trait-language-elyran-desc =
     Constructed using elements of Farsi - Arabic - and Turkish - influence from all three of these languages can be seen throughout its grammar and vocabulary.
 
 trait-language-valyrianstandard-name = Valyrian Standard
+# WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
 trait-language-valyrianstandard-desc =
     A language descended from eastern european languages of old earth - Valyrian Standard is the commonly spoken tongue of Harpies brought up on their homeworld of Valyrian 4b
-    It is rarely spoken outside of the worlds of its native speakers, and has in modern times been supplanted by the 'Conlangs of the Trans-Solar Federation.
+    It is rarely spoken outside of the worlds of its native speakers, and has in modern times been supplanted by the 'Conlangs of the United Nations Trans-Solar Federation.
     Its speakers are those who wish to uphold the traditions and beliefs of ancient peoples from before the colonial era.
 
 trait-language-novunederic-name = Novu-Nederic
@@ -55,6 +57,12 @@ trait-language-azaziba-desc =
     A language of Moghes consisting of a combination of spoken word and gesticulation.
     While waning since Moghes entered the galactic stage - it enjoys popular use by Unathi that never fell to the Hegemony's cultural dominance.
 
-trait-language-SiikMaas-name = Siik'maas
-trait-language-SiikMaas-desc = 
-    The ancient religious tongue of the Tajara, now the most widely spoken and taught language on Adhomai.
+# WOLFGATE(Species) START: localizes selectable Siik'qara and Siik'tajr traits
+trait-language-SiikQara-name = Siik'qara
+trait-language-SiikQara-desc =
+    Rather crude and simple by Tajaran standards, this creole trade tongue employs only verbal elements, and is the preferred language of the Tajaran trade fleets.
+
+trait-language-SiikTajr-name = Siik'tajr
+trait-language-SiikTajr-desc =
+    A Language native to the Tajara, it employs both verbal and non-verbal elements.
+# WOLFGATE END

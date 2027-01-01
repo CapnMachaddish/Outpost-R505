@@ -2,6 +2,9 @@ using Content.Server.Cargo.Systems;
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.CCVar;
+using Content.Shared._Mono.VendingMachine; // WOLFGATE(Cleanup)
+using Content.Shared._WG.Cleanup; // WOLFGATE(Cleanup)
+using Content.Shared._WG.TradeGoods; // WOLFGATE(Cleanup)
 using Content.Shared.Mind.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Configuration;
@@ -53,6 +56,8 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
 
         // this queries over literally everything with PhysicsComponent so has to have big interval
         _cleanupInterval = TimeSpan.FromSeconds(600);
+        WGSubscribeInterval(WGCleanupCVars.SpaceInterval); // WOLFGATE(Cleanup): the 600 s above as a cvar
+        WGSubscribeWalk(); // WOLFGATE(Cleanup)
 
         _immuneQuery = GetEntityQuery<CleanupImmuneComponent>();
         _fixQuery = GetEntityQuery<FixturesComponent>();
@@ -77,6 +82,8 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
                 _testOverlapArgs = Array.ConvertAll(_testOverlap.GetParameters(), p => p.HasDefaultValue ? p.DefaultValue : null);
             // WOLFGATE END
         }
+        Subs.CVar(_cfg, WGCleanupCVars.SpaceLog, val => _wgLogEach = val, true); // WOLFGATE(Cleanup)
+        WGCompileTestOverlap(); // WOLFGATE(Cleanup): typed delegate for the per-contact wall-stuck overlap test
     }
 
     protected override bool ShouldEntityCleanup(EntityUid uid)
@@ -86,6 +93,11 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
 
     private bool ShouldEntityCleanup(EntityUid uid, float aggression)
     {
+        // WOLFGATE(Cleanup) START: same decision with cheap rejections before pricing; unusual cvars fall through to the check below
+        if (WGTryShouldEntityCleanup(uid, aggression, out var wgCleanup))
+            return wgCleanup;
+        // WOLFGATE END
+
         var xform = Transform(uid);
 
         var isStuck = false;
@@ -98,6 +110,8 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
             && !_htnQuery.HasComp(uid) // handled by MobCleanupSystem
             && !_immuneQuery.HasComp(uid) // handled by GridCleanupSystem
             && !_mindQuery.HasComp(uid) // no deleting anything that can have a mind - should be handled by MobCleanupSystem anyway
+            && !WGKept(uid) // WOLFGATE(Cleanup): cyberware and parts with paid-for augments are kept wherever they float
+            && !(isStuck && WgPaidFor(uid)) // WOLFGATE(Cleanup): a bought item or trade crate caught in a wall is kept, its static price undersells it
             && (price = (float)_pricing.GetPrice(uid)) <= _maxPrice
             // WOLFGATE(Cleanup) START: floor the lookup radius, since a zero-price entity's zero radius asserted the server down.
             && (isStuck
@@ -105,6 +119,13 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
                     && !_cleanup.HasNearbyPlayers(xform.Coordinates, MathF.Max(0.5f, _maxDistance * aggression * MathF.Sqrt(price / _maxPrice))));
             // WOLFGATE END
     }
+
+    // WOLFGATE(Cleanup) START: vended crates spawn inside their vendor and can pile into walls; their worth is the price paid
+    private bool WgPaidFor(EntityUid uid)
+    {
+        return HasComp<VendingMachinePurchaseComponent>(uid) || HasComp<WGTradeOriginComponent>(uid);
+    }
+    // WOLFGATE END
 
     private bool GetWallStuck(Entity<TransformComponent> ent)
     {
@@ -148,6 +169,19 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
             var xf = _physics.GetLocalPhysicsTransform(anch, xform);
             var shape = fix.Shape;
 
+            // WOLFGATE(Cleanup): only a wall or window counts, not a door, machine or table, and only with the centre well inside it
+            if (!WGStuckIn(anch, fix, xf, ent.Comp.LocalPosition))
+                continue;
+
+            // WOLFGATE(Cleanup) START: compiled call instead of a boxing reflection Invoke per contact
+            if (_wgTestOverlap != null)
+            {
+                if (_wgTestOverlap(shape, shapeB, xf, xfB))
+                    return true;
+                continue;
+            }
+            // WOLFGATE END
+
             // WOLFGATE(EngineCompat) START: v291 added an optional seventh parameter, which Invoke won't default
             _testOverlapArgs[0] = shape;
             _testOverlapArgs[1] = 0;
@@ -165,6 +199,11 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
 
     public void QueueSweep(EntityCoordinates coordinates, TimeSpan time, float radius, float aggression)
     {
+        // WOLFGATE(Cleanup) START: the caller passes a delay, which read as a time on the clock ran every sweep at once
+        time += _timing.CurTime;
+        if (!WGAcceptSweep(ref coordinates, time, radius, aggression))
+            return;
+        // WOLFGATE END
         _sweepQueue.Add((coordinates, time, radius, aggression));
     }
 

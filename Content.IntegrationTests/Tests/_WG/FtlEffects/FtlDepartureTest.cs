@@ -239,8 +239,8 @@ public sealed class FtlDepartureTest
             maps.SetTiles(follower, other.Comp, tiles);
             entities.System<SharedTransformSystem>().SetLocalPosition(follower, new Vector2(1f, 0f));
 
-            var dockA = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(lead, new Vector2(0.5f, 0.5f)));
-            var dockB = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(follower, new Vector2(0.5f, 0.5f)));
+            var dockA = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(lead, new Vector2(0.5f, 0.5f)));
+            var dockB = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(follower, new Vector2(0.5f, 0.5f)));
             entities.System<DockingSystem>().Dock((dockA, entities.GetComponent<DockingComponent>(dockA)),
                 (dockB, entities.GetComponent<DockingComponent>(dockB)));
             var convoy = new HashSet<EntityUid>();
@@ -347,7 +347,7 @@ public sealed class FtlDepartureTest
 
         await server.WaitPost(() =>
         {
-            viewer = entities.SpawnEntity(null, new EntityCoordinates(target.MapUid, new Vector2(50, 55)));
+            viewer = entities.SpawnAttachedTo(null, new EntityCoordinates(target.MapUid, new Vector2(50, 55)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
         });
         await pair.RunTicksSync(10);
@@ -359,7 +359,7 @@ public sealed class FtlDepartureTest
                 (new Vector2i(0, 0), new Tile(1)),
                 (new Vector2i(0, 1), new Tile(1)),
             });
-            cargo = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(shuttle, new Vector2(0.5f, 0.5f)));
+            cargo = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(shuttle, new Vector2(0.5f, 0.5f)));
             Assert.That(shuttles.TryAddFTLDestination(target.MapId, true, out _), Is.True);
             shuttles.FTLToCoordinates(shuttle, entities.GetComponent<ShuttleComponent>(shuttle),
                 new EntityCoordinates(target.MapUid, new Vector2(50, 50)), Angle.Zero,

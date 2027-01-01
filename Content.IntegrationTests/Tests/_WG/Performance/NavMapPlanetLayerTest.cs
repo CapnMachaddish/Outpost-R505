@@ -27,7 +27,7 @@ public sealed class NavMapPlanetLayerTest
 
         await server.WaitAssertion(() =>
         {
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
 
             var layer = maps.CreateGridEntity(testMap.MapId);
             maps.SetTile(layer, layer.Comp, Vector2i.Zero, new Tile(1));

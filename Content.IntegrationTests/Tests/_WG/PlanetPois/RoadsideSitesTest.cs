@@ -1,6 +1,5 @@
 #nullable enable
 using System.Linq;
-using Content.Shared._WG.PlanetPois;
 using Content.Shared._WG.Traders;
 using Content.Shared.Light.Components;
 using Robust.Shared.EntitySerialization.Systems;
@@ -12,16 +11,17 @@ using Robust.Shared.Utility;
 namespace Content.IntegrationTests.Tests._WG.PlanetPois;
 
 /// <summary>
-/// The mechanic's garage and the roadside inn are roadside sites on the paved worlds, always on Verda, and each loads as
-/// one roofed grid with its trader behind his counter.
+/// The mechanic's garage, the roadside inn and the gas station each load as one roofed grid with its trader, behind a
+/// counter where they have one. Which worlds place them, and how often, is up to the tables.
 /// </summary>
 [TestFixture]
 public sealed class RoadsideSitesTest
 {
-    private static readonly (string Path, string Trader)[] Sites =
+    private static readonly (string Path, string Trader, bool Counter)[] Sites =
     {
-        ("/Maps/_WG/PlanetPois/mechanic_shop.yml", "WGPoiMechanic"),
-        ("/Maps/_WG/PlanetPois/roadside_inn.yml", "WGPoiInnkeeper"),
+        ("/Maps/_WG/PlanetPois/mechanic_shop.yml", "WGPoiMechanic", true),
+        ("/Maps/_WG/PlanetPois/roadside_inn.yml", "WGPoiInnkeeper", true),
+        ("/Maps/_WG/PlanetPois/verda_gas_station.yml", "WGPoiFuelTrader", false),
     };
 
     [Test]
@@ -33,16 +33,8 @@ public sealed class RoadsideSitesTest
 
         await server.WaitAssertion(() =>
         {
-            foreach (var (path, trader) in Sites)
+            foreach (var (path, trader, counter) in Sites)
             {
-                var verda = server.ProtoMan.Index<WGPlanetPoiTablePrototype>("WGPoisAsclepiu").Entries.Where(entry => entry.MapPath == path).ToList();
-                var merak = server.ProtoMan.Index<WGPlanetPoiTablePrototype>("WGPoisMerak").Entries.Where(entry => entry.MapPath == path).ToList();
-                Assert.That(verda, Has.Count.EqualTo(1), $"Verda has no entry for {path}.");
-                Assert.That(merak, Has.Count.EqualTo(1), $"Merak has no entry for {path}.");
-                Assert.That(verda[0].MinCount, Is.EqualTo(1), $"Verda doesn't always place {path}.");
-                Assert.That(merak[0].MaxCount, Is.EqualTo(1), $"Merak may place {path} more than once.");
-                Assert.That(verda[0].Connection, Is.EqualTo(WGPlanetPoiConnection.Through), $"{path} should sit on its own stretch of road.");
-
                 var maps = server.System<SharedMapSystem>();
                 maps.CreateMap(out var mapId);
                 Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(mapId, new ResPath(path), out var grid), Is.True, path);
@@ -63,7 +55,8 @@ public sealed class RoadsideSitesTest
                                     && entMan.GetComponent<TransformComponent>(found.Item2.Owner).GridUid == grid.Value.Owner)
                     .ToList();
                 Assert.That(traders, Has.Count.EqualTo(1), $"{path} should hold one {trader}.");
-                Assert.That(traders[0].Item1.Table, Is.Not.Null, $"The {trader} in {path} has no counter to trade over.");
+                if (counter)
+                    Assert.That(traders[0].Item1.Table, Is.Not.Null, $"The {trader} in {path} has no counter to trade over.");
                 maps.DeleteMap(mapId);
             }
         });
@@ -72,7 +65,7 @@ public sealed class RoadsideSitesTest
     }
 
     [Test]
-    public async Task HospitalLoadsWholeOnVerda()
+    public async Task HospitalLoadsWhole()
     {
         const string path = "/Maps/_WG/PlanetPois/planetary_hospital.yml";
 
@@ -82,10 +75,6 @@ public sealed class RoadsideSitesTest
 
         await server.WaitAssertion(() =>
         {
-            var entry = server.ProtoMan.Index<WGPlanetPoiTablePrototype>("WGPoisAsclepiu").Entries.Single(found => found.MapPath == path);
-            Assert.That(entry.MinCount, Is.EqualTo(1), "Verda doesn't always place the hospital.");
-            Assert.That(entry.Connection, Is.EqualTo(WGPlanetPoiConnection.Through), "The hospital should sit on its own stretch of road.");
-
             var maps = server.System<SharedMapSystem>();
             maps.CreateMap(out var mapId);
             Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(mapId, new ResPath(path), out var grid), Is.True);

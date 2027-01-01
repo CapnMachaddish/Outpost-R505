@@ -5,10 +5,10 @@
         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
             <BoxContainer Orientation="Vertical" Margin="8">
                 <CheckBox Name="ReducedMotionCheckBox" Text="{Loc 'ui-options-reduced-motion'}" />
-                <!-- WOLFGATE(DarkFlash): photosensitivity option -->
-                <CheckBox Name="DarkFlashCheckBox" Text="{Loc 'ui-options-wg-dark-flash'}" ToolTip="{Loc 'ui-options-wg-dark-flash-tooltip'}" />
                 <CheckBox Name="EnableColorNameCheckBox" Text="{Loc 'ui-options-enable-color-name'}" />
                 <CheckBox Name="ColorblindFriendlyCheckBox" Text="{Loc 'ui-options-colorblind-friendly'}" />
+                <!-- WOLFGATE(HoldToAttack): holding the button repeats swings and semi-automatic shots -->
+                <CheckBox Name="HoldToAttackCheckBox" Text="{Loc 'wg-options-hold-to-attack'}" ToolTip="{Loc 'wg-options-hold-to-attack-tooltip'}" />
                 <ui:OptionSlider Name="ScreenShakeIntensitySlider" Title="{Loc 'ui-options-screen-shake-intensity'}" />
                 <ui:OptionSlider Name="ChatWindowOpacitySlider" Title="{Loc 'ui-options-chat-window-opacity'}" />
                 <ui:OptionSlider Name="SpeechBubbleTextOpacitySlider" Title="{Loc 'ui-options-speech-bubble-text-opacity'}" />

@@ -1,0 +1,34 @@
+# The sky behind Vallum's pocket: one bank of smoke, shown once, with its own thin cold stars.
+
+- type: parallax
+  id: WGPocketSkyVallum
+  layers:
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/Parallaxes/layer1.png"
+      slowness: 0.998046875
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/TrenchWar/Parallaxes/vallum.png"
+      slowness: 0.9996
+      scale: "2, 2"
+      tiled: false
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/TrenchWar/Parallaxes/vallum_stars.png"
+      slowness: 0.9955
+      scale: "1, 1"
+    - texture:
+        !type:ImageParallaxTextureSource
+        path: "/Textures/_WG/TrenchWar/Parallaxes/vallum_bright.png"
+      slowness: 0.9992
+      scale: "2, 2"
+      tiled: false
+  layersLQ:
+    - texture:
+        !type:GeneratedParallaxTextureSource
+        id: ""
+        configPath: "/Prototypes/Parallaxes/parallax_config.toml"
+        slowness: 0.875
+  layersLQUseHQ: false

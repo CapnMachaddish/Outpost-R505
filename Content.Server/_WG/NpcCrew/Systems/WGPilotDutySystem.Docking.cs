@@ -38,6 +38,9 @@ public sealed partial class WGPilotDutySystem
     /// <summary>Seconds before planning again after an attempt ended without a usable pair.</summary>
     private const float PlanRetryDelay = 5f;
 
+    /// <summary>Seconds before looking again when every port was taken or blocked, so a ship in the way can leave.</summary>
+    private const float BlockedRetryDelay = 20f;
+
     /// <summary>Touching the target's hull with the docks this close is the docks mating, not a collision.</summary>
     private const float PortContactRange = 2.5f;
 
@@ -49,9 +52,11 @@ public sealed partial class WGPilotDutySystem
     /// <summary>
     /// Picks a free dock pair whose approach lane touches no grid but the two, nearest standoff first. The lane is the
     /// box our grid sweeps from its final pose out <paramref name="standoff"/> metres along the target dock's normal.
-    /// With <paramref name="onlyDock"/>, only that dock of the target is considered.
+    /// With <paramref name="onlyDock"/>, only that dock of the target is considered; those in <paramref name="skip"/>
+    /// never are.
     /// </summary>
-    public bool TryPlanDock(EntityUid grid, EntityUid target, float standoff, out WGDockPlan plan, EntityUid? onlyDock = null)
+    public bool TryPlanDock(EntityUid grid, EntityUid target, float standoff, out WGDockPlan plan, EntityUid? onlyDock = null,
+        IReadOnlySet<EntityUid>? skip = null)
     {
         plan = default;
         var gridXform = Transform(grid);
@@ -80,6 +85,7 @@ public sealed partial class WGPilotDutySystem
             {
                 if (theirs.Comp.Docked
                     || onlyDock != null && theirs.Owner != onlyDock
+                    || skip != null && skip.Contains(theirs.Owner)
                     || _docking.GetDockingConfig(grid, target, own, own.Comp, theirs, theirs.Comp) is not { } config)
                 {
                     continue;
@@ -253,8 +259,9 @@ public sealed partial class WGPilotDutySystem
 
                 var hitElsewhere = collision is { } hit
                                    && (hit != target || PortDistance(plan) > PortContactRange);
+                // The last attempt ends back at the standoff, where the pilot gives up; before that he tries another port.
                 if (hitElsewhere || duty.DockPhaseTime >= duty.DockCreepTimeout)
-                    AbortDock(ent, WGDockPhase.Approach);
+                    AbortDock(ent, duty.DockAttempts + 1 < duty.DockMaxAttempts ? WGDockPhase.None : WGDockPhase.Approach);
                 break;
         }
     }
@@ -271,23 +278,46 @@ public sealed partial class WGPilotDutySystem
             return;
         }
 
-        if (duty.DockAttempts > 0 && duty.DockPhaseTime < PlanRetryDelay)
+        if (duty.DockAttempts > 0 && duty.DockPhaseTime < (duty.DockBlocked ? BlockedRetryDelay : PlanRetryDelay))
             return;
 
-        if (!TryPlanDock(grid, target, duty.DockStandoff, out var plan))
+        if (!TryPlanFreshDock(duty, grid, target, out var plan))
         {
+            duty.DockBlocked = true;
             duty.DockAttempts++;
             duty.DockPhaseTime = 0f;
             return;
         }
 
+        duty.DockBlocked = false;
         duty.DockPlan = plan;
         SetDockPhase(ent, WGDockPhase.Approach);
     }
 
-    /// <summary>Counts a failed attempt and goes back: Approach retries the pair, None plans another.</summary>
+    /// <summary>
+    /// Plans for a port no attempt has failed at yet, or for any once those are all that is left: the nearest one is
+    /// otherwise picked again every time, however often it has failed.
+    /// </summary>
+    public bool TryPlanFreshDock(WGPilotDutyComponent duty, EntityUid grid, EntityUid target, out WGDockPlan plan)
+    {
+        if (TryPlanDock(grid, target, duty.DockStandoff, out plan, skip: duty.FailedDocks))
+            return true;
+
+        if (duty.FailedDocks.Count == 0)
+            return false;
+
+        duty.FailedDocks.Clear();
+        return TryPlanDock(grid, target, duty.DockStandoff, out plan);
+    }
+
+    /// <summary>
+    /// Counts a failed attempt, remembers its port and goes back: Approach retries the pair, None plans another.
+    /// </summary>
     private void AbortDock(Entity<WGPilotDutyComponent> ent, WGDockPhase phase)
     {
+        if (ent.Comp.DockPlan is { } failed)
+            ent.Comp.FailedDocks.Add(failed.TargetDock);
+
         ent.Comp.DockAttempts++;
         SetDockPhase(ent, phase);
     }
@@ -381,6 +411,8 @@ public sealed partial class WGPilotDutySystem
         duty.DockPhaseTime = 0f;
         duty.DockPlan = null;
         duty.DockCollision = null;
+        duty.FailedDocks.Clear();
+        duty.DockBlocked = false;
         duty.AbsentCrewWaited = 0f;
         duty.NextAbsentCheck = TimeSpan.Zero;
     }

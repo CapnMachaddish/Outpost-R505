@@ -7,6 +7,7 @@ using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Player;
 
 namespace Content.Server._WG.Planets.Hop;
 
@@ -47,6 +48,7 @@ public sealed partial class WGPlanetHopSystem
         _shuttle.LeaveNoFTLBehind((hull, xform), oldMatrix, fromMap);
 
         var mainPos = _transform.GetWorldPosition(hull);
+        hop.HoldPosition = mainPos;
 
         foreach (var rider in riders)
         {
@@ -97,6 +99,9 @@ public sealed partial class WGPlanetHopSystem
 
         var riders = hop.Riders.FindAll(rider => !TerminatingOrDeleted(rider.Grid));
 
+        // Whoever stepped off is measured from where the hull is now; it may have drifted or turned on the hold map.
+        var (heldAt, heldRotation) = _transform.GetWorldPositionRotation(hull);
+
         // The ring and the clear check measure the hull at the pose it will land in.
         _transform.SetWorldRotation(hull, hop.Angle);
         var spot = FindSpot(hull, riders, landing, landing == hop.TargetMap ? hop.Target : hop.Origin, hop.Angle);
@@ -112,6 +117,10 @@ public sealed partial class WGPlanetHopSystem
 
         var arrival = _audio.PlayPvs(_arrivalSound, hull);
         _audio.SetGridAudio(arrival);
+
+        // After the flattening, which would crush whoever comes out against the hull.
+        var (landedAt, landedRotation) = _transform.GetWorldPositionRotation(hull);
+        Disembark(hop, landing, heldAt, heldRotation, landedAt, landedRotation);
 
         var now = _timing.CurTime;
         Release(hull, hop);
@@ -133,6 +142,7 @@ public sealed partial class WGPlanetHopSystem
 
             // The hull's own place is empty; the riders hold their offsets from it.
             Place(null, riders, landing, hop.Target, hop.Angle);
+            Disembark(hop, landing, hop.HoldPosition, Angle.Zero, hop.Target, hop.Angle);
         }
 
         Release(hull, hop);
@@ -169,6 +179,47 @@ public sealed partial class WGPlanetHopSystem
 
         if (hull is { } head)
             _docking.RedockDocks(head);
+    }
+
+    /// <summary>
+    /// Brings out what is on the hold map but no part of the hop, such as crew blown off the deck, ghosts or a piece that
+    /// broke off, to the same place beside the hull. Deleting the hold map would delete them with it. From and to are
+    /// the hull's pose on the hold map and where it comes out.
+    /// </summary>
+    private void Disembark(WGPlanetHopComponent hop, EntityUid landing, Vector2 from, Angle fromRotation, Vector2 to,
+        Angle toRotation)
+    {
+        // At a round's end the hold map goes first and takes the hull with it.
+        if (hop.HoldMap is not { } holdMap || TerminatingOrDeleted(holdMap))
+            return;
+
+        var strays = new List<EntityUid>();
+        var children = Transform(holdMap).ChildEnumerator;
+
+        while (children.MoveNext(out var child))
+        {
+            // Sounds and the like have no body and go with the map.
+            if (!TerminatingOrDeleted(child)
+                && (HasComp<PhysicsComponent>(child) || HasComp<MapGridComponent>(child) || HasComp<ActorComponent>(child)))
+            {
+                strays.Add(child);
+            }
+        }
+
+        var turn = toRotation - fromRotation;
+
+        foreach (var stray in strays)
+        {
+            var xform = Transform(stray);
+            var (position, rotation) = _transform.GetWorldPositionRotation(xform);
+            var beside = new EntityCoordinates(landing, to + turn.RotateVec(position - from));
+
+            _transform.SetCoordinates(stray, xform, beside, rotation: (rotation + turn).Reduced());
+            Settle(stray);
+
+            if (HasComp<MapGridComponent>(stray))
+                _docking.RedockDocks(stray);
+        }
     }
 
     /// <summary>At rest, thrusters off, physics back on.</summary>
@@ -235,7 +286,8 @@ public sealed partial class WGPlanetHopSystem
             RemComp<WGPlanetHopComponent>(hull);
         }
 
-        if (!keepMap && hop.HoldMap is { } holdMap && TryComp<MapComponent>(holdMap, out var hold))
+        // The hull may be going because its hold map is, as at a round's end.
+        if (!keepMap && hop.HoldMap is { } holdMap && !TerminatingOrDeleted(holdMap) && TryComp<MapComponent>(holdMap, out var hold))
             _maps.DeleteMap(hold.MapId);
 
         hop.HoldMap = null;

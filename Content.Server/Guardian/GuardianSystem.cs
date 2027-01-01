@@ -60,7 +60,7 @@ namespace Content.Server.Guardian
             SubscribeLocalEvent<GuardianComponent, AttackAttemptEvent>(OnGuardianAttackAttempt);
         }
 
-        private void OnGuardianShutdown(EntityUid uid, GuardianComponent component, ComponentShutdown args)
+        private void OnGuardianShutdown(EntityUid uid, GuardianComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             var host = component.Host;
             component.Host = null;
@@ -123,7 +123,7 @@ namespace Content.Server.Guardian
             _actionSystem.AddAction(uid, ref component.ActionEntity, component.Action);
         }
 
-        private void OnHostShutdown(EntityUid uid, GuardianHostComponent component, ComponentShutdown args)
+        private void OnHostShutdown(EntityUid uid, GuardianHostComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             if (component.HostedGuardian is not {} guardian)
                 return;

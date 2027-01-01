@@ -1,5 +1,6 @@
 using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Projectiles;
 using Content.Shared.Station.Components;
 using Content.Shared.Weapons.Ranged.Components;
@@ -28,6 +29,22 @@ public sealed class WGDeletedRefStateSystem : EntitySystem
         SubscribeLocalEvent<ShipGuestAccessComponent, ComponentHandleState>(OnGuestHandleState);
         SubscribeLocalEvent<StationDataComponent, ComponentGetState>(OnStationGetState);
         SubscribeLocalEvent<StationDataComponent, ComponentHandleState>(OnStationHandleState);
+        SubscribeLocalEvent<ContainedSolutionComponent, ComponentGetState>(OnSolutionGetState);
+        SubscribeLocalEvent<ContainedSolutionComponent, ComponentHandleState>(OnSolutionHandleState);
+    }
+
+    private void OnSolutionGetState(Entity<ContainedSolutionComponent> ent, ref ComponentGetState args)
+    {
+        args.State = new WGContainedSolutionState(Live(ent.Comp.Container) ?? NetEntity.Invalid, ent.Comp.ContainerName);
+    }
+
+    private void OnSolutionHandleState(Entity<ContainedSolutionComponent> ent, ref ComponentHandleState args)
+    {
+        if (args.Current is not WGContainedSolutionState state)
+            return;
+
+        ent.Comp.Container = EnsureEntity<ContainedSolutionComponent>(state.Container, ent);
+        ent.Comp.ContainerName = state.Name;
     }
 
     private void OnProjectileGetState(Entity<ProjectileComponent> ent, ref ComponentGetState args)
@@ -129,6 +146,13 @@ public sealed class WGProjectileState(Angle angle, NetEntity? shooter, NetEntity
     public readonly NetEntity? Weapon = weapon;
     public readonly bool IgnoreShooter = ignoreShooter;
     public readonly bool ProjectileSpent = projectileSpent;
+}
+
+[Serializable, NetSerializable]
+public sealed class WGContainedSolutionState(NetEntity container, string name) : ComponentState
+{
+    public readonly NetEntity Container = container;
+    public readonly string Name = name;
 }
 
 [Serializable, NetSerializable]

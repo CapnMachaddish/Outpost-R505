@@ -25,6 +25,37 @@ public enum WolfmedConsciousness : byte
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class WolfmedConsciousnessComponent : Component
 {
+    /// <summary>Current equipment reading.</summary>
+    [AutoNetworkedField]
+    public WolfmedReading Reading = new(WolfmedCondition.Functional, 100);
+
+    /// <summary>Weighted injury against the incapacitation threshold.</summary>
+    [ViewVariables]
+    public float Trauma;
+
+    /// <summary>Held until treated below the recovery threshold.</summary>
+    [ViewVariables]
+    public bool TraumaLocked;
+
+    /// <summary>Overloads since the last substantial repair.</summary>
+    [ViewVariables]
+    public int Overloads;
+
+    /// <summary>End of a manual reboot.</summary>
+    [ViewVariables]
+    public TimeSpan ManualRebootUntil;
+
+    /// <summary>Whether nearby observers have heard the wake cue.</summary>
+    [ViewVariables]
+    public bool WakeAnnounced;
+
+    /// <summary>Whether the current faint has already been extended.</summary>
+    public bool FaintExtended;
+
+    /// <summary>End of the coordination penalty.</summary>
+    [ViewVariables]
+    public TimeSpan RecoveryUntil;
+
     [AutoNetworkedField]
     public WolfmedConsciousness State = WolfmedConsciousness.Up;
 
@@ -72,19 +103,25 @@ public sealed partial class WolfmedConsciousnessComponent : Component
     [AutoNetworkedField]
     public bool Heartless;
 
+    /// <summary>
+    /// The suffix of this species' own medical words, where it has them: the analyzer and the explanation card read a
+    /// key with "-{Words}" appended in place of the plain one (WolfmedVitalsText.Worded). The lungless Moyo says
+    /// "deep-blue starved" where the plain words say "no oxygen", and nothing where they say "Not breathing".
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string? Words;
+
     /// <summary>M1a: the input that sets the current state (plan §5.1). None while Up.</summary>
-    [AutoNetworkedField]
-    public WolfmedCause Cause = WolfmedCause.None;
+    public WolfmedCause Cause => Reading.Cause;
 
     /// <summary>M1a: the sub-source behind <see cref="Cause"/>: the hypoxia drain, arrest trigger or shutdown reason.</summary>
-    [AutoNetworkedField]
-    public WolfmedCauseSource CauseSource = WolfmedCauseSource.None;
+    public WolfmedCauseSource CauseSource => Reading.Source;
 
     /// <summary>M1a: every other input that meets the current state's line and so also holds the body.</summary>
     [AutoNetworkedField]
     public WolfmedCauseFlags Blockers = WolfmedCauseFlags.None;
 
-    /// <summary>Server: the running pain faint ends here. Never moved later once set (plan §3.1).</summary>
+    /// <summary>Server: the running pain faint ends here. A fresh injury can extend it once.</summary>
     [ViewVariables]
     public TimeSpan? PainFaintUntil;
 
@@ -103,7 +140,17 @@ public sealed partial class WolfmedConsciousnessComponent : Component
     [ViewVariables]
     public float PainFaintBaseline;
 
-    /// <summary>Server: no new faint starts before this, whatever the pain does.</summary>
+    /// <summary>Physical trauma at the faint transition, to separate new hits from ongoing fire.</summary>
+    public float FaintTraumaBaseline;
+
+    /// <summary>
+    /// Server: summed pain the fire had brought when it last burned, with what its burns have yet to put back, so pain
+    /// it left isn't taken for a fresh injury.
+    /// </summary>
+    [ViewVariables]
+    public float PainFaintFireLevel;
+
+    /// <summary>Server: only a significant fresh increase bypasses this deadline.</summary>
     [ViewVariables]
     public TimeSpan PainFaintCooldownUntil;
 
@@ -164,14 +211,14 @@ public sealed partial class WolfmedConsciousnessComponent : Component
     /// Server: the body has been on its feet at least once. A body still being assembled has no legs yet,
     /// which reads as both legs gone, and the dwell must not hold a crewman down before they ever stood up.
     /// </summary>
-    [ViewVariables]
+    [DataField]
     public bool WasUp;
 
     /// <summary>
     /// Server: the body has had a working leg at least once. Until then a missing pair of legs is a body
     /// still being assembled, and downing it played the body-fall sound on every spawn.
     /// </summary>
-    [ViewVariables]
+    [DataField]
     public bool HadLegs;
 }
 
@@ -194,3 +241,7 @@ public sealed partial class WolfmedDownedComponent : Component
     [ViewVariables]
     public bool Dropped;
 }
+
+/// <summary>Brief movement and coordination penalty after waking.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class WolfmedRecoveringComponent : Component;

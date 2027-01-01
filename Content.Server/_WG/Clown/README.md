@@ -31,6 +31,10 @@ Entry points: `JugglingSystem`, `BalloonTwistingSystem`, `ClownFontSystem`, and 
 - [`Content.Client/_WG/Clown/BalloonStringOverlay.cs`](../../../Content.Client/_WG/Clown/BalloonStringOverlay.cs)
 - [`Content.Client/_WG/Clown/JugglingOverlay.cs`](../../../Content.Client/_WG/Clown/JugglingOverlay.cs)
 
+### Integration tests
+
+- [`Content.IntegrationTests/Tests/_WG/Clown/BalloonStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clown/BalloonStockTest.cs)
+
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Clown/balloon_animals.yml`](../../../Resources/Prototypes/_WG/Clown/balloon_animals.yml)
@@ -50,7 +54,7 @@ Entry points: `JugglingSystem`, `BalloonTwistingSystem`, `ClownFontSystem`, and 
 ## Non-modular edits
 
 - [`Resources/Fonts/ComicNeue`](../../../Resources/Fonts/ComicNeue): Comic Neue font and its OFL licence for the Clown trait speech.
-- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/cuddlycritter.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/cuddlycritter.yml)
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/cuddlycritter.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/cuddlycritter.yml): long balloons for balloon animals
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
 
 <!-- WOLFGATE-GENERATED END -->

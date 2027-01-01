@@ -19,7 +19,9 @@ public sealed partial class AutoLinkSystem : EntitySystem
     {
         var xform = Transform(uid);
 
-        var query = EntityQueryEnumerator<AutoLinkReceiverComponent>();
+        // WOLFGATE: a loaded grid is map-initialised while paused, which hid every receiver on it from this query
+        // var query = EntityQueryEnumerator<AutoLinkReceiverComponent>();
+        var query = AllEntityQuery<AutoLinkReceiverComponent>();
         while (query.MoveNext(out var receiverUid, out var receiver))
         {
             if (receiver.AutoLinkChannel != component.AutoLinkChannel)
@@ -28,6 +30,10 @@ public sealed partial class AutoLinkSystem : EntitySystem
             var rxXform = Transform(receiverUid);
 
             if (rxXform.GridUid != xform.GridUid)
+                continue;
+
+            // WOLFGATE: links the mapper saved stay as they are; linking the defaults would replace them
+            if (_deviceLinkSystem.GetLinks(uid, receiverUid).Count > 0)
                 continue;
 
             _deviceLinkSystem.LinkDefaults(null, uid, receiverUid);

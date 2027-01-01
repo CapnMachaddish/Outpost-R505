@@ -201,8 +201,9 @@
                         <Label Text="{Loc 'lathe-menu-quantity-hint'}" StyleClasses="LabelSubText" VerticalAlignment="Center" />
                     </BoxContainer>
                     <BoxContainer Orientation="Horizontal" HorizontalExpand="True" SeparationOverride="12">
-                        <CheckBox Name="LoopCheckbox" HorizontalExpand="True" Text="{Loc 'lathe-menu-loop'}" />
-                        <CheckBox Name="SkipCheckbox" HorizontalExpand="True" Text="{Loc 'lathe-menu-skip'}" />
+                        <!-- Neither expands: a checkbox is clickable over its whole width -->
+                        <CheckBox Name="LoopCheckbox" Text="{Loc 'lathe-menu-loop'}" />
+                        <CheckBox Name="SkipCheckbox" Text="{Loc 'lathe-menu-skip'}" />
                     </BoxContainer>
                 </BoxContainer>
             </PanelContainer>

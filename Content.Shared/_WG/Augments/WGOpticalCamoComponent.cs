@@ -42,6 +42,10 @@ public sealed partial class WGOpticalCamoComponent : Component
     /// <summary>When the camouflage runs out, while it is on.</summary>
     [ViewVariables]
     public TimeSpan? EndsAt;
+
+    /// <summary>Whether the last strip was hidden by the camouflage alone, so its victim feels it.</summary>
+    [ViewVariables]
+    public bool StripFelt;
 }
 
 public sealed partial class WGToggleOpticalCamoEvent : InstantActionEvent;

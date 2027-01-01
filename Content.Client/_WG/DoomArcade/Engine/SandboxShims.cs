@@ -64,9 +64,13 @@ namespace Content.Client._WG.DoomArcade.Engine
             this.folder = folder;
         }
 
-        public bool Exists(string path) => store != null && store.Exists(folder / Path.GetFileName(path));
+        public bool Exists(string path) => store != null && (store.Exists(SavePath(path)) || store.Exists(OldPath(path)));
 
-        public byte[] ReadAllBytes(string path) => store.ReadAllBytes(folder / Path.GetFileName(path));
+        public byte[] ReadAllBytes(string path)
+        {
+            var save = SavePath(path);
+            return store.ReadAllBytes(store.Exists(save) ? save : OldPath(path));
+        }
 
         public void WriteAllBytes(string path, byte[] data, int length)
         {
@@ -74,9 +78,15 @@ namespace Content.Client._WG.DoomArcade.Engine
                 return;
 
             store.CreateDir(folder);
-            using var file = store.OpenWrite(folder / Path.GetFileName(path));
+            using var file = store.OpenWrite(SavePath(path));
             file.Write(data, 0, length);
         }
+
+        // The engine only lets a client save certain file types, and .dsg isn't one.
+        private ResPath SavePath(string path) => folder / string.Concat(Path.GetFileNameWithoutExtension(path), ".sav");
+
+        // Saves made before that limit.
+        private ResPath OldPath(string path) => folder / Path.GetFileName(path);
     }
 
     /// <summary>A pair of values; System.Tuple is not in the sandbox.</summary>

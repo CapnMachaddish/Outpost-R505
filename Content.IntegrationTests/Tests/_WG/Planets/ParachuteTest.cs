@@ -29,7 +29,7 @@ public sealed class ParachuteTest
 
         await pair.Server.WaitPost(() =>
         {
-            mob = em.SpawnEntity("MobHuman", new EntityCoordinates(layers[^1], new Vector2(0.5f)));
+            mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(layers[^1], new Vector2(0.5f)));
             em.RunMapInit(mob, em.GetComponent<MetaDataComponent>(mob));
             em.EnsureComponent<WGParachutedComponent>(mob);
             pair.Server.System<SharedTransformSystem>().SetCoordinates(mob,
@@ -80,8 +80,8 @@ public sealed class ParachuteTest
         await server.WaitAssertion(() =>
         {
             var chutes = server.System<WGParachuteSystem>();
-            var user = em.SpawnEntity("MobHuman", map.GridCoords);
-            var crate = em.SpawnEntity("CrateGenericSteel", map.GridCoords);
+            var user = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var crate = em.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
             var worn = em.EnsureComponent<WGParachutedComponent>(crate);
 
             worn.Deployed = true;

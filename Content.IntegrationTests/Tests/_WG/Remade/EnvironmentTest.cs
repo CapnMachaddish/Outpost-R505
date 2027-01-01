@@ -39,7 +39,7 @@ public sealed class EnvironmentTest
 {
     private static EntityUid SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var scion = entMan.SpawnEntity("WGMonolithScion", at);
+        var scion = entMan.SpawnAttachedTo("WGMonolithScion", at);
         entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
         entMan.GetComponent<WGMonolithComponent>(scion).Resonance = resonance;
         return scion;
@@ -91,11 +91,11 @@ public sealed class EnvironmentTest
         {
             CorruptionTest.LayDeck(pair, map, 12);
             // A ghost's body: the test map is a vacuum, and a body that needs air is dead long before the decor has grown.
-            var watcher = entMan.SpawnEntity("MobObserver", At(map, -3, -3));
+            var watcher = entMan.SpawnAttachedTo("MobObserver", At(map, -3, -3));
             server.PlayerMan.SetAttachedEntity(pair.Player!, watcher);
             // A console and a vent, so veins and a glyph screen have something to cover.
-            entMan.SpawnEntity("ComputerAlert", At(map, 3, 3));
-            entMan.SpawnEntity("GasVentPump", At(map, -4, 3));
+            entMan.SpawnAttachedTo("ComputerAlert", At(map, 3, 3));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, -4, 3));
             scion = SpawnScion(entMan, At(map, 0, 0), 80f);
         });
 
@@ -174,11 +174,11 @@ public sealed class EnvironmentTest
                 var wallX = ((x % 10) + 10) % 10 == 0;
                 var wallY = ((y % 10) + 10) % 10 == 0;
                 if (wallX && wallY)
-                    entMan.SpawnEntity("WallSolid", At(map, x, y));
+                    entMan.SpawnAttachedTo("WallSolid", At(map, x, y));
                 else if (wallX)
-                    entMan.SpawnEntity(((y % 10) + 10) % 10 == 5 ? "Airlock" : "WallSolid", At(map, x, y));
+                    entMan.SpawnAttachedTo(((y % 10) + 10) % 10 == 5 ? "Airlock" : "WallSolid", At(map, x, y));
                 else if (wallY)
-                    entMan.SpawnEntity(((x % 10) + 10) % 10 == 5 ? "Airlock" : "WallSolid", At(map, x, y));
+                    entMan.SpawnAttachedTo(((x % 10) + 10) % 10 == 5 ? "Airlock" : "WallSolid", At(map, x, y));
             }
 
             hull = corruption.HullTiles(map.Grid.Owner);
@@ -243,8 +243,8 @@ public sealed class EnvironmentTest
 
             EntityUid Load(float x, bool poisoned, out EntityUid tray)
             {
-                tray = entMan.SpawnEntity("Morgue", At(map, x, -4));
-                var corpse = entMan.SpawnEntity("MobHuman", At(map, x, -8));
+                tray = entMan.SpawnAttachedTo("Morgue", At(map, x, -4));
+                var corpse = entMan.SpawnAttachedTo("MobHuman", At(map, x, -8));
                 entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
                 if (poisoned)
                     entMan.AddComponent<WGNecrotoxinProtectedComponent>(corpse);
@@ -278,10 +278,11 @@ public sealed class EnvironmentTest
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
 
-        // Well inside the 90 seconds of lying on corruption, and the tray comes open.
-        var limit = 20;
+        // Well inside the 90 seconds of lying on corruption, and the tray comes open. A tick at a time, as the Remade walks
+        // off as soon as it is up.
+        var limit = 20 * 60;
         for (var i = 0; i < limit && !entMan.Deleted(body); i++)
-            await pair.RunTicksSync(60);
+            await pair.RunTicksSync(1);
 
         var elapsed = TimeSpan.Zero;
         await server.WaitAssertion(() =>
@@ -294,8 +295,8 @@ public sealed class EnvironmentTest
             Assert.That(remade, Has.Count.EqualTo(1), "no Remade climbed out.");
             var transforms = entMan.System<SharedTransformSystem>();
             var away = (transforms.GetWorldPosition(remade[0]) - transforms.GetWorldPosition(morgue)).Length();
-            // It may already have taken a step by the time we look.
-            Assert.That(away, Is.LessThan(5f), "the Remade didn't come out at the tray.");
+            // The body falls out in front of the tray.
+            Assert.That(away, Is.LessThan(2.5f), "the Remade didn't come out at the tray.");
             Assert.That(entMan.GetComponent<WGRemadeComponent>(remade[0]).Source, Is.EqualTo(scion), "it didn't answer to the stone.");
             Assert.That(entMan.GetComponent<EntityStorageComponent>(safeMorgue).Open, Is.False, "the protected tray burst too.");
             Assert.That(entMan.Deleted(safeBody), Is.False);
@@ -336,9 +337,9 @@ public sealed class EnvironmentTest
             crewman = SpawnCrewman(pair, At(map, 10, -20));
             scion = SpawnScion(entMan, At(map, -18, -18), 60f);
             // Both out of the crewman's sight, one far corner to the far side, one vent in between for the rattle.
-            origin = entMan.SpawnEntity("GasVentPump", At(map, -20, 21));
-            entMan.SpawnEntity("GasVentPump", At(map, 9, 9));
-            exit = entMan.SpawnEntity("GasVentPump", At(map, 16, 0));
+            origin = entMan.SpawnAttachedTo("GasVentPump", At(map, -20, 21));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 9, 9));
+            exit = entMan.SpawnAttachedTo("GasVentPump", At(map, 16, 0));
             directorSystem.ForgetVents();
         });
 
@@ -404,10 +405,10 @@ public sealed class EnvironmentTest
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
             scion = SpawnScion(entMan, At(map, -18, -18), 60f);
-            origin = entMan.SpawnEntity("GasVentPump", At(map, -20, 21));
-            lair = entMan.SpawnEntity("GasVentPump", At(map, 16, 0));
+            origin = entMan.SpawnAttachedTo("GasVentPump", At(map, -20, 21));
+            lair = entMan.SpawnAttachedTo("GasVentPump", At(map, 16, 0));
             directorSystem.ForgetVents();
-            leaper = entMan.SpawnEntity("WGRemadeLeaper", entMan.GetComponent<TransformComponent>(origin).Coordinates);
+            leaper = entMan.SpawnAttachedTo("WGRemadeLeaper", entMan.GetComponent<TransformComponent>(origin).Coordinates);
             directorSystem.Enlist(leaper, scion);
             Assert.That(directorSystem.TryVentTravel(leaper, origin, lair), Is.True, "the leaper wouldn't enter the vents.");
             entMan.GetComponent<WGRemadeVentTripComponent>(leaper).Ambush = true;
@@ -518,7 +519,7 @@ public sealed class EnvironmentTest
         // A hunter far from the stone, busy with something else.
         await server.WaitPost(() =>
         {
-            stray = entMan.SpawnEntity("WGRemadeSlasher", At(map, -18, 12));
+            stray = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, -18, 12));
             entMan.System<WGRemadeDirectorSystem>().Enlist(stray, scion);
         });
 
@@ -585,12 +586,12 @@ public sealed class EnvironmentTest
             // The only crewman is far off and can't see any of it, but near enough to keep the Director and the Remade awake.
             SpawnCrewman(pair, At(map, 20, -20));
             scion = SpawnScion(entMan, At(map, -18, -18), 60f);
-            corpse = entMan.SpawnEntity("MobHuman", At(map, -8, 12));
+            corpse = entMan.SpawnAttachedTo("MobHuman", At(map, -8, 12));
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
-            ventIn = entMan.SpawnEntity("GasVentPump", At(map, -6, 12));
-            exit = entMan.SpawnEntity("GasVentPump", At(map, 8, 14));
-            tray = entMan.SpawnEntity("Morgue", At(map, 8, 10));
-            hauler = entMan.SpawnEntity("WGRemadeSlasher", At(map, -12, 12));
+            ventIn = entMan.SpawnAttachedTo("GasVentPump", At(map, -6, 12));
+            exit = entMan.SpawnAttachedTo("GasVentPump", At(map, 8, 14));
+            tray = entMan.SpawnAttachedTo("Morgue", At(map, 8, 10));
+            hauler = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, -12, 12));
             directorSystem.Enlist(hauler, scion);
             directorSystem.ForgetVents();
         });
@@ -607,6 +608,8 @@ public sealed class EnvironmentTest
         {
             Assert.That(started, Is.True, "the Director wouldn't send anyone for the corpse.");
             Assert.That(entMan.HasComponent<WGRemadeHaulComponent>(hauler), Is.True);
+            // The body can shift after the order. The hauler must follow it to its new position.
+            transforms.SetCoordinates(corpse, At(map, -8, 14));
         });
 
         var state = entMan.GetComponent<WGVentStateComponent>(scion);
@@ -654,8 +657,8 @@ public sealed class EnvironmentTest
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, -18, -18));
             scion = SpawnScion(entMan, At(map, -20, 20), 0f);
-            tray = entMan.SpawnEntity("Morgue", At(map, 4, 0));
-            fake = entMan.SpawnEntity("WGRemadeSlasher", At(map, 4, 0));
+            tray = entMan.SpawnAttachedTo("Morgue", At(map, 4, 0));
+            fake = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, 4, 0));
             directorSystem.Enlist(fake, scion);
             directorSystem.PlayDead(fake);
             Assert.That(directorSystem.HideInTray(fake, tray), Is.True, "the fake wouldn't go into the tray.");

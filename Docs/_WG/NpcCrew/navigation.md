@@ -12,7 +12,7 @@ world speed. Orbiting a moving target uses the same extra speed allowance. Physi
 the engine's own speed limit still apply. Braking retains full authority even when acceleration is reduced.
 
 Hold captures a fixed map position. Inside its drift tolerance it brakes; outside it returns toward the anchor
-until it reaches the smaller return tolerance. Taking the helm again or changing settings retains that anchor.
+until it reaches the smaller return tolerance. Taking the shuttle console again or changing settings retains that anchor.
 Docking intentionally permits hull contact only in the final docking corridor. Changing the standoff distance
 during approach or settling replans the approach; a final creep already underway keeps its chosen dock pair.
 

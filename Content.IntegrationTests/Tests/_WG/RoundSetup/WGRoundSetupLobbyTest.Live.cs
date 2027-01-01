@@ -73,7 +73,7 @@ public sealed partial class WGRoundSetupLobbyTest
                 {
                     var name = player == host ? "Crew Leader" : player == recruit ? "New Recruit" : "Drifter";
                     ticker.PlayerJoinGame(player, silent: true);
-                    var body = em.SpawnEntity("MobHuman", map.GridCoords);
+                    var body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
                     minds.TransferTo(minds.CreateMind(player.UserId, name), body);
                 }
             });

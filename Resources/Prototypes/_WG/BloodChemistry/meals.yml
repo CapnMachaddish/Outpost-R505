@@ -1,0 +1,361 @@
+# Blood meals: what each blood does to something that drinks it. Every chemistry's blood reagent belongs to exactly one
+# meal (WGBloodMealSystem logs one that doesn't). Boon and cost effects run once a second while they last, so each is a
+# per-tick effect: a status effect or speed change that outlasts the second, or a small heal. Durations are the
+# caller's. The two special meals, WGBloodMealAnimal and WGBloodMealUnknown, are found by ID.
+
+- type: damageModifierSet
+  id: WGBloodMealCoboglobin
+  coefficients:
+    Radiation: 0.6
+
+# Species bloods.
+
+- type: wgBloodMeal
+  id: WGBloodMealHaemoglobin
+  reagents: [ Blood ]
+  fill: 1
+  satiates: true
+  taste: wg-blood-meal-haemoglobin-taste
+
+- type: wgBloodMeal
+  id: WGBloodMealArgentaglobin
+  reagents: [ DarkBlood ]
+  fill: 0.8
+  taste: wg-blood-meal-argentaglobin-taste
+  boonName: wg-blood-meal-argentaglobin-boon
+  costName: wg-blood-meal-argentaglobin-cost
+  boonComponents:
+  - type: NightVision
+    enabled: true
+    action: ActionToggleNightVision
+    phosphorColor: "#C8B4FF"
+  boon:
+  - !type:HealthChange
+    conditions:
+    - !type:WGLightExposure
+      max: 0.8
+    damage:
+      groups:
+        Brute: -0.1
+        Burn: -0.1
+  costComponents:
+  - type: WGMoyoAbyssalSight
+    flashMultiplier: 1.5
+  cost:
+  - !type:MovespeedModifier
+    conditions:
+    - !type:WGLightExposure
+      min: 5
+    walkSpeedModifier: 0.85
+    sprintSpeedModifier: 0.85
+
+- type: wgBloodMeal
+  id: WGBloodMealHaemocyanin
+  reagents: [ CopperBlood ]
+  fill: 0.75
+  taste: wg-blood-meal-haemocyanin-taste
+  boonName: wg-blood-meal-haemocyanin-boon
+  costName: wg-blood-meal-haemocyanin-cost
+  boonComponents:
+  - type: WGBloodMealInsulation
+    heatingCoefficient: 0.5
+    coolingCoefficient: 0.5
+  costComponents:
+  - type: WGBloodMealDrainModifier
+    multiplier: 1.5
+
+# The boon warms a body below 300 K (27 C) and mends cold damage; the cost lets heat in half as fast again.
+- type: wgBloodMeal
+  id: WGBloodMealAmmonoglobin
+  reagents: [ AmmoniaBlood, AvaliBlood ]
+  fill: 0.7
+  taste: wg-blood-meal-ammonoglobin-taste
+  boonName: wg-blood-meal-ammonoglobin-boon
+  costName: wg-blood-meal-ammonoglobin-cost
+  boon:
+  - !type:AdjustTemperature
+    conditions:
+    - !type:Temperature
+      max: 300
+    amount: 4000
+  - !type:HealthChange
+    damage:
+      types:
+        Cold: -0.5
+  costComponents:
+  - type: WGBloodMealInsulation
+    heatingCoefficient: 1.5
+
+- type: wgBloodMeal
+  id: WGBloodMealAuroglobin
+  reagents: [ ShimmeringBlood ]
+  fill: 0.7
+  taste: wg-blood-meal-auroglobin-taste
+  boonName: wg-blood-meal-auroglobin-boon
+  costName: wg-blood-meal-auroglobin-cost
+  boon:
+  - !type:WolfmedPainRelief
+    tier: Weak
+    strength: 10
+    identifier: WGBloodMeal
+  cost:
+  - !type:GenericStatusEffect
+    key: SeeingRainbows
+    component: SeeingRainbows
+    time: 3
+
+# Sluggish once the body has cooled below 305 K (32 C); a body at rest sits at 310 K.
+- type: wgBloodMeal
+  id: WGBloodMealHaemolymph
+  reagents: [ InsectBlood ]
+  fill: 0.6
+  taste: wg-blood-meal-haemolymph-taste
+  boonName: wg-blood-meal-haemolymph-boon
+  costName: wg-blood-meal-haemolymph-cost
+  boon:
+  - !type:GenericStatusEffect
+    key: RadiationProtection
+    component: RadiationProtection
+    time: 3
+  cost:
+  - !type:MovespeedModifier
+    conditions:
+    - !type:Temperature
+      max: 305
+    walkSpeedModifier: 0.8
+    sprintSpeedModifier: 0.8
+
+# About two vomits in ten minutes.
+- type: wgBloodMeal
+  id: WGBloodMealSulfoglobin
+  reagents: [ GoblinBlood ]
+  fill: 0.5
+  taste: wg-blood-meal-sulfoglobin-taste
+  boonName: wg-blood-meal-sulfoglobin-boon
+  costName: wg-blood-meal-sulfoglobin-cost
+  boon:
+  - !type:HealthChange
+    damage:
+      types:
+        Poison: -0.15
+  costComponents:
+  - type: GoblinAccent
+  cost:
+  - !type:ChemVomit
+    probability: 0.003
+
+- type: wgBloodMeal
+  id: WGBloodMealCytoplasm
+  reagents: [ Slime ]
+  fill: 0.4
+  nausea: 60
+  taste: wg-blood-meal-cytoplasm-taste
+  boonName: wg-blood-meal-cytoplasm-boon
+  costName: wg-blood-meal-cytoplasm-cost
+  boon:
+  - !type:ModifyBleedAmount
+    amount: -0.5
+  cost:
+  - !type:GenericStatusEffect
+    probability: 0.15
+    key: Stutter
+    component: StutteringAccent
+    time: 3
+  - !type:ChemVomit
+    probability: 0.004
+
+- type: wgBloodMeal
+  id: WGBloodMealPhytoglobin
+  reagents: [ Sap ]
+  fill: 0.3
+  taste: wg-blood-meal-phytoglobin-taste
+  boonName: wg-blood-meal-phytoglobin-boon
+  costName: wg-blood-meal-phytoglobin-cost
+  boonComponents:
+  - type: WGBloodMealDrainModifier
+    multiplier: 0.6
+  cost:
+  - !type:MovespeedModifier
+    walkSpeedModifier: 0.85
+    sprintSpeedModifier: 0.85
+
+- type: wgBloodMeal
+  id: WGBloodMealGluten
+  reagents: [ Sugar ]
+  fill: 0.2
+  donorOnly: true # sugar is in every soda: it is only blood in a gingerbread person's veins
+  costFollowsBoon: true
+  taste: wg-blood-meal-gluten-taste
+  boonName: wg-blood-meal-gluten-boon
+  costName: wg-blood-meal-gluten-cost
+  boon:
+  - !type:MovespeedModifier
+    walkSpeedModifier: 1.15
+    sprintSpeedModifier: 1.15
+  cost:
+  - !type:MovespeedModifier
+    walkSpeedModifier: 0.85
+    sprintSpeedModifier: 0.85
+
+# Costs blood rather than giving it, and poisons by the unit drunk.
+- type: wgBloodMeal
+  id: WGBloodMealDeepBlue
+  reagents: [ WGDeepBlue ]
+  fill: -0.5
+  maxBoon: 120
+  taste: wg-blood-meal-deep-blue-taste
+  boonName: wg-blood-meal-deep-blue-boon
+  costName: wg-blood-meal-deep-blue-cost
+  boonComponents:
+  - type: NightVision
+    enabled: true
+    action: ActionToggleNightVision
+    phosphorColor: "#5ad7ff"
+  always:
+  - !type:HealthChange
+    scaleByQuantity: true
+    damage:
+      types:
+        Poison: 0.1
+
+# Bloods any character can pick: a mild echo of each chemistry's natural route.
+
+- type: wgBloodMeal
+  id: WGBloodMealChlorocruorin
+  reagents: [ WGChlorocruorinBlood ]
+  fill: 0.85
+  taste: wg-blood-meal-chlorocruorin-taste
+  boonName: wg-blood-meal-chlorocruorin-boon
+  costName: wg-blood-meal-chlorocruorin-cost
+  boon:
+  - !type:ModifyBleedAmount
+    amount: -0.1
+  costComponents:
+  - type: WGBloodMealDrainModifier
+    multiplier: 1.2
+
+- type: wgBloodMeal
+  id: WGBloodMealHaemerythrin
+  reagents: [ WGHaemerythrinBlood ]
+  fill: 0.85
+  taste: wg-blood-meal-haemerythrin-taste
+  boonName: wg-blood-meal-haemerythrin-boon
+  boon:
+  - !type:HealthChange
+    conditions:
+    - !type:WGResting
+      asleep: true
+    damage:
+      groups:
+        Brute: -0.15
+        Burn: -0.15
+
+- type: wgBloodMeal
+  id: WGBloodMealPinnaglobin
+  reagents: [ WGPinnaglobinBlood ]
+  fill: 0.85
+  taste: wg-blood-meal-pinnaglobin-taste
+  boonName: wg-blood-meal-pinnaglobin-boon
+  boon:
+  - !type:HealthChange
+    conditions:
+    - !type:WGResting
+    damage:
+      groups:
+        Brute: -0.1
+        Burn: -0.1
+
+- type: wgBloodMeal
+  id: WGBloodMealMelanocruorin
+  reagents: [ WGMelanocruorinBlood ]
+  fill: 0.85
+  taste: wg-blood-meal-melanocruorin-taste
+  boonName: wg-blood-meal-melanocruorin-boon
+  boonComponents:
+  - type: WGBloodMealInsulation
+    heatingCoefficient: 0.7
+
+- type: wgBloodMeal
+  id: WGBloodMealCoboglobin
+  reagents: [ WGCoboglobinBlood ]
+  fill: 0.85
+  taste: wg-blood-meal-coboglobin-taste
+  boonName: wg-blood-meal-coboglobin-boon
+  boonComponents:
+  - type: RadiationProtection
+    modifier: WGBloodMealCoboglobin
+
+- type: wgBloodMeal
+  id: WGBloodMealHaemovanadin
+  reagents: [ WGHaemovanadinBlood ]
+  fill: 0.85
+  taste: wg-blood-meal-haemovanadin-taste
+  boonName: wg-blood-meal-haemovanadin-boon
+  boon:
+  - !type:HealthChange
+    damage:
+      types:
+        Caustic: -0.1
+
+- type: wgBloodMeal
+  id: WGBloodMealCryoglobin
+  reagents: [ WGCryoglobinBlood ]
+  fill: 0.85
+  taste: wg-blood-meal-cryoglobin-taste
+  boonName: wg-blood-meal-cryoglobin-boon
+  boonComponents:
+  - type: WGBloodMealInsulation
+    coolingCoefficient: 0.7
+
+# Bloods no chemistry names.
+
+# Universal globin, what a universal globin pack holds. It fills fully by any route, never thin, and has no boon or
+# cost; its price is nausea, 30 per bite's worth (about 27u to a human hemophage), so a 30u pack gives 30u and 30
+# nausea, past the 25 where the stutters and shakes start. A masquerading tumor's ordinary meal adds 10.
+- type: wgBloodMeal
+  id: WGBloodMealUniversalGlobin
+  reagents: [ WGUniversalGlobin ]
+  fill: 1
+  thin: false
+  nausea: 30
+  taste: wg-blood-meal-universal-globin-taste
+
+- type: wgBloodMeal
+  id: WGBloodMealZombie
+  reagents: [ ZombieBlood ]
+  fill: 0
+  nausea: 40
+  taste: wg-blood-meal-zombie-taste
+  costName: wg-blood-meal-zombie-cost
+  always:
+  - !type:HealthChange
+    scaleByQuantity: true
+    damage:
+      types:
+        Poison: 0.2
+  - !type:ChemVomit
+    probability: 0.3
+
+- type: wgBloodMeal
+  id: WGBloodMealHydraulicFluid
+  reagents: [ WGWolfmedHydraulicFluid ]
+  fill: 0
+  refused: true
+  taste: wg-blood-meal-hydraulic-fluid-taste
+
+# Found by ID. Any blood bitten from an animal fills to one human bloodstream at most (300u of the 535.7u pool).
+- type: wgBloodMeal
+  id: WGBloodMealAnimal
+  fill: 0.5
+  cap: 0.56
+  nausea: 40
+  taste: wg-blood-meal-animal-taste
+  costName: wg-blood-meal-animal-cost
+
+# Found by ID, for a blood reagent no meal lists.
+- type: wgBloodMeal
+  id: WGBloodMealUnknown
+  fill: 0.3
+  nausea: 30
+  taste: wg-blood-meal-unknown-taste
+  costName: wg-blood-meal-unknown-cost

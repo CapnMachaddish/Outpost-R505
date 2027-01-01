@@ -7,7 +7,7 @@ namespace Content.Shared._WG.RoundSetup;
 
 /// <summary>The crew starting conditions; Normal is reserved and cannot create a scenario lobby.</summary>
 [Serializable, NetSerializable]
-public enum WGRoundScenario : byte { Normal, Crashlanded, Ship, FactionShip, Doomed, Formed }
+public enum WGRoundScenario : byte { Normal = 0, Crashlanded = 1, Ship = 2, FactionShip = 3, Formed = 5 }
 
 /// <summary>How hard a scenario is to survive, shown on its card.</summary>
 [Serializable, NetSerializable]
@@ -111,7 +111,7 @@ public sealed record WGRoundSetupShipChoice(NetUserId Owner, string OwnerName, W
 
 /// <summary>Only the visible character appearance used by a crew leader portrait.</summary>
 [Serializable, NetSerializable]
-public sealed record WGCrewPortrait(string Name, string Species, Sex Sex, HumanoidCharacterAppearance Appearance);
+public sealed record WGCrewPortrait(string Name, string Species, Sex Sex, HumanoidCharacterAppearance Appearance, string? BodyRig = null);
 
 /// <summary>A sanitized player-lobby listing; codes and requests are sent only to its host.</summary>
 [Serializable, NetSerializable]
@@ -179,7 +179,6 @@ public sealed class WGRoundSetupState : EntityEventArgs
     /// <summary>Host only: companies the crew may fly under.</summary>
     public WGRoundSetupCompany[] FieldCompanies = Array.Empty<WGRoundSetupCompany>();
     public bool CrashlandedAvailable;
-    public bool DoomedAvailable;
     public WGCrewFaction[] Factions = Array.Empty<WGCrewFaction>();
     public int? OwnLobby;
     public WGRoundSetupLobby[] Lobbies = Array.Empty<WGRoundSetupLobby>();

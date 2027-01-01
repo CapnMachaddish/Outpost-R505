@@ -24,6 +24,10 @@ public sealed partial class WGManifestedComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? Body;
 
+    /// <summary>Whether the avatar is drawn in its rest pose. Only one with a <see cref="WGAvatarRestComponent"/> can be.</summary>
+    [DataField, AutoNetworkedField]
+    public bool Resting;
+
     /// <summary>How the observer arrived, and how it leaves.</summary>
     [DataField, AutoNetworkedField]
     public WGEntryStyle EntryStyle;

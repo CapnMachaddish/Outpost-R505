@@ -12,7 +12,7 @@ namespace Content.Client._WG.WolfWeather;
 /// Draws a bolt somewhere in view for a far flash, so the player sees what flashed. A strike near a player spawns its
 /// own bolt on the server.
 /// </summary>
-public sealed class WolfThunderboltSystem : EntitySystem
+public sealed partial class WolfThunderboltSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -63,7 +63,7 @@ public sealed class WolfThunderboltSystem : EntitySystem
             if (tile.Tile.IsEmpty || !_wolfWeather.IsExposed((gridUid, grid, roof), tile))
                 continue;
 
-            return Spawn(FarBolt, _map.GridTileToLocal(gridUid, grid, tile.GridIndices));
+            return SpawnAttachedTo(FarBolt, _map.GridTileToLocal(gridUid, grid, tile.GridIndices));
         }
 
         return null;

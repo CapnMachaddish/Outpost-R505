@@ -3,6 +3,8 @@ using System.Linq;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._EinsteinEngines.Silicon.Components;
+using Content.Shared._WG.LimbTargeting;
+using Content.Shared._WG.Wolfmed.Armor;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Consciousness;
@@ -55,6 +57,7 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!; // M2
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private WolfmedPartArmorSystem _partArmor = default!;
     [Dependency] private PainSystem _pain = default!;
     [Dependency] private WoundSystem _wounds = default!;
     [Dependency] private WolfmedWoundTraitSystem _traits = default!;
@@ -121,8 +124,9 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
     /// <summary>
     /// LOOK2: everything one examiner can see on one patient, head to foot, with only the parts that have
     /// something to show. Public so tests and any other presentation read the findings rather than markup.
+    /// With <paramref name="throughClothes"/> clothing hides nothing, but what only the patient feels stays theirs.
     /// </summary>
-    public WolfmedLookReport? GetLook(EntityUid examined, EntityUid examiner, bool detailed)
+    public WolfmedLookReport? GetLook(EntityUid examined, EntityUid examiner, bool detailed, bool throughClothes = false)
     {
         var self = examined == examiner;
         detailed |= self;
@@ -142,14 +146,14 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
             .ThenBy(part => (int) part.Component.Symmetry)
             .ToList();
 
-        var coverage = self ? null : GetCoverage(examined, profile);
+        var coverage = self || throughClothes ? null : GetCoverage(examined, profile);
         var hidden = false;
         var lines = 0;
 
         foreach (var (part, component) in parts)
         {
             var found = new WolfmedLookPart { Name = PartName(part, component) };
-            var covered = coverage != null && IsCovered(coverage, component.PartType, component.Symmetry);
+            var covered = coverage != null && IsCovered(coverage, part, component.PartType, component.Symmetry);
             hidden |= AddPartFindings(part, self, detailed, covered, profile, found);
             if (found.Findings.Count == 0)
                 continue;
@@ -303,6 +307,24 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
         {
             report.Notes.Add(Loc.GetString("wolfmed-look-lifeless-other", ("target", identity)));
             added++;
+        }
+
+        if (!dead && !arrested && vitals != null && (detailed || !HasComp<WolfmedPlayingDeadComponent>(examined)))
+        {
+            var sign = vitals.Reading.Condition switch
+            {
+                WolfmedCondition.KnockedOut => "wolfmed-look-knockout",
+                WolfmedCondition.Incapacitated => "wolfmed-look-held",
+                WolfmedCondition.Downed when !detailed || machine => "wolfmed-look-downed",
+                WolfmedCondition.Rebooting => "wolfmed-look-reboot",
+                WolfmedCondition.Offline => "wolfmed-look-offline",
+                _ => null,
+            };
+            if (sign != null)
+            {
+                report.Notes.Add(Loc.GetString(sign, ("target", identity)));
+                added++;
+            }
         }
 
         if (machine || !detailed || dead || vitals == null)
@@ -602,11 +624,11 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
     }
 
     /// <summary>What every worn item hides, resolved once per examine.</summary>
-    private List<(HashSet<BodyPartType> Parts, HashSet<BodyPartSymmetry>? Sides)> GetCoverage(
+    private List<(EntityUid Item, HashSet<BodyPartType> Parts, HashSet<BodyPartSymmetry>? Sides)> GetCoverage(
         EntityUid examined,
         WolfmedLookProfilePrototype profile)
     {
-        var coverage = new List<(HashSet<BodyPartType> Parts, HashSet<BodyPartSymmetry>? Sides)>();
+        var coverage = new List<(EntityUid Item, HashSet<BodyPartType> Parts, HashSet<BodyPartSymmetry>? Sides)>();
         if (!_inventory.TryGetContainerSlotEnumerator(examined, out var slots, SlotFlags.WITHOUT_POCKET))
             return coverage;
 
@@ -615,12 +637,12 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
             // Locational armour already says what it protects; ordinary clothing falls back to its slot.
             if (TryComp(item, out ArmorComponent? armor) && armor.Coverage is { Count: > 0 } parts)
             {
-                coverage.Add((parts, armor.CoverageSymmetry));
+                coverage.Add((item, parts, armor.CoverageSymmetry));
                 continue;
             }
 
             if (GetSlotCoverage(profile, slot.SlotFlags) is { } fallback)
-                coverage.Add((fallback, null));
+                coverage.Add((item, fallback, null));
         }
 
         return coverage;
@@ -640,14 +662,15 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
         return null;
     }
 
-    private static bool IsCovered(
-        List<(HashSet<BodyPartType> Parts, HashSet<BodyPartSymmetry>? Sides)> coverage,
+    private bool IsCovered(
+        List<(EntityUid Item, HashSet<BodyPartType> Parts, HashSet<BodyPartSymmetry>? Sides)> coverage,
+        EntityUid part,
         BodyPartType type,
         BodyPartSymmetry symmetry)
     {
-        foreach (var (parts, sides) in coverage)
+        foreach (var (item, parts, sides) in coverage)
         {
-            if (parts.Contains(type) && (sides is not { Count: > 0 } || sides.Contains(symmetry)))
+            if (WolfmedPartArmorSystem.Includes(parts, type, _partArmor.Worn(item, part)) && (sides is not { Count: > 0 } || sides.Contains(symmetry)))
                 return true;
         }
 
@@ -657,7 +680,8 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
     /// <summary>The part's name in the lower case a sentence wants, falling back to the entity's own.</summary>
     public string PartName(EntityUid part, BodyPartComponent component)
     {
-        if (_body.GetTargetBodyPart(component) is not { } target)
+        // A custom body names its own limbs.
+        if (HasComp<WGLimbComponent>(part) || _body.GetTargetBodyPart(component) is not { } target)
             return Name(part);
 
         var key = "wolfmed-look-part-name-" + PartKey(target);
@@ -680,6 +704,7 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
         BodyPartType.Leg => 4,
         BodyPartType.Foot => 5,
         BodyPartType.Tail => 6,
-        _ => 7,
+        BodyPartType.Segment => 7,
+        _ => 8,
     };
 }

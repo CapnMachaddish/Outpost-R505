@@ -100,7 +100,7 @@ public sealed partial class CustomMarkingSystem
         var extras = FindExtras(sprite, parts);
         if (sprite.Comp is { } comp
             && _sprite.LayerMapTryGet(sprite, HumanoidVisualLayers.Eyes, out var index, false)
-            && TryGetPart(comp, index, HumanoidVisualLayers.Eyes, nameof(HumanoidVisualLayers.Eyes), out var eyes))
+            && TryGetPart(comp, index, HumanoidVisualLayers.Eyes, nameof(HumanoidVisualLayers.Eyes), HumanoidVisualLayers.Eyes, out var eyes))
             parts.Add(eyes);
 
         parts.AddRange(extras);
@@ -235,7 +235,7 @@ public sealed partial class CustomMarkingSystem
 
         try
         {
-            return _eraseSprites[name] = _resCache.GetResource<RSIResource>(CustomMarkingResources.PathFor(name), false).RSI;
+            return _eraseSprites[name] = _resources.Load(name, _maker);
         }
         catch (Exception e)
         {

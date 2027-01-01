@@ -1,9 +1,11 @@
 using System.Linq;
+using Content.Server._WG.InnateOrgans;
 using Content.Server.Atmos.Components;
 using Content.Server.Hands.Systems;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared.Preferences.Loadouts.Effects;
 
 namespace Content.Server._WG.RoundSetup;
@@ -11,6 +13,7 @@ namespace Content.Server._WG.RoundSetup;
 public sealed partial class WGCrashScenarioSystem
 {
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private InnateOrganSystem _innateOrgans = default!;
     [Dependency] private StorageSystem _storage = default!;
     [Dependency] private HandsSystem _hands = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
@@ -19,32 +22,33 @@ public sealed partial class WGCrashScenarioSystem
     public void GiveEmergencyEquipment(EntityUid body)
     {
         var coordinates = Transform(body).Coordinates;
-        var bag = Spawn("ClothingBackpackDuffel", coordinates);
+        var bag = SpawnAttachedTo("ClothingBackpackDuffel", coordinates);
         _metadata.SetEntityName(bag, Loc.GetString("wg-round-setup-emergency-kit"));
         _metadata.SetEntityDescription(bag, Loc.GetString("wg-round-setup-emergency-kit-description"));
         var survival = MatchesBreather(body, "NitrogenBreatherNF") ? "BoxSurvivalMonoNitrogenExtended"
+            : MatchesBreather(body, "WGPlasmaBreather") ? "WGBoxSurvivalPlasma"
             : MatchesBreather(body, "WaterBreather") ? "BoxSurvivalMonoVaporExtended" : "BoxSurvivalMonoOxygenExtended";
-        Stow(Spawn(survival, coordinates));
+        Stow(SpawnAttachedTo(survival, coordinates));
         foreach (var supply in new[] { "MedkitFilled", "HandheldHealthAnalyzer", "WelderMini", "Screwdriver", "Wrench", "Wirecutter", "FireExtinguisherMini",
                      "FlashlightLantern", "DrinkWaterBottleFull", "FoodSnackEnergyBar", "HarmonicaInstrument" })
-            Stow(Spawn(supply, coordinates));
+            Stow(SpawnAttachedTo(supply, coordinates));
         var hasSuit = _inventory.TryGetSlotEntity(body, "outerClothing", out var outer);
         if (!hasSuit || !HasComp<PressureProtectionComponent>(outer))
         {
             if (hasSuit && _inventory.TryUnequip(body, "outerClothing", silent: true, force: true))
                 Stow(outer!.Value);
-            var suit = Spawn("ClothingOuterSuitEmergency", coordinates);
+            var suit = SpawnAttachedTo("ClothingOuterSuitEmergency", coordinates);
             if (!_inventory.TryEquip(body, suit, "outerClothing", silent: true, force: true))
                 Stow(suit);
         }
         if (!_inventory.TryGetSlotEntity(body, "mask", out _))
         {
-            var mask = Spawn("ClothingMaskBreath", coordinates);
+            var mask = SpawnAttachedTo("ClothingMaskBreath", coordinates);
             if (!_inventory.TryEquip(body, mask, "mask", silent: true, force: true))
                 Stow(mask);
         }
         else
-            Stow(Spawn("ClothingMaskBreath", coordinates));
+            Stow(SpawnAttachedTo("ClothingMaskBreath", coordinates));
         if (!_inventory.TryEquip(body, bag, "back", silent: true, force: true))
             _hands.TryPickupAnyHand(body, bag);
 
@@ -57,6 +61,6 @@ public sealed partial class WGCrashScenarioSystem
 
     private bool MatchesBreather(EntityUid body, string group) =>
         TryComp<HumanoidAppearanceComponent>(body, out var appearance) &&
-        _prototypes.Index<LoadoutEffectGroupPrototype>(group).Effects.OfType<SpeciesLoadoutEffect>()
-            .Any(effect => effect.Species.Contains(appearance.Species));
+        _prototypes.Index<LoadoutEffectGroupPrototype>(group).Effects.OfType<WGBreathesLoadoutEffect>()
+            .Any(effect => effect.Matches(appearance.Species, _innateOrgans.Breathes(body)));
 }

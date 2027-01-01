@@ -53,7 +53,10 @@ public partial class SharedGunSystem
 
     private void OnRevolverGetAmmoCount(EntityUid uid, RevolverAmmoProviderComponent component, ref GetAmmoCountEvent args)
     {
-        args.Count += GetRevolverCount(component);
+        // WOLFGATE(Augments) START: rounds left to fire; the smartlink's count included spent casings
+        // args.Count += GetRevolverCount(component);
+        args.Count += GetRevolverUnspentCount(component);
+        // WOLFGATE END
         args.Capacity += component.Capacity;
     }
 
@@ -107,7 +110,7 @@ public partial class SharedGunSystem
     // NOTE: closely resembles OnBallisticAmmoFillDoAfter except for bullet count check - redundancy could be removed.
     private void OnRevolverAmmoFillDoAfter(EntityUid uid, RevolverAmmoProviderComponent component, AmmoFillDoAfterEvent args)
     {
-        if (Deleted(args.Target))
+        if (args.Cancelled || Deleted(args.Target)) // WOLFGATE(Weapons): a cancelled transfer still moved rounds
             return;
 
         BallisticAmmoProviderComponent? ballisticTarget;
@@ -203,7 +206,8 @@ public partial class SharedGunSystem
         args.State = new RevolverAmmoProviderComponentState
         {
             CurrentIndex = component.CurrentIndex,
-            AmmoSlots = GetNetEntityList(component.AmmoSlots),
+            // AmmoSlots = GetNetEntityList(component.AmmoSlots),
+            AmmoSlots = WGNetAmmoSlots(component.AmmoSlots), // WOLFGATE(LiveFixes): a round deleted in its slot goes out as empty instead of failing to resolve
             Chambers = component.Chambers,
         };
     }
@@ -445,6 +449,14 @@ public partial class SharedGunSystem
                 component.Chambers[i] = null;
                 anyEmpty = true;
             }
+            // WOLFGATE(Weapons) START: a slot can hold a round that is gone or not yet received; clear it without touching it
+            else if (Deleted(slot.Value))
+            {
+                component.AmmoSlots[i] = null;
+                component.Chambers[i] = null;
+                anyEmpty = true;
+            }
+            // WOLFGATE END
             else
             {
                 component.AmmoSlots[i] = null;
@@ -595,7 +607,7 @@ public partial class SharedGunSystem
                 {
                     // Get current cartridge, or spawn a new one if it doesn't exist.
                     EntityUid? ent = component.AmmoSlots[index]!;
-                    if (ent == null)
+                    if (ent == null || Deleted(ent.Value)) // WOLFGATE(Weapons): a round that is gone or not yet received threw on reload, so spawn a fresh one
                     {
                         ent = Spawn(component.FillPrototype, args.Coordinates);
 
@@ -677,6 +689,14 @@ public partial class SharedGunSystem
                 component.Chambers[i] = true;
             }
         }
+
+        // WOLFGATE(LiveFixes) START: a round that was gone when the gun was saved loads as an invalid entity
+        for (var i = 0; i < component.AmmoSlots.Count; i++)
+        {
+            if (component.AmmoSlots[i] is { Valid: false })
+                component.AmmoSlots[i] = null;
+        }
+        // WOLFGATE END
 
         DebugTools.Assert(component.AmmoSlots.Count == component.Capacity);
     }

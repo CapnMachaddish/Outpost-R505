@@ -37,6 +37,7 @@ Entry points: `WGShowerSystem` (toggle, tools, spray, `TrySetOn`), `WGShowerComp
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Showers/MedbayShowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Showers/MedbayShowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Showers/WGShowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Showers/WGShowerTest.cs)
 
 ### Prototypes

@@ -1,4 +1,4 @@
-wg-feedback-button = Report a bug / Suggest
+wg-feedback-button = Report a Bug / Suggest
 wg-feedback-button-tooltip = Report a bug or suggest something
 wg-feedback-window-title = Bug reports and suggestions
 wg-feedback-tab-bug = Bug report
@@ -22,19 +22,31 @@ wg-feedback-severity-minor = Minor
 wg-feedback-severity-major = Major
 wg-feedback-severity-blocking = Can't play
 
+wg-feedback-when = When did it happen?
+wg-feedback-when-now = Just Now
+wg-feedback-when-minutes = A Few Minutes Ago
+wg-feedback-when-earlier = Earlier
+
 wg-feedback-title = Title
 wg-feedback-title-placeholder = One line that says what this is about
 wg-feedback-description-bug = What happened
-wg-feedback-description-bug-placeholder = What went wrong, and what you were doing when it did.
+wg-feedback-description-bug-placeholder = What went wrong? What were you doing at the time?
 wg-feedback-description-suggestion = What you'd like, and why
-wg-feedback-description-suggestion-placeholder = What should be added or changed, and what it would be good for.
+wg-feedback-description-suggestion-placeholder = What would you change, and why?
 wg-feedback-steps = How to make it happen again
 wg-feedback-steps-placeholder = 1. ...
 wg-feedback-expected = What you expected instead
 wg-feedback-expected-placeholder = Leave empty if it's obvious.
 
-wg-feedback-screenshot = Send a screenshot of the game as it was when you opened this
-wg-feedback-attached-note = [color=#999999]Sent with it: your character, where you are, what is around you, the build, and recent errors from your game and the server.[/color]
+wg-feedback-screenshot = Include a screenshot taken when you opened this form
+wg-feedback-screenshot-late = Include a screenshot from when you began to write
+wg-feedback-attached-note = [color=#999999]A report carries your account, your character, what is around you, and your game's version and settings. It also carries the errors of your game and the server and the admin log's lines about you, { $when ->
+    [earlier] from as far back as they go
+   *[other] from { $minutes } minutes before you started this report
+} until you send it.[/color]
+wg-feedback-draft-note = You haven't sent this one yet.
+wg-feedback-draft-discard = Discard Draft
+wg-feedback-draft-discard-warning = This empties the form, and you can't get the text back.
 wg-feedback-submit = Send
 wg-feedback-sending = Sending...
 wg-feedback-sent = [color=#7fd17f]Sent as #{ $id }. Thank you.[/color]
@@ -63,9 +75,19 @@ wg-feedback-status-accepted = Accepted
 wg-feedback-status-declined = Declined
 wg-feedback-status-read = Read
 wg-feedback-status-resolved = Resolved
+wg-feedback-status-withdrawn = Withdrawn
 wg-feedback-entry-header = [bold]#{ $id }[/bold] [color=#999999]{ $kind }, { $date }[/color] [color={ $color }][bold]{ $status }[/bold][/color]
 wg-feedback-entry-title = { $title }
 wg-feedback-entry-staff = [color=#8fb7e0]Staff: { $message }[/color]
+
+wg-feedback-withdraw-open = Withdraw...
+wg-feedback-withdraw-tooltip = Take this report back, if it is fixed or you no longer want it looked at.
+wg-feedback-withdraw-reason = Reason, if you want to give one
+wg-feedback-withdraw = Withdraw
+wg-feedback-withdraw-warning = Staff still see the report, marked withdrawn. Only they can reopen it.
+wg-feedback-withdraw-error-cooldown = Wait a second before you withdraw another report.
+wg-feedback-withdraw-error-failed = The server couldn't withdraw that report. Try again later.
+wg-feedback-withdraw-error-refresh = The server couldn't load your reports. Open My reports again to see them.
 
 wg-feedback-notice-title = Report update
 wg-feedback-notice-intro = Staff have looked at what you sent in.
@@ -78,8 +100,8 @@ wg-feedback-entry-kind-bug = Bug report
 wg-feedback-entry-kind-suggestion = Suggestion
 wg-feedback-entry-kind-survey = Shift survey
 
-wg-feedback-survey-chip = [bold]How was your shift?[/bold] Tell us in a few clicks. Staff read every answer.
-wg-feedback-survey-chip-leaving = [bold]Before you go: how was your shift?[/bold] Tell us in a few clicks.
+wg-feedback-survey-chip = [bold]How was your shift?[/bold] Staff read every response.
+wg-feedback-survey-chip-leaving = [bold]How was your shift?[/bold]
 wg-feedback-survey-chip-give = Give feedback
 wg-feedback-survey-chip-later = Not now
 wg-feedback-survey-chip-leave = Leave now
@@ -94,10 +116,10 @@ wg-feedback-survey-rating-3 = 3
 wg-feedback-survey-rating-4 = 4
 wg-feedback-survey-rating-5 = 5
 wg-feedback-survey-issues = Did you run into any issues?
-wg-feedback-survey-issues-placeholder = Bugs, things that broke, anything that didn't work.
+wg-feedback-survey-issues-placeholder = Did anything break or behave unexpectedly?
 wg-feedback-survey-frustrations = Did anything frustrate you?
 wg-feedback-survey-frustrations-placeholder = Anything that annoyed you or got in the way.
-wg-feedback-survey-note = [color=#999999]Staff can answer you; you'll see it under My reports in the game menu.[/color]
+wg-feedback-survey-note = [color=#999999]Check My reports in the game menu for replies from staff.[/color]
 wg-feedback-survey-sent = [color=#7fd17f]Sent as #{ $id }. Thank you.[/color]
 wg-feedback-survey-stored-title = Shift survey: { $rating }/{ $max }
 wg-feedback-error-rating = Pick how much you enjoyed it.

@@ -81,7 +81,7 @@ public sealed class XenoarchEntityTableTest
             {
                 for (var i = 0; i < 20; i++)
                 {
-                    var uid = entities.SpawnEntity(proto, new EntityCoordinates(mapUid, i * 3, 0));
+                    var uid = entities.SpawnAttachedTo(proto, new EntityCoordinates(mapUid, i * 3, 0));
                     var comp = entities.GetComponent<XenoArtifactComponent>(uid);
                     var nodes = artifacts.GetAllNodes((uid, comp)).ToList();
 

@@ -64,6 +64,11 @@
       maxSoundDistance: 7
       sounds:
         collection: Paracusia
+      # WOLFGATE(Traits) START: now and then a voice, about one sound in twenty
+      rareSounds:
+        collection: WGParacusiaVoices
+      rareChance: 0.05
+      # WOLFGATE END
 
 - type: trait
   id: PainNumbness
@@ -72,3 +77,5 @@
   category: Disabilities
   components:
   - type: PainNumbness
+# WOLFGATE(Wolfmed): pain the body can't feel still Downs and faints it.
+  - type: WolfmedNumbTrait

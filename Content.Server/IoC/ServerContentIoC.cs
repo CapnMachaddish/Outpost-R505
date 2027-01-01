@@ -60,7 +60,10 @@ namespace Content.Server.IoC
             IoCManager.Register<RulesManager, RulesManager>();
             IoCManager.Register<IBanManager, BanManager>();
             IoCManager.Register<ContentNetworkResourceManager>();
+            IoCManager.Register<_WG.JoinSteps.JoinStepsManager>(); // WOLFGATE(JoinSteps): counts the steps of joining
             IoCManager.Register<_WG.JoinProgress.JoinProgressManager>(); // WOLFGATE(JoinProgress): tells joining clients their download size
+            IoCManager.Register<_WG.JoinQueue.JoinQueueManager>(); // WOLFGATE(JoinQueue): holds players a full server has no slot for
+            IoCManager.Register<_WG.SideServer.WGSideServerManager>(); // WOLFGATE(SideServer): shares the database with another server
             IoCManager.Register<IAdminNotesManager, AdminNotesManager>();
             IoCManager.Register<GhostKickManager>();
             IoCManager.Register<ISharedAdminLogManager, AdminLogManager>();

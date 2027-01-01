@@ -1,0 +1,63 @@
+# A flag needs both hands, slows its bearer, and rolls in the wind when dropped. Raised, by its own side carrying
+# it or planted, it steadies that side within range. The client draws the staff and cloth of a raised flag.
+- type: alert
+  id: WGUnderColours
+  icons:
+  - sprite: /Textures/_WG/BattleFlags/alert.rsi
+    state: colours
+  name: wg-battle-flag-alert-name
+  description: wg-battle-flag-alert-desc
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: WGBattleFlagBase
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+      map: [ "base" ]
+  - type: Item
+    size: Ginormous
+  - type: MultiHandedItem
+  - type: HeldSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.85
+    mirrorClothingModifier: false
+  - type: WindPushable
+    factor: 1.5
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WGBattleFlagVisuals.Planted:
+        base:
+          True: { state: planted }
+          False: { state: icon }
+
+- type: entity
+  parent: WGBattleFlagBase
+  id: WGBattleFlagTsf
+  components:
+  - type: Sprite
+    sprite: _WG/BattleFlags/tsf.rsi
+  - type: WGBattleFlag
+    companies: [ TSF, TSFHighComm ]
+    cloth: /Textures/_WG/BattleFlags/cloth_tsf.png
+    # Drill: marines under their colours hold steadier and work faster.
+    staminaCoefficient: 0.7
+    painSuppression: 25
+    doAfterMultiplier: 0.85
+
+- type: entity
+  parent: WGBattleFlagBase
+  id: WGBattleFlagPdv
+  components:
+  - type: Sprite
+    sprite: _WG/BattleFlags/pdv.rsi
+  - type: WGBattleFlag
+    companies: [ PDV, PDVHighComm ]
+    cloth: /Textures/_WG/BattleFlags/cloth_pdv.png
+    # Fervour: the Vanguard under its sun runs faster and feels less.
+    staminaCoefficient: 0.85
+    painSuppression: 40
+    speedModifier: 1.08

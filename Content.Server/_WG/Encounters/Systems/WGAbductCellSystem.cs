@@ -36,6 +36,7 @@ public sealed partial class WGAbductCellSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGCrewPlannerSystem _planner = default!;
+    [Dependency] private WGCrewSystem _crew = default!;
 
     private readonly HashSet<Entity<AirlockComponent>> _doorsNear = new();
     private readonly HashSet<Entity<WGCrewComponent>> _crewNear = new();
@@ -108,7 +109,7 @@ public sealed partial class WGAbductCellSystem : EntitySystem
 
     /// <summary>
     /// Shuts and bolts the cell's door once no living crewman is left inside. One look: called again until true.
-    /// A door left bolted open is unbolted first.
+    /// A door left bolted open is unbolted first. A crewman who would stay inside is sent out first.
     /// </summary>
     public bool Seal(EntityUid cell)
     {
@@ -118,11 +119,18 @@ public sealed partial class WGAbductCellSystem : EntitySystem
         var at = Transform(cell).Coordinates;
         _crewNear.Clear();
         _lookup.GetEntitiesInRange(at, comp.DoorRange, _crewNear);
+        var blocked = false;
         foreach (var crew in _crewNear)
         {
-            if (_mobs.IsAlive(crew))
-                return false;
+            if (!_mobs.IsAlive(crew))
+                continue;
+
+            SendOut(crew, at, comp.DoorRange);
+            blocked = true;
         }
+
+        if (blocked)
+            return false;
 
         var sealedUp = true;
         _doorsNear.Clear();
@@ -145,6 +153,38 @@ public sealed partial class WGAbductCellSystem : EntitySystem
         }
 
         return sealedUp;
+    }
+
+    /// <summary>
+    /// Posts a crewman standing in the cell somewhere clear of it, if he would otherwise stay: one whose post is by the
+    /// door is close enough to it in the cell not to walk back, and the door never shut on him.
+    /// </summary>
+    private void SendOut(Entity<WGCrewComponent> crew, EntityCoordinates cell, float doorRange)
+    {
+        var xform = Transform(crew);
+        if (crew.Comp.Post is { } post && !_transform.InRange(post, xform.Coordinates, crew.Comp.PostLeaveRange)
+            || xform.GridUid is not { } grid)
+            return;
+
+        var clear = doorRange + crew.Comp.PostLeaveRange;
+        var from = _transform.ToMapCoordinates(xform.Coordinates).Position;
+        EntityCoordinates? best = null;
+        var bestDistance = float.MaxValue;
+        foreach (var deck in _planner.DeckPosts(grid))
+        {
+            if (_transform.InRange(deck.Coordinates, cell, clear))
+                continue;
+
+            var distance = (_transform.ToMapCoordinates(deck.Coordinates).Position - from).LengthSquared();
+            if (distance >= bestDistance)
+                continue;
+
+            best = deck.Coordinates;
+            bestDistance = distance;
+        }
+
+        if (best != null)
+            _crew.SetPost((crew.Owner, crew.Comp), best);
     }
 
     /// <summary>Leaves the cell's door bolted open and the chair off the hook: anyone can walk in and out.</summary>

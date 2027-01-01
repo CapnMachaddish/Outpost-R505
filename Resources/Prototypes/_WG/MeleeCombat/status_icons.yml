@@ -1,0 +1,24 @@
+# Melee states shown over a fighter's head, so both sides read the opening.
+- type: wgMeleeIcon
+  id: WGMeleeIconExposed
+  priority: 3
+  locationPreference: Left
+  icon:
+    sprite: /Textures/_WG/MeleeCombat/status_icons.rsi
+    state: exposed
+
+- type: wgMeleeIcon
+  id: WGMeleeIconVulnerable
+  priority: 3
+  locationPreference: Left
+  icon:
+    sprite: /Textures/_WG/MeleeCombat/status_icons.rsi
+    state: vulnerable
+
+- type: wgMeleeIcon
+  id: WGMeleeIconRiposte
+  priority: 3
+  locationPreference: Left
+  icon:
+    sprite: /Textures/_WG/MeleeCombat/status_icons.rsi
+    state: riposte

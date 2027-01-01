@@ -61,7 +61,7 @@ public sealed class CustomMarkingSpeciesTest
                 count++;
                 var profile = HumanoidCharacterProfile.DefaultWithSpecies(species.ID)
                     .WithCustomMarkings(new List<CustomMarking> { new(Hash, CustomMarkingPlacement.Skin) });
-                var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+                var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
                 humanoids.LoadProfile(doll, profile);
                 var sprite = entMan.GetComponent<SpriteComponent>(doll);
                 if (!sprites.LayerMapTryGet((doll, sprite), CustomMarkingSystem.LayerKey(0), out _, false))

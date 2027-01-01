@@ -47,6 +47,7 @@ wolfmed-autodoc-parttype-hand = hand
 wolfmed-autodoc-parttype-leg = leg
 wolfmed-autodoc-parttype-foot = foot
 wolfmed-autodoc-parttype-tail = tail
+wolfmed-autodoc-parttype-segment = body segment
 
 # The organ an insert surgery asks for, keyed by the organ component the surgery's condition names.
 wolfmed-autodoc-organ-brain = brain

@@ -1,6 +1,10 @@
 using Content.Server._Mono.Temperature.Components;
 using Content.Server._Mono.Temperature.Systems;
 using Content.Server._WG.Dormancy;
+using Content.Server._WG.Liquids;
+using Content.Server.Atmos.Components;
+using Content.Server.Temperature.Systems;
+using Content.Shared.Inventory;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
@@ -35,11 +39,13 @@ namespace Content.Server._WG.Warmth;
 public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private WGSeaSpillSystem _liquids = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private TemperatureSystem _heat = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private WGDormancySystem _dormancy = default!;
     [Dependency] private EntityRadiusHeaterSystem _heaters = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -82,9 +88,6 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
     private const float VacuumMoles = 0.5f;
 
     private readonly WGTickBuckets _due = new();
-    private readonly HashSet<Entity<EntityRadiusHeaterComponent>> _fires = new();
-    private readonly HashSet<EntityUid> _heaterMaps = new();
-    private TimeSpan _nextHeaterScan;
 
     // Cached cvars, kept current by Subs.CVar.
     private float _windChillPerSpeed;
@@ -96,6 +99,10 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
     public override void Initialize()
     {
         base.Initialize();
+
+        // Both take a new body on the same tick. Read before its core is, a chilled skin counted as a chilled core.
+        UpdatesAfter.Add(typeof(WolfmedBodyTemperatureSystem));
+
         Subs.CVar(Cfg, WGWarmthCVars.WindChillPerSpeed, value => _windChillPerSpeed = value, true);
         Subs.CVar(Cfg, WGWarmthCVars.WindChillMax, value => _windChillMax = value, true);
         Subs.CVar(Cfg, WGWarmthCVars.WetCooling, value => _wetCooling = value, true);
@@ -106,12 +113,6 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         SubscribeLocalEvent<WGWarmthComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<WGWarmthComponent, PlayerAttachedEvent>(OnPlayerAttached);
         InitializeClothing();
-    }
-
-    /// <summary>A new heater may be on a map the last scan found empty.</summary>
-    private void OnHeaterStartup(Entity<EntityRadiusHeaterComponent> ent, ref ComponentStartup args)
-    {
-        _nextHeaterScan = TimeSpan.Zero;
     }
 
     /// <summary>A player taking over a body gets its warmth as it stands, since an unplayed body sends none.</summary>
@@ -160,13 +161,21 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         int? here = air is { } mix && mix.TotalMoles > VacuumMoles
             ? (int) MathF.Round(TemperatureHelpers.KelvinToCelsius(mix.Temperature))
             : null;
+        var open = IsOpen(body, xform, out var wetting, out var wind);
+        if (_liquids.Immersion(body, out var fraction) is { } bath && !Sealed(body))
+        {
+            wetting = MathF.Max(wetting, fraction * 0.25f);
+            var delta = Math.Clamp((bath - temperature.CurrentTemperature) * 0.004f, -0.5f, 0.5f);
+            _heat.ChangeHeat(body, delta * fraction * seconds * _heat.GetHeatCapacity(body, temperature), temperature: temperature);
+            if (fraction >= 0.5f)
+                here = (int) MathF.Round(TemperatureHelpers.KelvinToCelsius(bath));
+        }
         if (comp.HereCelsius != here)
         {
             comp.HereCelsius = here;
             dirty = true;
         }
 
-        var open = IsOpen(body, xform, out var wetting, out var wind);
         comp.WindChill = open && wind > 0f
             ? MathF.Min(1f + wind * _windChillPerSpeed,
                 MathF.Max(1f, _windChillMax))
@@ -195,7 +204,7 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         if (!args.IsInDetailsRange || ent.Comp.Wetness < 0.2f)
             return;
 
-        var id = ent.Comp.Wetness >= 0.6f ? "wg-warmth-examine-soaked" : "wg-warmth-examine-damp";
+        var id = ent.Comp.Soaked ? "wg-warmth-examine-soaked" : "wg-warmth-examine-damp";
         args.PushMarkup(Loc.GetString(id, ("target", Identity.Entity(ent, EntityManager))));
     }
 
@@ -237,6 +246,36 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         return true;
     }
 
+    /// <summary>Whether a pressure suit with a pressure helmet keeps water off the body.</summary>
+    public bool Sealed(EntityUid body) =>
+        _inventory.TryGetSlotEntity(body, "outerClothing", out var suit) && HasComp<PressureProtectionComponent>(suit) &&
+        _inventory.TryGetSlotEntity(body, "head", out var helmet) && HasComp<PressureProtectionComponent>(helmet);
+
+    /// <summary>A full 20-unit splash wets an exposed body as much as four seconds of full immersion.</summary>
+    public void Splash(EntityUid body, float units)
+    {
+        if (units <= 0 || !HasComp<MobStateComponent>(body) || !HasComp<TemperatureComponent>(body) || Sealed(body))
+            return;
+
+        var comp = EnsureComp<WGWarmthComponent>(body);
+        var before = comp.Wetness;
+        comp.Wetness = MathF.Min(1f, before + units / 20f);
+        if (Quantize(before) != Quantize(comp.Wetness))
+            Dirty(body, comp);
+    }
+
+    /// <summary>Leaves a body no wetter than <paramref name="most"/>, for when its water is used for something.</summary>
+    public void DryTo(EntityUid body, float most)
+    {
+        if (!TryComp<WGWarmthComponent>(body, out var comp) || comp.Wetness <= most)
+            return;
+
+        var before = comp.Wetness;
+        comp.Wetness = MathF.Max(0f, most);
+        if (Quantize(before) != Quantize(comp.Wetness))
+            Dirty(body, comp);
+    }
+
     /// <summary>Soaks the body in the open while it rains or snows; otherwise dries it, faster under cover or by a fire.</summary>
     private bool UpdateWetness(EntityUid body, WGWarmthComponent comp, TransformComponent xform, bool open,
         float wetting, float seconds)
@@ -259,48 +298,6 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         }
 
         return Quantize(before) != Quantize(comp.Wetness);
-    }
-
-    /// <summary>Whether a lit fire, or another active radiant heater, reaches the body.</summary>
-    public bool NearFire(TransformComponent xform)
-    {
-        if (xform.MapUid is not { } map || !MapHasHeater(map))
-            return false;
-
-        _fires.Clear();
-        _lookup.GetEntitiesInRange(xform.Coordinates, EntityRadiusHeaterSystem.MaxRadius, _fires);
-        foreach (var fire in _fires)
-        {
-            if (!_heaters.IsActive(fire.Owner, fire.Comp))
-                continue;
-
-            if (xform.Coordinates.TryDistance(EntityManager, Transform(fire.Owner).Coordinates, out var distance) &&
-                distance < fire.Comp.Radius)
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Whether any radiant heater is on the map, from a scan at most a second old; a new heater forces a rescan.
-    /// Most maps have none, which spares their bodies the range lookup.
-    /// </summary>
-    private bool MapHasHeater(EntityUid map)
-    {
-        if (_timing.CurTime >= _nextHeaterScan)
-        {
-            _nextHeaterScan = _timing.CurTime + TickInterval;
-            _heaterMaps.Clear();
-            var heaters = EntityQueryEnumerator<EntityRadiusHeaterComponent, TransformComponent>();
-            while (heaters.MoveNext(out _, out _, out var heaterXform))
-            {
-                if (heaterXform.MapUid is { } heaterMap)
-                    _heaterMaps.Add(heaterMap);
-            }
-        }
-
-        return _heaterMaps.Contains(map);
     }
 
     /// <summary>The body feel, and the warning signs once the cold or heat passes the warning line.</summary>
@@ -411,7 +408,7 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         if (!HasComp<ActorComponent>(body))
             return;
 
-        var id = strain == WGWarmthStrain.Cold ? "wg-warmth-cold-start" : "wg-warmth-heat-start";
+        var id = strain == WGWarmthStrain.Cold ? comp.ColdStart : comp.HeatStart;
         _popup.PopupEntity(Loc.GetString(id), body, body, PopupType.MediumCaution);
         comp.NextSign = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(15f, 25f));
     }
@@ -426,10 +423,9 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         if (now >= comp.NextSign)
         {
             comp.NextSign = now + TimeSpan.FromSeconds(_random.NextFloat(20f, 35f));
-            var id = strain == WGWarmthStrain.Cold
-                ? _random.Pick(ColdSigns)
-                : _random.Pick(HeatSigns);
-            _popup.PopupEntity(Loc.GetString(id), body, body, PopupType.SmallCaution);
+            var signs = strain == WGWarmthStrain.Cold ? comp.ColdSigns : comp.HeatSigns;
+            if (signs.Count > 0)
+                _popup.PopupEntity(Loc.GetString(_random.Pick(signs)), body, body, PopupType.SmallCaution);
         }
 
         if (now < comp.NextVisibleSign)
@@ -442,15 +438,9 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
             return;
         }
 
-        _popup.PopupEntity(Loc.GetString("wg-warmth-sweat-others", ("target", Identity.Entity(body, EntityManager))),
+        _popup.PopupEntity(Loc.GetString(comp.SweatOthers, ("target", Identity.Entity(body, EntityManager))),
             body, Filter.PvsExcept(body), true);
     }
-
-    private static readonly string[] ColdSigns =
-        { "wg-warmth-cold-sign-1", "wg-warmth-cold-sign-2", "wg-warmth-cold-sign-3" };
-
-    private static readonly string[] HeatSigns =
-        { "wg-warmth-heat-sign-1", "wg-warmth-heat-sign-2", "wg-warmth-heat-sign-3" };
 
     /// <summary>A share rounded to the 5% steps the client is told about.</summary>
     private static int Quantize(float share) => (int) MathF.Round(share * 20f);

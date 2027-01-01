@@ -35,4 +35,7 @@ wg-cavern-stairs-refused-hull = A ship is parked on the ground above.
 wg-cavern-stairs-refused-built = Something is built on the ground above.
 wg-cavern-stairs-refused-exit = There is no clear ground at the top of the stairs. Try facing them another way.
 wg-cavern-stairs-examine-open = They lead up to the surface.
+wg-cavern-stairs-up = Footsteps climb the stairs!
+wg-cavern-stairs-down = Footsteps descend the stairs!
+wg-cavern-stairs-return = You need a moment before turning back.
 wg-cavern-stairs-examine-blocked = Something overhead blocks the way up.

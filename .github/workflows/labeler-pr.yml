@@ -15,4 +15,4 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/labeler@v5
+    - uses: actions/labeler@v6 # WOLFGATE(Ci): v5 runs on a Node version GitHub dropped

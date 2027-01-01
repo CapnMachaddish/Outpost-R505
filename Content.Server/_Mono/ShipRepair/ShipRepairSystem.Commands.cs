@@ -78,6 +78,7 @@ public sealed partial class ShipRepairSystem
                 var protoId = data.EntityPalette[spec.ProtoIndex];
                 var spawned = Spawn(protoId, coords);
                 _transform.SetLocalRotation(spawned, spec.Rotation);
+                WgRestorePipeLayer(spawned, spec); // WOLFGATE(ShipRepair)
                 spec.OriginalEntity = GetNetEntity(spawned);
             }
         }

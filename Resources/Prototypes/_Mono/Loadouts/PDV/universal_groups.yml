@@ -202,8 +202,9 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - PDVClothingOuterArmorCV32
-  - PDVClothingOuterArmorCV53
+  #- PDVClothingOuterArmorCV32 #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+  #- PDVClothingOuterArmorCV53 #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+  - PDVClothingOuterArmorPDVScaf
   - PDVClothingOuterArmorBPVestLight
   - PDVClothingOuterArmorBPVestMedium
   # WOLFGATE(RMCClothing) START: RMC-14 military clothing, written by Tools/_WG/RMCClothing/port.py
@@ -235,14 +236,13 @@
   - WGRMCLoadoutCoatWindbreakerExpedition
   # WOLFGATE END
   fallbacks:
-  - PDVClothingOuterArmorCV32
+  - PDVClothingOuterArmorPDVScaf #WOLFGATE(ArmorBalance): PDV now spawn with SCAF.
 
 - type: loadoutGroup
   id: PDVOuterClothingVizier
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - PDVClothingOuterArmorCV67
   # WOLFGATE(RMCClothing) START: RMC-14 military clothing, written by Tools/_WG/RMCClothing/port.py
   - WGRMCLoadoutArmorUM5
   - WGRMCLoadoutArmorB80
@@ -276,7 +276,7 @@
   - WGRMCLoadoutCoatWindbreakerExpedition
   # WOLFGATE END
   fallbacks:
-  - PDVClothingOuterArmorCV67
+  - WGRMCLoadoutArmorUM5 # WOLFGATE(Clothing): Vizier now defaults to armor, as they spawn with their suit guaranteed.
 
 - type: loadoutGroup
   id: PDVInfantryOuterClothing
@@ -303,6 +303,8 @@
   - WGRMCLoadoutGlovesLeatherBlack
   - WGRMCLoadoutGlovesVeteran
   # WOLFGATE END
+  # WOLFGATE(MeridianClothing): characters who sign keep their radio voice in any faction
+  - WGMeridianLoadoutClothingGlovesRadio
 
 - type: loadoutGroup
   id: PDVHud

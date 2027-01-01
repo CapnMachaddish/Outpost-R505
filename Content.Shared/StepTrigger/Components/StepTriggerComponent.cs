@@ -5,7 +5,10 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.StepTrigger.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
-[Access(typeof(StepTriggerSystem))]
+// WOLFGATE(Performance) START: the stale-reference sweep clears deleted entities
+[Access(typeof(StepTriggerSystem), typeof(Content.Shared._WG.Performance.WGStaleRefSweepSystem))]
+// [Access(typeof(StepTriggerSystem))]
+// WOLFGATE END
 public sealed partial class StepTriggerComponent : Component
 {
     /// <summary>

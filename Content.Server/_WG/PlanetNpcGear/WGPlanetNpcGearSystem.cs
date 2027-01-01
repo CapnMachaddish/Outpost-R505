@@ -1,6 +1,7 @@
 using Content.Server._WG.Dormancy;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server.Atmos.Components;
 using Content.Server.Body.Components;
 using Content.Server.NPC.HTN;
@@ -24,7 +25,7 @@ namespace Content.Server._WG.PlanetNpcGear;
 /// suit for it, and air they can't breathe a mask and an oxygen tank on internals, kept topped up. Crew bring their own
 /// kit (<see cref="WGCrewEvaSystem"/>) and are left alone.
 /// </summary>
-public sealed class WGPlanetNpcGearSystem : EntitySystem
+public sealed partial class WGPlanetNpcGearSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -63,8 +64,14 @@ public sealed class WGPlanetNpcGearSystem : EntitySystem
         var query = EntityQueryEnumerator<HTNComponent, InventoryComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out _, out var xform))
         {
-            if (xform.MapUid is not { } map || HasComp<ActorComponent>(uid) || HasComp<WGCrewComponent>(uid))
+            if (xform.MapUid is not { } map || HasComp<WGCrewComponent>(uid))
                 continue;
+
+            if (HasComp<ActorComponent>(uid))
+            {
+                EnsureComp<WGPlanetNpcGearComponent>(uid).Played = true;
+                continue;
+            }
 
             if (TryComp(uid, out WGPlanetNpcGearComponent? gear) && gear.Map == map)
             {
@@ -92,29 +99,33 @@ public sealed class WGPlanetNpcGearSystem : EntitySystem
         var pressure = air.Pressure;
         if (!HasComp<PressureImmunityComponent>(uid)
             && (pressure < Atmospherics.WarningLowPressure || pressure > Atmospherics.WarningHighPressure))
-            Equip(uid, PressureGear);
+            Equip((uid, gear), PressureGear);
         else if (TryComp(uid, out TemperatureComponent? temperature))
         {
             if (air.Temperature > temperature.HeatDamageThreshold - TemperatureMargin)
-                Equip(uid, HotGear);
+                Equip((uid, gear), HotGear);
             else if (air.Temperature < temperature.ColdDamageThreshold + TemperatureMargin)
-                Equip(uid, ColdGear);
+                Equip((uid, gear), ColdGear);
         }
 
         if (!HasComp<RespiratorComponent>(uid) || HasComp<BreathingImmunityComponent>(uid)
-            || WGCrewPlannerSystem.IsBreathable(air, pressure))
+            || MobEvaSystem.IsBreathable(air, pressure))
             return;
 
         // Whatever he wore over his face goes, for a mask a tank can feed.
         if (!_inventory.TryGetSlotEntity(uid, "mask", out var mask) || !HasComp<BreathToolComponent>(mask))
-            Equip(uid, BreathGear);
+            Equip((uid, gear), BreathGear);
         gear.Tank = GiveTank(uid);
         KeepBreathing((uid, gear));
     }
 
-    /// <summary>Puts on a starting gear's pieces, replacing what he had in those slots.</summary>
-    private void Equip(EntityUid uid, ProtoId<StartingGearPrototype> gearId)
+    /// <summary>
+    /// Puts on a starting gear's pieces, replacing what he had in those slots unless it protects him as well. What comes
+    /// off is deleted, or dropped if a player may have put it on.
+    /// </summary>
+    private void Equip(Entity<WGPlanetNpcGearComponent> ent, ProtoId<StartingGearPrototype> gearId)
     {
+        var uid = ent.Owner;
         if (!_prototypes.TryIndex(gearId, out var gear))
             return;
         var coordinates = Transform(uid).Coordinates;
@@ -122,14 +133,36 @@ public sealed class WGPlanetNpcGearSystem : EntitySystem
         {
             if (_inventory.TryGetSlotEntity(uid, slot, out var old))
             {
-                if (!_inventory.TryUnequip(uid, slot, silent: true, force: true))
+                if (ProtectsAsWell(old.Value, proto, gearId) || !_inventory.TryUnequip(uid, slot, silent: true, force: true))
                     continue;
-                QueueDel(old);
+                if (!ent.Comp.Played)
+                    QueueDel(old);
             }
-            var item = Spawn(proto, coordinates);
+            var item = SpawnAttachedTo(proto, coordinates);
             if (!_inventory.TryEquip(uid, item, slot, silent: true, force: true))
                 QueueDel(item);
         }
+    }
+
+    /// <summary>Whether what he wears already does what the issued piece would: a hardsuit against the cold, say.</summary>
+    private bool ProtectsAsWell(EntityUid worn, EntProtoId issued, ProtoId<StartingGearPrototype> gear)
+    {
+        if (gear == PressureGear)
+            return HasComp<PressureProtectionComponent>(worn);
+
+        if (gear != HotGear && gear != ColdGear || !_prototypes.TryIndex(issued, out var proto))
+            return false;
+
+        // Plain gloves are only there to fill the slot.
+        if (!proto.TryComp(out TemperatureProtectionComponent? wanted, Factory))
+            return true;
+
+        if (!TryComp(worn, out TemperatureProtectionComponent? has))
+            return false;
+
+        return gear == HotGear
+            ? has.HeatingCoefficient <= wanted.HeatingCoefficient
+            : has.CoolingCoefficient <= wanted.CoolingCoefficient;
     }
 
     /// <summary>An oxygen tank in the first free slot that takes one.</summary>
@@ -140,7 +173,7 @@ public sealed class WGPlanetNpcGearSystem : EntitySystem
         {
             if (_inventory.TryGetSlotEntity(uid, slot, out _))
                 continue;
-            var tank = Spawn(Tank, coordinates);
+            var tank = SpawnAttachedTo(Tank, coordinates);
             if (_inventory.TryEquip(uid, tank, slot, silent: true, force: true))
                 return tank;
             QueueDel(tank);

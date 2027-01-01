@@ -18,7 +18,7 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-    - uses: tspascoal/get-user-teams-membership@v3
+    - uses: tspascoal/get-user-teams-membership@v4 # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
       id: checkUserMember
       with:
         username: ${{ github.actor }}

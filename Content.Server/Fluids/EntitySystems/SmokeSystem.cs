@@ -40,6 +40,7 @@ public sealed partial class SmokeSystem : EntitySystem
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private BloodstreamSystem _blood = default!;
     [Dependency] private InternalsSystem _internals = default!;
+    [Dependency] private Content.Server._WG.HeldBreath.WGHeldBreathSystem _wgHeldBreath = default!; // WOLFGATE(HeldBreath)
     [Dependency] private ReactiveSystem _reactive = default!;
     [Dependency] private SharedBroadphaseSystem _broadphase = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -273,7 +274,7 @@ public sealed partial class SmokeSystem : EntitySystem
         if (!_solutionContainerSystem.ResolveSolution(entity, bloodstream.ChemicalSolutionName, ref bloodstream.ChemicalSolution, out var chemSolution) || chemSolution.AvailableVolume <= 0)
             return;
 
-        var blockIngestion = _internals.AreInternalsWorking(entity);
+        var blockIngestion = _internals.AreInternalsWorking(entity) || _wgHeldBreath.IsHolding(entity); // WOLFGATE(HeldBreath): a held breath keeps smoke out of the lungs
 
         var cloneSolution = solution.Clone();
         var availableTransfer = FixedPoint2.Min(cloneSolution.Volume, component.TransferRate);

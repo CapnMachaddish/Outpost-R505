@@ -27,8 +27,8 @@ public sealed class FoldedVehicleBuckleTest
         await pair.Server.WaitAssertion(() =>
         {
             var buckle = em.System<SharedBuckleSystem>();
-            rider = em.SpawnEntity("MobHuman", map.GridCoords);
-            unicycle = em.SpawnEntity("VehicleUnicycleFolded", map.GridCoords);
+            rider = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            unicycle = em.SpawnAttachedTo("VehicleUnicycleFolded", map.GridCoords);
 
             Assert.That(buckle.TryBuckle(rider, rider, unicycle), Is.False, "A folded unicycle can't be ridden.");
             Assert.That(Blocking(), Is.Zero, "The refused buckle left a virtual item in hand.");

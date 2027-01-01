@@ -48,6 +48,15 @@ public sealed partial class WGShipScenarioSystem
         return true;
     }
 
+    /// <summary>Drops a hull from a crew's ships once its owner takes it to another crew.</summary>
+    public void ReleaseShip(int lobbyId, EntityUid hull)
+    {
+        if (_assignedShips.TryGetValue(lobbyId, out var assigned))
+            assigned.Grids.Remove(hull);
+        if (_scenarios.TryGetValue(lobbyId, out var scenario))
+            scenario.Grids.Remove(hull);
+    }
+
     /// <summary>Resolves a replacement's station and a surviving deck; never falls back to the original ship.</summary>
     public bool TryGetAssignedSpawn(int lobbyId, out EntityUid station, out EntityCoordinates coordinates)
     {

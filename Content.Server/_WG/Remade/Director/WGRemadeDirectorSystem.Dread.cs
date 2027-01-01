@@ -306,7 +306,7 @@ public sealed partial class WGRemadeDirectorSystem
             {
                 if (mob.MinStage > stage
                     || !_proto.TryIndex(mob.Entity, out var entity)
-                    || !entity.TryGetComponent<WGRemadeVoiceComponent>(out var voice, _factory))
+                    || !entity.TryComp<WGRemadeVoiceComponent>(out var voice, _factory))
                 {
                     continue;
                 }
@@ -380,7 +380,7 @@ public sealed partial class WGRemadeDirectorSystem
         if (near.Count > 0)
             return false;
 
-        var scrawl = Spawn(ScrawlProto, spot);
+        var scrawl = SpawnAttachedTo(ScrawlProto, spot);
         EnsureComp<WGRemadeScrawlComponent>(scrawl).Text = $"wg-remade-scrawl-{_random.Next(1, ScrawlCap(focus) + 1)}";
         return true;
     }
@@ -400,7 +400,7 @@ public sealed partial class WGRemadeDirectorSystem
             if (ClearFloor(start.Offset(direction * i), grid) is not { } at)
                 break;
 
-            _transform.SetLocalRotation(Spawn(SmearProto, at), angle);
+            _transform.SetLocalRotation(SpawnAttachedTo(SmearProto, at), angle);
             placed++;
         }
 
@@ -408,7 +408,7 @@ public sealed partial class WGRemadeDirectorSystem
             return false;
 
         if (ClearFloor(start.Offset(direction * placed), grid) is { } end)
-            Spawn(SplatterProto, end);
+            SpawnAttachedTo(SplatterProto, end);
 
         return true;
     }
@@ -426,14 +426,14 @@ public sealed partial class WGRemadeDirectorSystem
             if (ClearFloor(at, grid) is not { } spot)
                 continue;
 
-            Spawn(RuneProto, spot);
+            SpawnAttachedTo(RuneProto, spot);
             placed++;
         }
 
         if (placed < 3)
             return false;
 
-        Spawn(SplatterProto, centre);
+        SpawnAttachedTo(SplatterProto, centre);
         return true;
     }
 
@@ -442,7 +442,7 @@ public sealed partial class WGRemadeDirectorSystem
         if (FloorSpot(focus, 3f, 9f) is not { } spot)
             return false;
 
-        Spawn(RuneProto, spot);
+        SpawnAttachedTo(RuneProto, spot);
         return true;
     }
 
@@ -478,7 +478,7 @@ public sealed partial class WGRemadeDirectorSystem
                 continue;
 
             var at = Transform(light).Coordinates;
-            Spawn(SparksProto, at);
+            SpawnAttachedTo(SparksProto, at);
             _audio.PlayPvs(new SoundCollectionSpecifier("sparks"), at);
             if (++blown >= count)
                 break;

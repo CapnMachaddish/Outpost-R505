@@ -7,6 +7,14 @@
 
     <Import Project="../MSBuild/Content.props" />
 
+    <!-- WOLFGATE(Ci) START: old .NET Core packages its graphics libraries name; this developer tool never ships -->
+    <ItemGroup>
+      <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-7mfr-774f-w5r9" />
+      <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-8884-xcr4-r68p" />
+      <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-xcvr-qv8h-m7xw" />
+    </ItemGroup>
+    <!-- WOLFGATE END -->
+
     <ItemGroup>
       <PackageReference Include="ImGui.NET" />
       <PackageReference Include="OpenTK" />

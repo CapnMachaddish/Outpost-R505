@@ -46,7 +46,7 @@ public sealed class WGReaverFundingTest : WGReaverTestBase
                 SEntMan.AddComponent<StationSectorServiceHostComponent>(MapData.MapUid);
             chute = TradeTestWorld.MarketChute(SEntMan, MapData);
             far = TradeTestWorld.Grid(SEntMan, MapData, new Vector2(5000f, 0f), "WG test far yard");
-            seller = SEntMan.SpawnEntity(null, MapData.GridCoords);
+            seller = SEntMan.SpawnAttachedTo(null, MapData.GridCoords);
             var campaign = reavers.Campaign!;
 
             market.Sell(chute, TradeTestWorld.Hauled(SEntMan, far, MapData.GridCoords), seller);
@@ -133,12 +133,12 @@ public sealed class WGReaverFundingTest : WGReaverTestBase
                 SEntMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
             }
 
-            Sell(SEntMan.SpawnEntity("Crowbar", MapData.GridCoords));
+            Sell(SEntMan.SpawnAttachedTo("Crowbar", MapData.GridCoords));
             Assert.That(State().Funding, Is.Zero);
             Assert.That(State().FundingGoods, Is.Zero, "An ordinary good funded the Reavers.");
 
             // A baggie may be worth more than a crate's share; the rest of its value waits toward the next one.
-            var baggie = SEntMan.SpawnEntity("WGBaggieCocaine", MapData.GridCoords);
+            var baggie = SEntMan.SpawnAttachedTo("WGBaggieCocaine", MapData.GridCoords);
             var price = pricing.GetPrice(baggie);
             Assert.That(price, Is.GreaterThan(0));
             var crates = (int) (price / campaign.FundingGoodsValue);
@@ -151,7 +151,7 @@ public sealed class WGReaverFundingTest : WGReaverTestBase
             var goods = new EntityUid[more];
             for (var i = 0; i < more; i++)
             {
-                goods[i] = SEntMan.SpawnEntity("WGBaggieCocaine", MapData.GridCoords);
+                goods[i] = SEntMan.SpawnAttachedTo("WGBaggieCocaine", MapData.GridCoords);
             }
 
             Sell(goods);
@@ -173,7 +173,7 @@ public sealed class WGReaverFundingTest : WGReaverTestBase
             var chute = TradeTestWorld.MarketChute(SEntMan, MapData);
             var (_, fence) = TradeTestWorld.Station(SEntMan, MapData, new Vector2(0f, 60f), "WG test fence", TradeTestWorld.Fence);
             var far = TradeTestWorld.Grid(SEntMan, MapData, new Vector2(5000f, 0f), "WG test far yard");
-            var seller = SEntMan.SpawnEntity(null, MapData.GridCoords);
+            var seller = SEntMan.SpawnAttachedTo(null, MapData.GridCoords);
             var campaign = reavers.Campaign!;
             FoundAt(Home);
 

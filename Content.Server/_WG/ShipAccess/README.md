@@ -1,5 +1,7 @@
 # ShipAccess
 
+Who can open the doors and lockers of a player's ship, set by its owner from the shuttle console.
+
 Owners select Private, Crew or (on company ships) Faction from the console access mode selector. Crew adds the linked crew's issued ID cards to default readers without granting ownership. The per-door Crew rule admits only owners and that crew, regardless of ship mode or lock state. Scenario ships link at launch; an owner in a spawned crew can also select Crew on another ship to link it. Crew credentials update on arrival, leaving and respawning, survive temporary disconnects, and stay separate from explicit guest permissions. Resale clears the link. Public is a mode only staff set, from Shipmaster: every door without a rule of its own admits anyone, locked ship or not, while lockers stay as they were; the console lists it only while it is on, so the owner can switch away from it.
 
 Per-card access control for purchased ships, built on the normal airlock access system: every door, locker and
@@ -195,6 +197,7 @@ shut out of a helm that ended up on a broken-off section.
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessAiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessAiTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCodeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCodeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCrewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCrewTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDeadStationKeyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDeadStationKeyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDoorRuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDoorRuleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessOwnerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessOwnerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessTest.cs)
@@ -224,7 +227,9 @@ shut out of a helm that ended up on a broken-off section.
 - [`Content.Server/Sandbox/SandboxSystem.cs`](../../Sandbox/SandboxSystem.cs): all access is not a key to every locked ship
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleLockSystem.cs`](../../Shuttles/Systems/ShuttleConsoleLockSystem.cs)
   - a guest's card also joins the allow list
+  - a guest the doors can't be keyed to is told why instead
   - a borg's card joins the allow list too, so its doors open
+  - a borg the doors can't be keyed to is told why instead
   - a held voucher with the deed, or a player the ship is registered to, holds deed access too
   - resetting guests also empties the allow list, and that alone counts as a reset
   - a ship with Wolfgate access keeps its lock on the grid, not in Mono's readers

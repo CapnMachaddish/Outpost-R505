@@ -44,7 +44,8 @@ namespace Content.Server.Administration.UI
         {
             List<(string Name, NetEntity Solution)>? netSolutions;
 
-            if (_entityManager.TryGetComponent(Target, out SolutionContainerManagerComponent? container) && container.Containers.Count > 0)
+            if (_entityManager.TryGetComponent(Target, out SolutionContainerManagerComponent? container)
+                && (container.Containers.Count > 0 || container.Solutions is { Count: > 0 })) // WOLFGATE(LazySolutions): or all of them are still data
             {
                 netSolutions = new();
                 foreach (var (name, solution) in _solutionContainerSystem.EnumerateSolutions((Target, container)))

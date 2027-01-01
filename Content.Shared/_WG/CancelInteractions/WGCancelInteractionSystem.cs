@@ -9,7 +9,7 @@ namespace Content.Shared._WG.CancelInteractions;
 /// "Cancel interactions": stops every do-after the player is performing, such as using a tool or climbing.
 /// Interactions other people perform on the player are on their own do-afters and aren't touched.
 /// </summary>
-public sealed class WGCancelInteractionSystem : EntitySystem
+public sealed partial class WGCancelInteractionSystem : EntitySystem
 {
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
 

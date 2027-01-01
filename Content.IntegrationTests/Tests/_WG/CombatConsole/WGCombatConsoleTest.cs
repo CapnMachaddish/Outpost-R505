@@ -23,6 +23,7 @@ using Content.Shared._WG.Planets;
 using Robust.Shared.Configuration;
 using Content.Shared._WG.Shuttles;
 using Content.Client._Mono.FireControl.UI;
+using Content.IntegrationTests.Tests._WG.Cockpit;
 using Content.Client.Shuttles.UI;
 using Content.Client._WG.Shuttles.UI;
 using Robust.Client.UserInterface;
@@ -59,8 +60,8 @@ public sealed class WGCombatConsoleTest
         EntityUid flareUid = default;
         await pair.Server.WaitAssertion(() =>
         {
-            consoleUid = em.SpawnEntity(null, map.GridCoords);
-            serverUid = em.SpawnEntity(null, map.GridCoords);
+            consoleUid = em.SpawnAttachedTo(null, map.GridCoords);
+            serverUid = em.SpawnAttachedTo(null, map.GridCoords);
             em.System<SharedTransformSystem>().AnchorEntity(consoleUid);
             var console = em.AddComponent<FireControlConsoleComponent>(consoleUid);
             var server = em.AddComponent<FireControlServerComponent>(serverUid);
@@ -78,14 +79,13 @@ public sealed class WGCombatConsoleTest
             Assert.That(system.TryGetServer(consoleUid, console, out _, out _), Is.False);
             server.Consoles.Add(consoleUid);
 
-            flareUid = em.SpawnEntity("WeaponTurretFlare", map.GridCoords);
+            flareUid = em.SpawnAttachedTo("WeaponTurretFlare", map.GridCoords);
             Assert.That(em.GetComponent<TransformComponent>(flareUid).Anchored, Is.True);
-            em.GetComponent<FireControllableComponent>(flareUid).ControllingServer = serverUid;
-            server.Controlled.Add(flareUid);
+            WGCockpitGunneryTest.Control(em, serverUid, flareUid);
             var snapshot = system.GetState(consoleUid, console);
             Assert.That(snapshot.UnlimitedSupply, Is.True, "Sunny's existing autoloader must remain usable at zero stored rounds.");
 
-            missileUid = em.SpawnEntity(null, new EntityCoordinates(map.MapUid, new Vector2(10, 0)));
+            missileUid = em.SpawnAttachedTo(null, new EntityCoordinates(map.MapUid, new Vector2(10, 0)));
             em.AddComponent<ProjectileComponent>(missileUid);
             var seeker = em.AddComponent<TargetSeekingComponent>(missileUid);
             seeker.CurrentTarget = map.Grid.Owner;
@@ -195,7 +195,7 @@ public sealed class WGCombatConsoleTest
             shipScreen.CollisionAlertRequested += _ => shipCommands++;
             var shipSettings = pair.Client.ResolveDependency<IConfigurationManager>();
             var shipOriginalSkin = shipSettings.GetCVar(WolfgateCVars.UiStyle);
-            var accessDoor = clientEntities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var accessDoor = clientEntities.Spawn(null, MapCoordinates.Nullspace);
             helm.OpenCentered();
             try
             {
@@ -242,7 +242,7 @@ public sealed class WGCombatConsoleTest
                         Assert.That(gauge.Width, Is.GreaterThanOrEqualTo(85), "Hull gauges must retain a readable scale.");
                         Assert.That(gauge.Height, Is.GreaterThanOrEqualTo(100));
                     }
-                    foreach (var name in new[] { "GeneralQuartersButton", "CollisionAlertButton", "AnnounceButton", "SoundButton", "SoundStopButton" })
+                    foreach (var name in new[] { "GeneralQuartersButton", "HornButton", "CollisionAlertButton", "AnnounceButton", "SoundButton", "SoundStopButton" })
                         AssertWithin(alarmPanel.FindControl<Button>(name), announcements);
                     foreach (var button in Descendants(alarmPanel.FindControl<BoxContainer>("CodeContainer")).OfType<Button>())
                         AssertWithin(button, announcements);
@@ -573,7 +573,7 @@ public sealed class WGCombatConsoleTest
             var entities = pair.Client.EntMan;
             using var helm = new ShuttleConsoleWindow();
             var access = helm.FindControl<ShipAccessScreen>("AccessContainer");
-            var door = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var door = entities.Spawn(null, MapCoordinates.Nullspace);
             try
             {
                 var state = new WGShipAccessComponent { OwnerName = "Layout test captain", Locked = true };
@@ -692,7 +692,7 @@ public sealed class WGCombatConsoleTest
 
             // The fullest Navigation page: a z-level map's altitude, climb and travel readouts, and a ship in planet orbit.
             var entities = pair.Client.EntMan;
-            var orbitConsole = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var orbitConsole = entities.Spawn(null, MapCoordinates.Nullspace);
             var orbit = entities.AddComponent<WGConsoleOrbitTargetComponent>(orbitConsole);
             var orbitButton = navigation.FindControl<WGOrbitButton>("WgOrbitButton");
             orbitButton.SetConsole(orbitConsole);

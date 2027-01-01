@@ -16,7 +16,11 @@ public sealed partial class WorldControllerSystem
     private void WGInitializeUnloadGrace()
     {
         _wgCfg.OnValueChanged(WGPerformanceCVars.ChunkUnloadGrace, s => _wgUnloadGrace = TimeSpan.FromSeconds(s), true);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _wgUnneededSince.Clear());
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _wgUnneededSince.Clear();
+            _wgEmptyChunks.Clear();
+        });
     }
 
     /// <summary>

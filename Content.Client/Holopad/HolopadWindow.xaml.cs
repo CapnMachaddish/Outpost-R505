@@ -176,9 +176,11 @@ public sealed partial class HolopadWindow : FancyWindow
         var callerId = _telephoneSystem.GetFormattedCallerIdForEntity(telephone.LastCallerId.Item1, telephone.LastCallerId.Item2, Color.LightGray, "Default", 11);
         var holoapdId = _telephoneSystem.GetFormattedDeviceIdForEntity(telephone.LastCallerId.Item3, Color.LightGray, "Default", 11);
 
-        CallerIdText.SetMessage(FormattedMessage.FromMarkupOrThrow(callerId));
-        HolopadIdText.SetMessage(FormattedMessage.FromMarkupOrThrow(holoapdId));
-        LockOutIdText.SetMessage(FormattedMessage.FromMarkupOrThrow(callerId));
+        // WOLFGATE START: names and job titles are typed by players, and a stray bracket in one threw
+        CallerIdText.SetMessage(FormattedMessage.FromMarkupPermissive(callerId));
+        HolopadIdText.SetMessage(FormattedMessage.FromMarkupPermissive(holoapdId));
+        LockOutIdText.SetMessage(FormattedMessage.FromMarkupPermissive(callerId));
+        // WOLFGATE END
 
         // Sort holopads alphabetically
         var holopadArray = holopads.ToArray();
@@ -222,7 +224,8 @@ public sealed partial class HolopadWindow : FancyWindow
         if (_owner == null || !_entManager.TryGetComponent<HolopadComponent>(_owner.Value, out var holopad))
             return;
 
-        var hasBroadcastAccess = !_holopadSystem.IsHolopadBroadcastOnCoolDown((_owner.Value, holopad));
+        var hasBroadcastAccess = !_holopadSystem.IsHolopadBroadcastOnCoolDown((_owner.Value, holopad))
+            || IoCManager.Resolve<Content.Client.Administration.Managers.IClientAdminManager>().IsActive(); // WOLFGATE(AdminCooldowns): admins skip the broadcast cooldown
         var localPlayer = _playerManager.LocalSession?.AttachedEntity;
 
         ControlsLockOutContainer.Visible = _holopadSystem.IsHolopadControlLocked((_owner.Value, holopad), localPlayer);

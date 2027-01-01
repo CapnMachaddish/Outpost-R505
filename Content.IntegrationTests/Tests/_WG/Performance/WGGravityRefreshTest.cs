@@ -55,15 +55,15 @@ public sealed class WGGravityRefreshTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, testMap.Tile.Tile);
             entMan.EnsureComponent<GravityComponent>(grid);
 
-            onGrid = entMan.SpawnEntity("WGGravityRefreshDummy", testMap.GridCoords);
-            otherGrid = entMan.SpawnEntity("WGGravityRefreshDummy", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            onGrid = entMan.SpawnAttachedTo("WGGravityRefreshDummy", testMap.GridCoords);
+            otherGrid = entMan.SpawnAttachedTo("WGGravityRefreshDummy", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
         });
         await pair.RunTicksSync(30);
 
         await server.WaitPost(() =>
         {
             Assert.That(gravity.IsWeightless(onGrid), "No generator yet.");
-            entMan.SpawnEntity("WGGravityRefreshGenerator", testMap.GridCoords);
+            entMan.SpawnAttachedTo("WGGravityRefreshGenerator", testMap.GridCoords);
         });
         var gridGravity = entMan.GetComponent<GravityComponent>(testMap.Grid);
         for (var i = 0; i < 60 && !gridGravity.Enabled; i++)

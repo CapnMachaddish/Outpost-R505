@@ -4,8 +4,9 @@
   id: WeaponEnergyGun
   description: "A basic hybrid energy gun with two settings: disable and kill. On the handle is a label that says 'for authorized use only.'"
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): fired in one hand, with no two-handed grip to lose
   - type: Sprite
-    sprite: _DV/Objects/Weapons/Guns/Battery/energygun.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/energygun.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -20,8 +21,9 @@
     slots: # Frontier
     - Back # Frontier
     - suitStorage # Frontier
-    sprite: _DV/Objects/Weapons/Guns/Battery/energygun.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/energygun.rsi # WOLFGATE(Resprites): first batch
   - type: Gun
+    fireRate: 3 # WOLFGATE(Weapons): was 2; part of the laser sustain buff
     soundGunshot:
       path: /Audio/_DV/Weapons/Guns/Gunshots/laser.ogg
     soundEmpty:
@@ -36,6 +38,13 @@
   - type: Battery
     maxCharge: 2250 # Mono 2000->2250
     startingCharge: 2250 # Mono 2000->2250
+  # WOLFGATE(Weapons) START: a kill shot back every 4 s after 2 s idle
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 18
+    autoRechargePause: true
+    autoRechargePauseTime: 2
+  # WOLFGATE END
   - type: ProjectileBatteryAmmoProvider
     proto: BulletDisabler
     fireCost: 45 # 100->45

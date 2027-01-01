@@ -1,7 +1,9 @@
 using System.Linq;
 using Content.Server._WG.ShipAccess;
+using Content.Server._WG.Shipyard;
 using Content.Server.StationRecords.Systems;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.StationRecords;
 using Robust.Shared.Player;
 
@@ -11,10 +13,12 @@ public sealed partial class WGRoundSetupSystem
 {
     [Dependency] private WGShipAccessServerSystem _shipAccess = default!;
     [Dependency] private WGShipAccessSystem _shipCredentials = default!;
+    [Dependency] private SharedStationAiSystem _stationAi = default!;
 
     private void InitializeShipAccess()
     {
         SubscribeLocalEvent<WGShipAccessComponent, WGShipCrewLinkEvent>(OnLinkCrew);
+        SubscribeLocalEvent<ShipDeedUnassignedEvent>(OnDeedUnassigned);
     }
 
     /// <summary>Only a spawned member can link a ship to their crew.</summary>
@@ -29,10 +33,17 @@ public sealed partial class WGRoundSetupSystem
     /// <summary>Retains the issued card through disconnects, without trusting cards picked up later.</summary>
     private void CaptureCrewCard(Member member, ICommonSession session)
     {
-        member.Body = session.AttachedEntity;
+        member.Body = session.AttachedEntity is { } joined ? CrewBodyFor(joined) : null;
+        member.Mind = session.AttachedEntity is { } attached ? _liveMinds.GetMind(attached) : null;
         if (session.AttachedEntity is { } body && _shipCredentials.TryGetWornCard(body, out var card) &&
             _shipCredentials.TryGetKey(card, out var key))
             member.AccessKey = key;
+    }
+
+    /// <summary>The body a member joins as: an AI out in a cyborg joins as itself, since it leaves the cyborg behind.</summary>
+    internal EntityUid CrewBodyFor(EntityUid body)
+    {
+        return _stationAi.WGAiIn(body) ?? body;
     }
 
     /// <summary>Immediately revokes departed members and periodically updates crew names.</summary>

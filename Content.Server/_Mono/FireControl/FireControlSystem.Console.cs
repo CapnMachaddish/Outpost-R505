@@ -4,6 +4,7 @@
 using Content.Server._Mono.Ships.Systems;
 using Content.Server.Administration.Logs;
 using Content.Server.Shuttles.Systems;
+using Content.Server._WG.LockOn; // WOLFGATE(LockOn)
 using Content.Shared._Mono.FireControl;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared.Database;
@@ -75,9 +76,10 @@ public sealed partial class FireControlSystem : EntitySystem
             UnregisterConsole(uid, component);
     }
 
-    private void OnComponentShutdown(EntityUid uid, FireControlConsoleComponent component, ComponentShutdown args)
+    private void OnComponentShutdown(EntityUid uid, FireControlConsoleComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         UnregisterConsole(uid, component);
+        WGForgetConsole(uid); // WOLFGATE(Performance): drop the console's fire-message throttle
     }
 
     private void DoRefreshServer(EntityUid uid, FireControlConsoleComponent component)
@@ -123,11 +125,20 @@ public sealed partial class FireControlSystem : EntitySystem
 
     private void OnRefreshServer(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleRefreshServerMessage args)
     {
+        if (!WGMayWork(uid, args.Actor)) // WOLFGATE(WindowAccess): only who may work the console refreshes it
+            return; // WOLFGATE(WindowAccess)
+
+        if (!WGTakeRefresh(uid)) // WOLFGATE(Performance): a console's refresh walks every weapon in the world; once a second
+            return; // WOLFGATE(Performance)
+
         DoRefreshServer(uid, component);
     }
 
     private void OnFire(EntityUid uid, FireControlConsoleComponent component, FireControlConsoleFireMessage args)
     {
+        if (!WGMayWork(uid, args.Actor)) // WOLFGATE(WindowAccess): only who may work the console fires its guns
+            return; // WOLFGATE(WindowAccess)
+
         if (component.ConnectedServer == null
             || !TryComp<FireControlServerComponent>(component.ConnectedServer, out var server)
             || !server.Consoles.Contains(uid))
@@ -139,6 +150,10 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
 
         _wgHack.WarnGunner(uid, args.Actor, args.Selected, args.Coordinates); // WOLFGATE(BoardingAction): tell the gunner why locked guns stay silent.
+        _wgPlanetFire.WarnGunner(uid, args.Actor, server, args.Selected); // WOLFGATE(ShipCombat): warn each gunner independently of the console log interval
+
+        // WOLFGATE(LockOn): hand the ship's lock to the weapons this command fires.
+        WgLockOnMarkFire(uid, args.Selected);
 
         // Fire the actual weapons
         FireWeapons((EntityUid)component.ConnectedServer, args.Selected, args.Coordinates, server);
@@ -164,7 +179,10 @@ public sealed partial class FireControlSystem : EntitySystem
             component.NextLog = _timing.CurTime + component.LogSpacing;
         }
 
-        UpdateUi(uid, component);
+        // WOLFGATE(Performance) START: the cursor sends this 10 times a second; the state is rebuilt at most 4
+        // UpdateUi(uid, component);
+        WGFireUi(uid, component);
+        // WOLFGATE END
 
         // Raise an event to track the cursor position even when not firing
         var fireEvent = new FireControlConsoleFireEvent(args.Coordinates, args.Selected);
@@ -173,6 +191,9 @@ public sealed partial class FireControlSystem : EntitySystem
 
     public void OnUIOpened(EntityUid uid, FireControlConsoleComponent component, BoundUIOpenedEvent args)
     {
+        if (!WGAdmit(uid, args)) // WOLFGATE(WindowAccess): the window stays open only for who could open it at the console
+            return; // WOLFGATE(WindowAccess)
+
         UpdateUi(uid, component);
     }
 

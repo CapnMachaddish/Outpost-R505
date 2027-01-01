@@ -553,7 +553,7 @@ namespace Content.Client._WG.DoomArcade.Engine
 
 
 
-		private class CastInfo
+		private sealed class CastInfo
 		{
 			public string Name;
 			public MobjType Type;

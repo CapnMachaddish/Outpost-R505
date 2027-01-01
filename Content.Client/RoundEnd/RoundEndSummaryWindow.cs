@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client.Message;
+using Content.Client._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared.GameTicking;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -82,7 +83,9 @@ namespace Content.Client.RoundEnd
             if (!string.IsNullOrEmpty(roundEnd))
             {
                 var roundEndLabel = new RichTextLabel();
-                roundEndLabel.SetMarkup(roundEnd);
+                // WOLFGATE(Companies): one bad tag in this text threw and lost the whole window
+                // roundEndLabel.SetMarkup(roundEnd);
+                roundEndLabel.SetMarkupPermissive(roundEnd);
                 roundEndSummaryContainer.AddChild(roundEndLabel);
             }
 
@@ -132,7 +135,7 @@ namespace Content.Client.RoundEnd
 
                 if (playerInfo.PlayerNetEntity != null)
                 {
-                    hBox.AddChild(new SpriteView(playerInfo.PlayerNetEntity.Value, _entityManager)
+                    hBox.AddChild(new BodyRigSpriteView(playerInfo.PlayerNetEntity.Value, _entityManager) // WOLFGATE(BodyRig): places a custom body's hair and items for the facing it shows
                     {
                         OverrideDirection = Direction.South,
                         VerticalAlignment = VAlignment.Center,

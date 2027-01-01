@@ -5,7 +5,7 @@ using Content.Shared.Chemistry.EntitySystems;
 namespace Content.Server._WG.WolfChem.Purity;
 
 /// <summary>Keeps <see cref="WGPurityTintVisuals.Tinted"/> in step with the grade of a <see cref="WGPurityTintComponent"/>'s reagent.</summary>
-public sealed class WGPurityTintSystem : EntitySystem
+public sealed partial class WGPurityTintSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SolutionContainerSystem _solutions = default!;

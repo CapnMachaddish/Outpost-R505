@@ -13,6 +13,7 @@ public sealed partial class PersistentProfileSystem
     [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private ISerializationManager _serialization = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
 
     private static DataNode Parse(string data)
     {
@@ -25,6 +26,11 @@ public sealed partial class PersistentProfileSystem
         HumanoidCharacterProfile profile,
         ICommonSession? session)
     {
+        // WOLFGATE(SideServer) START: what is handed out here couldn't be taken out of storage, and would be there twice
+        if (_wgSide.IsSide)
+            return;
+        // WOLFGATE END
+
         var components = LoadComponents(uid, profile.Components);
         var items = LoadItems(uid, profile.Items);
         if (session == null ||
@@ -38,6 +44,12 @@ public sealed partial class PersistentProfileSystem
         if (slot < 0)
             return;
 
-        SaveProfile(session, slot, profile.WithPersistentData(profile.Flags, components, items));
+        // WOLFGATE(ProfileSaves) START: what was loaded and isn't kept goes, and what was added since stays
+        var usedComponents = profile.Components.Except(components).Select(entry => entry.Data).ToHashSet();
+        var usedItems = profile.Items.Except(items).Select(entry => entry.Data).ToHashSet();
+        SaveProfile(session, slot, latest => latest.WithPersistentData(latest.Flags,
+            latest.Components.Where(entry => !usedComponents.Contains(entry.Data)).ToList(),
+            latest.Items.Where(entry => !usedItems.Contains(entry.Data)).ToList()));
+        // WOLFGATE END
     }
 }

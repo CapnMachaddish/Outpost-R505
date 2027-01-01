@@ -127,7 +127,7 @@ public sealed class MappingToolsPipesTest
             });
 
             // A run starting beside an existing straight turns it into a T.
-            var straight = entMan.SpawnEntity("GasPipeStraight", new EntityCoordinates(grid, new Vector2(8.5f, 0.5f)));
+            var straight = entMan.SpawnAttachedTo("GasPipeStraight", new EntityCoordinates(grid, new Vector2(8.5f, 0.5f)));
             Assert.That(entMan.GetComponent<TransformComponent>(straight).Anchored, Is.True);
             Assert.That(At(8, 0).Directions, Is.EqualTo(PipeDirection.Longitudinal));
             tools.Draw(session, Pipes(net, Run(9, 11, 0), waste));
@@ -411,7 +411,7 @@ public sealed class MappingToolsPipesTest
             Assert.That(tools.LastPipeReport, Is.EqualTo("wg-mapping-tools-pipes-all-skipped"));
 
             // A device in the way is never rebuilt.
-            entMan.SpawnEntity("GasPressurePump", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
+            entMan.SpawnAttachedTo("GasPressurePump", new EntityCoordinates(grid, new Vector2(10.5f, 0.5f)));
             tools.Draw(session, Pipes(net, new List<Vector2i> { new(10, 0) }, distro));
             Assert.Multiple(() =>
             {

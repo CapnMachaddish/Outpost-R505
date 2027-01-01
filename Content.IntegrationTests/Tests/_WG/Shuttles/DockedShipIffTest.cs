@@ -166,7 +166,7 @@ public sealed class DockedShipIffTest
         for (var i = 0; i < ports; i++)
         {
             entMan.System<SharedMapSystem>().SetTile(gridUid, grid.Comp, new Vector2i(i, 0), new Tile(1));
-            var port = entMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(gridUid, i + 0.5f, 0.5f));
+            var port = entMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(gridUid, i + 0.5f, 0.5f));
             docks[i] = (port, entMan.GetComponent<DockingComponent>(port));
         }
 

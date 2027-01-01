@@ -58,7 +58,7 @@ public sealed partial class WGPlanetPoiSystem
                     await _preload.Breathe();
                     if (TerminatingOrDeleted(pool.Floor.Grid.Owner))
                         return;
-                    created.Add(Spawn(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) centre + new Vector2(0.5f))));
+                    created.Add(SpawnAttachedTo(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) centre + new Vector2(0.5f))));
                 }
             }
 
@@ -68,13 +68,13 @@ public sealed partial class WGPlanetPoiSystem
                 var near = Enumerable.Range(0, 12)
                     .Select(_ => centre + new Vector2i(_random.Next(-3, 4), _random.Next(-3, 4)))
                     .FirstOrDefault(tile => tile != centre && pool.Set.Contains(tile), centre);
-                foreach (var id in _entityTables.GetSpawns(spawns))
+                foreach (var id in _entityTables.GetSpawns(spawns, _random))
                 {
                     // A person is a body, organs and kit: one at a time, within the generation budget.
                     await _preload.Breathe();
                     if (TerminatingOrDeleted(pool.Floor.Grid.Owner))
                         return;
-                    created.Add(Spawn(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) near + new Vector2(0.5f))));
+                    created.Add(SpawnAttachedTo(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) near + new Vector2(0.5f))));
                 }
             }
         }

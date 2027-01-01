@@ -9,6 +9,14 @@
       collection: RMCSkrellTrill
     Warble: # WOLFGATE(Species): the shared Warble emote, played with the Skrell's own sound
       collection: RMCSkrellWarble
+    # WOLFGATE(RaceSkrell) START: head-tail gestures with a voice to them
+    WGSkrellCurl:
+      collection: RMCSkrellWarble
+    WGSkrellLift:
+      collection: RMCSkrellTrill
+    WGSkrellFlick:
+      path: /Audio/_RMC14/Voice/Skrell/anger2.ogg
+    # WOLFGATE END
 
 - type: emoteSounds
   parent: [RMCUnisexSkrell, MaleHuman]

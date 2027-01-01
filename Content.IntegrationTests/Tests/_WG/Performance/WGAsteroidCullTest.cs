@@ -48,7 +48,7 @@ public sealed class WGAsteroidCullTest
         NetEntity unownedNet = default;
         await server.WaitPost(() =>
         {
-            viewer = sEntMan.SpawnEntity(null, new MapCoordinates(Far, map.MapId));
+            viewer = sEntMan.Spawn(null, new MapCoordinates(Far, map.MapId));
             server.PlayerMan.SetAttachedEntity(session, viewer);
 
             sEntMan.EnsureComponent<WorldControllerComponent>(map.MapUid);
@@ -56,14 +56,14 @@ public sealed class WGAsteroidCullTest
             sEntMan.EnsureComponent<DebrisFeaturePlacerControllerComponent>(chunk);
             for (var i = 0; i < 10; i++)
             {
-                var rock = sEntMan.SpawnEntity(i % 2 == 0 ? "WGAsteroidSmall" : "WGAsteroidMedium",
+                var rock = sEntMan.SpawnAttachedTo(i % 2 == 0 ? "WGAsteroidSmall" : "WGAsteroidMedium",
                     new EntityCoordinates(map.MapUid, new Vector2(20f + i % 5 * 14f, 20f + i / 5 * 14f)));
                 server.System<DebrisFeaturePlacerSystem>().AdoptDebris(chunk, rock);
                 rocks.Add(rock);
                 nets.Add(sEntMan.GetNetEntity(rock));
             }
 
-            unowned = sEntMan.SpawnEntity("WGAsteroidSmall", new EntityCoordinates(map.MapUid, new Vector2(-60f, 0f)));
+            unowned = sEntMan.SpawnAttachedTo("WGAsteroidSmall", new EntityCoordinates(map.MapUid, new Vector2(-60f, 0f)));
             unownedNet = sEntMan.GetNetEntity(unowned);
         });
         await pair.RunTicksSync(90);

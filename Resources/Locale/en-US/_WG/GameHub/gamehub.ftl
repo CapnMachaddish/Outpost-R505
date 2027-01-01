@@ -1,4 +1,5 @@
 wg-gamehub-program-name = Gamehub
+wg-gamehub-lobby-button = Games
 wg-gamehub-game-freedoom-name = Freedoom
 wg-gamehub-game-freedoom-description = Fight your way through a demon-infested base. Ctrl fires, Space opens doors.
 

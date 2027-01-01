@@ -28,7 +28,8 @@ namespace Content.Server.Chat.Managers
         void SendAdminAnnouncementMessage(ICommonSession player, string message, bool suppressLog = true);
 
         void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat,
-            INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null);
+            INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null,
+            string? wgPortrait = null); // WOLFGATE(ChatPortraits): the speaker's headshot, for this client
 
         void ChatMessageToMany(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat, bool recordReplay,
             IEnumerable<INetChannel> clients, Color? colorOverride = null, string? audioPath = null, float audioVolume = 0, NetUserId? author = null);
@@ -38,6 +39,14 @@ namespace Content.Server.Chat.Managers
         void ChatMessageToAll(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat, bool recordReplay, Color? colorOverride = null, string? audioPath = null, float audioVolume = 0, NetUserId? author = null);
 
         bool MessageCharacterLimit(ICommonSession player, string message);
+
+        // WOLFGATE(ChatLimits) START: a channel's own length limit, and a size budget beside the message count
+        bool MessageCharacterLimit(ICommonSession? player, string message, int limit);
+
+        RateLimitStatus WgHandleCharRateLimit(ICommonSession player, int chars);
+        // WOLFGATE END
+
+        void WgRefuse(ICommonSession? player); // WOLFGATE(ChatInput): tells the sender's client its message was refused
 
         void DeleteMessagesBy(NetUserId uid);
 

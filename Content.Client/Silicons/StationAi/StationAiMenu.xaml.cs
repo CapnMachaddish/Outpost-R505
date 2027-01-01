@@ -44,6 +44,7 @@ public sealed partial class StationAiMenu : RadialMenu
     {
         var ev = new GetStationAiRadialEvent();
         _entManager.EventBus.RaiseLocalEvent(_tracked, ref ev);
+        _entManager.System<StationAiSystem>().WGTrimDoorActions(_tracked, ev.Actions); // WOLFGATE(Cyborgs): another ship's door gives an AI emergency access alone
 
         var main = FindControl<RadialContainer>("Main");
         main.DisposeAllChildren();

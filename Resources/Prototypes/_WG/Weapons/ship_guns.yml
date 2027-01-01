@@ -1,0 +1,51 @@
+# The Echidna's gun. Built from the cartridge artillery base's parts rather than on it: a child prototype can't drop the
+# DeviceLinkSink, and without one no ammo loader or signaller can be linked.
+- type: entity
+  id: WGWeaponTurretCharonSalvaged
+  parent: WeaponTurretCharonBase
+  name: salvaged M381 CHARON mass driver
+  suffix: Spinal, T4, Hand-Loaded
+  description: A capital-class railgun that fires a massive slug at extreme velocity, capable of catastrophic damage to enemy ships. This heavy linear accelerator is old and poorly maintained, and can only be loaded by hand.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Climbable
+  - type: Transform
+    anchored: true
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: FireControllable
+  - type: Gun
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CharonSlug
+    capacity: 1
+    proto: CharonSlugAmmo
+    soundInsert:
+      path: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+  - type: ExaminableDamage
+    messages: WindowMessages
+  - type: Repairable
+    qualities:
+    - Applicating
+  - type: Anchorable
+    delay: 30
+  - type: Rotatable
+    rotateWhilePulling: false
+    rotateWhileAnchored: false
+    increment: 90
+  - type: Pullable
+  - type: PirateBountyItem
+    id: ShipWeapon

@@ -70,7 +70,7 @@
   parent: DatafarmResearchFaction # Mono: Changed to parent off of new research generation servers to replace existing mapped generators
   name: bolted data farm (Research) # Mono
   suffix: Unused
-  description: A power-hungry server dedicated towards scraping data from... somewhere. This one generates research points at a rate of 200 per second. It seems to be bolted to the floor. # Mono
+  description: A power-hungry server dedicated towards scraping data from... somewhere. This one generates research points at a rate of 35 per second. It seems to be bolted to the floor. # Mono # WOLFGATE(FactionBalance): it makes 35, not 200
   # We should make this abstract once there are actual point sources.
   components:
   - type: ResearchClient

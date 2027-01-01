@@ -79,7 +79,7 @@ public sealed class WGHeadingInstrument : Control
         WGConsoleDigital.Arc(handle, center, radius - scale, scale, MathF.PI, MathF.Tau,
             skin.TextMuted.WithAlpha(0.65f), ref _digitalVertices);
         WGConsoleDigital.Dot(handle, center, radius - 5 * scale, skin.Ink, ref _digitalVertices);
-        var face = radius - 7 * scale;
+        var face = MathF.Max(1, radius - 7 * scale);
         WGConsoleDigital.Dot(handle, center, face, skin.Glass, ref _digitalVertices);
         WGConsoleDigital.Arc(handle, center, face * 0.52f, scale, 0, MathF.Tau,
             skin.EdgeSoft.WithAlpha(0.5f), ref _digitalVertices);

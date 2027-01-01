@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Content.Shared._Goobstation.DoAfter;
+using Content.Shared._WG.RaceHuman.Jobs; // WOLFGATE(RaceHuman)
 using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.Hands.Components;
@@ -94,6 +95,14 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
             RaiseLocalEvent(doAfter.Args.User, ref ended);
         }
         // </Goobstation>
+
+        // WOLFGATE(RaceHuman) START: a finished job builds a Human's rhythm and lets a helper go
+        if (!TerminatingOrDeleted(doAfter.Args.User))
+        {
+            var wgEnded = new WGDoAfterEndedEvent(doAfter);
+            RaiseLocalEvent(doAfter.Args.User, ref wgEnded);
+        }
+        // WOLFGATE END
 
         if (component.AwaitedDoAfters.Remove(doAfter.Index, out var tcs))
             tcs.SetResult(doAfter.Cancelled ? DoAfterStatus.Cancelled : DoAfterStatus.Finished);
@@ -210,11 +219,14 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         }
 
         // Goobstation start
+        var wgMultiplier = 1f; // WOLFGATE(RaceHuman): what the user's own speed did to the job
         if (args.MultiplyDelay)
         {
             var delayMultiplierEv = new GetDoAfterDelayMultiplierEvent();
+            delayMultiplierEv.Job = args; // WOLFGATE(RaceHuman): a Human's speed depends on the kind of job
             RaiseLocalEvent(args.User, delayMultiplierEv);
             args.Delay *= delayMultiplierEv.Multiplier;
+            wgMultiplier = delayMultiplierEv.Multiplier; // WOLFGATE(RaceHuman)
         }
         // Goobstation end
 
@@ -271,6 +283,10 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         EnsureComp<ActiveDoAfterComponent>(args.User);
         Dirty(args.User, comp);
         args.Event.DoAfter = doAfter;
+        // WOLFGATE(RaceHuman) START: a helper shortens the job once it has begun
+        var wgStarted = new WGDoAfterStartedEvent(doAfter, wgMultiplier);
+        RaiseLocalEvent(args.User, ref wgStarted);
+        // WOLFGATE END
         return true;
     }
 

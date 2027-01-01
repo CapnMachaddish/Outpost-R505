@@ -67,7 +67,7 @@ public sealed class GenitalProfileRoundTripTest
             {
                 Assert.That(clientProfile.Genitals.MemberwiseEquals(expected), Is.True, "client-side EnsureValid changed anatomy");
                 Assert.That(serverProfile.Genitals.MemberwiseEquals(expected), Is.True, "the server copy differs");
-                Assert.That(serverProfile.MemberwiseEquals(clientProfile), Is.True);
+                Assert.That(serverProfile.WithPersistentData([], [], []).MemberwiseEquals(clientProfile), Is.True); // the server marks a new character
             });
         });
 

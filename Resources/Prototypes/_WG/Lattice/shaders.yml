@@ -17,3 +17,24 @@
   id: WGTacetShockwave
   kind: source
   path: "/Textures/_WG/Lattice/Shaders/tacet_shockwave.swsl"
+
+# The Lattice's combat effects (WGLatticeWrathSystem).
+- type: shader
+  id: WGLatticeTear
+  kind: source
+  path: "/Textures/_WG/Lattice/Shaders/lattice_tear.swsl"
+
+- type: shader
+  id: WGLatticeWrathWave
+  kind: source
+  path: "/Textures/_WG/Lattice/Shaders/lattice_wrath_wave.swsl"
+
+- type: shader
+  id: WGLatticeLance
+  kind: source
+  path: "/Textures/_WG/Lattice/Shaders/lattice_lance.swsl"
+
+- type: shader
+  id: WGLatticeJolt
+  kind: source
+  path: "/Textures/_WG/Lattice/Shaders/lattice_jolt.swsl"

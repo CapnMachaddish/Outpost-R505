@@ -82,13 +82,13 @@ public sealed class WolfmedSpeciesTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            moth = SEntMan.SpawnEntity("MobMoth", map.GridCoords);
-            skrell = SEntMan.SpawnEntity("RMCMobSkrell", map.GridCoords);
-            diona = SEntMan.SpawnEntity("MobDiona", map.GridCoords);
-            dionaBled = SEntMan.SpawnEntity("MobDiona", map.GridCoords);
-            slime = SEntMan.SpawnEntity("MobSlimePerson", map.GridCoords);
-            slimeBled = SEntMan.SpawnEntity("MobSlimePerson", map.GridCoords);
-            shadekin = SEntMan.SpawnEntity("MobShadekin", map.GridCoords);
+            moth = SEntMan.SpawnAttachedTo("MobMoth", map.GridCoords);
+            skrell = SEntMan.SpawnAttachedTo("RMCMobSkrell", map.GridCoords);
+            diona = SEntMan.SpawnAttachedTo("MobDiona", map.GridCoords);
+            dionaBled = SEntMan.SpawnAttachedTo("MobDiona", map.GridCoords);
+            slime = SEntMan.SpawnAttachedTo("MobSlimePerson", map.GridCoords);
+            slimeBled = SEntMan.SpawnAttachedTo("MobSlimePerson", map.GridCoords);
+            shadekin = SEntMan.SpawnAttachedTo("MobShadekin", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -186,9 +186,9 @@ public sealed class WolfmedSpeciesTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
-            cored = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
-            broken = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
+            synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
+            cored = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
+            broken = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             mind = minds.CreateMind(null).Owner;
             minds.TransferTo(mind, broken);
@@ -278,9 +278,9 @@ public sealed class WolfmedSpeciesTest : WolfmedGameTest
 
             var tools = new List<EntityUid>
             {
-                SEntMan.SpawnEntity("Wrench", map.GridCoords),
-                SEntMan.SpawnEntity("Multitool", map.GridCoords),
-                SEntMan.SpawnEntity("Welder", map.GridCoords),
+                SEntMan.SpawnAttachedTo("Wrench", map.GridCoords),
+                SEntMan.SpawnAttachedTo("Multitool", map.GridCoords),
+                SEntMan.SpawnAttachedTo("Welder", map.GridCoords),
             };
             foreach (var step in new[] { "WGSurgeryStepUnseatCore", "WGSurgeryStepRepairSynthCore", "WGSurgeryStepReseatCore" })
             {

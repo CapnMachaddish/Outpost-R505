@@ -1,3 +1,4 @@
+using Content.Shared._NF.Bank; // WOLFGATE(Currency)
 using System.Linq;
 using Content.Server.Chat.Managers;
 using Content.Server.Database;
@@ -17,12 +18,21 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
 {
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private MonoCoinsManager _coins = default!;
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _wgSide = default!; // WOLFGATE(SideServer)
     [Dependency] private IChatManager _chatManager = default!;
 
     public override string Command => "currency:transfer";
 
     public override async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
+        // WOLFGATE(SideServer) START: savings move on the main server only
+        if (_wgSide.IsSide)
+        {
+            shell.WriteError(Loc.GetString("wg-side-only-main"));
+            return;
+        }
+        // WOLFGATE END
+
         if (args.Length < 2)
         {
             shell.WriteError("Usage: currency:transfer <player> <amount>");
@@ -84,7 +94,7 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
             var senderBalance = await _coins.GetMonoCoinsBalanceAsync(senderUserId);
             if (senderBalance < amount)
             {
-                shell.WriteError($"Insufficient currency. You have ${senderBalance}, cannot transfer ${amount}.");
+                shell.WriteError($"Insufficient currency. You have {BankSystemExtensions.ToSpesoString(senderBalance)}, cannot transfer {BankSystemExtensions.ToSpesoString(amount)}."); // WOLFGATE(Currency): amounts carry the thaler sign
                 return;
             }
 
@@ -93,10 +103,10 @@ public sealed partial class CurrencyTransferCommand : LocalizedCommands
             var newTargetBalance = await _coins.AddMonoCoinsAsync(targetUserId, amount);
 
             // Notify both players
-            shell.WriteLine($"Successfully transferred ${amount} to {targetPlayerName}. New balance: ${newSenderBalance}");
+            shell.WriteLine($"Successfully transferred {BankSystemExtensions.ToSpesoString(amount)} to {targetPlayerName}. New balance: {BankSystemExtensions.ToSpesoString(newSenderBalance)}"); // WOLFGATE(Currency): amounts carry the thaler sign
 
             // Notify the target player via chat
-            var notificationMessage = $"Received ${amount} from {senderSession.Name}. New balance: ${newTargetBalance}";
+            var notificationMessage = $"Received {BankSystemExtensions.ToSpesoString(amount)} from {senderSession.Name}. New balance: {BankSystemExtensions.ToSpesoString(newTargetBalance)}"; // WOLFGATE(Currency): amounts carry the thaler sign
             _chatManager.ChatMessageToOne(
                 ChatChannel.Notifications,
                 notificationMessage,

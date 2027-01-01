@@ -16,5 +16,8 @@ advertisement-lesslethalvend-15 = Proud to be the No. 1 weapon machine in the Co
 advertisement-lesslethalvend-16 = Warning: do not eat the rubber bullets.
 advertisement-lesslethalvend-17 = Buy the handy dandy beanbag shell!
 advertisement-lesslethalvend-18 = Warning: do not eat the beanbag shells.
-advertisement-lesslethalvend-19 = Glory to the nations of the Trans-Solar Federation!
+# WOLFGATE(LoreBook) START: the UN name
+# advertisement-lesslethalvend-19 = Glory to the nations of the Trans-Solar Federation!
+advertisement-lesslethalvend-19 = Glory to the United Nations!
+# WOLFGATE END
 advertisement-lesslethalvend-20 = Could you be our one millionth customer?

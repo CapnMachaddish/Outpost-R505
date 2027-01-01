@@ -27,15 +27,20 @@ public sealed partial class ShuttleConsoleWindow
             ("wg-cockpit-nav", NavContainer.WgCockpitRadar(lease)),
             ("wg-cockpit-ship", ship),
             ("wg-cockpit-map", MapContainer.WgCockpitMap(lease)),
+            ("wg-cockpit-crew", WgCockpitCrewPage(lease)),
             ("wg-cockpit-dock", DockContainer.WgCockpitDock(lease)),
             ("wg-cockpit-access", AccessContainer),
             ("wg-cockpit-shield-page", shieldDetails),
             ("wg-cockpit-mining", WgCockpitMiningPage(lease)),
+            ("wg-cockpit-engines", lease.Take(_wgEngines)),
             ("wg-cockpit-systems", systems),
             ("wg-cockpit-alarms", announcements),
         };
+        var reserves = Column(Row(ShipContainer.WgCockpitFuel(), NavContainer.WgCargoGauge("Cockpit")),
+            NavContainer.WgShipModuleBank("Cockpit"));
+        reserves.SeparationOverride = 3;
         return new WGCockpitParts(CameraBar.WgCockpitControls(lease), lease.Take(CaptureBanner, restoreVisibility: false),
-            instruments, Row(ShipContainer.WgCockpitFuel(), NavContainer.WgCargoGauge("Cockpit")),
+            instruments, reserves,
             translation, NavContainer.WgCockpitFlight(lease), shield,
             new WGCockpitTcasPanel(CollisionBanner.WgCockpitTcasReading), pages);
     }

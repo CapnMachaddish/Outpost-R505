@@ -143,6 +143,7 @@ public sealed class WolfgatePopoutWindow : OSWindow
         {
             FancyWindow fancy => fancy.Title,
             DefaultWindow plain => plain.Title,
+            IWGPopoutTitle titled => titled.PopoutTitle,
             _ => null,
         };
     }

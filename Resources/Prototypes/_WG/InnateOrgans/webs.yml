@@ -1,0 +1,74 @@
+# Silk that holds someone, made by WebSpinnerSystem. On a wall it looks and works like a xenonid nest.
+
+- type: entity
+  abstract: true
+  id: WGBaseSpunWeb
+  name: silk bindings
+  description: Sticky silk, wound tight. It tears if you pull at it for a few seconds, and it burns and cuts easily.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        layer:
+        - SlipLayer
+        mask:
+        - ItemMask
+        density: 1000
+        hard: false
+  - type: Clickable
+  - type: InteractionOutline
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path: /Audio/Weapons/slash.ogg
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: WGSpunWeb
+
+- type: entity
+  parent: WGBaseSpunWeb
+  id: WGSilkWebWall
+  components:
+  - type: Sprite
+    sprite: _WG/InnateOrgans/silk_web.rsi
+    state: wall
+    drawdepth: OverMobs
+  - type: Strap
+    position: Stand
+    buckleOnInteractHand: false
+    maintainSpriteLayers: true
+    buckledAlertType: WGWebbed
+
+- type: entity
+  parent: WGBaseSpunWeb
+  id: WGSilkWebBed
+  components:
+  - type: Sprite
+    sprite: _WG/InnateOrgans/silk_web.rsi
+    state: bed
+    drawdepth: OverMobs
+    noRot: true
+
+- type: alert
+  id: WGWebbed
+  category: Buckled
+  clickEvent: !type:UnbuckleAlertEvent
+  icons:
+  - sprite: /Textures/_WG/InnateOrgans/organ_actions.rsi
+    state: webbed
+  name: wg-web-alert
+  description: wg-web-alert-desc

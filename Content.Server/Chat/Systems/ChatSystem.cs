@@ -7,6 +7,7 @@ using Content.Server.Administration.Managers;
 using Content.Server._WG.ChatWebhook; // WOLFGATE(ChatWebhook)
 using Content.Shared._WG.AdminObserver; // WOLFGATE(AdminObserver)
 using Content.Shared._WG.ChatFont; // WOLFGATE(ChatFont)
+using Content.Shared._WG.ChatLimits; // WOLFGATE(ChatLimits)
 using Content.Server.Chat.Managers;
 using Content.Server.Discord.DiscordLink;
 using Content.Server.GameTicking;
@@ -191,6 +192,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         LanguagePrototype? languageOverride = null // Einstein Engines - Language
         )
     {
+        message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message); // WOLFGATE(NanoChat): emoji are for ColoTalk, OOC and LOOC
         if (HasComp<GhostComponent>(source) && !HasComp<WGManifestedComponent>(source)) // WOLFGATE(AdminObserver): a manifested admin observer speaks in character
         {
             // Ghosts can only send dead chat messages, so we'll forward it to InGame OOC.
@@ -205,13 +207,16 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (player != null && _chatManager.HandleRateLimit(player) != RateLimitStatus.Allowed)
             return;
 
+        if (player != null && _chatManager.WgHandleCharRateLimit(player, message.Length) != RateLimitStatus.Allowed) // WOLFGATE(ChatLimits): long messages count by size too
+            return;
+
         // Sus
         if (player?.AttachedEntity is { Valid: true } entity && source != entity)
         {
             return;
         }
 
-        if (!CanSendInGame(message, shell, player))
+        if (!CanSendInGame(message, shell, player, _configurationManager.GetCVar(WGChatLimitCVars.IcMaxMessageLength))) // WOLFGATE(ChatLimits): in-character length limit
             return;
 
         ignoreActionBlocker = CheckIgnoreSpeechBlocker(source, ignoreActionBlocker);
@@ -229,6 +234,24 @@ public sealed partial class ChatSystem : SharedChatSystem
             _chatManager.EnsurePlayer(player.UserId).AddEntity(GetNetEntity(source));
         }
 
+        // WOLFGATE(ChatFormatting) START: typed style tags come off here, and the wraps put the colours back on
+        using var wgStyle = WgBeginStyle(source, ref message, player, hideLog);
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            _chatManager.WgRefuse(player); // nothing but emoji or tags: the sender's client puts the text back
+            return;
+        }
+
+        if (player != null)
+            message = WgFoldLines(message.TrimStart(), desiredType);
+        // WOLFGATE END
+
+        // WOLFGATE(StaffMentions) START: staff pings; the username stays out of in-character text
+        using var wgMentions = EntityManager.System<Content.Server._WG.StaffMentions.WGStaffMentionSystem>().Begin(player, message, true, out message, routed: true);
+        if (message.Length == 0)
+            return;
+        // WOLFGATE END
+
         if (desiredType == InGameICChatType.Speak && message.StartsWith(LocalPrefix))
         {
             // prevent radios and remove prefix.
@@ -244,6 +267,9 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool shouldCapitalizeTheWordI = (!CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Parent.Name == "en")
             || (CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Name == "en");
 
+        if (desiredType == InGameICChatType.CollectiveMind && WgTrySendQuietCircle(source, message)) // WOLFGATE(RaceSkrell): goes only to the few in a Skrell's circle, before "lol" becomes a laugh everyone sees
+            return;
+
         message = SanitizeInGameICMessage(source, message, out var emoteStr, shouldCapitalize, shouldPunctuate, shouldCapitalizeTheWordI);
 
         var prefix = _language.GetLanguageFromPrefix(source, ref message, out var parsed, true); // Starlight: Language prefixes
@@ -252,6 +278,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         // Was there an emote in the message? If so, send it.
         if (player != null && emoteStr != message && emoteStr != null)
         {
+            using var wgPlain = WgNoStyle(source); // WOLFGATE(ChatFormatting): the colours belong to the words, not the emote
             SendEntityEmote(source, emoteStr, range, nameOverride, language, ignoreActionBlocker); // Einstein Engines - Language
         }
 
@@ -265,6 +292,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         // Mono Change: Is this being sent direct
         var targetEv = new CheckTargetedSpeechEvent();
         RaiseLocalEvent(source, targetEv);
+        if (targetEv.WgSilenced) // WOLFGATE(RaceDiona): a hushed mind isn't heard inside the head or out of it
+            return;
 
         if (targetEv.Targets.Count > 0 && !targetEv.ChatTypeIgnore.Contains(desiredType))
         {
@@ -278,7 +307,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         // WOLFGATE END
 
         // WOLFGATE(Xenonids): a xeno's radio prefix sends the message to its hive instead
-        if (checkRadioPrefix && EntityManager.System<Content.Server._WG.Xenonids.Hive.XenoHiveChatSystem>().TrySendHiveMessage(source, message))
+        if (checkRadioPrefix && EntityManager.System<Content.Server._WG.Xenonids.Hive.XenoHiveChatSystem>().TrySendHiveMessage(source, WgHiveText(source, message))) // WOLFGATE(ChatFormatting): hive chat shows typed tags as text
             return;
 
         // This message may have a radio prefix, and should then be whispered to the resolved radio channel
@@ -286,7 +315,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             if (TryProccessRadioMessage(source, message, out var modMessage, out var channel))
             {
-                SendEntityWhisper(source, modMessage, range, channel, nameOverride, language, hideLog, ignoreActionBlocker); // Einstein Engines - Language
+                SendEntityWhisper(source, WgOneLine(modMessage), range, channel, nameOverride, language, hideLog, ignoreActionBlocker); // Einstein Engines - Language // WOLFGATE(ChatFormatting): a radio line is one line
                 return;
             }
         }
@@ -301,6 +330,10 @@ public sealed partial class ChatSystem : SharedChatSystem
             }
         }
 
+        if (desiredType == InGameICChatType.Speak && WgSpeechMuffledByVacuum(source, language)) // WOLFGATE(Speech): thin air only carries a whisper
+            desiredType = InGameICChatType.Whisper; // WOLFGATE(Speech)
+        if (desiredType == InGameICChatType.Speak && WgVoiceIsQuiet(source, language)) // WOLFGATE(Speech): a speaker who can only whisper, such as a Vox with its throat shut
+            desiredType = InGameICChatType.Whisper; // WOLFGATE(Speech)
         // Otherwise, send whatever type.
         switch (desiredType)
         {
@@ -325,10 +358,15 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null
         )
     {
-        if (!CanSendInGame(message, shell, player))
+        if (type != InGameOOCChatType.Looc) message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message); // WOLFGATE(NanoChat): emoji are for ColoTalk, OOC and LOOC
+        // WOLFGATE(ChatLimits): LOOC takes the in-character length limit; dead chat keeps the OOC one
+        if (!CanSendInGame(message, shell, player, type == InGameOOCChatType.Looc ? _configurationManager.GetCVar(WGChatLimitCVars.IcMaxMessageLength) : null))
             return;
 
         if (player != null && _chatManager.HandleRateLimit(player) != RateLimitStatus.Allowed)
+            return;
+
+        if (player != null && _chatManager.WgHandleCharRateLimit(player, message.Length) != RateLimitStatus.Allowed) // WOLFGATE(ChatLimits): long messages count by size too
             return;
 
         // It doesn't make any sense for a non-player to send in-game OOC messages, whereas non-players may be sending
@@ -337,6 +375,12 @@ public sealed partial class ChatSystem : SharedChatSystem
             return;
 
         message = SanitizeInGameOOCMessage(message);
+
+        // WOLFGATE(StaffMentions) START: staff pings; the username stays out of LOOC and dead chat
+        using var wgMentions = EntityManager.System<Content.Server._WG.StaffMentions.WGStaffMentionSystem>().Begin(player, message, true, out message);
+        if (message.Length == 0)
+            return;
+        // WOLFGATE END
 
         var sendType = type;
         // If dead player LOOC is disabled, unless you are an admin with Moderator perms, send dead messages to dead chat
@@ -351,6 +395,18 @@ public sealed partial class ChatSystem : SharedChatSystem
         // If crit player LOOC is disabled, don't send the message at all.
         if (!_critLoocEnabled && _mobStateSystem.IsCritical(source))
             return;
+
+        // WOLFGATE(NanoChat) START: LOOC sent on to dead chat loses its emoji
+        if (sendType == InGameOOCChatType.Dead)
+        {
+            message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message);
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                _chatManager.WgRefuse(player); // the sender's client puts the text back
+                return;
+            }
+        }
+        // WOLFGATE END
 
         switch (sendType)
         {
@@ -501,6 +557,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         var admins = _adminManager.ActiveAdmins
             .Select(p => p.Channel);
 
+        message = WgStyledSpeech(source, FormattedMessage.RemoveMarkupPermissive(message)); // WOLFGATE(ChatFormatting): typed markup escaped before the wraps take it, with its colours
+
         string messageWrap = Loc.GetString("collective-mind-chat-wrap-message",
             ("message", message),
             ("channel", collectiveMind.LocalizedName),
@@ -515,6 +573,7 @@ public sealed partial class ChatSystem : SharedChatSystem
             ("channel", collectiveMind.LocalizedName),
             ("number", Number));
 
+        message = WgUnstyled(message); // WOLFGATE(ChatFormatting): the colours are only in the wraps
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"CollectiveMind chat from {ToPrettyString(source):Player}: {message}");
 
         // send to normal clients
@@ -558,8 +617,11 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool ignoreActionBlocker = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
+        // WOLFGATE(RaceSkrell): the check knows the language of the line, which was _actionBlocker.CanSpeak(source)
+        if (!WgCanSpeak(source, language) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
+
+        WgBeginSpeechAction(source, ref originalMessage, hideLog); // WOLFGATE(EmoteSpeech): an action typed before the words takes the verb's place
 
         // The Original Message [-] Einstein Engines - Language
         var message = TransformSpeech(source, originalMessage, language);
@@ -567,11 +629,15 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (message.Length == 0)
             return;
 
+        WgRebaseStyle(source, message); // WOLFGATE(ChatFormatting): the colours follow the accented words
+
         var speech = GetSpeechVerb(source, message);
 
         // get the entity's apparent name (if no override provided).
         string name;
         ProtoId<SpeechVerbPrototype>? speechVerb = null; // WOLFGATE: a voice mask's speech style, for the wraps below
+        int[]? wgVoice = null; // WOLFGATE(ChatFormatting): the character's voice colours, unless the voice is disguised
+        var wgOwnVoice = false; // WOLFGATE(ChatPortraits): whether the line may carry the speaker's headshot
         if (nameOverride != null)
         {
             name = nameOverride;
@@ -583,6 +649,8 @@ public sealed partial class ChatSystem : SharedChatSystem
             RaiseLocalEvent(source, nameEv);
             name = nameEv.VoiceName;
             speechVerb = nameEv.SpeechVerb; // WOLFGATE: a voice mask's speech style, for the wraps below
+            wgVoice = WgVoiceColors(source, language, nameEv); // WOLFGATE(ChatFormatting)
+            wgOwnVoice = WgOwnVoice(source, nameEv); // WOLFGATE(ChatPortraits)
             // Check for a speech verb override
             if (nameEv.SpeechVerb != null && _prototypeManager.TryIndex(nameEv.SpeechVerb, out var proto))
                 speech = proto;
@@ -600,24 +668,26 @@ public sealed partial class ChatSystem : SharedChatSystem
         // The chat message wrapped in a "x says y" string.
 
         // The chat message wrapped in a "x says y" string.
-        var wrappedMessage = WrapPublicMessage(source, name, message, language: language, speechVerb: speechVerb); // WOLFGATE: speech style
+        var wrappedMessage = WrapPublicMessage(source, name, WgVoicedSpeech(source, message, wgVoice), language: language, speechVerb: speechVerb); // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis and colours; with the speech style
         // The chat message obfuscated via language obfuscation.
         var obfuscated = SanitizeInGameICMessage(source, _language.ObfuscateSpeech(message, language), out var emoteStr, true, _configurationManager.GetCVar(CCVars.ChatPunctuation),
             (!CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Parent.Name == "en")
             || (CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Name == "en"));
-        // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation (so ~ replacement doesn't corrupt tags)
-        obfuscated = ConvertCustomEmphasisToBBCode(obfuscated);
+        // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation (so ~ replacement doesn't corrupt tags)
+        var wgObfuscated = WgVoicedSpeech(source, obfuscated, wgVoice);
+        obfuscated = WgSafeSpeech(obfuscated);
         // The language-obfuscated message wrapped in a "x says y" string.
-        var wrappedObfuscated = WrapPublicMessage(source, name, obfuscated, language: language, obfuscated: true, speechVerb: speechVerb); // WOLFGATE: speech style
-        // WOLFGATE(ChatFormatting): also convert the non-obfuscated wrap so listeners who understand the language get BBCode
-        wrappedMessage = ConvertCustomEmphasisToBBCode(wrappedMessage);
+        var wrappedObfuscated = WrapPublicMessage(source, name, wgObfuscated, language: language, obfuscated: true, speechVerb: speechVerb); // WOLFGATE: speech style
+        // WOLFGATE(ChatFormatting): emphasis now goes on the escaped words above, never on the whole wrap
+        // wrappedMessage = ConvertCustomEmphasisToBBCode(wrappedMessage);
         // Einstein Engines - Language end
 
         // WOLFGATE: the speech style reaches a deaf listener's wrap too
-        SendInVoiceRange(ChatChannel.Local, name, message, wrappedMessage, obfuscated, wrappedObfuscated, source, range, languageOverride: language, speechVerb: speechVerb); // Einstein Engines - Language
+        SendInVoiceRange(ChatChannel.Local, name, message, wrappedMessage, obfuscated, wrappedObfuscated, source, range, languageOverride: language, speechVerb: speechVerb, wgPortraits: wgOwnVoice); // Einstein Engines - Language // WOLFGATE(ChatPortraits): the headshot, when the voice is their own
 
         var ev = new EntitySpokeEvent(source, message, null, false, language); // Einstein Engines - Language
         RaiseLocalEvent(source, ev, true);
+        WgEndSpeechAction(); // WOLFGATE(EmoteSpeech): the action was for this message only
 
         // To avoid logging any messages sent by entities that are not players, like vendors, cloning, etc.
         // Also doesn't log if hideLog is true.
@@ -653,21 +723,29 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool ignoreActionBlocker = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
+        // WOLFGATE(RaceSkrell): the check knows the language of the line, which was _actionBlocker.CanSpeak(source)
+        if (!WgCanSpeak(source, language) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
         var prefix = _language.GetLanguageFromPrefix(source, ref originalMessage, out var parsed, true); // Starlight: Language prefixes
         language = parsed && _language.CanSpeak(source, prefix) ? prefix : language;
+        WgBeginSpeechAction(source, ref originalMessage, hideLog); // WOLFGATE(EmoteSpeech): an action before the words takes the radio verb's place
 
-        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage), language); // Einstein Engines - Language
+        // WOLFGATE(Speech): permissive, so a stray [ in a whisper no longer throws and drops the message
+        // var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage), language); // Einstein Engines - Language
+        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupPermissive(originalMessage), language); // WOLFGATE(Speech)
         if (message.Length == 0)
             return;
+
+        WgRebaseStyle(source, message); // WOLFGATE(ChatFormatting): the colours follow the accented words
 
         // get the entity's name by visual identity (if no override provided).
         string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
         // get the entity's name by voice (if no override provided).
         string name;
         ProtoId<SpeechVerbPrototype>? speechVerb = null; // WOLFGATE: a voice mask's speech style, for the wraps below
+        int[]? wgVoice = null; // WOLFGATE(ChatFormatting): the character's voice colours, unless the voice is disguised
+        var wgOwnVoice = false; // WOLFGATE(ChatPortraits): whether the line may carry the speaker's headshot
         if (nameOverride != null)
         {
             name = nameOverride;
@@ -678,6 +756,8 @@ public sealed partial class ChatSystem : SharedChatSystem
             RaiseLocalEvent(source, nameEv);
             name = nameEv.VoiceName;
             speechVerb = nameEv.SpeechVerb; // WOLFGATE: a voice mask's speech style, for the wraps below
+            wgVoice = WgVoiceColors(source, language, nameEv); // WOLFGATE(ChatFormatting)
+            wgOwnVoice = WgOwnVoice(source, nameEv); // WOLFGATE(ChatPortraits)
         }
         name = FormattedMessage.EscapeText(name);
 
@@ -697,6 +777,8 @@ public sealed partial class ChatSystem : SharedChatSystem
             if (WgCantHear(listener, source, language)) // WOLFGATE(RMCCore): the deaf hear no whispers
                 continue;
 
+            if (WgMoyoCantSee(listener, source, language, data.Observer)) continue; // WOLFGATE(Moyo): a whisper in light needs a line of sight too
+
             // Einstein Engines - Language begin
             var canUnderstandLanguage = _language.CanUnderstand(listener, language.ID);
             // How the entity perceives the message depends on whether it can understand its language
@@ -705,40 +787,44 @@ public sealed partial class ChatSystem : SharedChatSystem
             // Result is the intermediate message derived from the perceived one via obfuscation
             // Wrapped message is the result wrapped in an "x says y" string
             string result, wrappedMessage;
-            if (data.Range <= WhisperClearRange)
+            var wgNamed = wgOwnVoice; // WOLFGATE(ChatPortraits): no headshot on a whisper from someone unknown
+            if (data.Range <= WhisperClearRange || data.Observer) // WOLFGATE(Ghost): a ghost that hears all heard fragments from 2 to 5 m, and every word from further
             {
                 // Scenario 1: the listener can clearly understand the message
                 result = perceivedMessage;
-                // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation
-                result = ConvertCustomEmphasisToBBCode(result);
+                // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation
+                result = WgVoicedSpeech(source, result, wgVoice);
                 wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, result, language, speechVerb: speechVerb); // WOLFGATE: speech style
             }
             else if (_examineSystem.InRangeUnOccluded(source, listener, WhisperMuffledRange)) // UNEDIT FROM Einstein Engines - Language // They are out of date, this has been reverted to current ChatSystem
             {
                 // Scenario 2: if the listener is too far, they only hear fragments of the message
                 result = ObfuscateMessageReadability(perceivedMessage);
-                // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation
-                result = ConvertCustomEmphasisToBBCode(result);
+                // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation
+                result = WgVoicedSpeech(source, result, nameIdentity == name ? wgVoice : null); // a hidden face's voice isn't given away
                 wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", nameIdentity, result, language, speechVerb: speechVerb); // WOLFGATE: speech style
             }
             else
             {
                 // Scenario 3: If listener is too far and has no line of sight, they can't identify the whisperer's identity
+                wgNamed = false; // WOLFGATE(ChatPortraits)
                 result = ObfuscateMessageReadability(perceivedMessage);
-                // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation
-                result = ConvertCustomEmphasisToBBCode(result);
+                // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation
+                result = WgStyledSpeech(source, result);
                 wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-unknown-wrap-message", string.Empty, result, language, speechVerb: speechVerb); // WOLFGATE: speech style
             }
 
-            _chatManager.ChatMessageToOne(ChatChannel.Whisper, result, wrappedMessage, source, false, session.Channel);
+            _chatManager.ChatMessageToOne(ChatChannel.Whisper, WgUnstyled(result), wrappedMessage, source, false, session.Channel, // WOLFGATE(ChatFormatting): the colours are only in the wrap
+                wgPortrait: wgNamed ? WgPortrait(source, listener, session, data) : null); // WOLFGATE(ChatPortraits)
         }
 
-        var replayWrap = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, message, language, speechVerb: speechVerb); // WOLFGATE: speech style
+        var replayWrap = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, WgVoicedSpeech(source, message, wgVoice), language, speechVerb: speechVerb); // WOLFGATE(ChatFormatting): typed markup escaped, with its colours; with the speech style
         _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, replayWrap, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
         // Einstein Engines - Languages end
 
         var ev = new EntitySpokeEvent(source, message, channel, true, language); // Einstein Engines - Languages
         RaiseLocalEvent(source, ev, true);
+        WgEndSpeechAction(); // WOLFGATE(EmoteSpeech): the action was for this message only
         if (!hideLog)
             if (originalMessage == message)
             {
@@ -768,12 +854,17 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool hideLog = false,
         bool ignoreActionBlocker = false)
     {
-        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage), language);
+        // WOLFGATE(ChatFormatting): permissive, so a stray [ no longer throws and drops the message
+        // var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage), language);
+        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupPermissive(originalMessage), language);
         if (message.Length == 0)
             return;
 
+        WgRebaseStyle(source, message); // WOLFGATE(ChatFormatting): the colours follow the accented words
+
         string name;
         ProtoId<SpeechVerbPrototype>? speechVerb = null; // WOLFGATE: a voice mask's speech style, for the wraps below
+        int[]? wgVoice = null; // WOLFGATE(ChatFormatting): the character's voice colours, unless the voice is disguised
         if (nameOverride != null)
         {
             name = nameOverride;
@@ -784,6 +875,7 @@ public sealed partial class ChatSystem : SharedChatSystem
             RaiseLocalEvent(source, nameEv);
             name = nameEv.VoiceName;
             speechVerb = nameEv.SpeechVerb; // WOLFGATE: a voice mask's speech style, for the wraps below
+            wgVoice = WgVoiceColors(source, language, nameEv); // WOLFGATE(ChatFormatting)
         }
         name = FormattedMessage.EscapeText(name);
 
@@ -807,7 +899,7 @@ public sealed partial class ChatSystem : SharedChatSystem
                 !HasComp<GhostComponent>(listener))
                 continue;
 
-            var wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, perceivedMessage, language, speechVerb: speechVerb); // WOLFGATE: speech style
+            var wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, WgVoicedSpeech(source, perceivedMessage, wgVoice), language, speechVerb: speechVerb); // WOLFGATE(ChatFormatting): typed markup escaped, with its colours; with the speech style
             _chatManager.ChatMessageToOne(ChatChannel.CollectiveMind, message, wrappedMessage, source, false, session.Channel);
         }
 
@@ -842,7 +934,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         NetUserId? author = null
         )
     {
-        if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker)
+        if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
         // get the entity's apparent name (if no override provided).
@@ -855,10 +947,23 @@ public sealed partial class ChatSystem : SharedChatSystem
             action = ResolveTypedEmote(source, action);
         // WOLFGATE END
 
+        // WOLFGATE(EmoteSpeech) START: words in quotes in a typed emote are spoken aloud
+        if (checkEmote && WgTrySendEmoteSpeech(source, name, ent, action, range, author, language, hideLog))
+        {
+            TryEmoteChatInput(source, typedAction);
+            return;
+        }
+        // WOLFGATE END
+
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
-        var cleanAction = FormattedMessage.RemoveMarkupOrThrow(action);
-        // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode
-        cleanAction = ConvertCustomEmphasisToBBCode(cleanAction);
+        // WOLFGATE(ChatFormatting) START: markup stripped without throwing, what's left escaped, then emphasis converted
+        // var cleanAction = FormattedMessage.RemoveMarkupOrThrow(action);
+        // cleanAction = ConvertCustomEmphasisToBBCode(cleanAction);
+        // The wrap is italic, so bold in an emote is bold italic.
+        // Only a typed emote has colours; one the game sends is plain.
+        var cleanAction = FormattedMessage.RemoveMarkupPermissive(action);
+        cleanAction = checkEmote ? WgStyledSpeech(source, cleanAction, italic: true) : WgSafeSpeech(cleanAction, italic: true);
+        // WOLFGATE END
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
             ("entityName", name),
             ("entity", ent),
@@ -866,7 +971,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         if (checkEmote)
             TryEmoteChatInput(source, typedAction); // WOLFGATE(Emotes): match the trigger on what was typed
-        SendInVoiceRange(ChatChannel.Emotes, name, action, wrappedMessage, obfuscated: "", obfuscatedWrappedMessage: "", source, range, author); // Einstein Engines - Language
+        SendInVoiceRange(ChatChannel.Emotes, name, action, wrappedMessage, obfuscated: "", obfuscatedWrappedMessage: "", source, range, author, wgPortraits: nameOverride == null && WgOwnVoice(source)); // Einstein Engines - Language // WOLFGATE(ChatPortraits): the headshot, unless the emote is under another name or voice
         if (!hideLog)
             if (name != Name(source))
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");
@@ -891,7 +996,8 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var wrappedMessage = Loc.GetString("chat-manager-entity-looc-wrap-message",
             ("entityName", name),
-            ("message", FormattedMessage.EscapeText(message)));
+            ("message", Content.Server._WG.NanoChat.WGEmojiFilter.WrapForDisplay(FormattedMessage.EscapeText(message)))); // WOLFGATE(NanoChat): LOOC shows emoji
+        wrappedMessage = Content.Server._WG.Mentors.MentorChatTag.Apply(EntityManager.System<Content.Server._WG.Mentors.WGMentorSystem>(), player, name, wrappedMessage); // WOLFGATE(Mentors): mentor tag on LOOC
 
         SendInVoiceRange(ChatChannel.LOOC, name, message, wrappedMessage,
             obfuscated: string.Empty,
@@ -994,7 +1100,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     ///     Sends a chat message to the given players in range of the source entity.
     /// </summary>
     // WOLFGATE: the speech style reaches a deaf listener's wrap too
-    private void SendInVoiceRange(ChatChannel channel, string name, string message, string wrappedMessage, string obfuscated, string obfuscatedWrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null, LanguagePrototype? languageOverride = null, ProtoId<SpeechVerbPrototype>? speechVerb = null) // Einstein Engines - Language
+    private void SendInVoiceRange(ChatChannel channel, string name, string message, string wrappedMessage, string obfuscated, string obfuscatedWrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null, LanguagePrototype? languageOverride = null, ProtoId<SpeechVerbPrototype>? speechVerb = null, bool wgPortraits = false) // Einstein Engines - Language // WOLFGATE(ChatPortraits): wgPortraits, the line is under the speaker's own name and voice
     {
         var language = languageOverride ?? _language.GetLanguage(source); // Einstein Engines - Language
 
@@ -1011,20 +1117,24 @@ public sealed partial class ChatSystem : SharedChatSystem
             EntityUid listener = session.AttachedEntity.Value;
             var bubbleSource = channel is ChatChannel.Local or ChatChannel.Emotes ? data.BubbleSource ?? source : source; // WOLFGATE(Vehicles): a listener may see the speech bubble on another entity
 
+            if (channel == ChatChannel.Local && WgMoyoCantSee(listener, source, language, data.Observer)) continue; // WOLFGATE(Moyo): speech in light needs a line of sight
+
+            var wgPortrait = wgPortraits && !entHideChat ? WgPortrait(source, listener, session, data) : null; // WOLFGATE(ChatPortraits)
+
             // WOLFGATE(RMCCore) START: the deaf catch only a few letters of nearby speech
             if (channel == ChatChannel.Local && WgCantHear(listener, source, language))
             {
                 var deaf = WgDeafHeard(source, name, _language.CanUnderstand(listener, language.ID) ? message : obfuscated, language, speechVerb);
-                _chatManager.ChatMessageToOne(channel, deaf.Message, deaf.Wrapped, bubbleSource, entHideChat, session.Channel, author: author);
+                _chatManager.ChatMessageToOne(channel, deaf.Message, deaf.Wrapped, bubbleSource, entHideChat, session.Channel, author: author, wgPortrait: wgPortrait); // WOLFGATE(ChatPortraits): wgPortrait
                 continue;
             }
             // WOLFGATE END
 
             // If the channel does not support languages, or the entity can understand the message, send the original message, otherwise send the obfuscated version
             if (channel == ChatChannel.LOOC || channel == ChatChannel.Emotes || _language.CanUnderstand(listener, language.ID))
-                _chatManager.ChatMessageToOne(channel, message, wrappedMessage, bubbleSource, entHideChat, session.Channel, author: author); // WOLFGATE(Vehicles): bubbleSource in place of source
+                _chatManager.ChatMessageToOne(channel, message, wrappedMessage, bubbleSource, entHideChat, session.Channel, author: author, wgPortrait: wgPortrait); // WOLFGATE(Vehicles): bubbleSource in place of source
             else
-                _chatManager.ChatMessageToOne(channel, obfuscated, obfuscatedWrappedMessage, bubbleSource, entHideChat, session.Channel, author: author); // WOLFGATE(Vehicles): bubbleSource in place of source
+                _chatManager.ChatMessageToOne(channel, obfuscated, obfuscatedWrappedMessage, bubbleSource, entHideChat, session.Channel, author: author, wgPortrait: wgPortrait); // WOLFGATE(Vehicles): bubbleSource in place of source
             // Einstein Engines - Language end
         }
 
@@ -1034,7 +1144,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     /// <summary>
     ///     Returns true if the given player is 'allowed' to send the given message, false otherwise.
     /// </summary>
-    private bool CanSendInGame(string message, IConsoleShell? shell = null, ICommonSession? player = null)
+    private bool CanSendInGame(string message, IConsoleShell? shell = null, ICommonSession? player = null, int? limit = null) // WOLFGATE(ChatLimits): the channel's own length limit
     {
         // Non-players don't have to worry about these restrictions.
         if (player == null)
@@ -1054,7 +1164,12 @@ public sealed partial class ChatSystem : SharedChatSystem
             return false;
         }
 
-        return !_chatManager.MessageCharacterLimit(player, message);
+        // WOLFGATE(ChatLimits) START: the channel's own length limit, when the caller names one
+        // return !_chatManager.MessageCharacterLimit(player, message);
+        return limit is { } max
+            ? !_chatManager.MessageCharacterLimit(player, message, max)
+            : !_chatManager.MessageCharacterLimit(player, message);
+        // WOLFGATE END
     }
 
     // ReSharper disable once InconsistentNaming
@@ -1134,7 +1249,9 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var msg = message;
 
-        msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize_Accent);
+        // WOLFGATE(ChatFormatting) START: chat no longer turns abbreviations like omg into words
+        // msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize_Accent);
+        // WOLFGATE END
 
         return msg;
     }
@@ -1146,7 +1263,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     public string WrapPublicMessage(EntityUid source, string name, string message, LanguagePrototype? language = null, bool? obfuscated = false, ProtoId<SpeechVerbPrototype>? speechVerb = null) // WOLFGATE: speech style
     {
         // WOLFGATE: a speech style decides the bold too
-        var wrapId = (_prototypeManager.TryIndex(speechVerb, out var style) ? style : GetSpeechVerb(source, message)).Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message";
+        var wrapId = (_prototypeManager.TryIndex(speechVerb, out var style) ? style : GetSpeechVerb(source, FormattedMessage.RemoveMarkupPermissive(message))).Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message"; // WOLFGATE(ChatFormatting): the verb reads the words, not their emphasis tags
         return WrapMessage(wrapId, InGameICChatType.Speak, source, name, message, language, obfuscated, speechVerb); // WOLFGATE: speech style
     }
 
@@ -1164,10 +1281,11 @@ public sealed partial class ChatSystem : SharedChatSystem
     public string WrapMessage(LocId wrapId, InGameICChatType chatType, EntityUid source, string entityName, string message, LanguagePrototype? language, bool? obfuscated = false, ProtoId<SpeechVerbPrototype>? speechVerb = null) // WOLFGATE: speech style
     {
         language ??= _language.GetLanguage(source);
+        wrapId = WgWhisperActionWrap(wrapId, chatType, source); // WOLFGATE(EmoteSpeech): a whisper's action takes the place of "whispers"
         if (language.SpeechOverride.MessageWrapOverrides.TryGetValue(chatType, out var wrapOverride))
             wrapId = wrapOverride;
 
-        var speech = GetSpeechVerb(source, message);
+        var speech = GetSpeechVerb(source, FormattedMessage.RemoveMarkupPermissive(message)); // WOLFGATE(ChatFormatting): the verb reads the words, not their emphasis tags
         // WOLFGATE START: a voice mask's speech style wins, as it did before the language port dropped it here
         var masked = _prototypeManager.TryIndex(speechVerb, out var style);
         if (masked)
@@ -1194,11 +1312,11 @@ public sealed partial class ChatSystem : SharedChatSystem
         var chatFont = languageFont == null ? CompOrNull<WGChatFontComponent>(source) : null;
         // WOLFGATE END
 
-        // WOLFGATE(ChatFormatting): message may contain BBCode from emphasis conversion; pass through unescaped
+        // WOLFGATE(ChatFormatting): callers pass player text through WgSafeSpeech first, so its only tags are emphasis
         return Loc.GetString(wrapId,
             ("color", color),
             ("entityName", namestring),
-            ("verb", Loc.GetString(verbId)),
+            ("verb", WgSpeechActionVerb(source) ?? Loc.GetString(verbId)), // WOLFGATE(EmoteSpeech): an action typed before the words takes the verb's place
             ("fontType", languageFont ?? chatFont?.Font ?? speech.FontId), // WOLFGATE(ChatFont): the character's picked font, under a language's own
             ("fontSize", WGChatFontRules.ScaleSize(language.SpeechOverride.FontSize ?? speech.FontSize, chatFont)), // WOLFGATE(ChatFont): the picked font's size scale
             ("message", message));
@@ -1245,6 +1363,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         }
 
         RaiseLocalEvent(new ExpandICChatRecipientsEvent(source, voiceGetRange, recipients));
+        EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>().DropHiders(source, recipients); // WOLFGATE(GhostHide): not the ghosts that hid whoever says it
         return recipients;
     }
 
@@ -1324,6 +1443,7 @@ public sealed class CheckTargetedSpeechEvent : EntityEventArgs
 {
     public List<InGameICChatType> ChatTypeIgnore = new();
     public List<EntityUid> Targets = new();
+    public bool WgSilenced; // WOLFGATE(RaceDiona): the line goes nowhere
 }
 
 /// <summary>

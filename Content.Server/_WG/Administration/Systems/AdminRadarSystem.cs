@@ -55,7 +55,7 @@ public sealed partial class AdminRadarSystem : EntitySystem
                 continue;
 
             worlds.Add(new AdminRadarWorldSites(GetNetEntity(network.OrbitMap), GetNetEntity(network.GroundMap),
-                _planetMap.Sites(record, all: true)));
+                _planetMap.Sites(network.GroundMap, record, all: true)));
         }
 
         return worlds;

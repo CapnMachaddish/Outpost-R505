@@ -43,6 +43,9 @@ public sealed class WolfgateSpawnCatalog
 
     private bool _built;
 
+    /// <summary>Hidden prototypes explicitly enabled for this panel by the server.</summary>
+    internal IReadOnlySet<string>? ExtraPrototypes { get; set; }
+
     public WolfgateSpawnCatalog(IConfigurationManager cfg, IPrototypeManager proto, IComponentFactory factory)
     {
         _cfg = cfg;
@@ -104,7 +107,7 @@ public sealed class WolfgateSpawnCatalog
 
         foreach (var prototype in _proto.EnumeratePrototypes<EntityPrototype>())
         {
-            if (prototype.Abstract || prototype.HideSpawnMenu)
+            if (prototype.Abstract || prototype.HideSpawnMenu && ExtraPrototypes?.Contains(prototype.ID) != true)
                 continue;
 
             if (filter != null && !prototype.Categories.Contains(filter))

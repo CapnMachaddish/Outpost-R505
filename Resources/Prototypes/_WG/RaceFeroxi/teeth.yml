@@ -1,0 +1,58 @@
+# Lets a loose tooth in a boot's knife slot without making it a knife.
+- type: Tag
+  id: WGFeroxiTooth
+
+# Worth nothing on purpose: a keepsake.
+- type: entity
+  parent: BaseItem
+  id: WGFeroxiTooth
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/Mob/sharktooth.rsi
+    state: tooth
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 1
+    damage:
+      types:
+        Piercing: 5 # as much as a bare fist
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: Sharp
+  - type: Utensil # slices food
+    types:
+    - Knife
+  - type: Tool
+    qualities:
+    - Slicing
+    useSound:
+      path: /Audio/Items/Culinary/chop.ogg
+  - type: Item
+    sprite: Objects/Materials/Mob/sharktooth.rsi
+    size: Tiny
+  - type: WGFeroxiTooth
+    necklace: WGFeroxiToothNecklace
+  - type: Tag
+    tags:
+    - WGFeroxiTooth
+  - type: WGFishingLure
+  - type: StaticPrice
+    price: 0
+
+# Borrows the talisman's art until it has its own.
+- type: entity
+  parent: BaseItem
+  id: WGFeroxiToothNecklace
+  components:
+  - type: Sprite
+    sprite: _WG/MeridianClothing/Neck/talisman.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _WG/MeridianClothing/Neck/talisman.rsi
+    slots:
+    - neck
+  - type: WGFeroxiTooth
+  - type: StaticPrice
+    price: 0

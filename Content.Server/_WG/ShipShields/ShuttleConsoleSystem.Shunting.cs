@@ -22,8 +22,8 @@ public sealed partial class ShuttleConsoleSystem
             return;
         _wgShieldHelmAccumulator = 0f;
         var open = new HashSet<EntityUid>();
-        var query = EntityQueryEnumerator<ShuttleConsoleComponent>();
-        while (query.MoveNext(out var uid, out _))
+        var query = EntityQueryEnumerator<ActiveUserInterfaceComponent, ShuttleConsoleComponent>();
+        while (query.MoveNext(out var uid, out _, out _))
         {
             if (!_ui.IsUiOpen(uid, ShuttleConsoleUiKey.Key))
                 continue;
@@ -37,6 +37,10 @@ public sealed partial class ShuttleConsoleSystem
                 previous.Available == current.Available && previous.Active == current.Active && previous.Enabled == current.Enabled &&
                 WGShipShieldGeneratorStats.Same(previous.Stats, current.Stats) &&
                 previous.RecoveryStatus == current.RecoveryStatus && previous.RecoverySeconds == current.RecoverySeconds &&
+                previous.GunLockSeconds == current.GunLockSeconds && previous.GunsHeld == current.GunsHeld &&
+                previous.VentSeconds == current.VentSeconds && previous.CanVent == current.CanVent && previous.Hull == current.Hull &&
+                MathF.Round(previous.Heat * 100f) == MathF.Round(current.Heat * 100f) &&
+                MathF.Round(previous.HardHeat * 100f) == MathF.Round(current.HardHeat * 100f) &&
                 MathF.Round(previous.Health * 100f) == MathF.Round(current.Health * 100f) &&
                 (previous.Health < 0.1f) == (current.Health < 0.1f) &&
                 previous.DirectionRadians == current.DirectionRadians &&

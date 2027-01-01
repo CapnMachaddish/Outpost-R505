@@ -36,7 +36,7 @@ wolfmed-card-bar = Time your brain has
 # countdown's seconds are the card's only number.
 wolfmed-card-countdown = COMING ROUND IN { $seconds } S
 wolfmed-card-countdown-none = COMING ROUND: ∞
-wolfmed-card-breathing-depressed = Breathing slowed
+wolfmed-card-breathing-depressed = Breathing depressed
 wolfmed-card-breathing-gasping = Gasping for air
 wolfmed-card-breathing-none = Not breathing
 wolfmed-card-breathing-laboured = Breathing laboured
@@ -74,3 +74,9 @@ wolfmed-vacuum-exposed = Vacuum! Without a pressure suit you will black out in s
 ## Playtest 4, SEPSIS
 
 wolfmed-dormant-route-sepsisorgans = sepsis is damaging your organs
+
+# CPR with no lungs at one end (WolfmedRevivalSystem.GetCprKind): chest compressions alone, and the refusal for a
+# body with nothing to press on.
+wolfmed-cpr-refused = { CAPITALIZE(THE($entity)) } has no circulatory system to compress, try something else!
+wolfmed-cpr-start-compressions = You begin compression only CPR on { THE($target) }. It is less effective.
+wolfmed-cpr-start-compressions-patient = { CAPITALIZE(THE($user)) } starts chest compressions on you.

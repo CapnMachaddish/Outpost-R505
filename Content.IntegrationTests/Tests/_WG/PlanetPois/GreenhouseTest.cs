@@ -32,24 +32,10 @@ public sealed class GreenhouseTest
 
         await server.WaitAssertion(() =>
         {
-            var expected = new Dictionary<string, int?>
+            foreach (var table in new[] { "WGPoisFervidus", "WGPoisThrascias", "WGPoisAerumna", "WGPoisCarcinoma" })
             {
-                ["WGPoisAsclepiu"] = 1, ["WGPoisMerak"] = 0, ["WGPoisFervidus"] = null,
-                ["WGPoisThrascias"] = null, ["WGPoisAerumna"] = null, ["WGPoisCarcinoma"] = null,
-            };
-            foreach (var (table, minimum) in expected)
-            {
-                var entries = server.ProtoMan.Index<WGPlanetPoiTablePrototype>(table).Entries.Where(e => e.MapPath == GreenhousePath).ToList();
-                if (minimum == null)
-                {
-                    Assert.That(entries, Is.Empty, $"{table} has no air to grow in, but has a greenhouse.");
-                    continue;
-                }
-
-                Assert.That(entries, Has.Count.EqualTo(1), $"{table} has no greenhouse entry.");
-                Assert.That(entries[0].MinCount, Is.EqualTo(minimum), table);
-                Assert.That(entries[0].MaxCount, Is.EqualTo(1), table);
-                Assert.That(entries[0].Name.Id, Is.EqualTo("wg-poi-greenhouse"), table);
+                Assert.That(server.ProtoMan.Index<WGPlanetPoiTablePrototype>(table).Entries.Any(e => e.MapPath == GreenhousePath), Is.False,
+                    $"{table} has no air to grow in, but has a greenhouse.");
             }
         });
 

@@ -30,7 +30,7 @@ public sealed class MappingToolsThresholdTest
 
     private static EntityUid SpawnAt(IEntityManager entMan, string prototype, EntityUid grid, int x)
     {
-        return entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(x + 0.5f, 0.5f)));
+        return entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(x + 0.5f, 0.5f)));
     }
 
     private static EntityUid MakeGrid(IEntityManager entMan, MapSystem mapSys, ITileDefinitionManager tileDefs,
@@ -157,7 +157,7 @@ public sealed class MappingToolsThresholdTest
 
         await server.WaitAssertion(() =>
         {
-            vent = entMan.SpawnEntity("GasVentPumpFreezer", testMap.GridCoords);
+            vent = entMan.SpawnAttachedTo("GasVentPumpFreezer", testMap.GridCoords);
             tools.SetThresholds(pair.Player!, new MappingToolsSetThresholdsEvent(
                 new List<NetEntity> { entMan.GetNetEntity(vent) }, new MappingThresholdSet { Temperature = station }));
             mapSys.InitializeMap(testMap.MapId);

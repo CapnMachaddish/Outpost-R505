@@ -170,6 +170,7 @@ public sealed partial class DeadDropSystem : EntitySystem
     // When a dead drop is unanchored, consider it compromised (we don't want people stealing the dead drop generators, these need to exist in public places)
     private void OnDeadDropUnanchored(EntityUid uid, DeadDropComponent comp, AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (args.Anchored)
             return;
 
@@ -188,7 +189,7 @@ public sealed partial class DeadDropSystem : EntitySystem
 
     // There is some redundancy here - this should ideally run once over all the stations once worldgen is complete
     // Then once on any new stations if/when they're created.
-    private void OnStationShutdown(EntityUid stationUid, StationDeadDropComponent component, ComponentShutdown _)
+    private void OnStationShutdown(EntityUid stationUid, StationDeadDropComponent component, ref ComponentShutdown _) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (TryComp<SectorDeadDropComponent>(_sectorService.GetServiceEntity(), out var deadDrop))
         {

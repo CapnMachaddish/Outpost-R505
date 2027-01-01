@@ -126,7 +126,14 @@ namespace Content.Server.Medical
             {
                 AlternativeVerb verb = new()
                 {
-                    Act = () => InsertBody(uid, args.User, component),
+                    // WOLFGATE(CharacterSize) START: not by choice with someone on your shoulders
+                    // Act = () => InsertBody(uid, args.User, component),
+                    Act = () =>
+                    {
+                        if (EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(args.User, args.User))
+                            InsertBody(uid, args.User, component);
+                    },
+                    // WOLFGATE END
                     Text = Loc.GetString("medical-scanner-verb-enter")
                 };
                 args.Verbs.Add(verb);
@@ -140,7 +147,8 @@ namespace Content.Server.Medical
 
         private void OnDragDropOn(EntityUid uid, MedicalScannerComponent scannerComponent, ref DragDropTargetEvent args)
         {
-            InsertBody(uid, args.Dragged, scannerComponent);
+            if (EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(args.User, args.Dragged)) // WOLFGATE(CharacterSize): not by choice with someone on your shoulders
+                InsertBody(uid, args.Dragged, scannerComponent);
         }
 
         private void OnPortDisconnected(EntityUid uid, MedicalScannerComponent component, PortDisconnectedEvent args)

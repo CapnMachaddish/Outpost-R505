@@ -63,7 +63,7 @@ public enum WGCrewSkill : byte
     /// <summary>The crew as tuned.</summary>
     Veteran,
 
-    /// <summary>No aim error, fast and sharp at the helm.</summary>
+    /// <summary>No aim error, fast and sharp at the shuttle console.</summary>
     Elite,
 }
 

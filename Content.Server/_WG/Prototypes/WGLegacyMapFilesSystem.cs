@@ -4,7 +4,7 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.Prototypes;
 
 /// <summary>Rewrites the maps saved in the server's data folder off the old WF prefix, once, at startup.</summary>
-public sealed class WGLegacyMapFilesSystem : EntitySystem
+public sealed partial class WGLegacyMapFilesSystem : EntitySystem
 {
     [Dependency] private IResourceManager _res = default!;
 

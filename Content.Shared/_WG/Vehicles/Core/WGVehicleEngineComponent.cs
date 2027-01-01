@@ -15,7 +15,7 @@ public sealed partial class WGVehicleEngineComponent : Component
 
     /// <summary>Whether the combustion engine is supplying propulsion and alternator power.</summary>
     [DataField, AutoNetworkedField]
-    public bool Running;
+    public new bool Running;
 
     /// <summary>The ignition accessory circuit, independent of whether the engine is running.</summary>
     [DataField, AutoNetworkedField]

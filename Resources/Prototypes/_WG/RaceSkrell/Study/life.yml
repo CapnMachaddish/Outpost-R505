@@ -1,0 +1,155 @@
+# What someone who studied life can tell. An entity's note goes for everything that inherits from it.
+- type: wgStudyNote
+  id: WGStudyLifeWheat
+  field: Life
+  text: wg-study-life-wheat
+  entities:
+  - WheatBushel
+
+- type: wgStudyNote
+  id: WGStudyLifeRice
+  field: Life
+  text: wg-study-life-rice
+  entities:
+  - RiceBushel
+
+- type: wgStudyNote
+  id: WGStudyLifePotato
+  field: Life
+  text: wg-study-life-potato
+  entities:
+  - FoodPotato
+
+- type: wgStudyNote
+  id: WGStudyLifeBanana
+  field: Life
+  text: wg-study-life-banana
+  entities:
+  - FoodBanana
+
+- type: wgStudyNote
+  id: WGStudyLifeTomato
+  field: Life
+  text: wg-study-life-tomato
+  entities:
+  - FoodTomato
+
+- type: wgStudyNote
+  id: WGStudyLifeCorn
+  field: Life
+  text: wg-study-life-corn
+  entities:
+  - FoodCorn
+
+- type: wgStudyNote
+  id: WGStudyLifePoppy
+  field: Life
+  text: wg-study-life-poppy
+  entities:
+  - FoodPoppy
+
+- type: wgStudyNote
+  id: WGStudyLifeAmanita
+  field: Life
+  text: wg-study-life-amanita
+  entities:
+  - FoodFlyAmanita
+
+- type: wgStudyNote
+  id: WGStudyLifeThistle
+  field: Life
+  text: wg-study-life-thistle
+  entities:
+  - FoodGalaxythistle
+
+- type: wgStudyNote
+  id: WGStudyLifeAmbrosia
+  field: Life
+  text: wg-study-life-ambrosia
+  entities:
+  - FoodAmbrosiaVulgaris
+  - FoodAmbrosiaDeus
+
+- type: wgStudyNote
+  id: WGStudyLifeTobacco
+  field: Life
+  text: wg-study-life-tobacco
+  entities:
+  - LeavesTobacco
+
+- type: wgStudyNote
+  id: WGStudyLifeNettle
+  field: Life
+  text: wg-study-life-nettle
+  entities:
+  - Nettle
+
+- type: wgStudyNote
+  id: WGStudyLifeAloe
+  field: Life
+  text: wg-study-life-aloe
+  entities:
+  - FoodAloe
+
+- type: wgStudyNote
+  id: WGStudyLifeKudzu
+  field: Life
+  text: wg-study-life-kudzu
+  entities:
+  - Kudzu
+
+- type: wgStudyNote
+  id: WGStudyLifeCarp
+  field: Life
+  text: wg-study-life-carp
+  entities:
+  - BaseMobCarp
+
+- type: wgStudyNote
+  id: WGStudyLifeMouse
+  field: Life
+  text: wg-study-life-mouse
+  entities:
+  - MobMouse
+
+- type: wgStudyNote
+  id: WGStudyLifeBee
+  field: Life
+  text: wg-study-life-bee
+  entities:
+  - MobBee
+
+- type: wgStudyNote
+  id: WGStudyLifeGoliath
+  field: Life
+  text: wg-study-life-goliath
+  entities:
+  - MobGoliath
+
+- type: wgStudyNote
+  id: WGStudyLifeHivelord
+  field: Life
+  text: wg-study-life-hivelord
+  entities:
+  - MobHivelord
+
+- type: wgStudyNote
+  id: WGStudyLifeSpider
+  field: Life
+  text: wg-study-life-spider
+  entities:
+  - MobGiantSpider
+
+- type: wgStudyNote
+  id: WGStudyLifeBear
+  field: Life
+  text: wg-study-life-bear
+  entities:
+  - MobBearSpace
+
+- type: wgStudyNote
+  id: WGStudyLifeChicken
+  field: Life
+  text: wg-study-life-chicken
+  entities:
+  - MobChicken

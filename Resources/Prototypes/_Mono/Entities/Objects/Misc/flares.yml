@@ -54,6 +54,7 @@
     radius: 1.0
     energy: 9.0
     netsync: false
+  - type: WGIgnitionLight # WOLFGATE(Species): a lit flare's server light counts toward shadekin light exposure
   - type: IgnitionSource
     temperature: 1000
   - type: LightBehaviour

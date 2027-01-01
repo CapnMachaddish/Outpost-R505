@@ -35,6 +35,7 @@ namespace Content.Shared.Localizations
             _loc.AddFunction(culture, "UNITS", FormatUnits);
             _loc.AddFunction(culture, "TOSTRING", args => FormatToString(culture, args));
             _loc.AddFunction(culture, "LOC", FormatLoc);
+            _loc.AddFunction(culture, Content.Shared._WG.AdultContent.WGAdultText.Function, args => Content.Shared._WG.AdultContent.WGAdultText.Pick(_loc, args, _ => false)); // WOLFGATE(AdultContent): plain until the client's gate switches it
             _loc.AddFunction(culture, "NATURALFIXED", FormatNaturalFixed);
             _loc.AddFunction(culture, "NATURALPERCENT", FormatNaturalPercent);
             _loc.AddFunction(culture, "PLAYTIME", FormatPlaytime);

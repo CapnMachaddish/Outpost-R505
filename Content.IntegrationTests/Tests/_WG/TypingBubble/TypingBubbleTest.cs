@@ -198,6 +198,13 @@ public sealed class TypingBubbleTest
             Press(synthetic);
             Assert.That(editor.Profile!.Biotype, Is.EqualTo(WGBiotype.Synthetic));
 
+            // Closing the editor takes its buttons out of their groups; opened again, one box is lit (report 2546).
+            foreach (var box in biotypes)
+                box.Group = null;
+            editor.SetProfile(human, null);
+            Press(synthetic);
+            Assert.That(biotypes.Count(b => b.Pressed), Is.EqualTo(1), "A reopened editor lit both biotypes.");
+
             // Chat font: the sample is drawn in the pick, so a different font measures differently.
             var preview = editor.FindControl<RichTextLabel>("ChatFontPreview");
             var iceberg = Measure(preview);

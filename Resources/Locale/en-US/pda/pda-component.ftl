@@ -34,7 +34,10 @@ comp-pda-ui-station = Sector Central: [color=white]{$station}[/color]
 
 # Mono
 # comp-pda-ui-station-alert-level = Sector Alert Level: [color={ $color }]{ $level }[/color]
-comp-pda-ui-station-alert-level = Sector is at DEFCON [color={ $color }]{ $level }[/color]
+# WOLFGATE(Defcon) START: the line names either a plain colour alert or the sector DEFCON, which carries its own number
+# comp-pda-ui-station-alert-level = Sector is at DEFCON [color={ $color }]{ $level }[/color]
+comp-pda-ui-station-alert-level = Sector alert: [color={ $color }]{ $level }[/color]
+# WOLFGATE END
 
 comp-pda-ui-station-alert-level-instructions = Advise: [color=white]{ $instructions }[/color]
 

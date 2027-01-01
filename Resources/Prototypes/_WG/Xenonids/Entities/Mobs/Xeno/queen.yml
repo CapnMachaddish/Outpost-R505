@@ -14,6 +14,11 @@
   - type: PressureImmunity
   - type: MovedByPressure
     enabled: false
+  - type: WGXenoSpoils # a queen's or king's body: twelve chitin, two jars of jelly and the biggest heart
+    chitin: 12
+    extra: [ WGXenoRoyalJellyJar, WGXenoRoyalJellyJar ]
+    threat: 8
+    specimen: WGXenoHeartSpecimenTQ
   - type: CanBuildThickFromConstructNode
   - type: GuideHelp
     guides:
@@ -57,12 +62,6 @@
     tags:
     - DoorBumpOpener
     - FootstepSound
-    - CanPilot
-  # The queen can fly a ship from its shuttle console; gunnery consoles stay closed to every xeno.
-  - type: XenoConsoleUser
-    whitelist:
-      components:
-      - ShuttleConsole
   - type: Xeno
     role: CMXenoQueen
     spawnAtLeaderPoint: true
@@ -75,10 +74,7 @@
     - ActionXenoAcidNormal
     - ActionXenoPheromones
     - ActionXenoWordQueen
-    - ActionXenoPsychicWhisper
-    - ActionXenoPsychicRadiance
-    - ActionXenoGiveOrder
-    - ActionXenoGut
+    - ActionXenoPsychic
     - ActionXenoPlantWeeds
     - ActionXenoChooseStructure
     - ActionXenoSecreteStructure
@@ -103,6 +99,7 @@
     - XenoFastResin
     - XenoResinSpikes
     - HiveAcidPillarXeno
+    - WGXenoAcidSpire
     canOrderConstruction:
     - HiveCoreXenoConstructionNode
     - HiveEggMorpherXenoConstructionNode
@@ -120,7 +117,7 @@
     plasmaRegenOnWeeds: 4
     plasmaTransferDelay: 0
   - type: CMArmor
-    xenoArmor: 25
+    xenoArmor: 20
     explosionArmor: 100
   - type: XenoWordQueen
   - type: VehicleDamageMultiplier
@@ -128,17 +125,18 @@
   - type: XenoPsychicCommunication
   # WOLFGATE: cut InnateCommandSpeech (RMC command speech)
   # WOLFGATE: cut RMCInnateRadioTextIncrease (RMC radio text)
-  - type: XenoGut
   - type: XenoClaws
     clawType: VerySharp
   - type: MeleeWeapon
+    armorPenetration: 0.4 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 40
+      types:
+        Slash: 32
+        Piercing: 8
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 54
+      types:
+        Piercing: 54
   - type: XenoOvipositorCapable
   - type: Tackle
     chance: 0.55

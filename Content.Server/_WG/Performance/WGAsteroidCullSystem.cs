@@ -88,6 +88,9 @@ public sealed partial class WGAsteroidCullSystem : EntitySystem
         return _fieldOf.ContainsKey(grid) || _unassigned.ContainsKey(grid);
     }
 
+    /// <summary>How many rock grids are only sent to players near them.</summary>
+    public int CulledCount => _fieldOf.Count + _unassigned.Count;
+
     private void OnGridInit(GridInitializeEvent ev)
     {
         if (!_enabled || !HasComp<WGAsteroidGridComponent>(ev.EntityUid))
@@ -128,9 +131,11 @@ public sealed partial class WGAsteroidCullSystem : EntitySystem
 
     private void OnPlayerStatus(object? sender, SessionStatusEventArgs args)
     {
-        if (args.NewStatus == SessionStatus.Disconnected)
-            _sent.Remove(args.Session);
-            _searched.Remove(args.Session);
+        if (args.NewStatus != SessionStatus.Disconnected)
+            return;
+
+        _sent.Remove(args.Session);
+        _searched.Remove(args.Session);
     }
 
     private void Clear()
@@ -268,7 +273,7 @@ public sealed partial class WGAsteroidCullSystem : EntitySystem
         if (_fieldByChunk.TryGetValue(chunk, out var existing) && !TerminatingOrDeleted(existing))
             return existing;
 
-        var field = Spawn(null, new EntityCoordinates(map, Vector2.Zero));
+        var field = SpawnAttachedTo(null, new EntityCoordinates(map, Vector2.Zero));
         _metaData.SetEntityName(field, Loc.GetString("wg-asteroid-field-name"));
         AddComp<WGAsteroidFieldComponent>(field);
         _pvs.AddForceSend(field);

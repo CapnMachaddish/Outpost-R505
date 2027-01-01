@@ -183,6 +183,8 @@ namespace Content.Shared.Popups
     {
         public NetEntity Uid { get; }
 
+        public bool WgInChat; // WOLFGATE(Pointing): the server writes this line to chat, so the client doesn't log the popup too
+
         public PopupEntityEvent(string message, PopupType type, NetEntity uid) : base(message, type)
         {
             Uid = uid;
@@ -215,6 +217,8 @@ namespace Content.Shared.Popups
         ///     but is not life-threatening.
         /// </summary>
         Large,
-        LargeCaution
+        LargeCaution,
+        WGTrance, // WOLFGATE(Intimacy): violet swaying words of a trance
+        WGLull, // WOLFGATE(Intimacy): drooping words of someone going limp
     }
 }

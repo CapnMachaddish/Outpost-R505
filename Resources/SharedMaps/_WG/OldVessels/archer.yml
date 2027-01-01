@@ -2239,7 +2239,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -0.5,7.5
       parent: 1
-- proto: ClosetWallO2N2FilledRandom
+- proto: CabinetWallO2N2FilledRandom
   entities:
   - uid: 275
     components:

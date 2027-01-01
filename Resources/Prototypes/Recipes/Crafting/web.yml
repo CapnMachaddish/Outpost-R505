@@ -9,6 +9,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Objects/Tiles/web.rsi
     state: icon
@@ -25,6 +27,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Clothing/OuterClothing/WinterCoats/coatweb.rsi
     state: icon
@@ -41,6 +45,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Clothing/Uniforms/Jumpsuit/web.rsi
     state: icon
@@ -57,6 +63,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Clothing/Uniforms/Jumpskirt/web.rsi
     state: icon
@@ -73,6 +81,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Objects/Materials/materials.rsi
     state: cloth_3
@@ -89,6 +99,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Objects/Weapons/Melee/web-shield.rsi
     state: icon
@@ -105,6 +117,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Clothing/Shoes/Boots/winterbootsweb.rsi
     state: icon
@@ -121,6 +135,8 @@
   entityWhitelist:
     tags:
     - SpiderCraft
+    components:
+    - Sericulture # WOLFGATE(Traits): lets Bionic Spinneret characters craft web items
   icon:
     sprite: Clothing/OuterClothing/Misc/webcocoon.rsi
     state: cocoon

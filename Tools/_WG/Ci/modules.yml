@@ -1,8 +1,35 @@
-# Config for modules.py; see AGENTS.md, Modularity and Documenting changes.
+# Config for modules.py; see .agents/skills/wg-modules/SKILL.md.
 
-# The Monolith commit Wolfgate is based on (its merge-base with Monolith's main). The pull request check treats lines
-# that match it as upstream code. Move it forward after merging Monolith in.
+# The Monolith commit Wolfgate began from. In a licensed file, the pull request check needs no marker on lines that
+# match it, such as a file put back as it was.
 fork_point: 0e58c7c0312741882471975c86f74ebb9b829825
+
+# Licenses whose files need every Wolfgate edit marked: the marker shows which lines are Wolfgate's.
+# A file is under a license when it matches one of its paths (a file, a folder ending in /, or a glob; ** crosses
+# folders, * doesn't), is listed in one of its lists (one path per line), or has an SPDX header naming one of its spdx
+# ids, and matches none of its excludes. Add a newly ported folder under one of these licenses to its paths.
+licenses:
+  Starlight:
+    spdx: [LicenseRef-Starlight]
+    # README.md and LEGAL.md: code under _Starlight folders and the Starlight-derived parts of _FarHorizons. Which
+    # parts of _FarHorizons are Starlight's isn't recorded, so all of it is listed.
+    paths:
+      - "**/_Starlight/**"
+      - "**/_StarLight/**"
+      - "**/_FarHorizons/**"
+    exclude:
+      # Assets carry their own license in meta.json or attributions.yml.
+      - Resources/Textures/**
+      - Resources/Audio/**
+      - Resources/Fonts/**
+      # The Goonstation-derived reactor code is labelled MIT (README.md, LEGAL.md).
+      - Content.*/_FarHorizons/Power/Generation/FissionGenerator/**
+  MPL-2.0:
+    spdx: [MPL-2.0]
+    lists:
+      - Tools/_WG/Ci/mpl-2.0.txt
+    exclude:
+      - Content.*/_FarHorizons/Power/Generation/FissionGenerator/**
 
 # Modules that live outside _WG: path globs of their files (** crosses folders, * doesn't) and their README.
 external:
@@ -15,10 +42,37 @@ external:
 
 # Edits outside _WG that can't hold a WOLFGATE marker: JSON, images, audio, rich-text .txt and map files.
 # Each entry has a path (a file, a folder or a glob), the module it serves (null for a standalone edit) and a reason.
+# A licensed file needs an entry for every change; for other files an entry is optional and lists the edit in the docs.
 unmarked:
+  - path: Resources/SharedMaps/_Mono/Shuttles/TSF/luda.yml
+    module: AiCores
+    reason: The ship's AI core is the one that can be destroyed.
+  - path: Resources/Maps/_Mono/Supercapitals/chengdu.yml
+    module: AiCores
+    reason: The ship's AI core is the one that can be destroyed.
+  # Every upstream guide page is converted to Markdown by Tools/_WG/Guidebook/pages_md.py; a marker on each would change
+  # the page. Wolfgate edits inside a page keep their own markers.
+  - path: Resources/ServerInfo/**/*.md
+    module: Guidebook
+    reason: Guide pages converted from the old XML format to Markdown.
+  - path: Resources/Textures/_Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi/
+    module: Weapons
+    reason: Greyscale Lawbringer selector icons for projectile-specific tints.
   - path: Resources/Maps/_Mono/POI/anomalouslab.yml
     module: null
     reason: Caelestinus Expansion I (#675) reverted.
+  - path: Resources/Maps/_Mono/POI/hokkaido.yml
+    module: null
+    reason: Loose cable coils are ordinary ones; the cyborg coils mapped there stay in the hand at zero.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/medicus.yml
+    module: null
+    reason: A painted floor marking no longer washes off with a mop.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/femur.yml
+    module: null
+    reason: Painted floor markings no longer wash off with a mop.
+  - path: Resources/Maps/_Mono/POI/sevastopol.yml
+    module: PoiArrivals
+    reason: The vault's 30-minute timed seal is removed, as the station now arrives mid-shift.
   - path: Resources/Textures/_Mono/Structures/Decoration/banner.rsi/
     module: null
     reason: Caelestinus Expansion I (#675) reverted.
@@ -129,16 +183,43 @@ unmarked:
     reason: Mapped the TSFMC field outfitter in the marine ready room.
   - path: Resources/Maps/_Mono/POI/pdvhelios.yml
     module: RMCClothing
-    reason: Mapped two Vanguard field outfitters in the spawn hall.
+    reason: Mapped two Vanguard field outfitters flush against the spawn hall's west and east walls.
   - path: Resources/Maps/_Mono/POI/pdvhelios_hw.yml
     module: RMCClothing
-    reason: Mapped two Vanguard field outfitters in the spawn hall.
+    reason: Mapped two Vanguard field outfitters flush against the spawn hall's west and east walls.
+  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
+    module: PdvArtificer
+    reason: Mapped two Artificer spawn markers beside the Jarrah's.
+  - path: Resources/Maps/_Mono/POI/pdvhelios_hw.yml
+    module: PdvArtificer
+    reason: Mapped two Artificer spawn markers beside the Jarrah's.
+  - path: Resources/Maps/_Mono/POI/camelot.yml
+    module: Cyborgs
+    reason: Mapped Viper Group cyborg spawns beside the other Viper spawns.
+  - path: Resources/Maps/_Mono/Test/dev_map.yml
+    module: Cyborgs
+    reason: Added a VG cyborg spawn point to the MonoDev test map.
+  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
+    module: SpecialistKits
+    reason: Mapped the Vanguard specialist rack against the east wall of the spawn hall.
+  - path: Resources/Maps/_Mono/POI/pdvhelios_hw.yml
+    module: SpecialistKits
+    reason: Mapped the Vanguard specialist rack against the east wall of the spawn hall.
+  - path: Resources/Maps/_Mono/POI/tsfmchalcyon.yml
+    module: SpecialistKits
+    reason: Mapped the TSFMC specialist rack against the west wall of the marine ready room, where TSF players spawn.
+  - path: Resources/Maps/_Mono/POI/tsfmchalcyon_hw.yml
+    module: SpecialistKits
+    reason: Mapped the TSFMC specialist rack against the west wall of the marine ready room, where TSF players spawn.
   - path: Resources/Maps/Shuttles/dart.yml
     module: Cloning
     reason: Mapped a genetic database and a body scanner console, linked to the scanner and pod.
   - path: Resources/Maps/Shuttles/emergency_raven.yml
     module: Cloning
     reason: Mapped a genetic database and a body scanner console, linked to the scanner and pod.
+  - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
+    module: Bench
+    reason: Mapped the court evidence console in the judges' briefing room.
   - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
     module: Cloning
     reason: Mapped a genetic database and a body scanner console, linked to the scanner and pod.
@@ -154,18 +235,24 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/pdvhelios.yml
     module: LiveFixes
     reason: Removed saved configurator lists that held invalid entity references.
+  - path: Resources/Maps/_Mono/POI/anomalouslab.yml
+    module: Weapons
+    reason: Armor-piercing 9x19mm cartridges became ordinary ones.
+  - path: Resources/Maps/centcomm.yml
+    module: Weapons
+    reason: The armor-piercing Mateba and its speed loaders became ordinary ones.
   - path: Resources/Fonts/ComicNeue
     module: Clown
     reason: Comic Neue font and its OFL licence for the Clown trait speech.
   - path: .gitmodules
     module: Engine
-    reason: The engine submodule points at the Lupine fork (branch wolfgate/v291) instead of space-wizards.
+    reason: The engine submodule points at the Lupine fork (branch wolfgate/v299) instead of space-wizards.
   - path: .config/dotnet-tools.json
     module: null
     reason: dotnet-ef local tool manifest (pinned 10.0.12) for generating EF migrations.
   - path: Resources/ServerInfo/Rules.txt
     module: null
-    reason: Monolith renamed to Wolfgate in the intro and section headings (#19); the file is unused (server.rules_file is MonolithRuleset).
+    reason: Monolith renamed to Wolfgate in the intro and section headings (#19), erotic roleplay rule removed; the file is unused (server.rules_file is MonolithRuleset).
   - path: Resources/Textures/Mobs/Customization/Markings/Genital/
     module: Genitals
     reason: Genital shape and pregnant belly sprites; Wolfgate-only RSIs at an upstream path.
@@ -419,6 +506,9 @@ unmarked:
     module: Species
     reason: Starlight species sprites, ported in #14 (Customisation Update).
   - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
+    module: MedicalPods
+    reason: The landing pad for recalled medical pods, between the medbay's body retrieval units.
+  - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
     module: Traders
     reason: NPC traders, ATMs, deposit consoles and vents placed on the Central Command map.
   - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
@@ -450,16 +540,19 @@ unmarked:
     reason: TSF faction contract boards with pickup pads in the arrival hall, by both west public docks and the navy dock hall.
   - path: Resources/Maps/_Mono/POI/camelot.yml
     module: Contracts
-    reason: USSP contract boards with pickup pads off the warp corridor and by the north-west and south-west docks, and the Viper Group board in their office hall.
+    reason: USSP contract boards with pickup pads in the public shipyard lobby, in place of two benches, and in the USSP shipyard at dock three, and the Viper Group board in their office hall.
   - path: Resources/Maps/_Mono/POI/pdvhelios.yml
     module: Contracts
     reason: PDV faction contract boards with pickup pads in the civilian arm by the west docks and in the cargo bay.
   - path: Resources/Maps/_Mono/POI/tsfmc_industry.yml
     module: Contracts
-    reason: The settlers' council contract board and pickup pad in the east hall, by the market and cargo consoles.
+    reason: The settlers' council contract board and pickup pad in the east hall, by the market and cargo consoles, and a second pad in the fabrication room for errands.
+  - path: Resources/Maps/_Mono/POI/hokkaido.yml
+    module: Contracts
+    reason: The MMC operations board and its pickup pad at the central junction, in place of a drinks and a snacks machine, and a second pad by the east lounge's machines for errands.
   - path: Resources/Maps/_Mono/POI/underground.yml
-    module: LockableButtons
-    reason: The two blast door buttons take Underground access; the station's crew has no Pirate access.
+    module: Underground
+    reason: Refit the southern cantina, private ledger and meeting rooms, remove faction spawns and locks, and link a cargo order console to the telepad.
   - path: Resources/Maps/_Mono/POI/underground.yml
     module: TradeGoods
     reason: The fence chute and the smuggling-crate vendor in the cargo bay, beside the sell pallets.
@@ -475,6 +568,12 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/Dungeons/zvezda.yml
     module: TradeGoods
     reason: A trade-goods vendor in the cargo bay, beside the turn-in chute.
+  - path: Resources/Maps/_Mono/POI/Dungeons/zvezda.yml
+    module: null
+    reason: The cargo request console comes linked to the bay's cargo telepad.
+  - path: Resources/Maps/_Mono/POI/Dungeons/zvezda.yml
+    module: null
+    reason: An APC cable reaches the fuel vendor, which had no power.
   - path: Resources/Maps/_Mono/POI/tsfmchalcyon.yml
     module: TradeGoods
     reason: A trade-goods vendor in the reception lobby, by the turn-in chute.
@@ -484,6 +583,12 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/hokkaido.yml
     module: TradeGoods
     reason: A turn-in chute and a trade goods vendor in the north cargo room, so the station is a market.
+  - path: Resources/Maps/_Mono/POI/camelot.yml
+    module: FactionBalance
+    reason: A research data farm in the lathe room beside the R&D server, as the other faction stations have.
+  - path: Resources/Maps/_Mono/POI/hokkaido.yml
+    module: FactionBalance
+    reason: A research data farm beside the R&D server, as the other faction stations have.
   - path: Resources/Textures/Tiles/exoborg.png
     module: Xenoborgs
     reason: Exoborg floor tile redrawn.
@@ -2399,23 +2504,53 @@ unmarked:
     module: TradeGoods
     reason: A market console and crate machine, so what a depot buys can be bought back there.
   - path: Resources/Textures/Effects/fire.rsi/
-    module: BetterFire
+    module: Fire
     reason: Object fire state (fire) replaced with TauCeti generic_overlay.
   - path: Resources/Textures/Mobs/Effects/onfire.rsi/
-    module: BetterFire
+    module: Fire
     reason: Generic_mob_burning and Standing replaced with TauCeti fire sprites; Standing_underlay added.
   - path: Resources/Textures/_Impstation/Structures/
     module: Resprites
     reason: Impstation structure resprites (thermomachines, cryo pod, cryosleep, hydro tray, conveyor, fax, stasis bed, suit storage).
+  - path: Resources/Textures/_NF/Structures/Storage/wall_locker_color.rsi/
+    module: Resprites
+    reason: Wall lockers resprited as four-directional sprites that match the walls.
   - path: Resources/Audio/_Goobstation/RadioStation/
     module: null
     reason: Radio host tracks (Monolith#4833) re-encoded to mono Vorbis q0 to cut download size.
   - path: Resources/Audio/_Mono/RadioStation/
     module: null
     reason: Nulb vinyl tracks (Monolith#4835) re-encoded to mono Vorbis q0 to cut download size.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/pillbox.yml
+    module: ThrusterControl
+    reason: The bridge switch that cut the thrusters is gone; the Engines page does that.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/takeaway.yml
+    module: ThrusterControl
+    reason: The bridge switch that cut the thrusters is gone; the Engines page does that.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/lancehead.yml
+    module: ThrusterControl
+    reason: The console's port buttons no longer link to its engines.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/wolfsnake.yml
+    module: ThrusterControl
+    reason: The console's port buttons no longer link to its engines.
   - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/guppy.yml
     module: Shipyard
     reason: Saved with its air filled in; the starter ship spawned as vacuum.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CSec/hornet.yml
+    module: null
+    reason: Mapped a small shield generator and the large APC that feeds it.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/triage.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/talon.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
+  - path: Resources/SharedMaps/_Mono/Shuttles/USSP/strayk.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
+  - path: Resources/SharedMaps/_Mono/Shuttles/USSP/tayfun.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
   - path: Resources/SharedMaps/_Mono/Shuttles/PDV/MotleyAnne/inertia.yml
     module: null
     reason: PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
@@ -2467,6 +2602,27 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml
     module: AsteroidMining
     reason: Its Apollo mining laser is swapped for the M40 Prospector, the heavy asteroid mining laser.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml
+    module: null
+    reason: Its air mixer ran at the 50/50 default; set to 21% oxygen, 79% nitrogen.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/wolfsnake.yml
+    module: null
+    reason: The plasma windoor by the shield generator faced the corridor; turned to shut the generator in.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/keelback.yml
+    module: Shipyard
+    reason: VG shipyard shuttle map with crew spawns for its listed jobs.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/lancehead.yml
+    module: Shipyard
+    reason: VG shipyard shuttle map with restored job-specific crew spawns.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml
+    module: Shipyard
+    reason: VG shipyard shuttle map for its shipyard listing; a painted marking no longer washes off.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/venom.yml
+    module: Shipyard
+    reason: VG shipyard shuttle map with restored job-specific crew spawns.
+  - path: Resources/SharedMaps/_Mono/Shuttles/MMC/senkusha.yml
+    module: null
+    reason: fixing the shield, shuffling some machines around and adding fire extinguishers and a defib
   - path: Resources/SharedMaps/_Mono/Shuttles/MMC/akasono.yml
     module: AsteroidMining
     reason: Its M25 mining pulsar is swapped for the M12 Prospector, the light asteroid mining laser.
@@ -2485,9 +2641,6 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/arribane.yml
     module: AsteroidMining
     reason: Its M25 mining pulsars are swapped for M12 Prospectors, the light asteroid mining laser.
-  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/rosetta.yml
-    module: AsteroidMining
-    reason: Its Apollo mining laser is swapped for the M40 Prospector, the heavy asteroid mining laser.
   - path: Resources/Maps/_Mono/Bluespace/prefracture.yml
     module: null
     reason: Hardpoints mapped under the Unidentified Vessel's Scythe, Sunder and Flayer guns so gunnery links them.
@@ -2512,6 +2665,9 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/TSF/cinquedea.yml
     module: ArmorBalance
     reason: Reverts Monolith#4845, putting the mapped M82b and M82c suit storage back in place of the M86.
+  - path: Resources/SharedMaps/_Mono/Shuttles/TSF/fracture.yml
+    module: Community
+    reason: Use the Fracture grid remapped by jdeuce22 for the TSF voucher.
   - path: Resources/SharedMaps/_Mono/Shuttles/TSF/fujian.yml
     module: ArmorBalance
     reason: Reverts Monolith#4845, putting the mapped M82b and M82c suit storage back in place of the M86.
@@ -3121,9 +3277,273 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/CSec/lightning.yml
     module: Bench
     reason: Bench refit swapped one TOVEK hardpoint for a SHRIKE ion disruptor.
+  - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
+    module: Bench
+    reason: A Bench terminal in the hall outside the security office, where fines can be paid.
   - path: Resources/Maps/_Mono/POI/sevastopol.yml
     module: null
     reason: The plasma miner trickles 2 mol/s, down from 400, and refills its chamber to the 6,500 kPa it starts at.
   - path: Resources/Maps/_Mono/POI/Dungeons/lancelot.yml
     module: null
     reason: The plasma miner trickles 2 mol/s, down from 400, and refills its chamber to the 6,500 kPa it starts at.
+  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
+    module: LoreBook
+    reason: The Vanguard oath papers name the Sultan as a woman and the Choir as heresy.
+  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
+    module: Hope
+    reason: The altar of the Blessed Figure is the Sultan's altar, which sings her hymns.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/mmc_combat.rsi/
+    module: null
+    reason: Vulpkanin helmet for MMC combat suit.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/mmc_mining.rsi/
+    module: null
+    reason: Vulpkanin helmet for MMC mining suit.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/scaf_pirate.rsi/
+    module: null
+    reason: Vulpkanin helmet for PDV SCAF suit.
+  - path: Resources/Textures/_NF/Clothing/Head/Hardsuits/scaf.rsi/
+    module: null
+    reason: Vulpkanin helmet for mercenary SCAF suit.
+  - path: Resources/Textures/_NF/Structures/Storage/suit_storage_wall.rsi/
+    module: null
+    reason: wallmount locker resprites
+  - path: "Resources/Textures/Clothing/Head/Hardsuits/**/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/Clothing/Head/Welding/welding.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/Clothing/Mask/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/Clothing/OuterClothing/Hardsuits/**/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Goobstation/Clothing/Armor/heavy_armor.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Goobstation/Clothing/Head/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Goobstation/Clothing/Head/Modsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Mono/Clothing/Head/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Mono/Clothing/Mask/gasdi-watchdog.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Mono/Clothing/OuterClothing/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_NF/Clothing/Head/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_NF/Clothing/Head/Helmets/fsb_eva_helmet.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_NF/Clothing/OuterClothing/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml
+    module: null
+    reason: Swapped out the talonuran's EMP for an EMP burst cannon.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/m82.rsi/
+    module: null
+    reason: Vulpkanin sprites for Faction suits.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/m86.rsi/
+    module: null
+    reason: Vulpkanin sprites for Faction suits.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/syndieelite.rsi/
+    module: null
+    reason: Vulpkanin sprites for Faction suits.
+  - path: Resources/Maps/Relic.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/reach.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/omega.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/oasis.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/convex.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/core.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Misc/terminal.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/gate.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/scrap-hauler.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/bison.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/train.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/ShuttleEvent/flatline.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_crimson.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_box.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_amber.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/dart.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/arrivals.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_wode.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_rod.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_relic.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_plasma.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_lox.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_elkridge.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_omega.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/saltern.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Ruins/abandoned_outpost.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Dungeon/lava_brig.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/Ruins/ruined_prison_ship.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/Salvage/engineering-chunk.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/Shuttles/ShuttleEvent/disaster_evacpod.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/Admin/minicentcomm.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/POI/Dungeons/derelictjupiter.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/POI/derelictdrillsite.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/ShuttleEvent/legionnaire_chimera.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/ShuttleEvent/neptune_chimera.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/ShuttleEvent/yukikaze_chimera.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/Supercapitals/jupiter.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Dungeon/cave_factory.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Dungeon/lava_brig.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Dungeon/lava_mercenary.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/POI/bahama.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Admin/fishbowl.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/canister.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/disciple.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/point.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/meta.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Bus/busdart.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/spessbite.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/takeaway.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/tiger.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/windreign.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/zeros.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianExp/sabinemk2.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/skalpel.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/velios.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/kunai.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/qj490.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/MMC/yukikaze.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/World/ramdronemedium.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Textures/_NF/Structures/Storage/wall_locker.rsi/
+    module: Resprites
+    reason: Add fire-safety and maintenance cabinet sprite states.

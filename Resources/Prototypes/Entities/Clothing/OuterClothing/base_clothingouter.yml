@@ -161,7 +161,7 @@
     sprintModifier: 0.6
   - type: HeldSpeedModifier
   - type: Item
-    size: Ginormous
+    size: Huge # WOLFGATE(SafetyDepositBox): was Ginormous; a hardsuit fits a medium or large deposit box
   - type: Armor
     modifiers:
       coefficients:

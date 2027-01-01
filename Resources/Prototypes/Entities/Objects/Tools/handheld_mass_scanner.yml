@@ -30,6 +30,11 @@
           False: { visible: false }
   - type: PowerCellDraw
     drawRate: 1.5
+  # WOLFGATE START: only its open screen switches it on, so it draws no power out of use
+  - type: ItemToggle
+    onUse: false
+    onActivate: false
+  # WOLFGATE END
   - type: ToggleCellDraw
   - type: ActivatableUI
     key: enum.RadarConsoleUiKey.Key

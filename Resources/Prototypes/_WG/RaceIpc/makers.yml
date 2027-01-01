@@ -1,0 +1,328 @@
+# The seven chassis makers. Each kit dresses one pair of machine limbs in the maker's look and gives it one habit
+# (WGIpcHabit), which always has a price. `limbs` are the chassis markings an IPC wears; any other body is drawn in `style`. None touches damage, armor, aim or running speed. The numbers are on WGIpcHabit.
+
+- type: wgIpcMaker
+  id: WGIpcMakerBishop
+  name: wg-ipc-maker-bishop
+  description: wg-ipc-maker-bishop-desc
+  habit: Lamp
+  style: WGAugmentStyleEEBishop
+  limbs:
+    LArm: CyberLimbsMarkingBishopLArm
+    LHand: CyberLimbsMarkingBishopLHand
+    RArm: CyberLimbsMarkingBishopRArm
+    RHand: CyberLimbsMarkingBishopRHand
+
+- type: wgIpcMaker
+  id: WGIpcMakerHephaestus
+  name: wg-ipc-maker-hephaestus
+  description: wg-ipc-maker-hephaestus-desc
+  habit: Haul
+  style: WGAugmentStyleEEHephaestus
+  limbs:
+    LArm: CyberLimbsMarkingHesphiastosLArm
+    LHand: CyberLimbsMarkingHesphiastosLHand
+    RArm: CyberLimbsMarkingHesphiastosRArm
+    RHand: CyberLimbsMarkingHesphiastosRHand
+
+- type: wgIpcMaker
+  id: WGIpcMakerWardTakahashi
+  name: wg-ipc-maker-wardtakahashi
+  description: wg-ipc-maker-wardtakahashi-desc
+  habit: Snap
+  style: WGAugmentStyleEEWardTakahashi
+  chassisOnly: true
+  limbs:
+    LArm: CyberLimbsMarkingWardtakahashiLArm
+    LHand: CyberLimbsMarkingWardtakahashiLHand
+    RArm: CyberLimbsMarkingWardtakahashiRArm
+    RHand: CyberLimbsMarkingWardtakahashiRHand
+
+- type: wgIpcMaker
+  id: WGIpcMakerZengHu
+  name: wg-ipc-maker-zenghu
+  description: wg-ipc-maker-zenghu-desc
+  habit: Touch
+  style: WGAugmentStyleEEZengHu
+  limbs:
+    LArm: CyberLimbsMarkingZenghuLArm
+    LHand: CyberLimbsMarkingZenghuLHand
+    RArm: CyberLimbsMarkingZenghuRArm
+    RHand: CyberLimbsMarkingZenghuRHand
+
+- type: wgIpcMaker
+  id: WGIpcMakerMorpheus
+  name: wg-ipc-maker-morpheus
+  description: wg-ipc-maker-morpheus-desc
+  habit: Thrift
+  style: WGAugmentStyleEEMorpheus
+  chassisOnly: true
+  limbs:
+    LLeg: CyberLimbsMarkingMorpheusLLeg
+    LFoot: CyberLimbsMarkingMorpheusLFoot
+    RLeg: CyberLimbsMarkingMorpheusRLeg
+    RFoot: CyberLimbsMarkingMorpheusRFoot
+
+- type: wgIpcMaker
+  id: WGIpcMakerShellguard
+  name: wg-ipc-maker-shellguard
+  description: wg-ipc-maker-shellguard-desc
+  habit: Brace
+  style: WGAugmentStyleEEShellguard
+  limbs:
+    LLeg: CyberLimbsMarkingShellguardLLeg
+    LFoot: CyberLimbsMarkingShellguardLFoot
+    RLeg: CyberLimbsMarkingShellguardRLeg
+    RFoot: CyberLimbsMarkingShellguardRFoot
+
+- type: wgIpcMaker
+  id: WGIpcMakerXion
+  name: wg-ipc-maker-xion
+  description: wg-ipc-maker-xion-desc
+  habit: Grip
+  style: WGAugmentStyleEEXion
+  limbs:
+    LLeg: CyberLimbsMarkingXionLLeg
+    LFoot: CyberLimbsMarkingXionLFoot
+    RLeg: CyberLimbsMarkingXionRLeg
+    RFoot: CyberLimbsMarkingXionRFoot
+
+# The kits. Each shows its maker's own limbs.
+- type: entity
+  id: WGIpcMakerKitBase
+  parent: BaseItem
+  abstract: true
+  components:
+  - type: Item
+    size: Large
+
+- type: entity
+  id: WGIpcMakerKitBishop
+  parent: WGIpcMakerKitBase
+  name: Bishop arm kit
+  description: A pair of arms from Bishop Cybernetics, with work lights in the wrists. It goes on machine arms, and their owner fits it.
+  components:
+  - type: WGIpcMakerKit
+    maker: WGIpcMakerBishop
+  - type: Sprite
+    sprite: _EinsteinEngines/Mobs/Species/Cybernetics/bishop/bishop_main.rsi
+    layers:
+    - state: l_arm-primary
+    - state: l_arm-secondary
+    - state: l_arm-tertiary
+    - state: l_hand
+    - state: r_arm-primary
+    - state: r_arm-secondary
+    - state: r_arm-tertiary
+    - state: r_hand
+
+- type: entity
+  id: WGIpcMakerKitHephaestus
+  parent: WGIpcMakerKitBase
+  name: Hephaestus arm kit
+  description: A pair of arms from Hephaestus Industries, built to drag cargo. It goes on machine arms, and their owner fits it.
+  components:
+  - type: WGIpcMakerKit
+    maker: WGIpcMakerHephaestus
+  - type: Sprite
+    sprite: _EinsteinEngines/Mobs/Species/Cybernetics/hesphiastos/hesphiastos_main.rsi
+    layers:
+    - state: l_arm-1
+    - state: l_arm-2
+    - state: l_hand-1
+    - state: l_hand-2
+    - state: r_arm-1
+    - state: r_arm-2
+    - state: r_hand-1
+    - state: r_hand-2
+
+- type: entity
+  id: WGIpcMakerKitWardTakahashi
+  parent: WGIpcMakerKitBase
+  name: Ward-Takahashi arm kit
+  description: A pair of arms from Ward-Takahashi, with locking couplings. It goes on machine arms, and their owner fits it.
+  components:
+  - type: WGIpcMakerKit
+    maker: WGIpcMakerWardTakahashi
+  - type: Sprite
+    sprite: _EinsteinEngines/Mobs/Species/Cybernetics/wardtakahashi/wardtakahashi_main.rsi
+    layers:
+    - state: l_arm
+    - state: l_hand
+    - state: r_arm
+    - state: r_hand
+
+- type: entity
+  id: WGIpcMakerKitZengHu
+  parent: WGIpcMakerKitBase
+  name: Zeng-Hu arm kit
+  description: A pair of arms from Zeng-Hu Pharmaceuticals, with feeling fingertips. It goes on machine arms, and their owner fits it.
+  components:
+  - type: WGIpcMakerKit
+    maker: WGIpcMakerZengHu
+  - type: Sprite
+    sprite: _EinsteinEngines/Mobs/Species/Cybernetics/zenghu/zenghu_main.rsi
+    layers:
+    - state: l_arm-1
+    - state: l_arm-2
+    - state: l_hand-1
+    - state: l_hand-2
+    - state: r_arm-1
+    - state: r_arm-2
+    - state: r_hand-1
+    - state: r_hand-2
+
+- type: entity
+  id: WGIpcMakerKitMorpheus
+  parent: WGIpcMakerKitBase
+  name: Morpheus leg kit
+  description: A pair of legs from Morpheus Cyberkinetics, with thrifty servos. It goes on machine legs, and their owner fits it.
+  components:
+  - type: WGIpcMakerKit
+    maker: WGIpcMakerMorpheus
+  - type: Sprite
+    sprite: _EinsteinEngines/Mobs/Species/Cybernetics/morpheus/morpheus_main.rsi
+    layers:
+    - state: l_leg
+    - state: l_foot
+    - state: r_leg
+    - state: r_foot
+
+- type: entity
+  id: WGIpcMakerKitShellguard
+  parent: WGIpcMakerKitBase
+  name: Shellguard leg kit
+  description: A pair of legs from Shellguard Munitions, as heavy as they look. It goes on machine legs, and their owner fits it.
+  components:
+  - type: WGIpcMakerKit
+    maker: WGIpcMakerShellguard
+  - type: Sprite
+    sprite: _EinsteinEngines/Mobs/Species/Cybernetics/shellguard/shellguard_main.rsi
+    layers:
+    - state: l_leg-1
+    - state: l_leg-2
+    - state: l_foot-1
+    - state: l_foot-2
+    - state: r_leg-1
+    - state: r_leg-2
+    - state: r_foot-1
+    - state: r_foot-2
+
+- type: entity
+  id: WGIpcMakerKitXion
+  parent: WGIpcMakerKitBase
+  name: Xion leg kit
+  description: A pair of legs from Xion Manufacturing Group, with magnets in the feet. It goes on machine legs, and their owner fits it.
+  components:
+  - type: WGIpcMakerKit
+    maker: WGIpcMakerXion
+  - type: Sprite
+    sprite: _EinsteinEngines/Mobs/Species/Cybernetics/xion/xion_main.rsi
+    layers:
+    - state: l_leg-1
+    - state: l_leg-2
+    - state: l_foot-1
+    - state: l_foot-2
+    - state: r_leg-1
+    - state: r_leg-2
+    - state: r_foot-1
+    - state: r_foot-2
+
+# Printed at the exosuit fabricator.
+- type: latheRecipePack
+  id: WGIpcMakerKitsStatic
+  recipes:
+  - WGIpcMakerKitBishop
+  - WGIpcMakerKitHephaestus
+  - WGIpcMakerKitWardTakahashi
+  - WGIpcMakerKitZengHu
+  - WGIpcMakerKitMorpheus
+  - WGIpcMakerKitShellguard
+  - WGIpcMakerKitXion
+
+- type: latheRecipe
+  abstract: true
+  parent: BaseRoboticsRecipe
+  id: WGBaseIpcMakerKitRecipe
+  completetime: 10
+  materials:
+    Steel: 3000
+    Plasteel: 1000
+
+- type: latheRecipe
+  parent: WGBaseIpcMakerKitRecipe
+  id: WGIpcMakerKitBishop
+  result: WGIpcMakerKitBishop
+
+- type: latheRecipe
+  parent: WGBaseIpcMakerKitRecipe
+  id: WGIpcMakerKitHephaestus
+  result: WGIpcMakerKitHephaestus
+
+- type: latheRecipe
+  parent: WGBaseIpcMakerKitRecipe
+  id: WGIpcMakerKitWardTakahashi
+  result: WGIpcMakerKitWardTakahashi
+
+- type: latheRecipe
+  parent: WGBaseIpcMakerKitRecipe
+  id: WGIpcMakerKitZengHu
+  result: WGIpcMakerKitZengHu
+
+- type: latheRecipe
+  parent: WGBaseIpcMakerKitRecipe
+  id: WGIpcMakerKitMorpheus
+  result: WGIpcMakerKitMorpheus
+
+- type: latheRecipe
+  parent: WGBaseIpcMakerKitRecipe
+  id: WGIpcMakerKitShellguard
+  result: WGIpcMakerKitShellguard
+
+- type: latheRecipe
+  parent: WGBaseIpcMakerKitRecipe
+  id: WGIpcMakerKitXion
+  result: WGIpcMakerKitXion
+
+# Bishop's wrist lights, while they are on.
+- type: entity
+  id: WGIpcWristLamps
+  name: wrist lights
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 3.5
+    energy: 1.5
+    color: "#dff3ff"
+
+- type: entity
+  id: WGActionIpcGrip
+  name: Toggle Hull Grip
+  description: Hold on to the hull with your feet, or let go. You keep your footing without gravity, and walk slowly.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon }
+    iconOn: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon-on }
+    event: !type:WGIpcGripActionEvent
+
+- type: entity
+  id: WGActionIpcLamp
+  name: Toggle Wrist Lights
+  description: Switch the lights in your wrists on or off. They use power while they're on.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/lightbulb.svg.192dpi.png
+    iconColor: "#f2e29f"
+    event: !type:WGIpcLampActionEvent

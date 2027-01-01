@@ -252,6 +252,7 @@ public sealed partial class ShipyardSystem
             state.SellRate)
         {
             PriceMultiplier = state.PriceMultiplier,
+            WGTargetIdName = state.WGTargetIdName,
         });
     }
 
@@ -283,7 +284,13 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public int GetShipResaleValue(EntityUid console, EntityUid shuttle)
     {
-        return CalculateShipResaleValue(new Entity<ShipyardConsoleComponent?>(console, null), GetShipAppraisal(shuttle));
+        return WGLessBroken(shuttle, CalculateShipResaleValue(new Entity<ShipyardConsoleComponent?>(console, null), GetShipAppraisal(shuttle)));
+    }
+
+    /// <summary>A ship's sale payout less what chop shops have already paid for parts of it.</summary>
+    private int WGLessBroken(EntityUid shuttle, int payout)
+    {
+        return Math.Max(0, payout - (CompOrNull<Content.Server._WG.Drydock.WGChopShareComponent>(shuttle)?.Paid ?? 0));
     }
 
     #endregion
@@ -384,6 +391,8 @@ public sealed partial class ShipyardSystem
         MappingDataNode node;
         try
         {
+            var copying = new Content.Server._WG.Shipyard.WGHullCopyEvent(grid);
+            RaiseLocalEvent(ref copying);
             WGPruneDeadKeys(grid);
 
             FileCategory category;
@@ -472,6 +481,37 @@ public sealed partial class ShipyardSystem
     }
 
     /// <summary>
+    /// Loads a saved ship already parsed off the main thread onto the shipyard's staging map, as
+    /// <see cref="TryAddSavedShip(string, out EntityUid?)"/> loads its text.
+    /// </summary>
+    public bool TryAddSavedShip(Robust.Shared.Serialization.Markdown.Mapping.MappingDataNode data, [NotNullWhen(true)] out EntityUid? shuttleGrid)
+    {
+        shuttleGrid = null;
+
+        SetupShipyardIfNeeded();
+        if (ShipyardMap == null)
+            return false;
+
+        try
+        {
+            if (!Content.Server._WG.Performance.WGGridFileReader.TryLoad(_mapLoader, data, "used ship", ShipyardMap.Value,
+                    out var grid, new Vector2(500f + _shuttleIndex, 1f)))
+            {
+                return false;
+            }
+
+            _shuttleIndex += grid.Value.Comp.LocalAABB.Width + ShuttleSpawnBuffer;
+            shuttleGrid = grid.Value.Owner;
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to load a used ship: {e}");
+            return false;
+        }
+    }
+
+    /// <summary>
     /// FTL-docks an already loaded grid to a station, the tail half of a shipyard purchase.
     /// </summary>
     public bool TryDockLoadedShuttle(EntityUid stationUid, EntityUid shuttleGrid)
@@ -505,7 +545,8 @@ public sealed partial class ShipyardSystem
 
         if (!TryComp<ShuttleDeedComponent>(idCard, out var deed)
             || deed.ShuttleUid is not { } uid
-            || TerminatingOrDeleted(uid))
+            || TerminatingOrDeleted(uid)
+            || _wgHullRetire.IsRetiring(uid))
         {
             return false;
         }

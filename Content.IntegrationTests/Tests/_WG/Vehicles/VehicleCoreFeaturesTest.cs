@@ -439,7 +439,7 @@ public sealed class VehicleCoreFeaturesTest : InteractionTest
                 }
             }
 
-            vehicle = SEntMan.SpawnEntity(Vehicle, new EntityCoordinates(MapData.Grid.Owner, 2.5f, 2.5f));
+            vehicle = SEntMan.SpawnAttachedTo(Vehicle, new EntityCoordinates(MapData.Grid.Owner, 2.5f, 2.5f));
             SEntMan.EnsureComponent<InputMoverComponent>(SPlayer);
         });
         await RunTicks(5);

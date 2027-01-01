@@ -10,6 +10,7 @@ using Content.Server.Spawners.EntitySystems;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.GameTicking;
 using Content.Shared.Roles;
 using Content.Shared.Preferences;
@@ -28,6 +29,9 @@ public sealed partial class WGRoundSetupSystem
     [Dependency] private IGameMapManager _gameMaps = default!;
     [Dependency] private StationJobsSystem _jobs = default!;
     [Dependency] private StationSpawningSystem _spawning = default!;
+
+    /// <summary>How long a crew whose ship found no room waits before the same ship and start are tried again.</summary>
+    private static readonly TimeSpan PlacementRetryDelay = TimeSpan.FromSeconds(5);
 
     private readonly Dictionary<NetUserId, (EntityUid Station, EntityCoordinates? Coordinates)> _pendingSpawns = new();
 
@@ -52,6 +56,9 @@ public sealed partial class WGRoundSetupSystem
                && FindLobby(session.UserId) == null;
     }
 
+    /// <summary>Whether a player is being spawned at this moment.</summary>
+    public bool IsSpawning(ICommonSession session) => _pendingSpawns.ContainsKey(session.UserId);
+
     /// <summary>Whether a station isn't a private scenario station.</summary>
     public bool IsStandardStation(EntityUid station) => !IsScenarioStation(station);
 
@@ -60,8 +67,7 @@ public sealed partial class WGRoundSetupSystem
 
     /// <summary>Private scenario stations never enter the ordinary station picker.</summary>
     private bool IsScenarioStation(EntityUid station) =>
-        HasComp<WGCrashScenarioStationComponent>(station) || HasComp<WGShipScenarioStationComponent>(station) ||
-        HasComp<WGDoomedScenarioStationComponent>(station);
+        HasComp<WGCrashScenarioStationComponent>(station) || HasComp<WGShipScenarioStationComponent>(station);
 
     /// <summary>Rechecks role bans and character requirements before offering or spawning a job.</summary>
     private bool IsJobAllowed(ICommonSession session, string job, Dictionary<string, bool>? eligibility = null)
@@ -75,7 +81,7 @@ public sealed partial class WGRoundSetupSystem
         if (!_prototypes.HasIndex<JobPrototype>(job) || !_userDb.IsLoadComplete(session))
             return false;
         var bans = _bans.GetJobBans(session.UserId);
-        if (bans == null || bans.Contains(job))
+        if (bans == null || bans.Contains(job) || job == WGShipAiRules.Job && bans.Contains(WGShipAiRules.StationJob))
             return false;
         var allowed = new IsJobAllowedEvent(session, new ProtoId<JobPrototype>(job));
         RaiseLocalEvent(ref allowed);
@@ -205,6 +211,9 @@ public sealed partial class WGRoundSetupSystem
                 }
             }
         }
+
+        // Before any ghost can be offered a core that a crew keeps for its AI.
+        SyncShipAi();
     }
 
     /// <summary>Starts a ready group or admits an existing member to its running scenario.</summary>
@@ -276,6 +285,11 @@ public sealed partial class WGRoundSetupSystem
                 error = "wg-round-setup-faction-slot-unavailable";
                 return false;
             }
+            if (member.Job == WGShipAiRules.Job && !_ships.TryGetFreeCore(lobby.Id, out _, out _))
+            {
+                error = "wg-round-setup-ai-no-core";
+                return false;
+            }
         }
         else if (lobby.Scenario == WGRoundScenario.Crashlanded)
         {
@@ -284,17 +298,6 @@ public sealed partial class WGRoundSetupSystem
             if (!_crash.TryGetSpawn(lobby.Id, out var spawn))
             {
                 error = "wg-round-setup-error-wreck";
-                return false;
-            }
-            coordinates = spawn;
-        }
-        else if (lobby.Scenario == WGRoundScenario.Doomed)
-        {
-            if (!_doomed.TryPrepare(lobby.Id, out station, out error))
-                return false;
-            if (!_doomed.TryGetSpawn(lobby.Id, out var spawn))
-            {
-                error = "wg-round-setup-doomed-gone";
                 return false;
             }
             coordinates = spawn;
@@ -314,9 +317,24 @@ public sealed partial class WGRoundSetupSystem
             // Recheck every share before loading a hull, then check again immediately before payment.
             if (!lobby.Started && !CanAffordCrew(lobby, out error))
                 return false;
+            // Each try loads the hull and deletes it again when there is nowhere to put it, a quarter of a second of the
+            // whole server's time for one press of a button.
+            if (!lobby.Started && lobby.PlacementError is { } refused && _timing.CurTime < lobby.PlacementRetry)
+            {
+                error = refused;
+                return false;
+            }
+            lobby.PlacementError = null;
             if (!_ships.TryPrepare(lobby.Id, lobby.Vessel, out station, out error, lobby.ShipStart, lobby.Faction, lobby.Members[lobby.Host].Job,
                     lobby.HangarLicence != null))
+            {
+                if (error is "wg-round-setup-ship-no-station-space" or "wg-round-setup-ship-load-failed")
+                {
+                    lobby.PlacementError = error;
+                    lobby.PlacementRetry = _timing.CurTime + PlacementRetryDelay;
+                }
                 return false;
+            }
             if (!_ships.TryGetSpawn(lobby.Id, out var spawn))
             {
                 error = "wg-round-setup-ship-gone";
@@ -326,6 +344,14 @@ public sealed partial class WGRoundSetupSystem
             if (lobby.Scenario == WGRoundScenario.FactionShip && !TryFactionStation(member.Job, out station))
             {
                 error = "wg-round-setup-faction-slot-unavailable";
+                if (!lobby.Started)
+                    RollbackShip(lobby);
+                return false;
+            }
+            // Checked before anyone pays. Nothing else runs between here and the spawn, so no ghost can take the core first.
+            if (member.Job == WGShipAiRules.Job && !_ships.TryGetFreeCore(lobby.Id, out _, out _))
+            {
+                error = "wg-round-setup-ai-no-core";
                 if (!lobby.Started)
                     RollbackShip(lobby);
                 return false;
@@ -353,6 +379,8 @@ public sealed partial class WGRoundSetupSystem
                 return false;
             }
             completed = true;
+            if (buyingShip)
+                _ships.ReportCrewPayments(lobby.Id);
             if (buyingShip && lobby.HangarLicence != null)
                 MarkHangarShip(lobby);
             ApplyCrewTitle(lobby, member, session);
@@ -367,8 +395,6 @@ public sealed partial class WGRoundSetupSystem
                     _crash.GiveEmergencyEquipment(survivor);
                 _crash.NotifyArrival(lobby.Id, session);
             }
-            else if (lobby.Scenario == WGRoundScenario.Doomed && !_ships.HasAssignedShip(lobby.Id))
-                _doomed.NotifyArrival(lobby.Id, session);
             else if (WGRoundSetupPolicy.IsShip(lobby.Scenario) || _ships.HasAssignedShip(lobby.Id))
                 _ships.NotifyArrival(lobby.Id, session);
             SyncCrewShips();
@@ -397,17 +423,30 @@ public sealed partial class WGRoundSetupSystem
             station = selected.Value;
             return true;
         }
+        var best = int.MaxValue;
+        var found = false;
         var query = EntityQueryEnumerator<StationJobsComponent, StationSpawningComponent>();
         while (query.MoveNext(out var candidate, out _, out _))
         {
-            if (IsStandardStation(candidate) && !IsPlayerShip(candidate) &&
-                _jobs.TryGetJobSlot(candidate, member.Job, out var slots) && slots != 0)
-            {
-                station = candidate;
-                return true;
-            }
+            if (!IsStandardStation(candidate) || IsPlayerShip(candidate) ||
+                !_jobs.TryGetJobSlot(candidate, member.Job, out var slots) || slots == 0)
+                continue;
+            var order = LobbyOrder(candidate);
+            if (found && order >= best)
+                continue;
+            station = candidate;
+            best = order;
+            found = true;
         }
-        return false;
+        return found;
+    }
+
+    /// <summary>A station's place in the lobby's station picker, lowest first; one without a place comes last.</summary>
+    public int LobbyOrder(EntityUid station)
+    {
+        return TryComp<ExtraStationInformationComponent>(station, out var info) && info.LobbySortOrder != 0
+            ? info.LobbySortOrder
+            : int.MaxValue;
     }
 
     /// <summary>Places an authorized crew member on their scenario's surviving deck.</summary>
@@ -417,6 +456,12 @@ public sealed partial class WGRoundSetupSystem
             !_pendingSpawns.TryGetValue(args.Session.UserId, out var pending) ||
             pending.Station != args.Station || pending.Coordinates is not { } coordinates)
             return;
+        if (args.Job?.Id == WGShipAiRules.Job)
+        {
+            if (FindLobby(args.Session.UserId) is { } crew)
+                args.SpawnResult = _ships.WakeAi(crew.Id, args, owner: !crew.Started && crew.Host == args.Session.UserId);
+            return;
+        }
         args.SpawnResult = _spawning.SpawnPlayerMob(coordinates, args.Job, args.HumanoidCharacterProfile,
             args.Station, session: args.Session);
     }

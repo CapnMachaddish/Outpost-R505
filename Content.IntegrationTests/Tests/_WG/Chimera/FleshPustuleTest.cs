@@ -32,7 +32,7 @@ public sealed class FleshPustuleTest
             gridUid = grid;
             var floor = server.ResolveDependency<ITileDefinitionManager>()["FloorFlesh"];
             maps.SetTile(grid, Vector2i.Zero, new Tile(floor.TileId));
-            pustule = em.SpawnEntity("WGFleshPustule", maps.GridTileToLocal(grid, grid.Comp, Vector2i.Zero));
+            pustule = em.SpawnAttachedTo("WGFleshPustule", maps.GridTileToLocal(grid, grid.Comp, Vector2i.Zero));
 
             var system = server.System<WGFleshPustuleSystem>();
             Assert.That(system.TryBurst((pustule, em.GetComponent<WGFleshPustuleComponent>(pustule))), Is.True);
@@ -79,8 +79,8 @@ public sealed class FleshPustuleTest
             maps.SetTile(grid, new Vector2i(1, 0), new Tile(floor.TileId));
 
             var center = maps.GridTileToLocal(grid, grid.Comp, Vector2i.Zero);
-            em.SpawnEntity("ChimeraFleshKudzu", center);
-            var chimera = em.SpawnEntity("MobLetoferolHorror", new EntityCoordinates(grid, new Vector2(0, -1)));
+            em.SpawnAttachedTo("ChimeraFleshKudzu", center);
+            var chimera = em.SpawnAttachedTo("MobLetoferolHorror", new EntityCoordinates(grid, new Vector2(0, -1)));
             var system = server.System<WGFleshPustuleSystem>();
 
             Assert.That(system.TryPlant(chimera, maps.GridTileToLocal(grid, grid.Comp, new Vector2i(1, 0))), Is.False,

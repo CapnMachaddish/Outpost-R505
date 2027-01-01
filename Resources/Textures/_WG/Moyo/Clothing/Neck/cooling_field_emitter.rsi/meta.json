@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Cooling field emitter for Wolfgate by the Moyo SS14 art project (2026-12-12). Worn chain placement after the Pandora Hope accessory.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon-1-c1"
+    },
+    {
+      "name": "icon-2-c2"
+    },
+    {
+      "name": "equipped-NECK-1-c1",
+      "directions": 4
+    },
+    {
+      "name": "equipped-NECK-2-c2",
+      "directions": 4
+    }
+  ]
+}

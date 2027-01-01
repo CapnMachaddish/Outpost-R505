@@ -9,7 +9,7 @@ public sealed partial class WGAdminObserverComponent : Component
 {
     /// <summary>The player whose kit this observer was given.</summary>
     [ViewVariables]
-    public NetUserId? Owner;
+    public new NetUserId? Owner;
 
     /// <summary>Whether the kit has been handed out; it is once per observer.</summary>
     [ViewVariables]

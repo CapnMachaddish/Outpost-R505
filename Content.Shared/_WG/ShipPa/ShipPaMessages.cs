@@ -38,6 +38,10 @@ public sealed class ShipDistressRequestMessage : BoundUserInterfaceMessage
     }
 }
 
+/// <summary>Pilot sounded the ship's horn.</summary>
+[Serializable, NetSerializable]
+public sealed class ShipHornRequestMessage : BoundUserInterfaceMessage;
+
 /// <summary>Pilot moved the PA volume slider.</summary>
 [Serializable, NetSerializable]
 public sealed class ShipPaVolumeRequestMessage : BoundUserInterfaceMessage

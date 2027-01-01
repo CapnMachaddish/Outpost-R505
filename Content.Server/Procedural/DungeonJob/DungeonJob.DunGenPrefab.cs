@@ -230,7 +230,15 @@ public sealed partial class DungeonJob
                 var dungeonMatty = Matrix3x2.Multiply(matty, dungeonTransform);
 
                 // The expensive bit yippy.
-                _dungeon.SpawnRoom(_gridUid, _grid, dungeonMatty, room, reservedTiles);
+                // WOLFGATE(Performance) START: a room of a few hundred entities took 30 ms in one go
+                // _dungeon.SpawnRoom(_gridUid, _grid, dungeonMatty, room, reservedTiles);
+                foreach (var _ in _dungeon.WGSpawnRoomSteps(_gridUid, _grid, dungeonMatty, room, reservedTiles))
+                {
+                    await SuspendDungeon();
+                    if (!ValidateResume())
+                        return Dungeon.Empty;
+                }
+                // WOLFGATE END
 
                 var roomCenter = (room.Offset + room.Size / 2f) * _grid.TileSize;
                 var roomTiles = new HashSet<Vector2i>(room.Size.X * room.Size.Y);

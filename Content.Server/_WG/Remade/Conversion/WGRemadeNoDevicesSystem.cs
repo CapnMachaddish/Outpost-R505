@@ -8,7 +8,7 @@ using Content.Shared.UserInterface;
 namespace Content.Server._WG.Remade.Conversion;
 
 /// <summary>Keeps the Remade off PDAs, helms and gunnery consoles.</summary>
-public sealed class WGRemadeNoDevicesSystem : EntitySystem
+public sealed partial class WGRemadeNoDevicesSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
 

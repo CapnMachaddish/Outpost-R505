@@ -5,7 +5,7 @@ Standing patrols round a station. A `wgStationPatrol` prototype names a station,
 evenly spaced, once a round is running with `wg.encounters.enabled` on. It paces the circling ships so they keep
 their spacing, and replaces a lost or ended one after `respawn` seconds, opposite the gap the others leave.
 
-`WGStationPatrolCaelestinus` keeps two judge ships (`WGEncounterJudgePatrol`: Hornet, Lightning, Petra or Roswell,
+`WGStationPatrolCaelestinus` keeps two judge ships (`WGEncounterJudgePatrol`: Hornet, Lightning or Petra,
 a pilot, a gunner and two guards) 2000 m out round Caelestinus Central. They fly as `WGJudges`, at war only with the
 Reavers, the ADS and the corsairs: their NPC ships are fought on sight within 1500 m and driven 2500 m off. With
 `npcTargetsOnly` their zones never take on a player ship, whatever its flag. Hostile drones
@@ -16,6 +16,10 @@ warned or fired on, and a player vessel may land 40 stray ship hits in 30 s on o
 
 They mind known threats only (`knownThreatsOnly` on the encounter ship): a player ship with its IFF hidden or
 unlabelled is not warned off or fired on as an unknown, as other patrols do, only answered once it fires on them.
+
+`WGStationPatrolStellarBlessing` keeps one TSF gunboat (`WGEncounterStellarBlessingPatrol`: Banshee, Dagger, Fracture
+or Calypso) 2000 m out round the Stellar Blessing. It has the TSF patrols' enemies and goes after drones within 4000 m,
+which that station does not delete.
 
 The patrol encounters show in the admin encounter window and `wg_encounter list` like any other; ending one there
 starts its respawn timer.
@@ -39,10 +43,12 @@ starts its respawn timer.
 - [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.KnownThreats.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.KnownThreats.cs)
 - [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.NpcTargetsOnly.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.NpcTargetsOnly.cs)
 - [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.StationPatrol.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.StationPatrol.cs)
+- [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WithdrawnJudgeShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WithdrawnJudgeShipTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/JudgePatrol/patrol.yml`](../../../Resources/Prototypes/_WG/JudgePatrol/patrol.yml)
+- [`Resources/Prototypes/_WG/JudgePatrol/stellar_blessing.yml`](../../../Resources/Prototypes/_WG/JudgePatrol/stellar_blessing.yml)
 
 ### Localization
 

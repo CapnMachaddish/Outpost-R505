@@ -33,17 +33,24 @@ public abstract partial class SharedOreSiloSystem
         if (range is { } wider && wider > silo.Comp.Range)
             silo.Comp.Range = wider;
 
-        var clientMats = _materialStorage.GetStoredMaterials(client, true);
-        var inverseMats = new Dictionary<string, int>();
-        foreach (var (mat, amount) in clientMats)
-            inverseMats.Add(mat, -amount);
-        _materialStorage.TryChangeMaterialAmount(client, inverseMats, localOnly: true);
-        _materialStorage.TryChangeMaterialAmount(silo.Owner, clientMats);
+        WGMoveStock(client, silo);
 
         silo.Comp.Clients.Add(client);
         Dirty(silo.Owner, silo.Comp);
         clientComp.Silo = silo;
         Dirty(client, clientComp);
         return true;
+    }
+
+    /// <summary>Moves a client's own materials into a silo, leaving whatever the silo won't take in the client.</summary>
+    private void WGMoveStock(EntityUid client, EntityUid silo)
+    {
+        foreach (var (material, amount) in _materialStorage.GetStoredMaterials(client, true))
+        {
+            if (amount > 0
+                && _materialStorage.CanChangeMaterialAmount(silo, material, amount)
+                && _materialStorage.TryChangeMaterialAmount(client, material, -amount, localOnly: true))
+                _materialStorage.TryChangeMaterialAmount(silo, material, amount);
+        }
     }
 }

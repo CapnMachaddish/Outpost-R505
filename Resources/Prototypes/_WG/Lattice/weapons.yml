@@ -67,9 +67,9 @@
     availableModes: Burst
     shootThermalSignature: 500000
     soundGunshot:
-      path: /Audio/_WG/Xenoborgs/Weapons/Guns/Gunshots/xenofirebeam.ogg
+      path: /Audio/_WG/Lattice/Wrath/lance_fire.ogg
       params:
-        volume: -4
+        volume: 2
         variation: 0.12
     soundEmpty:
       path: /Audio/Weapons/click.ogg
@@ -94,6 +94,12 @@
   - type: StaticPrice
     price: 0
   - type: WGLatticeDefenceWeapon
+  # Each bolt on a Scion's Ward is one crack.
+  - type: WGWardBreaker
+    fracture: 1
+  # Barely heats the station, so the lances never hold fire for heat.
+  - type: WGShipGunHeat
+    heatPerShot: 0.5
 
 # The anchor stations' inner guard: the old alien spires, which wake for anyone aboard and fill the air with flechettes.
 - type: entity
@@ -171,3 +177,52 @@
     radius: 1.5
     energy: 1.2
     color: "#b040e0"
+
+# A painted strike's or the Hymnbreaker's mark.
+- type: entity
+  id: WGLatticeMark
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGLatticeMark
+  - type: Transform
+    gridTraversal: false
+  - type: Sprite
+    sprite: _WG/Pyramid/mark.rsi
+    state: mark
+    shader: unshaded
+    scale: 3, 3
+    drawdepth: Effects
+    color: "#e060ff"
+  - type: PointLight
+    color: "#b040e0"
+    radius: 4
+    energy: 4
+  - type: TimedDespawn
+    lifetime: 9
+
+# A glyph missile, flown by the Pyramid's system; guns can't hit it.
+- type: entity
+  id: WGLatticeGlyphMissile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPyramidMissile
+  - type: WGLatticeGlyphVisuals
+  - type: Transform
+    gridTraversal: false
+  - type: CleanupImmune
+  - type: Sprite
+    sprite: _WG/Pyramid/missile.rsi
+    state: missile
+    shader: unshaded
+    noRot: true
+    scale: 1.4, 1.4
+    drawdepth: Effects
+    color: "#e060ff"
+  - type: PointLight
+    color: "#b040e0"
+    radius: 4
+    energy: 4
+  - type: RadarBlip
+    radarColor: "#e060ff"
+    scale: 0.8
+    shape: Diamond

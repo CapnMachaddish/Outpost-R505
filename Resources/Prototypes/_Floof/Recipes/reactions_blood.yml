@@ -1,0 +1,72 @@
+# WOLFGATE(AdultContent): bar drinks from Floof, through Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0.
+
+- type: reaction
+  id: DragonsBlood
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    Ale:
+      amount: 1
+    Blood:
+      amount: 1
+    CapsaicinOil:
+      amount: 1
+  products:
+    DragonsBlood: 3
+
+- type: reaction
+  id: HolyVice
+  reactants:
+    Blood:
+      amount: 1
+    Gin:
+      amount: 1
+    Holywater:
+      amount: 1
+  products:
+    HolyVice: 3
+
+- type: reaction
+  id: SalvagersDelight
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    CarpoToxin:
+      amount: 2
+    FluorosulfuricAcid:
+      amount: 2
+    InsectBlood:
+      amount: 2
+    ManlyDorf:
+      amount: 4
+  products:
+    SalvagersDelight: 10
+
+- type: reaction
+  id: SlimesDelight
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Grenadine:
+      amount: 1
+    Slime:
+      amount: 1
+    WeldingFuel:
+      amount: 1
+  products:
+    SlimesDelight: 3
+
+- type: reaction
+  id: SyndicatesOverseer
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Blood:
+      amount: 2
+    Moonshine:
+      amount: 3
+    Ice:
+      amount: 1
+  products:
+    SyndicatesOverseer: 6

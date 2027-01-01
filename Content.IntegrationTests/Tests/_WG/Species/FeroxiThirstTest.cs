@@ -22,7 +22,7 @@ public sealed class FeroxiThirstTest
 
         await server.WaitAssertion(() =>
         {
-            feroxi = em.SpawnEntity("MobFeroxi", map.GridCoords);
+            feroxi = em.SpawnAttachedTo("MobFeroxi", map.GridCoords);
             okay = em.GetComponent<ThirstComponent>(feroxi).ThirstThresholds[ThirstThreshold.Okay];
         });
 

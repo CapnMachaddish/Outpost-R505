@@ -4,13 +4,13 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.NpcCrew.Components;
 
 /// <summary>
-/// A crewman posted where his ship has no air: he is spawned in this pressure kit, and the tank he wears never runs
-/// down while he does.
+/// A crewman posted where its ship has no air: it is spawned in this pressure kit, and the tank it wears never runs
+/// down while it does.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGCrewVoidKitComponent : Component
 {
-    /// <summary>The suit, helmet, mask and tank put on him, replacing whatever his loadout had in those slots.</summary>
+    /// <summary>The suit, helmet, mask and tank put on it, replacing whatever its loadout had in those slots.</summary>
     [DataField]
     public ProtoId<StartingGearPrototype> Gear = "WGCrewVoidKitGear";
 

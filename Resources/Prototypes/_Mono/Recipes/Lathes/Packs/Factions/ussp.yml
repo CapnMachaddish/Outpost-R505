@@ -34,11 +34,12 @@
   - ShipVoucherUsspTayfun
   - ShipVoucherUsspBuran
   # WOLFGATE(OldVessels) START: classic ship LPCs
-  - ShipVoucherUsspSulak
   - ShipVoucherUsspRemontnik
   - ShipVoucherUsspLedokol
   - ShipVoucherUsspLedokolAttachment
   # WOLFGATE END
+  # WOLFGATE(Community): USSP T2 LPC for the PPU Akula
+  - ShipVoucherUsspWGAkula
 
 - type: latheRecipePack
   id: MonoUSSPStatic

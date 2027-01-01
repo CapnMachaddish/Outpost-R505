@@ -52,6 +52,11 @@
     coolingPower: 400
     maxTemperature: 1200
     minTemperature: 200 # WOLFGATE(WolfChem): cold enough for crystal shards and opium resin
+  # WOLFGATE(WolfChem) START: better capacitors heat and cool faster, as a hot plate's do
+  - type: WGThermoregulatorUpgrade
+    baseHeatingPower: 1200
+    baseCoolingPower: 400
+  # WOLFGATE END
   - type: ContainerContainer
     containers:
       beakerSlot: !type:ContainerSlot

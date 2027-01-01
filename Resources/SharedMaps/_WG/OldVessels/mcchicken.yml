@@ -1050,7 +1050,7 @@ entities:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
         immutable: False
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 116
     components:

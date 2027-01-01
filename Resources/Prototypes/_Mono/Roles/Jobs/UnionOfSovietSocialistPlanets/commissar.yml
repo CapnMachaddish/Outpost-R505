@@ -48,8 +48,8 @@
 - type: startingGear
   id: USSPCommissarGear
   equipment:
-    pocket1: WeaponRevolverMatebaAP
-    pocket2: SpeedLoader357_magnumAP
+    pocket1: WeaponRevolverMateba
+    pocket2: SpeedLoader357_magnumFMJ
   storage:
     back:
     - RadioHandheldNF

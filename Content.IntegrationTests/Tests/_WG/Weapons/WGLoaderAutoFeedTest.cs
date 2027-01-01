@@ -33,8 +33,8 @@ public sealed class WGLoaderAutoFeedTest
 
         await server.WaitAssertion(() =>
         {
-            gun = entMan.SpawnEntity(gunProto, map.GridCoords);
-            loader = entMan.SpawnEntity("AmmoLoader", map.GridCoords);
+            gun = entMan.SpawnAttachedTo(gunProto, map.GridCoords);
+            loader = entMan.SpawnAttachedTo("AmmoLoader", map.GridCoords);
             if (!entMan.GetComponent<TransformComponent>(loader).Anchored)
                 xforms.AnchorEntity(loader);
             Assert.That(entMan.GetComponent<TransformComponent>(gun).Anchored);
@@ -42,7 +42,7 @@ public sealed class WGLoaderAutoFeedTest
             links.SaveLinks(null, loader, gun, new List<(string, string)> { ("AmmoLoaderLoad", "SpaceArtilleryLoad") });
 
             var loaderComp = entMan.GetComponent<AmmoLoaderComponent>(loader);
-            Assert.That(containers.Insert(entMan.SpawnEntity(ammoProto, map.GridCoords), loaderComp.Container));
+            Assert.That(containers.Insert(entMan.SpawnAttachedTo(ammoProto, map.GridCoords), loaderComp.Container));
 
             var ammo = entMan.GetComponent<BallisticAmmoProviderComponent>(gun);
             Assert.That(ammo.Count, Is.EqualTo(1));

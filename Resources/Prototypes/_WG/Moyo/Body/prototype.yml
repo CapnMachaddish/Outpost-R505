@@ -1,0 +1,51 @@
+# Moyo body parts (parts.yml) around the five Moyo organs (organs.yml). No lungs: a Moyo does not breathe. No liver
+# and no kidneys: the vent in the torso is the radiation organ, the toxin filter and the source of the Purge action,
+# and the macrochondria takes the rest of their work; the deep-core is the brain, and it sits in the head.
+- type: body
+  id: WGMoyo
+  name: "moyo"
+  root: torso
+  slots:
+    head:
+      part: WGPartMoyoHead
+      connections:
+      - torso
+      organs:
+        brain: WGOrganMoyoDeepCore
+        eyes: WGOrganMoyoEyes
+    torso:
+      part: WGPartMoyoTorso
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      - head
+      organs:
+        heart: WGOrganMoyoMacrochondria
+        stomach: WGOrganMoyoStomach
+        vent: WGOrganMoyoVent
+    right arm:
+      part: WGPartMoyoRightArm
+      connections:
+      - right hand
+    left arm:
+      part: WGPartMoyoLeftArm
+      connections:
+      - left hand
+    right hand:
+      part: WGPartMoyoRightHand
+    left hand:
+      part: WGPartMoyoLeftHand
+    right leg:
+      part: WGPartMoyoRightLeg
+      connections:
+      - right foot
+    left leg:
+      part: WGPartMoyoLeftLeg
+      connections:
+      - left foot
+    right foot:
+      part: WGPartMoyoRightFoot
+    left foot:
+      part: WGPartMoyoLeftFoot

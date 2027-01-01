@@ -85,7 +85,9 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                 return;
             }
 
-            var environment = _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true);
+            // WOLFGATE(Performance): a vent wakes its tile below, once it moves gas, not every cycle
+            // var environment = _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true);
+            var environment = _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, !_atmosphereSystem.WGIdleDevicesRest);
 
             // We're in an air-blocked tile... Do nothing.
             if (environment == null)
@@ -154,6 +156,7 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                 }
 
                 _atmosphereSystem.Merge(environment, pipe.Air.Remove(transferMoles));
+                _atmosphereSystem.WGWakeTile(uid, args.Grid, args.Map, transferMoles); // WOLFGATE(Performance): see above
             }
             else if (vent.PumpDirection == VentPumpDirection.Siphoning && environment.Pressure > 0)
             {
@@ -184,6 +187,7 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                 }
 
                 _atmosphereSystem.Merge(pipe.Air, environment.Remove(transferMoles));
+                _atmosphereSystem.WGWakeTile(uid, args.Grid, args.Map, transferMoles); // WOLFGATE(Performance): see above
             }
         }
 

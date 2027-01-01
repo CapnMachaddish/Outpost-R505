@@ -118,7 +118,10 @@ namespace Content.Shared.Chemistry
         U1 = 1,
         U5 = 5,
         U10 = 10,
+        U15 = 15, // WOLFGATE(WolfChem): the chemical dispenser's amounts
+        U20 = 20, // WOLFGATE(WolfChem)
         U25 = 25,
+        U30 = 30, // WOLFGATE(WolfChem)
         U50 = 50,
         U100 = 100,
         All,

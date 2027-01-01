@@ -1,6 +1,6 @@
 - type: entity
   id: MobIPC
-  parent: PlayerSiliconHumanoidBase
+  parent: [ PlayerSiliconHumanoidBase, WGIpcBody ] # WOLFGATE(RaceIpc): the live screen, readings and the rest of what only an IPC can do
   name: Urist McPositronic
   description: A positronic brain in a metal body.
   components:
@@ -14,6 +14,8 @@
   # IpcBodyPartProfile leaves canFeelPain at its default (true). EmoteOnDamage is deliberately NOT added:
   # Onyx's copy uses the broken `emotes:` key (DECISIONS 8.2-3) and MobIpc's allowedEmotes are Boop/Whirr.
   - type: PainShockTarget
+  # WOLFGATE(Wolfmed): an IPC gives CPR as chest compressions alone, having no lungs for the breaths.
+  - type: CPRTraining
   # WOLFGATE(Wolfmed): P5-2/P5-D4/U16: an IPC's bloodstream carries its own fluid.
   # Onyx's bloodReferenceSolution (Oil 250) maps onto Wolfgate's classic
   # bloodReagent + bloodMaxVolume; WG's BloodstreamComponent has no bloodReferenceSolution field.
@@ -32,6 +34,7 @@
     bloodReagent: WGWolfmedHydraulicFluid # WOLFGATE(Wolfmed): playtest 3 IPC 2: was Oil, lamp oil a lit welder set alight in its own puddle
     bloodMaxVolume: 250
     bloodRefreshAmount: 0.5 # WOLFGATE(Synthetics): slow hydraulic regeneration, as the synthetic biotype overlay
+    bloodlossThreshold: 0.5 # WOLFGATE(Synthetics): low-fluid stutter and dizziness from the Downed line, not at 90%
     # WOLFGATE(Synthetics) START: room for contaminants; WGChassisFilter flushes everything the pump can't process
     # chemicalMaxVolume: 0
     chemicalMaxVolume: 30
@@ -56,11 +59,10 @@
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
-    - Machine # WOLFGATE(Synthetics): synths and IPCs understand each other
+    - Machine
   - type: HarpySinger
   - type: Instrument
     allowPercussion: true
@@ -181,6 +183,7 @@
   - type: BatteryDrinker
   - type: EncryptionKeyHolder
     keySlots: 8 # Mono
+    wgBuiltInChannels: [ Traffic ] # WOLFGATE(BuiltInRadio): synthetics have shortband
     examineWhileLocked: false
     keysExtractionMethod: Cutting
     keysUnlocked: false
@@ -198,12 +201,23 @@
   - type: WeldingHealable
   - type: WGChassisFilter # WOLFGATE(Synthetics): only contaminants stay in the chemical stream
   - type: RetroMonitorView # Mono
+  # WOLFGATE(HelmLink): can plug into a ship's helm, paid for out of its cell
+  - type: WGHelmPort
+    draw: 0.35
+  - type: WGProgramHost # WOLFGATE(RaceSynth): its core runs programs
+  # WOLFGATE(Synthetics) START: clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
+  # The damage is every part's added up (about 940 at most on a wound host), so 250 is past a quarter of it.
   - type: DamagedSiliconAccent
+    damageAtStartCorruption: 250
+    damageAtMaxCorruption: 600
+    maxDamageCorruption: 0.35
+    chargeThresholdForPowerCorruption: 0.05
+  # WOLFGATE END
 
 - type: entity
   save: false
   name: Urist McPositronic
-  parent: MobHumanDummy
+  parent: [ MobHumanDummy, WGIpcScreenBody ] # WOLFGATE(RaceIpc): the screen its player made shows in the creator
   id: MobIPCDummy
   categories: [ HideSpawnMenu ] # Goobstation
   description: A dummy IPC meant to be used in character setup.

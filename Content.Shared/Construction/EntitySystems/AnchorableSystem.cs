@@ -119,6 +119,14 @@ public sealed partial class AnchorableSystem : EntitySystem
 
         var xform = Transform(uid);
 
+        // WOLFGATE(FloorWeld) START: someone can finish a weld while the wrench is still working
+        if (HasComp<Content.Shared._WG.FloorWeld.WGFloorWeldComponent>(uid))
+        {
+            _popup.PopupClient(Loc.GetString("wg-floor-weld-stuck"), uid, args.User);
+            return;
+        }
+        // WOLFGATE END
+
         RaiseLocalEvent(uid, new BeforeUnanchoredEvent(args.User, used));
         _transformSystem.Unanchor(uid, xform);
         RaiseLocalEvent(uid, new UserUnanchoredEvent(args.User, used));

@@ -4,6 +4,7 @@ using Content.Shared._WG.Xenonids.Egg;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.JoinXeno;
 using Content.Shared._WG.Xenonids.Weeds;
+using Content.Shared._WG.Xenonids.Wild;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Climbing.Components;
@@ -185,11 +186,9 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         var time = _timing.CurTime;
         if (_prototypes.TryIndex(choice, out var proto) &&
             proto.HasComponent<XenoEvolutionGranterComponent>(_compFactory) &&
-            _xenoHive.GetHive(xeno.Owner) is { } hive &&
-            hive.Comp.LastQueenDeath is { } lastQueenDeath &&
-            time < lastQueenDeath + hive.Comp.NewQueenCooldown)
+            QueenHive(xeno.Owner)?.Comp.NewQueenAt is { } readyAt && time < readyAt)
         {
-            var left = lastQueenDeath + hive.Comp.NewQueenCooldown - time;
+            var left = readyAt - time;
             var msg = Loc.GetString("rmc-xeno-evolution-cant-evolve-recent-queen-death-minutes",
                 ("minutes", left.Minutes),
                 ("seconds", left.Seconds));
@@ -380,7 +379,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
     }
 
-    private bool ContainedCheckPopup(EntityUid xeno, bool doPopup = true)
+    public bool ContainedCheckPopup(EntityUid xeno, bool doPopup = true)
     {
         if (!_container.IsEntityInContainer(xeno))
             return true;
@@ -391,7 +390,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return false;
     }
 
-    private bool DamagedCheckPopup(EntityUid xeno, bool predicted = true, bool doPopup = true)
+    public bool DamagedCheckPopup(EntityUid xeno, bool predicted = true, bool doPopup = true)
     {
         if (!TryComp(xeno, out DamageableComponent? damageable) ||
             damageable.TotalDamage <= 1)
@@ -828,7 +827,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             Dirty(cand);
             reserved[tier] = reservedForTier + 1;
             _popup.PopupEntity(
-                Loc.GetString(reason, ("seconds", (int) _raffleGracePeriod.TotalSeconds)),
+                Loc.GetString(reason, ("seconds", (int)_raffleGracePeriod.TotalSeconds)),
                 cand.Owner,
                 cand.Owner,
                 PopupType.LargeCaution);
@@ -1081,9 +1080,17 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return NeedsOvipositor() && !HasOvipositor();
     }
 
+    /// <summary>Wild drones join the default hive on evolution, so its succession rules apply before they evolve.</summary>
+    private Entity<HiveComponent>? QueenHive(EntityUid xeno)
+    {
+        return _xenoHive.GetHive(xeno) ?? (HasComp<WGXenoWildComponent>(xeno)
+            ? _xenoHive.GetHiveByName(SharedXenoHiveSystem.DefaultHiveName)
+            : null);
+    }
+
     private bool HiveHasLivingQueen(EntityUid xeno)
     {
-        if (_xenoHive.GetHive(xeno) is not { } hive)
+        if (QueenHive(xeno) is not { } hive)
             return false;
 
         var queen = hive.Comp.CurrentQueen;
@@ -1096,8 +1103,19 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     private EntityUid TransferXeno(EntityUid xeno, EntProtoId proto)
     {
         var coordinates = _transform.GetMoverCoordinates(xeno);
-        var newXeno = Spawn(proto, coordinates);
-        _xenoHive.SetSameHive(xeno, newXeno);
+        EntityUid newXeno;
+        if (TryComp<WGBanishedXenoComponent>(xeno, out var outcast))
+        {
+            // MapInit would otherwise put the replacement in the default hive.
+            newXeno = EntityManager.CreateEntityUninitialized(proto.Id, coordinates);
+            EnsureComp<WGBanishedXenoComponent>(newXeno).Hive = outcast.Hive;
+            EntityManager.InitializeAndStartEntity(newXeno);
+        }
+        else
+        {
+            newXeno = SpawnAttachedTo(proto, coordinates);
+            _xenoHive.SetSameHive(xeno, newXeno);
+        }
 
         RemComp<CanBeLarvaQueuedComponent>(xeno);
 
@@ -1164,13 +1182,19 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return null;
         }
 
+        return DevolveInto(xeno, to);
+    }
+
+    /// <summary>Transfers into a validated base caste or devolution choice.</summary>
+    public EntityUid DevolveInto(EntityUid xeno, EntProtoId to)
+    {
         var newXeno = TransferXeno(xeno, to);
         var ev = new XenoDevolvedEvent(xeno, newXeno);
         RaiseLocalEvent(newXeno, ref ev, true);
 
         _adminLog.Add(LogType.Action, $"Xenonid {ToPrettyString(xeno)} devolved into {ToPrettyString(newXeno)}");
 
-        Del(xeno.Owner);
+        Del(xeno);
 
         var afterEv = new AfterNewXenoEvolvedEvent();
         RaiseLocalEvent(newXeno, ref afterEv);

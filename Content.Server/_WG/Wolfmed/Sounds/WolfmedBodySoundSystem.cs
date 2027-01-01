@@ -1,3 +1,4 @@
+using Content.Server._WG.EmoteVoices;
 using Content.Server.Chat.Systems;
 using Content.Server.Speech.EntitySystems;
 using Content.Server.Speech.Muting;
@@ -43,6 +44,7 @@ public sealed partial class WolfmedBodySoundSystem : EntitySystem
 
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private EmoteVoiceSystem _emoteVoice = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private WolfmedOrganicSoundSystem _organic = default!;
     [Dependency] private WolfmedWoundTraitSystem _traits = default!;
@@ -86,7 +88,8 @@ public sealed partial class WolfmedBodySoundSystem : EntitySystem
             vocal.EmoteSounds?.Sounds.ContainsKey(args.Emote.ID) == true)
             return;
 
-        args.Handled = _chat.TryPlayEmoteSound(body, _prototypes.Index(GetEmoteSet(body)), args.Emote);
+        var sounds = _prototypes.Index(GetEmoteSet(body));
+        args.Handled = _chat.TryPlayEmoteSound(body, sounds, args.Emote, _emoteVoice.AtPitch(body, sounds, args.Emote.ID));
     }
 
     /// <summary>Whether one of the Wolfmed sets voices this emote.</summary>

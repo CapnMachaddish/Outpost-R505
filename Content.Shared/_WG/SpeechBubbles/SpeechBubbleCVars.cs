@@ -25,4 +25,14 @@ public sealed class SpeechBubbleCVars
     /// <summary>Cuts a bubble's text to this many characters, with an ellipsis. 0 shows the whole message.</summary>
     public static readonly CVarDef<int> MaxLength =
         CVarDef.Create("wg.speech_bubble_max_length", 0, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    /// <summary>
+    /// How a long message shows when no length is set: "truncate" cuts it to a few lines and keeps it up a little
+    /// longer; "full" shows all of it in a bubble of capped height that scrolls through the text over a longer life.
+    /// </summary>
+    public static readonly CVarDef<string> LongMode =
+        CVarDef.Create("wg.speech_bubble_long_mode", LongModeTruncate, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    public const string LongModeTruncate = "truncate";
+    public const string LongModeFull = "full";
 }

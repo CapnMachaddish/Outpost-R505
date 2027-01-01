@@ -10,6 +10,7 @@
         <Button Name="RepairButton" HorizontalExpand="True" MinSize="0 38"/>
         <controls:ConfirmButton Name="BreakButton" HorizontalExpand="True" MinSize="0 38"/>
         <Button Name="CleanDriftButton" HorizontalExpand="True" MinSize="0 30"/>
+        <Button Name="RecordButton" HorizontalExpand="True" MinSize="0 30" Text="{Loc 'drydock-ui-record-key'}" ToolTip="{Loc 'drydock-ui-record-hint'}"/>
         <BoxContainer Name="RefitContainer" Orientation="Vertical" SeparationOverride="10"/>
         <Button Name="BerthLightsButton" ToggleMode="True" HorizontalExpand="True"/>
         <Label Name="BookedLabel" ClipText="True" HorizontalExpand="True"/>

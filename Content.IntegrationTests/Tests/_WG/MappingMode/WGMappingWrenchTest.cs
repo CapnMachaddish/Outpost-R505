@@ -54,9 +54,9 @@ public sealed class WGMappingWrenchTest
                 mapSys.SetTile(grid, grid.Comp, new Vector2i(x, 0), plating);
             }
 
-            machine = entMan.SpawnEntity(Machine, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            other = entMan.SpawnEntity(Machine, new EntityCoordinates(gridUid, 1.5f, 0.5f));
-            wall = entMan.SpawnEntity(Wall, new EntityCoordinates(gridUid, 2.5f, 0.5f));
+            machine = entMan.SpawnAttachedTo(Machine, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            other = entMan.SpawnAttachedTo(Machine, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            wall = entMan.SpawnAttachedTo(Wall, new EntityCoordinates(gridUid, 2.5f, 0.5f));
             Assert.That(entMan.GetComponent<TransformComponent>(machine).Anchored, Is.True);
         });
 

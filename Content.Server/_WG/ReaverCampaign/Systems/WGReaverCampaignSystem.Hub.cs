@@ -39,7 +39,7 @@ public sealed partial class WGReaverCampaignSystem
 
         foreach (var tile in ShieldTiles((grid, gridComp)))
         {
-            var emitter = Spawn(campaign.HubShield, _map.GridTileToLocal(grid, gridComp, tile));
+            var emitter = SpawnAttachedTo(campaign.HubShield, _map.GridTileToLocal(grid, gridComp, tile));
             if (Transform(emitter).Anchored || _transform.AnchorEntity(emitter))
                 return true;
 

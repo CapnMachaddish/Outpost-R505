@@ -1,4 +1,5 @@
 using Content.Server._WG.ShipCommand;
+using Content.Shared._NF.Bank.Components;
 using Content.Shared._WG.ShipCommand;
 using Content.Shared.VendingMachines;
 using Robust.Shared.Prototypes;
@@ -17,10 +18,10 @@ public sealed partial class VendingMachineSystem
     /// <summary>Vends sold below their usual price, by machine, until the item comes out: the usual price and what was paid.</summary>
     private readonly Dictionary<EntityUid, (int Base, int Paid)> _wgShipBargains = new();
 
-    /// <summary>True, with a popup and the machine's deny, when a vending machine aboard a commanded ship turns the customer away.</summary>
+    /// <summary>True, with a popup and deny, when a vending machine turns the customer away.</summary>
     private bool WgShipCommandRefuses(EntityUid vendor, EntityUid customer, VendingMachineComponent component)
     {
-        if (!_wgShipServices.Refuses(vendor, customer, out var reason))
+        if (!_wgShipServices.Refuses(vendor, customer, WGShipServiceKind.Vending, out var reason))
             return false;
 
         _popupSystem.PopupEntity(reason, vendor, customer);
@@ -28,7 +29,7 @@ public sealed partial class VendingMachineSystem
         return true;
     }
 
-    /// <summary>What a customer pays at a vending machine aboard a commanded ship; the price unchanged anywhere else.</summary>
+    /// <summary>What a customer pays at a vending machine: by a commanded ship's price rules, or by standing elsewhere.</summary>
     private int WgShipCommandPrice(EntityUid vendor, EntityUid customer, int price)
     {
         _wgShipBasePrice = price;
@@ -42,6 +43,7 @@ public sealed partial class VendingMachineSystem
     private void WgShipCommandRecord(EntityUid vendor, EntityUid customer, EntityPrototype proto, int charged)
     {
         _wgShipServices.Record(vendor, customer, WGShipServiceKind.Vending, proto.Name, _wgShipBasePrice, charged, _wgShipRule);
+        _wgShipServices.Notify(vendor, customer, _wgShipBasePrice, charged, _wgShipRule);
 
         // A free machine (an expedition's) quotes nothing, so its vends would resell at full value: an endless money
         // tap with restock boxes. They are bargains against what the item is worth.
@@ -50,6 +52,27 @@ public sealed partial class VendingMachineSystem
             _wgShipBargains[vendor] = (worth, charged);
         else
             _wgShipBargains.Remove(vendor);
+    }
+
+    /// <summary>A vend's list price before personal terms, computed as <c>AuthorizedVend</c> does. Keep the two in step.</summary>
+    public int WgListPrice(EntityUid vendor, EntityPrototype proto, VendingMachineComponent component)
+    {
+        if (!component.RequiresCash)
+            return 0;
+
+        var price = _pricing.GetEstimatedPrice(proto);
+        if (price == 0)
+            price = 20;
+
+        if (TryComp<MarketModifierComponent>(vendor, out var modifier))
+            price *= modifier.Mod;
+
+        var total = (int) price;
+        var vendPrice = _pricing.GetEstimatedVendPrice(proto);
+        if (vendPrice > 0.0)
+            total = (int) vendPrice;
+
+        return WgTradeBuyPrice(vendor, proto, total);
     }
 
     /// <summary>Marks a vended item sold below its usual price, so it resells for no more than was paid.</summary>

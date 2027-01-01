@@ -5,7 +5,6 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
-using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Shuttles.Components;
@@ -51,14 +50,13 @@ public sealed class ThrustAmbienceTest
                 if (!entMan.TryGetComponent<ThrusterComponent>(uid, out var thruster))
                     continue;
 
-                var signal = new SignalReceivedEvent(thruster.OffPort);
-                entMan.EventBus.RaiseLocalEvent(uid, ref signal);
+                thrusters.WgSetThrusterEnabled(uid, false, thruster);
                 receiver.SetNeedsPower(uid, true);
                 receiver.SetLoad(entMan.GetComponent<ApcPowerReceiverComponent>(uid), 1000f);
             }
 
             var console = FindShuttleConsole(entMan, hull);
-            var pilot = entMan.SpawnEntity(ViewerProto, new EntityCoordinates(hull, Vector2.Zero));
+            var pilot = entMan.SpawnAttachedTo(ViewerProto, new EntityCoordinates(hull, Vector2.Zero));
             var pilotComp = entMan.EnsureComponent<PilotComponent>(pilot);
             pilotComp.Console = console;
             pilotComp.HeldButtons = ShuttleButtons.StrafeRight;
@@ -73,7 +71,7 @@ public sealed class ThrustAmbienceTest
                     continue;
 
                 Assert.That(thruster.Enabled, Is.False,
-                    "The thruster off signal did not disable the engine.");
+                    "The engine did not switch off.");
                 Assert.That(entMan.TryGetComponent<ApcPowerReceiverComponent>(uid, out var power), Is.True,
                     "The fixture thruster has no power receiver for the unpowered precondition.");
                 Assert.That(power!.Powered, Is.False,

@@ -8,19 +8,29 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WG.Augments;
 
 /// <summary>
-/// Eyes that cycle their vision through a set of bands from one action: off, each band in turn, then off. A band is
-/// either thermal, on the body's <see cref="Content.Shared._White.Overlays.ThermalVisionComponent"/>, or night vision,
-/// on its <see cref="Content.Shared.Overlays.NightVisionComponent"/>.
+/// Eyes whose night vision, on the body's <see cref="Content.Shared.Overlays.NightVisionComponent"/>, is picked on a
+/// wheel of phosphors and off. Their thermal is the body's
+/// <see cref="Content.Shared._White.Overlays.ThermalVisionComponent"/>, pulsed by its own action like a PDV helmet's;
+/// this mirrors the parts of it the client isn't sent.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class WGThermalTintsComponent : Component
 {
+    /// <summary>The night-vision phosphors on the wheel.</summary>
     [DataField(required: true), AutoNetworkedField]
-    public List<WGThermalTint> Tints = new();
+    public List<Color> Phosphors = new();
 
-    /// <summary>The tint in use, or -1 while the vision is off.</summary>
+    /// <summary>The phosphors' names on the wheel, in the same order.</summary>
+    [DataField, AutoNetworkedField]
+    public List<LocId> PhosphorNames = new();
+
+    /// <summary>The phosphor in use, or -1 while night vision is off.</summary>
     [DataField, AutoNetworkedField]
     public int Index = -1;
+
+    /// <summary>The body's own night-vision phosphor while a picked one replaces it, given back when that turns off.</summary>
+    [DataField, AutoNetworkedField]
+    public Color? BodyPhosphor;
 
     [DataField]
     public EntProtoId Action = "WGActionCycleThermalTint";
@@ -28,11 +38,19 @@ public sealed partial class WGThermalTintsComponent : Component
     [ViewVariables]
     public EntityUid? ActionEntity;
 
-    /// <summary>Played on every switch to a tint.</summary>
+    /// <summary>The thermal vision's pulse length, which its own state leaves out; the client copies it back.</summary>
+    [ViewVariables, AutoNetworkedField]
+    public float ThermalPulseTime;
+
+    /// <summary>The thermal vision's wash, which its own state leaves out; the client copies it back.</summary>
+    [ViewVariables, AutoNetworkedField]
+    public Vector3 ThermalTint;
+
+    /// <summary>Played on every switch to a phosphor.</summary>
     [DataField]
     public SoundSpecifier? SwapSound = new SoundPathSpecifier("/Audio/_White/Items/Goggles/activate.ogg");
 
-    /// <summary>Played over <see cref="SwapSound"/>: the lens settling on the new band.</summary>
+    /// <summary>Played over <see cref="SwapSound"/>: the lens settling on the new phosphor.</summary>
     [DataField]
     public SoundSpecifier? ChirpSound = new SoundPathSpecifier("/Audio/Machines/scan_finish.ogg",
         AudioParams.Default.WithPitchScale(1.35f).WithVolume(-4f));
@@ -41,25 +59,17 @@ public sealed partial class WGThermalTintsComponent : Component
     public SoundSpecifier? OffSound = new SoundPathSpecifier("/Audio/_White/Items/Goggles/deactivate.ogg");
 }
 
-/// <summary>One band the eyes can see in.</summary>
-[DataDefinition, Serializable, NetSerializable]
-public sealed partial class WGThermalTint
+/// <summary>Opens the wheel of phosphors on the owner's client.</summary>
+public sealed partial class WGOpenPhosphorWheelEvent : InstantActionEvent;
+
+/// <summary>Sent by the player who picked a phosphor on the wheel, or -1 for off.</summary>
+[Serializable, NetSerializable]
+public sealed class WGPhosphorPickEvent : EntityEventArgs
 {
-    /// <summary>Night vision instead of thermal.</summary>
-    [DataField]
-    public bool NightVision;
-
-    /// <summary>The colour warm bodies are drawn in, or the night vision's phosphor.</summary>
-    [DataField(required: true)]
-    public Color Color;
-
-    /// <summary>The colour the rest of a thermal view is washed towards.</summary>
-    [DataField]
-    public Vector3 Tint;
+    public NetEntity Action;
+    public int Index;
 }
 
-public sealed partial class WGCycleThermalTintEvent : InstantActionEvent;
-
-/// <summary>Raised on the body on the client, once, when its eyes switch band; drives the swap glitch.</summary>
+/// <summary>Raised on the body on the client, once, when the night vision switches; drives the swap glitch.</summary>
 [ByRefEvent]
 public readonly record struct WGThermalTintSwappedEvent(Color Color);

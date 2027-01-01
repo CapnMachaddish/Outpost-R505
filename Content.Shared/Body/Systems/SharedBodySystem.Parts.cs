@@ -78,6 +78,11 @@ public partial class SharedBodySystem
         if (!partEnt.Comp.CanEnable && args.Enabled)
             return;
 
+        // WOLFGATE(Wolfmed) START: only the end of an EMP brings a shorted limb back; its own shock damage did so at once
+        if (args.Enabled && TryComp(partEnt, out Content.Shared._Shitmed.Cybernetics.CyberneticsComponent? wgCybernetics) && wgCybernetics.Disabled)
+            return;
+        // WOLFGATE END
+
         partEnt.Comp.Enabled = args.Enabled;
 
         if (args.Enabled)
@@ -107,8 +112,11 @@ public partial class SharedBodySystem
 
         if (partEnt.Comp.PartType == BodyPartType.Arm)
         {
-            var hand = GetBodyChildrenOfType(partEnt.Comp.Body.Value, BodyPartType.Hand, symmetry: partEnt.Comp.Symmetry).FirstOrDefault();
-            if (hand != default)
+            // WOLFGATE(BodyRig) START: its own hand, as a custom body may have several arms on a side
+            // var hand = GetBodyChildrenOfType(partEnt.Comp.Body.Value, BodyPartType.Hand, symmetry: partEnt.Comp.Symmetry).FirstOrDefault();
+            // if (hand != default)
+            foreach (var hand in WgHandsOf(partEnt).Where(WgHandWorks))
+            // WOLFGATE END
             {
                 var ev = new BodyPartEnabledEvent(hand);
                 RaiseLocalEvent(partEnt.Comp.Body.Value, ref ev);
@@ -128,6 +136,11 @@ public partial class SharedBodySystem
     /// </summary>
     public void DropSlotContents(Entity<BodyPartComponent> partEnt)
     {
+        // WOLFGATE(BodyRig) START: a custom body's gloves go with the last part that holds, its shoes with the last that carries
+        if (WgDropWorn(partEnt))
+            return;
+        // WOLFGATE END
+
         if (partEnt.Comp.Body is not null
             && TryComp<InventoryComponent>(partEnt.Comp.Body, out var inventory) // Prevent error for non-humanoids
             && GetBodyPartCount(partEnt.Comp.Body.Value, partEnt.Comp.PartType) == 1
@@ -149,8 +162,11 @@ public partial class SharedBodySystem
 
         if (partEnt.Comp.PartType == BodyPartType.Arm)
         {
-            var hand = GetBodyChildrenOfType(partEnt.Comp.Body.Value, BodyPartType.Hand, symmetry: partEnt.Comp.Symmetry).FirstOrDefault();
-            if (hand != default)
+            // WOLFGATE(BodyRig) START: its own hand, as a custom body may have several arms on a side
+            // var hand = GetBodyChildrenOfType(partEnt.Comp.Body.Value, BodyPartType.Hand, symmetry: partEnt.Comp.Symmetry).FirstOrDefault();
+            // if (hand != default)
+            foreach (var hand in WgHandsOf(partEnt))
+            // WOLFGATE END
             {
                 var ev = new BodyPartDisabledEvent(hand);
                 RaiseLocalEvent(partEnt.Comp.Body.Value, ref ev);
@@ -222,6 +238,7 @@ public partial class SharedBodySystem
     // Shitmed Change End
     private void OnBodyPartInserted(Entity<BodyPartComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
+        WGDropKeptOrgans(ent); // WOLFGATE(Performance): the kept organ list is out of date
         // Body part inserted into another body part.
         var insertedUid = args.Entity;
         var slotId = args.Container.ID;
@@ -244,6 +261,7 @@ public partial class SharedBodySystem
 
     private void OnBodyPartRemoved(Entity<BodyPartComponent> ent, ref EntRemovedFromContainerMessage args)
     {
+        WGDropKeptOrgans(ent); // WOLFGATE(Performance): the kept organ list is out of date
         // Body part removed from another body part.
         if (WgCuttingLoose) // WOLFGATE(Augments): a part cut loose for an augment isn't lost
             return;
@@ -376,7 +394,11 @@ public partial class SharedBodySystem
             UpdateMovementSpeed(bodyEnt);
             Dirty(bodyEnt, bodyEnt.Comp);
             // Mono
-            Standing.Stand(bodyEnt, force: !HasComp<LayingDownComponent>(bodyEnt));
+            // WOLFGATE(EngineCompat) START: a client applying server state leaves standing to the server's own state
+            // Standing.Stand(bodyEnt, force: !HasComp<LayingDownComponent>(bodyEnt));
+            if (!_timing.ApplyingState)
+                Standing.Stand(bodyEnt, force: !HasComp<LayingDownComponent>(bodyEnt));
+            // WOLFGATE END
         }
     }
 
@@ -390,7 +412,12 @@ public partial class SharedBodySystem
             bodyEnt.Comp.LegEntities.Remove(legEnt);
             UpdateMovementSpeed(bodyEnt);
             Dirty(bodyEnt, bodyEnt.Comp);
-            if (bodyEnt.Comp.LegEntities.Count == 0 && bodyEnt.Comp.RequiredLegs > 0) // Mono
+            // WOLFGATE(EngineCompat) START: legs leaving a client's view laid the body down there for good
+            // A detach takes them out of their containers, and since engine v297 the standing state isn't re-applied
+            // when the body comes back into view.
+            // if (bodyEnt.Comp.LegEntities.Count == 0 && bodyEnt.Comp.RequiredLegs > 0) // Mono
+            if (!_timing.ApplyingState && bodyEnt.Comp.LegEntities.Count == 0 && bodyEnt.Comp.RequiredLegs > 0)
+            // WOLFGATE END
                 Standing.Down(bodyEnt); // Shitmed Change
         }
     }
@@ -822,6 +849,8 @@ public partial class SharedBodySystem
         var woundHost = _queryWoundHost.HasComp(bodyId);
         if (woundHost && walkSpeed <= 0f)
             (walkSpeed, sprintSpeed, acceleration) = Content.Shared._WG.Wolfmed.Consciousness.WolfmedCrawlSystem.LeglessBase;
+
+        WgGoOnOneLeg(bodyId, body, ref walkSpeed, ref sprintSpeed, ref acceleration); // WOLFGATE(BodyRig): a single better leg doesn't count for two
 
         Movement.ChangeBaseSpeed(bodyId, walkSpeed, sprintSpeed, acceleration, movement);
         if (woundHost) // WOLFGATE(Wolfmed): playtest 2

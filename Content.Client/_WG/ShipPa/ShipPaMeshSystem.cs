@@ -1,5 +1,7 @@
 using Content.Client._WG.Shuttles.Systems;
+using Content.Client.UserInterface.Controls;
 using System.Numerics;
+using Content.Shared._WG.Audio.InternetSound;
 using Content.Shared._WG.ShipPa;
 using Robust.Client.Audio;
 using Robust.Client.Graphics;
@@ -100,6 +102,18 @@ public sealed partial class ShipPaMeshSystem : EntitySystem
             _subtitlePanel.Visible = false;
     }
 
+    /// <summary>Whether a speaker in range is sounding this track now.</summary>
+    public bool IsAudible(string path)
+    {
+        foreach (var voice in _voices)
+        {
+            if (voice.Broadcast.Path == path && TryComp(voice.Entity, out AudioComponent? audio) && audio.Gain > 0f)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Release may arrive before the grid's replicated stop; prevent that old state restarting it.</summary>
     public void ReleasePath(string path)
     {
@@ -157,7 +171,29 @@ public sealed partial class ShipPaMeshSystem : EntitySystem
             var remaining = (float) (_subtitleUntil - _timing.RealTime).TotalSeconds;
             _subtitlePanel.Visible = remaining > 0f;
             _subtitlePanel.Modulate = new Color(1f, 1f, 1f, Math.Clamp(remaining, 0f, 1f));
+            if (_subtitlePanel.Visible)
+                CentreOnView(_subtitlePanel);
         }
+    }
+
+    /// <summary>Centres the caption on the game view, not the window: the separated layout puts chat beside it.</summary>
+    private void CentreOnView(Control panel)
+    {
+        var root = _ui.PopupRoot;
+        var middle = root.Width / 2f;
+        var top = 0f;
+        if (_ui.ActiveScreen?.GetWidget<MainViewport>() is { Visible: true, Width: > 0, Height: > 0 } view)
+        {
+            var corner = view.GlobalPosition - root.GlobalPosition;
+            middle = corner.X + view.Width / 2f;
+            top = corner.Y;
+        }
+
+        // Both margins on one point, so the panel grows from it to either side.
+        LayoutContainer.SetMarginLeft(panel, middle);
+        LayoutContainer.SetMarginRight(panel, middle);
+        LayoutContainer.SetMarginTop(panel, top);
+        LayoutContainer.SetMarginBottom(panel, top);
     }
 
     private bool IsAvailable(Candidate candidate)
@@ -202,7 +238,7 @@ public sealed partial class ShipPaMeshSystem : EntitySystem
 
                 var candidate = new Candidate(grid, uid, broadcast, score);
                 var hasAsset = !string.IsNullOrEmpty(broadcast.Path)
-                               && _resources.ContentFileExists(new ResPath(broadcast.Path));
+                               && InternetSoundResources.Exists(_resources, new ResPath(broadcast.Path));
                 // Do not query the resource cache before the file arrives: its missing-file cache would
                 // otherwise poison later playback. An incomplete download must not block other audio.
                 if (!broadcast.IsActive(_timing.CurTime) || !hasAsset)
@@ -442,7 +478,6 @@ public sealed partial class ShipPaMeshSystem : EntitySystem
                 MouseFilter = Control.MouseFilterMode.Ignore,
             };
             _subtitlePanel.AddChild(_subtitle);
-            LayoutContainer.SetAnchorPreset(_subtitlePanel, LayoutContainer.LayoutPreset.CenterTop);
             LayoutContainer.SetGrowHorizontal(_subtitlePanel, LayoutContainer.GrowDirection.Both);
             _ui.PopupRoot.AddChild(_subtitlePanel);
         }

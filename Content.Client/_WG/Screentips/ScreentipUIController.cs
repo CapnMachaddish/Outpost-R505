@@ -1,7 +1,9 @@
 using System.Numerics;
+using Content.Client.Examine;
 using Content.Client.Gameplay;
 using Content.Client.Viewport;
 using Content.Shared._WG.Screentips;
+using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -19,12 +21,15 @@ namespace Content.Client._WG.Screentips;
 /// <summary>
 /// Shows the name of the entity under the cursor, at the top of the game view or beside the cursor.
 /// </summary>
-public sealed class ScreentipUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
+public sealed partial class ScreentipUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IStateManager _state = default!;
+    [UISystemDependency] private WGHoverDarknessSystem? _darkness = default;
+    // The concrete client system: UI system dependencies are matched on the exact type, so a shared base stays null.
+    [UISystemDependency] private ExamineSystem? _examine = default;
 
     /// <summary>How far the tip sits from the cursor or from the top of the view, in UI units.</summary>
     private static readonly Vector2 Offset = new(16, 16);
@@ -78,14 +83,25 @@ public sealed class ScreentipUIController : UIController, IOnStateEntered<Gamepl
 
         var mode = (ScreentipMode) _cfg.GetCVar(ScreentipCVars.Mode);
         if (mode == ScreentipMode.Off
-            || UIManager.CurrentlyHovered is not IViewportControl viewport
-            || GetHovered(viewport) is not { } entity)
+            || Visible(out var viewport) is not { } entity)
         {
             Hide();
             return;
         }
 
-        Show(entity, Identity.Name(entity, EntityManager, _player.LocalEntity), mode, (Control) viewport);
+        Show(entity, Identity.Name(entity, EntityManager, _player.LocalEntity), mode, (Control) viewport!);
+    }
+
+    /// <summary>The entity under the cursor, if the player can see it, and the view it is in.</summary>
+    public EntityUid? Visible(out IViewportControl? viewport)
+    {
+        viewport = UIManager.CurrentlyHovered as IViewportControl;
+        return viewport != null
+               && GetHovered(viewport) is { } entity
+               && _darkness?.HiddenInDark(entity, viewport) != true
+               && CanSee(entity)
+            ? entity
+            : null;
     }
 
     /// <summary>Shows the tip for <paramref name="entity"/>. Split from the frame update so tests can drive it.</summary>
@@ -120,6 +136,37 @@ public sealed class ScreentipUIController : UIController, IOnStateEntered<Gamepl
         }
 
         LayoutContainer.SetPosition(_panel, position);
+    }
+
+    /// <summary>
+    /// Whether the local player could examine <paramref name="entity"/>: in range and not behind a wall, the same
+    /// line-of-sight rule as examine. Ghosts and admins skip it.
+    /// </summary>
+    /// <remarks>
+    /// Examine's own checks without the client's main-eye view-bounds test: a hovered entity is in a viewport by
+    /// definition, and that test only knows the main eye (and is empty on a headless client).
+    /// </remarks>
+    public bool CanSee(EntityUid entity)
+    {
+        if (_examine == null || _player.LocalEntity is not { } viewer)
+            return true;
+
+        if (!EntityManager.TryGetComponent(viewer, out ExaminerComponent? examiner))
+            return false;
+
+        if (examiner.SkipChecks)
+            return true;
+
+        var attempt = new ExamineAttemptEvent(viewer);
+        EntityManager.EventBus.RaiseLocalEvent(entity, attempt);
+        if (attempt.Cancelled)
+            return false;
+
+        return !examiner.CheckInRangeUnOccluded
+               || _examine.InRangeUnOccluded(viewer,
+                   entity,
+                   _examine.GetExaminerRange(viewer),
+                   uid => uid == viewer || uid == entity);
     }
 
     private void Hide()

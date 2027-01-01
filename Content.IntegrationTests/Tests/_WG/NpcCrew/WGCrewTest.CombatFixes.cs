@@ -5,11 +5,14 @@ using System.Numerics;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.NpcIntents;
+using Content.Server._WG.Numob;
 using Content.Server._WG.ShipShields;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Systems;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Damage;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -174,6 +177,48 @@ public sealed partial class WGCrewTest
         });
     }
 
+    /// <summary>A rally lifts the crew's hold on a recovered attacker but spares one still down.</summary>
+    [Test]
+    public async Task RallyRespectsMercyUntilAttackerRecovers()
+    {
+        var deck = await CreateDeck(new Vector2(500, 1200), 5, true);
+        EntityUid guard = default;
+        EntityUid victim = default;
+        EntityUid attacker = default;
+        var factions = Server.System<NpcFactionSystem>();
+        var intents = Server.System<WGNpcIntentSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            guard = ConvoyCrew(deck, "WGCrewMarine", "rally", new Vector2(1.5f));
+            victim = ConvoyCrew(deck, "WGCrewDeckhand", "rally", new Vector2(3.5f, 1.5f));
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
+            var intent = SEntMan.EnsureComponent<WGNpcIntentComponent>(guard);
+            intent.Set = "WGIntentsReaver";
+            intent.Cooldowns[attacker] = TimeSpan.MaxValue;
+            factions.IgnoreEntity(guard, attacker);
+            var consciousness = Server.System<SharedWolfmedConsciousnessSystem>();
+            var down = new WGCrewMemberDownEvent(victim, "rally", null, false, attacker);
+
+            consciousness.SetExternalPressure(attacker, "test", 0.75f);
+            Assert.That(intents.IsDowned(attacker), Is.True);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref down);
+            Assert.That(intents.InCooldown(guard, attacker), Is.True);
+            Assert.That(factions.IsIgnored(guard, attacker), Is.True);
+
+            consciousness.SetExternalPressure(attacker, "test", 0f);
+        });
+
+        await WaitUntil(() => !intents.IsDowned(attacker), Ticks(5), () => "The attacker did not recover.");
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(intents.InCooldown(guard, attacker), Is.True);
+            var down = new WGCrewMemberDownEvent(victim, "rally", null, true, attacker);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref down);
+            Assert.That(intents.InCooldown(guard, attacker), Is.False);
+            Assert.That(factions.IsIgnored(guard, attacker), Is.False);
+        });
+    }
+
     /// <summary>Someone who attacks a crew makes an enemy vessel of whatever ship he goes back to.</summary>
     [Test]
     public async Task CrewAttackersShipIsAnEnemyVessel()
@@ -184,7 +229,7 @@ public sealed partial class WGCrewTest
         await Server.WaitAssertion(() =>
         {
             ConvoyCrew(deck, "WGCrewPilot", "boarded");
-            attacker = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
             Server.System<WGCrewSystem>().AnswerAttack(deck, "boarded", attacker);
             Assert.That(Server.System<WGCrewAlertSystem>().GetHostileShips(deck, "boarded"), Is.Empty, "Aboard the crew's own ship he has no vessel to blame.");
             Server.System<SharedTransformSystem>().SetCoordinates(attacker, new EntityCoordinates(other, new Vector2(2.5f)));
@@ -206,14 +251,12 @@ public sealed partial class WGCrewTest
         {
             var victim = ConvoyCrew(deck, "WGCrewDeckhand", "stripped", new Vector2(1.5f));
             var guard = ConvoyCrew(deck, "WGCrewMarine", "stripped", new Vector2(3.5f, 1.5f));
-            var thief = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
-            var before = SEntMan.GetComponent<NPCRetaliationComponent>(guard).AttackMemories;
-            Assert.That(before.ContainsKey(thief), Is.False);
+            var thief = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
+            var crew = Server.System<WGCrewSystem>();
+            Assert.That(crew.HasGrudge(guard, thief), Is.False);
             Server.System<Content.Shared.Strip.SharedStrippableSystem>().GetStripTimeModifiers(thief, victim, null, TimeSpan.FromSeconds(1));
-            var victimMemories = SEntMan.GetComponent<NPCRetaliationComponent>(victim).AttackMemories;
-            var guardMemories = SEntMan.GetComponent<NPCRetaliationComponent>(guard).AttackMemories;
-            Assert.That(victimMemories.ContainsKey(thief), Is.True, "The crewman takes the thief for an attacker.");
-            Assert.That(guardMemories.ContainsKey(thief), Is.True, "And so do his crew's fighters.");
+            Assert.That(crew.HasGrudge(victim, thief), Is.True, "The crewman takes the thief for an attacker.");
+            Assert.That(crew.HasGrudge(guard, thief), Is.True, "And so do his crew's fighters.");
             SEntMan.DeleteEntity(thief);
         });
     }
@@ -265,8 +308,8 @@ public sealed partial class WGCrewTest
         {
             for (var y = 1; y <= 2; y++)
             {
-                eastGuns.Add(SEntMan.SpawnEntity("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(8.5f, y + 0.5f))));
-                westGuns.Add(SEntMan.SpawnEntity("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(0.5f, y + 0.5f))));
+                eastGuns.Add(SEntMan.SpawnAttachedTo("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(8.5f, y + 0.5f))));
+                westGuns.Add(SEntMan.SpawnAttachedTo("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(0.5f, y + 0.5f))));
             }
 
             SEntMan.EnsureComponent<ShuttleComponent>(deck);
@@ -381,6 +424,8 @@ public sealed partial class WGCrewTest
             var pilot = ConvoyCrew(escort, "WGCrewPilot", "partner-escort");
             ConvoyCrew(leader, "WGCrewRadioOperator", "partner-ward");
             Server.System<WGPilotDutySystem>().Escort(pilot, leader, 100);
+            // With a player aboard, the escort's fire is meant; an NPC-only escort's would be excused as crossfire.
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, new EntityCoordinates(escort, new Vector2(0.5f, 0.5f)));
             var escorts = Server.System<WGCrewEscortSystem>();
             var alerts = Server.System<WGCrewAlertSystem>();
             Assert.That(escorts.AreInFormation(leader, escort), Is.True);
@@ -465,31 +510,26 @@ public sealed partial class WGCrewTest
         });
     }
 
-    /// <summary>An expired attack memory is pruned and no longer strips hostility a boarding rule still owns.</summary>
+    /// <summary>An expired grudge no longer strips hostility a boarding rule still owns.</summary>
     [Test]
     public async Task ExpiredRetaliationKeepsBoardingHostility()
     {
         var deck = await CreateDeck(new Vector2(6, 0), 5, gravity: true);
         EntityUid guard = default, boarder = default;
-        var memory = 0.0;
         await Server.WaitAssertion(() =>
         {
             guard = ConvoyCrew(deck, "WGCrewDeckhand", "keepers", new Vector2(1.5f));
             boarder = ConvoyCrew(deck, "WGCrewDeckhand", "raiders", new Vector2(2.5f));
             Server.System<NpcFactionSystem>().ClearFactions(boarder);
             SEntMan.EnsureComponent<WGCrewSecurityComponent>(guard).Boarding = WGCrewSecurityResponse.Hostile;
-            var retaliation = SEntMan.GetComponent<NPCRetaliationComponent>(guard);
-            Assert.That(Server.System<NPCRetaliationSystem>().TryRetaliate((guard, retaliation), boarder), Is.True);
-            memory = retaliation.AttackMemoryLength!.Value.TotalSeconds;
-            // A boarder in sight is not forgotten by himself, so the memory is ended by hand.
-            var held = retaliation.AttackMemories;
-            held[boarder] = Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
+            // A short grudge stands in for an attack memory that ran its course.
+            var now = Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
+            Server.System<MobAggroSystem>().Grudge(guard, boarder, now + TimeSpan.FromSeconds(0.1));
         });
         await RunTicks(Ticks(2));
         await Server.WaitAssertion(() =>
         {
-            var memories = SEntMan.GetComponent<NPCRetaliationComponent>(guard).AttackMemories;
-            Assert.That(memories.ContainsKey(boarder), Is.False, "Expired attack memories are pruned.");
+            Assert.That(Server.System<MobAggroSystem>().HasGrudge(guard, boarder), Is.False, "An expired grudge is dropped.");
             Assert.That(Server.System<WGCrewSecuritySystem>().IsHostileVisitor(guard, boarder), Is.True);
             Assert.That(Server.System<NpcFactionSystem>().GetHostiles(guard), Does.Contain(boarder),
                 "The boarding rule's hostility survives the memory's expiry.");

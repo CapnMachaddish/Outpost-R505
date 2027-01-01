@@ -17,13 +17,13 @@ public sealed partial class StationAiCoreComponent : Component
     /// Can it move its camera around and interact remotely with things.
     /// When false, the AI is being projected into a local area, such as a holopad
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [ViewVariables, AutoNetworkedField] // WOLFGATE(Cyborgs): not saved, as the eye it is about isn't
     public bool Remote = true;
 
     /// <summary>
     /// The invisible eye entity being used to look around.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [ViewVariables, AutoNetworkedField] // WOLFGATE(Cyborgs): not saved; a used ship's core came back with an eye that isn't there and never got one
     public EntityUid? RemoteEntity;
 
     /// <summary>

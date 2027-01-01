@@ -40,6 +40,16 @@ public sealed partial class ParacusiaComponent : Component
     [AutoNetworkedField]
     public SoundSpecifier Sounds = default!;
 
+    // WOLFGATE(Traits) START: a second set of sounds that plays now and then
+    /// <summary>Sounds played in place of <see cref="Sounds"/> now and then.</summary>
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier? RareSounds;
+
+    /// <summary>Chance from 0 to 1 that an incident plays one of the <see cref="RareSounds"/>.</summary>
+    [DataField, AutoNetworkedField]
+    public float RareChance;
+    // WOLFGATE END
+
     [DataField("timeBetweenIncidents", customTypeSerializer: typeof(TimeOffsetSerializer)), ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan NextIncidentTime;
 

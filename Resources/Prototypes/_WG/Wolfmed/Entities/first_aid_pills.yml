@@ -1,0 +1,14 @@
+# The standard first aid kit's canister: the tricordrazine it always had, and a few pills against poison.
+- type: entity
+  parent: PillCanisterTricordrazine
+  id: WGWolfmedFirstAidPillCanister
+  suffix: Tricordrazine 10u, 5, Dylovene 10u, 3
+  components:
+  - type: Label
+    currentLabel: wg-wolfmed-first-aid-pills-label
+  - type: StorageFill
+    contents:
+    - id: PillTricordrazine
+      amount: 5
+    - id: PillDylovene
+      amount: 3

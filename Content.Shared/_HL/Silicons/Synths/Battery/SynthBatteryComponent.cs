@@ -60,6 +60,11 @@ public sealed partial class SynthBatteryComponent : Component
     [DataField, AutoNetworkedField]
     public bool Unpowered;
 
-    [ViewVariables(VVAccess.ReadWrite)]
+    [ViewVariables(VVAccess.ReadWrite), DataField] // WOLFGATE(Shards): or one that comes back from disk gets another battery
     public bool StartingBatteryInserted;
+
+    // WOLFGATE(RaceSynth): software on the CCU raises or lowers the draw
+    /// <summary>What the draw is multiplied by for the programs running on the synth's core.</summary>
+    [ViewVariables]
+    public float WgDrawShare = 1f;
 }

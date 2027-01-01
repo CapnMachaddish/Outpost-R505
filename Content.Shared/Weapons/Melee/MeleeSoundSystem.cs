@@ -11,6 +11,7 @@ namespace Content.Shared.Weapons.Melee;
 public sealed partial class MeleeSoundSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance): plays swings and skips unheard hits
 
     public const float DamagePitchVariation = 0.05f;
 
@@ -21,7 +22,8 @@ public sealed partial class MeleeSoundSystem : EntitySystem
     /// </summary>
     public void PlaySwingSound(EntityUid userUid, EntityUid weaponUid, MeleeWeaponComponent weaponComponent)
     {
-        _audio.PlayPredicted(weaponComponent.SwingSound, weaponUid, userUid);
+        // _audio.PlayPredicted(weaponComponent.SwingSound, weaponUid, userUid);
+        _wgLightSound.PlayPredicted(weaponComponent.SwingSound, weaponUid, userUid); // WOLFGATE(Performance): swings make no sound entity
     }
 
     /// <summary>
@@ -39,6 +41,8 @@ public sealed partial class MeleeSoundSystem : EntitySystem
         var playedSound = false;
 
         if (Deleted(targetUid))
+            return;
+        if (!_wgLightSound.AnyoneNear(targetUid)) // WOLFGATE(Performance): a hit nobody could hear makes no sound entity
             return;
 
         // hitting can obv destroy an entity so we play at coords and not following them

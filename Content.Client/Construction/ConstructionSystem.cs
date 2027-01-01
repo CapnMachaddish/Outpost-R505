@@ -58,7 +58,7 @@ namespace Content.Client.Construction
             SubscribeLocalEvent<ConstructionGhostComponent, ComponentShutdown>(HandleGhostComponentShutdown);
         }
 
-        private void HandleGhostComponentShutdown(EntityUid uid, ConstructionGhostComponent component, ComponentShutdown args)
+        private void HandleGhostComponentShutdown(EntityUid uid, ConstructionGhostComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             ClearGhost(component.GhostId);
         }
@@ -224,6 +224,8 @@ namespace Content.Client.Construction
                 sprite.LayerSetShader(i, "unshaded");
                 sprite.LayerSetVisible(i, true);
             }
+
+            WgOffsetGhost(ghost, prototype); // WOLFGATE(Construction): a wall light is drawn a tile off its own
 
             if (prototype.CanBuildInImpassable)
                 EnsureComp<WallMountComponent>(ghost.Value).Arc = new(Math.Tau);

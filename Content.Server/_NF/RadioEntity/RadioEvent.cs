@@ -13,4 +13,5 @@ public record struct RadioTransformMessageEvent(RadioChannelPrototype Channel, E
     public string Name = Name;
     public string Message = Message;
     public EntityUid MessageSource = MessageSource;
+    public EntityUid? WgChannelSource = null; // WOLFGATE(RaceIpc): whose crew or company names the channel, when it isn't the speaker's
 }

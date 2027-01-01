@@ -165,8 +165,16 @@ public sealed class LoadoutTile : ContainerButton
         _badge.Visible = entry.Locked;
         _palette.Visible = entry.Colorable;
 
-        // The selected panel only shows picks, so the whole name and why a tile is locked are on hover here.
-        ToolTip = entry.Locked && entry.Reason != null ? $"{entry.Name}\n{entry.Reason}" : entry.Name;
+        // The selected panel only shows picks, so the whole name, what it is and why a tile is locked are on hover here.
+        ToolTip = Describe(entry);
+        if (entry.Locked && entry.Reason != null)
+            ToolTip += $"\n{entry.Reason}";
+    }
+
+    /// <summary>A loadout's whole name, with its description under it if it has one.</summary>
+    public static string Describe(LoadoutEntry entry)
+    {
+        return string.IsNullOrWhiteSpace(entry.Description) ? entry.Name : $"{entry.Name}\n{entry.Description}";
     }
 
     private void SetName(string text)

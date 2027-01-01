@@ -7044,7 +7044,7 @@ entities:
     - type: Transform
       pos: 7.4719925,36.539555
       parent: 588
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 499
     components:

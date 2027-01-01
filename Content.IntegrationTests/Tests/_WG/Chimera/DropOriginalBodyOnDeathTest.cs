@@ -1,9 +1,9 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using Content.Server._WG.Chimera;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
-using Content.Server.Polymorph.Components;
 using Content.Server.Polymorph.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
@@ -24,7 +24,7 @@ namespace Content.IntegrationTests.Tests._WG.Chimera;
 
 /// <summary>
 /// A fleshbeast turned from a body drops that body, still dressed, purged and holding the mind, when it dies or is
-/// gibbed. A cured one drops what it carried instead of deleting it.
+/// gibbed, and its husk collapses without organs. A cured one drops what it carried instead of deleting it.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(DropOriginalBodyOnDeathSystem))]
@@ -62,18 +62,19 @@ public sealed class DropOriginalBodyOnDeathTest
         var beast = EntityUid.Invalid;
         var mapped = EntityUid.Invalid;
         var mind = EntityUid.Invalid;
+        var organs = new List<EntityUid>();
 
         await server.WaitAssertion(() =>
         {
             (body, beast, mind) = Turn(entMan, map.GridCoords, polymorph);
+            organs = Organs(entMan, beast);
 
             // A fleshbeast that was never a body, like the ghost-role and mapped ones, has nothing to drop.
-            mapped = entMan.SpawnEntity(MappedBeastProto, map.GridCoords);
+            mapped = entMan.SpawnAttachedTo(MappedBeastProto, map.GridCoords);
 
             var lethal = new DamageSpecifier(protoMan.Index<DamageTypePrototype>(Piercing), 1000);
             damageSys.TryChangeDamage(beast, lethal, ignoreResistances: true, canSever: false);
             damageSys.TryChangeDamage(mapped, lethal, ignoreResistances: true, canSever: false);
-            Assert.That(mobState.IsDead(beast), Is.True, "1000 piercing didn't kill the fleshbeast.");
         });
 
         // Enough for the polymorph revert check and a metabolism tick that would turn an unpurged body again.
@@ -83,12 +84,9 @@ public sealed class DropOriginalBodyOnDeathTest
         {
             Assert.Multiple(() =>
             {
-                Assert.That(entMan.Deleted(beast), Is.False, "The fleshbeast's corpse should stay.");
-                Assert.That(entMan.HasComponent<PolymorphedEntityComponent>(beast), Is.False,
-                    "The corpse is still a polymorph, so something could revert it into the body.");
-                var beastMeta = entMan.GetComponent<MetaDataComponent>(beast);
-                Assert.That(beastMeta.EntityName, Is.EqualTo(beastMeta.EntityPrototype!.Name),
-                    "The corpse kept the name of the person who fell out of it.");
+                // A body that can be turned again, like a medical bounty patient, farmed a harvestable corpse each time.
+                Assert.That(entMan.Deleted(beast), Is.True, "The husk should collapse once the body drops out.");
+                AssertDeleted(entMan, organs);
                 AssertDropped(entMan, map.MapUid, body, mind);
                 Assert.That(!entMan.Deleted(mapped) && mobState.IsDead(mapped), Is.True,
                     "A fleshbeast that was never turned should just die.");
@@ -171,10 +169,12 @@ public sealed class DropOriginalBodyOnDeathTest
         var body = EntityUid.Invalid;
         var beast = EntityUid.Invalid;
         var mind = EntityUid.Invalid;
+        var organs = new List<EntityUid>();
 
         await server.WaitAssertion(() =>
         {
             (body, beast, mind) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
+            organs = Organs(entMan, beast);
 
             // Gibbing a living fleshbeast skips its death.
             Assert.That(bodySys.GibBody(beast), Is.Not.Empty, "The fleshbeast didn't gib.");
@@ -187,9 +187,46 @@ public sealed class DropOriginalBodyOnDeathTest
             Assert.Multiple(() =>
             {
                 Assert.That(entMan.Deleted(beast), Is.True, "The gibbed fleshbeast should be gone.");
+                AssertDeleted(entMan, organs);
                 AssertDropped(entMan, map.MapUid, body, mind);
             });
         });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2682: the mind goes into the brain when the head comes off, and still has to come back.</summary>
+    [Test]
+    public async Task HeadlessFleshbeastGivesTheMindBack()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        var entMan = server.EntMan;
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var bodySys = entMan.System<BodySystem>();
+
+        var body = EntityUid.Invalid;
+        var mind = EntityUid.Invalid;
+
+        await server.WaitAssertion(() =>
+        {
+            EntityUid beast;
+            (body, beast, mind) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
+
+            var brain = bodySys.GetBodyOrgans(beast).First(organ => entMan.HasComponent<BrainComponent>(organ.Id)).Id;
+            Assert.That(bodySys.RemoveOrgan(brain), Is.True);
+            Assert.That(entMan.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(brain),
+                "Precondition: the mind goes along with the brain.");
+
+            var lethal = new DamageSpecifier(protoMan.Index<DamageTypePrototype>(Piercing), 1000);
+            entMan.System<DamageableSystem>().TryChangeDamage(beast, lethal, ignoreResistances: true, canSever: false);
+        });
+
+        await pair.RunTicksSync(90);
+
+        await server.WaitAssertion(() => Assert.Multiple(() => AssertDropped(entMan, map.MapUid, body, mind)));
 
         await pair.CleanReturnAsync();
     }
@@ -213,9 +250,9 @@ public sealed class DropOriginalBodyOnDeathTest
         {
             (body, beast, _) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
 
-            pocketed = entMan.SpawnEntity(PocketedProto, map.GridCoords);
+            pocketed = entMan.SpawnAttachedTo(PocketedProto, map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(beast, pocketed, "pocket1", true, true), Is.True);
-            stored = entMan.SpawnEntity(StoredProto, map.GridCoords);
+            stored = entMan.SpawnAttachedTo(StoredProto, map.GridCoords);
             Assert.That(containerSys.Insert(stored, entMan.GetComponent<StorageComponent>(beast).Container), Is.True);
 
             // What Mesotaxinide does to a living fleshbeast.
@@ -260,9 +297,9 @@ public sealed class DropOriginalBodyOnDeathTest
         {
             var (_, beast, _) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
 
-            pocketed = entMan.SpawnEntity(PocketedProto, map.GridCoords);
+            pocketed = entMan.SpawnAttachedTo(PocketedProto, map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(beast, pocketed, "pocket1", true, true), Is.True);
-            stored = entMan.SpawnEntity(StoredProto, map.GridCoords);
+            stored = entMan.SpawnAttachedTo(StoredProto, map.GridCoords);
             Assert.That(containerSys.Insert(stored, entMan.GetComponent<StorageComponent>(beast).Container), Is.True);
 
             var lethal = new DamageSpecifier(protoMan.Index<DamageTypePrototype>(Piercing), 1000);
@@ -297,13 +334,13 @@ public sealed class DropOriginalBodyOnDeathTest
         var bodySys = entMan.System<BodySystem>();
         var inventory = entMan.System<InventorySystem>();
 
-        var body = entMan.SpawnEntity(BodyProto, coords);
+        var body = entMan.SpawnAttachedTo(BodyProto, coords);
         var mind = mindSys.CreateMind(null).Owner;
         mindSys.TransferTo(mind, body);
 
         foreach (var (slot, proto) in Gear)
         {
-            Assert.That(inventory.TryEquip(body, entMan.SpawnEntity(proto, coords), slot, true, true), Is.True,
+            Assert.That(inventory.TryEquip(body, entMan.SpawnAttachedTo(proto, coords), slot, true, true), Is.True,
                 $"{BodyProto} couldn't wear {proto}.");
         }
 
@@ -328,6 +365,29 @@ public sealed class DropOriginalBodyOnDeathTest
         AssertWearing(entMan, body, "The victim's gear dropped when it turned instead of staying on the body.");
 
         return (body, beast.Value, mind);
+    }
+
+    /// <summary>The organs inside a fleshbeast.</summary>
+    private static List<EntityUid> Organs(IEntityManager entMan, EntityUid beast)
+    {
+        var organs = new List<EntityUid>();
+        foreach (var organ in entMan.System<BodySystem>().GetBodyOrgans(beast))
+        {
+            organs.Add(organ.Id);
+        }
+
+        Assert.That(organs, Is.Not.Empty, "The fleshbeast has no organs to check.");
+        return organs;
+    }
+
+    /// <summary>Checks no organ of the husk survived to be harvested or sold.</summary>
+    private static void AssertDeleted(IEntityManager entMan, List<EntityUid> organs)
+    {
+        foreach (var organ in organs)
+        {
+            Assert.That(entMan.Deleted(organ), Is.True,
+                $"{entMan.ToPrettyString(organ)} survived the husk's collapse and can be harvested.");
+        }
     }
 
     /// <summary>

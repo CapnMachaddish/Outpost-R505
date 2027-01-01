@@ -334,12 +334,12 @@ public sealed partial class HailTestSystem : EntitySystem
         _transform.SetWorldPosition(grid.Owner, position);
         _meta.SetEntityName(grid, Loc.GetString("hail-test-ship-name"));
 
-        var console = Spawn(ConsolePrototype, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
+        var console = SpawnAttachedTo(ConsolePrototype, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
 
         if (TryComp<ApcPowerReceiverComponent>(console, out var power))
             power.NeedsPower = false;
 
-        var pilot = Spawn(OperatorPrototype, new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+        var pilot = SpawnAttachedTo(OperatorPrototype, new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
         var profile = HumanoidCharacterProfile.RandomWithSpecies();
         _humanoid.LoadProfile(pilot, profile);
         _meta.SetEntityName(pilot, profile.Name);

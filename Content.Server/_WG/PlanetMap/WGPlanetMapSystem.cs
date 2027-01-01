@@ -22,7 +22,7 @@ namespace Content.Server._WG.PlanetMap;
 /// Draws up each world's map on its orbit layer: the ground in coarse cells once the world exists, its roads, footpaths
 /// and tunnels as polylines and its sites once they are placed, and a site's name once someone identifies it.
 /// </summary>
-public sealed class WGPlanetMapSystem : EntitySystem
+public sealed partial class WGPlanetMapSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -122,12 +122,12 @@ public sealed class WGPlanetMapSystem : EntitySystem
         {
             map.RoadsFrom = ground;
             DrawRoads(map, record);
-            map.Sites = Sites(record);
+            map.Sites = Sites(ground, record);
             Dirty(orbitUid, map);
             return;
         }
 
-        var sites = Sites(record);
+        var sites = Sites(ground, record);
         if (sites.SequenceEqual(map.Sites))
             return;
         map.Sites = sites;
@@ -155,10 +155,10 @@ public sealed class WGPlanetMapSystem : EntitySystem
     }
 
     /// <summary>
-    /// The map's markers for a ground's sites, in the record's order. <paramref name="all"/> names every one, identified
-    /// or not, for an admin's True IFF.
+    /// The map's markers for a ground's sites, in the record's order, then its other marked signals.
+    /// <paramref name="all"/> names every one, identified or not, for an admin's True IFF.
     /// </summary>
-    public List<WGPlanetMapSite> Sites(WGPlanetPoiComponent record, bool all = false)
+    public List<WGPlanetMapSite> Sites(EntityUid ground, WGPlanetPoiComponent record, bool all = false)
     {
         var sites = new List<WGPlanetMapSite>(record.Sites.Count);
         foreach (var site in record.Sites)
@@ -177,6 +177,22 @@ public sealed class WGPlanetMapSystem : EntitySystem
             sites.Add(new WGPlanetMapSite(kind, position, site.Bounds, site.Name.Id));
         }
 
+        // Signals no placed site owns, such as wild hives: by entity, so the order holds while none comes or goes.
+        var marked = new List<(EntityUid Uid, WGPlanetMapSite Site)>();
+        var markers = EntityQueryEnumerator<WGPlanetMapMarkerComponent, WGPoiSignalComponent>();
+        while (markers.MoveNext(out var uid, out var marker, out var signal))
+        {
+            if (signal.Ground != ground)
+                continue;
+
+            var bounds = new Box2i(signal.Origin, signal.Origin + Vector2i.One);
+            marked.Add((uid, signal.Revealed || all
+                ? new WGPlanetMapSite(marker.Kind, signal.Origin, bounds, signal.Name.Id)
+                : new WGPlanetMapSite(WGPlanetMapSiteKind.Unknown, signal.Origin, bounds, string.Empty)));
+        }
+
+        marked.Sort((a, b) => a.Uid.CompareTo(b.Uid));
+        sites.AddRange(marked.Select(m => m.Site));
         return sites;
     }
 
@@ -216,6 +232,8 @@ public sealed class WGPlanetMapSystem : EntitySystem
     /// <summary>The clear ground round the middle of the world, from the same POI table the sites came from.</summary>
     private float LandingRadius(WGPlanetNetworkComponent network)
     {
+        if (_proto.TryIndex(network.Surface, out var island) && island.LandingIsland > 0)
+            return island.LandingIsland;
         var forced = _cfg.GetCVar(PlanetCVars.PoiTable);
         ProtoId<WGPlanetPoiTablePrototype>? id = forced.Length > 0 ? new ProtoId<WGPlanetPoiTablePrototype>(forced)
             : _proto.TryIndex(network.Surface, out var surface) ? surface.Pois : null;
@@ -331,7 +349,8 @@ public sealed class WGPlanetMapSystem : EntitySystem
         if (_tileGrounds.TryGetValue(tile, out var ground))
             return ground;
         var id = _tiles[tile].ID.ToLowerInvariant();
-        ground = id.Contains("flesh") ? WGPlanetMapGround.Flesh
+        ground = _tiles[tile] is Content.Shared.Maps.ContentTileDefinition { WGLiquidDepth: > 0 } ? WGPlanetMapGround.Water
+            : id.Contains("flesh") ? WGPlanetMapGround.Flesh
             : id.Contains("water") || id.Contains("ocean") || id.Contains("riverbed") ? WGPlanetMapGround.Water
             : id.Contains("lava") ? WGPlanetMapGround.Lava
             : id.Contains("snow") || id.Contains("ice") ? WGPlanetMapGround.Snow

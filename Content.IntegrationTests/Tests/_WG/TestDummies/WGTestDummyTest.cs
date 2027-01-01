@@ -20,7 +20,7 @@ public sealed class WGTestDummyTest
 
         await server.WaitPost(() =>
         {
-            var body = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(player, body);
         });
         await pair.RunTicksSync(5);

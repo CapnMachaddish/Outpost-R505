@@ -19,6 +19,11 @@ public sealed partial class WGCockpitView
     private Control _gunneryModes = default!;
     private Control _gunneryDeck = default!;
     private Control _gunneryContents = default!;
+
+    /// <summary>The Cruise, Drive and Park row, which sits in the flight panel on FLIGHT and under the weapon bank on GUNS.</summary>
+    private Control _driveModes = default!;
+    private Control _driveHome = default!;
+    private Control _gunneryDrive = default!;
     private Button _flightMode = default!;
     private Button _gunsMode = default!;
     private WGCockpitGunneryPanel? _gunneryPanel;
@@ -28,6 +33,9 @@ public sealed partial class WGCockpitView
     private NetEntity? _gunneryConsole;
     private bool _showGunnery;
     private bool _gunneryControlling;
+
+    /// <summary>Set on a fresh gun bank until its remembered selection has been put back.</summary>
+    private bool _gunneryRecall;
 
     private void InitializeGunnery(MainViewport viewport)
     {
@@ -52,7 +60,12 @@ public sealed partial class WGCockpitView
         _gunneryDeck.Visible = false;
         AddChild(_gunneryModes);
         AddChild(_gunneryDeck);
-        var navigation = _console.FindControl<NavScreen>("NavContainer").FindControl<ShuttleNavControl>("NavRadar");
+        var helm = _console.FindControl<NavScreen>("NavContainer");
+        _driveModes = helm.FindControl<BoxContainer>("DampenerModeButtons");
+        _driveHome = _driveModes.Parent!;
+        _gunneryDrive = new BoxContainer { Name = "CockpitGunneryDrive", Visible = false };
+        AddChild(_gunneryDrive);
+        var navigation = helm.FindControl<ShuttleNavControl>("NavRadar");
         _gunneryInput = new WGCockpitFireInput(viewport, navigation, () => _gunneryControlling && !_restored,
             () => _gunneryPanel?.HasSelectedWeapons == true, AimGunnery, _lease);
         AddChild(_gunneryInput);
@@ -82,7 +95,10 @@ public sealed partial class WGCockpitView
         });
     }
 
-    /// <summary>Updates the reachable gun bank, clears selection when its console changes and re-evaluates gun control.</summary>
+    /// <summary>
+    /// Updates the reachable gun bank and re-evaluates gun control. A fresh bank takes back the selection the pilot
+    /// last had on that console.
+    /// </summary>
     public void UpdateGunnery(WGCockpitGunneryStateMessage message)
     {
         if (_restored)
@@ -104,9 +120,17 @@ public sealed partial class WGCockpitView
             {
                 _gunneryPanel = new WGCockpitGunneryPanel();
                 _gunneryPanel.Command += SendGunnery;
+                _gunneryPanel.SelectionChanged += RememberGunnery;
                 _gunneryContents.AddChild(_gunneryPanel);
+                _gunneryRecall = true;
             }
             _gunneryPanel.UpdateState(message.State);
+            // Once the bank lists its weapons, so there are keys to press.
+            if (_gunneryRecall && message.State!.FireControllables.Length > 0)
+            {
+                _gunneryRecall = false;
+                _gunneryPanel.Select(GunneryMemory().Recall(console!.Value));
+            }
         }
         _aimPreview.UpdateWeapons(available ? message.State!.FireControllables : null);
         var visibilityChanged = _gunneryModes.Visible != available;
@@ -131,9 +155,22 @@ public sealed partial class WGCockpitView
         _flightMode.Pressed = !_showGunnery;
         _gunsMode.Pressed = _showGunnery;
         _left.Visible = _camera.Visible = _flight.Visible = !_showGunnery;
-        _gunneryDeck.Visible = _showGunnery;
+        _gunneryDeck.Visible = _gunneryDrive.Visible = _showGunnery;
+        var drive = _showGunnery ? _gunneryDrive : _driveHome;
+        if (_driveModes.Parent != drive)
+        {
+            drive.AddChild(Detach(_driveModes));
+            _driveModes.SetPositionFirst();
+        }
         SyncGunneryControl();
         InvalidateMeasure();
+    }
+
+    /// <summary>Selects a saved fire group from its hotkey; on FLIGHT the guns take control at once.</summary>
+    public void RecallWeaponGroup(int slot)
+    {
+        if (!_restored && _gunneryPanel?.RecallGroup(slot) == true)
+            SyncGunneryControl();
     }
 
     /// <summary>Holds gun control while GUNS is open or any weapon is selected, and tells the server when that changes.</summary>
@@ -147,6 +184,18 @@ public sealed partial class WGCockpitView
         _gunneryControlling = controlling;
         _gunneryInput.Cancel();
         _console.WgSendCockpitGunnery(new WGCockpitGunnerySessionMessage(true, controlling));
+    }
+
+    private static WGCockpitGunneryMemorySystem GunneryMemory()
+    {
+        return IoCManager.Resolve<IEntityManager>().System<WGCockpitGunneryMemorySystem>();
+    }
+
+    /// <summary>Keeps the pilot's selection for this console, to put back when the bank is next built.</summary>
+    private void RememberGunnery()
+    {
+        if (_gunneryConsole is { } console && _gunneryPanel is { } panel)
+            GunneryMemory().Remember(console, panel.PressedWeapons);
     }
 
     private void SendGunnery(BoundUserInterfaceMessage command)
@@ -175,7 +224,10 @@ public sealed partial class WGCockpitView
         _gunneryModes.Measure(new Vector2(width, height));
         var modesHeight = _gunneryModes.DesiredSize.Y + 6;
         if (_showGunnery)
-            _gunneryDeck.Measure(new Vector2(width, Math.Max(80, height - modesHeight)));
+        {
+            _gunneryDrive.Measure(new Vector2(width, height));
+            _gunneryDeck.Measure(new Vector2(width, Math.Max(80, height - modesHeight - DriveHeight)));
+        }
         return modesHeight;
     }
 
@@ -186,8 +238,15 @@ public sealed partial class WGCockpitView
         var modesHeight = _gunneryModes.DesiredSize.Y;
         _gunneryModes.Arrange(UIBox2.FromDimensions(new Vector2(8, top), new Vector2(width, modesHeight)));
         if (_showGunnery)
-            _gunneryDeck.Arrange(UIBox2.FromDimensions(new Vector2(8, top + modesHeight + 6),
-                new Vector2(width, Math.Max(80, height - modesHeight - 6))));
+        {
+            var deckHeight = Math.Max(80, height - modesHeight - 6 - DriveHeight);
+            _gunneryDeck.Arrange(UIBox2.FromDimensions(new Vector2(8, top + modesHeight + 6), new Vector2(width, deckHeight)));
+            _gunneryDrive.Arrange(UIBox2.FromDimensions(new Vector2(8, top + modesHeight + 12 + deckHeight),
+                new Vector2(width, _gunneryDrive.DesiredSize.Y)));
+        }
         return modesHeight + 6;
     }
+
+    /// <summary>What the drive row and the gap above it take from the weapon bank; nothing on a station, which has no modes.</summary>
+    private float DriveHeight => _gunneryDrive.DesiredSize.Y > 0 ? _gunneryDrive.DesiredSize.Y + 6 : 0;
 }

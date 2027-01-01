@@ -1,6 +1,9 @@
 #nullable enable
 using Content.Server.Explosion.EntitySystems;
+using Content.Shared._ES.Sparks.Components;
 using Content.Shared._WG.InteractionParticles;
+using Content.Shared.Damage;
+using Content.Shared.FixedPoint;
 using Content.Shared.Item.ItemToggle;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -29,8 +32,8 @@ public sealed class InteractionSparkTest
 
         await server.WaitPost(() =>
         {
-            igniter = server.EntMan.SpawnEntity("Igniter", map.GridCoords);
-            welder = server.EntMan.SpawnEntity("Welder", map.GridCoords);
+            igniter = server.EntMan.SpawnAttachedTo("Igniter", map.GridCoords);
+            welder = server.EntMan.SpawnAttachedTo("Welder", map.GridCoords);
         });
 
         await pair.RunTicksSync(2);
@@ -49,11 +52,64 @@ public sealed class InteractionSparkTest
 
         // The bluespace flash sparks on spawn and is blacklisted from the portals it spawns on.
         EntityUid flash = default;
-        await server.WaitPost(() => flash = server.EntMan.SpawnEntity("EffectFlashBluespace", map.GridCoords));
+        await server.WaitPost(() => flash = server.EntMan.SpawnAttachedTo("EffectFlashBluespace", map.GridCoords));
         await pair.RunTicksSync(2);
         Assert.That(CountProto(server, "WGEffectSparksBluespace"), Is.GreaterThan(0), "the bluespace flash did not spark");
         Assert.That(server.EntMan.HasComponent<PortalBlacklistComponent>(flash), Is.True,
             "the bluespace flash can be teleported by the portal it spawned on");
+
+        await pair.CleanReturnAsync();
+    }
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  id: WGTestSparkingBox
+  components:
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: ESSparkOnHit
+    prob: 1
+";
+
+    /// <summary>
+    /// A client rolling a predicted hit back to the server's damage is not a hit. Sparking then added a component while
+    /// the engine resets predicted entities, which crashed a dev client mid-swing.
+    /// </summary>
+    [Test]
+    public async Task RollingBackAPredictedHitDoesNotSpark()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+
+        var map = await pair.CreateTestMap();
+
+        EntityUid box = default;
+        await server.WaitPost(() => box = server.EntMan.SpawnAttachedTo("WGTestSparkingBox", map.GridCoords));
+        await pair.RunTicksSync(10);
+
+        var clientBox = client.EntMan.GetEntity(server.EntMan.GetNetEntity(box));
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(client.Timing.InPrediction, Is.True, "Precondition: the client is predicting ahead of the server.");
+            var damageable = client.EntMan.GetComponent<DamageableComponent>(clientBox);
+            var predicted = new DamageSpecifier(damageable.Damage);
+            predicted.DamageDict["Blunt"] = 10;
+            // Set, not dealt: no hit event, so only the rollback can spark.
+            client.System<DamageableSystem>().SetDamage(clientBox, damageable, predicted);
+            Assert.That(client.EntMan.HasComponent<ESSparkCooldownComponent>(clientBox), Is.False,
+                "Precondition: setting damage is not a hit.");
+        });
+
+        await pair.RunTicksSync(5);
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(client.EntMan.GetComponent<DamageableComponent>(clientBox).TotalDamage, Is.EqualTo(FixedPoint2.Zero),
+                "the client did not roll its predicted damage back");
+            Assert.That(client.EntMan.HasComponent<ESSparkCooldownComponent>(clientBox), Is.False,
+                "rolling the damage back sparked");
+        });
 
         await pair.CleanReturnAsync();
     }

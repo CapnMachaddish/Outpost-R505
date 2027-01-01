@@ -192,6 +192,12 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
 
         if (component.Open)
         {
+            // WOLFGATE(CharacterSize) START: nobody shuts themselves in with someone on their shoulders
+            if (EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>()
+                .ShutsSelfIn(user, new EntityCoordinates(target, component.EnteringOffset), component.EnteringRange))
+                return;
+            // WOLFGATE END
+
             TryCloseStorage(target);
         }
         else
@@ -255,6 +261,12 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         var targetCoordinates = new EntityCoordinates(uid, component.EnteringOffset);
 
         var entities = _lookup.GetEntitiesInRange(targetCoordinates, component.EnteringRange, LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries);
+
+        // WOLFGATE(BodyRig) START: a large body is shut in where it moves, not where it is hit
+        var wgPoint = TransformSystem.ToMapCoordinates(targetCoordinates).Position;
+        var wgShape = EntityManager.System<Content.Shared._WG.BodyRig.BodyRigShapeSystem>();
+        entities.RemoveWhere(entity => !wgShape.IsNear(entity, wgPoint, component.EnteringRange));
+        // WOLFGATE END
 
         var ev = new StorageBeforeCloseEvent(entities, new());
         RaiseLocalEvent(uid, ref ev);
@@ -459,6 +471,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
             return false;
 
         var aabb = _lookup.GetAABBNoContainer(toAdd, Vector2.Zero, 0);
+        aabb = EntityManager.System<Content.Shared._WG.BodyRig.BodyRigShapeSystem>().Bounds(toAdd, aabb); // WOLFGATE(BodyRig): a large body fits where its movement fixture does
         if (component.MaxSize < aabb.Size.X || component.MaxSize < aabb.Size.Y)
             return false;
 

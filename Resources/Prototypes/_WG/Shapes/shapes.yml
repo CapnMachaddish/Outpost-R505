@@ -1,0 +1,133 @@
+# Shapes of land. Places run from -1 to 1 across the square; the planner mirrors and turns each shape and roughens its
+# edge. A new shape is one more entry here.
+
+- type: wgLandShape
+  id: WGLandIsland
+  name: wg-land-shape-island
+  outside: Water
+  land:
+  - !type:WGLandIsles
+    isles: [ "0, 0, 0.74" ]
+
+- type: wgLandShape
+  id: WGLandCove
+  name: wg-land-shape-cove
+  outside: Water
+  land:
+  - !type:WGLandIsles
+    isles: [ "0, 0, 1.05" ]
+  - !type:WGLandHoles
+    holes: [ "0.78, 0.12, 0.5" ]
+
+- type: wgLandShape
+  id: WGLandLakeshore
+  name: wg-land-shape-lakeshore
+  outside: Water
+  land:
+  - !type:WGLandShore
+    line: 0.36
+
+- type: wgLandShape
+  id: WGLandGlade
+  name: wg-land-shape-glade
+  outside: Wood
+  land:
+  - !type:WGLandIsles
+    isles: [ "0, 0, 0.57" ]
+
+- type: wgLandShape
+  id: WGLandRiverBend
+  name: wg-land-shape-river-bend
+  outside: Water
+  land:
+  - !type:WGLandBands
+    cut: true
+    bands:
+    - half: 0.12
+      at: 0.5
+      swing: 0.26
+      bends: 2.8
+      phase: 0.6
+
+- type: wgLandShape
+  id: WGLandTerraces
+  name: wg-land-shape-terraces
+  outside: Rock
+  land:
+  - !type:WGLandSteps
+
+- type: wgLandShape
+  id: WGLandLongValley
+  name: wg-land-shape-long-valley
+  outside: Rock
+  land:
+  - !type:WGLandBands
+    bands:
+    - half: 0.4
+      swing: 0.22
+      bends: 2.4
+
+- type: wgLandShape
+  id: WGLandTwinIsles
+  name: wg-land-shape-twin-isles
+  outside: Water
+  land:
+  - !type:WGLandIsles
+    isles: [ "-0.22, -0.02, 0.52", "0.6, 0.42, 0.36" ]
+
+- type: wgLandShape
+  id: WGLandCraterLake
+  name: wg-land-shape-crater-lake
+  outside: Water
+  land:
+  - !type:WGLandRing
+
+- type: wgLandShape
+  id: WGLandMarsh
+  name: wg-land-shape-marsh
+  outside: Bog
+  land:
+  - !type:WGLandPatches
+    broad: 1.6
+    more: 0.05
+
+- type: wgLandShape
+  id: WGLandSinkhole
+  name: wg-land-shape-sinkhole
+  outside: Mist
+  land:
+  - !type:WGLandHoles
+    holes: [ "-0.52, 0.46, 0.36" ]
+
+- type: wgLandShape
+  id: WGLandCanyon
+  name: wg-land-shape-canyon
+  outside: Rock
+  land:
+  - !type:WGLandBands
+    bands:
+    - half: 0.17
+      swing: 0.45
+    - half: 0.17
+      swing: 0.4
+      bends: 3.4
+      turned: true
+
+- type: wgLandShape
+  id: WGLandShards
+  name: wg-land-shape-shards
+  outside: Mist
+  land:
+  - !type:WGLandPatches
+    fine: 1.5
+    more: -0.02
+
+- type: wgLandShape
+  id: WGLandBurntShore
+  name: wg-land-shape-burnt-shore
+  outside: Lava
+  land:
+  - !type:WGLandShore
+    line: 0.3
+    swing: 0.2
+    bends: 4

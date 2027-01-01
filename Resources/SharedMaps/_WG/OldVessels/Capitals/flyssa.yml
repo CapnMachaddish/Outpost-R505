@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 03/01/2026 01:38:58
-  entityCount: 3299
+  entityCount: 3300
 maps: []
 grids:
 - 1
@@ -14487,7 +14487,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -5.5,44.5
       parent: 1
-- proto: PlayerStationAiTSFMC
+- proto: WGShipAiCoreTSFMC
   entities:
   - uid: 1319
     components:
@@ -21162,6 +21162,13 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -22.5,9.5
+      parent: 1
+- proto: WGSpawnBorgAiShipTSF
+  entities:
+  - uid: 3300
+    components:
+    - type: Transform
+      pos: 0.5,28.5
       parent: 1
 - proto: WindoorSecure
   entities:

@@ -336,9 +336,9 @@ public sealed class TractorBeamTest
                     entities.System<SharedMapSystem>().SetTile(station, Vector2i.Zero, new Tile(1));
                     transform.SetWorldPosition(station.Owner, new Vector2(58, 0));
                     entities.System<SharedPhysicsSystem>().SetBodyType(station.Owner, BodyType.Static);
-                    var targetDock = entities.SpawnEntity("AirlockShuttle",
+                    var targetDock = entities.SpawnAttachedTo("AirlockShuttle",
                         new EntityCoordinates(target, new Vector2(7.5f, 0.5f)));
-                    var stationDock = entities.SpawnEntity("AirlockShuttle",
+                    var stationDock = entities.SpawnAttachedTo("AirlockShuttle",
                         new EntityCoordinates(station.Owner, new Vector2(0.5f, 0.5f)));
                     entities.System<DockingSystem>().Dock(
                         (targetDock, entities.GetComponent<DockingComponent>(targetDock)),
@@ -389,9 +389,9 @@ public sealed class TractorBeamTest
 
         // Spawn real machinery prototypes so component registrations, sprite references, circuitboards,
         // BUI registration and anchoring participate in the same integration test.
-        var emitter = entities.SpawnEntity(emitterPrototype, new EntityCoordinates(source, new Vector2(0.5f, 0.5f)));
+        var emitter = entities.SpawnAttachedTo(emitterPrototype, new EntityCoordinates(source, new Vector2(0.5f, 0.5f)));
         transform.SetWorldRotation(emitter, Angle.FromDegrees(-90));
-        var console = entities.SpawnEntity("WGComputerTractorBeam", new EntityCoordinates(source, new Vector2(1.5f, 0.5f)));
+        var console = entities.SpawnAttachedTo("WGComputerTractorBeam", new EntityCoordinates(source, new Vector2(1.5f, 0.5f)));
         Assert.That(entities.GetComponent<TransformComponent>(emitter).Anchored, Is.True);
         Assert.That(entities.GetComponent<TransformComponent>(console).Anchored, Is.True);
 

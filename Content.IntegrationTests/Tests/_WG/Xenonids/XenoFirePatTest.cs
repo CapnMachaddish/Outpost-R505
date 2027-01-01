@@ -23,8 +23,8 @@ public sealed class XenoFirePatTest
         EntityUid drone = default, human = default;
         await server.WaitPost(() =>
         {
-            human = entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            drone = entities.SpawnEntity("CMXenoDrone", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            human = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            drone = entities.SpawnAttachedTo("CMXenoDrone", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
         });
         await pair.RunTicksSync(5);
 

@@ -122,13 +122,20 @@
   - type: Damageable
     damageModifierSet: Vulpkanin
   - type: TemperatureProtection
-    coolingCoefficient: 0.1 # fur is insulating
+    # WOLFGATE(Warmth) START: fur at 0.1 kept vulpkanin out of cryo-med range; 0.6 still gets them through a blizzard
+    # coolingCoefficient: 0.1 # fur is insulating
+    coolingCoefficient: 0.6 # fur is insulating
+    # WOLFGATE END
   - type: Vocal
     sounds:
       Male: MaleVulpkanin
       Female: FemaleVulpkanin
       Unsexed: MaleVulpkanin
   - type: DogVision
+  - type: WGNose # WOLFGATE(RaceVulpkanin): sniffs food, drink and bodies
+  - type: WGScentTracker # WOLFGATE(RaceVulpkanin): follows the trail of a scent
+  - type: WGPawDigger # WOLFGATE(RaceVulpkanin): digs soft ground and buries a cache
+  - type: WGTruffleNose # WOLFGATE(RaceVulpkanin): smells food under planet ground
   - type: InteractionPopup # Frontier
     successChance: 1
     interactSuccessString: pat-success-generic

@@ -7,7 +7,7 @@ using Robust.Client.UserInterface.Controls;
 namespace Content.Client._WG.Ghost;
 
 /// <summary>Stacks ghost notice chips down the right of the screen while the local player is a ghost.</summary>
-public sealed class GhostNoticeSystem : EntitySystem
+public sealed partial class GhostNoticeSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;

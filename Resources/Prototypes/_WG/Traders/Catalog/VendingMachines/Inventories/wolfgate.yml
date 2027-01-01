@@ -12,6 +12,7 @@
     WGRopeSteelCableCoil: 4
     WGRopeTowCableCoil: 2
     WGTetherInstaller: 3
+    WGEnergyShieldCivilian: 6
     WGPowerCordCoilLV: 4
     WGPowerCordCoilMV: 4
     WGPowerCordCoilHV: 4
@@ -25,17 +26,19 @@
     WGFreedoom2ArcadeFlatpack: 3
     WGMameArcadeFlatpack: 3
     WGBoombox: 4
-    WGPoolCue: 6
-    WGPoolTableFlatpack: 2
+    WGBilliardsCue: 6
+    WGBilliardsTableFlatpack: 2
+    WGBilliardsTableLargeFlatpack: 2
+    WGSettlersBoard: 4
     # Wolfmed field medicine.
     WGWolfmedSplint: 6
     WGWolfmedAntisepticSpray: 6
     WGWolfmedSkinGraft: 4
     WGWolfmedAnalgesicPill: 10
     WGWolfmedOpiateChemistryBottle: 3
-    WGWolfmedStimPen: 4
+    WGWolfmedStimPen: 1
     WGWolfmedAnalgesicPen: 10
-    WGWolfmedOpiatePen: 6
+    WGWolfmedOpiatePen: 3
     WGWolfmedNaloxonePen: 4 # M2 (OD14): reverses an overdose.
     WGWolfmedHydraulicFluidPack: 4 # Playtest 3 IPC 2: refills a chassis.
     WGSpaceacillinChemistryBottle: 3
@@ -87,3 +90,6 @@
     WGPaintingFrameKit: 6
     WGPaintingFrameLargeKit: 4
     WGEaselFlatpack: 2
+    # Luggage tugs: the sit-on tug and the trolleys it tows, up to five per tug.
+    WGLuggageTug: 2
+    WGLuggageTrolley: 10

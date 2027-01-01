@@ -13,6 +13,7 @@ using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.RCD.Components;
 using Content.Shared._NF.Shipyard.Components; // Frontier
+using Content.Shared._WG.Wolfden; // WOLFGATE(Wolfden)
 using Content.Shared.Tag;
 using Content.Shared.Tiles;
 using Robust.Shared.Audio.Systems;
@@ -290,6 +291,8 @@ public partial class RCDSystem : EntitySystem
         if (!IsRCDOperationStillValid(uid, component, mapGridData.Value, args.Target, args.User))
             return;
 
+        if (!WgApcFaceFree(uid, component, mapGridData.Value, args.Direction, args.User)) return; // WOLFGATE(Construction): checks the facing the build was started with
+
         // Finalize the operation
         FinalizeRCDOperation(uid, component, mapGridData.Value, args.Direction, args.Target, args.User);
 
@@ -368,6 +371,18 @@ public partial class RCDSystem : EntitySystem
 
     private bool IsConstructionLocationValid(EntityUid uid, RCDComponent component, MapGridData mapGridData, EntityUid user, bool popMsgs = true)
     {
+        // WOLFGATE(Wolfden) START: some ground is not for building on
+        var wgHere = new WGBuildHereAttemptEvent(user, _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position));
+        RaiseLocalEvent(ref wgHere);
+        if (wgHere.Refused is { } wgRefused)
+        {
+            if (popMsgs)
+                _popup.PopupClient(wgRefused, uid, user);
+
+            return false;
+        }
+        // WOLFGATE END
+
         // Check rule: Must build on empty tile
         if (component.CachedPrototype.ConstructionRules.Contains(RcdConstructionRule.MustBuildOnEmptyTile) && !mapGridData.Tile.Tile.IsEmpty)
         {
@@ -421,6 +436,8 @@ public partial class RCDSystem : EntitySystem
         }
 
         // Entity specific rules
+
+        if (!WgApcFaceFree(uid, component, mapGridData, component.ConstructionDirection, user, popMsgs)) return false; // WOLFGATE(Construction): one APC per wall face
 
         // Check rule: The tile is unoccupied
         var isWindow = component.CachedPrototype.ConstructionRules.Contains(RcdConstructionRule.IsWindow);
@@ -554,7 +571,7 @@ public partial class RCDSystem : EntitySystem
                 break;
 
             case RcdMode.ConstructObject:
-                var ent = Spawn(component.CachedPrototype.Prototype, _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position));
+                var ent = WgSpawnObject(uid, component.CachedPrototype.Prototype, _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position)); // WOLFGATE(Construction): was Spawn; builds on the RPD's pipe layer
 
                 switch (component.CachedPrototype.Rotation)
                 {

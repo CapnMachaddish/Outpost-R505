@@ -2,7 +2,7 @@
 #- type: guideEntry
 #  id: FrontierRuleset
 #  name: guide-entry-frontier-rules
-#  text: "/ServerInfo/_NF/Guidebook/Rules/FrontierRuleset.xml"
+#  text: "/ServerInfo/_NF/Guidebook/Rules/FrontierRuleset.md" # WOLFGATE(Guidebook): Markdown page
 #  priority: -2
 #  ruleEntry: true
 #  children:
@@ -11,6 +11,6 @@
 #- type: guideEntry
 #  id: FrontierRuleZeroTolerance
 #  name: guide-entry-frontier-rule-zero-tolerance
-#  text: "/ServerInfo/_NF/Guidebook/Rules/Zero_Tolerance.xml"
+#  text: "/ServerInfo/_NF/Guidebook/Rules/Zero_Tolerance.md" # WOLFGATE(Guidebook): Markdown page
 #  ruleEntry: true
 # WOLFGATE END

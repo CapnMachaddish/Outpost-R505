@@ -73,6 +73,7 @@ public sealed partial class MarkingSet
 
         Points = MarkingPoints.CloneMarkingPointDictionary(points.Points);
         LimitUndergarments(Points); // WOLFGATE(Genitals)
+        RaiseMinimums(Points); // WOLFGATE(Species): more head and tail markings for every species
 
         foreach (var marking in markings)
         {
@@ -121,6 +122,7 @@ public sealed partial class MarkingSet
 
         Points = MarkingPoints.CloneMarkingPointDictionary(points.Points);
         LimitUndergarments(Points); // WOLFGATE(Genitals)
+        RaiseMinimums(Points); // WOLFGATE(Species): more head and tail markings for every species
     }
 
     /// <summary>
@@ -390,6 +392,9 @@ public sealed partial class MarkingSet
             }
 
             if (requiredOnly && !points.Required) // WOLFGATE(Species): optional defaults are saved into new profiles instead
+                continue;
+
+            if (HasOwnMarking(category)) // WOLFGATE(Species): a default doesn't join the part picked instead of it
                 continue;
 
             var index = 0;

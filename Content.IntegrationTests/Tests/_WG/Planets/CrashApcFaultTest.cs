@@ -31,7 +31,7 @@ public sealed class CrashApcFaultTest
         var tool = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            apc = em.SpawnEntity("APCBasic", new EntityCoordinates(hull, new Vector2(5.5f, 5.5f)));
+            apc = em.SpawnAttachedTo("APCBasic", new EntityCoordinates(hull, new Vector2(5.5f, 5.5f)));
             em.GetComponent<ApcComponent>(apc).MainBreakerEnabled = breaker;
             em.AddComponent<WGCrashApcFaultComponent>(apc);
             var batteries = server.System<BatterySystem>();
@@ -56,8 +56,8 @@ public sealed class CrashApcFaultTest
             Assert.That(off, Is.GreaterThan(0));
             Assert.That(deadlines.Count, Is.GreaterThan(1));
             Assert.That(on, breaker ? Is.GreaterThan(0) : Is.EqualTo(0));
-            user = em.SpawnEntity(ViewerProto, new EntityCoordinates(hull, new Vector2(5.5f, 6.5f)));
-            tool = em.SpawnEntity("Multitool", em.GetComponent<TransformComponent>(user).Coordinates);
+            user = em.SpawnAttachedTo(ViewerProto, new EntityCoordinates(hull, new Vector2(5.5f, 6.5f)));
+            tool = em.SpawnAttachedTo("Multitool", em.GetComponent<TransformComponent>(user).Coordinates);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             server.System<SharedInteractionSystem>().InteractUsing(user, tool, apc, em.GetComponent<TransformComponent>(apc).Coordinates);
         });

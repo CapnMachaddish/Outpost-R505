@@ -148,9 +148,9 @@ public sealed class ReactiveFloraTest
             for (var x = -8; x <= 8; x++)
             for (var y = -8; y <= 8; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            plantUid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            plantUid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             for (var i = 0; i < distances.Length; i++)
-                mobs[i] = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
+                mobs[i] = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
         });
         return (plantUid, mobs);
     }

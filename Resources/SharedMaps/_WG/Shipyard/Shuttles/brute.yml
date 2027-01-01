@@ -310,7 +310,6 @@ entities:
         - node:
             id: WarnLineE
             color: '#FFFFFFFF'
-            cleanable: True
           decals:
             73: -2,1
             74: -2,2
@@ -360,7 +359,6 @@ entities:
         - node:
             id: WarnLineS
             color: '#FFFFFFFF'
-            cleanable: True
           decals:
             142: -2,-1
             143: -2,-2
@@ -2098,7 +2096,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.2100525,-7.2319813
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 260
     components:

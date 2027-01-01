@@ -30,6 +30,7 @@ public sealed partial class TargetingSnapshotSystem : EntitySystem
         var snapshot = EnsureComp<TargetingSnapshotComponent>(carrier);
         snapshot.RequestedTarget = targeting.Target;
         snapshot.Shooter = source;
+        snapshot.Limb = targeting.Limb; // WOLFGATE(LimbTargeting): which of the zone's limbs
         Dirty(carrier, snapshot);
         return true;
     }

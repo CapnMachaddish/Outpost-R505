@@ -26,6 +26,7 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private CEZLevelsSystem _z = default!;
     [Dependency] private WGPlanetBiomassSystem _biomass = default!;
@@ -35,6 +36,8 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     /// <summary>Most tendrils one hull can carry.</summary>
     public const int MaxTendrils = 4;
+    /// <summary>The least time from losing a tendril to the next growth on that hull.</summary>
+    public static readonly TimeSpan CutDelay = TimeSpan.FromSeconds(45);
     private static readonly EntProtoId Tendril = "WGCarcinomaHullTendril";
     private static readonly EntProtoId Flesh = "ChimeraFleshKudzu";
     private static readonly Vector2i[] Neighbors = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
@@ -64,17 +67,21 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
 
     private void OnTendrilDamaged(Entity<WGCarcinomaTendrilComponent> ent, ref DamageChangedEvent args)
     {
-        if (args.Damageable.TotalDamage >= 40) QueueDel(ent);
+        var damage = args.Damageable.TotalDamage;
+        if (damage >= 40)
+            QueueDel(ent);
+        else
+            _appearance.SetData(ent, WGCarcinomaTendrilVisuals.Torn, damage >= 20);
     }
 
     private void OnTendrilGone(Entity<WGCarcinomaTendrilComponent> ent, ref EntityTerminatingEvent args)
     {
         if (ent.Comp.Hull is not { } hull || !TryComp<WGCarcinomaInfestationComponent>(hull, out var state)) return;
         state.Tendrils.Remove(ent);
-        if (state.Tendrils.Count != 0) return;
-        Release(hull, state);
-        // Clearing a hull grants a window to spool up, even if the last growth deadline was imminent.
-        state.NextGrowth = _timing.CurTime + TimeSpan.FromSeconds(45);
+        // Every cut makes headway, even if the next growth was imminent. The last one leaves a window to spool up.
+        var earliest = _timing.CurTime + CutDelay;
+        if (state.NextGrowth < earliest) state.NextGrowth = earliest;
+        if (state.Tendrils.Count == 0) Release(hull, state);
     }
 
     /// <summary>Whether the hull rests on the carcinoma world's ground layer.</summary>
@@ -162,7 +169,7 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
         // Finish enumeration before replacing anchored entities. Keep the opening sealed with its new wall.
         foreach (var wall in walls)
         {
-            Spawn(MeatWall, Transform(wall).Coordinates);
+            SpawnAttachedTo(MeatWall, Transform(wall).Coordinates);
             Del(wall);
         }
     }
@@ -170,8 +177,10 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
     /// <summary>Grows one tendril on the exposed perimeter, pins the hull and seeds one flesh tile.</summary>
     private void Grow(EntityUid hull, MapGridComponent grid, WGCarcinomaInfestationComponent state)
     {
+        bool Outside(Vector2i point) => !_map.TryGetTileRef(hull, grid, point, out var tile) || tile.Tile.IsEmpty;
+
         var perimeter = _map.GetAllTiles(hull, grid).Where(tile => !tile.Tile.IsEmpty
-            && Neighbors.Any(dir => !_map.TryGetTileRef(hull, grid, tile.GridIndices + dir, out var neighbor) || neighbor.Tile.IsEmpty)).ToList();
+            && Neighbors.Any(dir => Outside(tile.GridIndices + dir))).ToList();
         if (perimeter.Count == 0) return;
         _random.Shuffle(perimeter);
         foreach (var tile in perimeter)
@@ -180,7 +189,10 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
             var occupied = false;
             while (anchored.MoveNext(out var entity)) occupied |= HasComp<WGCarcinomaTendrilComponent>(entity);
             if (occupied || state.Tendrils.Count >= MaxTendrils) continue;
-            var tendril = Spawn(Tendril, _map.GridTileToLocal(hull, grid, tile.GridIndices));
+            // The roots point south in the sprite. Keep them over the open side of the hull.
+            var outward = Neighbors.First(dir => Outside(tile.GridIndices + dir));
+            var tendril = SpawnAttachedTo(Tendril, _map.GridTileToLocal(hull, grid, tile.GridIndices),
+                rotation: Angle.FromWorldVec(outward));
             Comp<WGCarcinomaTendrilComponent>(tendril).Hull = hull;
             state.Tendrils.Add(tendril);
             _audio.PlayPvs(Comp<WGCarcinomaTendrilComponent>(tendril).DeploySound, tendril);
@@ -205,7 +217,7 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
                 blocked |= HasComp<WGPlanetBiomassRestrictionComponent>(entity)
                     || TryComp<AirtightComponent>(entity, out var air) && air.AirBlocked;
             if (blocked) continue;
-            Spawn(Flesh, _map.GridTileToLocal(hull, grid, tile.GridIndices));
+            SpawnAttachedTo(Flesh, _map.GridTileToLocal(hull, grid, tile.GridIndices));
             break;
         }
     }

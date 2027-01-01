@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/31/2026 14:53:33
-  entityCount: 3747
+  entityCount: 3746
 maps: []
 grids:
 - 1
@@ -17386,13 +17386,6 @@ entities:
       parent: 1
     - type: DeltaPressure
       gridUid: 1
-- proto: ResearchAndDevelopmentServer
-  entities:
-  - uid: 327
-    components:
-    - type: Transform
-      pos: 4.5,-9.5
-      parent: 1
 - proto: ResearchAndDevelopmentServerMachineCircuitboard
   entities:
   - uid: 3743
@@ -23849,6 +23842,13 @@ entities:
     - type: Transform
       pos: 1.5,11.5
       parent: 1
+- proto: WGResearchServerBolted
+  entities:
+  - uid: 3748
+    components:
+    - type: Transform
+      pos: 4.5,-9.5
+      parent: 1
 - proto: WindoorSecure
   entities:
   - uid: 3205
@@ -24002,11 +24002,4 @@ entities:
       parent: 1
     - type: DeltaPressure
       gridUid: 1
-- proto: WindowTimedSeal
-  entities:
-  - uid: 227
-    components:
-    - type: Transform
-      pos: 18.5,-5.5
-      parent: 1
 ...

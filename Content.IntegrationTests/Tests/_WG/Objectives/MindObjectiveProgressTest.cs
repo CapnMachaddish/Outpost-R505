@@ -87,8 +87,8 @@ public sealed class MindObjectiveProgressTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var loot = entMan.SpawnEntity(Loot, map.GridCoords);
+            var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var loot = entMan.SpawnAttachedTo(Loot, map.GridCoords);
             var mind = mindSys.CreateMind(null);
             mindSys.TransferTo(mind, body);
 

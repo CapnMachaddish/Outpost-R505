@@ -54,7 +54,7 @@ public sealed class WGChassisPowerTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             body = SpawnBody(kind, map.GridCoords);
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         // A synth's starting cell is seated on its battery system's first update.
@@ -73,7 +73,8 @@ public sealed class WGChassisPowerTest : WolfmedGameTest
             Assert.That(row.Organ, Is.EqualTo(SEntMan.GetNetEntity(cell)));
             Assert.That(row.CanDisconnect, "the panel does not offer to disconnect the cell with the bay open.");
 
-            // The panel's own message, carrying the cell, as the window sends it.
+            // The panel's own message, carrying the cell, as a linked mechanic's window sends it.
+            SEntMan.System<WGChassisPanelSystem>().Link(body, user);
             var message = new WGChassisDisconnectOrganMessage(SEntMan.GetNetEntity(cell))
             {
                 Actor = user,
@@ -283,7 +284,7 @@ public sealed class WGChassisPowerTest : WolfmedGameTest
     private EntityUid SpawnBody(string kind, EntityCoordinates coords)
     {
         if (kind != SyntheticHuman)
-            return SEntMan.SpawnEntity(kind, coords);
+            return SEntMan.SpawnAttachedTo(kind, coords);
 
         var profile = HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic);
         return SEntMan.System<StationSpawningSystem>().SpawnPlayerMob(coords, job: null, profile, station: null);

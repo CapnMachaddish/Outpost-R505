@@ -44,8 +44,8 @@ public sealed class WGShipServiceTest
 
         await server.WaitAssertion(() =>
         {
-            var vendor = entMan.SpawnEntity(null, map.GridCoords);
-            var offShip = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(500, 500), map.MapId));
+            var vendor = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var offShip = entMan.Spawn(null, new MapCoordinates(new Vector2(500, 500), map.MapId));
             var (owner, deed) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             ShipAccessTest.GiveDeed(entMan, deed, grid);
             var (staffer, staffCard) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Cy Lund", 3);
@@ -163,20 +163,20 @@ public sealed class WGShipServiceTest
             // Free for everyone, so only the refusal can stop the barred.
             services.SetRule(ship, new WGShipPriceRule { Name = "free day", Audience = WGShipPriceAudience.Everyone, Multiplier = 0f }, null);
 
-            vendor = em.SpawnEntity("VendingMachineCola", new EntityCoordinates(grid, 20.5f, 2.5f));
+            vendor = em.SpawnAttachedTo("VendingMachineCola", new EntityCoordinates(grid, 20.5f, 2.5f));
             var power = em.GetComponent<ApcPowerReceiverComponent>(vendor);
             power.NeedsPower = false;
             power.Powered = true;
-            terminal = em.SpawnEntity("WGComputerVehicleShopExpeditionary", new EntityCoordinates(grid, 3.5f, 3.5f));
-            em.SpawnEntity("WGVehicleDeliveryPad", new EntityCoordinates(grid, 12.5f, 12.5f));
+            terminal = em.SpawnAttachedTo("WGComputerVehicleShopExpeditionary", new EntityCoordinates(grid, 3.5f, 3.5f));
+            em.SpawnAttachedTo("WGVehicleDeliveryPad", new EntityCoordinates(grid, 12.5f, 12.5f));
             // Beside the customers, as its window only opens in reach.
-            trader = em.SpawnEntity("WGLupercalQuartermaster", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            trader = em.SpawnAttachedTo("WGLupercalQuartermaster", map.GridCoords.Offset(new Vector2(1f, 0f)));
         });
         await server.WaitRunTicks(5);
 
         await server.WaitAssertion(() =>
         {
-            var offShip = em.SpawnEntity(null, new MapCoordinates(new Vector2(500, 500), map.MapId));
+            var offShip = em.Spawn(null, new MapCoordinates(new Vector2(500, 500), map.MapId));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(services.Refuses(vendor, barred, out var reason), Is.True, "The barred are refused aboard.");

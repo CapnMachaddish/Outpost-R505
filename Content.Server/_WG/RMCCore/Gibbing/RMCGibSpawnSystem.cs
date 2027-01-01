@@ -17,7 +17,7 @@ public sealed partial class RMCGibSpawnSystem : EntitySystem
     {
         foreach (var protoId in ent.Comp.Entities)
         {
-            var newEntity = Spawn(protoId, _transform.GetMoverCoordinates(ent));
+            var newEntity = SpawnAttachedTo(protoId, _transform.GetMoverCoordinates(ent));
             _transform.AttachToGridOrMap(newEntity);
         }
     }

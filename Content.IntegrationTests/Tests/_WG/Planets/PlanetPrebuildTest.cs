@@ -51,7 +51,7 @@ public sealed class PlanetPrebuildTest
             await server.WaitPost(() =>
             {
                 // A body elsewhere under the same name builds its own.
-                var stranger = entMan.SpawnEntity(PlanetFixture.PlanetBodyProto, new MapCoordinates(new Vector2(-300, 200), map.MapId));
+                var stranger = entMan.Spawn(PlanetFixture.PlanetBodyProto, new MapCoordinates(new Vector2(-300, 200), map.MapId));
                 meta.SetEntityName(stranger, "Asclepiu");
                 PlanetFixture.ApplySurfaceTo(pair, stranger, PlanetFixture.SurfaceProto);
                 var strangerSector = new Entity<WGSectorPlanetComponent>(stranger, entMan.GetComponent<WGSectorPlanetComponent>(stranger));
@@ -61,7 +61,7 @@ public sealed class PlanetPrebuildTest
                 layers.AddRange(entMan.GetComponent<WGPlanetNetworkComponent>(own).Layers);
 
                 // The body at the centre takes the prebuilt one.
-                var body = entMan.SpawnEntity(PlanetFixture.PlanetBodyProto, new MapCoordinates(new Vector2(300, -200), map.MapId));
+                var body = entMan.Spawn(PlanetFixture.PlanetBodyProto, new MapCoordinates(new Vector2(300, -200), map.MapId));
                 meta.SetEntityName(body, "Asclepiu");
                 PlanetFixture.ApplySurfaceTo(pair, body, PlanetFixture.SurfaceProto);
                 var sector = new Entity<WGSectorPlanetComponent>(body, entMan.GetComponent<WGSectorPlanetComponent>(body));

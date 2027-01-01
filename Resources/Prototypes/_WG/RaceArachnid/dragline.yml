@@ -1,0 +1,80 @@
+# Drawn, cut and parted by the Tether module. It bears no load: WGDraglineSystem moves whoever drifts on it, and a hull
+# never feels it.
+- type: ropeType
+  id: WGDragline
+  name: rope-name-dragline
+  stiffness: 0
+  dampingRatio: 0
+  maxStretch: 0.2
+  breakForce: 0
+  maxLength: 15
+  loadBearing: false
+  color: "#d9d7e0"
+  tautColor: "#ffffff"
+  width: 0.05
+  segmentsPerMetre: 3
+  breakSound:
+    path: /Audio/Items/snap.ogg
+
+- type: entity
+  id: WGActionDragline
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 1
+    range: 2.9
+    checkCanAccess: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+    iconColor: "#E8E6F2"
+    event: !type:WGFixDraglineEvent
+
+- type: entity
+  id: WGActionReelDragline
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    temporary: true
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
+    iconColor: "#E8E6F2"
+    event: !type:WGReelDraglineEvent
+
+- type: entity
+  id: WGActionDropDragline
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    temporary: true
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/xmark.svg.192dpi.png
+    iconColor: "#E8E6F2"
+    event: !type:WGDropDraglineEvent
+
+# The hull end: a pad of silk. Clearing it parts the line.
+- type: entity
+  parent: WGBaseSilkWeb
+  id: WGDraglineAnchor
+  save: false
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/spiderweb.rsi
+    state: spider_web_2
+    scale: 0.5, 0.5
+    drawdepth: WallMountedItems
+  - type: WallMount
+    arc: 360
+  - type: RopeAttachPoint
+    maxRopes: 1
+  - type: WGDraglineEnd
+
+# An Arachnid asks to clip someone to their line.
+- type: alert
+  id: WGDraglineClip
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+  name: wg-dragline-alert-name
+  description: wg-dragline-alert-desc

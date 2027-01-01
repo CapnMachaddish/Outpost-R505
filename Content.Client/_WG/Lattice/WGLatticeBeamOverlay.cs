@@ -11,13 +11,14 @@ namespace Content.Client._WG.Lattice;
 /// The Lattice made visible: a living beam of alien light between each pair of neighbouring primary anchors, leaving
 /// each from the edge of its shield. A lost anchor breaks the two beams that ran to it.
 /// </summary>
-public sealed class WGLatticeBeamOverlay : Overlay
+public sealed partial class WGLatticeBeamOverlay : Overlay
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpace;
+    /// <summary>Below the world, so a hull lying across a beam hides it instead of being painted over.</summary>
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld;
 
     /// <summary>How close an anchor must sit to its corner of the polygon to count as that corner's, in metres.</summary>
     private const float CornerMatch = 1200f;

@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -13,6 +14,7 @@ using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Decals;
 using Content.Shared.Maps;
+using Robust.Shared.Audio.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -260,7 +262,7 @@ public sealed partial class WGEncounterTest
         await RunTicks(5);
     }
 
-    /// <summary>A retrofit run a step a tick leaves the hull just as one run in one go with the same seed.</summary>
+    /// <summary>A retrofit cut up over many ticks leaves the hull just as one run in one go with the same seed.</summary>
     [Test]
     public async Task SteppedRetrofitMatchesOneGo()
     {
@@ -285,14 +287,14 @@ public sealed partial class WGEncounterTest
         var done = false;
         while (!done)
         {
-            await Server.WaitPost(() => done = system.Step(stepped, retrofit, run));
+            await Server.WaitPost(() => done = system.Step(stepped, retrofit, run, TimeSpan.Zero));
             await RunTicks(1);
             steps++;
         }
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(steps, Is.EqualTo(WGPirateRetrofitRun.Steps), "Each part of the retrofit should take its own step.");
+            Assert.That(steps, Is.GreaterThan(WGPirateRetrofitRun.Steps), "The rust and grime should be cut up too.");
             Assert.That(Signature(stepped, retrofit), Is.EqualTo(Signature(whole, retrofit)), "The stepped retrofit came out different.");
             SEntMan.DeleteEntity(whole);
             SEntMan.DeleteEntity(stepped);
@@ -302,7 +304,7 @@ public sealed partial class WGEncounterTest
 
     /// <summary>
     /// What a hull is made of: its tiles, its decals and the prototypes anchored or standing on it, counted. Loose litter
-    /// is left out, since it can be knocked about or eaten by a machine between ticks.
+    /// is left out, since it can be knocked about or eaten by a machine between ticks, and so are sounds playing just then.
     /// </summary>
     private List<string> Signature(EntityUid grid, WGPirateRetrofitPrototype retrofit)
     {
@@ -319,7 +321,7 @@ public sealed partial class WGEncounterTest
         while (children.MoveNext(out var child))
         {
             var id = SEntMan.GetComponent<MetaDataComponent>(child).EntityPrototype?.ID ?? "?";
-            if (retrofit.Litter.Contains(id))
+            if (retrofit.Litter.Contains(id) || SEntMan.HasComponent<AudioComponent>(child))
                 continue;
 
             protos[id] = protos.GetValueOrDefault(id) + 1;

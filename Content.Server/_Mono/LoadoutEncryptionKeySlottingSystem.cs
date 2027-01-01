@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._EinsteinEngines.Silicon.IPC; // WOLFGATE(BuiltInRadio)
 using Content.Shared.Roles;
 using Content.Shared.Radio.Components;
 using Content.Shared.Inventory;
@@ -23,7 +24,8 @@ public sealed partial class LoadoutEncryptionKeySlottingSystem : EntitySystem
     {
         base.Initialize();
         // Listen for when starting gear is equipped on any character
-        SubscribeLocalEvent<HumanoidAppearanceComponent, StartingGearEquippedEvent>(OnStartingGearEquipped);
+        // WOLFGATE(BuiltInRadio): the key spawner empties the body's key holder, so the loadout's keys go in after it
+        SubscribeLocalEvent<HumanoidAppearanceComponent, StartingGearEquippedEvent>(OnStartingGearEquipped, after: new[] { typeof(InternalEncryptionKeySpawner) });
     }
 
     private void OnStartingGearEquipped(EntityUid uid, HumanoidAppearanceComponent component, ref StartingGearEquippedEvent args)

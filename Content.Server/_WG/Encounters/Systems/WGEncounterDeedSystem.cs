@@ -39,7 +39,7 @@ public sealed partial class WGEncounterDeedSystem : EntitySystem
         if (TerminatingOrDeleted(ship) || !HasComp<WGEncounterGridComponent>(ship))
             return;
 
-        var deed = Spawn(deedId, Transform(ent).Coordinates);
+        var deed = SpawnAttachedTo(deedId, Transform(ent).Coordinates);
         EnsureComp<WGEncounterDeedComponent>(deed).Ship = ship;
         _meta.SetEntityName(deed, Loc.GetString("wg-encounter-deed-name", ("ship", Name(ship))));
     }

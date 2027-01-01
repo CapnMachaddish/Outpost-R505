@@ -6,7 +6,7 @@ using Robust.Shared.Map;
 namespace Content.Server._WG.Vehicles.Core;
 
 /// <summary>Runs the vehicle electrical bus, alternator, cabin consumers and battery-backed lights.</summary>
-public sealed class WGVehicleElectricalSystem : EntitySystem
+public sealed partial class WGVehicleElectricalSystem : EntitySystem
 {
     [Dependency] private SharedPowerReceiverSystem _power = default!;
     [Dependency] private VehicleSpotlightSystem _spotlight = default!;

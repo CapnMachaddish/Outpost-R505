@@ -51,6 +51,17 @@ public abstract partial class SharedSurgerySystem
                ent.Comp.MaxWoundSeverity is { } max && severity > max;
     }
 
+    /// <summary>Whether a surgeon without a mask breathes on the wound: false when their head is a machine part.</summary>
+    private bool WolfmedSurgeonBreathes(EntityUid surgeon)
+    {
+        foreach (var (head, _) in _body.GetBodyChildrenOfType(surgeon, BodyPartType.Head))
+        {
+            return !_wolfmedTraits.IsMechanical(head);
+        }
+
+        return true;
+    }
+
     /// <summary>HOOK 25 body: true while a stump still carries an untreated AmputationConsequenceWound.</summary>
     private bool WolfmedStumpBlocksAttachment(EntityUid parent)
     {

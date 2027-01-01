@@ -66,12 +66,12 @@ public sealed class WizdenXenoborgModulesTest
 
         await server.WaitAssertion(() =>
         {
-            var chassis = entMan.SpawnEntity(Heavy, map.GridCoords);
+            var chassis = entMan.SpawnAttachedTo(Heavy, map.GridCoords);
             var chassisComp = entMan.GetComponent<BorgChassisComponent>(chassis);
 
             bool TryInsert(string proto)
             {
-                var module = entMan.SpawnEntity(proto, map.GridCoords);
+                var module = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 if (!borg.CanInsertModule(chassis, module, chassisComp))
                     return false;
 
@@ -106,9 +106,9 @@ public sealed class WizdenXenoborgModulesTest
 
         await server.WaitAssertion(() =>
         {
-            var chassis = entMan.SpawnEntity(Engineer, map.GridCoords);
-            var zap = entMan.SpawnEntity("XenoborgModuleZap", map.GridCoords);
-            var jump = entMan.SpawnEntity("XenoborgModuleJump", map.GridCoords);
+            var chassis = entMan.SpawnAttachedTo(Engineer, map.GridCoords);
+            var zap = entMan.SpawnAttachedTo("XenoborgModuleZap", map.GridCoords);
+            var jump = entMan.SpawnAttachedTo("XenoborgModuleJump", map.GridCoords);
             Assert.That(entMan.HasComponent<ElectrifiedComponent>(chassis), Is.False);
 
             borg.InstallModule(chassis, zap, null);
@@ -144,7 +144,7 @@ public sealed class WizdenXenoborgModulesTest
         var map = await pair.CreateTestMap();
 
         EntityUid gun = default;
-        await server.WaitPost(() => gun = entMan.SpawnEntity("WGXenoborgRefillTestGun", map.GridCoords));
+        await server.WaitPost(() => gun = entMan.SpawnAttachedTo("WGXenoborgRefillTestGun", map.GridCoords));
 
         int Count()
         {
@@ -173,9 +173,9 @@ public sealed class WizdenXenoborgModulesTest
 
         await server.WaitAssertion(() =>
         {
-            var bullet = entMan.SpawnEntity("BulletNanite", map.GridCoords);
-            var chassis = entMan.SpawnEntity(Heavy, map.GridCoords);
-            var crate = entMan.SpawnEntity("CrateGenericSteel", map.GridCoords);
+            var bullet = entMan.SpawnAttachedTo("BulletNanite", map.GridCoords);
+            var chassis = entMan.SpawnAttachedTo(Heavy, map.GridCoords);
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
             var damage = entMan.GetComponent<ProjectileComponent>(bullet).Damage;
 
             var borgHit = new ProjectileHitEvent(new DamageSpecifier(damage), chassis);
@@ -208,7 +208,7 @@ public sealed class WizdenXenoborgModulesTest
 
         await server.WaitAssertion(() =>
         {
-            var chassis = entMan.SpawnEntity(Heavy, map.GridCoords);
+            var chassis = entMan.SpawnAttachedTo(Heavy, map.GridCoords);
             Assert.That(cells.TryGetBatteryFromSlot(chassis, out var cell, out _), Is.True);
             var resistance = entMan.GetComponent<EmpResistanceComponent>(cell!.Value);
             Assert.That(resistance.Coefficient, Is.Zero, "The slotted cell takes the chassis's full resistance.");
@@ -218,7 +218,7 @@ public sealed class WizdenXenoborgModulesTest
             container.Remove(cell.Value, cellContainer);
             Assert.That(resistance.Coefficient, Is.GreaterThan(0f), "The cell goes back to its own resistance.");
 
-            var bareCell = entMan.SpawnEntity("PowerCellMedium", map.GridCoords);
+            var bareCell = entMan.SpawnAttachedTo("PowerCellMedium", map.GridCoords);
             Assert.That(entMan.HasComponent<EmpResistanceComponent>(bareCell), Is.False);
             container.Insert(bareCell, cellContainer);
             Assert.That(entMan.GetComponent<EmpResistanceComponent>(bareCell).Coefficient, Is.Zero, "A cell without resistance borrows it.");
@@ -244,8 +244,8 @@ public sealed class WizdenXenoborgModulesTest
 
         await server.WaitAssertion(() =>
         {
-            var extractor = entMan.SpawnEntity("XenoborgExtractor", map.GridCoords);
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var extractor = entMan.SpawnAttachedTo("XenoborgExtractor", map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             var offStation = new AnchorAttemptEvent(user, user);
             entMan.EventBus.RaiseLocalEvent(extractor, offStation);

@@ -46,6 +46,8 @@ namespace Content.Server.GameTicking
         [Dependency] private CrewManifestSystem _crewManifest = default!;
         [Dependency] private StationSystem _stationSystem = default!;
         [Dependency] private BankSystem _bank = default!;
+        [Dependency] private Content.Server._WG.RoundEndNames.WGRoundEndNameSystem _wgRoundEndNames = default!; // WOLFGATE(RoundEndNames)
+        [Dependency] private Content.Server._WG.RoundPrebuild.WGRoundPrebuildSystem _wgPrebuild = default!; // WOLFGATE(RoundPrebuild)
 
         private static readonly Counter RoundNumberMetric = Metrics.CreateCounter(
             "ss14_round_number",
@@ -67,6 +69,7 @@ namespace Content.Server.GameTicking
         private GameRunLevel _runLevel;
 
         private RoundEndMessageEvent.RoundEndPlayerInfo[]? _replayRoundPlayerInfo;
+        private RoundEndMessageEvent.RoundEndPlayerInfo[]? _wgManifestPlayerInfo; // WOLFGATE(RoundEndNames): the list for Discord, hidden names out and account IDs in
 
         private string? _replayRoundText;
 
@@ -230,9 +233,10 @@ namespace Content.Server.GameTicking
                 return g;
             }
 
-            if (!_loader.TryLoadMap(ev.GameMap.MapPath,
-                    out var map,
-                    out var grids,
+            if (!_wgPrebuild.TryTakeMap(ev, out var map, out var grids) // WOLFGATE(RoundPrebuild): the lobby built its grid ahead
+                && !_loader.TryLoadMap(ev.GameMap.MapPath,
+                    out map,
+                    out grids,
                     ev.Options,
                     ev.Offset,
                     ev.Rotation))
@@ -528,7 +532,7 @@ namespace Content.Server.GameTicking
 
             try
             {
-                SendCrewManifestDiscordMessage(_replayRoundPlayerInfo);
+                SendCrewManifestDiscordMessage(_wgManifestPlayerInfo); // WOLFGATE(RoundEndNames): was _replayRoundPlayerInfo
             }
             catch (Exception e)
             {
@@ -653,10 +657,15 @@ namespace Content.Server.GameTicking
                 listOfPlayerInfoFinal,
                 sound
             );
-            RaiseNetworkEvent(roundEndMessageEvent);
+            // WOLFGATE(RoundEndNames) START: account names their players hid go to admins only
+            // RaiseNetworkEvent(roundEndMessageEvent);
+            var wgPublicInfo = _wgRoundEndNames.Public(listOfPlayerInfoFinal);
+            _wgRoundEndNames.Send(roundEndMessageEvent, wgPublicInfo);
             RaiseLocalEvent(roundEndMessageEvent);
 
-            _replayRoundPlayerInfo = listOfPlayerInfoFinal;
+            _wgManifestPlayerInfo = _wgRoundEndNames.Public(listOfPlayerInfoFinal, keepIds: true);
+            _replayRoundPlayerInfo = wgPublicInfo;
+            // WOLFGATE END
             _replayRoundText = roundEndText;
             RaiseLocalEvent(new RoundEndedEvent(RoundId, roundDuration));
         }
@@ -1032,6 +1041,10 @@ namespace Content.Server.GameTicking
             // Move everybody currently in the server to lobby.
             foreach (var player in _playerManager.Sessions)
             {
+                // WOLFGATE(JoinQueue): players waiting in the queue stay out of the lobby until let in
+                if (_joinQueue.IsWaiting(player.UserId))
+                    continue;
+
                 PlayerJoinLobby(player);
             }
 
@@ -1058,6 +1071,10 @@ namespace Content.Server.GameTicking
             _playerGameStatuses.Clear();
             foreach (var session in _playerManager.Sessions)
             {
+                // WOLFGATE(JoinQueue): players waiting in the queue get no lobby status until let in
+                if (_joinQueue.IsWaiting(session.UserId))
+                    continue;
+
                 _playerGameStatuses[session.UserId] = LobbyEnabled ? PlayerGameStatus.NotReadyToPlay : PlayerGameStatus.ReadyToPlay;
             }
         }

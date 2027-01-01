@@ -52,14 +52,14 @@ public sealed class PlanetNpcGearTest
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
                 // Walled in, or a wandering or stalking stranger walks off the floor and mob cleanup deletes him.
                 if (Math.Abs(x) == 12 || Math.Abs(y) == 12)
-                    entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
+                    entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
             }
             // The world's air over the whole map, as its z-network stamps it on every layer.
             var proto = server.ProtoMan.Index<WGPlanetSurfacePrototype>(surface);
             entMan.AddComponents(map.MapUid, proto.NetworkComponents!);
             entMan.EnsureComponent<WGPlanetLayerComponent>(map.MapUid);
             for (var i = 0; i < Npcs.Length; i++)
-                npcs.Add(entMan.SpawnEntity(Npcs[i], new EntityCoordinates(map.Grid.Owner, -9.5f + i * 3f, 0.5f)));
+                npcs.Add(entMan.SpawnAttachedTo(Npcs[i], new EntityCoordinates(map.Grid.Owner, -9.5f + i * 3f, 0.5f)));
         });
 
         // Whatever they spawned with doesn't count, only what the air does to them after.

@@ -2,6 +2,8 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
+# WOLFGATE(DevCycle): bash can't read a hook with Windows line endings
+BuildChecker/hooks/* text eol=lf
 
 ###############################################################################
 # Set default behavior for command prompt diff.

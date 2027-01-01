@@ -74,16 +74,69 @@ binds:
 - function: ShuttleBrake
   type: State
   key: Space
+# WOLFGATE(ShipFacing): hold to turn the ship toward the cursor
+- function: WGShuttleFaceCursor
+  type: State
+  key: Shift
+# WOLFGATE(AiCockpit): an AI holds this at the helm to steer its view and not the ship
+- function: WGAiFreeEye
+  type: State
+  key: H
+# WOLFGATE(ShipShields) START: shield and vent hotkeys while piloting
+# They only exist at the helm, so F and V on foot are unchanged.
+- function: WGToggleShipShields
+  type: State
+  key: F
+- function: WGVentShipHeat
+  type: State
+  key: V
+# WOLFGATE END
 - function: ShuttleAscend
   type: State
   key: R
+# WOLFGATE(ShipShields) START: Descend moves from F to G, since F raises the shields at the helm
+#- function: ShuttleDescend
+#  type: State
+#  key: F
+# Below crafting's G on foot, so it only takes G at the helm.
 - function: ShuttleDescend
   type: State
-  key: F
+  key: G
+  priority: -1
+# WOLFGATE END
 # WOLFGATE(LandingGuide): landing guide toggle while piloting
 - function: WGToggleLandingGuide
   type: State
   key: J
+# WOLFGATE(ShipModules) START: ship module hotkeys while piloting
+- function: WGShipModuleFirst
+  type: State
+  key: Z
+- function: WGShipModuleSecond
+  type: State
+  key: X
+- function: WGShipModuleThird
+  type: State
+  key: C
+# WOLFGATE END
+# WOLFGATE(Cockpit) START: cockpit fire-group hotkeys while piloting
+- function: WGCockpitWeaponGroup1
+  type: State
+  key: Num1
+  mod1: Shift
+- function: WGCockpitWeaponGroup2
+  type: State
+  key: Num2
+  mod1: Shift
+- function: WGCockpitWeaponGroup3
+  type: State
+  key: Num3
+  mod1: Shift
+- function: WGCockpitWeaponGroup4
+  type: State
+  key: Num4
+  mod1: Shift
+# WOLFGATE END
 - function: CameraRotateLeft
   type: State
   key: NumpadNum7
@@ -127,6 +180,27 @@ binds:
   type: State
   mod1: Shift
   key: Apostrophe
+# WOLFGATE(Subtle) START: opens a new Subtle composer
+- function: WGOpenSubtle
+  type: State
+  key: Minus
+# WOLFGATE END
+# WOLFGATE(QuickSignals) START: opens the signal wheel
+- function: WGOpenQuickSignals
+  type: State
+  key: Equal
+# WOLFGATE END
+# WOLFGATE(ShipBody) START: the wheel of gestures, yes and no, for whoever is a ship
+- function: WGShipBodyWheel
+  type: State
+  key: Insert
+- function: WGShipBodyNod
+  type: State
+  key: PageUp
+- function: WGShipBodyShake
+  type: State
+  key: PageDown
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma
@@ -259,9 +333,29 @@ binds:
 - function: WGOfferItem
   type: State
   key: J
+# WOLFGATE(MeleeCombat) START: guard, dodge and attack mode keys, on keys free in the human context
+- function: WGMeleeGuard
+  type: State
+  key: Space
+- function: WGMeleeDodge
+  type: State
+  key: MouseButton4
+- function: WGMeleeDodge # secondary binding, for a mouse without side buttons; only consumes C while moving in combat mode
+  type: State
+  key: C
+  priority: 1
+- function: WGMeleeCycleMode
+  type: State
+  key: U
+# WOLFGATE END
 - function: OpenGuidebook
   type: State
   key: NumpadNum0
+# WOLFGATE(Guidebook): guide for the hovered or held thing, beside F1 for admin help
+- function: WGGuideHelp
+  type: State
+  key: F1
+  mod1: Shift
 # WOLFGATE(SectorControl): sector map key
 - function: OpenSectorMap
   type: State
@@ -270,6 +364,18 @@ binds:
 - function: OpenAHelp
   type: State
   key: F1
+# WOLFGATE(MentorHelp) START: Mentor Help on Shift+F1, beside the ahelp
+- function: WGOpenMentorHelp
+  type: State
+  key: F1
+  mod1: Shift
+# WOLFGATE END
+# WOLFGATE(MentorObserve) START: back to the body from watching or a critter, on Shift+F3 (D15)
+- function: WGMentorReturn
+  type: State
+  key: F3
+  mod1: Shift
+# WOLFGATE END
 - function: OpenInventoryMenu
   type: State
   key: I
@@ -446,6 +552,22 @@ binds:
 - function: TextSubmit
   type: State
   key: NumpadEnter
+# WOLFGATE(ChatInput) START: Shift+Enter starts a new line in the chat input
+# allowSubCombs lets Shift+Enter fall through to TextNewline when the chat input doesn't take it, so other text boxes
+# (ahelp, feedback) still start a new line; without it the engine drops the plain Enter bindings.
+- function: WGChatNewline
+  type: State
+  key: Return
+  mod1: Shift
+  canRepeat: true
+  allowSubCombs: true
+- function: WGChatNewline
+  type: State
+  key: NumpadEnter
+  mod1: Shift
+  canRepeat: true
+  allowSubCombs: true
+# WOLFGATE END
 - function: MultilineTextSubmit
   type: State
   key: Return

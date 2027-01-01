@@ -1,0 +1,30 @@
+# Land nobody lives on. What is behind a gate lasts until nobody has been there for a while.
+
+- type: wgShardKind
+  id: WGShardWild
+  meet: true
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: &gates
+    table: WGGatesWild
+  source: !type:WGShardPlanetSource
+    planet: WGAsclepiuSurface
+
+- type: wgShardKind
+  id: WGShardWildSilva
+  meet: true
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGSilvaSurface
+
+- type: wgGateTable
+  id: WGGatesWild
+  choices:
+  - kind: WGShardWild
+    weight: 60
+    thoughts: [ WGThoughtGame ]
+  - kind: WGShardWildSilva
+    weight: 40
+    thoughts: [ WGThoughtWood ]

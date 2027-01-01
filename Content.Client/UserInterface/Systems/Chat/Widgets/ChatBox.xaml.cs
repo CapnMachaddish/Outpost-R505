@@ -1,4 +1,7 @@
+using Content.Client._WG.ChatInput; // WOLFGATE(ChatInput)
+using Content.Client._WG.ChatPortraits; // WOLFGATE(ChatPortraits)
 using Content.Client.UserInterface.Systems.Chat.Controls;
+using Content.Shared._WG.ChatInput; // WOLFGATE(ChatInput)
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Input;
@@ -33,6 +36,7 @@ public partial class ChatBox : UIWidget
     private (string, Color)? _lastLine;
     private int _lastLineRepeatCount = 0;
     // WD EDIT END
+    private string? _wgLastPortrait; // WOLFGATE(ChatPortraits): the headshot on the last line
 
     public ChatBox()
     {
@@ -64,7 +68,7 @@ public partial class ChatBox : UIWidget
 
     private void UpdateCoalescence(bool value) { _coalescence = value; Repopulate(); } // WD EDIT
 
-    private void OnTextEntered(LineEditEventArgs args)
+    private void OnTextEntered(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
         _controller.SendMessage(this, SelectedChannel);
     }
@@ -72,7 +76,8 @@ public partial class ChatBox : UIWidget
     private void OnMessageAdded(ChatMessage msg)
     {
         Logger.DebugS("chat", $"{msg.Channel}: {msg.Message}");
-        if (!ChatInput.FilterButton.Popup.IsActive(msg.Channel))
+        if (!ChatInput.FilterButton.Popup.IsActive(msg.Channel)
+            || !WgShows(msg)) // WOLFGATE(ChatTabs): the tab's radio channels and the muted speakers
         {
             return;
         }
@@ -92,17 +97,18 @@ public partial class ChatBox : UIWidget
         // Adding first and then removing does not produce any visual effects.
         // The other option is to copypaste into Content all of OutputPanel and everything it uses but is intertanl to Robust namespace.
         // Thanks robustengine, very cool.
-        if (_coalescence && _lastLine == tup)
+        if (_coalescence && _lastLine == tup && _wgLastPortrait == msg.WgPortrait) // WOLFGATE(ChatPortraits): the same words from two faces stay two lines
         {
             _lastLineRepeatCount++;
-            AddLine(msg.WrappedMessage, color, _lastLineRepeatCount);
+            AddLine(msg.WrappedMessage, color, _lastLineRepeatCount, msg.WgPortrait); // WOLFGATE(ChatPortraits): the headshot
             Contents.RemoveEntry(^2);
         }
         else
         {
             _lastLineRepeatCount = 0;
             _lastLine = (msg.WrappedMessage, color);
-            AddLine(msg.WrappedMessage, color, _lastLineRepeatCount);
+            _wgLastPortrait = msg.WgPortrait; // WOLFGATE(ChatPortraits)
+            AddLine(msg.WrappedMessage, color, _lastLineRepeatCount, msg.WgPortrait); // WOLFGATE(ChatPortraits): the headshot
         } // WD EDIT END
     }
 
@@ -159,9 +165,11 @@ public partial class ChatBox : UIWidget
         ChatInput.FilterButton.Popup.UpdateAutoFill(autoFillKeywords);
     }
 
-    public void AddLine(string message, Color color, int repeat = 0) // WD EDIT
+    public void AddLine(string message, Color color, int repeat = 0, string? wgPortrait = null) // WD EDIT // WOLFGATE(ChatPortraits): the speaker's headshot
     {
         var formatted = new FormattedMessage(4); // WD EDIT // specifying size beforehand smells like a useless microoptimisation, but i'll give them the benefit of doubt
+        if (wgPortrait != null) // WOLFGATE(ChatPortraits)
+            WGChatPortraitTag.Add(formatted, wgPortrait); // WOLFGATE(ChatPortraits)
         formatted.PushColor(color);
         // WOLFGATE(ChatTabs) START: a line whose markup does not parse is shown as text instead of throwing out of a refill
         // formatted.AddMarkupOrThrow(message);
@@ -177,6 +185,7 @@ public partial class ChatBox : UIWidget
                 ("size", 8+sizeIncrease)
             ));
         } // WD EDIT END
+        WgScaleTextSize(formatted); // WOLFGATE(ChatTextSize): sizes written into speech follow the player's chat text size
         // WOLFGATE(ChatTabs) START: a line whose tags fail to lay out is shown as text instead of throwing out of a refill
         // Contents.AddMessage(formatted, tagsAllowed: null);
         WgAddEntry(formatted, message, color);
@@ -189,13 +198,13 @@ public partial class ChatBox : UIWidget
         var selectStart = Index.End;
 
         if (channel != null)
-            ChatInput.ChannelSelector.Select(channel.Value);
+            ChatInput.ChannelSelector.Select(_controller.MapLocalIfGhost(channel.Value)); // WOLFGATE(ChatInput): a ghost's Local key opens dead chat
 
         input.IgnoreNext = true;
         input.GrabKeyboardFocus();
 
-        input.CursorPosition = input.Text.Length;
-        input.SelectionStart = selectStart.GetOffset(input.Text.Length);
+        input.CursorPosition = input.TextLength; // WOLFGATE(ChatInput): was input.Text.Length
+        input.SelectionStart = selectStart.GetOffset(input.TextLength); // WOLFGATE(ChatInput): was input.Text.Length
     }
 
     public void CycleChatChannel(bool forward)
@@ -225,7 +234,9 @@ public partial class ChatBox : UIWidget
         if (args.Function == EngineKeyFunctions.TextReleaseFocus)
         {
             ChatInput.Input.ReleaseKeyboardFocus();
-            ChatInput.Input.Clear();
+            // WOLFGATE(ChatInput): Escape keeps the draft unless the player asked for it cleared
+            if (_cfg.GetCVar(WGChatInputCVars.EscapeClears))
+                ChatInput.Input.Clear();
             args.Handle();
             return;
         }
@@ -244,7 +255,7 @@ public partial class ChatBox : UIWidget
         }
     }
 
-    private void OnTextChanged(LineEditEventArgs args)
+    private void OnTextChanged(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
         // Update channel select button to correct channel if we have a prefix.
         _controller.UpdateSelectedChannel(this);
@@ -253,14 +264,18 @@ public partial class ChatBox : UIWidget
         _controller.NotifyChatTextChange();
     }
 
-    private void OnFocusEnter(LineEditEventArgs args)
+    private void OnFocusEnter(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(true);
     }
 
-    private void OnFocusExit(LineEditEventArgs args)
+    private void OnFocusExit(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
+        // WOLFGATE(ChatInput): this comes a frame late, after the compose window has said it is focused
+        if (ChatInput.WgComposer?.Editor.HasKeyboardFocus() == true)
+            return;
+
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(false);
     }

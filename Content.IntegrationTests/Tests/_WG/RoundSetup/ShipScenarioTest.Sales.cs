@@ -46,7 +46,7 @@ public sealed partial class ShipScenarioTest
                 Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(server.System<GameTicker>().DefaultMap, vessel.ShuttlePath,
                     out var dock, offset: new Vector2(800, 800)), Is.True);
                 var central = dock!.Value.Owner;
-                var station = em.SpawnEntity(null, MapCoordinates.Nullspace);
+                var station = em.Spawn(null, MapCoordinates.Nullspace);
                 em.EnsureComponent<StationDataComponent>(station);
                 em.EnsureComponent<StationSectorServiceHostComponent>(station);
                 server.System<StationSystem>().AddGridToStation(station, central);
@@ -57,7 +57,7 @@ public sealed partial class ShipScenarioTest
                 server.System<SharedTransformSystem>().SetCoordinates(body, spawn);
                 Assert.That(ships.CompletePurchase(19250, player), Is.True);
                 Assert.That(shipyard.ShipyardMap, Is.Not.Null);
-                var console = em.SpawnEntity(null, new EntityCoordinates(central, Vector2.Zero));
+                var console = em.SpawnAttachedTo(null, new EntityCoordinates(central, Vector2.Zero));
                 var occupied = shipyard.TrySellShuttle(station, spawn.EntityId, console, out _);
                 Assert.That(occupied.Error, Is.EqualTo(ShipyardSystem.ShipyardSaleError.OrganicsAboard));
                 server.System<SharedTransformSystem>().SetCoordinates(body, new EntityCoordinates(central, Vector2.Zero));

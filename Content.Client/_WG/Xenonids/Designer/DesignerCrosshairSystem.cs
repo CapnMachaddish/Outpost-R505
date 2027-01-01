@@ -26,6 +26,9 @@ public sealed partial class DesignerCrosshairSystem : EntitySystem
 
     private ICursor? _transparentCursor;
 
+    /// <summary>The viewport whose cursor is hidden, and the cursor it had before.</summary>
+    private (Control Viewport, ICursor? Cursor)? _hidden;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -37,23 +40,42 @@ public sealed partial class DesignerCrosshairSystem : EntitySystem
     {
         base.Shutdown();
 
+        RestoreCursor();
         _overlay.RemoveOverlay<DesignerCrosshairOverlay>();
     }
 
     public override void FrameUpdate(float frameTime)
     {
-        if (_ui.CurrentlyHovered is not IViewportControl)
-            return;
-
-        if (_player.LocalEntity is not { } player ||
-            GetDesignerCrosshair(player) == null)
+        if (_ui.CurrentlyHovered is not { } hovered
+            || hovered is not IViewportControl
+            || _player.LocalEntity is not { } player
+            || GetDesignerCrosshair(player) == null)
         {
+            RestoreCursor();
             return;
         }
 
+        if (_hidden?.Viewport != hovered)
+        {
+            RestoreCursor();
+            _hidden = (hovered, hovered.CustomCursorShape);
+        }
+
         // Hide the OS cursor so the overlay can draw the designer crosshair instead.
-        _transparentCursor ??= _clyde.CreateCursor(new Image<Rgba32>(1, 1), Vector2i.One);
-        _ui.CurrentlyHovered.CustomCursorShape = _transparentCursor;
+        // The hotspot must lie inside the 1x1 image, or SDL rejects the cursor.
+        _transparentCursor ??= _clyde.CreateCursor(new Image<Rgba32>(1, 1), Vector2i.Zero);
+        hovered.CustomCursorShape = _transparentCursor;
+    }
+
+    /// <summary>Gives the viewport back the cursor it had before the crosshair hid it.</summary>
+    private void RestoreCursor()
+    {
+        if (_hidden is not { } hidden)
+            return;
+
+        _hidden = null;
+        if (hidden.Viewport.CustomCursorShape == _transparentCursor)
+            hidden.Viewport.CustomCursorShape = hidden.Cursor;
     }
 
     public SpriteSpecifier.Rsi? GetDesignerCrosshair(EntityUid player)

@@ -360,6 +360,19 @@ public sealed partial class XenoProjectileSystem : EntitySystem
         RaiseNetworkEvent(ev);
     }
 
+    /// <summary>Unclaimed resin still stops a projectile, but takes no area damage.</summary>
+    private bool SpareAreaTarget(Entity<XenoProjectileComponent> projectile, EntityUid target)
+    {
+        if (!projectile.Comp.AreaAttack)
+            return false;
+
+        if (HasComp<XenoComponent>(target))
+            return _xeno.SparesWild(projectile.Owner, target);
+
+        return (HasComp<XenoConstructComponent>(target) || HasComp<XenoFriendlyComponent>(target)) &&
+               !_hive.HasHive(target);
+    }
+
     private void OnPreventCollide(Entity<XenoProjectileComponent> ent, ref PreventCollideEvent args)
     {
         if (args.Cancelled)
@@ -375,14 +388,15 @@ public sealed partial class XenoProjectileSystem : EntitySystem
         if (ent.Comp.DeleteOnFriendlyXeno)
             return;
 
-        if (_hive.FromSameHive(ent.Owner, args.OtherEntity) &&
+        if (ent.Comp.AreaAttack && _xeno.SparesWild(ent.Owner, args.OtherEntity) ||
+            _hive.FromSameHive(ent.Owner, args.OtherEntity) &&
             (HasComp<XenoComponent>(args.OtherEntity) || HasComp<HiveCoreComponent>(args.OtherEntity)))
             args.Cancelled = true;
     }
 
     private void OnProjectileHit(Entity<XenoProjectileComponent> ent, ref ProjectileHitEvent args)
     {
-        if (_hive.FromSameHive(ent.Owner, args.Target))
+        if (_hive.FromSameHive(ent.Owner, args.Target) || SpareAreaTarget(ent, args.Target))
         {
             args.Handled = true;
 
@@ -392,7 +406,9 @@ public sealed partial class XenoProjectileSystem : EntitySystem
             return;
         }
 
-        if (HasComp<XenoComponent>(args.Target))
+        if (ent.Comp.StructureDamage is { } structureDamage && !HasComp<MobStateComponent>(args.Target))
+            args.Damage = structureDamage;
+        else if (HasComp<XenoComponent>(args.Target))
             args.Damage = _xeno.TryApplyXenoProjectileDamageMultiplier(args.Target, args.Damage);
 
         if (_projectileQuery.TryComp(ent, out var projectile) &&

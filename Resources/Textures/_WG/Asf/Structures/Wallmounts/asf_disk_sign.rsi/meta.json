@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Drawn for Wolfgate on the frame of the job signs in Structures/Wallmounts/signs.rsi (job signs by EmoGarbage404 (github), inspired by yogstation and tgstation); letters follow that sign font.",
+    "states": [
+        {
+            "name": "disks"
+        }
+    ]
+}

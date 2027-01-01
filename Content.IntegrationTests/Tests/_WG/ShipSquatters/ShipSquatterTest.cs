@@ -101,7 +101,7 @@ public sealed class ShipSquatterTest
                 if (!edge && !inner)
                     continue;
                 var proto = (x, y) is (0, 4) or (4, 4) ? "Airlock" : "WallSolid";
-                entMan.SpawnEntity(proto, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+                entMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
             }
 
             entMan.EnsureComponent<GridAtmosphereComponent>(grid);
@@ -171,7 +171,7 @@ public sealed class ShipSquatterTest
         await server.WaitPost(() =>
         {
             Assert.That(server.System<WGShipSquatterSystem>().TryMoveIn(grid, out squatter), Is.True);
-            victim = entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(squatter).Coordinates);
+            victim = entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(squatter).Coordinates);
             if (attach)
                 server.PlayerMan.SetAttachedEntity(pair.Player!, victim);
         });
@@ -303,9 +303,9 @@ public sealed class ShipSquatterTest
         await server.WaitPost(() =>
         {
             // A player aboard one ship; an NPC crewman a stone's throw from another.
-            var player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(minded, 2.5f, 2.5f));
+            var player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(minded, 2.5f, 2.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
-            var crewman = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(120, 12)));
+            var crewman = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(120, 12)));
             entMan.AddComponent<WGCrewComponent>(crewman);
             entMan.AddComponent<StationMemberComponent>(station);
             entMan.AddComponent<WGCrewShipProfileComponent>(npc);
@@ -341,7 +341,7 @@ public sealed class ShipSquatterTest
         EntityUid player = default;
         await server.WaitPost(() =>
         {
-            player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ship, 2.5f, 2.5f));
+            player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 2.5f, 2.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         // Thirty seconds idle; the other ships are rigged out of the way by a cap of one.
@@ -472,7 +472,7 @@ public sealed class ShipSquatterTest
         await server.WaitPost(() =>
         {
             for (var i = 0; i < 3; i++)
-                crowd.Add(entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(squatter).Coordinates));
+                crowd.Add(entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(squatter).Coordinates));
         });
         var system = server.System<WGShipSquatterSystem>();
         TimeSpan swing = default;
@@ -517,7 +517,7 @@ public sealed class ShipSquatterTest
             }
 
             // Cash handed over is not taken.
-            var cash = entMan.SpawnEntity("SpaceCash", entMan.GetComponent<TransformComponent>(victim).Coordinates);
+            var cash = entMan.SpawnAttachedTo("SpaceCash", entMan.GetComponent<TransformComponent>(victim).Coordinates);
             server.System<SharedStackSystem>().SetCount(cash, 500);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(victim, cash, checkActionBlocker: false), Is.True);
             server.System<Content.Shared.Interaction.SharedInteractionSystem>().InteractUsing(victim, cash, squatter,
@@ -559,7 +559,7 @@ public sealed class ShipSquatterTest
                     server.System<DamageableSystem>().TryChangeDamage(squatter, new DamageSpecifier(server.ProtoMan.Index(Blunt), 1), origin: victim);
                     break;
                 case "shot":
-                    var gun = entMan.SpawnEntity("WeaponPistolMk58", coordinates);
+                    var gun = entMan.SpawnAttachedTo("WeaponPistolMk58", coordinates);
                     Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(victim, gun, checkActionBlocker: false), Is.True);
                     server.System<DamageableSystem>().TryChangeDamage(squatter, new DamageSpecifier(server.ProtoMan.Index(Blunt), 1), origin: gun);
                     break;
@@ -567,7 +567,7 @@ public sealed class ShipSquatterTest
                     Assert.That(server.System<PullingSystem>().TryStartPull(victim, squatter), Is.True);
                     break;
                 case "cuff":
-                    var cuffs = entMan.SpawnEntity("Handcuffs", coordinates);
+                    var cuffs = entMan.SpawnAttachedTo("Handcuffs", coordinates);
                     Assert.That(server.System<SharedCuffableSystem>().TryAddNewCuffs(squatter, victim, cuffs), Is.True);
                     break;
                 default:
@@ -713,7 +713,7 @@ public sealed class ShipSquatterTest
         await server.WaitAssertion(() =>
         {
             var proto = server.ProtoMan.Index(WGShipSquatterSystem.SquatterProto);
-            Assert.That(proto.TryGetComponent<NpcFactionMemberComponent>(out var faction, server.EntMan.ComponentFactory), Is.True);
+            Assert.That(proto.TryComp<NpcFactionMemberComponent>(out var faction, server.EntMan.ComponentFactory), Is.True);
             Assert.That(faction!.Factions, Is.EquivalentTo(new[] { "SimpleNeutral" }), "Other hostiles treat him as any stranger.");
 
             var comp = new WGShipSquatterComponent();

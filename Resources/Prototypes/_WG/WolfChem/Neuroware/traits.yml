@@ -1,0 +1,14 @@
+# Lets an organic body run neuroware sticks. Synthetics do already.
+- type: trait
+  id: WGNeuralJack
+  name: trait-wg-neural-jack-name
+  description: trait-wg-neural-jack-desc
+  category: Physical
+  cost: 2
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: WGNeurowarePort

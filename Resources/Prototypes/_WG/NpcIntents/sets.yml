@@ -1,6 +1,7 @@
 # How each faction's fights end (WGNpcIntentSystem). Every engagement rolls one endpoint by weight. HoldUp only comes up
-# for a brain with the hold branch (WGIntentHold) and a hold-up that is refused turns into `refusal`. Kinds: HoldUp, Mug,
-# BeatDown, Harvest, WarnOff, Lethal. Anything with no WGNpcIntent keeps fighting to the death.
+# for a brain that runs the intent tree (WGIntentCompound in htn.yml, `holds: true`) and a hold-up that is refused turns
+# into `refusal`. Kinds: HoldUp, Mug, BeatDown, Harvest, WarnOff, Lethal. Anything with no WGNpcIntent keeps fighting to
+# the death.
 
 # Scavengers living off what miners leave behind: mostly want the cash, rarely the kill.
 - type: wgNpcIntentSet
@@ -35,17 +36,28 @@
   demandMax: 400
   cooldown: 600
 
-# The Ashfall Reavers are cannibals: they down you and cut something out instead of killing you.
+# The Ashfall Reavers are cannibals: they down you, pin you and cut something out instead of killing you. Shoving or
+# stunning the reaver, or getting away, breaks the cut.
 - type: wgNpcIntentSet
   id: WGIntentsReaver
   intents:
   - kind: Harvest
-    weight: 85
+    weight: 95
   - kind: Mug
-    weight: 15
+    weight: 5
+  harvestWindup: 2.5
+  harvestTries: 3
+  harvestRetryDelay: 1.5
+  harvestSplatter: 15
+  harvestPuddle: 10
   harvestOrgans: [ kidneys, liver ]
   harvestLimbChance: 0.15
   cooldown: 600
+  harvestStartLines:
+  - wg-npc-intent-reaver-harvest-start-1
+  - wg-npc-intent-reaver-harvest-start-2
+  harvestLostLines:
+  - wg-npc-intent-reaver-harvest-lost-1
   harvestLines:
   - wg-npc-intent-reaver-harvest-1
   - wg-npc-intent-reaver-harvest-2

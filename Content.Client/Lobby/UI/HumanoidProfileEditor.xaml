@@ -1,14 +1,17 @@
 <!-- WOLFGATE(Traits): the tr xmlns on the root tag below is for the card-based trait editor. -->
 <!-- WOLFGATE(Augments): the wga xmlns on the root tag below is for the augment editor. -->
 <!-- WOLFGATE(CharacterPreview): the wfcp xmlns on the root tag below is for the preview frame. -->
+<!-- WOLFGATE(CustomMarkings): the access xmlns on the root tag below is for the wrapped hint. -->
 <BoxContainer xmlns="https://spacestation14.io"
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          xmlns:humanoid="clr-namespace:Content.Client.Humanoid"
          xmlns:wgh="clr-namespace:Content.Client._WG.Humanoid"
+         xmlns:wgws="clr-namespace:Content.Client._WG.WalkingSound"
          xmlns:wgg="clr-namespace:Content.Client._WG.Genitals.UI"
          xmlns:tr="clr-namespace:Content.Client._WG.Traits.UI"
          xmlns:wga="clr-namespace:Content.Client._WG.Augments.UI"
          xmlns:wfcp="clr-namespace:Content.Client._WG.CharacterPreview"
+         xmlns:access="clr-namespace:Content.Client._WG.ShipAccess"
          HorizontalExpand="True"
          SeparationOverride="0">
     <!-- WOLFGATE(Stylesheets) START: creator rebuilt as cards with a preview column (also covers the root tag above, which
@@ -221,6 +224,8 @@
                 <RichTextLabel Name="WarningLabel" StyleClasses="CreatorWarning" />
             </BoxContainer>
         </PanelContainer>
+        <!-- WOLFGATE(Intimacy): independently coloured NSFW tab -->
+        <WrapContainer Name="CreatorTabStrip" SeparationOverride="3" CrossSeparationOverride="3" HorizontalExpand="True" />
         <TabContainer Name="TabContainer" VerticalExpand="True" StyleClasses="CreatorTabs">
             <!-- Species -->
             <BoxContainer Orientation="Vertical">
@@ -278,9 +283,14 @@
                             <PanelContainer StyleClasses="CreatorCard" HorizontalExpand="True">
                                 <BoxContainer Orientation="Vertical" SeparationOverride="6">
                                     <Label Text="{Loc 'wg-creator-body'}" StyleClasses="CreatorHeading" />
+                                    <!-- WOLFGATE(BodyRig): opens the custom body builder (HumanoidProfileEditor.BodyRig.cs) -->
+                                    <Button Name="BodyRigButton" ToolTip="{Loc 'wg-body-rig-creator-tooltip'}" />
+                                    <!-- WOLFGATE(InnateOrgans): opens the studio on the organs (HumanoidProfileEditor.InnateOrgans.cs) -->
+                                    <Button Name="InnateOrgansButton" ToolTip="{Loc 'wg-organ-creator-tooltip'}" />
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'humanoid-profile-editor-height-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
-                                        <Slider Name="HeightSlider" MinValue="0.8" MaxValue="1.2" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
+                                        <!-- WOLFGATE(CharacterSize): the body canvas and height determine the slider range -->
+                                        <Slider Name="HeightSlider" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
                                         <!-- typed percentage beside the slider (HumanoidProfileEditor.SizePercent.cs) -->
                                         <LineEdit Name="HeightPercent" MinWidth="44" VerticalAlignment="Center" />
                                         <Label Text="%" VAlign="Center" />
@@ -288,11 +298,20 @@
                                     </BoxContainer>
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'humanoid-profile-editor-width-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
-                                        <Slider Name="WidthSlider" MinValue="0.8" MaxValue="1.2" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
+                                        <!-- WOLFGATE(CharacterSize): the body canvas and height determine the slider range -->
+                                        <Slider Name="WidthSlider" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
                                         <!-- typed percentage beside the slider (HumanoidProfileEditor.SizePercent.cs) -->
                                         <LineEdit Name="WidthPercent" MinWidth="44" VerticalAlignment="Center" />
                                         <Label Text="%" VAlign="Center" />
                                         <Button Name="WidthResetButton" Text="{Loc 'humanoid-profile-editor-reset-button'}" StyleClasses="LinkButton" />
+                                    </BoxContainer>
+                                    <!-- WOLFGATE(CharacterSize): how heavy the body is for its size (HumanoidProfileEditor.SizePercent.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-size-density-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
+                                        <Slider Name="DensitySlider" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" ToolTip="{Loc 'wg-size-density-tooltip'}" />
+                                        <LineEdit Name="DensityPercent" MinWidth="44" VerticalAlignment="Center" />
+                                        <Label Text="%" VAlign="Center" />
+                                        <Button Name="DensityResetButton" Text="{Loc 'humanoid-profile-editor-reset-button'}" StyleClasses="LinkButton" />
                                     </BoxContainer>
                                     <Label Text="{Loc 'humanoid-profile-editor-skin-color-label'}" StyleClasses="CreatorFieldLabel" Margin="0 6 0 0" />
                                     <Slider HorizontalExpand="True" Name="Skin" MinValue="0" MaxValue="100" Value="20" />
@@ -303,11 +322,25 @@
                                         <Control HorizontalExpand="True" />
                                         <BoxContainer Name="BiotypeSwitch" MinWidth="240" ToolTip="{Loc 'wg-biotype-tooltip'}" />
                                     </BoxContainer>
+                                    <!-- WOLFGATE(WalkingSound): shoeless step sound, and the wgws xmlns (HumanoidProfileEditor.WalkingSound.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-walking-sound-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
+                                        <Control HorizontalExpand="True" />
+                                        <OptionButton Name="WalkingSoundButton" MinWidth="180" ToolTip="{Loc 'wg-walking-sound-tooltip'}" />
+                                        <wgws:WGWalkingSoundPreviewButton Name="WalkingSoundPreview" MinWidth="32" />
+                                    </BoxContainer>
                                     <!-- WOLFGATE(ChatFont): the font the character's speech is shown in (HumanoidProfileEditor.ChatFont.cs) -->
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'wg-chat-font-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
                                         <Control HorizontalExpand="True" />
                                         <OptionButton Name="ChatFontButton" MinWidth="180" ToolTip="{Loc 'wg-chat-font-tooltip'}" />
+                                    </BoxContainer>
+                                    <!-- WOLFGATE(ChatFormatting): the colour of the character's speech (HumanoidProfileEditor.VoiceColor.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-voice-color-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
+                                        <Control HorizontalExpand="True" />
+                                        <Button Name="VoiceColorButton" MinWidth="120" ToolTip="{Loc 'wg-voice-color-tooltip'}" />
+                                        <Button Name="VoiceColorClearButton" Text="{Loc 'wg-voice-color-clear'}" />
                                     </BoxContainer>
                                     <RichTextLabel Name="ChatFontPreview" HorizontalExpand="True" />
                                     <!-- WOLFGATE(TypingBubble): the bubble shown over the character while they type (HumanoidProfileEditor.TypingBubble.cs) -->
@@ -321,6 +354,8 @@
                                               ToolTip="{Loc 'wg-leg-style-digitigrade-tooltip'}" Visible="False" />
                                     <!-- WOLFGATE(BloodColour): blood colour toggle and picker, filled in by HumanoidProfileEditor.BloodColour.cs -->
                                     <BoxContainer Name="BloodColourContainer" Orientation="Vertical" HorizontalExpand="True" />
+                                    <!-- WOLFGATE(BloodChemistry): blood chemistry dropdown, filled in by HumanoidProfileEditor.BloodChemistry.cs -->
+                                    <BoxContainer Name="BloodChemistryContainer" Orientation="Vertical" HorizontalExpand="True" Visible="False" />
                                 </BoxContainer>
                             </PanelContainer>
                         </BoxContainer>
@@ -336,6 +371,13 @@
                                     <wgh:WolfgateSlotMarkingPicker Name="HairStylePicker" Category="Hair" HorizontalExpand="True" />
                                     <wgh:WolfgateSlotMarkingPicker Name="FacialHairPicker" Category="FacialHair" HorizontalExpand="True" />
                                 </wgh:WolfgateEvenRow>
+                                <!-- WOLFGATE(MarkingGlow): glow switches, each under its hair picker -->
+                                <wgh:WolfgateEvenRow Name="HairGlowRow" Separation="16" HorizontalExpand="True">
+                                    <CheckBox Name="HairGlowCheckBox" Text="{Loc 'wg-marking-glow-hair'}"
+                                              ToolTip="{Loc 'wg-marking-glow-hair-tooltip'}" HorizontalExpand="True" />
+                                    <CheckBox Name="FacialHairGlowCheckBox" Text="{Loc 'wg-marking-glow-facial-hair'}"
+                                              ToolTip="{Loc 'wg-marking-glow-hair-tooltip'}" HorizontalExpand="True" />
+                                </wgh:WolfgateEvenRow>
                             </BoxContainer>
                         </PanelContainer>
                         <!-- Eyes -->
@@ -343,6 +385,8 @@
                             <BoxContainer Orientation="Vertical" SeparationOverride="6">
                                 <Label Text="{Loc 'humanoid-profile-editor-eyes-label'}" StyleClasses="CreatorHeading" />
                                 <humanoid:EyeColorPicker Name="EyeColorPicker" />
+                                <!-- WOLFGATE(MarkingGlow): glowing eyes switch -->
+                                <CheckBox Name="EyeGlowCheckBox" Text="{Loc 'wg-marking-glow-eyes'}" ToolTip="{Loc 'wg-marking-glow-eyes-tooltip'}" />
                             </BoxContainer>
                         </PanelContainer>
                         <!-- WOLFGATE(EmoteVoices): Voice card, filled in by HumanoidProfileEditor.EmoteVoices.cs -->
@@ -389,22 +433,26 @@
             </BoxContainer>
             <!-- Markings -->
             <BoxContainer Name="MarkingsTab" Orientation="Vertical" Margin="8">
-                <!-- WOLFGATE(CustomMarkings): integrates the drawing library with the creator's marking cards -->
-                <PanelContainer Name="CustomMarkingsCard" StyleClasses="CreatorCard" Margin="0 0 0 8">
-                    <BoxContainer Name="CustomMarkingsBody" Orientation="Vertical" SeparationOverride="6">
-                        <BoxContainer SeparationOverride="12">
-                            <Label Text="{Loc 'wg-custom-marking-library-title'}" StyleClasses="CreatorHeading" HorizontalExpand="True" VAlign="Center" />
-                            <Button Name="CustomMarkingsButton" StyleClasses="CreatorToggle" />
-                        </BoxContainer>
-                        <Label Text="{Loc 'wg-custom-marking-creator-hint'}" StyleClasses="CreatorFieldLabel" />
-                    </BoxContainer>
-                </PanelContainer>
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-                    <!-- WOLFGATE(Genitals): Genital ignored, so leftover genital markings never show here; anatomy has its own tab. -->
-                    <wgh:WolfgateMarkingPicker Name="Markings" IgnoreCategories="Hair,FacialHair,Genital" />
+                    <!-- WOLFGATE(BodyRig): says that a custom body shows none of these; outside the scroll area it pushes the preview out of the window -->
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                        <!-- WOLFGATE(CustomMarkings): the drawing library's card; it scrolls so that its hint wraps beside the preview -->
+                        <PanelContainer Name="CustomMarkingsCard" StyleClasses="CreatorCard" Margin="0 0 0 8">
+                            <BoxContainer Name="CustomMarkingsBody" Orientation="Vertical" SeparationOverride="6">
+                                <BoxContainer SeparationOverride="12">
+                                    <Label Text="{Loc 'wg-custom-marking-library-title'}" StyleClasses="CreatorHeading" HorizontalExpand="True" VAlign="Center" />
+                                    <Button Name="CustomMarkingsButton" StyleClasses="CreatorToggle" />
+                                </BoxContainer>
+                                <access:WGWrappedLabel Text="{Loc 'wg-custom-marking-creator-hint'}" StyleClasses="CreatorFieldLabel" Align="Left" />
+                            </BoxContainer>
+                        </PanelContainer>
+                        <RichTextLabel Name="BodyRigMarkingsNote" Margin="0 0 0 8" Visible="False" />
+                        <!-- WOLFGATE(Genitals): Genital ignored, so leftover genital markings never show here; anatomy has its own tab. -->
+                        <wgh:WolfgateMarkingPicker Name="Markings" IgnoreCategories="Hair,FacialHair,Genital" />
+                    </BoxContainer>
                 </ScrollContainer>
             </BoxContainer>
-            <!-- WOLFGATE(Genitals): anatomy tab (xmlns:wgg), appended last so tabs 0-5 keep their indices -->
+            <!-- WOLFGATE(Genitals): the NSFW tab hosts the anatomy editor (xmlns:wgg) -->
             <BoxContainer Name="GenitalsTab" Orientation="Vertical" Margin="8">
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                     <wgg:WolfgateGenitalEditor Name="GenitalEditor" HorizontalExpand="True" />
@@ -455,6 +503,12 @@
             <Button Name="PreviewBackgroundButton" HorizontalAlignment="Center" StyleClasses="CreatorToggle" />
             <Button Name="ShowClothes" Pressed="True" ToggleMode="True" StyleClasses="CreatorToggle"
                     Text="{Loc 'humanoid-profile-editor-clothing'}" HorizontalAlignment="Center" />
+            <!-- WOLFGATE(BodyRig): what the custom body changes in play (HumanoidProfileEditor.BodyRig.cs) -->
+            <BoxContainer Name="BodyRigStatsBox" Orientation="Vertical" SeparationOverride="4" Visible="False">
+                <Label Text="{Loc 'wg-body-rig-stats'}" StyleClasses="CreatorFieldLabel"
+                       ToolTip="{Loc 'wg-body-rig-stats-note'}" MouseFilter="Pass" />
+                <PanelContainer Name="BodyRigStatsHolder" StyleClasses="CreatorInset" HorizontalExpand="True" />
+            </BoxContainer>
             <!-- WOLFGATE(Humanoid): description moved out of its own tab and under the preview. The editor is capped
                  and scrolls, so a long description cannot stretch the pane; Expand opens a full-size editor. -->
             <BoxContainer Name="DescriptionBox" Orientation="Vertical" SeparationOverride="4" Margin="0 6 0 0">
@@ -477,6 +531,8 @@
             </BoxContainer>
             <!-- WOLFGATE(Headshot): opens the headshot URL editor -->
             <Button Name="HeadshotButton" StyleClasses="LinkButton" HorizontalAlignment="Left" />
+            <!-- WOLFGATE(Cyborgs): opens the description shown while the character plays a cyborg -->
+            <Button Name="CyborgDescriptionButton" StyleClasses="LinkButton" HorizontalAlignment="Left" />
             <Control VerticalExpand="True" />
             <Button Name="SaveButton" Text="{Loc 'humanoid-profile-editor-save-button'}" StyleClasses="CreatorPrimary" />
             <Button Name="ResetButton" Disabled="True" Text="{Loc 'humanoid-profile-editor-reset-button'}" />

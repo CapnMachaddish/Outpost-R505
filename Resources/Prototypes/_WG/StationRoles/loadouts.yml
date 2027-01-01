@@ -1,0 +1,33 @@
+# Loadout choices for station roles that had few.
+
+# MMC security: gas masks.
+- type: loadout
+  id: WGMMCCorpSecMaskGasSwat
+  price: 0
+  storage:
+    back:
+    - ClothingMaskGasSwat
+
+- type: loadoutGroup
+  id: WGMMCCorpSecFace
+  name: loadout-group-contractor-face
+  minLimit: 0
+  loadouts:
+  - MercenaryClothingMaskGasSecurity
+  - WGMMCCorpSecMaskGasSwat
+
+# Caelestinus workers: the bellhop hat is a choice, beside the hats a Vagrant can pick.
+- type: loadout
+  id: WGCCWorkerHatBellhop
+  price: 0
+  equipment:
+    head: ClothingHeadHatBellhop
+
+- type: loadoutGroup
+  id: WGCCWorkerHead
+  name: loadout-group-contractor-head
+  minLimit: 0
+  loadouts:
+  - WGCCWorkerHatBellhop
+  subgroups:
+  - ContractorHead

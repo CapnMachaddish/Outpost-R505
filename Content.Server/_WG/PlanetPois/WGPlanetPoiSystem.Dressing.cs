@@ -215,7 +215,7 @@ public sealed partial class WGPlanetPoiSystem
     private void Furnish(EntityUid ground, WGPlanetPoiComponent record, EntProtoId proto, Vector2i tile, Angle angle,
         HashSet<EntityUid> created)
     {
-        var uid = Spawn(proto, new EntityCoordinates(ground, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
+        var uid = SpawnAttachedTo(proto, new EntityCoordinates(ground, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
         if (angle != Angle.Zero)
             _transform.SetLocalRotation(uid, angle);
 
@@ -255,7 +255,7 @@ public sealed partial class WGPlanetPoiSystem
     private Box2 BoundsOf(EntProtoId proto, Angle angle)
     {
         Box2? bounds = null;
-        if (_proto.Index(proto).TryGetComponent<FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
+        if (_proto.Index(proto).TryComp<FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
         {
             var transform = new Transform(Vector2.Zero, angle);
             foreach (var fixture in fixtures.Fixtures.Values)

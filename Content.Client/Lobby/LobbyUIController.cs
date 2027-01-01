@@ -356,9 +356,9 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             }
         }
 
-        var dummy = LoadProfileEntity(humanoid, null, true);
+        var dummy = LoadProfileEntity(humanoid, null, WGLobbyPreviewClothes); // WOLFGATE(CharacterPreview): clothes toggle under the preview
         PreviewPanel.SetSprite(dummy);
-        PreviewPanel.SetSummaryText(humanoid.Summary);
+        PreviewPanel.SetSummaryText(Loc.GetString("wg-lobby-preview-summary", ("name", humanoid.Name))); // WOLFGATE(CharacterPreview): name only, no age
         PreviewPanel.SetBankBalanceText(humanoid.BankBalanceText); // Frontier
 
         // Company Display
@@ -548,9 +548,14 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         };
         // WOLFGATE END
 
+        _characterSetup.WgDuplicateCharacter += WgDuplicateCharacter; // WOLFGATE(CharacterSlots): copies a character to a new slot
+
         _characterSetup.DeleteCharacter += args =>
         {
             _preferencesManager.DeleteCharacter(args);
+            EntityManager.System<Content.Client._WG.CustomMarkings.CustomMarkingSystem>().ReleaseSlot(args); // WOLFGATE(CustomMarkings): its own markings go to every character
+            EntityManager.System<Content.Client._WG.BodyRig.BodyRigSystem>().ReleaseSlot(args); // WOLFGATE(BodyRig): its own bodies go to every character
+            UIManager.GetUIController<Content.Client._WG.CharacterStudio.UI.CharacterStudioUIController>().ForgetCharacter(args); // WOLFGATE(CharacterStudio): the next one in the slot starts anew
 
             // Reload everything
             if (EditedSlot == args)

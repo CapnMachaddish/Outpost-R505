@@ -6,7 +6,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._WG.RoundSetup;
 
-/// <summary>Shows compact live crew rows within the lobby menu’s existing scroll area.</summary>
+/// <summary>Shows compact live crew rows in the scroll area under the lobby menu.</summary>
 public sealed partial class WGRoundSetupLobbyPanel : PanelContainer
 {
     [Dependency] private IEntityManager _entities = default!;

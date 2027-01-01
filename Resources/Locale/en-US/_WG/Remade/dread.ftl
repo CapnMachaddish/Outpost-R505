@@ -59,7 +59,7 @@ wg-dread-whisper-rapture-11 = Nothing here is going to stay as it is. Join the s
 wg-dread-whisper-rapture-12 = You have been listening for a long time. You do not remember when you started.
 
 wg-dread-whisper-crescendo-1 = JOIN THE SONG.
-wg-dread-whisper-crescendo-2 = It is here. It is everywhere. It is you.
+wg-dread-whisper-crescendo-2 = It is everywhere, and it is you.
 wg-dread-whisper-crescendo-3 = The whole sector sings. You are the last note.
 wg-dread-whisper-crescendo-4 = There is no quiet left, {$name}. There is only the song.
 wg-dread-whisper-crescendo-5 = It knows your name. It knows all of them.
@@ -67,7 +67,7 @@ wg-dread-whisper-crescendo-6 = Sing.
 wg-dread-whisper-crescendo-7 = JOIN THE SONG, {$name}.
 wg-dread-whisper-crescendo-8 = It is almost finished. Only you are still out of tune.
 wg-dread-whisper-crescendo-9 = Every voice in the sector says your name at once.
-wg-dread-whisper-crescendo-10 = There is no door. There is no dark. There is only the song.
+wg-dread-whisper-crescendo-10 = Every door and every dark place is the song now.
 wg-dread-whisper-crescendo-11 = You are being sung to sleep.
 wg-dread-whisper-crescendo-12 = The last note is yours.
 

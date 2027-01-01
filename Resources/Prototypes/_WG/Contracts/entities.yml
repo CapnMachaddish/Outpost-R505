@@ -1,10 +1,10 @@
-# The contract board and everything its contracts put in the world.
+﻿# The contract board and everything its contracts put in the world.
 
 - type: entity
   parent: BaseStructure
   id: WGContractBoard
   name: contract board
-  description: The sector's open contract exchange. Deliveries, hauling, supply, mining, bounties, salvage, science and escorts, posted by every station that pays.
+  description: "The sector's open contract exchange. Every station that pays posts its work here: deliveries, hauling, supply, mining, bounties, salvage, science and escorts."
   placement:
     mode: SnapgridCenter
   components:
@@ -67,7 +67,7 @@
   parent: WGContractBoard
   id: WGContractBoardTSF
   name: TSF requisitions board
-  description: "Naval requisitions for Federation personnel and civilians: patrols, war materiel and convoys, paid in thalers and Federation credits."
+  description: "Naval requisitions for UN personnel and civilians: patrols, war materiel and convoys, paid in thalers and UN military credits."
   components:
   - type: Sprite
     sprite: Structures/Machines/computers.rsi
@@ -87,7 +87,7 @@
   parent: WGContractBoard
   id: WGContractBoardUSSP
   name: Commissariat board
-  description: "The Commissariat posts the freeport's needs for its own people: rations, reactor fuel, defence of the lanes."
+  description: "The Commissariat posts the freeport's needs for its own people: rations, reactor fuel and the defence of the lanes."
   components:
   - type: Sprite
     sprite: Structures/Machines/computers.rsi
@@ -107,7 +107,7 @@
   parent: WGContractBoard
   id: WGContractBoardPDV
   name: quartermaster's board
-  description: "The Dynasty Quartermaster's list of prizes, plunder and stores wanted at Helios, paid in thalers and doubloons."
+  description: "The Dynasty Quartermaster's list of prizes, plunder and stores wanted at Helios, paid in thalers and data chits."
   components:
   - type: Sprite
     sprite: Structures/Machines/computers.rsi
@@ -147,7 +147,7 @@
   parent: WGContractBoard
   id: WGContractBoardASF
   name: ASF research board
-  description: "Field work for the Astraeus Solar Federation: anomaly surveys, artifact recovery and sample collection, paid in thalers and reward grants."
+  description: "Field work for the Astraeus Star Federation: anomaly surveys, artifact recovery and sample collection, paid in thalers and reward grants."
   components:
   - type: Sprite
     sprite: Structures/Machines/computers.rsi
@@ -183,12 +183,83 @@
   - type: PointLight
     color: "#b82121"
 
+- type: entity
+  parent: WGContractBoard
+  id: WGContractBoardMMC
+  name: MMC operations board
+  description: "Company work for Mieyo staff: quotas, orders, warranty calls and claims, paid in thalers and MMC industrial credits."
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - state: computer
+    - state: generic_keyboard
+    - state: mining
+      shader: unshaded
+    - state: mining_key
+      shader: unshaded
+  - type: WGContractBoard
+    board: MMC
+  - type: PointLight
+    color: "#d9d9d9"
+
+# A planetside board: every contractor's planetside work on the world it stands on. Cargo hubs and Crocus carry one.
+- type: entity
+  parent: WGContractBoard
+  id: WGContractBoardPlanetside
+  name: field contracts board
+  description: A ruggedised contract terminal for crews already on the ground. It lists every contractor's work on this world and hands out its cargo here.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - state: computer
+    - state: generic_keyboard
+    - state: request
+      shader: unshaded
+    - state: tech_key
+      shader: unshaded
+  - type: WGContractBoard
+    board: Planetside
+  - type: PointLight
+    color: "#7aa35a"
+
+- type: entity
+  parent: WGContractBoardPlanetside
+  id: WGContractBoardPlanetsideTabletop
+  suffix: Tabletop
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers:
+    - sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - sprite: Structures/Machines/computers.rsi
+      state: request
+      shader: unshaded
+    - sprite: Structures/Machines/computers.rsi
+      state: tech_key
+      shader: unshaded
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.35,0.25,0.35"
+        density: 190
+        mask:
+        - TabletopMachineMask
+        layer:
+        - TabletopMachineLayer
+
 # The Contracts PDA app.
 - type: entity
   parent: NFBasePDACartridge
   id: WGContractsCartridge
   name: contracts cartridge
-  description: A PDA program tracking the contracts you took at a contract board.
+  description: A PDA program that tracks the contracts you signed at a contract board.
   components:
   - type: Sprite
     sprite: Objects/Devices/cartridge.rsi
@@ -200,8 +271,9 @@
     ui: !type:ContractsUi
   - type: Cartridge
     programName: wg-contract-program-name
+    size: 16
     icon: { sprite: Objects/Misc/clipboard.rsi, state: clipboard_paper }
-    readonly: true
+    readonly: false
   - type: WGContractCartridge
   - type: StaticPrice
     price: 50
@@ -234,6 +306,14 @@
     layers:
     - state: icon
     - state: fragile
+  # Thrown and landing hard, it is dented, and a contract paying for it undamaged loses that bonus.
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: DamageOnLand
+    ignoreResistances: true
+    damage:
+      types:
+        Blunt: 5
 
 - type: entity
   parent: WGContractParcel
@@ -276,7 +356,7 @@
   parent: BaseTradeItem
   id: WGContractFreight
   name: contract freight crate
-  description: A sealed freight crate with a contract manifest. Delivered, not sold.
+  description: A sealed freight crate with a contract manifest. It is to be delivered, not sold.
   components:
   - type: Sprite
     layers:
@@ -337,7 +417,7 @@
   parent: WGContractFreight
   id: WGContractFreightSupplies
   name: contract supply crate
-  description: "General stores under a contract manifest: rations, filters, spares."
+  description: "General stores under a contract manifest: rations, filters and spares."
   components:
   - type: Sprite
     layers:
@@ -384,12 +464,34 @@
   parent: CrateGenericSteel
   id: WGContractCrate
   name: contract manifest crate
-  description: An empty crate tagged with a supply manifest. Pack what the manifest asks for, close it on the contractor's station, and it is collected.
+  description: A crate under a contract seal. Deliver it where its manifest says, and it is collected.
   components:
   - type: Sprite
     color: "#bfe6f0"
   - type: StaticPrice
     price: 0
+
+# The manifest parcel for supply and mining contracts: it takes the goods as they are used on it.
+- type: entity
+  parent: BaseItem
+  id: WGContractManifestParcel
+  name: contract manifest parcel
+  description: A bonded parcel tagged with a supply manifest. Use goods on it, or use it on goods, a bag or a crate, and it takes only what the manifest still needs. Carry it aboard the contractor's station once it is full.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Specific/Mail/mail_large.rsi
+    layers:
+    - state: icon
+      color: "#bfe6f0"
+  - type: Item
+    size: Normal
+    sprite: _NF/Objects/Specific/Mail/mail_large.rsi
+  - type: StaticPrice
+    price: 0
+  - type: WGContractParcel
+  - type: ContainerContainer
+    containers:
+      wg-contract-parcel: !type:Container
 
 # Salvage finds.
 - type: entity
@@ -424,6 +526,35 @@
 
 - type: entity
   parent: WGContractFlightRecorder
+  id: WGContractCavernBlackBox
+  name: surveyor's black box
+  description: A survey team's black box, scuffed and caked in cave grit. Whatever they mapped down there is still on it.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/station_beacon.rsi
+    layers:
+    - state: icon
+      color: "#5a5f66"
+
+- type: entity
+  parent: WGContractFlightRecorder
+  id: WGContractCavernRelicCore
+  name: deep-vein relic core
+  description: A fist-sized core of something that grew in the rock. It's warm to the touch and hums faintly.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Xenoarchaeology/artifact_fragments.rsi
+    layers:
+    - state: eldritchball1
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ffb347"
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: WGContractFlightRecorder
   id: WGContractAnomalySample
   name: anomaly sample canister
   description: A containment canister holding something that should not be glowing.
@@ -443,18 +574,55 @@
   parent: WGContractFlightRecorder
   id: WGContractCargoManifest
   name: sealed cargo manifest
-  description: A strongbox of shipping papers and seals. Insurers want it more than the cargo.
+  description: A strongbox of shipping papers and seals. The insurers want it more than the cargo.
   components:
   - type: Sprite
     sprite: Objects/Misc/diskcases.rsi
     layers:
     - state: icon_cargo
 
+# Practice targets for the range jobs: a few good hits bring one down, and it leaves no steel behind.
+- type: entity
+  parent: TargetSyndicate
+  id: WGContractRangeTargetSyndicate
+  name: practice target
+  description: A shooting target set up for a range qualification. A few good hits bring it down.
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: TargetHuman
+  id: WGContractRangeTargetHuman
+  name: practice target
+  description: A shooting target set up for a gunnery drill. A few good hits bring it down.
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
 # Where the boards nearby leave contract cargo; map one beside each board.
 - type: entity
   id: WGContractCargoPad
-  name: contract pickup pad
-  description: Cargo for contracts taken at nearby boards is left here.
+  name: contract pad
+  description: Cargo for contracts signed at the nearby board is left here, and errands on foot are set down on pads like it. Examine it to see which pad it is.
   placement:
     mode: SnapgridCenter
   components:
@@ -478,7 +646,7 @@
   parent: WGContractParcel
   id: WGContractDiplomaticPouch
   name: diplomatic pouch
-  description: A locked leather pouch under a diplomatic seal. Its carrier is protected by treaty; its contents are none of their business.
+  description: A locked leather pouch under a diplomatic seal. Its carrier is protected by treaty, and its contents are none of the carrier's business.
   components:
   - type: Sprite
     sprite: Objects/Storage/Briefcases/briefcase_brown.rsi
@@ -503,7 +671,7 @@
   parent: WGContractFreight
   id: WGContractFreightPlasma
   name: contract plasma canister crate
-  description: Racked plasma canisters under a contract manifest. Heavy, volatile, and not for sale.
+  description: Racked plasma canisters under a contract manifest. Heavy, volatile and not for sale.
   components:
   - type: Sprite
     layers:
@@ -518,7 +686,7 @@
   parent: BaseItem
   id: WGContractRelayBuoy
   name: relay buoy
-  description: A self-righting navigation buoy under a contract seal. Set it adrift at its marked point and it switches on by itself.
+  description: A self-righting navigation buoy under a contract seal. Set it adrift at its marked point, and it switches itself on.
   components:
   - type: Sprite
     sprite: Objects/Devices/station_beacon.rsi
@@ -535,13 +703,13 @@
   parent: WGContractRelayBuoy
   id: WGContractSensorBuoy
   name: sensor buoy
-  description: A passive sensor buoy in Federation grey. Set it adrift at its marked point and it listens for drive wakes by itself.
+  description: A passive sensor buoy in UN fleet grey. Set it adrift at its marked point, and it listens for drive wakes by itself.
 
 - type: entity
   parent: WGContractRelayBuoy
   id: WGContractProbeBuoy
   name: gravimetric probe
-  description: A sealed ASF probe that maps the local gravity field. Set it adrift at its marked point and it starts logging by itself.
+  description: A sealed ASF probe that maps the local gravity field. Set it adrift at its marked point, and it starts logging by itself.
 
 # Rescue: carried out of a wreck one at a time.
 - type: entity
@@ -614,7 +782,7 @@
 - type: entity
   id: WGContractDataTerminal
   name: derelict data terminal
-  description: A terminal still holding data worth having. Stay close while it downloads; something else wants it too.
+  description: A terminal still holding data worth having. Stay close while it downloads, and expect to be attacked.
   placement:
     mode: SnapgridCenter
   components:
@@ -648,7 +816,7 @@
   parent: CrateGenericSteel
   id: WGContractSmuggledCargo
   name: suspect cargo crate
-  description: A crate with a doctored manifest. Inspectors want a look inside.
+  description: A crate with a doctored manifest. The inspectors want a look inside.
 
 # Clearing: a nest that keeps spawning carp until destroyed.
 - type: entity
@@ -724,7 +892,7 @@
   parent: WGContractParcel
   id: WGContractStrongbox
   name: sealed strongbox
-  description: A heavy locked case of hard currency. Don't count it, don't open it, don't lose it.
+  description: A heavy locked case of hard currency. Don't count it, don't open it and don't lose it.
   components:
   - type: Sprite
     sprite: Objects/Storage/medalcase.rsi
@@ -747,7 +915,7 @@
 - type: entity
   id: WGContractCreatureDen
   name: creature den
-  description: A dug-out den reeking of the world's wildlife, gnawed bones round its mouth. Collapse it before more come out.
+  description: A dug-out den reeking of the world's wildlife, with gnawed bones round its mouth. Collapse it before more come out.
   placement:
     mode: SnapgridCenter
   components:
@@ -783,6 +951,18 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  # One of the world's common wildlife every 60-90 s while a player is within 16 m, at most 2 of its own alive.
+  - type: WGContractDen
+    interval: 60, 90
+    cap: 2
+    range: 16
+
+# Cavern clearing: a nest dug into a cavern chamber, breeding the world's wildlife like a surface den.
+- type: entity
+  parent: WGContractCreatureDen
+  id: WGContractCavernNest
+  name: burrow nest
+  description: A nest scraped into the cavern wall, strewn with shed skin and gnawed bone. Collapse it before more come out.
 
 # Construction: a kit set down on its site unfolds into what it is named for.
 - type: entity
@@ -790,7 +970,7 @@
   parent: BaseItem
   id: WGContractKitBase
   name: outpost kit
-  description: A sealed prefab kit under a contract seal. Set it down on the marked site and it unfolds by itself.
+  description: A sealed prefab kit under a contract seal. Set it down on the marked site, and it unfolds by itself.
   components:
   - type: Sprite
     sprite: Objects/Devices/flatpack.rsi
@@ -831,7 +1011,7 @@
   parent: WGContractKitBase
   id: WGContractKitFab
   name: colony fab kit
-  description: A folded-up colony fabricator under a contract seal. Set it down on the marked site and it unfolds by itself.
+  description: A folded-up colony fabricator under a contract seal. Set it down on the marked site, and it unfolds by itself.
   components:
   - type: WGContractKit
     unfold: Autolathe
@@ -860,6 +1040,8 @@
   placement:
     mode: SnapgridCenter
   components:
+  # Its outpost's later deliveries are set down beside it.
+  - type: WGContractTurnInPad
   - type: Transform
     anchored: true
   - type: Physics
@@ -904,7 +1086,9 @@
   parent: WGContractDataTerminal
   id: WGContractColonyFabCore
   name: colony fab core
-  description: The heart of a new outpost's fabricator, printing its first parts. Stay close while it works; the wildlife hates the noise.
+  description: The heart of a new outpost's fabricator, printing its first parts. Stay close while it works. The wildlife hates the noise.
+  components:
+  - type: WGContractTurnInPad
 
 # What a faction station keeps contract deliveries in when its material silo won't take them.
 - type: entity
@@ -912,3 +1096,40 @@
   id: WGContractReceivingCrate
   name: receiving crate
   description: Goods a contract delivered for the station's own use, set aside for its faction to collect.
+
+# Lands beside a remote construct site with its kits inside, so the crew needn't fetch them from a board.
+- type: entity
+  parent: RMCDropPod
+  id: WGContractDropPod
+  name: supply drop pod
+  description: A pod dropped from orbit, with a contract's construction kits inside.
+  components:
+  - type: PointLight
+    color: "#ff7a3d"
+    radius: 5
+    energy: 2
+  - type: NoDeconstruct
+
+# Handed out with a planetside recovery: sends the finds up from the site for less pay than carrying them in.
+- type: entity
+  parent: BaseItem
+  id: WGContractExtractionBeacon
+  name: extraction beacon
+  description: A balloon pack for a contract's finds. Use it out on their world's surface with every find close by, and it sends them up. The contractor keeps part of the fee to pay for the lift.
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/fulton.rsi
+    state: extraction_pack
+  - type: Item
+    size: Small
+  - type: WGContractBeacon
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: FultonEffect
+  id: WGContractExtractionEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 3

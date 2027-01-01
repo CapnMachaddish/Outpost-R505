@@ -20,20 +20,21 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      220: Critical
+      280: Dead
   - type: Tag
     tags:
     - DoorBumpOpener
     # WOLFGATE: cut RMCSynthGrabbable (synths)
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 22.5
+      types:
+        Slash: 18
+        Piercing: 4.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: Xeno
     role: CMXenoDrone
     hudOffset: -0.1,0.15
@@ -184,13 +185,15 @@
     - ActionXenoTransferPlasma
     - ActionXenoDevolve
   - type: XenoRegen
-    critHealMultiplier: 0.3465  # 5% increased regeneration
+    critHealMultiplier: 0.21  # 5% increased regeneration
     standHealingMultiplier: 0.42
     restHealMultiplier: 1.05
   - type: XenoStrain
     name: rmc-xeno-gardener-name
     description: rmc-xeno-gardener-description
     popup: rmc-xeno-gardener-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoDrone
   - type: XenoFruitPlanter
     canPlant:
     - XenoFruitGreater
@@ -252,12 +255,13 @@
     plasmaTransferDelay: 1.5
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 17.5
+      types:
+        Slash: 14
+        Piercing: 3.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 25
+      types:
+        Piercing: 25
   - type: XenoPheromones
     pheromonesMultiplier: 3
     pheroSuffix: strong
@@ -265,6 +269,8 @@
     name: rmc-xeno-healer-name
     description: rmc-xeno-healer-description
     popup: rmc-xeno-healer-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoDrone
   - type: XenoFruitPlanter
     fruitChoice: XenoFruitLesser
     canPlant:
@@ -277,7 +283,7 @@
     chance: 0.30
   - type: XenoEnergy
     alert: XenoEnergyHealer
-    max: 7500
+    max: 5000 # 100 full salves, measured in health transferred
     gain: 0
     gainAttack: 0
     gainAttackDowned: 0

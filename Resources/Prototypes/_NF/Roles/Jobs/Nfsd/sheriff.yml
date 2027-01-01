@@ -65,6 +65,7 @@
     pocket2: EnergySwordNfsd
   storage:
     back:
+    - ClothingOuterHardsuitNfsdSheriff
     - Multitool
     - DoorRemoteNfsd
     - BaseSecurityUplinkRadioSheriff

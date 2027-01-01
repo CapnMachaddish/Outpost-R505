@@ -9,6 +9,16 @@ public sealed partial class GridCleanupGridComponent : Component
     [ViewVariables]
     public TimeSpan CleanupAccumulator = TimeSpan.FromSeconds(0);
 
+    // WOLFGATE(Cleanup) START: how long only an owner in the round has kept this ship from the timer above
+    [ViewVariables]
+    public TimeSpan WGKeptFor = TimeSpan.Zero;
+    // WOLFGATE END
+
+    // WOLFGATE(Cleanup) START: when an owned ship's own wait began
+    [ViewVariables]
+    public TimeSpan? WGWaitingSince;
+    // WOLFGATE END
+
     /// <summary>
     ///     If set, will make this grid get cleaned up faster or slower. 3x means 3 times less time to get cleaned up.
     /// </summary>

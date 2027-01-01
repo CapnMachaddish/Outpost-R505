@@ -4516,7 +4516,7 @@ entities:
     - type: Transform
       pos: -3.6820374,-7.2516036
       parent: 1
-- proto: ClosetWallO2N2FilledRandom
+- proto: CabinetWallO2N2FilledRandom
   entities:
   - uid: 1317
     components:

@@ -43,10 +43,16 @@
   id: WGMachinePartsSilo
   parent: WGBaseFabricationSilo
   name: parts silo
-  description: Stores precursor components and supplies them to linked fabrication machines. Use a component on it, or dump a bag into it, to deposit components that fabrication machines use.
+  description: Stores up to 500 stacks of precursor components, more with better matter bins, and supplies them to linked fabrication machines. Use a component on it, or dump a bag into it, to deposit components that fabrication machines use.
   components:
   - type: FabricationSilo
     kind: Parts
+    maxParts: 500
+  - type: WGMachineMagnet
+  - type: AutomationSlots
+    slots:
+    - !type:AutomatedPartsSilo
+      input: WGAutomationSlotParts
   - type: Sprite
     sprite: _WG/Lathe/parts_silo.rsi
   - type: ContainerContainer
@@ -64,10 +70,11 @@
   id: WGMachineChemicalSilo
   parent: WGBaseFabricationSilo
   name: chemical silo
-  description: Stores up to 1500u of chemicals without letting them react and supplies them to linked fabrication machines. Pour in chemicals that fabrication machines use with a beaker, jug, jerry can or syringe; withdraw them one at a time into an inserted beaker.
+  description: Stores up to 1500u of chemicals, more with better matter bins, without letting them react and supplies them to linked fabrication machines. Pour in chemicals that fabrication machines use with a beaker, jug, jerry can or syringe; withdraw them one at a time into an inserted beaker.
   components:
   - type: FabricationSilo
     kind: Chemicals
+    maxReagents: 1500
   - type: Sprite
     sprite: _WG/Lathe/chemical_silo.rsi
   # The store never reacts, so nothing may drain or draw it: no Drainable, Drawable, Dumpable or Spillable.

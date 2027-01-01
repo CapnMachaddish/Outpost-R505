@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made for Wolfgate",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "venom"
+    },
+    {
+      "name": "fill"
+    },
+    {
+      "name": "echo"
+    },
+    {
+      "name": "glow"
+    },
+    {
+      "name": "web"
+    },
+    {
+      "name": "webbed"
+    },
+    {
+      "name": "click"
+    },
+    {
+      "name": "steady"
+    },
+    {
+      "name": "steady_on"
+    }
+  ]
+}

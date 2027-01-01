@@ -87,6 +87,15 @@ public enum TraderAction : byte
 
     /// <summary>Offers a game for a stake (<c>Content.Server._WG.Minigames</c>); the argument is the offer's index.</summary>
     PlayMinigame,
+
+    /// <summary>Reprints the customer's lost ID (<c>Content.Server._WG.IdReissue</c>).</summary>
+    ReissueId,
+
+    /// <summary>Ask for a private lead, market contact or off-menu order at the Filthy Grail.</summary>
+    Hollow,
+
+    /// <summary>Argue about the price (<c>Content.Server._WG.RaceGoblin.Haggle</c>). Started from a verb, never from a menu.</summary>
+    Haggle,
 }
 
 /// <summary>

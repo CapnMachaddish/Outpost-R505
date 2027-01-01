@@ -21,6 +21,8 @@ public sealed class GridPathfindingChunk
     /// </summary>
     internal readonly List<PathPoly>[] BufferPolygons = new List<PathPoly>[SharedPathfindingSystem.ChunkSize * SharedPathfindingSystem.ChunkSize];
 
+    internal ulong WgChangedTiles; // WOLFGATE(Performance): a bit for each tile whose polygons the rebuild under way replaced
+
     /// <summary>
     /// The relevant polygon for this chunk's portals
     /// </summary>

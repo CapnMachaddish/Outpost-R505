@@ -28644,7 +28644,7 @@ entities:
     - type: Transform
       pos: 48.5,0.5
       parent: 1
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 4530
     components:
@@ -28672,7 +28672,7 @@ entities:
         moles:
           Oxygen: 1.7459903
           Nitrogen: 6.568249
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 4533
     components:
@@ -28709,7 +28709,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 9.5,26.5
       parent: 1
-- proto: ClosetWallO2N2FilledRandom
+- proto: CabinetWallO2N2FilledRandom
   entities:
   - uid: 4539
     components:
@@ -33223,12 +33223,6 @@ entities:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 21.5,0.5
-      parent: 1
-  - uid: 5253
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 9.5,2.5
       parent: 1
   - uid: 5254
     components:
@@ -46378,6 +46372,13 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 13.5,-4.5
       parent: 1
+- proto: WGSpecialistVendorTSF
+  entities:
+  - uid: 10134
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,5.5
 - proto: WGVendingMachineTraderHalcyon
   entities:
   - uid: 10132

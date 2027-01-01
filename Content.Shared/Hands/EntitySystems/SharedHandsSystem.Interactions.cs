@@ -117,6 +117,7 @@ public abstract partial class SharedHandsSystem : EntitySystem
 
     private bool DropPressed(ICommonSession? session, EntityCoordinates coords, EntityUid netEntity)
     {
+        if (!coords.IsValid(EntityManager)) return false; // WOLFGATE(LiveFixes): a client can send a drop at coordinates on no entity
         if (TryComp(session?.AttachedEntity, out HandsComponent? hands) && hands.ActiveHand != null)
             TryDrop(session.AttachedEntity.Value, hands.ActiveHand, coords, handsComp: hands);
 

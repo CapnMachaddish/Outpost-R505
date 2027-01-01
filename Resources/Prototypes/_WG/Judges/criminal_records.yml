@@ -1,0 +1,10 @@
+# Caelestinus Central's own records console. The records are the sector's, so it shares them with the TSF's consoles.
+
+- type: entity
+  parent: ComputerCriminalRecords
+  id: WGComputerCriminalRecordsCentral
+  name: Central criminal records computer
+  description: This can be used to check and change the sector's criminal records. It takes the ID of a judge, the Overseer or the TSF.
+  components:
+  - type: AccessReader
+    access: [["Caelestinus", "Mercenary"], ["CaelestinusCommand"], ["Tsfmc"]] # judges, the Overseer, the TSF; service staff lack Mercenary

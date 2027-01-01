@@ -4,6 +4,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server._WG.ShipAccess;
 using Content.Server._WG.ShipShields;
 using Content.Server.NPC.HTN;
@@ -24,6 +25,7 @@ using Content.Shared.Station.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -40,19 +42,28 @@ namespace Content.Server._WG.JudgeLine;
 /// <item>Adrift: come alongside, let the caller aboard and fly them to the nearest station.</item>
 /// <item>Assault: come to the caller and fight whoever is attacking them.</item>
 /// </list>
-/// Once nothing has been wrong for a while the guards come home and the responder leaves.
+/// Once nothing has been wrong for a while the guards come home and the responder leaves. Guards are sent after
+/// threats with <see cref="MobCommandSystem"/> attack orders, taken back when they stand down.
 /// </summary>
 public sealed partial class WGJudgeLineSystem
 {
     [Dependency] private DockingSystem _docking = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGCrewEscortSystem _escorts = default!;
     [Dependency] private WGCrewObjectiveSystem _objectives = default!;
+    [Dependency] private WGCrewSystem _crew = default!;
     [Dependency] private Robust.Shared.Physics.Systems.SharedPhysicsSystem _physics = default!;
     [Dependency] private WGCrewWorkSystem _work = default!;
     [Dependency] private WGShipAccessServerSystem _shipAccess = default!;
+    [Dependency] private MobCommandSystem _commands = default!;
+    [Dependency] private MobAggroSystem _aggro = default!;
+
+    /// <summary>Who the responder's attack orders are issued as, so standing down takes back only its own.</summary>
+    public const string CommandIssuer = "judgeline";
+
+    /// <summary>The <see cref="MobAggroSystem"/> owner of the hostility the responder's crew takes on the threats.</summary>
+    public const string AggroOwner = "judgeline";
 
     private static readonly ProtoId<RadioChannelPrototype> Channel = "Common";
     private static readonly ProtoId<WGCrewRolePrototype> GuardRole = "WGCrewMarine";
@@ -95,6 +106,13 @@ public sealed partial class WGJudgeLineSystem
 
     private const float EscortRange = 250f;
     private const float PickupRange = 60f;
+
+    /// <summary>Above this speed, in m/s, a hull is escorted instead of docked with; below the lower one docking resumes.</summary>
+    public const float HoldOffSpeed = 5f;
+    public const float ResumeDockSpeed = 2f;
+
+    /// <summary>How far the responder keeps from a hull too fast to dock with.</summary>
+    private const float HoldOffRange = 100f;
 
     /// <summary>Within this of a caller who is down in open space the judges pull them aboard.</summary>
     private const float HaulRange = 150f;
@@ -195,8 +213,11 @@ public sealed partial class WGJudgeLineSystem
         var target = call.Kind == WGJudgeLineKind.Adrift ? null : TargetGrid(call);
         if (call.OrderedTo is { } old && old != target && !TerminatingOrDeleted(old))
             _escorts.RemoveAlly(ship.Grid, old);
+        // A hold-off belongs to the hull that caused it; a new target is judged afresh.
+        var wasHoldingOff = call.HoldingOff && call.OrderedTo == target;
         call.OrderedTo = target;
         call.Waypoint = call.Position.Position;
+        call.HoldingOff = false;
         var queue = new List<WGCrewObjective>();
         if (target is { } grid)
         {
@@ -206,9 +227,20 @@ public sealed partial class WGJudgeLineSystem
                 queue.Add(new WGCrewObjective { Kind = WGCrewObjectiveKind.Escort, Target = GetNetEntity(grid), Range = EscortRange });
                 ReportAttackers(ship, grid);
             }
+            else if (!DockedWith(ship.Grid, grid) && TooFastToDock(grid, wasHoldingOff))
+            {
+                // Docking needs both hulls still; one that won't stop gets rammed. Stay alongside until it slows. Already
+                // docked, the Dock order keeps the connection.
+                call.HoldingOff = true;
+                queue.Add(new WGCrewObjective { Kind = WGCrewObjectiveKind.Escort, Target = GetNetEntity(grid), Range = HoldOffRange });
+                if (!wasHoldingOff)
+                    Notify(call, Loc.GetString("wg-judgeline-status-too-fast"));
+            }
             else
             {
                 queue.Add(new WGCrewObjective { Kind = WGCrewObjectiveKind.Dock, Target = GetNetEntity(grid) });
+                if (wasHoldingOff)
+                    Notify(call, Loc.GetString("wg-judgeline-status-slowed"));
             }
         }
         else
@@ -224,13 +256,31 @@ public sealed partial class WGJudgeLineSystem
             _encounters.SetOrders(encounter, ShipKey, queue);
     }
 
-    /// <summary>Sends the responder on again when the caller moved to another ship, or drifted away from the pickup point.</summary>
+    /// <summary>
+    /// Sends the responder on again when the caller moved to another ship, drifted away from the pickup point, or their
+    /// undocked hull sped up past docking or slowed back down.
+    /// </summary>
     private void Retarget(WGJudgeLineCall call, WGEncounterShipState ship)
     {
         var target = call.Kind == WGJudgeLineKind.Adrift ? null : TargetGrid(call);
         if (target != call.OrderedTo
-            || target == null && Vector2.Distance(call.Position.Position, call.Waypoint) > PickupRange)
+            || target == null && Vector2.Distance(call.Position.Position, call.Waypoint) > PickupRange
+            || target is { } grid && call.Kind != WGJudgeLineKind.UnderFire && !DockedWith(ship.Grid, grid)
+               && TooFastToDock(grid, call.HoldingOff) != call.HoldingOff)
             Begin(call, ship);
+    }
+
+    /// <summary>
+    /// Whether a hull moves too fast to dock with: over <see cref="HoldOffSpeed"/>, or, once held off, until it is under
+    /// <see cref="ResumeDockSpeed"/>.
+    /// </summary>
+    public bool TooFastToDock(EntityUid grid, bool holdingOff)
+    {
+        if (!TryComp<PhysicsComponent>(grid, out var body))
+            return false;
+
+        var speed = body.LinearVelocity.Length();
+        return holdingOff ? speed >= ResumeDockSpeed : speed > HoldOffSpeed;
     }
 
     /// <summary>Works a call on scene: takes stock on arrival, then deals with the emergency until it is over.</summary>
@@ -391,10 +441,20 @@ public sealed partial class WGJudgeLineSystem
         if (call.Station is not { } dropOff)
             return aboard;
 
+        // Off the ship before it got there, as from a brush with its hull: go back for them.
+        if (!aboard && call.Docked == null && !DockedWith(ship.Grid, dropOff))
+        {
+            call.Aboard = false;
+            call.Station = null;
+            Begin(call, ship);
+            Notify(call, Loc.GetString("wg-judgeline-status-not-aboard"));
+            return true;
+        }
+
         if (!DockedWith(ship.Grid, dropOff))
         {
             // Turned away, or the order ended without a berth: try the next station.
-            if (_objectives.QueueStatus(ship.Grid, ship.Group) is "dock-failed" or "target-lost" or "complete")
+            if (call.TurnedAway || _objectives.QueueStatus(ship.Grid, ship.Group) is "dock-failed" or "target-lost" or "complete")
             {
                 call.Refused.Add(dropOff);
                 SendToStation(call, ship, dropOff);
@@ -445,6 +505,7 @@ public sealed partial class WGJudgeLineSystem
         }
 
         call.Station = station;
+        call.TurnedAway = false;
         if (station is not { } next || call.Encounter is not { } encounter)
             return;
 
@@ -465,7 +526,10 @@ public sealed partial class WGJudgeLineSystem
         }
     }
 
-    /// <summary>Posts the responder's guards beside the first threat and sets the whole crew on every one.</summary>
+    /// <summary>
+    /// Posts the responder's guards beside the first threat and orders each after the threat nearest him, keeping
+    /// that order while its target is still a threat. The whole crew takes every threat for a hostile.
+    /// </summary>
     private void SendGuards(WGJudgeLineCall call, WGEncounterShipState ship, List<EntityUid> threats)
     {
         var crew = Crew(ship).ToList();
@@ -473,7 +537,7 @@ public sealed partial class WGJudgeLineSystem
         {
             foreach (var threat in threats)
             {
-                _factions.AggroEntity(member.Owner, threat);
+                _aggro.Claim(member.Owner, threat, AggroOwner);
             }
         }
 
@@ -488,8 +552,43 @@ public sealed partial class WGJudgeLineSystem
                 continue;
             if (!call.Posted.ContainsKey(member.Owner))
                 call.Posted[member.Owner] = member.Comp.Post;
-            member.Comp.Post = post;
+            // Moved only when the fight has moved, as each step re-sends the guards and a new post replans him.
+            if (member.Comp.Post is not { } current || current.EntityId != post.EntityId
+                || (current.Position - post.Position).Length() > GuardPostSlack)
+                _crew.SetPost((member.Owner, member.Comp), post);
+            OrderAttack(member.Owner, threats);
         }
+    }
+
+    /// <summary>How far the fight may move from a guard's post before his post follows it.</summary>
+    private const float GuardPostSlack = 3f;
+
+    /// <summary>Sends a guard after the threat nearest him, unless he is already after one of them on this call's order.</summary>
+    private void OrderAttack(EntityUid guard, List<EntityUid> threats)
+    {
+        if (_commands.TryGetCommand(guard, out var kind, out var issuer) && kind == MobCommandKind.Attack
+            && issuer == CommandIssuer && _commands.AttackTarget(guard) is { } current && threats.Contains(current))
+            return;
+
+        var own = _transform.GetMapCoordinates(guard);
+        EntityUid? nearest = null;
+        var best = float.MaxValue;
+        foreach (var threat in threats)
+        {
+            var at = _transform.GetMapCoordinates(threat);
+            if (at.MapId != own.MapId)
+                continue;
+
+            var distance = (at.Position - own.Position).LengthSquared();
+            if (distance >= best)
+                continue;
+
+            best = distance;
+            nearest = threat;
+        }
+
+        if (nearest is { } target)
+            _commands.Command(guard, MobCommand.Attack(target, issuer: CommandIssuer, priority: MobCommand.Encounter));
     }
 
     /// <summary>Posts the responder's engineer at a stranded ship's plant, where he fuels it from the relief crate.</summary>
@@ -498,13 +597,13 @@ public sealed partial class WGJudgeLineSystem
         if (!_work.TryFindPost(grid, out var post))
             return;
 
-        foreach (var member in Crew(ship))
+        foreach (var member in Crew(ship).ToList())
         {
             if (member.Comp.Role != WGCrewRoles.Engineer)
                 continue;
             if (!call.Posted.ContainsKey(member.Owner))
                 call.Posted[member.Owner] = member.Comp.Post;
-            member.Comp.Post = post;
+            _crew.SetPost((member.Owner, member.Comp), post);
         }
     }
 
@@ -513,8 +612,9 @@ public sealed partial class WGJudgeLineSystem
     {
         foreach (var (guard, post) in call.Posted)
         {
+            _commands.Clear(guard, CommandIssuer);
             if (TryComp<WGCrewComponent>(guard, out var crew))
-                crew.Post = post;
+                _crew.SetPost((guard, crew), post);
         }
 
         call.Posted.Clear();
@@ -523,6 +623,11 @@ public sealed partial class WGJudgeLineSystem
 
         if (Ship(call) is { } ship)
         {
+            foreach (var member in Crew(ship))
+            {
+                _aggro.ReleaseAll(member.Owner, AggroOwner);
+            }
+
             if (TargetGrid(call) is { } grid)
                 _escorts.RemoveAlly(ship.Grid, grid);
             if (_docking.GetDocks(ship.Grid).Any(dock => dock.Comp.DockedWith != null))
@@ -559,7 +664,7 @@ public sealed partial class WGJudgeLineSystem
             : _docking.GetDocks(grid).FirstOrDefault(dock => dock.Comp.DockedWith is { } other && Transform(other).GridUid == ship.Grid) is { Owner: var port } && port.IsValid()
                 ? Transform(port).Coordinates
                 : new EntityCoordinates(grid, Vector2.Zero);
-        Spawn(ReliefCrate, at);
+        SpawnAttachedTo(ReliefCrate, at);
         Notify(call, Loc.GetString("wg-judgeline-status-relief"));
     }
 

@@ -1,3 +1,4 @@
+using Content.Shared._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared.Alert;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -22,6 +23,8 @@ public sealed partial class ThirstSystem : EntitySystem
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
     [Dependency] private SharedJetpackSystem _jetpack = default!;
+    [Dependency] private Robust.Shared.Network.INetManager _wgNet = default!; // WOLFGATE(Performance): tells the server's walk from the client's
+    [Dependency] private BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
 
     private static readonly ProtoId<SatiationIconPrototype> ThirstIconOverhydratedId = "ThirstIconOverhydrated";
 
@@ -197,6 +200,12 @@ public sealed partial class ThirstSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // WOLFGATE(Performance) START: every third tick, as finding what's due walks them all and the timer keeps the rate
+        // Not on a client, which predicts its own threshold, and the speed that goes with it, afresh each tick.
+        if (_wgNet.IsServer && _timing.CurTick.Value % 3 != 0)
+            return;
+        // WOLFGATE END
+
         var query = EntityQueryEnumerator<ThirstComponent>();
         while (query.MoveNext(out var uid, out var thirst))
         {
@@ -205,7 +214,8 @@ public sealed partial class ThirstSystem : EntitySystem
 
             thirst.NextUpdateTime += thirst.UpdateRate;
 
-            ModifyThirst(uid, thirst, -thirst.ActualDecayRate);
+            // WOLFGATE(Intimacy): pregnancy affects thirst and hunger at different rates
+            ModifyThirst(uid, thirst, -thirst.ActualDecayRate * _wgShape.Appetite(uid, thirst: true)); // WOLFGATE(BodyRig): a large body drinks more
             var calculatedThirstThreshold = GetThirstThreshold(thirst, thirst.CurrentThirst);
 
             if (calculatedThirstThreshold == thirst.CurrentThirstThreshold)
@@ -213,6 +223,12 @@ public sealed partial class ThirstSystem : EntitySystem
 
             thirst.CurrentThirstThreshold = calculatedThirstThreshold;
             UpdateEffects(uid, thirst);
+            // WOLFGATE(LiveFixes) START: only the thirst itself was marked changed, so the client never got the threshold
+            DirtyFields(uid, thirst, null,
+                nameof(ThirstComponent.CurrentThirstThreshold),
+                nameof(ThirstComponent.LastThirstThreshold),
+                nameof(ThirstComponent.ActualDecayRate));
+            // WOLFGATE END
         }
     }
 }

@@ -46,9 +46,12 @@ public sealed class TrailOverlay : Overlay
         var spriteQuery = _entManager.GetEntityQuery<SpriteComponent>();
 
         var query = _entManager.EntityQueryEnumerator<TrailComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var trail, out var xform))
+        while (query.MoveNext(out var wgTrailed, out var trail, out var xform)) // WOLFGATE(GhostHide): wgTrailed
         {
             if (trail.TrailData.Count == 0)
+                continue;
+
+            if (_entManager.System<Content.Client._WG.GhostHide.WGGhostHideSystem>().Covers(wgTrailed)) // WOLFGATE(GhostHide): no trail behind somebody the player hid
                 continue;
 
             var (position, rotation) = _transform.GetWorldPositionRotation(xform, xformQuery);

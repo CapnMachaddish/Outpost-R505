@@ -1,3 +1,4 @@
+using Content.Shared._WG.CustomItems;
 using Content.Shared.Mobs;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Prototypes;
@@ -86,8 +87,14 @@ public sealed class ExamineCardEvent : EntityEventArgs
     /// <summary>The character's own description, when their face shows and they are close enough.</summary>
     public string? Description;
 
+    /// <summary>The short line their player set for how they look or feel at the moment; only the server fills it.</summary>
+    public string? RightNow;
+
     /// <summary>The character's adult description; only sent to examiners who may read anatomy.</summary>
     public string? NsfwText;
+
+    /// <summary>Hash of the adult headshot, shown with the adult description; only sent to the same examiners.</summary>
+    public string? NsfwHeadshot;
 
     /// <summary>Age and build, such as "young woman".</summary>
     public string? Appearance;
@@ -117,8 +124,11 @@ public sealed class ExamineCardEvent : EntityEventArgs
 
     public ExamineCardStamp Stamp;
 
-    /// <summary>Worn items, then held items under <c>hand-left</c>, <c>hand-right</c> or <c>hand-middle</c>.</summary>
+    /// <summary>Held items under <c>hand-left</c>, <c>hand-right</c> or <c>hand-middle</c>, then worn items.</summary>
     public List<ExamineCardSlot> Worn = new();
+
+    /// <summary>The items in view that their owner named or described; only the server fills it.</summary>
+    public List<WGCustomItemLine> CustomItems = new();
 
     /// <summary>The health look belongs on this card, even before a predicted card has it.</summary>
     public bool HasHealth;

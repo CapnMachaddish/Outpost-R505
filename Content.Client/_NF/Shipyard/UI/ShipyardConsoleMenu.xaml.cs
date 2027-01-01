@@ -47,6 +47,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         Classes.OnItemSelected += OnClassItemSelected;
         Engines.OnItemSelected += OnEngineItemSelected;
         InitClassicFilter(); // WOLFGATE(OldVessels): classic ships filter
+        WgInitAir(); // WOLFGATE(Shipyard): the air a bought ship is delivered with
         SellShipButton.OnPressed += (args) => { OnSellShip?.Invoke(args); };
         UnassignDeedButton.OnPressed += (args) => { OnUnassignDeed?.Invoke(args); };
         RenameButton.OnPressed += OnRenameButtonPressed;
@@ -190,7 +191,9 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
                 Guidebook = { Disabled = prototype.GuidebookPage is null, TooltipDelay = 0.2f, ToolTip = prototype.Description },
                 Price = { Text = priceText },
             };
+            MarkHullProgress(vesselEntry); // WOLFGATE(Contracts): show Rook's standing requirement
             MarkClassic(vesselEntry); // WOLFGATE(OldVessels): marks a classic ship
+            WgNameRecipient(vesselEntry); // WOLFGATE(Shipyard): the second press names another name's ID
             vesselEntry.Purchase.OnPressed += (args) => { OnOrderApproved?.Invoke(args); };
             vesselEntry.Preview.OnPressed += (args) => { OnPreviewShip?.Invoke(args); };
             Vessels.AddChild(vesselEntry);
@@ -352,6 +355,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         _freeListings = state.FreeListings;
         _wgPriceMultiplier = state.PriceMultiplier; // WOLFGATE(ShipCommand)
         _validId = state.IsTargetIdPresent;
+        WgShowDeedName(state); // WOLFGATE(Shipyard): before the rows are rebuilt, so their buttons carry the name
         PopulateProducts(_lastAvailableProtos, _lastUnavailableProtos, _freeListings, _validId);
     }
 }

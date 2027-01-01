@@ -1,52 +1,53 @@
 using System.Buffers.Binary;
 using System.Text;
-using System.Diagnostics.CodeAnalysis;
-using System.IO;
+
 using Robust.Shared.ContentPack;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._WG.Audio.InternetSound;
 
 /// <summary>
-/// A content root holding active internet sounds on the server and clients. Each downloaded track has
-/// an ordinary resource path, usable by positional PA playback and by replay recordings.
+/// Active internet sounds on the server and clients. Each downloaded track has a resource path of its own, usable by
+/// positional PA playback and by replay recordings: the server mounts <see cref="Files"/>, and a client, which may not add
+/// files to the game's, puts the decoded sound in its resource cache (<see cref="Stored"/>).
 /// </summary>
 /// <remarks>
-/// Roots can only ever be added to <see cref="IResourceManager"/>, never removed, so this mounts once per
-/// resource manager. The manager owns the mounted root; the static registry only holds weak references.
-/// Entity systems are rebuilt on reconnect; the root outlives them.
+/// There is one per resource manager. Entity systems are rebuilt on reconnect; this outlives them.
 /// </remarks>
-public sealed class InternetSoundResources : IContentRoot, IDisposable
+public sealed class InternetSoundResources
 {
     /// <summary>
-    /// Where the root is mounted. Nothing ships under this path, so it can't shadow a real resource.
+    /// What the paths of the tracks start with. Nothing ships under this path, so it can't shadow a real resource.
     /// </summary>
     public static readonly ResPath Prefix = ResPath.Root / "WGInternetSound";
 
-    private static readonly List<WeakReference<InternetSoundResources>> Mounted = new();
+    private static readonly List<InternetSoundResources> Known = new();
 
     private readonly WeakReference<IResourceManager> _owner;
 
     private readonly MemoryContentRoot _root = new();
 
+    /// <summary>The tracks as files, for the server to mount under <see cref="Prefix"/>.</summary>
+    public MemoryContentRoot Files => _root;
+
     private InternetSoundResources(IResourceManager resources)
     {
         _owner = new WeakReference<IResourceManager>(resources);
-        resources.AddRoot(Prefix, this);
     }
 
     /// <summary>
-    /// The root for this process, mounting it on first use.
+    /// The tracks of the server or client with this resource manager.
     /// </summary>
     public static InternetSoundResources For(IResourceManager resources)
     {
-        lock (Mounted)
+        lock (Known)
         {
-            for (var i = Mounted.Count - 1; i >= 0; i--)
+            for (var i = Known.Count - 1; i >= 0; i--)
             {
-                if (!Mounted[i].TryGetTarget(out var existing) || !existing._owner.TryGetTarget(out var owner))
+                var existing = Known[i];
+                if (!existing._owner.TryGetTarget(out var owner))
                 {
-                    Mounted.RemoveAt(i);
+                    Known.RemoveAt(i);
                     continue;
                 }
 
@@ -55,18 +56,20 @@ public sealed class InternetSoundResources : IContentRoot, IDisposable
             }
 
             var created = new InternetSoundResources(resources);
-            Mounted.Add(new WeakReference<InternetSoundResources>(created));
+            Known.Add(created);
             return created;
         }
     }
 
-    // Mount this wrapper so the resource manager keeps it alive across entity-system reconnects.
-    void IContentRoot.Mount() => _root.Mount();
-    bool IContentRoot.TryGetFile(ResPath path, [NotNullWhen(true)] out Stream? stream) => _root.TryGetFile(path, out stream);
-    bool IContentRoot.FileExists(ResPath path) => _root.FileExists(path);
-    IEnumerable<ResPath> IContentRoot.FindFiles(ResPath path) => _root.FindFiles(path);
-    IEnumerable<string> IContentRoot.GetRelativeFilePaths() => _root.GetRelativeFilePaths();
-    public void Dispose() => _root.Dispose();
+    /// <summary>
+    /// Whether there is a sound under a path: a track that is here, or a file of the game's.
+    /// </summary>
+    public static bool Exists(IResourceManager resources, ResPath path)
+    {
+        return path.Directory == Prefix
+            ? int.TryParse(path.FilenameWithoutExtension, out var id) && For(resources).Has(id)
+            : resources.ContentFileExists(path);
+    }
 
     /// <summary>
     /// Full path of the sound with this id. Ids are never reused, because the server caches audio length
@@ -82,6 +85,7 @@ public sealed class InternetSoundResources : IContentRoot, IDisposable
         return new ResPath($"{id}.ogg");
     }
 
+    /// <summary>Raised with a track's bytes when it is stored.</summary>
     public event Action<int, byte[]>? Stored;
 
     public IEnumerable<InternetSoundReplayAsset> ReplayAssets()
@@ -109,14 +113,6 @@ public sealed class InternetSoundResources : IContentRoot, IDisposable
         _root.RemoveFile(RelativeFor(id));
     }
 
-    /// <summary>
-    /// Swaps a track's bytes for a moment of silence, so reloading its resource frees the decoded audio
-    /// without the load failing on a missing file.
-    /// </summary>
-    public void Silence(int id)
-    {
-        _root.AddOrUpdateFile(RelativeFor(id), SilentWav);
-    }
 
     public IEnumerable<int> StoredIds()
     {
@@ -133,10 +129,10 @@ public sealed class InternetSoundResources : IContentRoot, IDisposable
     }
 
     /// <summary>
-    /// A few samples of 8 kHz mono silence as a PCM wav, under a hundred bytes. The client sniffs audio by
-    /// magic bytes rather than extension, so this loads fine from a path that used to hold an Ogg.
+    /// A few samples of 8 kHz mono silence as a PCM wav, under a hundred bytes. The client puts it in the place of a track
+    /// it is done with.
     /// </summary>
-    private static readonly byte[] SilentWav = BuildSilentWav();
+    public static readonly byte[] SilentWav = BuildSilentWav();
 
     private static byte[] BuildSilentWav()
     {

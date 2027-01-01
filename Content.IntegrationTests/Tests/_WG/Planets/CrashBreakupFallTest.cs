@@ -6,8 +6,8 @@ using Content.IntegrationTests.Tests._WG.Caverns;
 using Content.Server._CE.ZLevels.Core;
 using Content.Server._WG.Planets.Flight;
 using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._CE.ZLevels.Core.Components;
-using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Robust.Shared;
 using Robust.Shared.EntitySerialization.Systems;
@@ -31,7 +31,7 @@ public sealed class CrashBreakupFallTest
 
     // gridSplitting false is the development config preset a DebugOpt playtest server loads.
     [TestCase("WGSurfaceCarcinoma", "/SharedMaps/_WG/OldVessels/vaquita.yml", false)]
-    [TestCase("WGSurfaceAsclepiu", "/SharedMaps/_WG/Shipyard/Shuttles/dredger.yml", false)]
+    [TestCase("WGSurfaceAsclepiu", "/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml", false)]
     [TestCase("WGSurfaceCarcinoma", "/SharedMaps/_WG/OldVessels/vaquita.yml", true)]
     public async Task LiftLostHullBreaksIntoLatticedSections(string surface, string path, bool gridSplitting)
     {
@@ -63,7 +63,7 @@ public sealed class CrashBreakupFallTest
             foreach (var uid in Children(em, hull))
             {
                 if (em.TryGetComponent<ThrusterComponent>(uid, out var thruster) && thruster.Type == ThrusterType.Linear && thruster.Enabled)
-                    em.EventBus.RaiseLocalEvent(uid, new ActivateInWorldEvent(uid, uid, true));
+                    server.System<ThrusterSystem>().WgSetThrusterEnabled(uid, false);
             }
         });
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
@@ -83,15 +83,21 @@ public sealed class CrashBreakupFallTest
 
         var terrainLoaded = false;
         var landed = false;
-        for (var step = 0; step < 150 * 6 && !landed; step++)
+        var movedApart = false;
+
+        // The ground can stop every section soon after they part, so from the last gap on each tick is looked at.
+        for (var left = pair.SecondsToTicks(150f); left > 0 && !landed;)
         {
-            await server.WaitRunTicks(pair.SecondsToTicks(1f / 6f));
+            var ticks = terrainLoaded ? 1 : pair.SecondsToTicks(1f / 6f);
+            left -= ticks;
+            await server.WaitRunTicks(ticks);
 
             Box2? footprint = null;
             await server.WaitPost(() =>
             {
                 var map = em.GetComponent<TransformComponent>(hull).MapUid;
                 landed = map == ground;
+                movedApart |= landed && SectionsDrift(em, ground);
 
                 if (!terrainLoaded && em.TryGetComponent<CEZTransitMapComponent>(map, out var transit) && transit.LowerMap == ground)
                     footprint = xforms.GetWorldMatrix(hull).TransformBox(em.GetComponent<MapGridComponent>(hull).LocalAABB);
@@ -110,7 +116,11 @@ public sealed class CrashBreakupFallTest
         Assert.That(terrainLoaded, Is.True, "The hull never entered the gap above the ground.");
         Assert.That(landed, Is.True, "The hull never reached the ground.");
 
-        await server.WaitRunTicks(12);
+        for (var tick = 0; tick < 12; tick++)
+        {
+            await server.WaitRunTicks(1);
+            await server.WaitPost(() => movedApart |= SectionsDrift(em, ground));
+        }
 
         var crashed = false;
         var sections = new List<EntityUid>();
@@ -140,13 +150,26 @@ public sealed class CrashBreakupFallTest
             Assert.That(crashed, Is.True, "The landing did not take the structural crash path.");
             Assert.That(sections, Has.Count.GreaterThan(1), "The crashed hull did not split into sections.");
             Assert.That(latticeAfter, Is.GreaterThan(latticeBefore), "The fracture seam was not left as lattice.");
-            Assert.That(velocities.Any(v => Vector2.Distance(v, velocities[0]) > 0.1f), Is.True,
-                "The sections are not moving apart.");
+            Assert.That(movedApart, Is.True, "The sections did not move apart.");
             Assert.That(splittingAfter, Is.EqualTo(gridSplitting), "The crash left the server's grid splitting setting changed.");
         }
 
         await CavernFixture.Teardown(pair, world);
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Whether the sections of a crashed hull move at different speeds.</summary>
+    private static bool SectionsDrift(IEntityManager entMan, EntityUid ground)
+    {
+        var speeds = new List<Vector2>();
+        var query = entMan.EntityQueryEnumerator<MapGridComponent, WGCrashImpactComponent, PhysicsComponent, TransformComponent>();
+        while (query.MoveNext(out _, out _, out _, out var body, out var xform))
+        {
+            if (xform.MapUid == ground)
+                speeds.Add(body.LinearVelocity);
+        }
+
+        return speeds.Any(v => Vector2.Distance(v, speeds[0]) > 0.1f);
     }
 
     /// <summary>Tiles of one type across a set of grids.</summary>

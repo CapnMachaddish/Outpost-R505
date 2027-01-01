@@ -12,7 +12,7 @@ namespace Content.Client._WG.Lattice;
 /// What the crew of a ship see of the Coda's leviathan: vast garbled contacts circling at the edge of the radar, then a
 /// long dark shape sliding past beneath the hull, its rim faintly violet and two pale eyes at its head.
 /// </summary>
-public sealed class WGLeviathanSystem : EntitySystem
+public sealed partial class WGLeviathanSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IOverlayManager _overlays = default!;

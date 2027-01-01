@@ -91,11 +91,6 @@
   sounds: Harpy
 
 - type: wgMessageSound
-  id: WGMessageHydrakin
-  name: message-sound-name-hydrakin
-  sounds: Hydrakin
-
-- type: wgMessageSound
   id: WGMessageMoth
   name: message-sound-name-moth
   sounds: WGMoth

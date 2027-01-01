@@ -1003,7 +1003,7 @@
     - Cognizine
     - Ultravasculine
     - Desoxyephedrine
-    - Pax
+    # WOLFGATE(WolfChem): Pax can no longer be obtained in play
     - Siderlac
 
 - type: entity

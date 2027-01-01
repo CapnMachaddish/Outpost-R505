@@ -44,13 +44,13 @@ public sealed class CockpitMiningTest
             for (var y = 0; y < 3; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
             var seatPosition = new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 0.5f));
-            actor = em.SpawnEntity("MobHuman", seatPosition);
+            actor = em.SpawnAttachedTo("MobHuman", seatPosition);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
-            var seat = em.SpawnEntity("ChairPilotSeat", seatPosition);
-            helm = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 1.5f)));
-            gun = em.SpawnEntity("ComputerGunneryConsole", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 1.5f)));
-            var server = em.SpawnEntity("GunneryServerLow", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 2.5f)));
-            laser = em.SpawnEntity(Laser, new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 2.5f)));
+            var seat = em.SpawnAttachedTo("ChairPilotSeat", seatPosition);
+            helm = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 1.5f)));
+            gun = em.SpawnAttachedTo("ComputerGunneryConsole", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 1.5f)));
+            var server = em.SpawnAttachedTo("GunneryServerLow", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 2.5f)));
+            laser = em.SpawnAttachedTo(Laser, new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 2.5f)));
             foreach (var powered in new[] { helm, gun, server })
                 em.GetComponent<ApcPowerReceiverComponent>(powered).Powered = true;
             em.RemoveComponent<AccessReaderComponent>(helm);
@@ -127,13 +127,13 @@ public sealed class CockpitMiningTest
         float mass = 0f;
         var ores = new List<float>();
         await pair.Server.WaitPost(() =>
-            pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity("MobHuman", map.GridCoords)));
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnAttachedTo("MobHuman", map.GridCoords)));
         await pair.RunTicksSync(10);
         await pair.Server.WaitAssertion(() =>
         {
             // A loose boulder: the scanner reads it the same way as a rock on its own asteroid grid.
             var mapUid = em.System<SharedMapSystem>().GetMap(map.MapId);
-            var rock = em.SpawnEntity("WGAsteroidBoulder", new EntityCoordinates(mapUid, new Vector2(8f, 0f)));
+            var rock = em.SpawnAttachedTo("WGAsteroidBoulder", new EntityCoordinates(mapUid, new Vector2(8f, 0f)));
             em.System<WGAsteroidSystem>().Roll(rock, "WGAsteroidRock");
             var comp = em.GetComponent<WGAsteroidComponent>(rock);
             rockNet = em.GetNetEntity(rock);

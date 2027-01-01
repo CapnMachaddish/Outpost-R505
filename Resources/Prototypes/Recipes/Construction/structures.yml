@@ -1494,6 +1494,7 @@
     sprite: Structures/Wallmounts/Lighting/light_tube.rsi
     state: base
   objectType: Structure
+  ghostOffset: 0, 1 # WOLFGATE(Construction): the blueprint is drawn on the wall, as the light is
   placementMode: SnapgridCenter
   canRotate: true
   canBuildInImpassable: false
@@ -1514,6 +1515,7 @@
     sprite: Structures/Wallmounts/Lighting/light_small.rsi
     state: base
   objectType: Structure
+  ghostOffset: 0, 1 # WOLFGATE(Construction): the blueprint is drawn on the wall, as the light is
   placementMode: SnapgridCenter
   canRotate: true
   canBuildInImpassable: false
@@ -1533,6 +1535,7 @@
     sprite: Structures/Wallmounts/Lighting/emergency_light.rsi
     state: base
   objectType: Structure
+  ghostOffset: 0, 1 # WOLFGATE(Construction): the blueprint is drawn on the wall, as the light is
   placementMode: SnapgridCenter
   canRotate: true
   canBuildInImpassable: false
@@ -1569,6 +1572,7 @@
     sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
     state: base
   objectType: Structure
+  ghostOffset: 0, 1 # WOLFGATE(Construction): the blueprint is drawn on the wall, as the light is
   placementMode: SnapgridCenter
   canRotate: true
   canBuildInImpassable: false

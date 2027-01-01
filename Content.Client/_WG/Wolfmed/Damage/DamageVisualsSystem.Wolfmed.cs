@@ -28,14 +28,23 @@ public sealed partial class DamageVisualsSystem
     /// <summary>Re-runs the damage visuals when a wound host's per-part damage projection changes.</summary>
     private void OnPartDamageVisualsState(Entity<PartDamageVisualsComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        if (TryComp(ent, out DamageVisualsComponent? visuals) && TryComp(ent, out AppearanceComponent? appearance))
-            HandleDamage(ent, appearance, visuals);
+        WgRefresh(ent);
+    }
+
+    /// <summary>Draws a wound host's damage, dressings and wounds anew, whatever hid or showed their layers since.</summary>
+    public void WgRefresh(EntityUid uid)
+    {
+        if (!TryComp(uid, out PartDamageVisualsComponent? damage))
+            return;
+
+        if (TryComp(uid, out DamageVisualsComponent? visuals) && TryComp(uid, out AppearanceComponent? appearance))
+            HandleDamage(uid, appearance, visuals);
 
         // Option B: severed-limb wound rendering, independent of whether this entity has a DamageVisuals block.
-        UpdateDetachedPartDamage(ent.Owner, ent.Comp);
-        UpdateDegradation(ent.Owner, ent.Comp); // V3
-        UpdateTreatments(ent.Owner, ent.Comp); // G3
-        UpdateWoundOverlays(ent.Owner, ent.Comp); // VISUALS
+        UpdateDetachedPartDamage(uid, damage);
+        UpdateDegradation(uid, damage); // V3
+        UpdateTreatments(uid, damage); // G3
+        UpdateWoundOverlays(uid, damage); // VISUALS
     }
 
     /// <summary>Option B: a detached part's own BodyPartComponent state changed (e.g. it was just severed).</summary>

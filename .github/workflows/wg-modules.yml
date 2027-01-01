@@ -18,12 +18,12 @@ jobs:
     name: Wolfgate Modules
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4.2.2
+    - uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
       with:
         fetch-depth: 0
 
     - name: Set up Python 3.10
-      uses: actions/setup-python@v3
+      uses: actions/setup-python@v6 # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
       with:
         python-version: "3.10"
 
@@ -33,14 +33,80 @@ jobs:
     - name: Check module docs and markers
       run: python3 Tools/_WG/Ci/modules.py --check
 
+    # WOLFGATE(Agents) START: fails when the agent guidance is too long, out of sync or names a path that is gone
+    - name: Check agent guidance
+      if: ${{ !cancelled() }}
+      run: |
+        python3 Tools/_WG/Agents/guidance.py --check
+        python3 Tools/_WG/Agents/test_guidance.py
+    # WOLFGATE END
+
+    # WOLFGATE(DevCycle): tests for the pre-push hook and the script that installs the hooks
+    - name: Test the git hooks
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/DevCycle/test_git_hooks.py
+
+    # WOLFGATE(Ci): tests for modules.py's pull request check
+    - name: Test modules.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_modules.py
+
+    # WOLFGATE(Ci): tests for what the test workflow runs again and what it counts as passed
+    - name: Test retry_failed.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_retry_failed.py
+
     # WOLFGATE(ClothingLayer): fails when a clothing sprite was added or changed without regenerating the shapes list
     - name: Check clothing shapes
       if: ${{ !cancelled() }}
       run: python3 Tools/_WG/ClothingLayer/shapes.py --check
 
-    # Runs even when the check above failed; skipped for Monolith ports, whose upstream edits carry no markers.
-    - name: Check edits outside _WG
-      if: ${{ !cancelled() && github.event_name == 'pull_request' && !startsWith(github.head_ref, 'autoport/') && !startsWith(github.event.pull_request.title, '[AUTOPORT]') }}
+    # WOLFGATE(Ci): tests for which merged pull requests the changelog run adds, and what an entry holds
+    - name: Test changelog.js
+      if: ${{ !cancelled() }}
+      run: |
+        npm install --prefix Tools/changelog --no-audit --no-fund --no-package-lock --silent
+        node --test Tools/_WG/Ci/test_changelog.js
+
+    # WOLFGATE(Numob): fails on any problem the behaviour editor's Problems tab would list
+    - name: Check numob behaviour trees
+      if: ${{ !cancelled() }}
+      run: |
+        python3 Tools/_WG/Numob/editor/serve.py --check
+        node Tools/_WG/Numob/editor/validate.mjs
+
+    # WOLFGATE(Ci): tests for which changes add the Shipyard shard to the test run
+    - name: Test shard_matrix.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_shard_matrix.py
+
+    # WOLFGATE(Engine): fails while the engine gitlink is not a commit on the Lupine branch .gitmodules names
+    - name: Check the engine gitlink is on its Lupine branch
+      if: ${{ !cancelled() }}
+      run: |
+        branch=$(git config -f .gitmodules submodule.RobustToolbox.branch)
+        url=$(git config -f .gitmodules submodule.RobustToolbox.url)
+        sha=$(git ls-tree HEAD RobustToolbox | awk '{print $3}')
+        git init -q "$RUNNER_TEMP/lupine"
+        if ! git -C "$RUNNER_TEMP/lupine" fetch -q --filter=tree:0 "$url" "+refs/heads/$branch:refs/remotes/lupine/$branch"; then
+          echo "::error::Lupine has no branch $branch (named in .gitmodules)."
+          exit 1
+        fi
+        if git -C "$RUNNER_TEMP/lupine" merge-base --is-ancestor "$sha" "lupine/$branch"; then
+          echo "RobustToolbox $sha is on $branch."
+        else
+          echo "::error::RobustToolbox points at $sha, which is not on Lupine's $branch. Merge the engine change into $branch first, or point the gitlink at a commit on it."
+          exit 1
+        fi
+
+    # WOLFGATE(Ci): edits to Starlight and MPL-2.0 files need markers; runs even when the checks above failed
+    - name: Check edits to licensed files
+      if: ${{ !cancelled() && github.event_name == 'pull_request' }}
       env:
         BASE_REF: ${{ github.base_ref }}
       run: python3 Tools/_WG/Ci/modules.py --pr-check "origin/$BASE_REF"
+
+    # WOLFGATE(Ci): tests for what the main-is-red alert reads from a log and posts
+    - name: Test actions_discord_main_red.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_actions_discord_main_red.py

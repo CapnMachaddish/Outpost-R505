@@ -33,7 +33,8 @@ public sealed class StoreTests
   - type: Pda
 ";
     [Test]
-    [Ignore("Preventing CI tests from failing")] // Frontier: FIXME - no idea why this fails at the moment.
+    // WOLFGATE(Testing): runs again
+    //[Ignore("Preventing CI tests from failing")] // Frontier: FIXME - no idea why this fails at the moment.
     public async Task StoreDiscountAndRefund()
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -78,7 +79,9 @@ public sealed class StoreTests
             var mind = mindSystem.CreateMind(null);
             mindSystem.TransferTo(mind, human, mind: mind);
 
-            FixedPoint2 originalBalance = 20;
+            // WOLFGATE(Testing): enough for any listing the discounts may pick, some of which cost over 20
+            // FixedPoint2 originalBalance = 20;
+            FixedPoint2 originalBalance = 1000;
             uplinkSystem.AddUplink(human, originalBalance, null, true);
 
             var storeComponent = entManager.GetComponent<StoreComponent>(pda);
@@ -123,7 +126,9 @@ public sealed class StoreTests
 
 
                     var buyMsg = new StoreBuyListingMessage(discountedListingItem.ID){Actor = human};
-                    server.EntMan.EventBus.RaiseComponentEvent(pda, storeComponent, buyMsg);
+                    // WOLFGATE(Testing): a component event only reaches engine events, so the store never got this
+                    // server.EntMan.EventBus.RaiseComponentEvent(pda, storeComponent, buyMsg);
+                    server.EntMan.EventBus.RaiseLocalEvent(pda, buyMsg);
 
                     var newBalance = storeComponent.Balance[UplinkSystem.TelecrystalCurrencyPrototype];
                     Assert.That(newBalance.Value, Is.EqualTo((originalBalance - plainDiscountedCost).Value), "Expected to have balance reduced by discounted cost");
@@ -136,7 +141,9 @@ public sealed class StoreTests
                     Assert.That(costAfterBuy.Value, Is.EqualTo(prototypeCost.Value), "Expected cost after discount refund to be equal to prototype cost.");
 
                     var refundMsg = new StoreRequestRefundMessage { Actor = human };
-                    server.EntMan.EventBus.RaiseComponentEvent(pda, storeComponent, refundMsg);
+                    // WOLFGATE(Testing): as above
+                    // server.EntMan.EventBus.RaiseComponentEvent(pda, storeComponent, refundMsg);
+                    server.EntMan.EventBus.RaiseLocalEvent(pda, refundMsg);
 
                     // get refreshed item after refund re-generated items
                     discountedListingItem = storeComponent.FullListingsCatalog.First(x => x.ID == itemId);

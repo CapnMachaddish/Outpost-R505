@@ -29,3 +29,9 @@ wg-vehicle-scanner-position = Position: { $x }, { $y }
 wg-vehicle-steering-free = Steering: free.
 wg-vehicle-steering-fixed = Steering: four-way.
 wg-vehicle-steering-no-room = No room to square the vehicle up.
+
+ent-WGActionVehicleStairs = Drive on cavern stairs
+    .desc = Stop at the top or foot of open stairs with the engine running. The whole vehicle needs a clear landing.
+wg-vehicle-stairs-stop = Stop with the engine running and the parking brake released to use the stairs.
+wg-vehicle-stairs-approach = Line up at the top or foot of an open cavern stairway.
+wg-vehicle-stairs-blocked = There isn't enough clear space for the vehicle on the other side.

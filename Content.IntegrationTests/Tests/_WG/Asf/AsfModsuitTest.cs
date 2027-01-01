@@ -56,8 +56,8 @@ public sealed class AsfModsuitTest
         {
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            human = entities.SpawnEntity("MobHuman", coords);
-            suit = entities.SpawnEntity("WGAsfClothingModsuitAegisPowerCell", coords);
+            human = entities.Spawn("MobHuman", coords);
+            suit = entities.Spawn("WGAsfClothingModsuitAegisPowerCell", coords);
 
             Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true), Is.True);
         });

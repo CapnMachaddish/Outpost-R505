@@ -1,7 +1,10 @@
-ui-options-wg-speech-bubbles = Show speech bubbles
-ui-options-wg-speech-bubbles-non-mobs = Show speech bubbles from objects
-ui-options-wg-speech-bubbles-ghosts = Show dead chat as speech bubbles while a ghost
-ui-options-wg-speech-bubbles-emotes = Show emotes as speech bubbles
-ui-options-wg-speech-bubble-max-length = Speech bubble length
-ui-options-wg-speech-bubble-max-length-off = Whole message
-ui-options-wg-speech-bubble-max-length-value = { $length } characters
+ui-options-wg-speech-bubbles = Show Speech Bubbles
+ui-options-wg-speech-bubbles-non-mobs = Show Speech Bubbles from Objects
+ui-options-wg-speech-bubbles-ghosts = Show Dead Chat as Speech Bubbles While a Ghost
+ui-options-wg-speech-bubbles-emotes = Show Emotes as Speech Bubbles
+ui-options-wg-speech-bubble-max-length = Speech Bubble Length
+ui-options-wg-speech-bubble-max-length-off = Whole Message
+ui-options-wg-speech-bubble-max-length-value = { $length } Characters
+ui-options-wg-speech-bubble-long-mode = Long Messages in Bubbles
+ui-options-wg-speech-bubble-long-mode-truncate = Cut Short, Shown a Little Longer
+ui-options-wg-speech-bubble-long-mode-full = Whole Message, Scrolling

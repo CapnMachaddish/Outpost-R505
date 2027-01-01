@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._WG.Wolfmed.Wounds;
 
@@ -6,7 +7,7 @@ namespace Content.Shared._WG.Wolfmed.Wounds;
 /// Sits on a concussed body for as long as any part carries a concussion wound. Networked because the blur
 /// it contributes is recomputed client-side whenever eyewear changes.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class WolfmedConcussionComponent : Component
 {
     /// <summary>Blur the worst concussion is currently worth, added to the patient's eye damage.</summary>
@@ -28,4 +29,8 @@ public sealed partial class WolfmedConcussionComponent : Component
     /// <summary>Seconds of recovery not yet spent, so a slow tick still heals at the right rate.</summary>
     [DataField]
     public float Accumulator;
+
+    /// <summary>Until when a fresh blow to the head can't floor the patient again: the last knockdown plus a grace.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan KnockdownGraceUntil;
 }

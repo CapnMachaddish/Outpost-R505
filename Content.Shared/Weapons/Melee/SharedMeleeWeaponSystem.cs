@@ -2,6 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._WG.Barricades; // WOLFGATE(Barricades)
+using Content.Shared._WG.MeleeCombat; // WOLFGATE(MeleeCombat)
+using Content.Shared._WG.RaceRodentia.UnderTable; // WOLFGATE(RaceRodentia)
+using Content.Shared._WG.Perch; // WOLFGATE(Perch)
 using Content.Shared._WG.Wolfmed.Sounds; // WOLFGATE(Wolfmed)
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
@@ -52,6 +55,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     [Dependency] private   StaminaSystem           _stamina         = default!;
     [Dependency] private   WolfmedOrganicSoundSystem _wolfmedSounds = default!; // WOLFGATE(Wolfmed): Bob's stab and melee hit sounds on flesh
     [Dependency] private   BarricadeMeleeBlockSystem _barricadeMelee = default!; // WOLFGATE(Barricades): melee hits on barricades in the way
+    [Dependency] private   WGMeleeCombatSystem _wgMeleeCombat = default!; // WOLFGATE(MeleeCombat): guard, parry and windups decide each swing
+    [Dependency] private   WGUnderTableSystem _wgUnderTable = default!; // WOLFGATE(RaceRodentia): wide swings reach under tables
+    [Dependency] private   Content.Shared._WG.Xenonids.XenoSystem _wgXeno = default!; // WOLFGATE(Xenonids): a hive's wide swings spare wild xenos
 
     private const int AttackMask = (int) (CollisionGroup.MobMask | CollisionGroup.Opaque);
 
@@ -454,6 +460,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             _barricadeMelee.TryRedirectAttack(attacker, target.Value, weaponUid, ref attack);
         // WOLFGATE END
 
+        // WOLFGATE(MeleeCombat): a player's heavy blow needs a finished windup and a light one the stamina to swing
+        if (!_wgMeleeCombat.CanSwing(attacker, weaponUid, attack, session != null))
+            return false;
+
         // Windup time checked elsewhere.
         var fireRate = TimeSpan.FromSeconds(1f / GetAttackRate(weaponUid, attacker, weapon));
         var swings = 0;
@@ -487,13 +497,14 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // Attack confirmed
         for (var i = 0; i < swings; i++)
         {
-            string animation;
+            string? animation;
 
             switch (attack)
             {
                 case LightAttackEvent light:
                     DoLightAttack(attacker, light, weaponUid, weapon, session, user);
-                    animation = weapon.Animation;
+                    // WOLFGATE(MeleeCombat): combatant light strikes draw their own pixel-art slash and weapon smear
+                    animation = HasComp<WGMeleeCombatantComponent>(attacker) ? null : weapon.Animation.Id;
                     break;
                 case DisarmAttackEvent disarm:
                     DoDisarm(user, disarm, weaponUid, weapon, session); // Goob edit
@@ -511,8 +522,14 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
 
             // Mono - except specifically user
-            DoLungeAnimation(attacker, user, weaponUid, weapon.Angle, TransformSystem.ToMapCoordinates(GetCoordinates(attack.Coordinates)), weapon.Range, animation);
+            // WOLFGATE(MeleeCombat) START: attack modes adjust weapon reach and heavy arc
+            DoLungeAnimation(attacker, user, weaponUid, _wgMeleeCombat.SwingAngle(attacker, weaponUid, weapon.Angle),
+                TransformSystem.ToMapCoordinates(GetCoordinates(attack.Coordinates)),
+                _wgMeleeCombat.SwingRange(attacker, weaponUid, weapon.Range), animation);
+            // WOLFGATE END
         }
+
+        _wgMeleeCombat.OnSwing(attacker, weaponUid, attack, swings); // WOLFGATE(MeleeCombat): a swing costs stamina and drops the guard
 
         var attackEv = new MeleeAttackEvent(weaponUid);
         RaiseLocalEvent(attacker, ref attackEv);
@@ -537,7 +554,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             !HasComp<DamageableComponent>(target) ||
             !TryComp(target, out TransformComponent? targetXform) ||
             // Not in LOS.
-            !InRange(user, target.Value, component.Range, session))
+            !InRange(user, target.Value, _wgMeleeCombat.SwingRange(user, meleeUid, component.Range), session)) // WOLFGATE(MeleeCombat): attack modes adjust reach
         {
             // Leave IsHit set to true, because the only time it's set to false
             // is when a melee weapon is examined. Misses are inferred from an
@@ -562,6 +579,13 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         }
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
+
+        // WOLFGATE(MeleeCombat): an evasion, guard or parry stops the blow before it hits
+        if (_wgMeleeCombat.TryDefend(user, target.Value, meleeUid, component, false))
+            return;
+
+        if (_wgMeleeCombat.TryBoutBlow(user, target.Value, meleeUid, component, false)) // WOLFGATE(RaceOni): blows in a ring leave no wounds
+            return;
 
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
@@ -595,10 +619,15 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         if (damageResult is {Empty: false})
         {
+            _wgMeleeCombat.StaggerGunner(user, target.Value, meleeUid, false, damageResult.GetTotal().Float()); // WOLFGATE(MeleeCombat): only a hit that hurts holds a gunner's fire
+
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
             if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
             {
-                _stamina.TakeStaminaDamage(target.Value, (bluntDamage * component.BluntStaminaDamageFactor).Float(), visual: false, source: user, with: meleeUid == user ? null : meleeUid);
+                // WOLFGATE(MeleeCombat) START: blunt only winds a fighter on guard; an open one goes down
+                // _stamina.TakeStaminaDamage(target.Value, (bluntDamage * component.BluntStaminaDamageFactor).Float(), visual: false, source: user, with: meleeUid == user ? null : meleeUid);
+                _wgMeleeCombat.BluntStamina(target.Value, (bluntDamage * component.BluntStaminaDamageFactor).Float(), user, meleeUid == user ? null : meleeUid);
+                // WOLFGATE END
             }
 
             if (meleeUid == user)
@@ -650,11 +679,13 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var userPos = TransformSystem.GetWorldPosition(userXform);
         var direction = targetMap.Position - userPos;
-        var distance = Math.Min(component.Range, direction.Length());
+        var distance = Math.Min(_wgMeleeCombat.SwingRange(user, meleeUid, component.Range), direction.Length()); // WOLFGATE(MeleeCombat): attack modes adjust reach
 
         var damage = GetDamage(meleeUid, user, component);
         var entities = GetEntityList(ev.Entities);
         entities.RemoveAll(target => !Exists(target)); // WOLFGATE(Performance): a target can be deleted before the swing arrives
+        var named = new HashSet<EntityUid>();
+        entities.RemoveAll(target => !named.Add(target)); // WOLFGATE(MeleeCombat): the client names the targets, and each is hit once a swing
 
         if (entities.Count == 0)
         {
@@ -679,6 +710,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             return true;
         }
 
+        // WOLFGATE(Xenonids): a hive's wide swing passes over wild xenos, which take up none of its targets; a light attack still hits one
+        var wgSpared = entities.RemoveAll(hit => _wgXeno.SparesWild(user, hit)) > 0;
+
         // Naughty input
         if (entities.Count > MaxTargets)
         {
@@ -691,7 +725,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             if (ArcRaySuccessful(entities[i],
                     userPos,
                     direction.ToWorldAngle(),
-                    component.Angle,
+                    _wgMeleeCombat.SwingAngle(user, meleeUid, component.Angle), // WOLFGATE(MeleeCombat): attack modes adjust heavy arc
                     distance,
                     userXform.MapID,
                     user,
@@ -717,6 +751,22 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         }
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
+
+        // WOLFGATE(MeleeCombat) START: an evasion, guard or deflection stops the blow on that body; a clash stops the whole swing
+        for (var i = targets.Count - 1; i >= 0; i--)
+        {
+            if (Blocker.CanAttack(user, targets[i], (meleeUid, component)) &&
+                (_wgMeleeCombat.TryDefend(user, targets[i], meleeUid, component, true) ||
+                 _wgMeleeCombat.TryBoutBlow(user, targets[i], meleeUid, component, true))) // WOLFGATE(RaceOni): blows in a ring leave no wounds
+                targets.RemoveAt(i);
+
+            if (_wgMeleeCombat.SwingStopped(user))
+            {
+                targets.Clear();
+                break;
+            }
+        }
+        // WOLFGATE END
 
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(targets, user, meleeUid, damage, direction);
@@ -764,10 +814,15 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
             {
+                _wgMeleeCombat.StaggerGunner(user, entity, meleeUid, true, damageResult.GetTotal().Float()); // WOLFGATE(MeleeCombat): as for a light hit
+
                 // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
                 if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
                 {
-                    _stamina.TakeStaminaDamage(entity, (bluntDamage * component.BluntStaminaDamageFactor).Float(), visual: false, source: user, with: meleeUid == user ? null : meleeUid);
+                    // WOLFGATE(MeleeCombat) START: blunt only winds a fighter on guard; an open one goes down
+                    // _stamina.TakeStaminaDamage(entity, (bluntDamage * component.BluntStaminaDamageFactor).Float(), visual: false, source: user, with: meleeUid == user ? null : meleeUid);
+                    _wgMeleeCombat.BluntStamina(entity, (bluntDamage * component.BluntStaminaDamageFactor).Float(), user, meleeUid == user ? null : meleeUid);
+                    // WOLFGATE END
                 }
 
                 appliedDamage += damageResult;
@@ -793,16 +848,27 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             _meleeSound.PlayHitSound(target, playerUid, GetHighestDamageSound(appliedDamage, _protoManager), hitEvent.HitSoundOverride ?? _wolfmedSounds.GetHitSound(target, appliedDamage, meleeUid, user, component), component); // WOLFGATE(Wolfmed): flesh takes Bob's stab or melee sound
             _wolfmedSounds.PlayHitOverlays(target, playerUid, meleeUid, appliedDamage); // WOLFGATE(Wolfmed): playtest 4, as above
         }
+        // WOLFGATE(Xenonids) START: a swing that met only wild xenos sounds like a miss
+        else if (wgSpared)
+        {
+            _meleeSound.PlaySwingSound(playerUid, meleeUid, component);
+        }
+        // WOLFGATE END
 
-        if (appliedDamage.GetTotal() > FixedPoint2.Zero)
+        // WOLFGATE(LiveFixes) START: a target the blow destroyed has no transform left, and nothing to flash
+        targets.RemoveAll(t => TerminatingOrDeleted(t));
+        if (appliedDamage.GetTotal() > FixedPoint2.Zero && targets.Count > 0)
+        // WOLFGATE END
         {
             DoDamageEffect(targets, playerUid, Transform(targets[0]));
         }
 
-        // goob edit - stunmeta
-        if (TryComp<StaminaComponent>(user, out var stamina))
-            // make it not immediate to prevent annoying stamcrits // Mono - scale with targets count
-            _stamina.TakeStaminaDamage(user, component.HeavyStaminaCost * (targets.Count - 1), stamina, visual: false, immediate: false);
+        // WOLFGATE(MeleeCombat) START: a heavy blow's stamina is paid on its windup; this also refunded it on a whiff
+        // // goob edit - stunmeta
+        // if (TryComp<StaminaComponent>(user, out var stamina))
+        //     // make it not immediate to prevent annoying stamcrits // Mono - scale with targets count
+        //     _stamina.TakeStaminaDamage(user, component.HeavyStaminaCost * (targets.Count - 1), stamina, visual: false, immediate: false);
+        // WOLFGATE END
 
         return true;
     }
@@ -827,6 +893,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 range,
                 ignore,
                 false)
+                .Where(hit => !EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().AreRiding(ignore, hit.HitEntity)) // WOLFGATE(CharacterSize): a swing starts inside whoever rides on the fighter
                 .ToList();
 
             if (res.Count != 0)
@@ -837,7 +904,18 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 {
                     if (Interaction.InRangeUnobstructed(ignore, r.HitEntity, range + 0.1f, overlapCheck: false))
                         resSet.Add(r.HitEntity);
+                    // WOLFGATE(Perch) START: a swing that meets furniture also reaches whoever sits on top of it
+                    if (resSet.Contains(r.HitEntity) && HasComp<WGPerchSpotComponent>(r.HitEntity) &&
+                        TryComp<WGPerchTakenComponent>(r.HitEntity, out var wgTaken) && wgTaken.Sitter != ignore && Exists(wgTaken.Sitter))
+                        resSet.Add(wgTaken.Sitter);
+                    // WOLFGATE END
                 }
+
+                // WOLFGATE(RaceRodentia) START: a wide swing reaches someone flat under a table
+                if (_wgUnderTable.HitUnderTable(res) is { } under
+                    && Interaction.InRangeUnobstructed(ignore, under, range + 0.1f, overlapCheck: false))
+                    resSet.Add(under);
+                // WOLFGATE END
             }
         }
 

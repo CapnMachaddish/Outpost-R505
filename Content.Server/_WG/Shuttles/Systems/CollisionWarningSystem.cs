@@ -1,6 +1,7 @@
 using Content.Shared._WG.ShipPa;
 using System.Numerics;
 using Content.Server._WG.ShipPa;
+using Content.Server.Shuttles;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.CCVar;
@@ -8,12 +9,14 @@ using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Shuttles;
 using Content.Shared.Maps;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Ghost;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -88,12 +91,20 @@ public sealed partial class CollisionWarningSystem : EntitySystem
     private static readonly TimeSpan SlowInterval = TimeSpan.FromSeconds(1);
     private bool _slow;
 
+    /// <summary>How long the periodic sweep goes by the helms and docks it last found. Both walks are of every one there is.</summary>
+    private static readonly TimeSpan SurveyInterval = TimeSpan.FromSeconds(1);
+    private TimeSpan _nextSurvey;
+
     private EntityQuery<MapGridComponent> _gridQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
     private EntityQuery<TransformComponent> _xformQuery;
+    private EntityQuery<ShuttleComponent> _shuttleQuery;
 
-    /// <summary>Grids carrying a shuttle console, rebuilt each sweep; ships nobody flies are not warned.</summary>
-    private readonly HashSet<EntityUid> _pilotedGrids = new();
+    /// <summary>Grids carrying a shuttle console, each with one of them, as last surveyed; ships nobody flies are not warned.</summary>
+    private readonly Dictionary<EntityUid, EntityUid> _pilotedGrids = new();
+
+    /// <summary>Docked groups with a player aboard or at a helm, rebuilt each sweep; nobody hears an empty ship's alarm.</summary>
+    private readonly HashSet<EntityUid> _crewedGroups = new();
 
     /// <summary>Reused per ship so a quiet sweep allocates nothing.</summary>
     private List<Entity<MapGridComponent>> _candidates = new();
@@ -104,6 +115,9 @@ public sealed partial class CollisionWarningSystem : EntitySystem
 
     /// <summary>Hull bounds worked out this pass, so a grid seen by several ships is only measured once.</summary>
     private readonly Dictionary<EntityUid, Box2> _bounds = new();
+
+    /// <summary>Every moving grid by map, listed once per sweep.</summary>
+    private readonly Dictionary<MapId, List<Entity<TransformComponent, PhysicsComponent>>> _movers = new();
 
     private TimeSpan _nextUpdate;
 
@@ -116,6 +130,7 @@ public sealed partial class CollisionWarningSystem : EntitySystem
         _gridQuery = GetEntityQuery<MapGridComponent>();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
+        _shuttleQuery = GetEntityQuery<ShuttleComponent>();
 
         Subs.CVar(_cfg, CollisionWarningCVars.Enabled, value => _enabled = value, true);
         Subs.CVar(_cfg, CollisionWarningCVars.Lookahead, value => _lookahead = value, true);
@@ -156,13 +171,20 @@ public sealed partial class CollisionWarningSystem : EntitySystem
         var interval = TimeSpan.FromSeconds(_updateInterval);
         _nextUpdate = _timing.CurTime + (_slow && SlowInterval > interval ? SlowInterval : interval);
 
-        Sweep();
+        var survey = _timing.CurTime >= _nextSurvey;
+        if (survey)
+            _nextSurvey = _timing.CurTime + SurveyInterval;
+
+        Sweep(true, survey);
     }
 
     /// <summary>
-    /// One pass over every piloted ship. Exposed so tests can drive a sweep without waiting on the tick.
+    /// One pass over every ship with a helm, or only those with a player aboard, at their helm or docked to one that has.
+    /// Exposed so tests can drive a sweep without waiting on the tick.
     /// </summary>
-    public void Sweep()
+    /// <param name="crewedOnly">Whether to leave out ships with nobody to warn.</param>
+    /// <param name="survey">Whether to look for helms and docked ships again, or go by those last found.</param>
+    public void Sweep(bool crewedOnly = false, bool survey = true)
     {
         if (!_enabled)
         {
@@ -171,8 +193,15 @@ public sealed partial class CollisionWarningSystem : EntitySystem
         }
 
         _bounds.Clear();
-        CollectPilotedGrids();
-        CollectDockGroups();
+        if (survey || AnyHelmGone())
+        {
+            CollectPilotedGrids();
+            CollectDockGroups();
+        }
+
+        if (crewedOnly)
+            CollectCrewedGroups();
+        CollectMovers();
 
         // Every warning starts the pass unrenewed, and only a threat found below renews it. A ship that
         // drops out of the sweep entirely - console destroyed, system switched off - therefore cannot
@@ -184,12 +213,14 @@ public sealed partial class CollisionWarningSystem : EntitySystem
             warning.Threat = null;
         }
 
-        var shuttles = EntityQueryEnumerator<ShuttleComponent, TransformComponent, PhysicsComponent>();
         var calm = true;
 
-        while (shuttles.MoveNext(out var uid, out _, out var xform, out var physics))
+        foreach (var uid in _pilotedGrids.Keys)
         {
-            if (!_pilotedGrids.Contains(uid) || !_gridQuery.TryComp(uid, out var grid))
+            if (crewedOnly && !_crewedGroups.Contains(DockGroup(uid))
+                || !_shuttleQuery.HasComp(uid) || !_gridQuery.TryComp(uid, out var grid)
+                || !_xformQuery.TryComp(uid, out var xform) || !_physicsQuery.TryComp(uid, out var physics)
+                || Paused(uid))
                 continue;
 
             if (physics.LinearVelocity.LengthSquared() > SlowSpeed * SlowSpeed)
@@ -217,10 +248,12 @@ public sealed partial class CollisionWarningSystem : EntitySystem
     private void CollectDockGroups()
     {
         _dockGroups.Clear();
-        var docks = EntityQueryEnumerator<DockingComponent, TransformComponent>();
-        while (docks.MoveNext(out var dock, out var xform))
+        // Most ports are free, so nothing more is looked up until one is docked.
+        var docks = AllEntityQuery<DockingComponent>();
+        while (docks.MoveNext(out var uid, out var dock))
         {
-            if (!dock.Docked || dock.DockedWith is not { } with || !_xformQuery.TryComp(with, out var withXform))
+            if (!dock.Docked || dock.DockedWith is not { } with || !_xformQuery.TryComp(uid, out var xform)
+                || !_xformQuery.TryComp(with, out var withXform))
                 continue;
 
             var a = xform.ParentUid;
@@ -232,6 +265,27 @@ public sealed partial class CollisionWarningSystem : EntitySystem
             var rootB = DockGroup(b);
             if (rootA != rootB)
                 _dockGroups[rootB] = rootA;
+        }
+    }
+
+    /// <summary>Lists the moving grids of every map. Few move at once, so each ship checks them all rather than searching wide for them.</summary>
+    private void CollectMovers()
+    {
+        foreach (var movers in _movers.Values)
+        {
+            movers.Clear();
+        }
+
+        var grids = AllEntityQuery<MapGridComponent, PhysicsComponent>();
+        while (grids.MoveNext(out var uid, out _, out var physics))
+        {
+            if (physics.LinearVelocity == Vector2.Zero || !_xformQuery.TryComp(uid, out var xform)
+                || xform.MapUid == null || xform.MapUid == uid)
+                continue;
+
+            if (!_movers.TryGetValue(xform.MapID, out var movers))
+                _movers[xform.MapID] = movers = new List<Entity<TransformComponent, PhysicsComponent>>();
+            movers.Add((uid, xform, physics));
         }
     }
 
@@ -261,56 +315,68 @@ public sealed partial class CollisionWarningSystem : EntitySystem
         // only spins into another is not warned about.
         var ourBounds = GetBounds(uid, xform).Enlarged(_margin);
 
-        // The reach has to cover traffic closing on us as well as our own run, or a parked ship never
-        // sees the one bearing down on it. The allowance is what a threat is assumed to manage.
-        _candidates.Clear();
-        _mapManager.FindGridsIntersecting(xform.MapID,
-            ourBounds.Enlarged((speed + _threatSpeedAllowance) * _lookahead),
-            ref _candidates,
-            approx: true,
-            includeMap: false);
-
-        if (_candidates.Count == 0)
-            return null;
-
-        // Docking is not a collision, and neither is a ship already tied to ours.
-        var ourGroup = DockGroup(uid);
-
-        var ourCentre = ourBounds.Center;
         Threat? best = null;
 
-        foreach (var candidate in _candidates)
+        // What stands still can only be hit on our own run, and closes no faster than we fly.
+        if (speed >= _minimumClosingSpeed)
         {
-            var other = candidate.Owner;
+            _candidates.Clear();
+            _mapManager.FindGridsIntersecting(xform.MapID,
+                ourBounds.Union(ourBounds.Translated(velocity * _lookahead)),
+                ref _candidates,
+                approx: true,
+                includeMap: false);
 
-            if (other == uid || DockGroup(other) == ourGroup)
-                continue;
+            foreach (var candidate in _candidates)
+            {
+                _physicsQuery.TryComp(candidate, out var otherPhysics);
+                if (otherPhysics != null && otherPhysics.LinearVelocity != Vector2.Zero || !_xformQuery.TryComp(candidate, out var otherXform))
+                    continue;
 
-            if (!_xformQuery.TryComp(other, out var otherXform))
-                continue;
+                Consider(ship, ourBounds, (candidate.Owner, otherXform, otherPhysics), ref best);
+            }
+        }
 
-            _physicsQuery.TryComp(other, out var otherPhysics);
-            var otherVelocity = otherPhysics?.LinearVelocity ?? Vector2.Zero;
+        // The reach has to cover traffic closing on us as well as our own run, or a parked ship never
+        // sees the one bearing down on it. The allowance is what a threat is assumed to manage.
+        if (_movers.TryGetValue(xform.MapID, out var movers))
+        {
+            var reach = ourBounds.Enlarged((speed + _threatSpeedAllowance) * _lookahead);
+            foreach (var mover in movers)
+            {
+                if ((mover.Comp2.LinearVelocity - velocity).LengthSquared() < _minimumClosingSpeed * _minimumClosingSpeed
+                    || !reach.Intersects(GetBounds(mover, mover.Comp1)))
+                    continue;
 
-            // How the other hull moves as this ship sees it.
-            var approach = otherVelocity - velocity;
-            var closingSpeed = approach.Length();
-
-            if (closingSpeed < _minimumClosingSpeed || !WouldHurt(closingSpeed, physics, otherPhysics))
-                continue;
-
-            var otherBounds = GetBounds(other, otherXform);
-
-            if (TimeToContact(ourBounds, otherBounds, approach) is not { } time)
-                continue;
-
-            if (best != null && time >= best.Value.Time)
-                continue;
-
-            best = new Threat(other, time, closingSpeed, otherBounds.Center - ourCentre);
+                Consider(ship, ourBounds, (mover.Owner, mover.Comp1, mover.Comp2), ref best);
+            }
         }
 
         return best;
+    }
+
+    /// <summary>Takes another hull as the threat if this ship hits it sooner than the one found so far, hard enough to matter.</summary>
+    private void Consider(Entity<MapGridComponent, TransformComponent, PhysicsComponent> ship, Box2 ourBounds,
+        Entity<TransformComponent, PhysicsComponent?> other, ref Threat? best)
+    {
+        if (other.Owner == ship.Owner)
+            return;
+
+        // How the other hull moves as this ship sees it.
+        var approach = (other.Comp2?.LinearVelocity ?? Vector2.Zero) - ship.Comp3.LinearVelocity;
+        var closingSpeed = approach.Length();
+        if (closingSpeed < _minimumClosingSpeed)
+            return;
+
+        var otherBounds = GetBounds(other, other.Comp1);
+        if (TimeToContact(ourBounds, otherBounds, approach) is not { } time || best != null && time >= best.Value.Time)
+            return;
+
+        // Docking is not a collision, and neither is a ship already tied to ours.
+        if (!WouldHurt(closingSpeed, ship.Comp3, other.Comp2) || DockGroup(other) == DockGroup(ship))
+            return;
+
+        best = new Threat(other, time, closingSpeed, otherBounds.Center - ourBounds.Center);
     }
 
     /// <summary>
@@ -566,10 +632,47 @@ public sealed partial class CollisionWarningSystem : EntitySystem
 
         var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
 
-        while (consoles.MoveNext(out _, out _, out var xform))
+        while (consoles.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.GridUid is { } grid)
-                _pilotedGrids.Add(grid);
+                _pilotedGrids[grid] = uid;
+        }
+    }
+
+    /// <summary>Whether a helm of the last survey was lost or left its ship, so its alarm doesn't sound on without it.</summary>
+    private bool AnyHelmGone()
+    {
+        foreach (var (grid, helm) in _pilotedGrids)
+        {
+            if (!_xformQuery.TryComp(helm, out var xform) || xform.GridUid != grid || !HasComp<ShuttleConsoleComponent>(helm))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Finds the docked groups with a player aboard or at a helm. A ship docked to nothing is its own group.</summary>
+    private void CollectCrewedGroups()
+    {
+        _crewedGroups.Clear();
+
+        var actors = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (actors.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid is { } grid && !HasComp<GhostComponent>(uid))
+                _crewedGroups.Add(DockGroup(grid));
+        }
+
+        // Someone can fly a ship from off it, at a drone console. Its link is the one MoverController steers by.
+        var consoles = EntityQueryEnumerator<ShuttleConsoleComponent>();
+        while (consoles.MoveNext(out var uid, out var console))
+        {
+            if (console.SubscribedPilots.Count == 0)
+                continue;
+
+            var helm = TryComp<DroneConsoleComponent>(uid, out var drone) ? drone.Entity : uid;
+            if (_xformQuery.TryComp(helm, out var xform) && xform.GridUid is { } grid)
+                _crewedGroups.Add(DockGroup(grid));
         }
     }
 

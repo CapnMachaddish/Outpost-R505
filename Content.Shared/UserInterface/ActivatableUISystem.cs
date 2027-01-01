@@ -227,6 +227,7 @@ public sealed partial class ActivatableUISystem : EntitySystem
         if (aui.AdminOnly && !_adminManager.IsAdmin(user))
             return false;
 
+        WgReleaseStaleUser(uiEntity, aui); // WOLFGATE(PdaUi): a recorded user without the UI open no longer holds it
         if (aui.SingleUser && aui.CurrentSingleUser != null && user != aui.CurrentSingleUser)
         {
             var message = Loc.GetString("machine-already-in-use", ("machine", uiEntity));
@@ -235,7 +236,11 @@ public sealed partial class ActivatableUISystem : EntitySystem
             if (_uiSystem.IsUiOpen(uiEntity, aui.Key))
                 return true;
 
-            Log.Error($"Activatable UI has user without being opened? Entity: {ToPrettyString(uiEntity)}. User: {aui.CurrentSingleUser}, Key: {aui.Key}");
+            // WOLFGATE(PdaUi) START: a client only sees its own open interfaces, so it logged this whenever someone else had the UI
+            // Log.Error($"Activatable UI has user without being opened? Entity: {ToPrettyString(uiEntity)}. User: {aui.CurrentSingleUser}, Key: {aui.Key}");
+            if (_wgNet.IsServer)
+                Log.Error($"Activatable UI has user without being opened? Entity: {ToPrettyString(uiEntity)}. User: {aui.CurrentSingleUser}, Key: {aui.Key}");
+            // WOLFGATE END
         }
 
         // If we've gotten this far, fire a cancellable event that indicates someone is about to activate this.

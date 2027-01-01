@@ -1,7 +1,9 @@
 using Content.Client.Lobby;
 using Content.Client.UserInterface.Systems.Info;
+using Content.Shared._WG.StartupPopups;
 using Robust.Client.State;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 
 namespace Content.Client._WG.Roadmap;
@@ -12,6 +14,7 @@ namespace Content.Client._WG.Roadmap;
 /// </summary>
 public sealed partial class RoadmapUIController : UIController, IOnStateEntered<LobbyState>
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IStateManager _state = default!;
     [Dependency] private InfoUIController _info = default!;
@@ -46,8 +49,11 @@ public sealed partial class RoadmapUIController : UIController, IOnStateEntered<
 
     private void TryAutoOpen()
     {
-        if (_shown || !_rulesDecided || _info.RulesPopupOpen || _state.CurrentState is not LobbyState)
+        if (_shown || !_rulesDecided || _info.RulesPopupOpen || _state.CurrentState is not LobbyState ||
+            !WGStartupPopups.Allowed(_cfg))
+        {
             return;
+        }
 
         OpenRoadmap();
     }

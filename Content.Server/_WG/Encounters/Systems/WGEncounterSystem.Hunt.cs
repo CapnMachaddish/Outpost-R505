@@ -14,6 +14,8 @@ namespace Content.Server._WG.Encounters.Systems;
 
 public sealed partial class WGEncounterSystem
 {
+    [Dependency] private WGPlayerShipSystem _playerShips = default!;
+
     /// <summary>How far clear of its prey a raider flies before it jumps out.</summary>
     private const float RaidExit = 2500f;
 
@@ -74,6 +76,18 @@ public sealed partial class WGEncounterSystem
             HuntRecordFor(ship.Grid).Misses = 0;
             // The free hunter waits where it is and takes the next look to find other prey.
             _objectives.SetQueue(ship.Grid, ship.Group, new List<WGCrewObjective> { new() { Kind = WGCrewObjectiveKind.Hold } });
+            status = _objectives.QueueStatus(ship.Grid, ship.Group);
+        }
+
+        // A prey that turns out to be a new player's is let go before anyone boards it. One whose raid is flown is only
+        // being left behind, and that goes on.
+        if (ship.Prey is { } newcomer && SparesNewbie(ship, newcomer, ship.RaidEnds != null)
+            && (ship.Boarded != newcomer || CurrentOrder(ship) is WGCrewObjectiveKind.Loot or WGCrewObjectiveKind.Hold))
+        {
+            CallOffRun(ship, newcomer);
+            if (!free)
+                return false;
+
             status = _objectives.QueueStatus(ship.Grid, ship.Group);
         }
 
@@ -159,12 +173,19 @@ public sealed partial class WGEncounterSystem
                 return false;
 
             hunt.Misses = 0;
-            ship.Prey = NearestCrewedShip(ship.Grid, neutral: ship.NeutralCompanies);
+            ship.Prey = NearestCrewedShip(ship.Grid, neutral: ship.NeutralCompanies, boarding: true);
             if (ship.Prey is not { } found)
                 return true;
 
             prey = found;
             status = null;
+        }
+
+        // Asked again as the order to dock is given: a raid broken off above may have left nobody aboard.
+        if (status is null or "dock-failed" or "target-lost" && SparesNewbie(ship, prey, ship.RaidEnds != null))
+        {
+            CallOffRun(ship, prey);
+            return free;
         }
 
         // No orders yet, or the last run at the prey failed or lost it: go again.
@@ -173,6 +194,50 @@ public sealed partial class WGEncounterSystem
             return false;
 
         return true;
+    }
+
+    /// <summary>
+    /// Whether a ship is a new player's that this one may not board. Once its crew are aboard the tag changes nothing,
+    /// or a ship could shake off a raid by changing pilots. While <paramref name="raiding"/>, having been aboard counts:
+    /// hands carrying loot home don't end it.
+    /// </summary>
+    private bool SparesNewbie(WGEncounterShipState ship, EntityUid prey, bool raiding = false)
+    {
+        return _newbies.IsNewbieShip(prey) && !(raiding && ship.Landed == prey) && !PartyAboard(ship, prey);
+    }
+
+    /// <summary>Remembers that the crew have reached the ship they board.</summary>
+    private void NoteLanding(WGEncounterShipState ship, EntityUid prey)
+    {
+        if (ship.Landed != prey && PartyAboard(ship, prey))
+            ship.Landed = prey;
+    }
+
+    /// <summary>Drops a prey and holds, calling back guards on their way over and casting off first if docked with it.</summary>
+    private void CallOffRun(WGEncounterShipState ship, EntityUid prey)
+    {
+        Log.Info($"Encounter ship {ToPrettyString(ship.Grid)} lets {ToPrettyString(prey)} go: it is a new player's ship.");
+        ship.Prey = null;
+        HuntRecordFor(ship.Grid).Misses = 0;
+        if (ship.RaidEnds != null)
+        {
+            RecallBoardingParty(ship);
+            ship.RaidEnds = null;
+            ship.Boarded = null;
+            var crew = EntityQueryEnumerator<WGCrewComponent>();
+            while (crew.MoveNext(out var member))
+            {
+                if (member.Group == ship.Group)
+                    member.Pursues = true;
+            }
+        }
+
+        var queue = new List<WGCrewObjective>();
+        if (_docking.AreGridsDocked(ship.Grid, prey))
+            queue.Add(new WGCrewObjective { Kind = WGCrewObjectiveKind.Undock });
+
+        queue.Add(new WGCrewObjective { Kind = WGCrewObjectiveKind.Hold });
+        _objectives.SetQueue(ship.Grid, ship.Group, queue);
     }
 
     /// <summary>Orders a raid on a ship: dock and loot it, stay a while, cast off and fly clear.</summary>
@@ -199,6 +264,7 @@ public sealed partial class WGEncounterSystem
         {
             ship.RaidEnds = RaidLooting;
             ship.Boarded = prey;
+            ship.Landed = null;
             HuntRecordFor(ship.Grid).Misses = 0;
             // They are here to steal, not to clear the ship: nobody goes looking for a fight.
             var raiders = EntityQueryEnumerator<WGCrewComponent>();
@@ -214,9 +280,11 @@ public sealed partial class WGEncounterSystem
             }
 
             SendBoardingParty(ship, prey);
+            NoteLanding(ship, prey);
             return;
         }
 
+        NoteLanding(ship, prey);
         if (ship.RaidEnds == RaidLooting)
         {
             if (CurrentOrder(ship) != WGCrewObjectiveKind.Loot)
@@ -276,9 +344,12 @@ public sealed partial class WGEncounterSystem
     /// <summary>Whether any of the ship's crew are alive aboard the ship it boarded.</summary>
     private bool PartyAboard(WGEncounterShipState ship)
     {
-        if (ship.Boarded is not { } prey || TerminatingOrDeleted(prey))
-            return false;
+        return ship.Boarded is { } prey && !TerminatingOrDeleted(prey) && PartyAboard(ship, prey);
+    }
 
+    /// <summary>Whether any of the ship's crew are alive aboard another ship.</summary>
+    private bool PartyAboard(WGEncounterShipState ship, EntityUid prey)
+    {
         var crew = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
         while (crew.MoveNext(out var uid, out var member, out var xform))
         {
@@ -435,21 +506,19 @@ public sealed partial class WGEncounterSystem
         return false;
     }
 
-    /// <summary>Whether a grid is a station: a station member without a deed, or a grid that becomes one; a ship flying the flag is not.</summary>
+    /// <summary>Whether a grid is a station; see <see cref="WGPlayerShipSystem.IsStation"/>.</summary>
     private bool IsStationGrid(EntityUid grid)
     {
-        return HasComp<Content.Shared.Station.Components.StationMemberComponent>(grid)
-               && !HasComp<Content.Shared._NF.Shipyard.Components.ShuttleDeedComponent>(grid)
-               || HasComp<Content.Server.Station.Components.BecomesStationComponent>(grid);
+        return _playerShips.IsStation(grid);
     }
 
     /// <summary>
     /// The nearest ship on the same map with a living player aboard, within <paramref name="range"/>: not part of an
     /// encounter, not a station or outpost or docked to one, not one this hunter has given up on and none of
-    /// <paramref name="except"/>.
+    /// <paramref name="except"/>. With <paramref name="boarding"/>, nor a new player's ship.
     /// </summary>
     private EntityUid? NearestCrewedShip(EntityUid hunter, float range = float.MaxValue, ICollection<EntityUid>? except = null,
-        List<string>? neutral = null)
+        List<string>? neutral = null, bool boarding = false)
     {
         var shunned = _huntRecords.TryGetValue(hunter, out var hunt) ? hunt.Shunned : null;
         var here = _transform.GetMapCoordinates(hunter);
@@ -460,8 +529,8 @@ public sealed partial class WGEncounterSystem
         {
             if (xform.GridUid is not { } grid || grid == hunter || xform.MapID != here.MapId
                 || HasComp<GhostComponent>(uid) || _mobs.IsDead(uid) || HasComp<WGEncounterGridComponent>(grid)
-                || HasComp<Content.Shared.Station.Components.StationMemberComponent>(grid)
-                && !HasComp<Content.Shared._NF.Shipyard.Components.ShuttleDeedComponent>(grid)
+                || !_playerShips.IsPlayerShip(grid)
+                || boarding && _newbies.IsNewbieShip(grid)
                 || DockedAtStation(grid)
                 || _stealth.ShipUnseen(grid)
                 || shunned != null && shunned.Contains(grid)
@@ -499,13 +568,21 @@ public sealed partial class WGEncounterSystem
             if (xform.GridUid != grid || dock.DockedWith is not { } other || Transform(other).GridUid is not { } alongside)
                 continue;
 
-            var station = IsStationGrid(alongside);
-            var flag = WGCompanyFamily.Of(CompOrNull<CompanyComponent>(alongside)?.CompanyName.Id);
-            if (station && flag.Length > 0 && neutral.Any(company => WGCompanyFamily.Of(company) == flag))
+            if (IsNeutralStation(alongside, neutral))
                 return true;
         }
 
         return false;
+    }
+
+    /// <summary>Whether a grid is a station that flies one of the neutral companies' flags.</summary>
+    public bool IsNeutralStation(EntityUid grid, List<string> neutral)
+    {
+        if (!IsStationGrid(grid))
+            return false;
+
+        var flag = WGCompanyFamily.Of(CompOrNull<CompanyComponent>(grid)?.CompanyName.Id);
+        return flag.Length > 0 && neutral.Any(company => WGCompanyFamily.Of(company) == flag);
     }
 
     /// <summary>A hunter's record, made on first use; records of hunters that are gone are dropped then.</summary>

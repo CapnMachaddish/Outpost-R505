@@ -34,9 +34,9 @@ public sealed class WGNetTrafficTest
 
         await server.WaitAssertion(() =>
         {
-            var viewer = em.SpawnEntity(null, map.MapCoords);
+            var viewer = em.Spawn(null, map.MapCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
-            shell = em.SpawnEntity("57mmBulletHE", new MapCoordinates(new Vector2(5, 0), map.MapId));
+            shell = em.Spawn("57mmBulletHE", new MapCoordinates(new Vector2(5, 0), map.MapId));
             shellNet = em.GetNetEntity(shell);
             Assert.That(em.HasComponent<WGNetShellComponent>(shell), "An unguided ship shell is kept off the network.");
             var vis = em.GetComponent<VisibilityComponent>(shell);
@@ -61,6 +61,27 @@ public sealed class WGNetTrafficTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A hacking dart is an item that is its own projectile; it is never hidden like a shell.</summary>
+    [Test]
+    public async Task HarpoonDartIsNotHidden()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var dart = em.Spawn("WGHackDart", map.MapCoords);
+            Assert.That(em.HasComponent<WGNetShellComponent>(dart), Is.False, "A dart is not an off-network shell.");
+            var hidden = em.TryGetComponent<VisibilityComponent>(dart, out var vis)
+                && (vis.Layer & WGNetTraffic.NeverSentLayer) != 0;
+            Assert.That(hidden, Is.False, "A dart is not on the layer no eye sees.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A player watching through a far camera is told of shells by the camera, not by where they stand.</summary>
     [Test]
     public async Task ShellReachesAPlayerWatchingThroughACamera()
@@ -74,12 +95,12 @@ public sealed class WGNetTrafficTest
 
         await server.WaitAssertion(() =>
         {
-            var viewer = em.SpawnEntity(null, map.MapCoords);
+            var viewer = em.Spawn(null, map.MapCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
             var far = new MapCoordinates(new Vector2(20000, 0), map.MapId);
-            var camera = em.SpawnEntity(null, far);
+            var camera = em.Spawn(null, far);
             server.System<Robust.Server.GameObjects.ViewSubscriberSystem>().AddViewSubscriber(camera, pair.Player!);
-            var shell = em.SpawnEntity("57mmBulletHE", far);
+            var shell = em.Spawn("57mmBulletHE", far);
             server.System<SharedPhysicsSystem>().SetLinearVelocity(shell, new Vector2(1, 0),
                 body: em.GetComponent<PhysicsComponent>(shell));
         });
@@ -105,7 +126,7 @@ public sealed class WGNetTrafficTest
 
         await server.WaitAssertion(() =>
         {
-            var viewer = em.SpawnEntity(null, map.MapCoords);
+            var viewer = em.Spawn(null, map.MapCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
             server.System<ExplosionSystem>().QueueExplosion(map.GridCoords.ToMap(em, server.System<SharedTransformSystem>()),
                 "Default", 18, 2, 2, null, maxTileBreak: 0);
@@ -146,7 +167,7 @@ public sealed class WGNetTrafficTest
         DamageSpecifier blunt = default!;
         await server.WaitAssertion(() =>
         {
-            wall = em.SpawnEntity("WallSolid", map.GridCoords);
+            wall = em.SpawnAttachedTo("WallSolid", map.GridCoords);
             Assert.That(em.GetComponent<TransformComponent>(wall).Anchored, "Only anchored structures are held back.");
             blunt = new DamageSpecifier(server.ProtoMan.Index<DamageTypePrototype>("Blunt"), 1);
             server.System<DamageableSystem>().TryChangeDamage(wall, blunt, true);

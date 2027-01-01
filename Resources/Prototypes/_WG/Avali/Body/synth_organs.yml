@@ -1,0 +1,26 @@
+# Bio-synthetic Avali organs for the medical biofabricator. The human-shaped bio-synthetics metabolise as a human, so
+# an Avali given one is poisoned by its own medicine; these keep the Avali metabolizer types.
+
+- type: entity
+  parent: OrganAvaliHeart
+  id: WGBioSynthAvaliHeart
+  name: bio-synthetic avali heart
+  description: A grown avali heart. It metabolises as an avali's own does, amoxla included.
+
+- type: entity
+  parent: OrganAvaliLungs
+  id: WGBioSynthAvaliLungs
+  name: bio-synthetic avali lungs
+  description: Grown avali lungs. They breathe ammonia as an avali's own do.
+
+- type: entity
+  parent: OrganAvaliLiver
+  id: WGBioSynthAvaliLiver
+  name: bio-synthetic avali liver
+  description: A grown avali liver.
+
+- type: entity
+  parent: OrganAvaliStomach
+  id: WGBioSynthAvaliStomach
+  name: bio-synthetic avali stomach
+  description: A grown avali stomach.

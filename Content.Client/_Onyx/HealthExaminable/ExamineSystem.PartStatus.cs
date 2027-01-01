@@ -1,6 +1,7 @@
 // WOLFGATE(Wolfmed): ported from Onyx for Wolfmed.
 using System.Text;
 using Content.Client._Onyx.HealthExaminable;
+using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -102,7 +103,7 @@ public sealed partial class ExamineSystem
             HorizontalExpand = false,
             HorizontalAlignment = Control.HAlignment.Left,
         };
-        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup),
+        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup).DropStrayClosings(), // WOLFGATE(MarkupTags): a piece may close a tag from the one before
         [
             typeof(BoldItalicTag),
             typeof(BoldTag),

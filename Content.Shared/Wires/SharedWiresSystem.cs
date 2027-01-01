@@ -112,6 +112,7 @@ public abstract partial class SharedWiresSystem : EntitySystem
             Text = Loc.GetString("wires-panel-verb-view-panel"),
             Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/screwdriver.png")),
             Act = () => OpenUserInterface(ent, actor),
+            Priority = -1, // WOLFGATE: an open panel took alt-click from the machine's own verb, such as ejecting a beaker
         };
 
         args.Verbs.Add(verb);

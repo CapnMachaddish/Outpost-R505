@@ -1,5 +1,6 @@
 wg-planet-scan-tag = SANCTIONED
 wg-planet-scan-tag-unsanctioned = UNSANCTIONED
+wg-planet-scan-tag-quarantined = QUARANTINED
 wg-planet-scan-tag-body = NO SURFACE
 wg-planet-scan-range = Range
 wg-planet-scan-metres = {$metres} m
@@ -7,6 +8,8 @@ wg-planet-scan-kilometres = {$kilometres} km
 wg-planet-scan-no-surface = No landing surface charted.
 wg-planet-scan-gravity = Gravity
 wg-planet-scan-gravity-value = {$gravity} g
+wg-planet-scan-lift = Ship's lift
+wg-planet-scan-lift-value = {$percent}% of weight
 wg-planet-scan-air = Air
 wg-planet-scan-air-breathable = {$pressure} kPa, breathable
 wg-planet-scan-air-unbreathable = {$pressure} kPa, unbreathable
@@ -26,6 +29,7 @@ wg-planet-scan-site-kind = {$kind ->
     [Camp] Camps
     [Wreck] Wrecks
     [Depot] Cargo depots
+    [Hive] Xenonid hives
    *[other] Unidentified
 }
 wg-planet-scan-depot = {$depot}: land on its berths

@@ -167,7 +167,7 @@ public sealed class VehicleCompatTest
         {
             Entity<FixturesComponent?, PhysicsComponent?> Spawn(string prototype, float x)
             {
-                var uid = entMan.SpawnEntity(prototype, new MapCoordinates(new Vector2(x, 0), map.MapId));
+                var uid = entMan.Spawn(prototype, new MapCoordinates(new Vector2(x, 0), map.MapId));
                 return (uid, entMan.GetComponent<FixturesComponent>(uid), entMan.GetComponent<PhysicsComponent>(uid));
             }
 
@@ -219,10 +219,10 @@ public sealed class VehicleCompatTest
         await server.WaitPost(() =>
         {
             maps.CreateMap(out other);
-            puller = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            crate = entMan.SpawnEntity("CrateGeneric", map.GridCoords);
-            bystander = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            holder = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            puller = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            crate = entMan.SpawnAttachedTo("CrateGeneric", map.GridCoords);
+            bystander = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            holder = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await server.WaitRunTicks(5);
 

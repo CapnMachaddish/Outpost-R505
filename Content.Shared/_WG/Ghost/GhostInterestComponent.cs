@@ -2,7 +2,7 @@ namespace Content.Shared._WG.Ghost;
 
 /// <summary>
 /// Lists the entity under Points of Interest in the ghost orbit menu.
-/// Singularities, tesla balls, nukes, the disk, rifts and anomalies are picked up without it.
+/// Singularities, tesla balls, nukes, the disk and rifts are picked up without it.
 /// </summary>
 [RegisterComponent]
 public sealed partial class GhostInterestComponent : Component

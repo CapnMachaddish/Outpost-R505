@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server._WG.Remade.Holds;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.ArmorSpecialization;
-using Content.Shared._WG.SoftShield;
+using Content.Shared._Mono.PersonalShield;
 using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
@@ -33,8 +34,8 @@ public sealed class WGArmorSpecializationTest
 
     private static EntityUid Wear(IEntityManager entities, MapCoordinates coords, string suit)
     {
-        var human = entities.SpawnEntity("MobHuman", coords);
-        var item = entities.SpawnEntity(suit, coords);
+        var human = entities.Spawn("MobHuman", coords);
+        var item = entities.Spawn(suit, coords);
         Assert.That(entities.System<InventorySystem>().TryEquip(human, item, "outerClothing", silent: true, force: true), Is.True, suit);
         return human;
     }
@@ -58,7 +59,7 @@ public sealed class WGArmorSpecializationTest
         {
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var bare = entities.SpawnEntity("MobHuman", coords);
+            var bare = entities.Spawn("MobHuman", coords);
             var lined = Wear(entities, coords, "ClothingOuterHardsuitAshen");
 
             rules.ForcedRoll = 0f;
@@ -66,7 +67,7 @@ public sealed class WGArmorSpecializationTest
             {
                 foreach (var body in new[] { bare, lined })
                 {
-                    var bullet = entities.SpawnEntity("Bullet9x19mmFMJ", coords);
+                    var bullet = entities.Spawn("Bullet9x19mmFMJ", coords);
                     var hit = new DamageSpecifier();
                     hit.DamageDict["Piercing"] = FixedPoint2.New(60);
                     entities.System<DamageableSystem>().TryChangeDamage(body, hit, origin: bare, tool: bullet,
@@ -80,6 +81,54 @@ public sealed class WGArmorSpecializationTest
 
             Assert.That(HasWound(entities, bare, "WGWolfmedLodgedRoundWound"), Is.True, "Without a liner the round lodges.");
             Assert.That(HasWound(entities, lined, "WGWolfmedLodgedRoundWound"), Is.False, "The CV-32's spall liner stops it.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A spall liner stops most fragments, not all: a high enough roll lets a pellet's shrapnel through.</summary>
+    [Test]
+    public async Task SpallLinerLetsSomeFragmentsThrough()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var rules = entities.System<WolfmedWoundRuleSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            entities.System<SharedMapSystem>().CreateMap(out var mapId);
+            var coords = new MapCoordinates(0, 0, mapId);
+
+            var probe = Wear(entities, coords, "ClothingOuterHardsuitAshen");
+            var attempt = new WolfmedWoundRuleAttemptEvent(Part(entities, probe, BodyPartType.Torso),
+                "WGWolfmedShrapnelWound", FixedPoint2.New(11));
+            entities.EventBus.RaiseLocalEvent(probe, ref attempt);
+            Assert.That(attempt.Cancelled, Is.False, "The liner still refuses shrapnel outright.");
+            Assert.That(attempt.StopChance, Is.GreaterThan(0.5f).And.LessThan(1f), "The liner's stop chance isn't high but short of certain.");
+
+            bool Shot(float roll)
+            {
+                var body = Wear(entities, coords, "ClothingOuterHardsuitAshen");
+                var pellet = entities.Spawn("Pellet12_gauge", coords);
+                var hit = new DamageSpecifier();
+                hit.DamageDict["Piercing"] = FixedPoint2.New(11);
+                rules.ForcedRoll = roll;
+                try
+                {
+                    entities.System<DamageableSystem>().TryChangeDamage(body, hit, origin: probe, tool: pellet,
+                        targetPart: TargetBodyPart.Torso);
+                }
+                finally
+                {
+                    rules.ForcedRoll = null;
+                }
+
+                return HasWound(entities, body, "WGWolfmedShrapnelWound");
+            }
+
+            Assert.That(Shot(0f), Is.False, "The liner let shrapnel through on a low roll.");
+            Assert.That(Shot((attempt.StopChance + 1f) / 2f), Is.True, "Shrapnel never gets past the liner.");
         });
 
         await pair.CleanReturnAsync();
@@ -110,7 +159,7 @@ public sealed class WGArmorSpecializationTest
             entities.EventBus.RaiseLocalEvent(commissar, ref concussion);
             Assert.That(concussion.Cancelled, Is.True, "The commissar can't be concussed.");
 
-            var bare = entities.SpawnEntity("MobHuman", coords);
+            var bare = entities.Spawn("MobHuman", coords);
             var untouched = new WolfmedWoundRuleAttemptEvent(Part(entities, bare, BodyPartType.Head),
                 "WGWolfmedConcussionWound", FixedPoint2.New(80));
             entities.EventBus.RaiseLocalEvent(bare, ref untouched);
@@ -147,7 +196,29 @@ public sealed class WGArmorSpecializationTest
             Assert.That(Severs(basilisk, 30), Is.False, "The CV-280 holds against a 30-damage hit.");
             Assert.That(Severs(basilisk, 45), Is.True, "A 45-damage hit breaks through its 40 limit.");
 
-            Assert.That(Severs(entities.SpawnEntity("MobHuman", coords), 30), Is.True, "Without armour the limb goes.");
+            Assert.That(Severs(entities.Spawn("MobHuman", coords), 30), Is.True, "Without armour the limb goes.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The Remade pull limbs off without a hit, so a limb lock holds whatever its breakthrough (report 2488).</summary>
+    [TestCase("ClothingOuterHardsuitJuggernaut")]
+    [TestCase("ClothingOuterHardsuitTarkhan")]
+    public async Task LimbLockStopsRemadePullingLimbsOff(string suit)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            entities.System<SharedMapSystem>().CreateMap(out var mapId);
+            var coords = new MapCoordinates(0, 0, mapId);
+            var holds = entities.System<WGRemadeHoldSystem>();
+
+            Assert.That(holds.TakeLimb(Wear(entities, coords, suit)), Is.Null, "A locked limb was pulled off.");
+            Assert.That(holds.TakeLimb(entities.Spawn("MobHuman", coords)), Is.Not.Null, "Without armour a limb comes off.");
         });
 
         await pair.CleanReturnAsync();
@@ -167,7 +238,7 @@ public sealed class WGArmorSpecializationTest
             var relief = entities.System<WolfmedPainReliefSystem>();
 
             var scout = Wear(entities, coords, "ClothingOuterHardsuitUsspM10");
-            var bare = entities.SpawnEntity("MobHuman", coords);
+            var bare = entities.Spawn("MobHuman", coords);
             Assert.That(relief.GetRelief(scout) - relief.GetRelief(bare), Is.EqualTo(15f).Within(0.01f));
         });
 
@@ -237,7 +308,7 @@ public sealed class WGArmorSpecializationTest
     }
 
     [Test]
-    public async Task LastHardShieldsAreSoft()
+    public async Task RetiredShieldSuitsCarrySpecializations()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -246,8 +317,57 @@ public sealed class WGArmorSpecializationTest
 
         await server.WaitAssertion(() =>
         {
-            foreach (var id in new[] { "ClothingOuterHardsuitViperGroupShield", "ClothingOuterHardsuitUIEnforcerMKII" })
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<WGSoftShieldComponent>(out _, factory), Is.True, id);
+            // The M92-X and MEDUSA keep built-in shields on the energy shield rules; WGEnergyShieldTest covers them.
+            var suits = new (string Id, string Specialization)[]
+            {
+                ("ClothingOuterHardsuitAshenElite", "WGBlastLiner"),
+                ("ClothingOuterHardsuitAshenElite", "WGAutoTourniquet"),
+                ("ClothingOuterHardsuitUIEnforcerMKII", "WGWoundWard"),
+            };
+
+            foreach (var (id, specialization) in suits)
+            {
+                var proto = prototypes.Index<EntityPrototype>(id);
+                Assert.That(proto.TryComp<PersonalShieldComponent>(out _, factory), Is.False, $"{id} still has a suit shield");
+                Assert.That(proto.Components.ContainsKey(specialization), Is.True, $"{id} lacks {specialization}");
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Each main faction has a combat suit that clamps or prevents arterial bleeds.</summary>
+    [Test]
+    public async Task EveryFactionHasABleedSuit()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+        var factory = server.ResolveDependency<IComponentFactory>();
+
+        await server.WaitAssertion(() =>
+        {
+            var suits = new[]
+            {
+                "ClothingOuterHardsuitM82b", // TSF
+                "ClothingOuterHardsuitPDVMedic", // PDV
+                "ClothingOuterHardsuitAshenElite", // PDV
+                "ClothingOuterHardsuitViperGroupStandard", // VG
+                "ClothingOuterHardsuitUsspM10", // USSP
+                "ClothingOuterHardsuitUIEnforcerMKII", // UI
+            };
+
+            Assert.Multiple(() =>
+            {
+                foreach (var id in suits)
+                {
+                    var proto = prototypes.Index<EntityPrototype>(id);
+                    var tourniquet = proto.TryComp<WGAutoTourniquetComponent>(out _, factory);
+                    var gel = proto.TryComp<WGWoundWardComponent>(out var ward, factory) &&
+                              ward.Blocks.Contains("WGWolfmedArterialBleedWound");
+                    Assert.That(tourniquet || gel, Is.True, $"{id} has neither an auto-tourniquet nor trauma gel");
+                }
+            });
         });
 
         await pair.CleanReturnAsync();
@@ -341,8 +461,8 @@ public sealed class WGArmorSpecializationTest
         {
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             medic = Wear(entities, new MapCoordinates(0, 0, mapId), "ClothingOuterHardsuitVoidParamed");
-            patient = entities.SpawnEntity("MobHuman", new MapCoordinates(0.5f, 0, mapId));
-            pack = entities.SpawnEntity("Bloodpack", new MapCoordinates(0, 0, mapId));
+            patient = entities.Spawn("MobHuman", new MapCoordinates(0.5f, 0, mapId));
+            pack = entities.Spawn("Bloodpack", new MapCoordinates(0, 0, mapId));
             Assert.That(entities.System<InventorySystem>().TryGetSlotEntity(medic, "outerClothing", out var worn), Is.True);
             suit = worn!.Value;
 
@@ -408,7 +528,7 @@ public sealed class WGArmorSpecializationTest
         {
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var bare = entities.SpawnEntity("MobHuman", coords);
+            var bare = entities.Spawn("MobHuman", coords);
 
             var paramedic = Wear(entities, coords, "ClothingOuterHardsuitVoidParamed");
             var steady = new WolfmedSteadyHandsEvent();
@@ -444,7 +564,7 @@ public sealed class WGArmorSpecializationTest
             Assert.That(bruise.Cancelled, Is.True, "Explosions can't bruise organs under a blast liner.");
 
             var chief = Wear(entities, coords, "ClothingOuterHardsuitEngineeringWhite");
-            var carried = entities.SpawnEntity("Crowbar", coords);
+            var carried = entities.Spawn("Crowbar", coords);
             entities.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(chief, carried);
             var specs = entities.System<WGCivilianSpecializationSystem>();
             Assert.That(specs.ShieldsFromEmp(chief), Is.True, "An EMP-hardened suit shields its wearer.");
@@ -497,8 +617,8 @@ public sealed class WGArmorSpecializationTest
             Assert.That(sunk.Float(), Is.EqualTo(unsunk.Float() * 0.5f).Within(0.2f), "The rad sink takes half.");
 
             var blunt = new DamageSpecifier { DamageDict = { ["Blunt"] = FixedPoint2.New(20) } };
-            var carp = entities.SpawnEntity("MobCarp", coords);
-            var person = entities.SpawnEntity("MobHuman", coords);
+            var carp = entities.Spawn("MobCarp", coords);
+            var person = entities.Spawn("MobHuman", coords);
             var byPerson = damageable.TryChangeDamage(Wear(entities, coords, "ClothingOuterHardsuitGoliath"), blunt, origin: person)
                 ?.GetTotal() ?? FixedPoint2.Zero;
             var byCarp = damageable.TryChangeDamage(Wear(entities, coords, "ClothingOuterHardsuitGoliath"), blunt, origin: carp)
@@ -563,7 +683,7 @@ public sealed class WGArmorSpecializationTest
             }
 
             var bare = new Content.Shared.Slippery.SlipAttemptEvent();
-            entities.EventBus.RaiseLocalEvent(entities.SpawnEntity("MobHuman", coords), bare);
+            entities.EventBus.RaiseLocalEvent(entities.Spawn("MobHuman", coords), bare);
             Assert.That(bare.NoSlip, Is.False);
         });
 
@@ -606,7 +726,7 @@ public sealed class WGArmorSpecializationTest
                 return before - OrganHealth(human);
             }
 
-            Assert.That(OrganLoss(entities.SpawnEntity("MobHuman", coords), true), Is.GreaterThan(FixedPoint2.Zero),
+            Assert.That(OrganLoss(entities.Spawn("MobHuman", coords), true), Is.GreaterThan(FixedPoint2.Zero),
                 "A blast reaches a bare body's organs.");
             Assert.That(OrganLoss(Wear(entities, coords, "ClothingOuterHardsuitMaxim"), true), Is.EqualTo(FixedPoint2.Zero),
                 "A blast liner keeps it off the organs.");
@@ -632,9 +752,9 @@ public sealed class WGArmorSpecializationTest
             // instantly, leaving no do-after to measure.
             double PryDelay(EntityUid user, float y)
             {
-                var crowbar = entities.SpawnEntity("Crowbar", new MapCoordinates(0, y, mapId));
+                var crowbar = entities.Spawn("Crowbar", new MapCoordinates(0, y, mapId));
                 Assert.That(entities.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(user, crowbar), Is.True);
-                var door = entities.SpawnEntity("Airlock", new MapCoordinates(0.8f, y, mapId));
+                var door = entities.Spawn("Airlock", new MapCoordinates(0.8f, y, mapId));
                 entities.GetComponent<Content.Shared.Prying.Components.PryingComponent>(crowbar).InstaPry = false;
                 Assert.That(entities.System<Content.Shared.Prying.Systems.PryingSystem>().TryPry(door, user, out _, crowbar), Is.True);
                 var doAfters = entities.GetComponent<Content.Shared.DoAfter.DoAfterComponent>(user).DoAfters;
@@ -642,7 +762,7 @@ public sealed class WGArmorSpecializationTest
                 return doAfters.Values.First().Args.Delay.TotalSeconds;
             }
 
-            var plain = PryDelay(entities.SpawnEntity("MobHuman", new MapCoordinates(0, 0, mapId)), 0f);
+            var plain = PryDelay(entities.Spawn("MobHuman", new MapCoordinates(0, 0, mapId)), 0f);
             var servo = PryDelay(Wear(entities, new MapCoordinates(0, 5, mapId), "ClothingOuterHardsuitEngineering"), 5f);
             Assert.That(servo, Is.EqualTo(plain / 1.25).Within(0.01), "Servo assist speeds prying like other tool work.");
         });
@@ -663,7 +783,7 @@ public sealed class WGArmorSpecializationTest
         {
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             var medic = Wear(entities, new MapCoordinates(0, 0, mapId), "ClothingOuterHardsuitVoidParamed");
-            patient = entities.SpawnEntity("MobHuman", new MapCoordinates(0.5f, 0, mapId));
+            patient = entities.Spawn("MobHuman", new MapCoordinates(0.5f, 0, mapId));
             Assert.That(entities.System<InventorySystem>().TryGetSlotEntity(medic, "outerClothing", out var worn), Is.True);
             suit = worn!.Value;
 
@@ -702,7 +822,7 @@ public sealed class WGArmorSpecializationTest
             speed.RefreshMovementSpeedModifiers(hauler);
             var suitOnly = entities.GetComponent<Content.Shared.Movement.Components.MovementSpeedModifierComponent>(hauler)
                 .WalkSpeedModifier;
-            var crate = entities.SpawnEntity("CrateGenericSteel", coords);
+            var crate = entities.Spawn("CrateGenericSteel", coords);
             Assert.That(entities.System<Content.Shared.Movement.Pulling.Systems.PullingSystem>().TryStartPull(hauler, crate),
                 Is.True);
             speed.RefreshMovementSpeedModifiers(hauler);

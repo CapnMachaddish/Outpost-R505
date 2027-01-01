@@ -187,20 +187,24 @@
     requires:
     - TauCetiBasic
 
+# WOLFGATE(Species) START: renames and localizes the Siik'qara translator implant
 - type: entity
   parent: BaseSubdermalImplant
-  id: SiikMaasTranslatorImplant
-  name: siik'maas translator implant
-  description: Lets the user speak and understand Siik'maas. # Mono
+  id: SiikQaraTranslatorImplant
+  name: wg-siik-qara-translator-implant-name
+  description: wg-siik-qara-translator-implant-description
   categories: [ HideSpawnMenu ]
   components:
   - type: TranslatorImplant
     understood:
-    - SiikMaas
+    - SiikQara
+    - SiikTajr
     spoken:
-    - SiikMaas
+    - SiikQara
+    - SiikTajr
     requires:
     - TauCetiBasic
+# WOLFGATE END
 
 - type: entity
   parent: BaseSubdermalImplant

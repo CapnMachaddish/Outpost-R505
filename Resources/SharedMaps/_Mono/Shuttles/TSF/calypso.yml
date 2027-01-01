@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 08/17/2026 12:40:33
-  entityCount: 1013
+  entityCount: 1015
 maps: []
 grids:
 - 1
@@ -4952,17 +4952,13 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -6.5,-21.5
       parent: 1
-- proto: GunneryServerHigh
+- proto: GunneryServerUltra
   entities:
-  - uid: 156
+  - uid: 1016
     components:
     - type: Transform
       pos: -3.5,-17.5
       parent: 1
-    - type: Battery
-      startingCharge: 0
-    - type: ApcPowerReceiver
-      powerLoad: 20
 - proto: GyroscopeNfsd
   entities:
   - uid: 144
@@ -5005,6 +5001,14 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 6.5,-8.5
+      parent: 1
+- proto: HardpointBallisticSuperlight
+  entities:
+  - uid: 1014
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 5.5,-3.5
       parent: 1
 - proto: HardpointMissileLight
   entities:
@@ -6716,6 +6720,14 @@ entities:
     components:
     - type: Transform
       pos: -0.5,0.5
+      parent: 1
+- proto: WeaponTurretFlare
+  entities:
+  - uid: 1015
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 5.5,-3.5
       parent: 1
 - proto: WeaponTurretL85Autocannon
   entities:

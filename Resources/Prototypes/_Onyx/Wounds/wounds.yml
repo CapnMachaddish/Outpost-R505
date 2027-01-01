@@ -36,6 +36,7 @@
     - WGWolfmedArterialBleedWound
     - WGWolfmedTendonCutWound
     - WGWolfmedAvulsionWound
+    - WGWolfmedClawLacerationWound # WOLFGATE(Wolfmed): raking claws, created only by wolfmedWoundRule
     # WOLFGATE(Wolfmed): W3: blunt trauma wounds, also created only by wolfmedWoundRule.
     - WGWolfmedCrushInjuryWound
     - WGWolfmedConcussionWound
@@ -59,6 +60,10 @@
       Hand: 0.01
       Leg: 0.02
       Foot: 0.01
+      # WOLFGATE(InnateOrgans) START: picked organs can sit in these parts
+      Tail: 0.02
+      Segment: 0.02
+      # WOLFGATE END
     maxAffected: 2
 
 - type: bodyPartProfile
@@ -141,6 +146,14 @@
       Head: 0.05
       # WOLFGATE(Wolfmed): D9: Chest 0.04 + Groin 0.04 -> Torso 0.04 (see IpcBodyPartProfile above).
       Torso: 0.04
+      # WOLFGATE(InnateOrgans) START: a picked organ can sit in a limb, where without a chance nothing could hurt it
+      Arm: 0.02
+      Hand: 0.01
+      Leg: 0.02
+      Foot: 0.01
+      Tail: 0.02
+      Segment: 0.02
+      # WOLFGATE END
 
 - type: bodyPartProfile
   id: CyberneticBodyPartProfile
@@ -172,6 +185,8 @@
     - WGWolfmedShortCircuitWound
     - WGWolfmedServoDamageWound
     - WGWolfmedOverheatingWound
+    # WOLFGATE(Augments): a plated chest is opened up like a chassis. Created only by WolfmedEviscerationSystem.
+    - WGWolfmedChassisBreachWound
   # WOLFGATE(Wolfmed): no organDamage block on Onyx's original either - nothing to fold.
 
 - type: bodyPartProfile
@@ -204,6 +219,14 @@
       Head: 0.05
       # WOLFGATE(Wolfmed): D9: Chest 0.04 + Groin 0.04 -> Torso 0.04 (see IpcBodyPartProfile above).
       Torso: 0.04
+      # WOLFGATE(InnateOrgans) START: a picked organ can sit in a limb, where without a chance nothing could hurt it
+      Arm: 0.02
+      Hand: 0.01
+      Leg: 0.02
+      Foot: 0.01
+      Tail: 0.02
+      Segment: 0.02
+      # WOLFGATE END
 
 - type: fractureProfile
   id: OrganicFractureProfile
@@ -587,21 +610,21 @@
       severity: 0
       behaviors:
       - !type:WoundPainBehavior
-        painPerSeverity: 0.8
+        painPerSeverity: 1.2 # WOLFGATE(Wolfmed): was 0.8; heat wounds hurt more than gunshots
         minSeverity: 10
     Moderate:
       name: wound-stage-moderate
       severity: 25
       behaviors:
       - !type:WoundPainBehavior
-        painPerSeverity: 0.8
+        painPerSeverity: 1.2 # WOLFGATE(Wolfmed): was 0.8; heat wounds hurt more than gunshots
         minSeverity: 10
     Severe:
       name: wound-stage-severe
       severity: 50
       behaviors:
       - !type:WoundPainBehavior
-        painPerSeverity: 0.8
+        painPerSeverity: 1.2 # WOLFGATE(Wolfmed): was 0.8; heat wounds hurt more than gunshots
         minSeverity: 10
       # WOLFGATE(Wolfmed): playtest 2: burned hands are slow, never switched off (WolfmedLimbIntegrity).
       - !type:WolfmedLimbPenaltyBehavior
@@ -611,7 +634,7 @@
       severity: 80
       behaviors:
       - !type:WoundPainBehavior
-        painPerSeverity: 0.8
+        painPerSeverity: 1.2 # WOLFGATE(Wolfmed): was 0.8; heat wounds hurt more than gunshots
         minSeverity: 10
       # WOLFGATE(Wolfmed): playtest 2: burned hands are slow, never switched off (WolfmedLimbIntegrity).
       - !type:WolfmedLimbPenaltyBehavior

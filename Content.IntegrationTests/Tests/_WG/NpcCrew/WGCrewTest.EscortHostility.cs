@@ -214,6 +214,12 @@ public sealed partial class WGCrewTest
             Assert.That(Server.System<WGCrewFriendlyFireSystem>().Protected(weapon, wall), Is.True);
             Assert.That(Server.System<WGCrewFriendlyFireSystem>().Protected(weapon, stranger), Is.True,
                 "A round that passes a hull spares whoever stands behind it.");
+
+            // Report 2518: a hull boarders hold let rounds through its walls and into the boarders behind them.
+            SEntMan.EnsureComponent<WGCrewSeizedHullComponent>(attacker);
+            Assert.That(Server.System<WGCrewFriendlyFireSystem>().Protected(weapon, stranger), Is.False);
+            Assert.That(Server.System<WGCrewFriendlyFireSystem>().Protected(weapon, wall), Is.False,
+                "A seized hull's walls stop the rounds that would hit those aboard.");
         });
     }
 }

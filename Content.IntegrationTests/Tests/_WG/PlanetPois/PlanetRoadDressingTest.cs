@@ -339,7 +339,9 @@ public sealed class PlanetRoadDressingTest
                 var roofs = server.System<Content.Shared.Light.EntitySystems.SharedRoofSystem>();
                 var roof = entMan.GetComponent<Content.Shared.Light.Components.RoofComponent>(layers[0]);
                 var wall = proto.Index<WGPlanetPoiTablePrototype>(tableId).Roads!.Tunnels!.Wall.Id;
-                Assert.That(record.Tunnels, Is.Not.Empty, "The roads have no tunnels.");
+                var straights = WGRoadDressingPlanner.Stretches(record.Centreline, 4, 1).Select(stretch => stretch.Run.Count);
+                Assert.That(record.Tunnels, Is.Not.Empty,
+                    $"The roads have no tunnels. {record.Sites.Count} sites, {record.Centreline.Count} tiles of road, straight stretches of {string.Join(", ", straights)}.");
                 foreach (var tunnel in record.Tunnels)
                 {
                     Assert.That(tunnel.All(tile => roofs.IsRooved((layers[0], grid, roof), tile)), Is.True, "A tunnel is open to the sky.");
@@ -388,7 +390,7 @@ public sealed class PlanetRoadDressingTest
                     foreach (var rule in dressing.Scatter.Where(rule => rule.Align))
                     foreach (var id in rule.Prototypes)
                     {
-                        var turns = !proto.Index(id).TryGetComponent<TransformComponent>(out var xform, factory) || !xform.NoLocalRotation;
+                        var turns = !proto.Index(id).TryComp<TransformComponent>(out var xform, factory) || !xform.NoLocalRotation;
                         Assert.That(turns, Is.True, $"{dressing.ID} aligns {id}, which cannot turn.");
                     }
                 }

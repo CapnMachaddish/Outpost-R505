@@ -31,7 +31,7 @@ public sealed partial class ParallaxOverlay : Overlay
 
     public ParallaxOverlay()
     {
-        ZIndex = ParallaxSystem.ParallaxZIndex;
+        ZIndex = ParallaxSystem.ParallaxZIndex - 1; // WOLFGATE(Rests): under the pockets' stars, which draw before the black hole so it lenses them
         IoCManager.InjectDependencies(this);
         _parallax = _entManager.System<ParallaxSystem>();
         _zLevel = _entManager.System<CESharedZLevelsSystem>(); //CrystallEdge

@@ -11,4 +11,9 @@ public sealed partial class DisplacementData
 
     [DataField]
     public string? ShaderOverride = "DisplacedDraw"; // WOLFGATE: wizden#38042, the stencil one draws nothing in UI sprite views
+
+    // WOLFGATE START: wizden#34876, the shader for layers that were unshaded, as a layer can only have one
+    [DataField]
+    public string ShaderOverrideUnshaded = "WGMarkingGlowDisplaced";
+    // WOLFGATE END
 }

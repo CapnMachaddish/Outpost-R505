@@ -11,6 +11,7 @@ namespace Content.Client._WG.Audio;
 public sealed partial class WGAudioBudgetSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private WGGaspSoundSystem _gasps = default!;
 
     public const int MaxStreams = 96;
     private readonly HashSet<EntityUid> _admitted = new();
@@ -30,17 +31,29 @@ public sealed partial class WGAudioBudgetSystem : EntitySystem
             _retiring.Dequeue();
 
         // Local streams are already allocated, so they are always admitted but still count.
-        if (IsClientSide(uid) || Reserved < MaxStreams)
+        var local = IsClientSide(uid);
+        if (!local && !_gasps.Choose(component))
+        {
+            Silence(component);
+            return;
+        }
+
+        if (local || Reserved < MaxStreams)
         {
             _admitted.Add(uid);
             return;
         }
 
-        // Loaded makes the engine skip startup and keep its silent source; never touch the networked entity.
+        Silence(component);
+        Suppressed++;
+    }
+
+    /// <summary>Loaded makes the engine skip startup and keep its silent source; never touch the networked entity.</summary>
+    private static void Silence(AudioComponent component)
+    {
 #pragma warning disable RA0002 // Deliberate content-side allocation guard; no engine changes.
         component.Loaded = true;
 #pragma warning restore RA0002
-        Suppressed++;
     }
 
     private void OnRemove(EntityUid uid, AudioComponent component, ComponentRemove args)

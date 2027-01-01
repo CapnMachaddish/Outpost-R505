@@ -113,7 +113,7 @@ public sealed class PlanetSignalsTest
             var site = record.Sites[0];
             pois.Reveal((site.Signal, entMan.GetComponent<WGPoiSignalComponent>(site.Signal)), null);
 
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<StationDataComponent>(station);
             stations.AddGridToStation(station, hauler);
             site.ExpeditionClaim = station;
@@ -124,12 +124,12 @@ public sealed class PlanetSignalsTest
             minds.WipeMind(server.PlayerMan.GetSessionById(pair.Client.Session!.UserId).ContentData()?.Mind);
             Person("WG Test Hiker", new Vector2(4f, 4f));
             var tracked = Person("WG Test Medic", new Vector2(6f, 4f));
-            var implant = entMan.SpawnEntity("MedicalTrackingImplant", MapCoordinates.Nullspace);
+            var implant = entMan.Spawn("MedicalTrackingImplant", MapCoordinates.Nullspace);
             server.System<SharedSubdermalImplantSystem>().ForceImplant(tracked, implant, entMan.GetComponent<SubdermalImplantComponent>(implant));
 
             EntityUid Person(string name, Vector2 at)
             {
-                var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ground, at));
+                var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, at));
                 server.System<MetaDataSystem>().SetEntityName(mob, name);
                 // The pair's one player owns both in turn: the first keeps its player as its original owner.
                 var mind = minds.CreateMind(pair.Client.Session!.UserId, name);

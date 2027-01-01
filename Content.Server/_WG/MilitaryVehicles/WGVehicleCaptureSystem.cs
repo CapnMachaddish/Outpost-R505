@@ -22,7 +22,7 @@ namespace Content.Server._WG.MilitaryVehicles;
 /// Military repair kits: make any vehicle whole, and claim an NPC crew's vehicle once no living crewman is aboard,
 /// re-keyed to the user and marked salvaged.
 /// </summary>
-public sealed class WGVehicleCaptureSystem : EntitySystem
+public sealed partial class WGVehicleCaptureSystem : EntitySystem
 {
     /// <summary>The key handed over with a claimed vehicle.</summary>
     private static readonly EntProtoId VehicleKey = "RMCVehicleKey";
@@ -173,7 +173,7 @@ public sealed class WGVehicleCaptureSystem : EntitySystem
             _factions.ClearFactions((vehicle, faction));
 
         var keyId = _locks.Rekey(vehicle);
-        var key = Spawn(VehicleKey, Transform(user ?? vehicle).Coordinates);
+        var key = SpawnAttachedTo(VehicleKey, Transform(user ?? vehicle).Coordinates);
         _locks.BindKey((key, EnsureComp<VehicleKeyComponent>(key)), keyId, vehicle);
         if (user != null)
             _hands.PickupOrDrop(user.Value, key);

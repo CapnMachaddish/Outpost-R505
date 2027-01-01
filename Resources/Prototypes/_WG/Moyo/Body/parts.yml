@@ -1,0 +1,118 @@
+# Moyo body parts: Moyo names, the Moyo part art (Textures/_WG/Moyo/Mobs/Species/moyo_parts.rsi; its head and torso
+# are the _f states, which every sex wears) and the Moyo wound set (../Wounds/wounds.yml). Every part is Moyo tissue
+# (WGMoyoTissue): grafted onto a body without deep-blue of its own it is rejected, a Poison a second a part
+# (WGMoyoRejectionSystem), and a Moyo rejects any other species' flesh the same way.
+# WGPartMoyoWoundable stays FIRST in WGPartMoyo's parent list: RT folds parents in order and never overwrites
+# a key already present, so it has to beat Base<Slot>'s WolfmedBodyPart block (_WG/Wolfmed/Body/species_parts.yml).
+- type: entity
+  id: WGPartMoyoWoundable
+  abstract: true
+  components:
+  # Declared statically because Woundable's init EnsureContainer's it at spawn, which PrototypeSaveTest reads as a
+  # component modified on spawn; bodypart is restated so nothing is lost.
+  - type: ContainerContainer
+    containers:
+      bodypart: !type:Container
+        ents: []
+      wounds: !type:Container
+        ents: []
+  - type: Woundable
+    profile: WGMoyoBodyPartProfile
+  - type: WolfmedBodyPart
+    fractureProfile: null # a gel body has no bones to break
+
+- type: entity
+  id: WGPartMoyo
+  parent: [WGPartMoyoWoundable, BaseItem, BasePart]
+  name: "moyo body part"
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+  - type: Icon
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+  - type: BodyPart
+    species: WGMoyo
+  - type: WGMoyoTissue
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: Fat
+        Quantity: 3
+      - ReagentId: WGDeepBlue
+        Quantity: 10
+
+- type: entity
+  id: WGPartMoyoTorso
+  name: "moyo torso"
+  parent: [WGPartMoyo, BaseTorso]
+  components:
+  - type: Sprite
+    state: torso_f
+  - type: Icon
+    state: torso_f
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: Fat
+        Quantity: 10
+      - ReagentId: WGDeepBlue
+        Quantity: 20
+
+# The deep-core sits in the head, so the head stays vital, as BaseHead has it: losing it is death.
+- type: entity
+  id: WGPartMoyoHead
+  name: "moyo head"
+  parent: [WGPartMoyo, BaseHead]
+  components:
+  - type: Sprite
+    state: head_f
+  - type: Icon
+    state: head_f
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: Fat
+        Quantity: 5
+      - ReagentId: WGDeepBlue
+        Quantity: 10
+
+- type: entity
+  id: WGPartMoyoLeftArm
+  name: "left moyo arm"
+  parent: [WGPartMoyo, BaseLeftArm]
+
+- type: entity
+  id: WGPartMoyoRightArm
+  name: "right moyo arm"
+  parent: [WGPartMoyo, BaseRightArm]
+
+- type: entity
+  id: WGPartMoyoLeftHand
+  name: "left moyo hand"
+  parent: [WGPartMoyo, BaseLeftHand]
+
+- type: entity
+  id: WGPartMoyoRightHand
+  name: "right moyo hand"
+  parent: [WGPartMoyo, BaseRightHand]
+
+- type: entity
+  id: WGPartMoyoLeftLeg
+  name: "left moyo leg"
+  parent: [WGPartMoyo, BaseLeftLeg]
+
+- type: entity
+  id: WGPartMoyoRightLeg
+  name: "right moyo leg"
+  parent: [WGPartMoyo, BaseRightLeg]
+
+- type: entity
+  id: WGPartMoyoLeftFoot
+  name: "left moyo foot"
+  parent: [WGPartMoyo, BaseLeftFoot]
+
+- type: entity
+  id: WGPartMoyoRightFoot
+  name: "right moyo foot"
+  parent: [WGPartMoyo, BaseRightFoot]

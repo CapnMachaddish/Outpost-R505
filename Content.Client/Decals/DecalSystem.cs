@@ -120,6 +120,9 @@ namespace Content.Client.Decals
                 UpdateChunks(gridId, gridComp, updatedGridChunks);
             }
 
+            if (ev.Deltas != null) // WOLFGATE(NetTraffic): changes to chunks sent before
+                WgApplyDeltas(ev.Deltas);
+
             // Now we'll cull old chunks out of range as the server will send them to us anyway.
             foreach (var (netGrid, chunks) in ev.RemovedChunks)
             {
@@ -157,7 +160,7 @@ namespace Content.Client.Decals
                     }
                 }
 
-                chunkCollection[indices] = newChunkData;
+                chunkCollection[indices] = WgTakeWholeChunk(gridId, indices, newChunkData); // WOLFGATE(NetTraffic): the changes sent later are applied to it
 
                 foreach (var (uid, decal) in newChunkData.Decals)
                 {
@@ -182,6 +185,7 @@ namespace Content.Client.Decals
                 }
 
                 chunkCollection.Remove(index);
+                _wgAwaited.Remove((gridId, index)); // WOLFGATE(NetTraffic)
             }
         }
     }

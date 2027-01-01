@@ -171,7 +171,7 @@ public sealed partial class XenoPlanetTest
 
     private static EntityUid SpawnHive(Planet planet)
     {
-        return planet.Entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+        return planet.Entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
     }
 
     private static void SetHive(Planet planet, EntityUid hive, EntityUid member)
@@ -206,7 +206,7 @@ public sealed partial class XenoPlanetTest
         await server.WaitPost(() =>
         {
             var hive = SpawnHive(planet);
-            var node = planet.Entities.SpawnEntity("XenoWeedsSource", planet.At(centre));
+            var node = planet.Entities.SpawnAttachedTo("XenoWeedsSource", planet.At(centre));
             SetHive(planet, hive, node);
         });
 
@@ -316,12 +316,12 @@ public sealed partial class XenoPlanetTest
             for (var x = -Reach; x <= Reach; x++)
             for (var y = -Reach; y <= Reach; y++)
             {
-                SetHive(planet, hive, entities.SpawnEntity("XenoWeeds", planet.At(centre + new Vector2i(x, y))));
+                SetHive(planet, hive, entities.SpawnAttachedTo("XenoWeeds", planet.At(centre + new Vector2i(x, y))));
             }
 
-            builder = entities.SpawnEntity("WGTestPlanetResinBuilder", planet.At(centre));
+            builder = entities.SpawnAttachedTo("WGTestPlanetResinBuilder", planet.At(centre));
             SetHive(planet, hive, builder);
-            queen = entities.SpawnEntity("CMXenoQueen", planet.At(centre + new Vector2i(-2, 0)));
+            queen = entities.SpawnAttachedTo("CMXenoQueen", planet.At(centre + new Vector2i(-2, 0)));
             SetHive(planet, hive, queen);
         });
 
@@ -435,13 +435,13 @@ public sealed partial class XenoPlanetTest
             for (var x = -Reach; x <= Reach; x++)
             for (var y = -Reach; y <= Reach; y++)
             {
-                SetHive(planet, hive, entities.SpawnEntity("XenoHiveWeeds", planet.At(centre + new Vector2i(x, y))));
+                SetHive(planet, hive, entities.SpawnAttachedTo("XenoHiveWeeds", planet.At(centre + new Vector2i(x, y))));
             }
 
-            drone = entities.SpawnEntity("CMXenoDrone", planet.At(centre));
+            drone = entities.SpawnAttachedTo("CMXenoDrone", planet.At(centre));
             SetHive(planet, hive, drone);
             entities.System<XenoPlasmaSystem>().SetPlasma((drone, entities.GetComponent<XenoPlasmaComponent>(drone)), FixedPoint2.New(100));
-            egg = entities.SpawnEntity("XenoEgg", planet.At(centre));
+            egg = entities.SpawnAttachedTo("XenoEgg", planet.At(centre));
         });
 
         await pair.RunTicksSync(5);
@@ -508,7 +508,7 @@ public sealed partial class XenoPlanetTest
             second = two!.Value;
             below = under!.Value;
 
-            burrower = entities.SpawnEntity("CMXenoBurrower", planet.At(centre));
+            burrower = entities.SpawnAttachedTo("CMXenoBurrower", planet.At(centre));
             SetHive(planet, hive, burrower);
             var burrowed = new BurrowedEvent(true);
             entities.EventBus.RaiseLocalEvent(burrower, ref burrowed, false);
@@ -561,8 +561,8 @@ public sealed partial class XenoPlanetTest
         await server.WaitPost(() =>
         {
             var hive = SpawnHive(planet);
-            SetHive(planet, hive, entities.SpawnEntity("XenoWeedsSource", planet.At(centre)));
-            queen = entities.SpawnEntity("CMXenoQueen", planet.At(centre));
+            SetHive(planet, hive, entities.SpawnAttachedTo("XenoWeedsSource", planet.At(centre)));
+            queen = entities.SpawnAttachedTo("CMXenoQueen", planet.At(centre));
             SetHive(planet, hive, queen);
         });
 
@@ -610,9 +610,9 @@ public sealed partial class XenoPlanetTest
         await server.WaitPost(() =>
         {
             hive = SpawnHive(planet);
-            SetHive(planet, hive, entities.SpawnEntity("XenoWeedsSource", planet.At(centre)));
-            wall = entities.SpawnEntity("WallXenoResin", planet.At(centre + new Vector2i(4, 0)));
-            core = entities.SpawnEntity("HiveCoreXeno", planet.At(centre + new Vector2i(0, -4)));
+            SetHive(planet, hive, entities.SpawnAttachedTo("XenoWeedsSource", planet.At(centre)));
+            wall = entities.SpawnAttachedTo("WallXenoResin", planet.At(centre + new Vector2i(4, 0)));
+            core = entities.SpawnAttachedTo("HiveCoreXeno", planet.At(centre + new Vector2i(0, -4)));
             SetHive(planet, hive, wall);
             SetHive(planet, hive, core);
             Assert.That(entities.System<XenoTunnelSystem>().TryPlaceTunnel(hive, "unload", planet.At(centre + new Vector2i(-4, 0)), out var t));
@@ -684,8 +684,8 @@ public sealed partial class XenoPlanetTest
         EntityUid drone = default, target = default;
         await server.WaitPost(() =>
         {
-            target = entities.SpawnEntity(targetProto, planet.At(centre + new Vector2i(1, 0)));
-            drone = entities.SpawnEntity("CMXenoDrone", planet.At(centre));
+            target = entities.SpawnAttachedTo(targetProto, planet.At(centre + new Vector2i(1, 0)));
+            drone = entities.SpawnAttachedTo("CMXenoDrone", planet.At(centre));
         });
         await pair.RunTicksSync(5);
 
@@ -731,7 +731,7 @@ public sealed partial class XenoPlanetTest
         EntityUid drone = default;
         await server.WaitPost(() =>
         {
-            drone = entities.SpawnEntity("CMXenoDrone", planet.At(centre));
+            drone = entities.SpawnAttachedTo("CMXenoDrone", planet.At(centre));
             entities.System<FlammableSystem>().AdjustFireStacks(drone, 5, ignite: true);
         });
 
@@ -773,10 +773,10 @@ public sealed partial class XenoPlanetTest
         await server.WaitPost(() =>
         {
             var hive = SpawnHive(planet);
-            queen = entities.SpawnEntity("CMXenoQueen", planet.At(centre));
+            queen = entities.SpawnAttachedTo("CMXenoQueen", planet.At(centre));
             SetHive(planet, hive, queen);
             entities.System<XenoPlasmaSystem>().SetPlasma((queen, entities.GetComponent<XenoPlasmaComponent>(queen)), FixedPoint2.New(1000));
-            entities.SpawnEntity(liquid, planet.At(wet));
+            entities.SpawnAttachedTo(liquid, planet.At(wet));
         });
 
         await pair.RunTicksSync(5);
@@ -820,9 +820,9 @@ public sealed partial class XenoPlanetTest
         await server.WaitPost(() =>
         {
             var hive = SpawnHive(planet);
-            queen = entities.SpawnEntity("CMXenoQueen", planet.At(centre));
+            queen = entities.SpawnAttachedTo("CMXenoQueen", planet.At(centre));
             SetHive(planet, hive, queen);
-            SetHive(planet, hive, entities.SpawnEntity("XenoWeedsSource", planet.At(centre)));
+            SetHive(planet, hive, entities.SpawnAttachedTo("XenoWeedsSource", planet.At(centre)));
             entities.System<MindSystem>().TransferTo(entities.System<MindSystem>().GetOrCreateMind(session.UserId), queen);
         });
         await pair.RunTicksSync(10);
@@ -846,7 +846,7 @@ public sealed partial class XenoPlanetTest
                 entities.System<SharedTransformSystem>().SetCoordinates(eye, planet.At(target));
                 // A node under the eye keeps it inside its weed range.
                 if (biomes.WgIsChunkLoaded((planet.Ground, entities.GetComponent<BiomeComponent>(planet.Ground)), target))
-                    entities.SpawnEntity("XenoWeedsSource", planet.At(target));
+                    entities.SpawnAttachedTo("XenoWeedsSource", planet.At(target));
             });
             await pair.RunTicksSync(pair.SecondsToTicks(1f));
         }

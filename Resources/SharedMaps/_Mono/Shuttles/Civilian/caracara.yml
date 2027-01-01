@@ -2245,6 +2245,14 @@ entities:
       containers:
         solution@drink: !type:ContainerSlot
           ent: 18
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 556
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 3.5,9.5
+      parent: 1
 - proto: FireAlarm
   entities:
   - uid: 546
@@ -2556,6 +2564,9 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -5.5,6.5
       parent: 1
+    - type: GasMixer
+      inletTwoConcentration: 0.79
+      inletOneConcentration: 0.21
     - type: AtmosPipeColor
       color: '#0055CCFF'
 - proto: GasPassiveVent

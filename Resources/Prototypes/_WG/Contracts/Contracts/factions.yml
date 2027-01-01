@@ -9,17 +9,25 @@
   tier: 2
   title: wg-contract-tsf-faction-patrol
   briefing: wg-contract-tsf-faction-patrol-brief
-  reward: 27500, 35000
+  reward: 38500, 49000
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 2
   credits: 15
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetDataThief
+    friends: true
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmuggler, WGContractTargetClaimJumper ]
-    minDistance: 3500
-    maxDistance: 5500
+    minDistance: 6000
+    maxDistance: 9500
 
 - type: wgContract
   id: WGContractTSFFactionSweep
@@ -28,17 +36,25 @@
   tier: 3
   title: wg-contract-tsf-faction-sweep
   briefing: wg-contract-tsf-faction-sweep-brief
-  reward: 50000, 62500
+  reward: 70000, 87500
   deposit: 3000
   minutes: 60
   crewBonus: 0.25
   weight: 1.2
   credits: 30
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetGunship
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRaiderPair ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractTSFFactionMateriel
@@ -47,14 +63,16 @@
   tier: 2
   title: wg-contract-tsf-faction-materiel
   briefing: wg-contract-tsf-faction-materiel-brief
-  reward: 21900, 28900
+  reward: 30650, 40450
   minutes: 55
   weight: 3
   credits: 10
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorUSSPCommissariat: 1
-    WGContractorPDVQuartermaster: 2
+    WGContractorUSSPCommissariat: 100
+    WGContractorPDVQuartermaster: 200
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -65,7 +83,7 @@
       count: 60, 100
     - stack: Uranium
       count: 10, 20
-    - entity: MedkitBruteFilled
+    - entity: MedkitBrute
       count: 1, 3
       value: 600
 
@@ -76,19 +94,28 @@
   tier: 2
   title: wg-contract-tsf-faction-colony-run
   briefing: wg-contract-tsf-faction-colony-run-brief
-  reward: 13750, 17500
+  reward: 19250, 24500
   minutes: 50
   weight: 3
   credits: 10
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetLoneRaider
+    at: Destination
+    chance: 0.05
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightSupplies
     count: 2, 4
     from: Contractor
     to: Other
     destinations: [ WGContractorStellarBlessing ]
-    perPackage: 2250
-    perKilometre: 1625
+    perPackage: 3150
+    perKilometre: 2300
 
 - type: wgContract
   id: WGContractTSFFactionConvoy
@@ -97,17 +124,19 @@
   tier: 2
   title: wg-contract-tsf-faction-convoy
   briefing: wg-contract-tsf-faction-convoy-brief
-  reward: 20000, 25000
+  reward: 28000, 35000
   deposit: 1000
   minutes: 60
   crewBonus: 0.25
   weight: 1.2
   credits: 15
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortLight ]
     destinations: [ WGContractorStellarBlessing, WGContractorCaelPort ]
-    perKilometre: 1250
+    perKilometre: 1750
 
 - type: wgContract
   id: WGContractTSFFactionRecorder
@@ -116,12 +145,26 @@
   tier: 2
   title: wg-contract-tsf-faction-recorder
   briefing: wg-contract-tsf-faction-recorder-brief
-  reward: 17500, 22500
+  reward: 24500, 31500
   minutes: 55
   crewBonus: 0.25
   weight: 1
   credits: 8
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     item: WGContractFlightRecorder
     minDistance: 3500
@@ -139,9 +182,11 @@
   tier: 1
   title: wg-contract-ussp-faction-rations
   briefing: wg-contract-ussp-faction-rations-brief
-  reward: 15300, 21000
+  reward: 21400, 29400
   minutes: 55
   weight: 4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -160,12 +205,14 @@
   tier: 2
   title: wg-contract-ussp-faction-reactor
   briefing: wg-contract-ussp-faction-reactor-brief
-  reward: 28450, 37200
+  reward: 39850, 52100
   deposit: 1000
   minutes: 60
   weight: 3
   harms:
-    WGContractorTSFRequisitions: 1
+    WGContractorTSFRequisitions: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -184,15 +231,23 @@
   tier: 3
   title: wg-contract-ussp-faction-defence
   briefing: wg-contract-ussp-faction-defence-brief
-  reward: 60000, 70000
+  reward: 84000, 98000
   deposit: 3000
   minutes: 60
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetGunship
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRaiderPair ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractUSSPFactionSmugglers
@@ -201,15 +256,23 @@
   tier: 2
   title: wg-contract-ussp-faction-smugglers
   briefing: wg-contract-ussp-faction-smugglers-brief
-  reward: 32500, 40000
+  reward: 45500, 56000
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmuggler ]
-    minDistance: 3500
-    maxDistance: 5500
+    minDistance: 6000
+    maxDistance: 9500
 
 - type: wgContract
   id: WGContractUSSPFactionConvoy
@@ -218,14 +281,16 @@
   tier: 2
   title: wg-contract-ussp-faction-convoy
   briefing: wg-contract-ussp-faction-convoy-brief
-  reward: 22500, 28750
+  reward: 31500, 40250
   deposit: 1000
   minutes: 70
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortLight ]
-    perKilometre: 1125
+    perKilometre: 1600
 
 # --- PDV Quartermaster (Helios) ---
 
@@ -236,17 +301,25 @@
   tier: 2
   title: wg-contract-pdv-faction-prize
   briefing: wg-contract-pdv-faction-prize-brief
-  reward: 27500, 35000
+  reward: 38500, 49000
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 2
   credits: 15
   creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetDataThief
+    friends: true
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmuggler, WGContractTargetClaimJumper ]
-    minDistance: 3500
-    maxDistance: 5500
+    minDistance: 6000
+    maxDistance: 9500
 
 - type: wgContract
   id: WGContractPDVFactionRivals
@@ -255,17 +328,25 @@
   tier: 3
   title: wg-contract-pdv-faction-rivals
   briefing: wg-contract-pdv-faction-rivals-brief
-  reward: 50000, 62500
+  reward: 70000, 87500
   deposit: 3000
   minutes: 60
   crewBonus: 0.25
   weight: 1.2
   credits: 30
   creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetGunship
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRaiderPair ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractPDVFactionArmoury
@@ -274,13 +355,15 @@
   tier: 2
   title: wg-contract-pdv-faction-armoury
   briefing: wg-contract-pdv-faction-armoury-brief
-  reward: 26250, 35000
+  reward: 36750, 49000
   minutes: 60
   weight: 3
   credits: 10
   creditEntity: Doubloon1
   harms:
-    WGContractorTSFRequisitions: 2
+    WGContractorTSFRequisitions: 200
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -301,12 +384,26 @@
   tier: 2
   title: wg-contract-pdv-faction-salvage
   briefing: wg-contract-pdv-faction-salvage-brief
-  reward: 18750, 23750
+  reward: 26250, 33250
   minutes: 60
   crewBonus: 0.25
   weight: 1.2
   credits: 8
   creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     item: WGContractCargoManifest
     minDistance: 3500
@@ -334,7 +431,9 @@
   credits: 20
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorUSSPCommissariat: 1
+    WGContractorUSSPCommissariat: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -354,7 +453,7 @@
   tier: 3
   title: wg-contract-tsf-faction-anomaly
   briefing: wg-contract-tsf-faction-anomaly-brief
-  reward: 40000, 50000
+  reward: 56000, 70000
   deposit: 2500
   minutes: 65
   minCrew: 2
@@ -362,9 +461,23 @@
   weight: 1
   credits: 25
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.06
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.06
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractSurvey
     count: 2, 3
-    perAnomaly: 5000
+    perAnomaly: 7000
     minDistance: 4000
     maxDistance: 6000
     anomalies: [ AnomalyFlesh, AnomalyGravity, AnomalyElectricity, AnomalyPyroclastic ]
@@ -392,7 +505,9 @@
   crewBonus: 0.35
   weight: 2
   harms:
-    WGContractorTSFRequisitions: 1
+    WGContractorTSFRequisitions: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -414,14 +529,16 @@
   tier: 2
   title: wg-contract-tsf-faction-ammo
   briefing: wg-contract-tsf-faction-ammo-brief
-  reward: 26250, 35000
+  reward: 36750, 49000
   minutes: 55
   weight: 2.4
   credits: 15
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorUSSPCommissariat: 1
-    WGContractorPDVQuartermaster: 1
+    WGContractorUSSPCommissariat: 100
+    WGContractorPDVQuartermaster: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.25
     goods:
@@ -437,11 +554,13 @@
   tier: 2
   title: wg-contract-ussp-faction-ammo
   briefing: wg-contract-ussp-faction-ammo-brief
-  reward: 26250, 35000
+  reward: 36750, 49000
   minutes: 55
   weight: 2.4
   harms:
-    WGContractorTSFRequisitions: 1
+    WGContractorTSFRequisitions: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.25
     goods:
@@ -457,7 +576,7 @@
   tier: 3
   title: wg-contract-tsf-faction-hull
   briefing: wg-contract-tsf-faction-hull-brief
-  reward: 40000, 50000
+  reward: 56000, 70000
   deposit: 2500
   minutes: 75
   minCrew: 2
@@ -470,6 +589,13 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.12
   objective: !type:WGContractTow
     minDistance: 3500
     maxDistance: 5500
@@ -491,17 +617,19 @@
   tier: 1
   title: wg-contract-ussp-faction-mail
   briefing: wg-contract-ussp-faction-mail-brief
-  reward: 6500, 8500
+  reward: 9100, 11900
   minutes: 50
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractParcel
     count: 2, 3
     from: Other
     to: Contractor
     destinations: [ WGContractorCaelPort ]
-    perPackage: 750
-    perKilometre: 1000
+    perPackage: 1050
+    perKilometre: 1400
 
 - type: wgContract
   id: WGContractUSSPFactionClinic
@@ -510,13 +638,15 @@
   tier: 1
   title: wg-contract-ussp-faction-clinic
   briefing: wg-contract-ussp-faction-clinic-brief
-  reward: 12250, 16600
+  reward: 17150, 23250
   minutes: 50
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
-    goodsCap: 2000
+    goodsCap: 2800
     goods:
     - stack: Gauze
       count: 6, 10
@@ -532,12 +662,12 @@
   tier: 1
   title: wg-contract-ussp-faction-approaches
   briefing: wg-contract-ussp-faction-approaches-brief
-  reward: 5000, 7000
+  reward: 7000, 9800
   minutes: 45
   weight: 1.2
   objective: !type:WGContractSweep
     points: 3, 4
-    perPoint: 1500
+    perPoint: 2100
     minDistance: 2000
     maxDistance: 5000
 
@@ -548,11 +678,18 @@
   tier: 2
   title: wg-contract-ussp-faction-beacon
   briefing: wg-contract-ussp-faction-beacon-brief
-  reward: 16000, 21000
+  reward: 22400, 29400
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractRepair
     infestation:
     - entity: MobCarpSalvage
@@ -569,11 +706,18 @@
   tier: 2
   title: wg-contract-ussp-faction-customs
   briefing: wg-contract-ussp-faction-customs-brief
-  reward: 22000, 28000
+  reward: 30800, 39200
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractInspect
     crew:
     - entity: MobSyndicateFootsoldier
@@ -590,7 +734,7 @@
   tier: 2
   title: wg-contract-ussp-faction-scrap-tow
   briefing: wg-contract-ussp-faction-scrap-tow-brief
-  reward: 18000, 23000
+  reward: 25200, 32200
   deposit: 1000
   minutes: 60
   crewBonus: 0.25
@@ -600,6 +744,13 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractTow
     minDistance: 3000
     maxDistance: 5000
@@ -615,12 +766,19 @@
   tier: 3
   title: wg-contract-ussp-faction-records
   briefing: wg-contract-ussp-faction-records-brief
-  reward: 45000, 55000
+  reward: 63000, 77000
   deposit: 3000
   minutes: 65
   minCrew: 2
   crewBonus: 0.3
   weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.12
   objective: !type:WGContractDownload
     duration: 300
     waveInterval: 45
@@ -643,16 +801,25 @@
   tier: 4
   title: wg-contract-ussp-faction-gunship
   briefing: wg-contract-ussp-faction-gunship-brief
-  reward: 95000, 115000
+  reward: 133000, 161000
   deposit: 5000
   minutes: 75
   minCrew: 3
   crewBonus: 0.25
   weight: 0.6
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  clues: {}
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetGunship ]
-    minDistance: 5000
-    maxDistance: 7000
+    minDistance: 9000
+    maxDistance: 14000
 
 # --- PDV Quartermaster: Dynasty raiding, plunder and smuggling ---
 
@@ -663,7 +830,7 @@
   tier: 3
   title: wg-contract-pdv-faction-convoy-raid
   briefing: wg-contract-pdv-faction-convoy-raid-brief
-  reward: 60000, 72500
+  reward: 84000, 101500
   deposit: 3000
   minutes: 70
   minCrew: 2
@@ -673,12 +840,20 @@
   creditEntity: Doubloon1
   excludePresets: [ WGContestedSector ]
   harms:
-    WGContractorTSFRequisitions: 2
-    WGContractorHalcyon: 1
+    WGContractorTSFRequisitions: 200
+    WGContractorHalcyon: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetTsfGunboat
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetTsfConvoy ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractPDVFactionPatrolHunt
@@ -687,7 +862,7 @@
   tier: 3
   title: wg-contract-pdv-faction-patrol-hunt
   briefing: wg-contract-pdv-faction-patrol-hunt-brief
-  reward: 55000, 67500
+  reward: 77000, 94500
   deposit: 3000
   minutes: 65
   crewBonus: 0.25
@@ -696,11 +871,19 @@
   creditEntity: Doubloon1
   excludePresets: [ WGContestedSector ]
   harms:
-    WGContractorTSFRequisitions: 2
+    WGContractorTSFRequisitions: 200
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetTsfGunboat
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetTsfPatrol ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractPDVFactionWarshipHunt
@@ -709,7 +892,7 @@
   tier: 4
   title: wg-contract-pdv-faction-warship-hunt
   briefing: wg-contract-pdv-faction-warship-hunt-brief
-  reward: 120000, 140000
+  reward: 168000, 196000
   deposit: 6000
   minutes: 80
   minCrew: 3
@@ -719,12 +902,21 @@
   creditEntity: Doubloon1
   excludePresets: [ WGContestedSector ]
   harms:
-    WGContractorTSFRequisitions: 3
-    WGContractorHalcyon: 1
+    WGContractorTSFRequisitions: 300
+    WGContractorHalcyon: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetTsfPatrol
+    friends: true
+    chance: 0.15
+  clues: {}
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetTsfHeavy ]
-    minDistance: 5000
-    maxDistance: 7000
+    minDistance: 9000
+    maxDistance: 14000
 
 - type: wgContract
   id: WGContractPDVFactionHunterKiller
@@ -733,7 +925,7 @@
   tier: 3
   title: wg-contract-pdv-faction-hunter-killer
   briefing: wg-contract-pdv-faction-hunter-killer-brief
-  reward: 45000, 55000
+  reward: 63000, 77000
   deposit: 2500
   minutes: 60
   crewBonus: 0.25
@@ -742,11 +934,19 @@
   creditEntity: Doubloon1
   excludePresets: [ WGContestedSector ]
   harms:
-    WGContractorCaelMarshals: 2
+    WGContractorCaelMarshals: 200
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetAce
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetMercHunter ]
-    minDistance: 4000
-    maxDistance: 6000
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractPDVFactionHostage
@@ -755,7 +955,7 @@
   tier: 3
   title: wg-contract-pdv-faction-hostage
   briefing: wg-contract-pdv-faction-hostage-brief
-  reward: 50000, 60000
+  reward: 70000, 84000
   deposit: 3000
   minutes: 65
   crewBonus: 0.25
@@ -765,11 +965,19 @@
   excludePresets: [ WGContestedSector ]
   followUp: WGContractPDVFactionRansom
   harms:
-    WGContractorTSFRequisitions: 2
+    WGContractorTSFRequisitions: 200
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetTsfGunboat
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetTsfPatrol ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 # Second link of the hostage chain: the ransom, paid at the Halcyon and carried home.
 - type: wgContract
@@ -779,19 +987,28 @@
   tier: 2
   title: wg-contract-pdv-faction-ransom
   briefing: wg-contract-pdv-faction-ransom-brief
-  reward: 25000, 30000
+  reward: 35000, 42000
   minutes: 50
   weight: 0
   credits: 20
   creditEntity: Doubloon1
   harms:
-    WGContractorTSFRequisitions: 1
+    WGContractorTSFRequisitions: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.08
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractStrongbox
     from: Other
     to: Contractor
     destinations: [ WGContractorHalcyon ]
-    perKilometre: 1500
+    perKilometre: 2100
 
 - type: wgContract
   id: WGContractPDVFactionPlunderTow
@@ -800,7 +1017,7 @@
   tier: 2
   title: wg-contract-pdv-faction-plunder-tow
   briefing: wg-contract-pdv-faction-plunder-tow-brief
-  reward: 20000, 25000
+  reward: 28000, 35000
   deposit: 1500
   minutes: 60
   crewBonus: 0.25
@@ -812,6 +1029,13 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractTow
     minDistance: 3000
     maxDistance: 5000
@@ -827,22 +1051,31 @@
   tier: 2
   title: wg-contract-pdv-faction-contraband
   briefing: wg-contract-pdv-faction-contraband-brief
-  reward: 14000, 18000
+  reward: 19600, 25200
   deposit: 2000
   minutes: 60
   weight: 2.4
   credits: 12
   creditEntity: Doubloon1
   harms:
-    WGContractorUSSPCommissariat: 1
+    WGContractorUSSPCommissariat: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetLoneRaider
+    at: Destination
+    chance: 0.05
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightContraband
     count: 2, 4
     from: Other
     to: Contractor
     destinations: [ WGContractorCamelot ]
-    perPackage: 2000
-    perKilometre: 1500
+    perPackage: 2800
+    perKilometre: 2100
 
 - type: wgContract
   id: WGContractPDVFactionStrongbox
@@ -851,19 +1084,21 @@
   tier: 1
   title: wg-contract-pdv-faction-strongbox
   briefing: wg-contract-pdv-faction-strongbox-brief
-  reward: 7000, 9000
+  reward: 9800, 12600
   minutes: 50
   weight: 1.5
   credits: 6
   creditEntity: Doubloon1
   harms:
-    WGContractorCaelMarshals: 1
+    WGContractorCaelMarshals: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractStrongbox
     from: Other
     to: Contractor
     destinations: [ WGContractorCaelPort ]
-    perKilometre: 1250
+    perKilometre: 1750
 
 - type: wgContract
   id: WGContractPDVFactionBlackMarket
@@ -872,13 +1107,15 @@
   tier: 2
   title: wg-contract-pdv-faction-black-market
   briefing: wg-contract-pdv-faction-black-market-brief
-  reward: 26250, 35000
+  reward: 36750, 49000
   minutes: 55
   weight: 2.4
   credits: 10
   creditEntity: Doubloon1
   harms:
-    WGContractorTSFRequisitions: 1
+    WGContractorTSFRequisitions: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.25
     goods:
@@ -896,14 +1133,14 @@
   tier: 1
   title: wg-contract-pdv-faction-picket
   briefing: wg-contract-pdv-faction-picket-brief
-  reward: 5000, 7000
+  reward: 7000, 9800
   minutes: 45
   weight: 1.5
   credits: 5
   creditEntity: Doubloon1
   objective: !type:WGContractSweep
     points: 3, 4
-    perPoint: 1500
+    perPoint: 2100
     minDistance: 2500
     maxDistance: 5500
 
@@ -914,7 +1151,7 @@
   tier: 3
   title: wg-contract-pdv-faction-wreck-strip
   briefing: wg-contract-pdv-faction-wreck-strip-brief
-  reward: 40000, 50000
+  reward: 56000, 70000
   deposit: 2500
   minutes: 60
   crewBonus: 0.3
@@ -922,7 +1159,14 @@
   credits: 20
   creditEntity: Doubloon1
   harms:
-    WGContractorTSFRequisitions: 1
+    WGContractorTSFRequisitions: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.12
   objective: !type:WGContractDownload
     duration: 240
     waveInterval: 50
@@ -945,7 +1189,7 @@
   tier: 3
   title: wg-contract-pdv-faction-fleet-plunder
   briefing: wg-contract-pdv-faction-fleet-plunder-brief
-  reward: 70000, 85000
+  reward: 98000, 119000
   deposit: 5000
   minutes: 100
   minCrew: 3
@@ -958,6 +1202,20 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.06
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.06
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractOperation
     item: WGContractCargoManifest
     count: 2, 3
@@ -985,6 +1243,8 @@
   weight: 2
   credits: 20
   creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -1006,7 +1266,7 @@
   tier: 3
   title: wg-contract-tsf-faction-convoy-escort
   briefing: wg-contract-tsf-faction-convoy-escort-brief
-  reward: 45000, 55000
+  reward: 63000, 77000
   deposit: 3000
   minutes: 75
   minCrew: 2
@@ -1016,11 +1276,13 @@
   creditEntity: FederationMilitaryCredit1
   excludePresets: [ WGContestedSector ]
   harms:
-    WGContractorPDVQuartermaster: 1
+    WGContractorPDVQuartermaster: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortFederation ]
     destinations: [ WGContractorCaelPort, WGContractorStellarBlessing, WGContractorMMC ]
-    perKilometre: 1500
+    perKilometre: 2100
 
 - type: wgContract
   id: WGContractTSFFactionDynastyHunt
@@ -1029,7 +1291,7 @@
   tier: 3
   title: wg-contract-tsf-faction-dynasty-hunt
   briefing: wg-contract-tsf-faction-dynasty-hunt-brief
-  reward: 55000, 67500
+  reward: 77000, 94500
   deposit: 3000
   minutes: 65
   crewBonus: 0.25
@@ -1038,11 +1300,19 @@
   creditEntity: FederationMilitaryCredit1
   excludePresets: [ WGContestedSector ]
   harms:
-    WGContractorPDVQuartermaster: 2
+    WGContractorPDVQuartermaster: 200
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetPdvGunboat
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetPdvPatrol ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractTSFFactionWarshipHunt
@@ -1051,7 +1321,7 @@
   tier: 4
   title: wg-contract-tsf-faction-warship-hunt
   briefing: wg-contract-tsf-faction-warship-hunt-brief
-  reward: 120000, 140000
+  reward: 168000, 196000
   deposit: 6000
   minutes: 80
   minCrew: 3
@@ -1061,11 +1331,20 @@
   creditEntity: FederationMilitaryCredit1
   excludePresets: [ WGContestedSector ]
   harms:
-    WGContractorPDVQuartermaster: 3
+    WGContractorPDVQuartermaster: 300
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetPdvPatrol
+    friends: true
+    chance: 0.15
+  clues: {}
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetPdvHeavy ]
-    minDistance: 5000
-    maxDistance: 7000
+    minDistance: 9000
+    maxDistance: 14000
 
 - type: wgContract
   id: WGContractTSFFactionRescue
@@ -1074,7 +1353,7 @@
   tier: 3
   title: wg-contract-tsf-faction-rescue
   briefing: wg-contract-tsf-faction-rescue-brief
-  reward: 50000, 60000
+  reward: 70000, 84000
   deposit: 3000
   minutes: 65
   crewBonus: 0.25
@@ -1084,11 +1363,19 @@
   excludePresets: [ WGContestedSector ]
   followUp: WGContractTSFFactionRescueBeacon
   harms:
-    WGContractorPDVQuartermaster: 2
+    WGContractorPDVQuartermaster: 200
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetPdvGunboat
+    friends: true
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetPdvPatrol ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 # Second link of the rescue chain: the captured crew's locator, recovered from where the Dynasty left it.
 - type: wgContract
@@ -1098,12 +1385,26 @@
   tier: 2
   title: wg-contract-tsf-faction-rescue-beacon
   briefing: wg-contract-tsf-faction-rescue-beacon-brief
-  reward: 25000, 30000
+  reward: 35000, 42000
   minutes: 50
   crewBonus: 0.25
   weight: 0
   credits: 20
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     item: WGContractFlightRecorder
     minDistance: 3500
@@ -1123,7 +1424,7 @@
   tier: 2
   title: wg-contract-tsf-faction-confiscate
   briefing: wg-contract-tsf-faction-confiscate-brief
-  reward: 20000, 25000
+  reward: 28000, 35000
   deposit: 1500
   minutes: 60
   crewBonus: 0.25
@@ -1131,12 +1432,19 @@
   credits: 15
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorPDVQuartermaster: 1
+    WGContractorPDVQuartermaster: 100
   requires:
   - tag: WGTowRope
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractTow
     minDistance: 3000
     maxDistance: 5000
@@ -1152,7 +1460,7 @@
   tier: 2
   title: wg-contract-tsf-faction-blockade
   briefing: wg-contract-tsf-faction-blockade-brief
-  reward: 22000, 28000
+  reward: 30800, 39200
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
@@ -1160,7 +1468,14 @@
   credits: 12
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorUSSPCommissariat: 1
+    WGContractorUSSPCommissariat: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractInspect
     crew:
     - entity: MobSyndicateFootsoldier
@@ -1177,13 +1492,20 @@
   tier: 2
   title: wg-contract-tsf-faction-beacons
   briefing: wg-contract-tsf-faction-beacons-brief
-  reward: 16000, 21000
+  reward: 22400, 29400
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 1
   credits: 12
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
   objective: !type:WGContractRepair
     infestation:
     - entity: MobCarpSalvage
@@ -1200,16 +1522,16 @@
   tier: 2
   title: wg-contract-tsf-faction-signal-sweep
   briefing: wg-contract-tsf-faction-signal-sweep-brief
-  reward: 9000, 12000
+  reward: 12600, 16800
   minutes: 55
   weight: 1.2
   credits: 10
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorPDVQuartermaster: 1
+    WGContractorPDVQuartermaster: 100
   objective: !type:WGContractSweep
     points: 4, 5
-    perPoint: 1750
+    perPoint: 2450
     minDistance: 3000
     maxDistance: 6500
 
@@ -1220,7 +1542,7 @@
   tier: 3
   title: wg-contract-tsf-faction-classified
   briefing: wg-contract-tsf-faction-classified-brief
-  reward: 45000, 55000
+  reward: 63000, 77000
   deposit: 3000
   minutes: 65
   minCrew: 2
@@ -1228,6 +1550,13 @@
   weight: 0.8
   credits: 25
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.12
   objective: !type:WGContractDownload
     duration: 300
     waveInterval: 45
@@ -1250,19 +1579,21 @@
   tier: 1
   title: wg-contract-tsf-faction-prisoner
   briefing: wg-contract-tsf-faction-prisoner-brief
-  reward: 7000, 9000
+  reward: 9800, 12600
   minutes: 50
   weight: 1.5
   credits: 6
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorPDVQuartermaster: 1
+    WGContractorPDVQuartermaster: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractPrisonerDossier
     from: Other
     to: Contractor
     destinations: [ WGContractorCaelMarshals ]
-    perKilometre: 1250
+    perKilometre: 1750
 
 - type: wgContract
   id: WGContractTSFFactionGunnery
@@ -1271,13 +1602,15 @@
   tier: 2
   title: wg-contract-tsf-faction-gunnery
   briefing: wg-contract-tsf-faction-gunnery-brief
-  reward: 26250, 35000
+  reward: 36750, 49000
   minutes: 55
   weight: 2.4
   credits: 12
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorPDVQuartermaster: 1
+    WGContractorPDVQuartermaster: 100
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.25
     goods:
@@ -1293,7 +1626,7 @@
   tier: 3
   title: wg-contract-tsf-faction-fleet-recovery
   briefing: wg-contract-tsf-faction-fleet-recovery-brief
-  reward: 70000, 85000
+  reward: 98000, 119000
   deposit: 5000
   minutes: 100
   minCrew: 3
@@ -1306,6 +1639,20 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.06
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.06
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractOperation
     item: WGContractFlightRecorder
     count: 2, 3
@@ -1325,16 +1672,30 @@
   tier: 2
   title: wg-contract-tsf-faction-marine-survey
   briefing: wg-contract-tsf-faction-marine-survey-brief
-  reward: 18000, 23000
+  reward: 25200, 32200
   deposit: 1000
   minutes: 55
   crewBonus: 0.25
   weight: 1
   credits: 12
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.04
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.04
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractSurvey
     count: 1, 2
-    perAnomaly: 3500
+    perAnomaly: 4900
     minDistance: 3000
     maxDistance: 5000
     anomalies: [ AnomalyGravity, AnomalyElectricity, AnomalyIce, AnomalyBluespace ]
@@ -1353,7 +1714,7 @@
   tier: 2
   title: wg-contract-tsf-faction-screen
   briefing: wg-contract-tsf-faction-screen-brief
-  reward: 25000, 32500
+  reward: 35000, 45500
   deposit: 1000
   minutes: 50
   weight: 1.2
@@ -1361,7 +1722,9 @@
   credits: 15
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorPDVQuartermaster: 1
+    WGContractorPDVQuartermaster: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractPicket
     encounters: [ WGContractTargetPdvPatrol ]
     duration: 420
@@ -1374,17 +1737,17 @@
   tier: 2
   title: wg-contract-tsf-faction-sensor-net
   briefing: wg-contract-tsf-faction-sensor-net-brief
-  reward: 12000, 15000
+  reward: 16800, 21000
   minutes: 55
   weight: 1.2
   credits: 10
   creditEntity: FederationMilitaryCredit1
   harms:
-    WGContractorPDVQuartermaster: 1
+    WGContractorPDVQuartermaster: 100
   objective: !type:WGContractDeploy
     buoy: WGContractSensorBuoy
     points: 3, 4
-    perPoint: 2500
+    perPoint: 3500
     minDistance: 3000
     maxDistance: 5500
 
@@ -1395,7 +1758,7 @@
   tier: 2
   title: wg-contract-pdv-faction-holdout
   briefing: wg-contract-pdv-faction-holdout-brief
-  reward: 25000, 32500
+  reward: 35000, 45500
   deposit: 1000
   minutes: 50
   weight: 1.2
@@ -1403,7 +1766,9 @@
   credits: 15
   creditEntity: Doubloon1
   harms:
-    WGContractorTSFRequisitions: 1
+    WGContractorTSFRequisitions: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractPicket
     encounters: [ WGContractTargetTsfPatrol ]
     duration: 420
@@ -1416,11 +1781,13 @@
   tier: 2
   title: wg-contract-ussp-faction-screen
   briefing: wg-contract-ussp-faction-screen-brief
-  reward: 22500, 30000
+  reward: 31500, 42000
   deposit: 1000
   minutes: 50
   weight: 1.2
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractPicket
     encounters: [ WGContractTargetClaimJumper, WGContractTargetSmuggler ]
     duration: 420
@@ -1433,7 +1800,7 @@
   tier: 3
   title: wg-contract-tsf-faction-planet-dens
   briefing: wg-contract-tsf-faction-planet-dens-brief
-  reward: 50000, 60000
+  reward: 100000, 120000
   deposit: 2500
   minutes: 80
   weight: 1.0
@@ -1441,6 +1808,8 @@
   crewBonus: 0.25
   credits: 15
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -1456,12 +1825,14 @@
   tier: 2
   title: wg-contract-tsf-faction-planet-core
   briefing: wg-contract-tsf-faction-planet-core-brief
-  reward: 24000, 30000
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.1
   credits: 15
   creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRecovery
     wrecks: []
     item: WGContractDataCore
@@ -1473,10 +1844,10 @@
   id: WGContractUSSPFactionPlanetClaim
   contractor: WGContractorUSSPCommissariat
   category: Salvage
-  tier: 1
+  tier: 2
   title: wg-contract-ussp-faction-planet-claim
   briefing: wg-contract-ussp-faction-planet-claim-brief
-  reward: 10000, 14000
+  reward: 60000, 65000
   minutes: 70
   weight: 1.4
   objective: !type:WGContractConstruct
@@ -1493,14 +1864,16 @@
   tier: 2
   title: wg-contract-ussp-faction-planet-survey
   briefing: wg-contract-ussp-faction-planet-survey-brief
-  reward: 18000, 22000
+  reward: 53000, 64500
   deposit: 1000
   minutes: 75
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractSurvey
     wrecks: []
     count: 2, 3
-    perAnomaly: 2500
+    perAnomaly: 3500
     anomalies: [ AnomalyGravity, AnomalyElectricity, AnomalyIce, AnomalyFlora, AnomalyBluespace ]
     planet:
       hostiles: 2, 4
@@ -1512,12 +1885,14 @@
   tier: 2
   title: wg-contract-pdv-faction-planet-cache
   briefing: wg-contract-pdv-faction-planet-cache-brief
-  reward: 22000, 28000
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.1
   credits: 15
   creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractInspect
     wrecks: []
     planet:
@@ -1530,7 +1905,7 @@
   tier: 3
   title: wg-contract-pdv-faction-planet-download
   briefing: wg-contract-pdv-faction-planet-download-brief
-  reward: 45000, 55000
+  reward: 100000, 120000
   deposit: 2500
   minutes: 80
   weight: 0.9
@@ -1538,6 +1913,8 @@
   crewBonus: 0.25
   credits: 15
   creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractDownload
     wrecks: []
     duration: 240
@@ -1552,8 +1929,8 @@
   category: Salvage
   tier: 3
   title: wg-contract-outpost-claim
-  briefing: wg-contract-outpost-claim-brief
-  reward: 55000, 65000
+  briefing: wg-contract-ussp-outpost-claim-brief
+  reward: 77000, 91000
   minutes: 30
   weight: 1.0
   minCrew: 2
@@ -1573,12 +1950,14 @@
   tier: 3
   title: wg-contract-outpost-clearance
   briefing: wg-contract-outpost-clearance-brief
-  reward: 85000, 95000
+  reward: 119000, 133000
   minutes: 30
   weight: 0
   minCrew: 2
   crewBonus: 0.25
   followUp: WGContractUSSPOutpostPower
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -1594,8 +1973,8 @@
   tier: 3
   title: wg-contract-outpost-power
   briefing: wg-contract-outpost-power-brief
-  reward: 75000, 85000
-  minutes: 25
+  reward: 105000, 119000
+  minutes: 35
   weight: 0
   minCrew: 2
   crewBonus: 0.25
@@ -1616,8 +1995,8 @@
   tier: 4
   title: wg-contract-outpost-fab
   briefing: wg-contract-outpost-fab-brief
-  reward: 105000, 115000
-  minutes: 25
+  reward: 147000, 161000
+  minutes: 40
   weight: 0
   minCrew: 2
   crewBonus: 0.25
@@ -1640,12 +2019,14 @@
   tier: 4
   title: wg-contract-outpost-hold
   briefing: wg-contract-outpost-hold-brief
-  reward: 115000, 125000
+  reward: 161000, 175000
   minutes: 30
   weight: 0
   minCrew: 2
   crewBonus: 0.25
   followUp: WGContractUSSPOutpostCommission
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractDownload
     wrecks: []
     duration: 300
@@ -1662,13 +2043,17 @@
   tier: 4
   title: wg-contract-outpost-commission
   briefing: wg-contract-outpost-commission-brief
-  reward: 236250, 253750
+  reward: 330750, 355250
   minutes: 40
   weight: 0
   minCrew: 2
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
-    goodsCap: 10000
+    # Set down at the outpost it commissions, or on a cargo depot on that world.
+    outpost: true
+    goodsCap: 14000
     goods:
     - stack: Steel
       count: 120, 150
@@ -1676,3 +2061,236 @@
       count: 60, 80
     - stack: Plasteel
       count: 20, 30
+
+- type: wgContract
+  id: WGContractTSFFactionListeningPosts
+  contractor: WGContractorTSFRequisitions
+  category: Science
+  tier: 2
+  title: wg-contract-tsf-faction-listening-posts
+  briefing: wg-contract-tsf-faction-listening-posts-brief
+  reward: 15400, 19600
+  minutes: 55
+  weight: 1.2
+  credits: 10
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractDeploy
+    buoy: WGContractProbeBuoy
+    points: 3, 4
+    perPoint: 2800
+    minDistance: 2500
+    maxDistance: 5000
+
+- type: wgContract
+  id: WGContractTSFFactionPlanetRecorder
+  contractor: WGContractorTSFRequisitions
+  category: Salvage
+  tier: 2
+  title: wg-contract-tsf-faction-planet-recorder
+  briefing: wg-contract-tsf-faction-planet-recorder-brief
+  reward: 60000, 70000
+  minutes: 70
+  weight: 1.1
+  deposit: 1000
+  credits: 15
+  creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractRecovery
+    wrecks: []
+    item: WGContractFlightRecorder
+    count: 1, 1
+    planet:
+      hostiles: 3, 5
+
+- type: wgContract
+  id: WGContractTSFFactionScrapTow
+  contractor: WGContractorTSFRequisitions
+  category: Salvage
+  tier: 1
+  title: wg-contract-tsf-faction-scrap-tow
+  briefing: wg-contract-tsf-faction-scrap-tow-brief
+  reward: 16800, 22400
+  minutes: 50
+  weight: 1
+  crewBonus: 0.25
+  credits: 8
+  creditEntity: FederationMilitaryCredit1
+  requires:
+  - tag: WGTowRope
+    name: wg-contract-requires-rope
+  - entity: WGTetherInstaller
+    name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.05
+  objective: !type:WGContractTow
+    minDistance: 2500
+    maxDistance: 4500
+    wrecks:
+    - /Maps/Salvage/small-cargo.yml
+    - /Maps/Salvage/small-ship-1.yml
+    - /Maps/Salvage/hauling-shuttle.yml
+
+- type: wgContract
+  id: WGContractUSSPFactionSensorNet
+  contractor: WGContractorUSSPCommissariat
+  category: Science
+  tier: 2
+  title: wg-contract-ussp-faction-sensor-net
+  briefing: wg-contract-ussp-faction-sensor-net-brief
+  reward: 15400, 19600
+  minutes: 55
+  weight: 1.2
+  objective: !type:WGContractDeploy
+    buoy: WGContractProbeBuoy
+    points: 3, 4
+    perPoint: 2800
+    minDistance: 2500
+    maxDistance: 5000
+
+- type: wgContract
+  id: WGContractUSSPFactionPlanetRecords
+  contractor: WGContractorUSSPCommissariat
+  category: Salvage
+  tier: 2
+  title: wg-contract-ussp-faction-planet-records
+  briefing: wg-contract-ussp-faction-planet-records-brief
+  reward: 60000, 70000
+  minutes: 70
+  weight: 1.1
+  deposit: 1000
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractRecovery
+    wrecks: []
+    item: WGContractDataCore
+    count: 1, 1
+    planet:
+      hostiles: 3, 5
+
+- type: wgContract
+  id: WGContractUSSPFactionMailRun
+  contractor: WGContractorUSSPCommissariat
+  category: Delivery
+  tier: 1
+  title: wg-contract-ussp-faction-mail-run
+  briefing: wg-contract-ussp-faction-mail-run-brief
+  reward: 7700, 10500
+  minutes: 60
+  weight: 1.2
+  bonuses:
+  - !type:WGContractBonusFast {}
+  objective: !type:WGContractMailRun
+    package: WGContractParcel
+    stops: 3, 4
+    perStop: 1750
+    perKilometre: 1050
+
+- type: wgContract
+  id: WGContractPDVFactionListeningPosts
+  contractor: WGContractorPDVQuartermaster
+  category: Science
+  tier: 2
+  title: wg-contract-pdv-faction-listening-posts
+  briefing: wg-contract-pdv-faction-listening-posts-brief
+  reward: 15400, 19600
+  minutes: 55
+  weight: 1.2
+  credits: 8
+  creditEntity: Doubloon1
+  objective: !type:WGContractDeploy
+    buoy: WGContractProbeBuoy
+    points: 3, 4
+    perPoint: 2800
+    minDistance: 2500
+    maxDistance: 5000
+
+- type: wgContract
+  id: WGContractPDVFactionPlanetStash
+  contractor: WGContractorPDVQuartermaster
+  category: Salvage
+  tier: 2
+  title: wg-contract-pdv-faction-planet-stash
+  briefing: wg-contract-pdv-faction-planet-stash-brief
+  reward: 60000, 70000
+  minutes: 70
+  weight: 1.1
+  deposit: 1000
+  credits: 10
+  creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractRecovery
+    wrecks: []
+    item: WGContractDataCore
+    count: 1, 1
+    planet:
+      hostiles: 3, 5
+
+- type: wgContract
+  id: WGContractPDVFactionScrapTow
+  contractor: WGContractorPDVQuartermaster
+  category: Salvage
+  tier: 1
+  title: wg-contract-pdv-faction-scrap-tow
+  briefing: wg-contract-pdv-faction-scrap-tow-brief
+  reward: 16800, 22400
+  minutes: 50
+  weight: 1
+  crewBonus: 0.25
+  credits: 6
+  creditEntity: Doubloon1
+  requires:
+  - tag: WGTowRope
+    name: wg-contract-requires-rope
+  - entity: WGTetherInstaller
+    name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.05
+  objective: !type:WGContractTow
+    minDistance: 2500
+    maxDistance: 4500
+    wrecks:
+    - /Maps/Salvage/small-cargo.yml
+    - /Maps/Salvage/small-ship-1.yml
+    - /Maps/Salvage/hauling-shuttle.yml
+
+- type: wgContract
+  id: WGContractPDVFactionBeacon
+  contractor: WGContractorPDVQuartermaster
+  category: Salvage
+  tier: 2
+  title: wg-contract-pdv-faction-beacon
+  briefing: wg-contract-pdv-faction-beacon-brief
+  reward: 22400, 29400
+  minutes: 55
+  weight: 1
+  deposit: 1000
+  crewBonus: 0.25
+  credits: 8
+  creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.08
+  objective: !type:WGContractRepair
+    infestation:
+    - entity: MobCarpSalvage
+      count: 1, 2
+    wrecks:
+    - /Maps/Salvage/small-1.yml
+    - /Maps/Salvage/small-2.yml
+    - /Maps/Salvage/small-ai-survey-drone.yml

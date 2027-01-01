@@ -18,7 +18,7 @@ namespace Content.Server._WG.Lattice;
 /// Deep in the Coda, at high Drift and unsheltered, a person's arm can twist into a Remade's blade: held in that hand and
 /// never let go. It withers away once they have been out of the Coda long enough.
 /// </summary>
-public sealed class WGCodaMutationSystem : EntitySystem
+public sealed partial class WGCodaMutationSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -53,7 +53,7 @@ public sealed class WGCodaMutationSystem : EntitySystem
             Del(mutated.Blade);
 
         RemComp<WGCodaMutatedComponent>(args.Body);
-        Spawn(ent.Comp.Tissue, Transform(args.Body).Coordinates);
+        SpawnAttachedTo(ent.Comp.Tissue, Transform(args.Body).Coordinates);
         _popup.PopupEntity(Loc.GetString("wg-coda-mutate-removed"), args.Body, args.Body, PopupType.Medium);
     }
 
@@ -98,7 +98,7 @@ public sealed class WGCodaMutationSystem : EntitySystem
         if (held != null && !_hands.TryDrop(mob, hand, checkActionBlocker: false, handsComp: hands))
             return false;
 
-        var blade = Spawn(profile.MutationArm, Transform(mob).Coordinates);
+        var blade = SpawnAttachedTo(profile.MutationArm, Transform(mob).Coordinates);
         if (!_hands.TryPickup(mob, blade, hand, checkActionBlocker: false, animate: false, handsComp: hands))
         {
             Del(blade);

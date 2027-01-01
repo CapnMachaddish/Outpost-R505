@@ -1,0 +1,35 @@
+# How each ore rings when a dwarf knocks on the rock (WGStoneEarSystem). Ores in none of these aren't heard, and give no
+# more to a dwarf's pickaxe (WGHandMinerSystem): scrap, artifacts, anomalies and whatever lives in the rock.
+
+- type: wgOreRing
+  id: WGOreRingSoftMetal
+  sound: wg-dwarf-ring-soft-metal
+  stacks:
+  - GoldOre
+  - SilverOre
+  - CopperOre
+  - LithiumOre
+
+- type: wgOreRing
+  id: WGOreRingHardMetal
+  sound: wg-dwarf-ring-hard-metal
+  stacks:
+  - SteelOre
+  - UraniumOre
+  - BananiumOre
+
+- type: wgOreRing
+  id: WGOreRingCrystal
+  sound: wg-dwarf-ring-crystal
+  stacks:
+  - SpaceQuartz
+  - PlasmaOre
+  - DiamondOre
+  - BluespaceOre
+  - SaltOre
+
+- type: wgOreRing
+  id: WGOreRingDull
+  sound: wg-dwarf-ring-dull
+  stacks:
+  - Coal

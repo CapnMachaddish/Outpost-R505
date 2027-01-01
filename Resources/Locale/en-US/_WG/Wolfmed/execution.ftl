@@ -36,6 +36,11 @@ wolfmed-execution-bludgeon-self-initial-external = { CAPITALIZE(THE($attacker)) 
 wolfmed-execution-bludgeon-self-complete-internal = You bring { THE($weapon) } down on your own skull!
 wolfmed-execution-bludgeon-self-complete-external = { CAPITALIZE(THE($attacker)) } brings { POSS-ADJ($attacker) } { $weapon } down on { POSS-ADJ($attacker) } own skull!
 
+## The verb a weapon offers on its own holder, in place of Execute.
+
+wolfmed-execution-self-verb-name = Suicide
+wolfmed-execution-self-verb-message = Use your weapon to end your own life.
+
 ## "Are you sure?": what the executor is asked before either Execute verb starts, and the line a weapon that
 ## will not kill gets instead.
 

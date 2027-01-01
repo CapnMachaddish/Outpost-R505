@@ -1,0 +1,115 @@
+# Violet lamps that are a dim corner to a Shadekin. Glass and steel make an empty one, and a Shadekin's blood fills it.
+- type: entity
+  parent: BaseItem
+  id: WGDuskTubeBlank
+  components:
+  - type: Sprite
+    sprite: Objects/Power/light_tube.rsi
+    state: normal
+    color: "#5A4A78"
+  - type: WGDuskBlank
+    result: WGDuskTube
+  - type: Construction
+    graph: WGDuskTube
+    node: blank
+
+- type: entity
+  parent: BaseItem
+  id: WGDuskBulbBlank
+  components:
+  - type: Sprite
+    sprite: Objects/Power/light_bulb.rsi
+    state: normal
+    color: "#5A4A78"
+  - type: WGDuskBlank
+    result: WGDuskBulb
+  - type: Construction
+    graph: WGDuskBulb
+    node: blank
+
+- type: entity
+  parent: BaseLightTube
+  id: WGDuskTube
+  components:
+  - type: LightBulb
+    color: "#8B5CFF"
+    lightEnergy: 0.8
+    lightRadius: 5
+    lightSoftness: 1
+    BurningTemperature: 350
+    PowerUse: 10
+  - type: WGDuskBulb
+
+- type: entity
+  parent: BaseLightbulb
+  id: WGDuskBulb
+  components:
+  - type: LightBulb
+    bulb: Bulb
+    color: "#8B5CFF"
+    lightEnergy: 0.8
+    lightRadius: 5
+    lightSoftness: 1
+    BurningTemperature: 350
+    PowerUse: 10
+  - type: WGDuskBulb
+  - type: Tag
+    tags:
+    - LightBulb
+    - Trash
+
+- type: constructionGraph
+  id: WGDuskTube
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Glass
+        amount: 1
+        doAfter: 1
+      - material: Steel
+        amount: 1
+        doAfter: 1
+  - node: blank
+    entity: WGDuskTubeBlank
+
+- type: constructionGraph
+  id: WGDuskBulb
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: blank
+      steps:
+      - material: Glass
+        amount: 1
+        doAfter: 1
+      - material: Steel
+        amount: 1
+        doAfter: 1
+  - node: blank
+    entity: WGDuskBulbBlank
+
+- type: construction
+  name: empty dusk tube
+  id: WGDuskTube
+  graph: WGDuskTube
+  startNode: start
+  targetNode: blank
+  category: construction-category-utilities
+  description: A light tube that burns black blood. A Shadekin fills it from their own veins.
+  icon: { sprite: Objects/Power/light_tube.rsi, state: normal }
+  objectType: Item
+
+- type: construction
+  name: empty dusk bulb
+  id: WGDuskBulb
+  graph: WGDuskBulb
+  startNode: start
+  targetNode: blank
+  category: construction-category-utilities
+  description: A small light bulb that burns black blood. A Shadekin fills it from their own veins.
+  icon: { sprite: Objects/Power/light_bulb.rsi, state: normal }
+  objectType: Item

@@ -13,7 +13,7 @@ namespace Content.Server._WG.Remade.Torment;
 /// The Remade smites: torment toggles a player into hallucinating everything a Crescendo stone does, and biohazard lockdown
 /// bolts the doors round them for a minute under the alarm.
 /// </summary>
-public sealed class WGTormentSystem : EntitySystem
+public sealed partial class WGTormentSystem : EntitySystem
 {
     [Dependency] private IAdminManager _admins = default!;
     [Dependency] private WGRemadeDirectorSystem _director = default!;

@@ -24,7 +24,7 @@ public sealed partial class ModDeviceSelectorComponent : Component
     public EntityUid? SelectActionEntity;
 }
 
-public sealed partial class ModSelectDeviceActionEvent : InstantActionEvent;
+public sealed partial class ModSelectDeviceActionEvent : InstantActionEvent, IWGWheelActionEvent;
 
 public sealed partial class ModDeviceSelectorSystem : EntitySystem
 {

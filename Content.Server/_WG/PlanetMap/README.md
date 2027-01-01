@@ -5,8 +5,9 @@ shuttle console, radar consoles and a vehicle's mass scanner draw the world as a
 ground in the world's base colour with smoothed patches of water, lava, sand, rock and the like, the roads to scale
 with their shoulders, footpaths dashed, tunnels darker and dashed, the world's edge, a dashed ring round the landing
 zone and a glyph for every site. Unknown sites show a "?"; once someone on the ground identifies one it shows its
-kind (house, fuel stop, vault, facility, camp, wreck, building) and, zoomed in, its name. A city's outline shows from
-orbit. The radar's Map toggle (top right) turns it off.
+kind (house, fuel stop, vault, facility, camp, wreck, building, hive) and, zoomed in, its name. A city's outline shows from
+orbit. The radar's Map toggle (top right) turns it off. A site signal that belongs to no placed site, such as a wild
+xeno hive's, joins the map through `WGPlanetMapMarkerComponent`, which names its kind.
 
 `WGPlanetMapSystem` (server) keeps a networked `WGPlanetMapComponent` on each world's orbit layer, which every client
 has. Once the network is built it samples the terrain recipe once every eight or more tiles (never loading ground),
@@ -25,6 +26,7 @@ when the terrain changes and the line meshes when the zoom changes, and culls bo
 ### Server
 
 - [`Content.Server/_WG/PlanetMap/WGPlanetMapGeometry.cs`](WGPlanetMapGeometry.cs)
+- [`Content.Server/_WG/PlanetMap/WGPlanetMapMarkerComponent.cs`](WGPlanetMapMarkerComponent.cs)
 - [`Content.Server/_WG/PlanetMap/WGPlanetMapSystem.cs`](WGPlanetMapSystem.cs)
 
 ### Shared

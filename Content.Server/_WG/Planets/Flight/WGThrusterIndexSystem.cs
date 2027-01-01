@@ -27,6 +27,9 @@ public sealed class WGThrusterIndexSystem : EntitySystem
         _parents.Clear();
     }
 
+    /// <summary>Every entity that is the direct parent of a thruster.</summary>
+    public IReadOnlyCollection<EntityUid> Parents => _thrusters.Keys;
+
     /// <summary>Thrusters whose direct parent is the given entity, or null when it has none.</summary>
     public IReadOnlyCollection<EntityUid>? ThrustersOn(EntityUid parent)
     {

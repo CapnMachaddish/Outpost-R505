@@ -26,7 +26,8 @@ public sealed partial class ConstructionSystem
 
     private void OnMachineMapInit(EntityUid uid, MachineComponent component, MapInitEvent args)
     {
-        CreateBoardAndStockParts(uid, component);
+        if (!_wgLazyParts.TryLeaveParts((uid, component))) // WOLFGATE(LazyParts): they stay data until something asks for them
+            CreateBoardAndStockParts(uid, component);
         RefreshParts(uid, component); // Frontier: get initial upgrade values
     }
 

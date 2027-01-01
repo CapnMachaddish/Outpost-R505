@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -7,6 +8,7 @@ using Content.Server.NPC.HTN.PrimitiveTasks;
 namespace Content.Server._WG.Xenonids.Parasite.AI;
 
 /// <summary>HTN operator that leaps at the entity under <see cref="TargetKey"/> through <see cref="WGNPCLeapComponent"/>. Ported from RMC-14's LeapOperator.</summary>
+[NumobRequires]
 public sealed partial class WGLeapOperator : HTNOperator, IHtnConditionalShutdown
 {
     [Dependency] private IEntityManager _entManager = default!;

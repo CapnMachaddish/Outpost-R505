@@ -90,6 +90,7 @@ public sealed class FireControlNavControl : ShuttleNavControl
             foreach (var controllable in _controllables)
             {
                 var coords = EntManager.GetCoordinates(controllable.Coordinates);
+                if (!coords.IsValid(EntManager)) continue; // WOLFGATE: the weapon's grid can be gone until the next state
                 var worldPos = _transform.ToMapCoordinates(coords).Position;
 
                 if (_selectedWeapons.Contains(controllable.NetEntity))
@@ -132,7 +133,8 @@ public sealed class FireControlNavControl : ShuttleNavControl
 
         var coords = GetMouseEntityCoordinates(relativePosition);
         // This will update the server of our cursor position without triggering actual firing
-        OnRadarClick?.Invoke(coords);
+        // WOLFGATE(LockOn): route throttled cursor moves to a separate event so they cannot trigger lock requests.
+        OnRadarCursorMove?.Invoke(coords);
     }
 
     /// <summary>

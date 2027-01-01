@@ -1,0 +1,24 @@
+  #Ravager Tier 3
+  <GuideEntityEmbed Entity="CMXenoRavager"/>
+  ##Playing as a Ravager
+  You don't need to hide anymore.
+
+  Turning from an ambush caste to a slow brawler, they are very offensive on the frontline and excel at dealing damage. By using their Empower on 3 or more targets, they become super empowered which upgrades their Scissor Cut and Assault.
+
+  Their passives include having their slash damage increased based on the amount of targets they currently empower from, and being explosion-resistant.
+
+  Your first activation of Empower will grant shield, on the second activation for every target nearby you, gain extra shield. It is suggested that you quickly Empower twice once nearby hosts before unleashing the rest of your attacks.
+
+  Make sure to play around explosives as you will be their biggest target, walk up to hordes from behind doors and quickly double empower, then begin slashing and using Assault. Once your Empower runs out, retreat and heal.
+
+  Scissor Cut can also be used to slash hosts from afar, reducing risk.
+
+  ##Abilities:
+  - **Empower**: On first activation, grants shield, on second activation, for every target in your line of sight and near you, gain extra shield and slash damage.
+  - Empowering from 3 or more targets will make you super empowered, upgrading your other abilities.
+  <GuideEntityEmbed Entity="RMCGuidebookActionXenoEmpower"/>
+  - **Assault**: Lunge forwards, if super empowered you will fling, knock down, and slash any target you hit. Slashing any targets will reduce this ability's cooldown.
+  <GuideEntityEmbed Entity="RMCGuidebookActionXenoAssault"/>
+  - **Scissor Cut**: Slash in a 2x4 line.
+  - If super empowered, whoever hit will be slowed.
+  <GuideEntityEmbed Entity="RMCGuidebookActionXenoScissorCut"/>

@@ -1,0 +1,235 @@
+# How the boarding tube looks and sounds: a red and black airlock, red lamps and torches. See "Adding a look" in
+# Content.Server/_WG/DockingTube/README.md.
+- type: wgDockingTubeStyle
+  id: WGDockingTubeStyleBoarding
+  floor: WGDockingTubeFloor
+  tearEffect: EffectSparks
+  hatch:
+    layers:
+    - door: true
+      layer:
+        sprite: Structures/Doors/Airlocks/Standard/shuttle-syndicate.rsi
+        state: closed
+    - when: [ Moving, Filling, Cutting ]
+      layer: &warningLamps
+        sprite: Structures/Doors/Airlocks/Effects/airlock-effects-shuttle.rsi
+        state: emergency_unlit
+        shader: unshaded
+    - when: [ Strained, Leaking ]
+      layer: &alarmLamps
+        sprite: Structures/Doors/Airlocks/Effects/airlock-effects-shuttle.rsi
+        state: deny_unlit
+        shader: unshaded
+    - when: [ Torn ]
+      layer:
+        sprite: Structures/Doors/Airlocks/Effects/airlock-effects-shuttle.rsi
+        state: bolted_unlit
+        shader: unshaded
+    - when: [ Torn ]
+      layer:
+        sprite: Effects/sparks.rsi
+        state: sparks
+        shader: unshaded
+    lights:
+    - when: [ Moving, Filling, Cutting ]
+      color: "#ffb000"
+      radius: 3
+      energy: 1.5
+      blink: 0.8
+    - when: [ Strained, Leaking ]
+      color: "#ff3020"
+      radius: 3.5
+      energy: 3
+      blink: 0.5
+    - when: [ Torn ]
+      color: "#ff3020"
+      radius: 2.5
+      energy: 1.2
+  section:
+    layers:
+    - layer: &wallLeft
+        sprite: Structures/Windows/directional.rsi
+        state: plasma_reinforced_window
+        color: "#ff7060"
+        rotation: -90
+    - layer: &wallRight
+        sprite: Structures/Windows/directional.rsi
+        state: plasma_reinforced_window
+        color: "#ff7060"
+        rotation: 90
+    - layer:
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        color: "#ff3020"
+        shader: unshaded
+        rotation: -90
+    - layer:
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        color: "#ff3020"
+        shader: unshaded
+        rotation: 90
+    - when: [ Strained ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_5
+        rotation: -90
+    - when: [ Strained ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_5
+        rotation: 90
+    - when: [ Leaking ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_20
+        rotation: -90
+    - when: [ Leaking ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_20
+        rotation: 90
+    lights:
+    - when: [ Moving, Filling, Out, Cutting ]
+      color: "#ff9080"
+      radius: 2.5
+      energy: 1.6
+    - when: [ Strained, Leaking ]
+      color: "#ff3020"
+      radius: 2.5
+      energy: 2.5
+      blink: 0.5
+  port:
+    layers:
+    - door: true
+      layer:
+        sprite: Structures/Doors/Airlocks/Glass/shuttle-syndicate.rsi
+        state: closed
+    - when: [ Moving, Filling ]
+      layer: *warningLamps
+    - when: [ Strained, Leaking ]
+      layer: *alarmLamps
+    - when: [ Cutting ]
+      layer:
+        sprite: Effects/sparks.rsi
+        state: sparks
+        shader: unshaded
+        offset: 0, -0.5
+    lights:
+    - when: [ Cutting ]
+      color: "#ffd080"
+      radius: 4
+      energy: 4
+      blink: 0.3
+    - when: [ Moving, Filling ]
+      color: "#ffb000"
+      radius: 3
+      energy: 1.5
+      blink: 0.8
+    - when: [ Out ]
+      color: "#ff9080"
+      radius: 3
+      energy: 2
+    - when: [ Strained, Leaking ]
+      color: "#ff3020"
+      radius: 3.5
+      energy: 3
+      blink: 0.5
+  cut:
+    layers:
+    - layer:
+        sprite: Structures/Doors/Airlocks/Effects/airlock-effects-shuttle.rsi
+        state: welded
+        color: "#ff9030"
+        shader: unshaded
+    - layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_10
+        color: "#ffb040"
+        shader: unshaded
+    - when: [ Cutting ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_20
+        color: "#ffe080"
+        shader: unshaded
+    - when: [ Cutting ]
+      layer:
+        sprite: Effects/sparks.rsi
+        state: sparks
+        shader: unshaded
+        offset: 0, -0.4
+    lights:
+    - when: [ Cutting ]
+      color: "#ffd080"
+      radius: 4
+      energy: 4
+      blink: 0.3
+    - color: "#ff9030"
+      radius: 2
+      energy: 1.5
+  collar:
+    layers:
+    - layer:
+        sprite: Structures/Doors/Airlocks/Standard/shuttle-syndicate.rsi
+        state: open
+    - layer:
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        color: "#ff3020"
+        shader: unshaded
+        rotation: -90
+    - layer:
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        color: "#ff3020"
+        shader: unshaded
+        rotation: 90
+    lights:
+    - color: "#ff7060"
+      radius: 3.5
+      energy: 3.5
+  stepSound:
+    path: /Audio/Misc/zip.ogg
+    params:
+      volume: -4
+  moveSound:
+    path: /Audio/Machines/warning_buzzer.ogg
+    params:
+      volume: -8
+      maxDistance: 12
+  denySound:
+    path: /Audio/Machines/airlock_deny.ogg
+  strainSound:
+    collection: WGDockingTubeCreak
+  tearSound:
+    path: /Audio/_WG/Lattice/Wrath/tear_hull.ogg
+    params:
+      volume: 2
+  leakSound:
+    path: /Audio/Ambience/Objects/gas_hiss.ogg
+    params:
+      volume: 2
+      maxDistance: 10
+  alarmSound:
+    path: /Audio/Machines/alarm.ogg
+    params:
+      volume: -4
+      maxDistance: 12
+  clampSound:
+    path: /Audio/Effects/metal_slam1.ogg
+    params:
+      volume: 4
+  cutSound:
+    path: /Audio/Items/welder2.ogg
+    params:
+      volume: 2
+      maxDistance: 15
+  breachSound:
+    path: /Audio/_WG/Lattice/Wrath/tear_hull.ogg
+    params:
+      volume: 4
+  klaxonSound:
+    path: /Audio/_WG/Ordnance/nukeklaxon.ogg
+    params:
+      volume: -4

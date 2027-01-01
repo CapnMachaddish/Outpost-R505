@@ -7,7 +7,8 @@ in a fight and not only on paper. Each is one component on the suit, and each re
 `Docs/_WG/ArmorSpecialization/GUIDE.md`.
 
 - `WGWoundWard`: refuses wounds outright (`blocks`), refuses single wound rules (`blockRules`, such as thrown
-  dislocations for impact dampers) or makes a rule need a multiple of its usual damage (`hardens`). It answers
+  dislocations for impact dampers) or makes a rule need a multiple of its usual damage (`hardens`). A blocked wound
+  listed in `leaks` gets through on that chance instead; lodged rounds and shrapnel default to 20%. It answers
   Wolfmed's `WolfmedWoundRuleAttemptEvent`. The spall liner, sealed layer, insulation, tendon guards, concussion ward,
   bone plating, shock absorbers, trauma gel, cave-in rating, impact dampers, cold seal and comedic padding are all this
   component with different wound lists, and `examine` names which one it is.
@@ -45,6 +46,17 @@ in a fight and not only on paper. Each is one component on the suit, and each re
   - `WGLivingTissue`: closes small bleeds.
   - `WGHonkOnHit`: the clown's honk.
 
+- `WGVestSpecializationSystem` (shared) gives vests and armor without spaceproofing what a sealed suit can't have,
+  each read off the wearer's outer clothing slot:
+  - `WGFastHands`: the wearer's do-afters run 20% faster (`GetDoAfterDelayMultiplierEvent`).
+  - `WGLowSignature`: motion trackers skip the wearer (`ProximityDetectionAttemptEvent`).
+  - `WGUnrestricted`: guns the wearer holds spread 20% less (`GunRefreshModifiersEvent`).
+  - `WGSecondWind`: past 70 damage, before the wearer goes critical, a 30% speed burst for 6 seconds, ready again once
+    healed below half that. A wearer already down or dead doesn't spend it.
+  - Terrain runner is upstream's `SpeedModifierContactCapClothing`, which the snow slowdown in `GroundCover` now
+    respects too; modular plates are Mono's armor plate holder (`ClothingArmorPlate`); webbing is a storage grid.
+  The RMC armors get theirs from `Tools/_WG/RMCClothing/port.py` (`SPECIALTIES`).
+
 `WGArmorSpecializationTest` covers each one through the real Wolfmed paths.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -63,10 +75,14 @@ in a fight and not only on paper. Each is one component on the suit, and each re
 - [`Content.Shared/_WG/ArmorSpecialization/WGArmorSpecializationComponents.cs`](../../../Content.Shared/_WG/ArmorSpecialization/WGArmorSpecializationComponents.cs)
 - [`Content.Shared/_WG/ArmorSpecialization/WGArmorSpecializationSystem.cs`](../../../Content.Shared/_WG/ArmorSpecialization/WGArmorSpecializationSystem.cs)
 - [`Content.Shared/_WG/ArmorSpecialization/WGCivilianSpecializationSystem.cs`](../../../Content.Shared/_WG/ArmorSpecialization/WGCivilianSpecializationSystem.cs)
+- [`Content.Shared/_WG/ArmorSpecialization/WGVestSpecializationComponents.cs`](../../../Content.Shared/_WG/ArmorSpecialization/WGVestSpecializationComponents.cs)
+- [`Content.Shared/_WG/ArmorSpecialization/WGVestSpecializationSystem.cs`](../../../Content.Shared/_WG/ArmorSpecialization/WGVestSpecializationSystem.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/ArmorSpecialization/WGArmorSpecializationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ArmorSpecialization/WGArmorSpecializationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ArmorSpecialization/WGSpallLinerSyntheticTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ArmorSpecialization/WGSpallLinerSyntheticTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ArmorSpecialization/WGVestSpecializationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ArmorSpecialization/WGVestSpecializationTest.cs)
 
 ### Prototypes
 
@@ -103,16 +119,16 @@ in a fight and not only on paper. Each is one component on the suit, and each re
   - ablative coat.
   - spall liner.
   - auto-tourniquet, plasma reserve and steady hands.
-  - commander's weave.
+  - Making colonel suit and vizier suit equivalent, and buffed (Commander's Weave)
   - limb lock.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/trauma.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/trauma.yml)
   - auto-tourniquet, plasma reserve and steady hands.
   - trauma gel, plasma reserve and emergency stasis weave.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml)
   - spall liner.
-  - sealed spall liner, plasma reserve and sterile weave.
+  - sealed spall liner, plasma reserve, sterile weave and auto-tourniquet.
   - bone plating.
-  - concussion ward.
+  - Making colonel suit and vizier suit equivalent, and buffed (Commander's Weave)
   - shock absorbers.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml)
   - insulation.
@@ -126,7 +142,7 @@ in a fight and not only on paper. Each is one component on the suit, and each re
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml)
   - spall liner.
   - sealed layer.
-  - pain dampener.
+  - pain dampener and auto-tourniquet.
   - concussion ward and pain dampener.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml)
   - trauma gel.
@@ -166,15 +182,16 @@ in a fight and not only on paper. Each is one component on the suit, and each re
   - strong wildlife padding and haul frame.
   - fire rating and blast liner.
   - spall liner.
-  - auto-tourniquet, plasma reserve and steady hands.
-  - shock absorbers.
+  - trauma gel, plasma reserve and steady hands.
+  - shock absorbers, limb lock, spall liner, tendon guards.
   - concussion ward and plush lining.
   - servo assist and EMP hardening.
   - plasma reserve, steady hands and emergency stasis weave.
   - the description matches its insulation and EMP hardening.
   - insulation and EMP hardening.
-  - spall liner and concussion ward.
+  - spall liner, tendon guards, auto-tourniquet, blast liner and concussion ward.
   - plush lining and ore sense.
+  - auto-tourniquet, plasma reserve and steady hands.
   - ablative coat.
   - commander's weave.
   - limb lock.

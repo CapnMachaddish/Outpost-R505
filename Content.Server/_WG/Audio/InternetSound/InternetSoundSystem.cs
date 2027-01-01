@@ -87,6 +87,12 @@ public sealed partial class InternetSoundSystem : EntitySystem
         public int Id;
         public string Title = string.Empty;
 
+        /// <summary>The link listeners are given, or empty when its site isn't on the list.</summary>
+        public string Url = string.Empty;
+
+        /// <summary>The title listeners see in chat, or empty when the source gave none.</summary>
+        public string ChatTitle = string.Empty;
+
         /// <summary>Who asked for it, for the admin window and the logs.</summary>
         public string Requester = string.Empty;
 
@@ -138,6 +144,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
         base.Initialize();
 
         _resources = InternetSoundResources.For(_resourceManager);
+        _resourceManager.AddRoot(InternetSoundResources.Prefix, _resources.Files);
 
         // Send-only here; clients register the receiving side.
         _transfer.RegisterTransferMessage(InternetSoundProtocol.TransferKey);
@@ -198,6 +205,12 @@ public sealed partial class InternetSoundSystem : EntitySystem
 
                 // A ship that blew up or left takes its track with it.
                 case TrackState.Playing when track.Grid is { } grid && !Exists(grid):
+                    Finish(track);
+                    break;
+
+                // A PA track the PA dropped without a finished event (stopped, or its broadcast state removed) still held
+                // one of the server's few slots, until every request was turned away as too many.
+                case TrackState.Playing when track.Grid is { } paGrid && !_shipPa.IsAlarmActive(paGrid, TrackKey):
                     Finish(track);
                     break;
             }
@@ -293,6 +306,13 @@ public sealed partial class InternetSoundSystem : EntitySystem
             return false;
         }
 
+        // Checked before replacing anything, so a refused request leaves the current track playing.
+        if (!AllowYouTube(uri, out var useCookies, out error))
+        {
+            Report(admin, error!, true);
+            return false;
+        }
+
         // Whatever that ship had is replaced, so its audio comes back rather than piling up.
         if (grid is { } target && _byGrid.TryGetValue(target, out var old))
             Drop(_tracks[old]);
@@ -306,6 +326,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
         {
             Id = id,
             Title = uri.AbsoluteUri,
+            Url = InternetSoundLinkHosts.Allows(_cfg.GetCVar(InternetSoundCVars.LinkHosts), uri) ? uri.AbsoluteUri : string.Empty,
             Requester = requester,
             Stealth = stealth,
             Grid = grid,
@@ -328,7 +349,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
         // Ship PA is positional, so stereo would only cost memory for an image the speakers throw away.
         var stereo = _cfg.GetCVar(InternetSoundCVars.Stereo) && grid == null && source == null;
 
-        var settings = BuildSettings(stereo);
+        var settings = BuildSettings(stereo, useCookies);
 
         Report(admin, Loc.GetString("wg-internet-sound-fetching", ("url", uri.AbsoluteUri)), false);
 
@@ -354,7 +375,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
             }
             catch (InternetSoundDownloader.FetchException e)
             {
-                _task.RunOnMainThread(() => Fail(id, fetch, Loc.GetString(e.LocKey, ("detail", e.Message))));
+                _task.RunOnMainThread(() => Fail(id, fetch, FailureMessage(e, useCookies)));
             }
             catch (Exception e)
             {
@@ -436,6 +457,11 @@ public sealed partial class InternetSoundSystem : EntitySystem
 
         track.Fetch = null;
         track.Title = result.Title;
+
+        // Without a title the downloader falls back to the address, which chat never shows on its own.
+        if (result.Title != url)
+            track.ChatTitle = InternetSoundTitle.ForChat(result.Title);
+
         _resources.Store(id, result.Audio);
 
         // Reading the length here both gives us a duration and proves the Ogg is one the engine can play,

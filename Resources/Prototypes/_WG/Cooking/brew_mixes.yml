@@ -1,0 +1,115 @@
+# Kettle tea and coffee stand in for the plain kind in every mixed drink and recipe that asks for it. Only a kettle
+# brews now, and it brews our own drinks (brewing.yml), so without these nothing made by hand would turn into iced
+# tea, a latte or tea mochi; each mirrors the reaction it is named after.
+
+- type: reaction
+  id: WGMixIcedTea
+  reactants:
+    Ice:
+      amount: 1
+    WGTeaBlack:
+      amount: 2
+  products:
+    IcedTea: 3
+
+- type: reaction
+  id: WGMixIcedGreenTea
+  reactants:
+    WGTeaGreen:
+      amount: 2
+    Ice:
+      amount: 1
+  products:
+    IcedGreenTea: 3
+
+- type: reaction
+  id: WGMixIcedCoffee
+  reactants:
+    WGCoffeeFresh:
+      amount: 2
+    Ice:
+      amount: 1
+  products:
+    IcedCoffee: 3
+
+- type: reaction
+  id: WGMixCafeLatte
+  reactants:
+    WGCoffeeFresh:
+      amount: 1
+    Milk:
+      amount: 1
+  products:
+    CafeLatte: 2
+
+- type: reaction
+  id: WGMixSoyLatte
+  reactants:
+    WGCoffeeFresh:
+      amount: 1
+    MilkSoy:
+      amount: 1
+  products:
+    SoyLatte: 2
+
+- type: reaction
+  id: WGMixIrishCoffee
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    WGCoffeeFresh:
+      amount: 1
+    IrishCream:
+      amount: 1
+  products:
+    IrishCoffee: 2
+
+- type: reaction
+  id: WGMixFourteenLoko
+  reactants:
+    WGCoffeeFresh:
+      amount: 1
+    JuiceLime:
+      amount: 1
+    Vodka:
+      amount: 1
+  products:
+    FourteenLoko: 3
+
+- type: reaction
+  id: WGMixRewriter
+  reactants:
+    WGCoffeeFresh:
+      amount: 1
+    SpaceMountainWind:
+      amount: 1
+  products:
+    Rewriter: 2
+
+- type: reaction
+  id: WGMixDiphenylmethylamine
+  impact: Medium
+  reactants:
+    Ethyloxyephedrine:
+      amount: 1
+    SodiumCarbonate:
+      amount: 1
+    WGCoffeeFresh:
+      amount: 1
+  products:
+    Diphenylmethylamine: 3
+
+# Tea mochi with tea from the kettle; the guidebook already lists the dish once.
+- type: microwaveMealRecipe
+  id: WGRecipeMochiTeaKettle
+  name: tea mochi
+  result: FoodFrozenMochiTea
+  time: 5
+  group: Dessert
+  hideInGuidebook: true
+  solids:
+    FoodFrozenMochi: 1
+  reagents:
+    WGTeaBlack: 2
+  recipeType:
+  - Assembler

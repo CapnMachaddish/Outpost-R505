@@ -6,6 +6,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility; // WOLFGATE: escapes the skipper's name
 
 namespace Content.Client.Cargo.UI;
 
@@ -42,8 +43,9 @@ public sealed partial class BountyHistoryEntry : BoxContainer
         }
         else
         {
+            // WOLFGATE: the skipper's name is one a player typed, so a bracket in it is text, not the start of a tag
             NoticeLabel.SetMarkup(Loc.GetString("bounty-console-history-notice-skipped-label",
-                ("id", bounty.ActorName ?? "")));
+                ("id", FormattedMessage.EscapeText(bounty.ActorName ?? ""))));
         }
     }
 }

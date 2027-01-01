@@ -1,0 +1,17 @@
+# Never saved with a map or a copied ship, so a copy of the ship has no deed.
+- type: entity
+  id: WGAiDeedCard
+  parent: IDCardStandard
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: WGAiDeedCard
+  # Any other ID is put down at the shipyard when a ship is sold. This one goes with its core.
+  - type: ShipyardSellCondition
+    preserveOnSale: false
+  - type: Sprite
+    layers:
+    - state: silver
+    - state: idroboticist
+  - type: Item
+    heldPrefix: silver

@@ -100,7 +100,7 @@ public sealed class WolfmedRangeMapGenerator
                     return null;
                 }
 
-                var uid = entMan.SpawnEntity(id, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
+                var uid = entMan.SpawnAttachedTo(id, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
                 if (rotation != Angle.Zero)
                     transform.SetLocalRotation(uid, rotation);
                 return uid;

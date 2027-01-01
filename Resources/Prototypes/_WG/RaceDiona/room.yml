@@ -1,0 +1,79 @@
+# Become the room (WGRoomSystem).
+- type: alert
+  id: WGRoomAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - sprite: Objects/Misc/kudzuflower.rsi
+    state: kudzu_31
+  name: wg-diona-room-ask-alert-name
+  description: wg-diona-room-ask-alert-desc
+
+- type: entity
+  id: WGActionBecomeRoom
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: Objects/Misc/kudzuflower.rsi
+      state: kudzu_31
+    event: !type:WGBecomeRoomActionEvent
+
+- type: entity
+  id: WGRoomVine
+  categories: [ HideSpawnMenu ]
+  save: false
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: Appearance
+  - type: Transform
+    anchored: true
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path: /Audio/Weapons/slash.ogg
+  - type: Sprite
+    sprite: Objects/Misc/kudzuflower.rsi
+    state: kudzu_11
+    color: "#C8E0A8"
+    drawdepth: HighFloorObjects
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        density: 7
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        layer:
+        - MidImpassable
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Flammable
+    fireSpread: true
+    damage:
+      types:
+        Heat: 3
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Generic_mob_burning
+  - type: Reactive
+    groups:
+      Flammable: [ Touch ]
+      Extinguish: [ Touch ]
+  - type: StaticPrice
+    price: 0
+  - type: WGRoomVine

@@ -40,7 +40,7 @@ public sealed class PlanetWreckTest
         var entities = server.EntMan;
         var map = await pair.CreateTestMap();
         EntityUid zombie = default;
-        await server.WaitPost(() => zombie = entities.SpawnEntity("WGWreckZombieThrascias", map.GridCoords));
+        await server.WaitPost(() => zombie = entities.SpawnAttachedTo("WGWreckZombieThrascias", map.GridCoords));
         await pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
         {
@@ -73,13 +73,13 @@ public sealed class PlanetWreckTest
 
         await server.WaitPost(() =>
         {
-            wreck = entities.SpawnEntity("WGWreckZombieThrascias", map.GridCoords);
-            plain = entities.SpawnEntity("MobHuman", map.GridCoords);
-            victim = entities.SpawnEntity("MobHuman", map.GridCoords);
-            kill = entities.SpawnEntity("MobHuman", map.GridCoords);
-            control = entities.SpawnEntity("MobHuman", map.GridCoords);
-            controlKill = entities.SpawnEntity("MobHuman", map.GridCoords);
-            controlVictim = entities.SpawnEntity("MobHuman", map.GridCoords);
+            wreck = entities.SpawnAttachedTo("WGWreckZombieThrascias", map.GridCoords);
+            plain = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            victim = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            kill = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            control = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            controlKill = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            controlVictim = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -201,10 +201,27 @@ public sealed class PlanetWreckTest
                 Assert.That(fauna, Is.GreaterThanOrEqualTo(wrecks.Count), "The wrecks should have wildlife in them.");
                 // They wander, so they're counted across the world rather than per hull.
                 var crew = entities.EntityQuery<ZombieComponent>().Count(zombie => entities.GetComponent<TransformComponent>(zombie.Owner).MapID == map);
-                Assert.That(crew, Is.GreaterThanOrEqualTo(wrecks.Count), "The wrecks should have their risen crew.");
+                Assert.That(crew, Is.GreaterThanOrEqualTo(wrecks.Count), () => $"The wrecks should have their risen crew. {DescribeWreckCrew(entities, wrecks)}");
             });
         }
         finally { await PlanetFixture.Teardown(pair, layers); }
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Each wreck hull and where every wrecked crewmember ended up, for a failed crew count.</summary>
+    private static string DescribeWreckCrew(IEntityManager entities, List<EntityUid> wrecks)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var wreck in wrecks)
+            text.Append($"Wreck {entities.ToPrettyString(wreck)} over {entities.GetComponent<MapGridComponent>(wreck).LocalAABB}. ");
+        var query = entities.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var meta, out var xform))
+        {
+            if (meta.EntityPrototype?.ID.StartsWith("WGWreckZombie") != true && !entities.HasComponent<ZombieComponent>(uid))
+                continue;
+            text.Append($"{entities.ToPrettyString(uid)}: map {xform.MapID}, grid {xform.GridUid}, parent {xform.ParentUid}, ")
+                .Append($"zombie {entities.HasComponent<ZombieComponent>(uid)}, life {meta.EntityLifeStage}. ");
+        }
+        return text.ToString();
     }
 }

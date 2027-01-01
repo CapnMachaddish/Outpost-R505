@@ -70,6 +70,9 @@ public enum WolfmedStepCheck : byte
 
     /// <summary>The brain organ reads some activity, so a defibrillator has something to restart.</summary>
     BrainRepaired,
+
+    /// <summary>No acid left on the skin of the part.</summary>
+    ResidueWashed,
 }
 
 /// <summary>
@@ -172,6 +175,7 @@ public static class WolfmedStepChecks
             WolfmedStepCheck.NecrosisRiskCleared => !part.NecrosisRisk && !part.Necrotic,
             WolfmedStepCheck.FunctionRestored => part.Functionality == BodyPartFunctionalityState.Functional,
             WolfmedStepCheck.OrgansRestored => part.MissingOrgans == 0,
+            WolfmedStepCheck.ResidueWashed => !part.Residue,
             _ => false,
         };
     }

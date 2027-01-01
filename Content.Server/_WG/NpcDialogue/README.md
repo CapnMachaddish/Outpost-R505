@@ -1,5 +1,7 @@
 # NpcDialogue
 
+What the crews of NPC ships say over the radio, and when.
+
 Encounter ships talk by how the fight is going instead of repeating one threat. Each ship rates itself every second
 (`WGNpcDialogueSystem.Assess`): hull left above the wreck line, crew aboard, working guns, and the strength of the
 vessel it is fighting give a mood of Confident, Wary, Hurt, Desperate or Broken. In a fight the mood only gets worse;
@@ -18,7 +20,8 @@ five quiet minutes reset it.
 - **Mood drives behaviour.** A Hurt extorter makes no new demands. A Desperate ship picks no new fights and, if its
   voice retreats, its pilots run from attackers instead of circling them.
 - **Surrender** (`WGShipSurrenderSystem`). A Broken ship fighting a player vessel rolls once against its voice's
-  `surrender` chance. On a success its crew stand down (pacified, gunners off the guns), it releases any clamps, holds
+  `surrender` chance. On a success its crew stand down (pacified, gunners off the guns, and a Numob stand-down order
+  for them and any Numob mob aboard on their side), it releases any clamps, holds
   still, counts as out of the fight so its encounter resolves and pays, and hails the victor to accept or refuse.
   Refused, or hit by a player ship more than 10 s after giving up, it fights to the end and never offers again.
 

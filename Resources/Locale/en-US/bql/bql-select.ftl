@@ -6,8 +6,9 @@ cmd-bql_select-err-server-shell = Cannot be executed from server shell
 cmd-bql_select-err-rest = Warning: unused part after BQL query: "{ $rest }"
 
 ui-bql-results-title = BQL results
-ui-bql-results-vv = VV
+# WOLFGATE(Inspector): opens the Inspector, was VV
+ui-bql-results-vv = Inspect
 ui-bql-results-tp = TP
-ui-bql-results-vv-tooltip = View entity variables
+ui-bql-results-vv-tooltip = See and change its components
 ui-bql-results-tp-tooltip = Teleport to entity
 ui-bql-results-status = { $count } entities

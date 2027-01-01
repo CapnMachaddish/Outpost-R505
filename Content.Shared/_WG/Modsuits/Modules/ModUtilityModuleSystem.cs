@@ -1,5 +1,4 @@
 using Content.Shared._WG.Modsuits.Modules;
-using Content.Shared._WG.Modsuits.Modules;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.Modsuits.Systems;
 using Content.Shared.Clothing.Components;

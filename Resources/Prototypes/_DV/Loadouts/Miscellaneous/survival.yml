@@ -2,7 +2,8 @@
 - type: loadoutEffectGroup
   id: WaterBreather
   effects:
-  - !type:SpeciesLoadoutEffect
+  - !type:WGBreathesLoadoutEffect # WOLFGATE(InnateOrgans): by the lungs picked for the character first, then by its species
+    gas: Water
     species:
     - Feroxi
 # WOLFGATE(Biotype): the box is for flesh bodies, whatever the species

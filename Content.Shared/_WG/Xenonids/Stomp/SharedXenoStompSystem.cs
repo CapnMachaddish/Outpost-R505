@@ -99,7 +99,7 @@ public sealed partial class XenoStompSystem : EntitySystem
 
         foreach (var receiver in _receivers)
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, receiver))
+            if (!_xeno.CanAreaAttackTarget(xeno, receiver))
                 continue;
 
             if (xeno.Comp.SlowBigInsteadOfStun && _size.TryGetSize(receiver, out var size) && size >= RMCSizes.Big)

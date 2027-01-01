@@ -1,3 +1,4 @@
+using Content.Shared._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared.Clothing;
 using Content.Shared.Hands;
 using Content.Shared.Movement.Systems;
@@ -10,6 +11,7 @@ namespace Content.Shared.Item;
 public sealed partial class HeldSpeedModifierSystem : EntitySystem
 {
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
+    [Dependency] private BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -49,6 +51,7 @@ public sealed partial class HeldSpeedModifierSystem : EntitySystem
     private void OnRefreshMovementSpeedModifiers(EntityUid uid, HeldSpeedModifierComponent component, HeldRelayedEvent<RefreshMovementSpeedModifiersEvent> args)
     {
         var (walkMod, sprintMod) = GetHeldMovementSpeedModifiers(uid, component);
+        (walkMod, sprintMod) = _wgShape.Burden(Transform(uid).ParentUid, walkMod, sprintMod); // WOLFGATE(BodyRig): a small body carries less
         args.Args.ModifySpeed(walkMod, sprintMod);
     }
 }

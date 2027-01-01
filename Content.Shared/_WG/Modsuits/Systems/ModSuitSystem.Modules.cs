@@ -19,7 +19,7 @@ public sealed partial class ModSuitSystem
             var module = PredictedSpawnAttachedTo(proto, coords);
             if (!TryComp<ModModuleComponent>(module, out var moduleComp))
             {
-                PredictedQueueDel(module);
+                QueueDel(module);
                 continue;
             }
 
@@ -34,7 +34,7 @@ public sealed partial class ModSuitSystem
             if (!TryComp<ModModuleComponent>(module, out var moduleComp) || !CanInstallModule(ent, (module, moduleComp), out _, true))
             {
                 Log.Warning($"Starting module {proto} could not be installed into {ToPrettyString(ent)}");
-                PredictedQueueDel(module);
+                QueueDel(module);
                 continue;
             }
 
@@ -47,7 +47,8 @@ public sealed partial class ModSuitSystem
         var complexity = 0;
         foreach (var module in ent.Comp.ModulesContainer.ContainedEntities)
         {
-            if (TryComp<ModModuleComponent>(module, out var moduleComp))
+            // Built-in parts of the suit are free; only modules that can be removed and swapped cost space.
+            if (TryComp<ModModuleComponent>(module, out var moduleComp) && moduleComp.Removable)
                 complexity += moduleComp.Complexity;
         }
 
@@ -378,7 +379,8 @@ public sealed partial class ModSuitSystem
             return false;
         }
 
-        if (_timing.CurTime < module.Comp.NextUse)
+        // A wait longer than the cooldown is a time from another round, saved before NextUse was kept as an offset.
+        if (_timing.CurTime < module.Comp.NextUse && module.Comp.NextUse - _timing.CurTime <= module.Comp.Cooldown)
         {
             PopupFail(suit, user, "modsuit-module-cooldown");
             return false;

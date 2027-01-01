@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
+using Content.Shared._WG.ChatFormatting;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared.Chat;
 using Robust.Client.Player;
@@ -12,7 +13,7 @@ namespace Content.Client._WG.WolfChem.Narcotics;
 /// jumble a few; opioids grey speech out, empathogens warm it and cannabinoids tint it green. Only speech, radio and
 /// emotes change, and the strength follows the high.
 /// </summary>
-public sealed class WGDrugChatSystem : EntitySystem
+public sealed partial class WGDrugChatSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private WGIntoxicationSystem _intoxication = default!;
@@ -27,8 +28,10 @@ public sealed class WGDrugChatSystem : EntitySystem
     private static readonly Dictionary<WGDrugFamily, Color> Tints = new()
     {
         [WGDrugFamily.Opioid] = Color.FromHex("#8f98ab"),
+        [WGDrugFamily.Alcohol] = Color.FromHex("#ffcf99"),
         [WGDrugFamily.Empathogen] = Color.FromHex("#ffa8cc"),
         [WGDrugFamily.Cannabinoid] = Color.FromHex("#b4dca0"),
+        [WGDrugFamily.Aphrodisiac] = Color.FromHex("#ff80b7"),
     };
 
     /// <summary>Hue step from one word to the next on a psychedelic.</summary>
@@ -40,11 +43,13 @@ public sealed class WGDrugChatSystem : EntitySystem
         if ((msg.Channel & Distorted) == 0 || string.IsNullOrEmpty(msg.Message))
             return;
 
-        var start = msg.WrappedMessage.LastIndexOf(msg.Message, StringComparison.Ordinal);
+        // A line seen through a high shows the high's colours, not the speaker's.
+        var wrapped = WGChatStyleWire.Strip(msg.WrappedMessage);
+        var start = wrapped.LastIndexOf(msg.Message, StringComparison.Ordinal);
         if (start < 0 || DistortMarkup(msg.Message, msg.WrappedMessage.GetHashCode()) is not { } body)
             return;
 
-        msg.WrappedMessage = msg.WrappedMessage.Remove(start, msg.Message.Length).Insert(start, body);
+        msg.WrappedMessage = wrapped.Remove(start, msg.Message.Length).Insert(start, body);
     }
 
     /// <summary>

@@ -1,0 +1,11 @@
+- type: entity
+  id: WGActionSnuffLamp
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 3
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    icon: _WG/FontAwesome/Solid/lightbulb.svg.192dpi.png
+    iconColor: "#B79CFF"
+    event: !type:WGSnuffLampActionEvent

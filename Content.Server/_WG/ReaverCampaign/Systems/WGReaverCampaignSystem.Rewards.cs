@@ -101,13 +101,13 @@ public sealed partial class WGReaverCampaignSystem
         return (bounty, paid);
     }
 
-    /// <summary>A bounty in spesos scaled by the paid attacking ships; credits are per head and stay as they are.</summary>
+    /// <summary>A bounty in thalers scaled by the paid attacking ships; credits are per head and stay as they are.</summary>
     private int ShipScaled(WGReaverCampaignPrototype campaign, EntityUid encounter, int bounty)
     {
         return _rewards.ScaleForShips(encounter, bounty, campaign.ShipBountyScale, campaign.MaxShipBountyScale);
     }
 
-    /// <summary>A bounty as an encounter reward with the first navy's credits, and the other navies' credits as rewards of no spesos.</summary>
+    /// <summary>A bounty as an encounter reward with the first navy's credits, and the other navies' credits as rewards of no thalers.</summary>
     private static (WGEncounterReward Reward, List<WGEncounterReward> Extra) Rewards(WGReaverCampaignPrototype campaign, int spesos,
         Func<WGReaverCreditGrant, int> amount)
     {

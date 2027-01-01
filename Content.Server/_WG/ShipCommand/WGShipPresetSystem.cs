@@ -22,7 +22,7 @@ namespace Content.Server._WG.ShipCommand;
 /// each player sees and applies only their own. Admin Spawn Vessel applies the owner's or the spawning admin's
 /// "default" preset, or the one it names.
 /// </summary>
-public sealed class WGShipPresetSystem : EntitySystem
+public sealed partial class WGShipPresetSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IChatManager _chat = default!;

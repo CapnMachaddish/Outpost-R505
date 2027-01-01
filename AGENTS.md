@@ -1,12 +1,35 @@
 # Wolfgate agent guidelines
 
-Wolfgate is a downstream fork of Monolith (itself built on Frontier, Delta-V, CE and other layers). Every rule
-here exists to keep upstream merges cheap and Wolfgate changes easy to find.
+Wolfgate is its own project, built from Monolith's code (itself built on Frontier, Delta-V, CE and other layers). It is a
+Space Station 14 server: C# on the Robust Toolbox engine, YAML prototypes and Fluent strings.
 
-## Modularity
+This file holds what nearly every task needs. Load the skill for your task before you start on it.
 
-Wolfgate code is split into modules. A module is one feature (`Traders`, `ShipPa`, `Tether`, ...), and its
-PascalCase name is its folder name in every area:
+## Skills
+
+They are in `.agents/skills/<name>/SKILL.md`. If your tool doesn't load skills by itself, open the file.
+
+| If you are | Use |
+|---|---|
+| Adding a module, or editing any file outside `_WG` | `wg-modules` |
+| Bringing in code or assets from another project, or rebuilding its feature | `wg-port` |
+| Adding or renaming prototypes, vessels or grids | `wg-prototypes` |
+| Changing anything a player sees, reads or clicks | `wg-ui` |
+| Saving anything between rounds, or moving money | `wg-persistence` |
+| Writing or running tests, or trying a change in the game | `wg-testing` |
+| Pushing, opening or reviewing a pull request, or reading CI | `wg-pull-request` |
+
+## Before building
+
+- Check whether the feature already exists: `python Tools/_WG/Ci/modules.py --find <words>`. Then grep verbs, commands,
+  components and loc strings in Space Station 14's own code and every fork layer (`_NF`, `_Mono`, `_DV`, `_CE`,
+  `_Goobstation`, ...). Report what exists and how it differs before building anything new.
+- Don't port anything from Starlight, code or assets, directly or through another fork.
+
+## Where files go
+
+Wolfgate code is split into modules. A module is one feature (`Traders`, `ShipPa`, `Tether`, ...), and its PascalCase name
+is its folder name in every area. A new feature gets a new module, never files at a `_WG` root.
 
 | Area | Module folder |
 |---|---|
@@ -15,6 +38,7 @@ PascalCase name is its folder name in every area:
 | Prototypes | `Resources/Prototypes/_WG/<Module>` |
 | Localization | `Resources/Locale/en-US/_WG/<Module>` |
 | Textures, audio | `Resources/Textures/_WG/<Module>`, `Resources/Audio/_WG/<Module>` |
+| Fonts | `Resources/Fonts/_WG/<Module>` |
 | Ship grids (a vessel's `shuttlePath`) | `Resources/SharedMaps/_WG/<Module>` |
 | Other maps (stations, POIs) | `Resources/Maps/_WG/<Module>` |
 | Guidebook pages | `Resources/ServerInfo/_WG/<Module>` |
@@ -22,137 +46,65 @@ PascalCase name is its folder name in every area:
 | Scripts and generators | `Tools/_WG/<Module>` |
 | Design docs | `Docs/_WG/<Module>` |
 
-Every file under a `_WG` folder sits inside a module folder; below it, any sub-structure is fine. A new feature
-gets a new module, not files at a `_WG` root.
-
-Namespaces follow the folder (`Content.Server._WG.Traders`). A partial class that extends an upstream system
-lives in its module folder but keeps the upstream namespace.
-
-Content ported from another fork may keep that fork's folder and IDs (`_HL`, `_Common`, `_Floof`, ...).
-Database migrations stay in `Content.Server.Database/Migrations` and are named `Wolfgate<Change>`. Symphony
-(the hub integration, `*/Symphony` and `*.Symphony.cs`) is the one module outside `_WG`; its paths are listed in
-`Tools/_WG/Ci/modules.yml`.
-
-Any edit to a file outside `_WG` is non-modular and must be marked with the module it serves:
-
-- A single line: `// WOLFGATE(Traders): reason` at the end of the line or on the line above. The reason may be
-  left out (`// WOLFGATE(Traders)`) only where the module makes it obvious, such as a `using` line; the
-  generated docs still list the file. A marker alone on its line also covers the lines below it up to the next
-  blank line, such as a ported prototype or a group of Fluent strings.
-- A block: `// WOLFGATE(Traders) START: reason` before it and `// WOLFGATE END` after it.
-- A small standalone edit that belongs to no module leaves the module out: `// WOLFGATE: reason`. Its reason
-  is required.
-- The reason is the rest of the marker's line; the generated docs show nothing past it, so keep it to one
-  complete clause and put longer notes on the lines below.
-- JavaScript uses the `//` forms. YAML, Fluent, Python and TOML use `#` (`# WOLFGATE(Traders) START: reason` /
-  `# WOLFGATE END`). XAML and XML use `<!-- WOLFGATE(Traders): reason -->` and
-  `<!-- WOLFGATE(Traders) START: reason -->` / `<!-- WOLFGATE END -->`.
-- Added `using` lines count as edits and get `// WOLFGATE(<Module>)`.
-- Fluent and `.gitignore` only treat `#` as a comment at the start of a line, so never put a marker at the end
-  of a line there. The same goes for YAML block scalars (`|`, `>`).
-- A comment can't go inside an XML tag, so an added attribute or `xmlns` on a tag is named in the nearest marker
-  instead.
-- Guidebook XML (`Resources/ServerInfo`): the parser only skips a comment that sits directly before content, so
-  put the marker at the start of the line it marks, or just before `<Document>` for the first line inside it.
-- Files that can't hold comments (JSON, images, audio, rich-text `.txt` such as `Resources/ServerInfo/Rules.txt`)
-  and map files (the mapper rewrites them) take no marker; list them under `unmarked` in
-  `Tools/_WG/Ci/modules.yml` instead (see below). Generated EF migration and snapshot files and
-  `Resources/Changelog` are exempt entirely.
-
-Keep upstream edits to the smallest hook that works. Prefer, in order: a new `_WG` system that subscribes to
-existing events, a partial class in `_WG`, then a marked edit. Don't reformat, reorder or re-indent upstream
-code, and don't delete upstream code outright; comment or branch around it inside a marked block so a merge
-shows what changed.
-
-## Documenting changes
-
-Each module has a `README.md` in `Content.Server/_WG/<Module>/`, or in `Content.Shared/_WG/<Module>/` or
-`Content.Client/_WG/<Module>/` if it has no server code, or in `Docs/_WG/<Module>/` if it has no C# at all.
-Write its overview by hand: what the module does, how players or admins use it and its main entry points, in a
-few lines. Longer design notes can follow.
-
-The rest is generated by `python Tools/_WG/Ci/modules.py --write`, from the module folders and the tagged markers:
-
-- In each module README, the sections between the `WOLFGATE-GENERATED` comments: every file in the module, and
-  every file outside `_WG` it edits with the reasons from its markers.
-- `Docs/_WG/NONMODULAR.md`: every standalone edit (untagged markers), with its reasons.
-
-Never edit generated sections by hand; fix the markers or folders and regenerate. Files that can't hold a
-marker are listed under `unmarked` in `Tools/_WG/Ci/modules.yml` (path, module or none, reason), and the
-generator adds them to the right list.
-
-Run `--write` after any change that adds, moves or removes a `_WG` file or a marker, and commit the result. CI
-runs `--check`, which fails when the generated docs are stale, a marker names an unknown module, `START`/`END`
-don't pair, a standalone marker has no reason, a `_WG` file sits outside a module folder or a module has no
-README or still has the TODO overview; and `--pr-check origin/<base>`,
-which fails when a pull request adds or changes lines outside `_WG` that no marker covers, or changes a file that
-can't hold one and has no `unmarked` entry (skipped for `[AUTOPORT]` pull requests). A marker elsewhere in the
-file doesn't cover a new edit, and lines that match Monolith at `fork_point` in `modules.yml` need none (move it
-forward after merging Monolith in). It prints the marker to add, or an `unmarked` entry with `TODO` for the module and
-reason; `--check` fails until both are filled in.
-
-## Before building
-
-- Check whether the feature already exists in upstream SS14 or any fork layer (`_NF`, `_Mono`, `_DV`, `_CE`,
-  `_Goobstation`, ...). Grep verbs, commands, components and loc strings. Report what exists and how it differs
-  before building anything new.
-- When porting from another fork, check that the systems and components it depends on exist here. HardLight
-  in particular has renames and systems Wolfgate lacks.
+- Keep a feature's code in its module. Prefer, in order: a new `_WG` system that subscribes to existing events, a partial
+  class in `_WG`, then an edit to the upstream file.
+- An edit to a file under the Starlight License or MPL-2.0 needs a marker, `// WOLFGATE(<Module>): reason`. `wg-modules`
+  says which files those are and has every form.
+- Each module has a `README.md` with an overview written by hand. After adding, moving or removing a `_WG` file or a
+  marker, run `python Tools/_WG/Ci/modules.py --write` and commit the result.
 
 ## Code style
 
-- No license header in `_WG` files. (`MARKERS.md` is the upstream Frontier convention and doesn't apply here.)
-- Comments are short and precise: a one-line `/// <summary>` on types, public members and non-trivial methods;
-  a brief `//` only where the intent isn't obvious. No narrative or restating comments.
-- Dependencies: `[Dependency] private X _x = default!;`, without `readonly`.
+- Comments are short and precise: a one-line `/// <summary>` on types, public members and non-trivial methods; a brief `//`
+  only where the intent isn't obvious. No narrative or restating comments.
+- Dependencies: `[Dependency] private X _x = default!;`, without `readonly`, in a `partial` class.
 - Every player-facing string goes through Fluent in `Resources/Locale/en-US/_WG`. No hard-coded text.
-- Wolfgate prototype IDs take a `WG` prefix (`WGTractorBeamEmitter`), unless they deliberately override an
-  upstream ID or were ported from another fork. Renaming an entity ID needs a `Resources/migration.yml` entry
-  (inside its `WOLFGATE` block). Renaming an ID that is saved (profiles, consent rows, loadouts, cvars) needs an
-  entry in `Content.Shared/_WG/Prototypes/WGLegacyPrototypeIds.cs`.
-- `Content.Server/_WG/SafetyDepositBox` and `Content.Client/_WG/SafetyDepositBox` are the reference for tone and
-  density.
+- Wolfgate prototype IDs take a `WG` prefix (`WGTractorBeamEmitter`). `wg-prototypes` has the exceptions.
+- `Content.Server/_WG/SafetyDepositBox` and `Content.Client/_WG/SafetyDepositBox` are the reference for tone and density.
+- The rest, with examples, is in section 5 of `Wolfgate Guidelines.md`.
 
-## Engine traps
+## What AI doesn't write
 
-- Don't edit `RobustToolbox` from a content branch. It is the Lupine submodule (`Docs/_WG/Engine`): engine changes are
-  server-only patches on its `wolfgate/v291` branch, filed in the engine docket first, and the gitlink moves with a PR.
-- Client and Shared code is checked against `RobustToolbox/Robust.Shared/ContentPack/Sandbox.yml` at client
-  load, and the compiler won't catch a violation. Not allowed: `BinaryWriter`, `EndOfStreamException`,
-  `ConditionalWeakTable`, `System.Diagnostics.Process`, a collection expression assigned to a `List<T>`, and
-  `string += char`. Put these in Server, or use `new List<T> { ... }` and `StringBuilder`.
-- Only one system may subscribe a given (component, event) pair. Before subscribing to an upstream component's
-  event, grep for an existing subscription; a duplicate compiles and then crashes the server at startup.
-- `DefaultWindow` subclasses must not name controls `CloseButton`, `ContentsContainer`, `TitleLabel` or
-  `WindowHeader`.
-- Client builds leave out `Resources/Maps` (`ClientIgnoredResources` in `Robust.Packaging`), while a dev client
-  reads all of `Resources`. A grid the client loads, such as a vessel grid for the ship previewer, goes in
-  `Resources/SharedMaps` (`/SharedMaps/...`); `VesselGridPathTest` fails a vessel whose grid is anywhere else.
-- Files are LF in git but CRLF in a Windows working tree; keep each file's existing line endings. Don't write a
-  doubled carriage return (`\r\r\n`); Fluent rejects the file and git treats it as binary.
+`Docs/_WG/Contributing/AI_POLICY.md` is the full policy.
+
+- A person writes descriptions, lore, books, guidebook pages, dialogue, radio chatter, announcements, and the names of
+  characters, places and factions. You may draft these for a person to rewrite. List every draft or placeholder in the
+  pull request. Titles, labels, plain item names and short working messages are fine.
+- A person makes sprites, music and voice lines. Recolors of art a person made and basic effects are fine, and so are
+  extremely simple icons that Font Awesome doesn't have.
+
+## Traps
+
+- Don't edit `RobustToolbox`. It is the Lupine submodule: engine changes are server-only patches on its own branch, filed
+  in the engine docket first (`Docs/_WG/Engine/README.md`), and the gitlink moves with a pull request. Never stage it otherwise.
+- Client and Shared code is checked against `RobustToolbox/Robust.Shared/ContentPack/Sandbox.yml` at client load, and the
+  compiler won't catch a violation. Not allowed: `BinaryWriter`, `EndOfStreamException`, `ConditionalWeakTable`,
+  `System.Diagnostics.Process`, a collection expression assigned to a `List<T>`, and `string += char`. Put these in
+  Server, or use `new List<T> { ... }` and `StringBuilder`.
+- Only one system may subscribe a given (component, event) pair. Grep for an existing subscription first: a duplicate
+  compiles and then crashes the server at startup.
+- Files are LF in git but CRLF in a Windows working tree. Keep each file's line endings. Don't write a doubled carriage
+  return (`\r\r\n`): Fluent rejects the file and git treats it as binary.
 
 ## Verifying
 
-- Build the affected projects. Say so plainly if you didn't.
-- Prototype changes: start a headless server and grep its log for `[ERRO]`/`[FATL]`, then run
-  `dotnet run --project Content.YAMLLinter -c Release`. The linter always crashes in DebugOpt on Windows.
-- Logic: add an NUnit test under `Content.IntegrationTests/Tests/_WG` (or `Content.Tests/_WG` for pure logic
-  with no server). Never use `PoolSettings { Destructive =
-  true }`; each one permanently costs CI about 1.9 GB and the runner is near its limit.
-- Run tests with `Tools/_WG/Testing/test.ps1` (`-Test <Fixture>` for one fixture in about 30 s, no arguments for the
-  whole suite in about 12 min). It builds once, then runs from `bin/` with server GC and 8 workers; plain
-  `dotnet test` takes 3 times as long. Its README in `Docs/_WG/Testing` has the measurements.
-- Client or Shared changes: start a real client and grep its log for `Sandbox violation`. Integration tests
-  don't run the sandbox check.
+- Build the affected projects, and say so plainly if you didn't.
+- A new compiler or analyzer warning in a Wolfgate file fails CI. Fix it.
+- Logic gets a test. Run the touched modules' tests with `Tools/_WG/Testing/test.ps1 -Changed`.
+- Prototypes: start a headless server and search its log for `[ERRO]` and `[FATL]`, then run
+  `dotnet run --project Content.YAMLLinter -c Release`.
+- Client or Shared code: start a real client and search its log for `Sandbox violation`.
 - Report failures with their output. Don't call something working unless you ran it.
 
-## Git and PRs
+## Git
 
-- Never commit to `main`. Work on a branch and open a PR against `VanguardControl/Wolfgate`. Pass
-  `--repo VanguardControl/Wolfgate` to `gh`; plain `gh` resolves to upstream Monolith.
-- Fill in `.github/PULL_REQUEST_TEMPLATE.md`, including a `:cl:` changelog for player-facing changes.
-- Read CI results from the PR's checks, not from local re-runs. Several lints and map tests give false results
-  on Windows.
-- The Wolfgate prefix moved from `WF` to `WG`. A branch cut before the move copies
-  `Tools/_WG/Prototypes/wg_prefix_rename.py` from `main`, runs it, commits the result and then merges `main`.
-  Nothing new takes a `WF` name, folder or key.
+- Never commit to `main`. Work on a branch and open a pull request against `VanguardControl/Wolfgate`. Pass
+  `--repo VanguardControl/Wolfgate` to `gh`.
+- Keep a pull request under 100 changed files, or CodeRabbit won't review it.
+- Before every push, run `python Tools/_WG/DevCycle/preflight.py`, or install the hook that does it:
+  `python BuildChecker/git_helper.py --pre-push`.
+- A person reads a change before it merges. Agents never approve one, and merge only when a maintainer asks.
+
+## Changing this guidance
+
+Put a new rule in the skill it belongs to. It goes here only if nearly every task needs it. `Docs/_WG/Agents/README.md` says how.

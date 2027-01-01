@@ -44,7 +44,7 @@ public sealed class DependenceTest
         {
             var intox = server.System<WGIntoxicationSystem>();
             var dependence = server.System<WGDependenceSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             intox.AddLevel(mob, Profile, 4f);
             var dep = entMan.GetComponent<WGDependenceComponent>(mob);
@@ -54,7 +54,7 @@ public sealed class DependenceTest
                 Assert.That(dep.Tolerance[WGDrugFamily.Opioid], Is.EqualTo(0.2f).Within(0.001f));
             });
 
-            var patient = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             intox.RegisterDose(patient, Profile, 4f, false);
             Assert.Multiple(() =>
             {
@@ -109,7 +109,7 @@ public sealed class DependenceTest
         await server.WaitAssertion(() =>
         {
             var dependence = server.System<WGDependenceSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.AddComponent<WGDependentStimulantComponent>(mob);
             entMan.AddComponent<WGDependentNicotineComponent>(mob);
 
@@ -127,6 +127,44 @@ public sealed class DependenceTest
             {
                 Assert.That(WGDependenceSystem.StageFor(WGDrugFamily.Stimulant, 0.9f), Is.EqualTo(3));
                 Assert.That(WGDependenceSystem.StageFor(WGDrugFamily.Nicotine, 0.9f), Is.EqualTo(1), "Nicotine stops at cravings.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A drinker's withdrawal ends on being tipsy; drinking gives nobody else a habit.</summary>
+    [Test]
+    public async Task DrinkerTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var dependence = server.System<WGDependenceSystem>();
+            var alcohol = server.System<WGAlcoholSystem>();
+            var drinker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.AddComponent<WGDependentAlcoholComponent>(drinker);
+
+            dependence.Tick(WGDependenceSystem.WithdrawalDelay + 1f);
+            var dep = entMan.GetComponent<WGDependenceComponent>(drinker);
+            Assert.That(dep.Stage[WGDrugFamily.Alcohol], Is.EqualTo(2), "A dry drinker falls into withdrawal.");
+
+            dependence.Tick(3600f);
+            Assert.That(dep.Stage[WGDrugFamily.Alcohol], Is.EqualTo(1), "An hour dry eases it to cravings.");
+
+            alcohol.HoldDrunkenness(drinker, WGAlcoholSystem.LightSeconds + 20f, false);
+            alcohol.HoldDrunkenness(other, WGAlcoholSystem.LightSeconds + 20f, false);
+            dependence.Tick(1f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(dep.Stage[WGDrugFamily.Alcohol], Is.EqualTo(0), "Being tipsy ends it.");
+                Assert.That(dep.Meter[WGDrugFamily.Alcohol], Is.EqualTo(0.8f).Within(0.001f), "Drinking again brings the habit back.");
+                Assert.That(entMan.HasComponent<WGDependenceComponent>(other), Is.False, "Anyone else just gets drunk.");
             });
         });
 
@@ -158,16 +196,18 @@ public sealed class DependenceTest
                 ("WGDependentOpioid", "WGBaggieHeroinCut", "WGNeurowareStickNullLoopCopy", WGDrugFamily.Opioid),
                 ("WGDependentEmpathogen", "WGVialHaloCut", "WGNeurowareStickHaloCopy", WGDrugFamily.Empathogen),
                 ("WGDependentCannabinoid", "Joint", "WGNeurowareStickIdleCopy", WGDrugFamily.Cannabinoid),
+                ("WGDependentNicotine", "CigPackGreen", "WGNeurowareStickSmoke", WGDrugFamily.Nicotine),
+                ("WGDependentAlcohol", "WGDependenceHipFlask", "WGNeurowareStickBooze", WGDrugFamily.Alcohol),
             };
 
             foreach (var (trait, gear, hostGear, family) in traits)
             {
                 var proto = protoMan.Index<TraitPrototype>(trait);
 
-                var organic = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                var organic = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 entMan.AddComponents(organic, proto.Components, false);
 
-                var host = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                var host = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 entMan.AddComponent<WGNeurowareHostComponent>(body.GetBodyOrganEntityComps<BrainComponent>(host)[0].Owner);
                 entMan.AddComponents(host, proto.Components, false);
 

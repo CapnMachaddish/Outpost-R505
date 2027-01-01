@@ -22,7 +22,7 @@ using System.Collections.Generic;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class PlayerScores
+    public sealed class PlayerScores
     {
         // Whether the player is in game.
         private bool inGame;

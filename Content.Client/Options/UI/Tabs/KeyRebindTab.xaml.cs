@@ -112,8 +112,16 @@ namespace Content.Client.Options.UI.Tabs
             _cfg.SaveToFile();
         }
 
-        public KeyRebindTab()
+        // WOLFGATE(Options) START: the Wolfgate options tabs hold a second instance that lists only the fork's keybinds
+        public KeyRebindTab() : this(false)
         {
+        }
+
+        /// <summary>Builds the stock keybind list, or with <paramref name="wgForkOnly"/> only the binds stock SS14 lacks.</summary>
+        public KeyRebindTab(bool wgForkOnly)
+        {
+            _wgForkOnly = wgForkOnly;
+        // WOLFGATE END
             IoCManager.InjectDependencies(this);
             RobustXamlLoader.Load(this);
 
@@ -135,6 +143,7 @@ namespace Content.Client.Options.UI.Tabs
                     _inputManager.SaveToUserData();
                 });
             };
+            WgSetUpButtons();
             // WOLFGATE END
 
             var first = true;
@@ -157,6 +166,9 @@ namespace Content.Client.Options.UI.Tabs
 
             void AddButton(BoundKeyFunction function)
             {
+                if (!WgShows(function)) // WOLFGATE(Options): stock and fork binds sit on different tabs
+                    return; // WOLFGATE(Options)
+
                 var control = new KeyControl(this, function);
                 KeybindsContainer.AddChild(control);
                 _keyControls.Add(function, control);
@@ -164,6 +176,9 @@ namespace Content.Client.Options.UI.Tabs
 
             void AddCheckBox(string checkBoxName, bool currentState, Action<BaseButton.ButtonToggledEventArgs>? callBackOnClick)
             {
+                if (!WgShows(checkBoxName)) // WOLFGATE(Options): stock and fork binds sit on different tabs
+                    return; // WOLFGATE(Options)
+
                 CheckBox newCheckBox = new CheckBox() { Text = Loc.GetString(checkBoxName) };
                 newCheckBox.Pressed = currentState;
                 newCheckBox.OnToggled += callBackOnClick;
@@ -257,11 +272,25 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.RotateObjectClockwise);
             AddButton(ContentKeyFunctions.RotateObjectCounterclockwise);
             AddButton(ContentKeyFunctions.FlipObject);
+            // WOLFGATE(VerbHotkeys) START: keys that each run a verb the player names
+            foreach (var key in Content.Shared._WG.VerbHotkeys.WGVerbHotkeyKeys.Slots)
+                AddButton(key);
+            WgAddVerbHotkeyNames();
+            // WOLFGATE END
 
             AddHeader("ui-options-header-ui");
             AddButton(ContentKeyFunctions.FocusChat);
             AddButton(ContentKeyFunctions.FocusLocalChat);
             AddButton(ContentKeyFunctions.FocusEmote);
+            AddButton(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
+            AddButton(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenAgs); // WOLFGATE(Subtle): opens the composer on an AGS
+            AddButton(Content.Shared._WG.QuickSignals.WGQuickSignalKeys.WGOpenQuickSignals); // WOLFGATE(QuickSignals): opens the signal wheel
+            // WOLFGATE(ShipBody) START: keys for whoever is a ship
+            AddButton(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyWheel);
+            AddButton(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyNod);
+            AddButton(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyShake);
+            // WOLFGATE END
+            AddButton(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window
             AddButton(ContentKeyFunctions.FocusWhisperChat);
             AddButton(ContentKeyFunctions.FocusRadio);
             AddButton(ContentKeyFunctions.FocusLOOC);
@@ -274,9 +303,12 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.OpenCharacterMenu);
             AddButton(ContentKeyFunctions.OpenCraftingMenu);
             AddButton(ContentKeyFunctions.OpenGuidebook);
+            AddButton(Content.Shared._WG.Guidebook.WGGuidebookKeys.WGGuideHelp); // WOLFGATE(Guidebook): opens the guide for the hovered or held thing
             AddButton(ContentKeyFunctions.OpenInventoryMenu);
             AddButton(ContentKeyFunctions.OpenLanguageMenu); // Einstein Engines - Language
             AddButton(ContentKeyFunctions.OpenAHelp);
+            AddButton(Content.Shared._WG.MentorHelp.WGMentorHelpKeys.WGOpenMentorHelp); // WOLFGATE(MentorHelp): Mentor Help key
+            AddButton(Content.Shared._WG.MentorObserve.WGMentorObserveKeys.WGMentorReturn); // WOLFGATE(MentorObserve): return to body key
             AddButton(ContentKeyFunctions.OpenConsentWindow); // WOLFGATE(Options): consent system
             AddButton(ContentKeyFunctions.OpenAnatomyPanel); // WOLFGATE(Genitals): anatomy panel
             AddButton(ContentKeyFunctions.OpenSectorMap); // WOLFGATE(SectorControl): sector map
@@ -312,6 +344,13 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.TargetRightFoot);
             // Shitmed Change End
 
+            // WOLFGATE(MeleeCombat) START: guard, dodge and attack mode keys
+            AddHeader("ui-options-header-wg-melee");
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeGuard);
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeDodge);
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeCycleMode);
+            // WOLFGATE END
+
             // WOLFGATE(Xenonids) START: RMC's xeno keys
             AddHeader("ui-options-header-rmc-xeno");
             AddButton(CMKeyFunctions.CMXenoWideSwing);
@@ -337,10 +376,22 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.ShuttleStrafeDown);
             AddButton(ContentKeyFunctions.ShuttleRotateLeft);
             AddButton(ContentKeyFunctions.ShuttleRotateRight);
+            AddButton(Content.Shared._WG.ShipFacing.WGShipFacingKeys.WGShuttleFaceCursor); // WOLFGATE(ShipFacing): turn toward the cursor
+            AddButton(Content.Shared._WG.AiCockpit.WGAiCockpitKeys.WGAiFreeEye); // WOLFGATE(AiCockpit): an AI frees its view at the helm
+            AddButton(Content.Shared._WG.ShipShields.WGShipShieldKeys.WGToggleShipShields); // WOLFGATE(ShipShields): shield hotkey
+            AddButton(Content.Shared._WG.ShipShields.WGShipShieldKeys.WGVentShipHeat); // WOLFGATE(ShipShields): vent hotkey
             AddButton(ContentKeyFunctions.ShuttleBrake);
             AddButton(ContentKeyFunctions.ShuttleAscend); // Mono
             AddButton(ContentKeyFunctions.ShuttleDescend); // Mono
             AddButton(WGLandingGuideKeys.WGToggleLandingGuide); // WOLFGATE(LandingGuide): landing guide toggle
+            // WOLFGATE(ShipModules) START: ship module hotkeys
+            foreach (var key in Content.Shared._WG.ShipModules.WGShipModuleKeys.Slots)
+                AddButton(key);
+            // WOLFGATE END
+            // WOLFGATE(Cockpit) START: cockpit fire-group hotkeys
+            foreach (var key in Content.Shared._WG.Cockpit.WGCockpitKeys.WeaponGroups)
+                AddButton(key);
+            // WOLFGATE END
 
             AddHeader("ui-options-header-map-editor");
             AddButton(EngineKeyFunctions.EditorPlaceObject);
@@ -356,6 +407,8 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(EngineKeyFunctions.ShowDebugMonitors);
             AddButton(EngineKeyFunctions.HideUI);
             AddButton(ContentKeyFunctions.InspectEntity);
+
+            WgDropEmptySections(); // WOLFGATE(Options): headers whose binds all sit on the other tab
 
             foreach (var control in _keyControls.Values)
             {

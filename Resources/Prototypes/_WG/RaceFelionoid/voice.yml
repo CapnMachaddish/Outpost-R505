@@ -1,0 +1,25 @@
+# The voice of a big cat: what it says is in Species/chat/managers/chat-manager.ftl.
+- type: emote
+  id: WGChuff
+  name: wg-felionoid-emote-chuff-name
+  category: Vocal
+  available: false
+  icon: /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: [ wg-felionoid-emote-chuff-message ]
+  chatTriggers:
+  - chuff
+  - chuffs
+  - chuffing
+  - chuffed
+
+# A short, soft huff through the nose.
+- type: soundCollection
+  id: WGFelionoidChuffs
+  files:
+  - /Audio/_WG/Fauna/Polaris/drake_huff.ogg

@@ -101,7 +101,7 @@
     weight: 4
     reagents:
     - PlantBGone
-    - Potassium # :trollface:
+#    - Potassium # WOLFGATE(LiveFixes): mopping near it set off an explosion nobody had planned
     - VentCrud
     - Carbon
     - Hydrogen

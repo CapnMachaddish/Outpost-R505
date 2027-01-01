@@ -318,3 +318,7 @@ Resources/Symphony/testmerges.json
 
 # WOLFGATE(Testing): NUnit results written by Tools/_WG/Testing/test.ps1
 /test_results/
+
+# WOLFGATE(Agents): one person's Claude Code settings and worktrees; the shared settings and skills are committed
+/.claude/settings.local.json
+/.claude/worktrees/

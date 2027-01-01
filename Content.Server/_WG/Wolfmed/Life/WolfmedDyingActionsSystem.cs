@@ -1,3 +1,4 @@
+using Content.Server._WG.BalanceStats;
 using Content.Server._WG.Wolfmed.Consciousness;
 using Content.Server.Administration;
 using Content.Server.Chat.Systems;
@@ -63,6 +64,7 @@ public sealed partial class WolfmedDyingActionsSystem : EntitySystem
     [Dependency] private QuickDialogSystem _quickDialog = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private WGFightStatsSystem _fights = default!;
     [Dependency] private WolfmedConditionAlertSystem _conditionAlerts = default!;
     [Dependency] private WolfmedExecutionSystem _execution = default!;
     [Dependency] private WolfmedLifeSystem _life = default!;
@@ -110,6 +112,7 @@ public sealed partial class WolfmedDyingActionsSystem : EntitySystem
             return false;
 
         Withdraw(body);
+        _fights.Executed(body);
         if (_life.GetBrainOrgan(body) is { } brain)
             _organs.SetHealth(brain, FixedPoint2.Zero);
 

@@ -110,13 +110,13 @@
   id: WGCavernFaunaAerumnaNest
   table: !type:GroupSelector
     children:
-    - id: MobXenoRunner
+    - id: WGXenoRunnerWild
       weight: 5
-    - id: MobXenoDrone
+    - id: WGXenoDroneWild
       weight: 4
-    - id: MobXenoSpitter
+    - id: WGXenoSpitterWild
       weight: 2
-    - id: MobXenoPraetorian
+    - id: WGXenoPraetorianWild
       weight: 0.5
 
 - type: entity

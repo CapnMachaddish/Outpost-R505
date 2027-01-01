@@ -25,7 +25,7 @@ public sealed class WGGeneratorFuelNetTest
 
         await server.WaitAssertion(() =>
         {
-            generator = entMan.SpawnEntity(Generator, map.GridCoords);
+            generator = entMan.SpawnAttachedTo(Generator, map.GridCoords);
             server.System<GeneratorSystem>().SetFuelGeneratorOn(generator, true);
             Assert.That(entMan.GetComponent<FuelGeneratorComponent>(generator).On, "The generator did not start.");
         });

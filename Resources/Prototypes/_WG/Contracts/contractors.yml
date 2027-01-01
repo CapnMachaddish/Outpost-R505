@@ -1,4 +1,6 @@
-# Contractors and their stations. Helios and the Underground post no station work.
+# Contractors and their stations. The Filthy Grail keeps its private ledger in _WG/Underground.
+# homeServices: services its ranks get rank prices for at its home station; tradeServices: anywhere.
+# Members-only contractors price nothing for outsiders.
 
 - type: wgContractor
   id: WGContractorCaelPort
@@ -9,6 +11,10 @@
   stations: [ Frontier ]
   offers: 24
   order: 0
+  homeServices: [ Vending, Counter ]
+  tradeServices: [ Deposit ]
+  # Central is everyone's harbour: the Hostile pay more there but are never turned away.
+  refuses: false
 
 - type: wgContractor
   id: WGContractorCaelMarshals
@@ -27,8 +33,12 @@
   employer: wg-contractor-mmc-employer
   color: "#d9d9d9"
   stations: [ Hokkaido ]
+  # Hokkaido's silo takes the materials its supply runs bring in.
+  stockSilo: true
   offers: 22
   order: 2
+  homeServices: [ Vending, Counter ]
+  tradeServices: [ Drydock ]
 
 - type: wgContractor
   id: WGContractorSevastopol
@@ -39,6 +49,7 @@
   stations: [ Sevastopol ]
   offers: 16
   order: 3
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorStellarBlessing
@@ -49,6 +60,7 @@
   stations: [ TSFMCIndustry ]
   offers: 18
   order: 4
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorHalcyon
@@ -59,6 +71,7 @@
   stations: [ TSFMCHalcyon ]
   offers: 16
   order: 5
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorCamelot
@@ -67,8 +80,10 @@
   employer: wg-contractor-camelot-employer
   color: "#d0573f"
   stations: [ USSPCamelot ]
+  stockSilo: true
   offers: 16
   order: 6
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorAnomalousLab
@@ -79,6 +94,7 @@
   stations: [ AnomalousLab ]
   offers: 18
   order: 7
+  homeServices: [ Vending, Counter ]
 
 # Faction boards: members only.
 
@@ -91,8 +107,9 @@
   stations: [ TSFMCHalcyon ]
   board: TSF
   companies: [ TSF, TSFCivilian, TSFHighComm ]
-  offers: 20
+  offers: 30
   order: 10
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorUSSPCommissariat
@@ -103,8 +120,9 @@
   stations: [ USSPCamelot ]
   board: USSP
   companies: [ USSP ]
-  offers: 18
+  offers: 26
   order: 11
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorPDVQuartermaster
@@ -115,8 +133,9 @@
   stations: [ HeliosFortress ]
   board: PDV
   companies: [ PDV, PDVCivilian, PDVHighComm ]
-  offers: 16
+  offers: 24
   order: 12
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorColonyCouncil
@@ -127,8 +146,9 @@
   stations: [ TSFMCIndustry ]
   board: Colony
   companies: [ TSFCivilian ]
-  offers: 16
+  offers: 20
   order: 13
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorAsfResearch
@@ -139,8 +159,9 @@
   stations: [ WGAsfLantern ]
   board: ASF
   companies: [ WGAsf ]
-  offers: 16
+  offers: 18
   order: 14
+  homeServices: [ Vending, Counter ]
 
 - type: wgContractor
   id: WGContractorColonialDevelopment
@@ -149,8 +170,9 @@
   employer: wg-contractor-colonial-development-employer
   color: "#7aa35a"
   stations: [ Frontier ]
-  offers: 6
+  offers: 2
   order: 15
+  tradeServices: [ Vehicles ]
 
 - type: wgContractor
   id: WGContractorViperGroup
@@ -161,5 +183,20 @@
   stations: [ USSPCamelot ]
   board: VG
   companies: [ TheViperGroup ]
-  offers: 8
+  offers: 14
   order: 16
+
+- type: wgContractor
+  id: WGContractorMMCOperations
+  name: wg-contractor-mmc-operations
+  description: wg-contractor-mmc-operations-desc
+  employer: wg-contractor-mmc-operations-employer
+  color: "#d9d9d9"
+  stations: [ Hokkaido ]
+  board: MMC
+  companies: [ MMC ]
+  # Hokkaido's silo takes the materials its quota runs bring in.
+  stockSilo: true
+  offers: 16
+  order: 17
+  homeServices: [ Vending, Counter ]

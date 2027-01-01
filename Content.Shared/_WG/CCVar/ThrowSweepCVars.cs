@@ -3,14 +3,14 @@ using Robust.Shared.Configuration;
 namespace Content.Shared._WG.CCVar;
 
 /// <summary>
-/// Settings for the ThrowSweep module: fast thrown things stop at walls instead of passing through them.
+/// Settings for the ThrowSweep module: fast thrown things and players stop at walls instead of passing through them.
 /// </summary>
 [CVarDefs]
 public sealed class ThrowSweepCVars
 {
     /// <summary>
-    /// Thrown things faster than this (m/s, relative to what they're on) are swept against walls each tick. 0 turns
-    /// the sweep off.
+    /// Thrown things and players faster than this (m/s, relative to what they're on, or to a ship nearby if they're in
+    /// space) are swept against walls each physics step. 0 turns the sweep off.
     /// </summary>
     public static readonly CVarDef<float> SweepSpeed =
         CVarDef.Create("wg.throw_sweep_speed", 6f, CVar.SERVERONLY);

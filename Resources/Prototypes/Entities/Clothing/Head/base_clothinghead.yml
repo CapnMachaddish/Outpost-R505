@@ -177,6 +177,10 @@
         Radiation: 0.25
   - type: GroupExamine
   - type: IngestionBlocker
+  # WOLFGATE(Xenonids) START: a sealed helmet keeps two parasites off before the next tears it away
+  - type: ParasiteResistance
+    maxCount: 2
+  # WOLFGATE END
   - type: Tag
     tags:
     - WhitelistChameleon

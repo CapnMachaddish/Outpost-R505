@@ -76,6 +76,9 @@ public sealed partial class WGCodaHazardSystem
     /// <summary>Sends the leviathan to a ship now; whether it touches the hull is rolled unless given.</summary>
     public void StartLeviathan(EntityUid grid, WGLatticeProfilePrototype profile, bool? touch = null)
     {
+        // One leviathan per ship: a visit sent now replaces one already under way.
+        _leviathans.RemoveAll(l => l.Grid == grid);
+
         var leviathan = new Leviathan
         {
             Grid = grid,
@@ -236,7 +239,7 @@ public sealed partial class WGCodaHazardSystem
         if (!Filled(grid, at))
             return false;
 
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, at);
+        var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, at);
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<ShuttleConsoleComponent>(uid) || HasComp<WGCodaFleshNodeComponent>(uid))

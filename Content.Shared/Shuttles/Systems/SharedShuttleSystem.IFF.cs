@@ -68,8 +68,9 @@ public abstract partial class SharedShuttleSystem
             }
         }
 
-        // WOLFGATE(Companies) START: a player company's ship shows its tag and name
-        if (TryComp<Content.Shared._WG.Companies.WGCompanyShipComponent>(gridUid, out var playerCompany))
+        // WOLFGATE(Companies) START: a factionless player company's ship shows its tag and name
+        if (TryComp<Content.Shared._WG.Companies.WGCompanyShipComponent>(gridUid, out var playerCompany)
+            && Content.Shared._WG.NpcCrew.WGCompanyFamily.Of(companyComp?.CompanyName.Id).Length == 0)
         {
             companyName = $"[{playerCompany.Tag}] {playerCompany.Name}";
             companyColor = playerCompany.Colour;
@@ -81,6 +82,9 @@ public abstract partial class SharedShuttleSystem
         // WOLFGATE(Encounters): a ship holding someone says so on the scanner
         if (HasComp<Content.Shared._WG.Encounters.WGHostageShipComponent>(gridUid))
             labelText = Loc.GetString("wg-encounter-abduct-iff-label", ("name", labelText));
+        // WOLFGATE(SafeZones): a ship a station has warned or is carrying out of its safe zone says so on the scanner
+        if (TryComp<Content.Shared._WG.SafeZones.WGSafeZoneWarnedComponent>(gridUid, out var safeZoneWarning))
+            labelText = Loc.GetString(safeZoneWarning.Held ? "wg-safe-zone-iff-held" : "wg-safe-zone-iff-warned", ("name", labelText));
 
         // Add company info if available
         if (companyName != null && companyColor != null)

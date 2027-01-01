@@ -1,5 +1,13 @@
 # Luggage tugs (Content.Server/_WG/Tugs/README.md). Names and descriptions are in Resources/Locale/en-US/_WG/Tugs/tugs.ftl.
 
+- type: examinableDamage
+  id: WGTugDamage
+  messages:
+  - wg-tug-damage-1
+  - wg-tug-damage-2
+  - wg-tug-damage-3
+  - wg-tug-damage-4
+
 # A sit-on tug driven by the CMU grid mover. It has no interior: whoever buckles into it is the operator.
 - type: entity
   id: WGLuggageTug
@@ -46,13 +54,27 @@
   - type: Damageable
     damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallic
-  # A full-speed wall hit costs about 55 (WGVehicleImpactDamageSystem, Light), so a dozen wreck it.
+  - type: ExaminableDamage
+    messages: WGTugDamage
+  # A full-speed wall hit costs about 55 (WGVehicleImpactDamageSystem, Light), so a dozen wreck it. A wrecked tug breaks
+  # up loudly into scrap where it stood rather than vanishing.
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
         damage: 600
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 2
+            max: 4
+          PartRodMetal1:
+            min: 1
+            max: 2
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   # Drawn over the rider when it faces up or down the screen, like the ride-on ATV (WGTugVisualsSystem).
@@ -65,8 +87,10 @@
     position: Stand
     buckleOffset: "0.1, -0.05"
     unbuckleDistanceSquared: 0.09
+  # A luggage cart, not a tank: it stops at furniture and machines instead of smashing them (WGVehicleSmash rules).
   - type: GridVehicleMover
     weightClass: Light
+    canSmash: false
     freeSteering: true
     maxRotationSpeedDegrees: 110
     rotationAccelerationDegrees: 220
@@ -84,6 +108,10 @@
   - type: VehicleSound
     hornSound: /Audio/Effects/double_beep.ogg
     hornCooldown: 1
+    collisionSound:
+      path: /Audio/Effects/metal_thud1.ogg
+      params:
+        volume: -2
     mobCollisionSound:
       path: /Audio/Effects/metal_thud1.ogg
       params:

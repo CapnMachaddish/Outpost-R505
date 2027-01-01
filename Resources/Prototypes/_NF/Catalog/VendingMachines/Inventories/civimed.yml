@@ -5,15 +5,16 @@
     Brutepack: 4294967295 # Infinite
     Ointment: 4294967295 # Infinite
     Bloodpack: 4294967295 # Infinite
+    WGDeepBluePack: 4294967295 # WOLFGATE(Moyo): Infinite, the Moyo's blood pack beside the blood packs
     WGWolfmedHydraulicFluidPack: 4294967295 # WOLFGATE(Wolfmed): playtest 3 IPC 2: Infinite, a chassis's refill beside the blood packs.
     Gauze: 4294967295 # Infinite
     EmergencyMedipen: 4294967295 # Infinite
     WGWolfmedSplint: 4294967295 # WOLFGATE(Wolfmed): V5: Infinite
     WGWolfmedAntisepticSpray: 4294967295 # WOLFGATE(Wolfmed): W5: Infinite
     WGWolfmedAnalgesicPill: 4294967295 # WOLFGATE(Wolfmed): CONSC: Infinite
-    WGWolfmedStimPen: 20 # WOLFGATE(Wolfmed): CONSC: limited, it is the emergency rung.
+    WGWolfmedStimPen: 2 # WOLFGATE(Wolfmed): CONSC: limited, it is the emergency rung.
     WGWolfmedAnalgesicPen: 4294967295 # WOLFGATE(Wolfmed): playtest 1: Infinite
-    WGWolfmedOpiatePen: 40 # WOLFGATE(Wolfmed): playtest 1: limited, it sedates.
+    WGWolfmedOpiatePen: 4 # WOLFGATE(Wolfmed): playtest 1: limited, it sedates.
     WGWolfmedNaloxonePen: 40 # WOLFGATE(Wolfmed): M2: OD14, reverses an overdose.
     Tourniquet: 4294967295 # WOLFGATE(Wolfmed): ITEMS: Infinite
     WGWolfmedSuture: 4294967295 # WOLFGATE(Wolfmed): playtest 5: Infinite, the plain suture.
@@ -29,6 +30,7 @@
     WGWolfmedVentilatorFlatpack: 4294967295 # WOLFGATE(Wolfmed): Infinite, the ventilator.
     WGMedkitSyntheticFilled: 4294967295 # WOLFGATE(Wolfmed): ITEMS: Infinite, a first aid kit for synthetic crew.
     PillCanisterTricordrazine: 4294967295 # Infinite - Mono
+    PillCanisterDylovene: 4294967295 # WOLFGATE(Wolfmed): Infinite, the antitoxin the downed screen asks for.
     HypoMini: 4294967295 # Infinite - Mono
     HypoMiniLimitedEdition: 10 # Limited because its a direct upgrade, and can be found on expeds 
     Hypospray: 1 # only one in stock. its supposed to be really rare to use these, but still findable. - Mono end

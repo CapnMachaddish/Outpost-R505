@@ -1,0 +1,235 @@
+// Melee telegraphs and release sweeps: crisp pixel-art silhouettes (32 px/tile) with no heavy floor-cone fills.
+// UV2 runs over the drawn box from its bottom-left; the fighter stands at the box's centre.
+light_mode unshaded;
+
+uniform highp float extent;      // half the box's side, in tiles
+uniform highp vec2 facing;       // the way the fighter faces, a unit world vector
+uniform highp float half_arc;    // half the wedge's angle, in radians
+uniform highp float radius;      // the blow's reach or the guard's size, in tiles
+uniform highp float kind;        // 0 windup silhouette, 1 guard rim, 2 released heavy sweep
+uniform highp float progress;    // windup: share wound up; sweep: share of the sweep done
+uniform highp float commit;      // windup: share past which the blow is committed
+uniform highp float mode;        // 0 slash, 1 stab, 2 strike, 3 sunder, -1 none
+uniform highp vec4 fill_color;
+uniform highp vec4 rim_color;
+uniform highp vec4 mode_color;
+uniform highp float glint;       // guard: 0..1 through the parry window, below 0 outside it
+uniform highp float low_stamina; // guard: 0..1 exhaustion flicker when near guard break
+uniform highp float time;
+
+const highp float PX = 32.0;
+
+highp vec4 over(highp vec4 under, highp vec4 top) {
+    highp float a = top.a + under.a * (1.0 - top.a);
+    if (a <= 0.0)
+        return vec4(0.0);
+    return vec4((top.rgb * top.a + under.rgb * under.a * (1.0 - top.a)) / a, a);
+}
+
+// Mode-shaped windup silhouettes: no muddy filled cones, just crisp pixel rims, sightlines and sweeping edges.
+highp vec4 windup(highp float r, highp float a, highp float fwd, highp float side) {
+    highp float px = 1.0 / PX;
+    highp float absA = abs(a);
+    highp float inArc = step(absA, half_arc);
+    highp float committed = step(commit, progress);
+    highp float pulse = committed > 0.5 ? (0.7 + 0.3 * step(0.5, fract(time * 7.0))) : 0.65;
+    highp float front = mix(0.32 * radius, radius, progress);
+    highp float notchR = mix(0.32 * radius, radius, commit);
+    highp vec4 col = vec4(0.0);
+
+    // Stab: sharp piercing sightline along the centreline instead of a wide cone.
+    if (mode > 0.5 && mode < 1.5) {
+        if (fwd < 0.25 * radius || fwd > radius + 3.0 * px)
+            return col;
+
+        highp float halfWidth = committed > 0.5 ? 2.5 * px : 1.5 * px;
+        // Thin centreline rail up to full reach.
+        if (fwd <= radius && abs(side) <= 0.6 * px)
+            col = vec4(fill_color.rgb, 0.45 * pulse);
+
+        // Marching chevrons inside the thrust lane.
+        if (fwd <= radius && abs(side) <= 3.5 * px && fract((fwd - abs(side)) * 5.0 - time * 3.5) < 0.22)
+            col = over(col, vec4(mode_color.rgb, 0.75 * pulse));
+
+        // Commit cross-tick on the sightline.
+        if (abs(fwd - notchR) <= 0.6 * px && abs(side) <= 3.5 * px)
+            col = over(col, vec4(rim_color.rgb, 0.85));
+
+        // Bright spear-tip racing out to the reach mark.
+        highp float tipDist = front - fwd;
+        if (tipDist >= 0.0 && tipDist <= 4.0 * px && abs(side) <= tipDist * 0.7 + halfWidth * 0.4)
+            col = over(col, vec4(mix(mode_color.rgb, vec3(1.0), 0.55), 0.95));
+
+        // Target cross-bar at max reach.
+        if (abs(fwd - radius) <= px && abs(side) <= 3.5 * px)
+            col = over(col, vec4(mode_color.rgb, 0.9 * pulse));
+
+        return col;
+    }
+
+    // Arc-based modes (Slash, Strike, Sunder, or unmoded): crisp outer bracket + traveling wave, no heavy fill.
+    highp float rimWidth = committed > 0.5 ? 1.8 * px : 1.1 * px;
+    highp float onRim = inArc * step(radius - rimWidth, r) * step(r, radius);
+    highp float arcLen = a * r;
+
+    // Subtle tapered side ticks near the outer half of the arc so width is readable without drawing full spokes.
+    highp float edgeDist = abs(r * sin(absA - half_arc));
+    highp float onSideTick = step(edgeDist, 0.6 * px) * step(notchR - 2.0 * px, r) * step(r, radius) * step(absA, half_arc + 0.25);
+
+    // Leading countdown wave sweeping cleanly toward the outer rim.
+    if (inArc > 0.5 && r <= front && r >= front - 2.5 * px) {
+        highp float waveFade = 1.0 - (front - r) / (2.5 * px);
+        highp vec3 waveRgb = mix(fill_color.rgb, vec3(1.0), committed > 0.5 ? 0.45 : 0.2);
+        col = vec4(waveRgb, (0.45 + 0.45 * waveFade) * pulse);
+    }
+
+    // Outer arc rim.
+    if (onRim > 0.5)
+        col = over(col, vec4(mix(fill_color.rgb, rim_color.rgb, committed > 0.5 ? 0.65 : 0.35), 0.85 * pulse));
+
+    if (onSideTick > 0.5)
+        col = over(col, vec4(rim_color.rgb, 0.65 * pulse));
+
+    // Commit notch ticks on both edges.
+    if (abs(r - notchR) <= 0.7 * px && absA <= half_arc && (half_arc - absA) * r <= 3.5 * px)
+        col = over(col, vec4(rim_color.rgb, committed > 0.5 ? 1.0 : 0.75));
+
+    // Mode-specific silhouette accents past or along the rim.
+    highp float band = r - radius;
+    if (inArc > 0.5 && mode >= -0.5) {
+        if (mode < 0.5) {
+            // Slash: slanted blade strokes just outside the rim.
+            if (band > 0.5 * px && band <= 2.5 * px && fract((arcLen + band) * 8.0) < 0.45)
+                col = over(col, vec4(mode_color.rgb, 0.85 * pulse));
+        } else if (mode < 2.5) {
+            // Strike: solid outer bracket + pulsing impact rings.
+            if (band > 0.5 * px && band <= 2.0 * px)
+                col = over(col, vec4(mode_color.rgb, 0.85 * pulse));
+            if (r >= 0.35 * radius && r <= front && fract(r * 4.5 - time * 2.5) < 0.14)
+                col = over(col, vec4(mode_color.rgb, 0.5 * pulse));
+        } else {
+            // Sunder: jagged high-contrast teeth along the rim — unmistakable guard-breaker.
+            highp float tooth = 1.0 - abs(fract(arcLen * 5.5 + time * 0.4) * 2.0 - 1.0);
+            if (band > 0.0 && band <= (1.5 + 3.5 * tooth) * px)
+                col = over(col, vec4(mix(mode_color.rgb, vec3(1.0), tooth * 0.35), 0.95 * pulse));
+        }
+    }
+
+    return col;
+}
+
+// Guard: tight curved shield rim only (no filled pie slice), white parry glint, and low-stamina flicker.
+highp vec4 guard(highp float r, highp float a) {
+    highp float px = 1.0 / PX;
+    highp float absA = abs(a);
+    if (absA > half_arc || r > radius || r < radius - 3.5 * px)
+        return vec4(0.0);
+
+    // Exhaustion cracks: when stamina is nearly gone, gaps flicker in the guard rim.
+    if (low_stamina > 0.05) {
+        highp float crack = fract(sin(floor(a * 14.0) * 12.9898 + floor(time * 12.0) * 78.233) * 43758.5453);
+        if (crack < low_stamina * 0.55)
+            return vec4(0.0);
+    }
+
+    highp float thick = glint >= 0.0 ? 3.0 * px : 2.0 * px;
+    if (r < radius - thick) {
+        // Subtle 1px inner glow right behind the rim during parry window.
+        if (glint >= 0.0)
+            return vec4(rim_color.rgb, 0.28);
+        return vec4(0.0);
+    }
+
+    highp float ends = absA > half_arc * 0.82 ? 0.55 : 1.0;
+    highp vec4 rim = vec4(rim_color.rgb, rim_color.a * ends);
+    if (low_stamina > 0.3)
+        rim.rgb = mix(rim.rgb, vec3(1.0, 0.55, 0.25), low_stamina * 0.55);
+
+    if (glint >= 0.0) {
+        highp float at = mix(-half_arc, half_arc, glint);
+        if (abs(a - at) * r <= 2.5 * px)
+            rim = vec4(1.0, 1.0, 1.0, 1.0);
+    }
+
+    return rim;
+}
+
+// Released heavy sweep: distinct shape per attack mode.
+highp vec4 sweep(highp float r, highp float a, highp float fwd, highp float side) {
+    highp float px = 1.0 / PX;
+    highp float fade = 1.0 - progress * progress;
+
+    // Stab: fast piercing lance thrust + small impact ring at the tip.
+    if (mode > 0.5 && mode < 1.5) {
+        highp float tip = mix(0.25 * radius, radius + 2.0 * px, min(progress * 1.8, 1.0));
+        highp float tail = max(0.2 * radius, tip - radius * 0.65 * (1.0 - progress * 0.5));
+        highp vec4 col = vec4(0.0);
+        if (fwd >= tail && fwd <= tip) {
+            highp float along = (fwd - tail) / max(tip - tail, px);
+            highp float width = mix(0.8 * px, 2.2 * px, along) * (1.0 - progress * 0.4);
+            if (abs(side) <= width) {
+                highp vec3 hue = mix(mode_color.rgb, vec3(1.0), along > 0.7 ? 0.75 : 0.2);
+                col = vec4(hue, fade * (0.35 + 0.65 * along));
+            }
+        }
+        // Impact ring at max reach as the thrust completes.
+        highp float ringR = length(vec2(fwd - radius * 0.85, side));
+        highp float expand = (0.1 + 0.28 * progress) * radius;
+        if (abs(ringR - expand) <= 1.2 * px)
+            col = over(col, vec4(mix(mode_color.rgb, vec3(1.0), 0.5), fade * 0.85));
+        return col;
+    }
+
+    // Strike: expanding blunt shockwave ring forward of the fighter.
+    if (mode > 1.5 && mode < 2.5) {
+        highp float centerFwd = radius * 0.65;
+        highp float d = length(vec2(fwd - centerFwd, side));
+        highp float ring = mix(0.12 * radius, radius * 0.55, 1.0 - (1.0 - progress) * (1.0 - progress));
+        highp float innerRing = ring * 0.62;
+        if (abs(d - ring) <= 2.0 * px)
+            return vec4(mix(mode_color.rgb, vec3(1.0), 0.55), fade * 0.95);
+        if (abs(d - innerRing) <= 1.2 * px)
+            return vec4(mode_color.rgb, fade * 0.55);
+        return vec4(0.0);
+    }
+
+    // Slash & Sunder: high-energy sweeping crescent across the arc.
+    if (abs(a) > half_arc + 0.12 || r > radius + 3.0 * px)
+        return vec4(0.0);
+
+    highp float span = 2.0 * half_arc + 0.24;
+    highp float head = mix(-half_arc - 0.12, half_arc + 0.12, progress);
+    highp float behind = (head - a) / max(span * 0.65, 0.2);
+    if (behind < 0.0 || behind > 1.0)
+        return vec4(0.0);
+
+    highp float inner = mix(radius * 0.42, radius * 0.88, behind);
+    if (r < inner || r > radius)
+        return vec4(0.0);
+
+    // Sunder adds a jagged double-edge highlight.
+    highp float sunder = step(2.5, mode);
+    highp float edgeHot = behind < 0.18 ? 0.75 : 0.0;
+    if (sunder > 0.5 && abs(r - mix(inner, radius, 0.5)) <= px)
+        edgeHot = max(edgeHot, 0.65);
+
+    highp float alpha = (1.0 - behind) * fade;
+    highp vec3 hue = mix(mode_color.rgb, vec3(1.0), edgeHot);
+    return vec4(hue, alpha);
+}
+
+void fragment() {
+    highp vec2 world = (UV2 - 0.5) * 2.0 * extent;
+    highp vec2 p = (floor(world * PX) + 0.5) / PX;
+    highp float fwd = dot(p, facing);
+    highp float side = facing.x * p.y - facing.y * p.x;
+    highp float r = length(p);
+    highp float a = atan(side, fwd);
+
+    if (kind < 0.5)
+        COLOR = windup(r, a, fwd, side);
+    else if (kind < 1.5)
+        COLOR = guard(r, a);
+    else
+        COLOR = sweep(r, a, fwd, side);
+}

@@ -30,7 +30,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// Snorting and bongs: baggies lay powder lines on tables, a line goes up the nose after a short do-after, and a lit
 /// bong takes one hit at a time from its bowl.
 /// </summary>
-public sealed class WGDeliverySystem : EntitySystem
+public sealed partial class WGDeliverySystem : EntitySystem
 {
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private FoodSystem _food = default!;
@@ -116,7 +116,7 @@ public sealed class WGDeliverySystem : EntitySystem
         }
 
         var portion = _solutions.SplitSolution(soln.Value, FixedPoint2.Min(baggie.Comp.LineAmount, solution.Volume));
-        var line = Spawn(baggie.Comp.Line, coords);
+        var line = SpawnAttachedTo(baggie.Comp.Line, coords);
         if (!TryComp<WGPowderLineComponent>(line, out var lineComp)
             || !_solutions.TryGetSolution(line, lineComp.Solution, out var lineSoln, out _))
         {
@@ -347,7 +347,7 @@ public sealed class WGDeliverySystem : EntitySystem
             return;
 
         var coords = _map.MapToGrid(grid, _transform.GetMapCoordinates(ent)).SnapToGrid(EntityManager);
-        var cloud = Spawn(ent.Comp.Puff, coords);
+        var cloud = SpawnAttachedTo(ent.Comp.Puff, coords);
         if (!TryComp<SmokeComponent>(cloud, out var smoke))
         {
             Del(cloud);

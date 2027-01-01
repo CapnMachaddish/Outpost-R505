@@ -250,6 +250,12 @@ wolfmed-treatment-step-wolfmed-avulsion-wound-2 = Suture it closed, medicated or
 wolfmed-treatment-step-wolfmed-avulsion-wound-3 = Clean it with antiseptic. A bite is one of the dirtiest wounds there is.
 wolfmed-treatment-step-wolfmed-avulsion-wound-4 = Expect a scar. Scars are a record, not an injury.
 
+wolfmed-treatment-short-wolfmed-claw-laceration-wound = Claw gashes. They bleed hard, keep hurting until they are closed, and infect readily.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-1 = Press gauze on the part until the bleeding stops. Deep claws often cut an artery too, and gauze won't stop that: treat it first.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-2 = Suture it closed, medicated or plain. The pain eases once it is.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-3 = Clean it with antiseptic. Whatever the claws last went through is now in it.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-4 = Expect a scar. Scars are a record, not an injury.
+
 # W3 blunt trauma -------------------------------------------------------------
 
 wolfmed-treatment-short-wolfmed-crush-injury-wound = Crushed tissue. It slows the limb, seeps at its worst, and often starts an internal bleed.
@@ -289,8 +295,8 @@ wolfmed-treatment-step-wolfmed-frostbite-wound-2 = Apply ointment or regenerativ
 wolfmed-treatment-step-wolfmed-frostbite-wound-3 = Trust the analyzer over the patient. A numb limb does not hurt.
 wolfmed-treatment-step-wolfmed-frostbite-wound-4 = Watch the necrosis flag. A limb frozen through is already dying.
 
-wolfmed-treatment-short-wolfmed-chemical-burn-wound = Acid still on the skin, eating the part. Wash it off first or the damage comes straight back.
-wolfmed-treatment-step-wolfmed-chemical-burn-wound-1 = Rinse the patient. Water from any source works: a splash, a spray bottle, a fire extinguisher, a puddle, space cleaner.
+wolfmed-treatment-short-wolfmed-chemical-burn-wound = An acid burn. Acid left on the skin keeps eating the part until it is rinsed off.
+wolfmed-treatment-step-wolfmed-chemical-burn-wound-1 = Rinse the patient: a splash, a spray bottle, a fire extinguisher, a shower or space cleaner. This step greys out once the acid is off.
 wolfmed-treatment-step-wolfmed-chemical-burn-wound-2 = Only then apply ointment or regenerative mesh to the burn.
 wolfmed-treatment-avoid-wolfmed-chemical-burn-wound-1 = Treating the burn before the wash is wasted ointment. The residue keeps eating the part.
 
@@ -328,8 +334,8 @@ wolfmed-treatment-step-wolfmed-short-circuit-wound-3 = Use a cable coil on the c
 wolfmed-treatment-avoid-wolfmed-short-circuit-wound-1 = A welding tool does not reach shorted wiring.
 
 wolfmed-treatment-short-wolfmed-servo-damage-wound = A cut servo run. The limb stays slow or lame until the run behind the panel is replaced.
-wolfmed-treatment-step-wolfmed-servo-damage-wound-1 = Lie the patient down. A synth can lie down and do it alone.
-wolfmed-treatment-step-wolfmed-servo-damage-wound-2 = Run the Replace Damaged Servo surgery with a cable coil. No cutting needed.
+wolfmed-treatment-step-wolfmed-servo-damage-wound-1 = Lie the patient down, or buckle them to a table. A synth can lie down and repair itself.
+wolfmed-treatment-step-wolfmed-servo-damage-wound-2 = Hold a cable coil, right-click the patient (or yourself) and pick Start surgery. In the window pick the damaged part, then Replace Damaged Servo, then Replace the servo run. Clicking with the coil doesn't open it. No cutting needed.
 wolfmed-treatment-avoid-wolfmed-servo-damage-wound-1 = Welding the panel shut does nothing for the servo underneath.
 
 wolfmed-treatment-short-wolfmed-overheating-wound = The part is running too hot to work properly. Time and cold are the only treatments.
@@ -399,13 +405,13 @@ wolfmed-treatment-step-cond-infection-local-3 = Gauze alone cuts the rate to abo
 wolfmed-treatment-avoid-cond-infection-local-1 = Antiseptic does nothing once the infection has spread past the wound.
 
 wolfmed-treatment-short-cond-infection-spreading = The infection has left the wound and is in the tissue, travelling towards the torso. Nothing systemic yet: the fever and the sepsis start once it reaches the torso or head.
-wolfmed-treatment-step-cond-infection-spreading-1 = Give spaceacillin in the bloodstream. Antiseptic on the skin no longer helps.
+wolfmed-treatment-step-cond-infection-spreading-1 = Give spaceacillin in the bloodstream, or phytoncin to a patient allergic to it. Antiseptic on the skin no longer helps.
 wolfmed-treatment-step-cond-infection-spreading-2 = Bottles come from the medical vendor and the medical supplies crate. Chemistry makes it from cryptobiolin and inaprovaline in equal parts.
 wolfmed-treatment-step-cond-infection-spreading-3 = Close or clean the wound underneath, or it will simply infect again.
 wolfmed-treatment-avoid-cond-infection-spreading-1 = More than about 25 units of spaceacillin is poisonous in its own right. Treat and stop.
 
 wolfmed-treatment-short-cond-infection-septic = The infection has the tissue here and travels toward the chest. Sepsis follows once it reaches the chest or the head, and kills if nobody acts.
-wolfmed-treatment-step-cond-infection-septic-1 = Give spaceacillin now. It clears every wound and every infected part at once, and pulls back any sepsis.
+wolfmed-treatment-step-cond-infection-septic-1 = Give spaceacillin now, or phytoncin to a patient allergic to it. It clears every wound and every infected part at once, and pulls back any sepsis.
 wolfmed-treatment-step-cond-infection-septic-2 = Find the source. Sepsis keeps growing while the torso or head is infected, and an infected limb keeps feeding them.
 wolfmed-treatment-step-cond-infection-septic-3 = A necrotic limb has to come off. Nothing else stops it feeding the sepsis.
 wolfmed-treatment-avoid-cond-infection-septic-1 = More than about 25 units of spaceacillin is poisonous in its own right. Treat and stop.
@@ -443,7 +449,7 @@ wolfmed-treatment-step-cond-unavailable-2 = Run Repair Amputation Damage on the 
 wolfmed-treatment-step-cond-unavailable-3 = A severed limb keeps for five minutes. Put it back inside that, or fit a replacement part.
 
 wolfmed-treatment-short-cond-sepsis = Systemic infection. It grows while the torso or head is infected, and it kills if it is left alone: its late stage, septic shock, puts the patient out and eats the organs.
-wolfmed-treatment-step-cond-sepsis-1 = Give spaceacillin now. It clears every wound and every infected part at once and pulls the sepsis back.
+wolfmed-treatment-step-cond-sepsis-1 = Give spaceacillin now, or phytoncin to a patient allergic to it. It clears every wound and every infected part at once and pulls the sepsis back.
 wolfmed-treatment-step-cond-sepsis-2 = Find the source: an infected torso or head, fed by a wound there or by an infection that travelled up a limb from a wound or dead tissue.
 wolfmed-treatment-step-cond-sepsis-3 = Amputate a necrotic limb. While it is attached the sepsis keeps climbing.
 wolfmed-treatment-avoid-cond-sepsis-1 = More than about 25 units of spaceacillin is poisonous in its own right. Treat and stop.
@@ -451,7 +457,7 @@ wolfmed-treatment-avoid-cond-sepsis-1 = More than about 25 units of spaceacillin
 wolfmed-treatment-short-cond-blood-low = The patient is dangerously low on blood. Stop the loss first, then replace what is gone.
 wolfmed-treatment-step-cond-blood-low-1 = Work down this tab and stop every bleeding part. Replacing blood while it is still running out is wasted.
 wolfmed-treatment-step-cond-blood-low-2 = Gauze slows a bleed, sutures close it, a tourniquet stops a limb outright.
-wolfmed-treatment-step-cond-blood-low-3 = Then give a bloodpack to put back what was lost.
+wolfmed-treatment-step-cond-blood-low-3 = Then give a universal globin pack to put back what was lost.
 
 # Evisceration (EVISC).
 
@@ -461,7 +467,7 @@ wolfmed-treatment-step-wolfmed-evisceration-wound-2 = Keep blood or saline going
 wolfmed-treatment-step-wolfmed-evisceration-wound-3 = Gather the organs off the floor, or fetch replacements, and put each one back with its own insertion surgery. The belly is already open, so there is no incision to cut.
 wolfmed-treatment-step-wolfmed-evisceration-wound-4 = Run Close Evisceration. A hemostat clamps the torn vessels first; nothing will close while they are still running.
 wolfmed-treatment-step-wolfmed-evisceration-wound-5 = Then the cautery closes the abdomen. It leaves a sutured cut, which ordinary treatment finishes.
-wolfmed-treatment-step-wolfmed-evisceration-wound-6 = Clean it with antiseptic and follow up with antibiotics. Nothing in the game gets infected faster.
+wolfmed-treatment-step-wolfmed-evisceration-wound-6 = Clean it with antiseptic and follow up with antibiotics.
 wolfmed-treatment-avoid-wolfmed-evisceration-wound-1 = Do not expect sutures, topicals or a medibot to touch this. Closing it with organs still missing is fine; the patient then needs transplants, not an open abdomen.
 
 wolfmed-treatment-short-wolfmed-chassis-breach-wound = The torso plating is torn open and the internals are out. Coolant does not clot, so it runs until somebody welds the seam.

@@ -58,6 +58,9 @@ public sealed partial class WGEncounterComponent : Component
     /// <summary>A freight run, on its own schedule.</summary>
     public bool Freight;
 
+    /// <summary>The encounter its ships fight as one with, side for side: they take that encounter's battlegroups.</summary>
+    public EntityUid? AlliedTo;
+
     /// <summary>While it runs, its station counts as blockaded.</summary>
     public bool Blockades;
 
@@ -100,6 +103,10 @@ public sealed partial class WGEncounterComponent : Component
     [DataField]
     public float StartRadius;
 
+    /// <summary>The player ship its orders against the nearest player ship go for instead, such as the one an escort was called for.</summary>
+    [DataField]
+    public EntityUid? Prey;
+
     /// <summary>How far from the origin a ship may stray before it is called back; zero for no limit.</summary>
     [DataField]
     public float Leash;
@@ -130,11 +137,17 @@ public sealed partial class WGEncounterComponent : Component
     /// <summary>Crewmen of each side each player downed in person, kills and assists.</summary>
     public Dictionary<Robust.Shared.Network.NetUserId, Dictionary<string, int>> Kills = new();
 
+    /// <summary>Players hired to guard its ships, which don't run from a ship with one of them aboard.</summary>
+    public HashSet<Robust.Shared.Network.NetUserId> Guards = new();
+
     /// <summary>Player ships a side has taken as allies for the encounter.</summary>
     public List<(EntityUid Ship, EntityUid Ally)> Allies = new();
 
-    /// <summary>When each other vessel's ship weapon hits landed on each side over the last half minute, excused or not: whom it is really fighting.</summary>
-    public Dictionary<(EntityUid Attacker, string Side), List<TimeSpan>> Fire = new();
+    /// <summary>
+    /// Each other vessel's ship weapon hits on each side over the last half minute, excused or not: whom it is really
+    /// fighting. A hit keeps the struck ship's company, as that ship can leave the encounter while the hit still counts.
+    /// </summary>
+    public Dictionary<(EntityUid Attacker, string Side), List<(TimeSpan At, string Company)>> Fire = new();
 
     /// <summary>The vessels each side has hailed, and when it may hail each again: one voice for a side, however many ships.</summary>
     public Dictionary<(string Side, EntityUid Intruder), TimeSpan> Hailed = new();
@@ -279,9 +292,17 @@ public sealed partial class WGEncounterShipState
     [DataField]
     public bool KnownThreatsOnly;
 
+    /// <summary>Whether its zones only warn a ship lying still.</summary>
+    [DataField]
+    public bool SparesParked;
+
     /// <summary>Whether its zones take on only NPC ships, leaving every player ship alone until it fires.</summary>
     [DataField]
     public bool NpcTargetsOnly;
+
+    /// <summary>Whether it and other encounters' ships leave each other's zones alone: it is there for players.</summary>
+    [DataField]
+    public bool PlayerTargetsOnly;
 
     /// <summary>Companies its zones and hunt leave alone: never warned, fired on or boarded, though a shot at it is still answered.</summary>
     [DataField]
@@ -372,6 +393,9 @@ public sealed partial class WGEncounterShipState
     /// <summary>The ship a hunter's raid went aboard.</summary>
     public EntityUid? Boarded;
 
+    /// <summary>The ship its crew have set foot on in this raid; docked with guards still on their way, it is none yet.</summary>
+    public EntityUid? Landed;
+
     /// <summary>When its crew next top up its batteries.</summary>
     public TimeSpan NextPower;
 
@@ -383,6 +407,9 @@ public sealed partial class WGEncounterShipState
 
     /// <summary>Vessels that answered its interrogation as a threat: an interrogating zone fires on them for the encounter's life.</summary>
     public HashSet<EntityUid> Declared = new();
+
+    /// <summary>When a declared vessel may first be engaged after automatic detection.</summary>
+    public Dictionary<EntityUid, TimeSpan> DeclaredGraceUntil = new();
 
     /// <summary>Vessels in its warning zone that an interrogating zone has no cause to fire on, as of its last look: those it asks.</summary>
     public HashSet<EntityUid> Strangers = new();

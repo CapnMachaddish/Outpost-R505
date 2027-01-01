@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server._WG.Synthetics;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Station.Systems;
@@ -42,7 +43,7 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
     private EntityUid SpawnBody(string kind, EntityCoordinates coords)
     {
         if (kind != SyntheticHuman)
-            return SEntMan.SpawnEntity(kind, coords);
+            return SEntMan.SpawnAttachedTo(kind, coords);
 
         var profile = HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic);
         return SEntMan.System<StationSpawningSystem>().SpawnPlayerMob(coords, job: null, profile, station: null);
@@ -79,7 +80,7 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.Multiple(() =>
             {
                 Assert.That(SEntMan.HasComponent<WGChassisComponent>(body), Is.False, "an organic body got a chassis.");
@@ -271,6 +272,7 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
             Assert.That(SEntMan.HasComponent<WGChassisRebootComponent>(body), "the reboot ended early.");
             Assert.That(SEntMan.GetComponent<WolfmedSyntheticHudComponent>(body).Shutdown,
                 "the readout is not on standby during the reboot.");
+            Assert.That(new WolfmedScenario(SEntMan).AnalyzerLines(body)[0], Is.EqualTo("REBOOTING"));
             before = SEntMan.System<PainSystem>().GetPain(body);
             Assert.That(before, Is.GreaterThan(FixedPoint2.Zero));
         });
@@ -313,7 +315,12 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
             Assert.That(SEntMan.GetComponent<BodyPartComponent>(leg).Body, Is.EqualTo(body),
                 "a dead chassis detached its own leg.");
 
-            var mechanic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mechanic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            SEntMan.EventBus.RaiseLocalEvent(body, (object) Detach(mechanic));
+            Assert.That(SEntMan.GetComponent<BodyPartComponent>(leg).Body, Is.EqualTo(body),
+                "someone with no link into the panel detached the leg.");
+
+            SEntMan.System<WGChassisPanelSystem>().Link(body, mechanic);
             SEntMan.EventBus.RaiseLocalEvent(body, (object) Detach(mechanic));
             Assert.That(SEntMan.GetComponent<BodyPartComponent>(leg).Body, Is.Null,
                 "a mechanic could not detach a dead chassis's leg.");
@@ -420,8 +427,8 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
             SEntMan.EventBus.RaiseLocalEvent(body, (object) message);
             Assert.That(SEntMan.HasComponent<WGIsolatedPartComponent>(leg), "the isolate message did nothing.");
 
-            mechanic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var tool = SEntMan.SpawnEntity("Multitool", map.GridCoords);
+            mechanic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var tool = SEntMan.SpawnAttachedTo("Multitool", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(mechanic, tool));
             SEntMan.System<SharedInteractionSystem>().InteractUsing(mechanic, tool, body, map.GridCoords);
         });

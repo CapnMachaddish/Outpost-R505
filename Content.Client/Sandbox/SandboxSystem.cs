@@ -13,7 +13,7 @@ namespace Content.Client.Sandbox
     {
         [Dependency] private IClientAdminManager _adminManager = default!;
         [Dependency] private IClientConsoleHost _consoleHost = default!;
-        [Dependency] private IPlacementManager _placement = default!;
+        [Dependency] private PlacementSystem _placement = default!; // WOLFGATE(EngineCompat): engine v299 replaced IPlacementManager with PlacementSystem
         [Dependency] private ContentEyeSystem _contentEye = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
         [Dependency] private SharedMapSystem _mapSystem = default!;

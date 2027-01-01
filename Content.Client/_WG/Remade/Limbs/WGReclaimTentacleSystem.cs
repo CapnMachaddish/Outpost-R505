@@ -6,7 +6,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Remade.Limbs;
 
 /// <summary>Adds the mender's tentacle overlay and holds it still with reduced motion.</summary>
-public sealed class WGReclaimTentacleSystem : EntitySystem
+public sealed partial class WGReclaimTentacleSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;

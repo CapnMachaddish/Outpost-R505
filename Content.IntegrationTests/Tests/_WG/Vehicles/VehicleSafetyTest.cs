@@ -155,7 +155,7 @@ public sealed class VehicleSafetyTest
         await server.WaitPost(() =>
         {
             Plate(server, map.Grid.Owner, map.Grid.Comp);
-            rig.Vehicle = server.EntMan.SpawnEntity(Chassis, new EntityCoordinates(rig.Grid, rig.Spot));
+            rig.Vehicle = server.EntMan.SpawnAttachedTo(Chassis, new EntityCoordinates(rig.Grid, rig.Spot));
         });
         await server.WaitRunTicks(5);
 
@@ -178,7 +178,7 @@ public sealed class VehicleSafetyTest
 
     private static EntityUid SpawnHuman(TestPair pair, Rig rig, Vector2 gridPosition)
     {
-        return pair.Server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Grid, gridPosition));
+        return pair.Server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Grid, gridPosition));
     }
 
     private static MapId MapOf(TestPair pair, EntityUid uid)
@@ -326,7 +326,7 @@ public sealed class VehicleSafetyTest
             interiorMap = interior.MapId;
             Assert.That(interior.Passengers, Is.SupersetOf(new[] { user, passenger }));
 
-            wrench = entMan.SpawnEntity("Wrench", new EntityCoordinates(interior.Grid, 2.5f, 2.5f));
+            wrench = entMan.SpawnAttachedTo("Wrench", new EntityCoordinates(interior.Grid, 2.5f, 2.5f));
 
             var items = entMan.EntityQueryEnumerator<VehicleKeyComponent, TransformComponent>();
             while (items.MoveNext(out var uid, out _, out var xform))
@@ -469,12 +469,12 @@ public sealed class VehicleSafetyTest
             Assert.That(shuttles.TryFTLDock(shuttle, entMan.GetComponent<ShuttleComponent>(shuttle), dockGrid), Is.True,
                 "The ship should dock to the station hull.");
 
-            console = entMan.SpawnEntity("ComputerShipyard", new EntityCoordinates(dockGrid, 0.5f, 0.5f));
+            console = entMan.SpawnAttachedTo("ComputerShipyard", new EntityCoordinates(dockGrid, 0.5f, 0.5f));
 
             // The vehicle stands in the middle of the sold hull.
             rig.Grid = shuttle;
             rig.Spot = entMan.GetComponent<MapGridComponent>(shuttle).LocalAABB.Center;
-            rig.Vehicle = entMan.SpawnEntity(Chassis, new EntityCoordinates(shuttle, rig.Spot));
+            rig.Vehicle = entMan.SpawnAttachedTo(Chassis, new EntityCoordinates(shuttle, rig.Spot));
             human = SpawnHuman(pair, rig, rig.Doorway(0));
             minds.TransferTo(minds.CreateMind(null).Owner, human);
         });
@@ -637,11 +637,11 @@ public sealed class VehicleSafetyTest
             Assert.That(shuttles.TryFTLDock(shuttle, entMan.GetComponent<ShuttleComponent>(shuttle), dockGrid), Is.True,
                 "The ship should dock to the station hull.");
 
-            console = entMan.SpawnEntity("ComputerShipyard", new EntityCoordinates(dockGrid, 0.5f, 0.5f));
+            console = entMan.SpawnAttachedTo("ComputerShipyard", new EntityCoordinates(dockGrid, 0.5f, 0.5f));
 
             rig.Grid = shuttle;
             rig.Spot = entMan.GetComponent<MapGridComponent>(shuttle).LocalAABB.Center;
-            rig.Vehicle = entMan.SpawnEntity(Chassis, new EntityCoordinates(shuttle, rig.Spot));
+            rig.Vehicle = entMan.SpawnAttachedTo(Chassis, new EntityCoordinates(shuttle, rig.Spot));
             human = SpawnHuman(pair, rig, rig.Doorway(0));
         });
 
@@ -658,9 +658,9 @@ public sealed class VehicleSafetyTest
             Assert.That(MapOf(pair, human), Is.EqualTo(Interior(pair, rig).MapId), "The human did not get into the vehicle.");
 
             var grid = Interior(pair, rig).Grid;
-            card = entMan.SpawnEntity("PassengerIDCard", new EntityCoordinates(grid, 1.5f, 2.5f));
-            locker = entMan.SpawnEntity("LockerSteel", new EntityCoordinates(grid, 2.5f, 2.5f));
-            cash = entMan.SpawnEntity("SpaceCash", new EntityCoordinates(grid, 2.5f, 2.5f));
+            card = entMan.SpawnAttachedTo("PassengerIDCard", new EntityCoordinates(grid, 1.5f, 2.5f));
+            locker = entMan.SpawnAttachedTo("LockerSteel", new EntityCoordinates(grid, 2.5f, 2.5f));
+            cash = entMan.SpawnAttachedTo("SpaceCash", new EntityCoordinates(grid, 2.5f, 2.5f));
             Assert.That(containers.Insert(cash, containers.GetContainer(locker, "entity_storage")), Is.True, "The cash did not go in the locker.");
         });
 
@@ -710,7 +710,7 @@ public sealed class VehicleSafetyTest
         {
             planter = SpawnHuman(pair, rig, rig.Doorway(1) + new Vector2(0f, 1.5f));
             occupant = SpawnHuman(pair, rig, rig.Doorway(0));
-            charge = entMan.SpawnEntity("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
+            charge = entMan.SpawnAttachedTo("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
         });
         await Enter(pair, rig, occupant, 0);
 
@@ -767,8 +767,8 @@ public sealed class VehicleSafetyTest
         {
             first = SpawnHuman(pair, rig, rig.Doorway(1) + new Vector2(0f, 1.5f));
             second = SpawnHuman(pair, rig, rig.Doorway(1) + new Vector2(0f, 2.5f));
-            firstCharge = entMan.SpawnEntity("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
-            secondCharge = entMan.SpawnEntity("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 2f)));
+            firstCharge = entMan.SpawnAttachedTo("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
+            secondCharge = entMan.SpawnAttachedTo("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 2f)));
 
             var frame = entMan.GetComponent<HardpointIntegrityComponent>(rig.Vehicle);
             frame.Integrity = 0f;
@@ -825,8 +825,8 @@ public sealed class VehicleSafetyTest
 
             server.System<SharedTransformSystem>().SetCoordinates(inside, new EntityCoordinates(grid, 2.5f, 2.5f));
             before = entMan.GetComponent<DamageableComponent>(inside).TotalDamage;
-            explosions.TriggerExplosive(entMan.SpawnEntity(HeavyBlast, new EntityCoordinates(grid, 2.5f, 2.5f)));
-            explosions.TriggerExplosive(entMan.SpawnEntity(HeavyBlast, new EntityCoordinates(rig.Grid, 11.5f, 11.5f)));
+            explosions.TriggerExplosive(entMan.SpawnAttachedTo(HeavyBlast, new EntityCoordinates(grid, 2.5f, 2.5f)));
+            explosions.TriggerExplosive(entMan.SpawnAttachedTo(HeavyBlast, new EntityCoordinates(rig.Grid, 11.5f, 11.5f)));
         });
         await server.WaitRunTicks(90);
 
@@ -1036,11 +1036,11 @@ public sealed class VehicleSafetyTest
                 }
             }
 
-            parked = entMan.SpawnEntity(Chassis, new EntityCoordinates(otherHull, 1.5f, 1.5f));
+            parked = entMan.SpawnAttachedTo(Chassis, new EntityCoordinates(otherHull, 1.5f, 1.5f));
 
             // A vehicle loose on the map under the landing spot, off the other hull, and a wrench beside it.
-            loose = entMan.SpawnEntity(Chassis, new MapCoordinates(landing + new Vector2(4.5f, 4.5f), target.MapId));
-            clutter = entMan.SpawnEntity("Wrench", new MapCoordinates(landing + new Vector2(4.5f, 3.5f), target.MapId));
+            loose = entMan.Spawn(Chassis, new MapCoordinates(landing + new Vector2(4.5f, 4.5f), target.MapId));
+            clutter = entMan.Spawn("Wrench", new MapCoordinates(landing + new Vector2(4.5f, 3.5f), target.MapId));
             Assert.That(entMan.GetComponent<TransformComponent>(loose).ParentUid, Is.EqualTo(target.MapUid), "The loose vehicle landed on a grid.");
             Assert.That(entMan.GetComponent<TransformComponent>(clutter).ParentUid, Is.EqualTo(target.MapUid), "The clutter landed on a grid.");
 
@@ -1144,7 +1144,7 @@ public sealed class VehicleSafetyTest
         {
             planter = SpawnHuman(pair, rig, rig.Doorway(1) + new Vector2(0f, 1.5f));
             occupant = SpawnHuman(pair, rig, rig.Doorway(0));
-            charge = entMan.SpawnEntity("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
+            charge = entMan.SpawnAttachedTo("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
         });
         await Enter(pair, rig, occupant, 0);
 
@@ -1212,7 +1212,7 @@ public sealed class VehicleSafetyTest
         await server.WaitPost(() =>
         {
             planter = SpawnHuman(pair, rig, rig.Doorway(1) + new Vector2(0f, 1.5f));
-            charge = entMan.SpawnEntity("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
+            charge = entMan.SpawnAttachedTo("WGVehicleDemolitionCharge", new EntityCoordinates(rig.Grid, rig.Doorway(1) + new Vector2(0f, 1f)));
         });
 
         await Plant(pair, rig, planter, charge);

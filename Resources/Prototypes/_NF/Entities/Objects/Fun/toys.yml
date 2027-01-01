@@ -608,6 +608,4 @@
   id: RevolverCapGunFakeGrown
   categories: [ HideSpawnMenu ]
   suffix: Fake, Grown
-  components:
-  - type: RevolverAmmoProvider
-    proto: Cartridge357_magnumFMJ # Base has AP rounds
+  # WOLFGATE: comes with caps, like its parent

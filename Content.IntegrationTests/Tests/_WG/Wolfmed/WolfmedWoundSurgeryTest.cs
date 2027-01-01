@@ -3,21 +3,26 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Shitmed.Medical.Surgery; // WOLFGATE: GetSingleton lives on the concrete server system.
+using Content.IntegrationTests.Tests._WG.BloodChemistry;
+using Content.Server._WG.WolfChem.Narcotics;
 using Content.Server._WG.Wolfmed.Surgery;
 using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._Shitmed.Medical.Surgery.Conditions;
 using Content.Shared._Shitmed.Medical.Surgery.Steps;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Compat;
+using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Emoting;
 using Content.Shared.FixedPoint;
 using Content.Shared.Speech.Muting;
 using Robust.Shared.Configuration;
@@ -180,11 +185,11 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
             var (head, _, arm) = Parts(entities, body);
             var wounds = entities.System<WoundSystem>();
             var bleeding = entities.System<WoundBleedingSystem>();
-            var step = entities.SpawnEntity("WolfmedStepClamp", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WolfmedStepClamp", map.GridCoords);
 
             // Two DIFFERENT prototypes: SlashWound and PiercingWound both default to
             // `mergeMode: MergeByPrototype`, so two CreateOrMergeWound calls with the same id would merge into
@@ -250,13 +255,13 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
             var (_, _, arm) = Parts(entities, body);
             var routing = entities.System<WoundDamageRoutingSystem>();
             var fractures = entities.System<WoundFractureSystem>();
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords); // no origin is ambient harm, held at 0.8 of the cap
-            var setBone = entities.SpawnEntity("WolfmedStepSetBone", map.GridCoords);
-            var mendBone = entities.SpawnEntity("WolfmedStepMendBone", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords); // no origin is ambient harm, held at 0.8 of the cap
+            var setBone = entities.SpawnAttachedTo("WolfmedStepSetBone", map.GridCoords);
+            var mendBone = entities.SpawnAttachedTo("WolfmedStepMendBone", map.GridCoords);
 
             // P2-D23: 75 Blunt clears the Comminuted threshold (60) whose creationChance is 1. Anything lower is
             // a dice roll.
@@ -329,10 +334,10 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
             var (_, torso, _) = Parts(entities, body);
             var wounds = entities.System<WoundSystem>();
-            var step = entities.SpawnEntity("WolfmedStepStopInternal", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WolfmedStepStopInternal", map.GridCoords);
 
             // The organ path (a destroyed lung) produces the same wound; creating it directly keeps the test off
             // the ~1-4 % per-hit organ roll, exactly as WolfmedOrganTest does.
@@ -371,7 +376,7 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
             // WolfmedAmputationBody is WolfmedAmputationTest's fixture: its torso carries
             // `amputationConsequenceSeverity: 50`, which is the only value that can prove the severity is read
             // off the parent stump rather than the severed limb (both defaults are 35).
-            var body = entities.SpawnEntity("WolfmedAmputationBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedAmputationBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var wounds = entities.System<WoundSystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
@@ -380,11 +385,11 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
             var arm = parts.Single(part =>
                 part.Component.PartType == BodyPartType.Arm &&
                 part.Component.Symmetry == BodyPartSymmetry.Left).Id;
-            var step = entities.SpawnEntity("WolfmedStepHealAmputation", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WolfmedStepHealAmputation", map.GridCoords);
 
             // Arm Slash threshold 130 arms the limb; Slash 15 is exactly
             // WoundHostComponent.DefaultDismembermentFinishingDamage["Slash"] and detaches it.
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
             Assert.That(routing.TryApplyPartDamage(body, arm, Spec("Slash", 130), attacker));
             routing.TryApplyPartDamage(body, arm, Spec("Slash", 15), attacker); // a finishing hit on a capped arm stores nothing, so this overload returns false; the detach is asserted below
             Assert.That(graph.BodyHasChild(body, arm), Is.False);
@@ -423,7 +428,7 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var organHealth = entities.System<OrganHealthSystem>();
             var torso = graph.GetBodyChildren(body)
@@ -431,7 +436,7 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
             var heart = graph.GetPartOrgans(torso)
                 .Single(organ => entities.GetComponent<OrganComponent>(organ.Id).SlotId == "heart").Id;
             var health = entities.GetComponent<WolfmedOrganComponent>(heart);
-            var step = entities.SpawnEntity("WolfmedStepHealHeartTest", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WolfmedStepHealHeartTest", map.GridCoords);
 
             // SetHealth directly rather than through damage: PLAN3 §8.4 measured the per-hit organ roll at
             // ~1-4 %, which would make this flaky. MaxHealth is 25 on the Wolfmed heart base since playtest 4 (the
@@ -478,13 +483,13 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedOrganFuncBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedOrganFuncBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var torso = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
             organ = graph.GetPartOrgans(torso).Single().Id;
             var health = entities.GetComponent<WolfmedOrganComponent>(organ);
-            var step = entities.SpawnEntity("WolfmedStepHealFuncOrganTest", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WolfmedStepHealFuncOrganTest", map.GridCoords);
 
             Assert.That(entities.HasComponent<MutedComponent>(body), Is.True,
                 "the organ's onAdd grant must be live before the test can prove it is restored.");
@@ -534,7 +539,7 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
             // 60 Blunt -> one BluntWound at severity 60 (`severityMultiplier: 1`). The Brute damage group is
             // Blunt/Slash/Piercing, and BoneFractureWound's `damageTypes: {}` keeps the fracture out of the sum,
             // so GetGroupSeverity(arm, Brute) reads exactly 60.
-            var light = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+            var light = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
             var lightArm = Parts(entities, light).Arm;
             Assert.That(routing.TryApplyPartDamage(light, lightArm, Spec("Blunt", 60)));
 
@@ -547,7 +552,7 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
             });
 
             // 100 Blunt -> severity 100, the other side of the window.
-            var heavy = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+            var heavy = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
             var heavyArm = Parts(entities, heavy).Arm;
             Assert.That(routing.TryApplyPartDamage(heavy, heavyArm, Spec("Blunt", 100)));
 
@@ -560,7 +565,7 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
             // The D2 canary. WolfmedWoundWindowFails returns false for any body without WoundHostComponent, so
             // HOOK 24 is structurally unreachable there and OnWoundedValid behaves exactly as it did before
             // phase 4: a damaged part lists the shallow tend surgery, with no severity window involved.
-            var control = entities.SpawnEntity("WolfmedSurgeryControlBody", map.GridCoords);
+            var control = entities.SpawnAttachedTo("WolfmedSurgeryControlBody", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(control), Is.False);
             var controlArm = Parts(entities, control).Arm;
             entities.System<WolfmedDamageableSystem>().SetDamage(controlArm, Spec("Blunt", 150));
@@ -592,13 +597,13 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
         {
             await server.WaitAssertion(() =>
             {
-                var body = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+                var body = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
                 var (_, _, arm) = Parts(entities, body);
                 var wounds = entities.System<WoundSystem>();
                 var bleeding = entities.System<WoundBleedingSystem>();
-                var incision = entities.SpawnEntity("WolfmedStepOpenIncisionWound", map.GridCoords);
-                var clamp = entities.SpawnEntity("WolfmedStepClampIncision", map.GridCoords);
-                var close = entities.SpawnEntity("WolfmedStepCloseIncision", map.GridCoords);
+                var incision = entities.SpawnAttachedTo("WolfmedStepOpenIncisionWound", map.GridCoords);
+                var clamp = entities.SpawnAttachedTo("WolfmedStepClampIncision", map.GridCoords);
+                var close = entities.SpawnAttachedTo("WolfmedStepCloseIncision", map.GridCoords);
 
                 configuration.SetCVar(CCVars.SurgeryScarChance, 0f);
 
@@ -676,12 +681,12 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
             var (_, _, arm) = Parts(entities, body);
             var pain = entities.System<PainSystem>();
             var partPain = entities.GetComponent<PainComponent>(arm);
             var bodyPain = entities.GetComponent<PainComponent>(body);
-            var step = entities.SpawnEntity("WolfmedStepSurgeryPain", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WolfmedStepSurgeryPain", map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -698,6 +703,44 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
                 Assert.That(pain.GetRawPain((arm, partPain)), Is.EqualTo(FixedPoint2.New(12)));
                 Assert.That(pain.GetRawPain((body, bodyPain)), Is.EqualTo(FixedPoint2.New(12)),
                     "part pain must aggregate onto the body, which is what the pain HUD and pain shock read.");
+            });
+        });
+    }
+
+    /// <summary>Strong pain relief silences the rib saw even under a stimulant. Sedation alone does not.</summary>
+    [Test]
+    public async Task SurgeryScreamRespectsOpiatesTest()
+    {
+        var map = await CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var step = SEntMan.SpawnAttachedTo("SurgeryStepSawBones", map.GridCoords);
+            var relief = SEntMan.System<WolfmedPainReliefSystem>();
+            var duration = TimeSpan.FromSeconds(10);
+
+            bool Screams(Action<EntityUid> dose)
+            {
+                var patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                var torso = SEntMan.System<SharedBodySystem>().GetBodyChildren(patient)
+                    .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
+                var emotes = SEntMan.EnsureComponent<AnimatedEmotesComponent>(patient);
+                dose(patient);
+                relief.AddDose(patient, "stim", WolfmedPainReliefTier.Stimulant, 6f, duration, 0f);
+                RaiseStep(SEntMan, step, patient, torso);
+                return emotes.Emote?.Id == "Scream";
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Screams(p => relief.AddDose(p, "weak", WolfmedPainReliefTier.Weak, 10f, duration, 0f)), Is.True);
+                Assert.That(Screams(p => relief.AddDose(p, "sedation", WolfmedPainReliefTier.Strong, 0f, duration, 0.1f)), Is.True);
+                Assert.That(Screams(p => relief.AddDose(p, "opiate", WolfmedPainReliefTier.Strong, 55f, duration, 0.1f)), Is.False);
+                Assert.That(Screams(p =>
+                {
+                    BloodChemistryKit.Inject(SEntMan, p, "Fentanyl", 5);
+                    SEntMan.EnsureComponent<WGIntoxicationComponent>(p);
+                    SEntMan.System<WGIntoxicationSystem>().Tick(1f);
+                }), Is.False);
             });
         });
     }

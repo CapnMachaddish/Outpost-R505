@@ -1,0 +1,17 @@
+<!-- Names must avoid DefaultWindow's own: CloseButton, ContentsContainer, TitleLabel, WindowHeader. -->
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+               Title="{Loc wg-shift-end-admin-title}"
+               MinSize="420 200">
+    <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="4">
+        <RichTextLabel Name="HelpLabel" HorizontalExpand="True" MaxWidth="420" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <Label Text="{Loc wg-shift-end-admin-minutes}" VerticalAlignment="Center" />
+            <SpinBox Name="MinutesSpin" MinWidth="110" />
+        </BoxContainer>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <controls:ConfirmButton Name="StartButton" Text="{Loc wg-shift-end-admin-start}" HorizontalExpand="True" />
+            <controls:ConfirmButton Name="StopButton" Text="{Loc wg-shift-end-admin-cancel}" HorizontalExpand="True" />
+        </BoxContainer>
+    </BoxContainer>
+</DefaultWindow>

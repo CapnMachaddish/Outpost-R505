@@ -52,7 +52,7 @@ public sealed partial class OreSiloSystem : SharedOreSiloSystem
 
             var netEnt = GetNetEntity(client);
             var name = Identity.Name(client, EntityManager);
-            var beacon = _navMap.GetNearestBeaconString(client.Owner, onlyName: true);
+            var beacon = _navMap.WgMachinePlace(client); // WOLFGATE(Lathe): a beacon on the machine's own grid, not the nearest station's
             var inRange = CanTransmitMaterials((ent, ent, xform), client);
 
             var txt = Loc.GetString("ore-silo-ui-itemlist-entry",
@@ -69,7 +69,7 @@ public sealed partial class OreSiloSystem : SharedOreSiloSystem
         {
             var netEnt = GetNetEntity(client);
             var name = Identity.Name(client, EntityManager);
-            var beacon = _navMap.GetNearestBeaconString(client, onlyName: true);
+            var beacon = _navMap.WgMachinePlace(client); // WOLFGATE(Lathe): a beacon on the machine's own grid, not the nearest station's
             var inRange = CanTransmitMaterials((ent, ent), client);
 
             var txt = Loc.GetString("ore-silo-ui-itemlist-entry",

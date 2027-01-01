@@ -78,12 +78,13 @@
   - type: MeleeWeapon
     attackRate: 1.4
     damage:
-      groups:
-        Brute: 22.5
+      types:
+        Slash: 18
+        Piercing: 4.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: Tackle
     min: 4
     max: 5
@@ -110,8 +111,8 @@
     prefix: runner
   # WOLFGATE: cut TacticalMapIcon (tactical map)
   - type: MovementSpeedModifier
-    baseWalkSpeed: 5.55
-    baseSprintSpeed: 10
+    baseWalkSpeed: 4.15
+    baseSprintSpeed: 7.5
   # WOLFGATE: cut IntelRecoverCorpseObjectiveOnDeath (intel)
   - type: MobCollision
     minimumSpeedModifier: 0.1
@@ -129,8 +130,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      230: Critical
-      330: Dead
+      120: Critical
+      170: Dead
   - type: Xeno
     actionIds:
     - ActionXenoRest
@@ -148,8 +149,8 @@
     knockdownTime: 2
     leapSound: /Audio/_WG/Xenonids/Xeno/alien_pounce.ogg
   - type: MovementSpeedModifier
-    baseWalkSpeed: 5.55
-    baseSprintSpeed: 10
+    baseWalkSpeed: 4.15
+    baseSprintSpeed: 7.5
   - type: XenoEvolution
     strains:
     - RMCXenoRunnerAcider
@@ -177,8 +178,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      345: Critical
-      445: Dead
+      180: Critical
+      230: Dead
   - type: Xeno
     actionIds:
     - ActionXenoRest
@@ -193,8 +194,10 @@
     name: rmc-xeno-acider-name
     description: rmc-xeno-acider-description
     popup: rmc-xeno-acider-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoRunner
   - type: CMArmor
-    xenoArmor: 15
+    xenoArmor: 5
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.5
     baseSprintSpeed: 6.5

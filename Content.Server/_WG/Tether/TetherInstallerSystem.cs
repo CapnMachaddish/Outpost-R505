@@ -121,7 +121,7 @@ public sealed partial class TetherInstallerSystem : EntitySystem
 
         args.Handled = true;
         var eyeCoordinates = _turf.GetTileCenter(tileRef.Value);
-        Spawn(ent.Comp.AnchorEyePrototype, eyeCoordinates);
+        SpawnAttachedTo(ent.Comp.AnchorEyePrototype, eyeCoordinates);
         _audio.PlayPvs(ent.Comp.InstallSound, eyeCoordinates);
         _popup.PopupEntity(Loc.GetString("tether-installer-popup-installed"), ent.Owner, args.User);
     }

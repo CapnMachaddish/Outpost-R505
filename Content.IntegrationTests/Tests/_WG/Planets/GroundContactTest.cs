@@ -73,8 +73,8 @@ public sealed class GroundContactTest
         var rock = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            wall = em.SpawnEntity("WallSolid", new EntityCoordinates(hull, new Vector2(14.5f, 7.5f)));
-            rock = em.SpawnEntity("AsteroidRock", new EntityCoordinates(ground, new Vector2(15.5f, 7.5f)));
+            wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(hull, new Vector2(14.5f, 7.5f)));
+            rock = em.SpawnAttachedTo("AsteroidRock", new EntityCoordinates(ground, new Vector2(15.5f, 7.5f)));
             em.EnsureComponent<WGSkidComponent>(hull).Debris = true;
             server.System<SharedPhysicsSystem>().SetLinearVelocity(hull, new Vector2(4f, 0f));
             server.System<CEZLevelsSystem>().WgClearLandingObstacles(hull, reportImpacts: true);

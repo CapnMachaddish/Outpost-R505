@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Moyo organ icons drawn for Wolfgate (Moyo SS14 project), 2026; Moyo species concept by nemonian. In-hands recoloured from the human organ in-hands by mubururu_ (github).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "deep_core",
+      "delays": [
+        [
+          0.22,
+          0.11,
+          0.11,
+          0.11,
+          0.16,
+          0.11,
+          0.11,
+          0.11
+        ]
+      ]
+    },
+    {
+      "name": "deep_core-unshaded",
+      "delays": [
+        [
+          0.22,
+          0.11,
+          0.11,
+          0.11,
+          0.16,
+          0.11,
+          0.11,
+          0.11
+        ]
+      ]
+    },
+    {
+      "name": "deep_core_dead"
+    },
+    {
+      "name": "eyeball-l"
+    },
+    {
+      "name": "eyeball-r"
+    },
+    {
+      "name": "eyeball-l-unshaded"
+    },
+    {
+      "name": "eyeball-r-unshaded"
+    },
+    {
+      "name": "macrochondria-on",
+      "delays": [
+        [
+          0.6,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "macrochondria-on-unshaded",
+      "delays": [
+        [
+          0.6,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "macrochondria-off"
+    },
+    {
+      "name": "vent-l"
+    },
+    {
+      "name": "vent-r"
+    },
+    {
+      "name": "deep_blue_sac"
+    },
+    {
+      "name": "brain-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "brain-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "eyeballs-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "eyeballs-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "heart-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "heart-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "lungs-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "lungs-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "stomach-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "stomach-inhand-right",
+      "directions": 4
+    }
+  ]
+}

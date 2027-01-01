@@ -1,7 +1,7 @@
 - type: entity
   id: AirAlarm
   name: air alarm
-  description: An air alarm. Alarms... air?
+  description: An air alarm unit responsible for monitoring and alerting about the indoor atmospheric conditions. # WOLFGATE: describe the alarm's function
   placement:
     mode: SnapgridCenter
     snap:
@@ -47,13 +47,17 @@
     - GasVent
     - GasScrubber
   - type: AtmosAlarmableVisuals
-    layerMap: "airAlarmBase"
+    layerMap: "airAlarmIndicator" # WOLFGATE: use the resprited monitor indicator layer
     alarmStates:
       Normal: alarm0
-      Warning: alarm2
-      Danger: alarm1
+      # WOLFGATE START: this sprite's alarm1 is amber and alarm2 red, the other way round from upstream's
+      # Warning: alarm2
+      # Danger: alarm1
+      Warning: alarm1
+      Danger: alarm2
+      # WOLFGATE END
     setOnDepowered:
-      airAlarmBase: alarmp
+      airAlarmIndicator: alarmp # WOLFGATE: apply the power state to the indicator
   - type: Tag
     tags:
       - AirAlarm
@@ -85,9 +89,12 @@
   - type: WiresVisuals
   - type: Sprite
     sprite: Structures/Wallmounts/air_monitors.rsi
+    offset: 0, -0.25 # WOLFGATE: align the alarm with the monitor sprite
     layers:
+    - state: base # New base layer for the air # WOLFGATE: draw the monitor casing behind the indicator
     - state: alarm0
-      map: ["airAlarmBase"] # TODO: fire alarm enum
+      map: ["airAlarmIndicator"] # TODO: fire alarm enum # WOLFGATE: bind the indicator to the visualizer
+      shader: unshaded
     - state: alarmx
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: Transform
@@ -129,7 +136,7 @@
 - type: entity
   id: AirAlarmAssembly
   name: air alarm assembly
-  description: An air alarm. Doesn't look like it'll be alarming air any time soon.
+  description: An air alarm unit. It appears to be lacking some internal components. # WOLFGATE: clarify the assembly's state
   placement:
     mode: SnapgridCenter
     snap:
@@ -140,6 +147,7 @@
   - type: InteractionOutline
   - type: Sprite
     sprite: Structures/Wallmounts/air_monitors.rsi
+    offset: 0, -0.25 # WOLFGATE: align the assembly with the monitor sprite
     layers:
     - state: alarm_b1
       map: [ "enum.ConstructionVisuals.Layer" ]
@@ -164,12 +172,23 @@
   components:
   - type: Sprite
     sprite: Structures/Wallmounts/air_monitors_xeno.rsi
+    offset: 0, 0 # WOLFGATE: the xeno art was not redrawn, so it keeps its old position
     layers:
     - state: alarm0
       map: ["airAlarmBase"] # TODO: fire alarm enum
     - state: alarmx
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: Construction
+  # WOLFGATE START: the xeno sprite keeps upstream's colours, alarm1 red and alarm2 amber
+  - type: AtmosAlarmableVisuals
+    layerMap: "airAlarmBase"
+    alarmStates:
+      Normal: alarm0
+      Warning: alarm2
+      Danger: alarm1
+    setOnDepowered:
+      airAlarmBase: alarmp
+  # WOLFGATE END
 
 - type: entity
   id: AirAlarmAssemblyXeno
@@ -179,6 +198,7 @@
   components:
   - type: Sprite
     sprite: Structures/Wallmounts/air_monitors_xeno.rsi
+    offset: 0, 0 # WOLFGATE: the xeno art was not redrawn, so it keeps its old position
     layers:
     - state: alarm_b1
       map: [ "enum.ConstructionVisuals.Layer" ]

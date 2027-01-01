@@ -17,6 +17,7 @@ public sealed class ChameleonClothingSystem : SharedChameleonClothingSystem
         base.Initialize();
         SubscribeLocalEvent<ChameleonClothingComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ChameleonClothingComponent, ChameleonPrototypeSelectedMessage>(OnSelected);
+        Subs.BuiEvents<ChameleonClothingComponent>(ChameleonUiKey.Key, subs => subs.Event<BoundUIOpenedEvent>(OnUiOpened));
     }
 
     private void OnMapInit(EntityUid uid, ChameleonClothingComponent component, MapInitEvent args)
@@ -27,6 +28,12 @@ public sealed class ChameleonClothingSystem : SharedChameleonClothingSystem
     private void OnSelected(EntityUid uid, ChameleonClothingComponent component, ChameleonPrototypeSelectedMessage args)
     {
         SetSelectedPrototype(uid, args.SelectedId, component: component);
+    }
+
+    // UI states are not saved and a loaded item gets no MapInitEvent, so the window has none until it opens.
+    private void OnUiOpened(Entity<ChameleonClothingComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        UpdateUi(ent, ent.Comp);
     }
 
     private void UpdateUi(EntityUid uid, ChameleonClothingComponent? component = null)

@@ -82,7 +82,7 @@ public sealed class WolfmedLeftoversTest : WolfmedGameTest
     /// <summary>A long do-after of the given kind. Its event goes to a bare entity, so ending it runs no handler.</summary>
     private DoAfterId Start(EntityUid user, EntityUid target, DoAfterEvent ev)
     {
-        var sink = SEntMan.SpawnEntity(null, SEntMan.GetComponent<TransformComponent>(user).Coordinates);
+        var sink = SEntMan.SpawnAttachedTo(null, SEntMan.GetComponent<TransformComponent>(user).Coordinates);
         var args = new DoAfterArgs(SEntMan, user, TimeSpan.FromSeconds(60), ev, sink, target: target);
         Assert.That(SEntMan.System<SharedDoAfterSystem>().TryStartDoAfter(args, out var id), Is.True, "the do-after did not start.");
         return id!.Value;
@@ -107,9 +107,9 @@ public sealed class WolfmedLeftoversTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            surgeon = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            surgeon = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -171,8 +171,8 @@ public sealed class WolfmedLeftoversTest : WolfmedGameTest
             var scenario = new WolfmedScenario(SEntMan);
             scenario.SetAir(map.MapUid, true);
             scenario.KeepGrid(map.Grid);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -192,10 +192,10 @@ public sealed class WolfmedLeftoversTest : WolfmedGameTest
             var slots = SEntMan.System<ItemSlotsSystem>();
             Entity<AutodocComponent> Pod(EntityUid occupant)
             {
-                var uid = SEntMan.SpawnEntity("WolfmedLeftoversAutodoc", map.GridCoords);
+                var uid = SEntMan.SpawnAttachedTo("WolfmedLeftoversAutodoc", map.GridCoords);
                 var pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
                 Assert.That(slots.TryInsert(uid, AutodocComponent.DiskSlotId,
-                    SEntMan.SpawnEntity("WGAutodocProgramDiskNeuro", map.GridCoords), null), Is.True);
+                    SEntMan.SpawnAttachedTo("WGAutodocProgramDiskNeuro", map.GridCoords), null), Is.True);
                 Assert.That(autodoc.TryInsert(pod, occupant), Is.True);
                 return pod;
             }
@@ -261,7 +261,7 @@ public sealed class WolfmedLeftoversTest : WolfmedGameTest
             var autodoc = SEntMan.System<AutodocSystem>();
             var wounds = SEntMan.System<WoundSystem>();
             var bleeding = SEntMan.System<WoundBleedingSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             wound = wounds.CreateOrMergeWound(arm, "SlashWound", FixedPoint2.New(30))!.Value;
@@ -284,7 +284,7 @@ public sealed class WolfmedLeftoversTest : WolfmedGameTest
             bleed.BleedingSeverity = FixedPoint2.New(50);
             bleeding.SetTreatment(wound, BleedingTreatment.None);
 
-            var uid = SEntMan.SpawnEntity("WolfmedLeftoversAutodoc", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedLeftoversAutodoc", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
@@ -328,8 +328,8 @@ public sealed class WolfmedLeftoversTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Client._WG.FactionLock; // WOLFGATE(FactionLock)
 using Content.Client.Lobby;
 using Content.Shared.CCVar;
 using Content.Shared.Players;
@@ -103,6 +104,11 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
         if (!CheckWhitelist(job, out reason))
             return false;
+
+        // WOLFGATE(FactionLock) START: block jobs from other non-civilian factions for locked characters
+        if (_entManager.TrySystem<WGFactionLockClientSystem>(out var factionLock) && !factionLock.IsAllowed(job, profile, out reason))
+            return false;
+        // WOLFGATE END
 
         var player = _playerManager.LocalSession;
         if (player == null)

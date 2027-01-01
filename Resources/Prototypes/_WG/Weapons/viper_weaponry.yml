@@ -1,0 +1,103 @@
+- type: technology
+  id: WGViperGroupWeaponry
+  name: wg-research-viper-group-weaponry
+  entityIcon: WeaponLaserCellRevolver
+  discipline: ViperGroup
+  tier: 1
+  cost: 25000
+  recipeUnlocks:
+  - WGTaro
+  - WGTaroIRCell
+  - WGTaroXrayCell
+  technologyPrerequisites:
+  - UniversalMaterialResearchT1
+  position: 10, -12
+
+- type: technology
+  id: WGViperGroupAdvancedWeaponry
+  name: wg-research-viper-group-advanced-weaponry
+  entityIcon: PowerCellPulseRevolver
+  discipline: ViperGroup
+  tier: 2
+  cost: 30000
+  recipeUnlocks:
+  - WGTaroOverchargedCell
+  - WGTaroPulseCell
+  technologyPrerequisites:
+  - WGViperGroupWeaponry
+  - UniversalMaterialResearchT2
+  position: 10, -22
+
+- type: latheRecipe
+  parent: BaseWeaponRecipeLong
+  id: WGTaro
+  result: WeaponLaserCellRevolver
+  categories:
+  - Sidearms
+  - Energy
+  - Weapons
+  materials:
+    Steel: 3000
+    Copper: 1000
+    Silver: 1000
+    Wood: 1000
+    Plasma: 250
+
+- type: latheRecipe
+  abstract: true
+  parent: BaseAmmoRecipe
+  id: WGBaseTaroCell
+  categories:
+  - MiscAmmo
+  - Ammo
+
+- type: latheRecipe
+  parent: WGBaseTaroCell
+  id: WGTaroIRCell
+  result: PowerCellIRRevolver
+  materials:
+    Steel: 300
+    Plasma: 100
+    Plastic: 200
+    Gold: 50
+    Copper: 50
+
+- type: latheRecipe
+  parent: WGBaseTaroCell
+  id: WGTaroXrayCell
+  result: PowerCellXrayRevolver
+  materials:
+    Steel: 300
+    Uranium: 400
+    Plastic: 200
+    Gold: 50
+    Copper: 50
+
+- type: latheRecipe
+  parent: WGBaseTaroCell
+  id: WGTaroOverchargedCell
+  result: PowerCellOverchargedRevolver
+  materials:
+    Steel: 300
+    Plasma: 200
+    Plastic: 200
+    Gold: 100
+    Copper: 100
+
+- type: latheRecipe
+  parent: WGBaseTaroCell
+  id: WGTaroPulseCell
+  result: PowerCellPulseRevolver
+  materials:
+    Steel: 300
+    Plasma: 300
+    Uranium: 300
+    UraniumFissile: 20
+    Plastic: 200
+    Gold: 100
+    Copper: 100
+
+- type: latheRecipePack
+  id: WGMercenaryTaroCells
+  recipes:
+  - WGTaroIRCell

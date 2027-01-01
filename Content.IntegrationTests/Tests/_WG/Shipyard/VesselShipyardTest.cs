@@ -208,7 +208,7 @@ public sealed class VesselShipyardTest
                 foreach (var seat in straps)
                 {
                     var xform = entities.GetComponent<TransformComponent>(seat);
-                    var mob = entities.SpawnEntity("MobHuman", xform.Coordinates);
+                    var mob = entities.SpawnAttachedTo("MobHuman", xform.Coordinates);
                     if (buckle.TryBuckle(mob, mob, seat))
                         seated.Add((mob, seat, xform.LocalPosition));
                     else

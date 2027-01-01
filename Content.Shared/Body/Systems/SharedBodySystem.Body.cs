@@ -70,6 +70,7 @@ public partial class SharedBodySystem
     private void OnBodyInserted(Entity<BodyComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         // Root body part?
+        WGDropKeptOrgans(ent); // WOLFGATE(Performance): the kept organ list is out of date
         var slotId = args.Container.ID;
 
         if (slotId != BodyRootContainerId)
@@ -92,6 +93,7 @@ public partial class SharedBodySystem
     private void OnBodyRemoved(Entity<BodyComponent> ent, ref EntRemovedFromContainerMessage args)
     {
         // Root body part?
+        WGDropKeptOrgans(ent); // WOLFGATE(Performance): the kept organ list is out of date
         var slotId = args.Container.ID;
 
         if (slotId != BodyRootContainerId)
@@ -464,7 +466,9 @@ public partial class SharedBodySystem
 
     private void OnStandAttempt(Entity<BodyComponent> ent, ref StandAttemptEvent args)
     {
-        if (ent.Comp.LegEntities.Count == 0 && ent.Comp.RequiredLegs > 0) // Mono - fix
+        // WOLFGATE(RaceArachnid): an Arachnid can stand on its back limbs
+        // if (ent.Comp.LegEntities.Count == 0 && ent.Comp.RequiredLegs > 0) // Mono - fix
+        if (ent.Comp.LegEntities.Count == 0 && ent.Comp.RequiredLegs > 0 && !WgOnSpareLegs(ent)) // Mono - fix
             args.Cancel();
     }
 
@@ -483,8 +487,9 @@ public partial class SharedBodySystem
             var hasPartConnection = prototype.Slots.Values.Any(slot =>
                 slot.Connections.Contains(bodyPartString));
 
-            if (hasPartConnection
-                && !GetBodyChildrenOfType(args.EquipTarget, bodyPart.Value).Any())
+            if ((hasPartConnection || WgHasCustomBody(args.EquipTarget)) // WOLFGATE(BodyRig): no gloves without hands, no shoes with nothing to stand on
+                && !GetBodyChildrenOfType(args.EquipTarget, bodyPart.Value).Any()
+                && !WgServesAs((args.EquipTarget, targetBody), bodyPart.Value)) // WOLFGATE(BodyRig): whatever holds items takes gloves, whatever carries it shoes
             {
                 _popup.PopupClient(Loc.GetString("equip-part-missing-error",
                     ("target", args.EquipTarget), ("part", bodyPartString)), args.Equipee, args.Equipee);

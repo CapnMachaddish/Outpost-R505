@@ -24,12 +24,31 @@
   - ContractorSpecialGunMla34
   #- ContractorSpecialGunMla79
   - ContractorSpecialGunMalandro
+  #WOLFGATE(Weapons) START: Extra guns for Vagrants, from libertyvend.
+  - WGContractorSpecialGunStrix
+  - WGWeaponCaseLongLeeEnfieldRegisteredLoadout
+  - WGWeaponCaseLongVulcanFCMCRegisteredLoadout
+  - WGWeaponCaseLongPrometheusRegisteredLoadout
+  - WGWeaponCaseLongNovaliteRegisteredLoadout
+  - WGWeaponCaseLongGestioRegisteredLoadout
+  - WGWeaponCaseLongAK220RegisteredLoadout
+  - WGWeaponCaseLongKnallstockRegisteredLoadout
+  - WGWeaponCaseLongKeyboardRegisteredLoadout
+  - WGWeaponCaseLongKammererRegisteredLoadout
+  - MercenaryLaserCarbineLoadout
+  - MercenaryEnergyGunLoadout
+  - MercenaryDisablerSMGLoadout
+  - ContractorDoubleBarreledLoadout
+  - WGContractorMosinLoadout
+  #WOLFGATE END
 
 # TSF playtime weapons
 
 - type: loadout
   id: ContractorSpecialGunEg4
   name: EG-4 gun case
+  description: wg-loadout-holds-eg4
+  previewEntity: WeaponEnergyRevolverRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivTSFVet
@@ -40,6 +59,8 @@
 - type: loadout
   id: ContractorSpecialGunAnnie
   name: annie gun case
+  description: wg-loadout-holds-annie
+  previewEntity: WeaponRifleAnnieRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivTSFVet
@@ -50,6 +71,8 @@
 - type: loadout
   id: ContractorSpecialGunVulcan
   name: vulcan gun case
+  description: wg-loadout-holds-vulcan
+  previewEntity: WeaponRifleVulcanRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivTSFVet
@@ -60,6 +83,8 @@
 - type: loadout
   id: ContractorSpecialGunEnforcer
   name: enforcer gun case
+  description: wg-loadout-holds-enforcer
+  previewEntity: WeaponShotgunEnforcerRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivTSFVet
@@ -70,6 +95,8 @@
 - type: loadout
   id: ContractorSpecialGunVector9mm
   name: vector gun case (9mm)
+  description: wg-loadout-holds-vector-9mm
+  previewEntity: WeaponSubMachineGunVector9x19mmRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivTSFVet
@@ -80,6 +107,8 @@
 - type: loadout
   id: ContractorSpecialGunVector45Acp
   name: vector gun case (.45 ACP)
+  description: wg-loadout-holds-vector-45
+  previewEntity: WeaponSubMachineGunVector45_ACPRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivTSFVet
@@ -90,6 +119,8 @@
 - type: loadout
   id: ContractorSpecialGunBandit
   name: MR-3C bandit gun case
+  description: wg-loadout-holds-bandit
+  previewEntity: WeaponRifleMR3CRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivTSFVet
@@ -102,6 +133,8 @@
 - type: loadout
   id: ContractorSpecialGunAk502
   name: AK-502 gun case
+  description: wg-loadout-holds-ak502
+  previewEntity: WeaponRifleAK502Registered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivVet
@@ -112,6 +145,8 @@
 - type: loadout
   id: ContractorSpecialGunBigLeady
   name: big leady gun case
+  description: wg-loadout-holds-big-leady
+  previewEntity: WeaponShotgunBigLeadyRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivVet
@@ -122,6 +157,8 @@
 - type: loadout
   id: ContractorSpecialGunMalandro
   name: RS-2 Malandro gun case
+  description: wg-loadout-holds-malandro
+  previewEntity: WeaponSubMachineGunMalandroRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivVet
@@ -129,12 +166,27 @@
   inhand:
   - WeaponCaseMalandroRegistered
 
+#WOLFGATE(Weapons) START: New revolver for vagrants
+- type: loadout
+  id: WGContractorSpecialGunStrix
+  name: strix gun case
+  description: wg-loadout-holds-strix
+  previewEntity: WGWeaponRevolverStrix
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MonoCivVet
+  price: 32500
+  inhand:
+  - WGWeaponCaseShortStrix
+#WOLFGATE END
 
 # Rogue playtime weapons
 
 - type: loadout
   id: ContractorSpecialGunAnaconda
   name: anaconda gun case
+  description: wg-loadout-holds-anaconda
+  previewEntity: WeaponPistolAnacondaRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivRogueDefector
@@ -145,6 +197,8 @@
 - type: loadout
   id: ContractorSpecialGunMla73
   name: MlA-73 gun case
+  description: wg-loadout-holds-mla73
+  previewEntity: WeaponSubMachineGunMla73Registered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivRogueDefector
@@ -155,6 +209,8 @@
 - type: loadout
   id: ContractorSpecialGunWspr
   name: WSPR gun case
+  description: wg-loadout-holds-wspr
+  previewEntity: WeaponRifleWSPRRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivRogueDefector
@@ -167,6 +223,8 @@
 - type: loadout
   id: ContractorSpecialGunSmartSMG
   name: abielle smartgun case
+  description: wg-loadout-holds-abielle
+  previewEntity: WeaponSubMachineSmartRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivSkilled
@@ -177,6 +235,8 @@
 - type: loadout
   id: ContractorSpecialGunMla34
   name: MlA-34 smartgun case
+  description: wg-loadout-holds-mla34
+  previewEntity: WeaponRifleMla34Registered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivSkilled
@@ -187,6 +247,8 @@
 - type: loadout
   id: ContractorSpecialGunMla79
   name: MlA-79 smart LMG case
+  description: wg-loadout-holds-mla79
+  previewEntity: WeaponSmartLmgRegistered
   effects:
   - !type:GroupLoadoutEffect
     proto: MonoCivPro

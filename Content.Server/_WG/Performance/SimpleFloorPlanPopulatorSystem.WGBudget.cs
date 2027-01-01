@@ -32,7 +32,7 @@ public sealed partial class SimpleFloorPlanPopulatorSystem
         var pending = new WGPending { Grid = uid };
         var placeables = new List<string?>(4);
         var grid = Comp<MapGridComponent>(uid);
-        var enumerator = _map.GetAllTilesEnumerator(uid, grid);
+        var enumerator = _map.GetAllTiles(uid, grid);
         while (enumerator.MoveNext(out var tile))
         {
             var selector = _turf.GetContentTileDefinition(tile.Value).ID;
@@ -97,7 +97,7 @@ public sealed partial class SimpleFloorPlanPopulatorSystem
             while (pending.Next < pending.Spawns.Count && _wgTimer.Elapsed.TotalMilliseconds < WGBudgetMs)
             {
                 var (proto, coords) = pending.Spawns[pending.Next++];
-                Spawn(proto, coords);
+                SpawnAttachedTo(proto, coords);
             }
 
             if (pending.Next >= pending.Spawns.Count)

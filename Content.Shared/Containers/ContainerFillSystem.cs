@@ -10,6 +10,7 @@ public sealed partial class ContainerFillSystem : EntitySystem
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private Content.Shared._WG.LazyParts.SharedWGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     public override void Initialize()
     {
@@ -33,6 +34,9 @@ public sealed partial class ContainerFillSystem : EntitySystem
                 Log.Error($"Entity {ToPrettyString(uid)} with a {nameof(ContainerFillComponent)} is missing a container ({contaienrId}).");
                 continue;
             }
+
+            if (_wgLazyParts.TryLeaveFill(uid, component, container)) // WOLFGATE(LazyParts): boards stay data until something asks for them
+                continue;
 
             foreach (var proto in prototypes)
             {

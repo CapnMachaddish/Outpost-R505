@@ -1,3 +1,5 @@
+using System.Threading.Tasks; // WOLFGATE(SideServer)
+using Content.Server._WG.SideServer; // WOLFGATE(SideServer)
 using Content.Server.Administration;
 using Content.Server.Administration.Commands;
 using Content.Server.Administration.Managers;
@@ -22,6 +24,7 @@ public sealed partial class TimeTransferPanelEui : BaseEui
     [Dependency] private IPrototypeManager _protoMan = default!;
     [Dependency] private IServerDbManager _databaseMan = default!;
     [Dependency] private PlayTimeTrackingManager _playTimeMan = default!;
+    [Dependency] private WGSideServerManager _side = default!; // WOLFGATE(SideServer)
 
     private readonly ISawmill _sawmill;
 
@@ -65,13 +68,28 @@ public sealed partial class TimeTransferPanelEui : BaseEui
             return;
         }
 
-        if (overwrite)
-            SetTime(playerData.UserId, timeData);
-        else
-            AddTime(playerData.UserId, timeData);
+        // WOLFGATE(SideServer) START: the other server would save its own figures over these
+        if (!await _side.Hold(playerData.UserId))
+        {
+            SendMessage(new TimeTransferWarningEuiMessage(Loc.GetString("wg-side-elsewhere"), Color.Red));
+            return;
+        }
+
+        try
+        {
+            if (overwrite)
+                await SetTime(playerData.UserId, timeData);
+            else
+                await AddTime(playerData.UserId, timeData);
+        }
+        finally
+        {
+            _ = _side.Release(playerData.UserId);
+        }
+        // WOLFGATE END
     }
 
-    public async void SetTime(NetUserId userId, List<TimeTransferData> timeData)
+    public async Task SetTime(NetUserId userId, List<TimeTransferData> timeData)
     {
         var updateList = new List<PlayTimeUpdate>();
 
@@ -88,7 +106,7 @@ public sealed partial class TimeTransferPanelEui : BaseEui
         SendMessage(new TimeTransferWarningEuiMessage(Loc.GetString("time-transfer-panel-warning-set-success"), Color.LightGreen));
     }
 
-    public async void AddTime(NetUserId userId, List<TimeTransferData> timeData)
+    public async Task AddTime(NetUserId userId, List<TimeTransferData> timeData)
     {
         var playTimeList = await _databaseMan.GetPlayTimes(userId);
 

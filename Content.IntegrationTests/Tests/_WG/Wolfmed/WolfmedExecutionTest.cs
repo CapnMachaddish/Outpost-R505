@@ -5,11 +5,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Client._WG.Wolfmed.Life;
 using Content.Client.ContextMenu.UI;
+using Content.Client.Items;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Chat;
+using Content.Server.Power.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
@@ -39,6 +41,7 @@ using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
 using NUnit.Framework;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -57,7 +60,7 @@ namespace Content.IntegrationTests.Tests._WG.Wolfmed;
 [TestOf(typeof(WolfmedExecutionSystem))]
 public sealed class WolfmedExecutionTest : WolfmedGameTest
 {
-    private static readonly EntProtoId Shellshotgun12GaugeflechetteProto = "ShellShotgun12_gaugeFlechette";
+    private static readonly EntProtoId IncendiaryShellProto = "ShellShotgun12_gaugeIncendiary";
 
     private const string Artery = "WGWolfmedArterialBleedWound";
     private const string Gunshot = "WGWolfmedGunshotWound";
@@ -92,8 +95,8 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         ("CartridgeRocket", WolfmedKillKind.NonLethal, WolfmedKillTier.Weak), // the shell carries the blast; it is not a bullet
         // Heat 15 and a token blast: a bullet that burns, not a carrier shell.
         ("Cartridge68x52mmCaselessPlasma", WolfmedKillKind.Energy, WolfmedKillTier.Weak),
-        // Six pellets of Piercing 7 are 42, under the heavy line: heavy by the pellets alone.
-        ("ShellShotgun12_gaugeFlechette", WolfmedKillKind.Ballistic, WolfmedKillTier.Heavy),
+        // Six pellets of Piercing 5 and Heat 4 are 54, under the heavy line: heavy by the pellets alone.
+        ("ShellShotgun12_gaugeIncendiary", WolfmedKillKind.Ballistic, WolfmedKillTier.Heavy),
     };
 
     private static readonly (string Blade, WolfmedKillTier Tier)[] Blades =
@@ -160,21 +163,21 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            sweeper = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            foamClub = SEntMan.SpawnEntity("CavemanClubCursed", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            sweeper = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            foamClub = SEntMan.SpawnAttachedTo("CavemanClubCursed", map.GridCoords);
             foreach (var prototype in SProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
                 if (!prototype.Abstract && prototype.TryComp(out ExecutionComponent? _, factory))
-                    carriers[prototype.ID] = SEntMan.SpawnEntity(prototype.ID, map.GridCoords);
+                    carriers[prototype.ID] = SEntMan.SpawnAttachedTo(prototype.ID, map.GridCoords);
             }
 
             foreach (var id in Guns.Select(gun => gun.Gun).Concat(Blades.Select(blade => blade.Blade))
                          .Concat(Blunts.Select(blunt => blunt.Weapon)))
-                weapons[id] = SEntMan.SpawnEntity(id, map.GridCoords);
+                weapons[id] = SEntMan.SpawnAttachedTo(id, map.GridCoords);
 
             foreach (var (id, _, _) in WieldedBlunts)
-                wielders[id] = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                wielders[id] = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -229,15 +232,15 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
 
-            // The flechette shell is what pins "a spread is heavy whatever it sums to": buckshot reaches the line anyway.
-            var flechette = execution.MeasureRound((weapons["WeaponPistolViper"], pistol),
-                SProtoMan.Index(Shellshotgun12GaugeflechetteProto));
+            // The incendiary shell is what pins "a spread is heavy whatever it sums to": buckshot reaches the line anyway.
+            var incendiary = execution.MeasureRound((weapons["WeaponPistolViper"], pistol),
+                SProtoMan.Index(IncendiaryShellProto));
             Assert.Multiple(() =>
             {
-                Assert.That(flechette.Pellets, Is.EqualTo(6));
-                Assert.That(flechette.Damage, Is.EqualTo(42f).Within(0.01f));
-                Assert.That(flechette.Damage, Is.LessThan(Server.CfgMan.GetCVar(WolfmedCVars.ExecutionHeavy)),
-                    "the flechette fixture reaches the heavy line by its sum, so it pins nothing.");
+                Assert.That(incendiary.Pellets, Is.EqualTo(6));
+                Assert.That(incendiary.Damage, Is.EqualTo(54f).Within(0.01f));
+                Assert.That(incendiary.Damage, Is.LessThan(Server.CfgMan.GetCVar(WolfmedCVars.ExecutionHeavy)),
+                    "the incendiary fixture reaches the heavy line by its sum, so it pins nothing.");
             });
 
             // Buckshot is six pellets and is summed; the Structural on a .45 and the pulse sniper is left out.
@@ -461,9 +464,9 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid first = default, second = default, bat = default, head = default;
         await Server.WaitPost(() =>
         {
-            first = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            second = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bat = SEntMan.SpawnEntity("BaseBallBat", map.GridCoords);
+            first = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bat = SEntMan.SpawnAttachedTo("BaseBallBat", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -618,7 +621,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         {
             var monkey = await Possess("MobMonkey", map);
             EntityUid weapon = default;
-            await Server.WaitPost(() => weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords));
+            await Server.WaitPost(() => weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords));
             await RunSeconds(1);
 
             await Server.WaitAssertion(() =>
@@ -864,14 +867,14 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            downed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            standing = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            knifer = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            gunner = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            batter = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            Assert.That(hands.TryPickupAnyHand(knifer, SEntMan.SpawnEntity("KitchenKnife", map.GridCoords)), Is.True);
-            Assert.That(hands.TryPickupAnyHand(batter, SEntMan.SpawnEntity("BaseBallBat", map.GridCoords)), Is.True);
-            Assert.That(hands.TryPickupAnyHand(gunner, SEntMan.SpawnEntity("WeaponPistolViper", map.GridCoords)), Is.True);
+            downed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            standing = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            knifer = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            gunner = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            batter = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(knifer, SEntMan.SpawnAttachedTo("KitchenKnife", map.GridCoords)), Is.True);
+            Assert.That(hands.TryPickupAnyHand(batter, SEntMan.SpawnAttachedTo("BaseBallBat", map.GridCoords)), Is.True);
+            Assert.That(hands.TryPickupAnyHand(gunner, SEntMan.SpawnAttachedTo("WeaponPistolViper", map.GridCoords)), Is.True);
         });
         await RunSeconds(1);
 
@@ -917,15 +920,15 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            weapon = SEntMan.SpawnEntity("KitchenKnife", map.GridCoords);
-            diona = SEntMan.SpawnEntity("MobDiona", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            weapon = SEntMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
+            diona = SEntMan.SpawnAttachedTo("MobDiona", map.GridCoords);
             foreach (var species in new[] { "MobIPC", "MobSlimePerson" })
             {
                 foreach (var kind in kinds)
                 {
                     foreach (var tier in tiers)
-                        victims.Add((species, new WolfmedKillStrength(kind, tier, 50f), SEntMan.SpawnEntity(species, map.GridCoords)));
+                        victims.Add((species, new WolfmedKillStrength(kind, tier, 50f), SEntMan.SpawnAttachedTo(species, map.GridCoords)));
                 }
             }
         });
@@ -991,8 +994,8 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
             EntityUid body = default, weapon = default, head = default;
             await Server.WaitPost(() =>
             {
-                body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-                weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords);
+                body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords);
             });
             await RunSeconds(2);
 
@@ -1127,10 +1130,10 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid first = default, second = default, knife = default, pistol = default, head = default;
         await Server.WaitPost(() =>
         {
-            first = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            second = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            knife = SEntMan.SpawnEntity("KitchenKnife", map.GridCoords);
-            pistol = SEntMan.SpawnEntity("WeaponPistolViper", map.GridCoords);
+            first = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            knife = SEntMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
+            pistol = SEntMan.SpawnAttachedTo("WeaponPistolViper", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -1263,8 +1266,8 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid victim = default, disabler = default;
         await Server.WaitPost(() =>
         {
-            victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            disabler = SEntMan.SpawnEntity("WeaponDisabler", map.GridCoords);
+            victim = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            disabler = SEntMan.SpawnAttachedTo("WeaponDisabler", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -1307,7 +1310,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
         var body = await Possess("MobHuman", map);
         EntityUid pistol = default, head = default;
-        await Server.WaitPost(() => pistol = SEntMan.SpawnEntity("WeaponPistolViper", map.GridCoords));
+        await Server.WaitPost(() => pistol = SEntMan.SpawnAttachedTo("WeaponPistolViper", map.GridCoords));
         await RunSeconds(2);
 
         await Server.WaitAssertion(() =>
@@ -1337,6 +1340,255 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
                 Assert.That(Wounds(head), Does.Contain(Gunshot), "no gunshot wound in the head.");
             });
         });
+    }
+
+    /// <summary>
+    /// A player's gun Execute spends a round, and the executor's ammo counter shows it. The shot is never predicted,
+    /// so without a word from the server the counter kept the old count (bug report 1743).
+    /// </summary>
+    [TestCase("WeaponPistolMk58")]
+    [TestCase("WeaponLaserPistolNF")]
+    public async Task GunExecutionUpdatesAmmoCounterTest(string gunProto)
+    {
+        await Pin();
+        var map = await CreateTestMap();
+        var s = new WolfmedScenario(SEntMan);
+        var execution = SEntMan.System<WolfmedExecutionSystem>();
+        var mobState = SEntMan.System<MobStateSystem>();
+        await Server.WaitPost(() => s.SetAir(map.MapUid, true));
+
+        var (executor, gun, _) = await PossessArmed(s, map, gunProto);
+        EntityUid victim = default;
+        await Server.WaitPost(() => victim = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
+        await RunSeconds(2);
+        await Server.WaitPost(() => s.Consciousness.SetExternalPressure(victim, "test", 1f));
+        await RunSeconds(1);
+
+        // The pooled client has no hands HUD: collect the gun's status control by hand, as the HUD would.
+        Control? counter = null;
+        await Client.WaitPost(() =>
+        {
+            var collect = new ItemStatusCollectMessage();
+            CEntMan.EventBus.RaiseLocalEvent(CEntMan.GetEntity(SEntMan.GetNetEntity(gun)), collect, true);
+            counter = collect.Controls.FirstOrDefault();
+        });
+        Assert.That(counter, Is.Not.Null, $"{gunProto} has no ammo counter.");
+        var shown = CounterCount(counter!);
+
+        var loaded = 0;
+        await Server.WaitAssertion(() =>
+        {
+            loaded = RoundsLeft(gun);
+            Invoke(victim, executor);
+            Assert.That(execution.Confirm(executor), Is.True, "a yes to the execution was refused.");
+        });
+
+        // Read the counter as soon as the shot lands: a laser that idles wins its charge back a few seconds later.
+        for (var i = 0; i < 300 && !mobState.IsDead(victim); i++)
+            await RunTicksSync(1);
+        await RunTicksSync(10);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(mobState.IsDead(victim), Is.True, "the execution did not kill.");
+            Assert.That(RoundsLeft(gun), Is.EqualTo(loaded - 1), "the execution did not spend a round.");
+        });
+        Assert.That(CounterCount(counter!), Is.EqualTo(shown - 1), "the executor's ammo counter still shows the spent round.");
+    }
+
+    /// <summary>
+    /// Audit: a player executes with every handheld gun that has an ammo counter. Whenever a round is spent, the
+    /// counter on screen must match one built fresh from the gun's state. A self-recharging battery is held still: it
+    /// wins the shot back within ticks, a recharge does not redraw the counter, and whether it lands before the
+    /// counter is read is a race.
+    /// </summary>
+    [Test]
+    public async Task GunExecutionAmmoCounterAuditTest()
+    {
+        await Pin();
+        var map = await CreateTestMap();
+        var s = new WolfmedScenario(SEntMan);
+        var execution = SEntMan.System<WolfmedExecutionSystem>();
+        var hands = SEntMan.System<SharedHandsSystem>();
+        var wieldable = SEntMan.System<SharedWieldableSystem>();
+        await Server.WaitPost(() => s.SetAir(map.MapUid, true));
+
+        var guns = SEntMan.System<SharedGunSystem>();
+        var protos = Server.ResolveDependency<IPrototypeManager>().EnumeratePrototypes<EntityPrototype>()
+            .Where(p => !p.Abstract && p.Components.ContainsKey("Gun") && p.Components.ContainsKey("Item") &&
+                        p.Components.ContainsKey("AmmoCounter"))
+            .Select(p => p.ID)
+            .OrderBy(id => id)
+            .ToList();
+
+        var executor = await Possess("MobHuman", map);
+        var results = new List<(string Gun, string Provider, string Outcome)>();
+
+        foreach (var proto in protos)
+        {
+            EntityUid gun = default, victim = default;
+            string? outcome = null;
+            var provider = "";
+            await Server.WaitPost(() =>
+            {
+                gun = SEntMan.SpawnAttachedTo(proto, map.GridCoords);
+                if (SEntMan.TryGetComponent(gun, out BatterySelfRechargerComponent? recharger))
+                    recharger.AutoRecharge = false;
+                victim = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                provider = string.Join("+", SEntMan.GetComponents(gun).Select(c => c.GetType().Name)
+                    .Where(n => n.EndsWith("AmmoProviderComponent")).Select(n => n.Replace("AmmoProviderComponent", "")));
+                s.Consciousness.SetExternalPressure(victim, "test", 1f);
+                if (!hands.TryPickupAnyHand(executor, gun))
+                {
+                    outcome = "setup: could not pick up";
+                    return;
+                }
+
+                if (SEntMan.TryGetComponent(gun, out ChamberMagazineAmmoProviderComponent? chamber))
+                    guns.SetBoltClosed(gun, chamber, true);
+                if (SEntMan.TryGetComponent(gun, out WieldableComponent? wield) && !wieldable.TryWield(gun, wield, executor))
+                    outcome = "setup: would not wield";
+            });
+            await RunSeconds(3);
+
+            Control? counter = null;
+            var before = "";
+            if (outcome == null)
+            {
+                await Client.WaitPost(() =>
+                {
+                    counter = CollectCounter(gun);
+                    before = counter == null ? "" : Fingerprint(counter);
+                });
+                if (counter == null)
+                    outcome = "no counter control";
+            }
+
+            var loaded = 0;
+            var confirmed = false;
+            if (outcome == null)
+            {
+                await Server.WaitPost(() =>
+                {
+                    loaded = RoundsLeft(gun);
+                    var verb = ExecuteVerb(victim, executor);
+                    if (verb?.Act == null)
+                    {
+                        outcome = loaded == 0 ? "no verb (spawns empty)" : "no verb";
+                        return;
+                    }
+
+                    verb.Act.Invoke();
+                    confirmed = execution.Confirm(executor);
+                    if (!confirmed)
+                        outcome = "refused (does not kill)";
+                });
+            }
+
+            if (confirmed)
+            {
+                // A revolver or pump keeps its spent casing, so wait for the shot, not for the count to drop.
+                var dead = false;
+                var mobState = SEntMan.System<MobStateSystem>();
+                for (var i = 0; i < 600 && !dead; i++)
+                {
+                    await RunTicksSync(1);
+                    await Server.WaitPost(() => dead = mobState.IsDead(victim));
+                }
+                await RunTicksSync(10);
+
+                if (!dead)
+                    outcome = "execution did not finish";
+                else
+                {
+                    var after = "";
+                    var fresh = "";
+                    await Client.WaitPost(() =>
+                    {
+                        after = Fingerprint(counter!);
+                        fresh = CollectCounter(gun) is { } rebuilt ? Fingerprint(rebuilt) : "";
+                    });
+
+                    if (after != fresh)
+                        outcome = $"STALE: shows [{after}], gun holds [{fresh}]";
+                    else if (after == before)
+                        outcome = $"ok (counter shows no change: [{after}])";
+                    else
+                        outcome = "ok";
+                }
+            }
+
+            results.Add((proto, provider, outcome ?? "?"));
+            await Server.WaitPost(() =>
+            {
+                execution.Decline(executor);
+                // Unwield and drop first: deleting a wielded gun with attachments trips an assert in ES attachments.
+                if (SEntMan.TryGetComponent(gun, out WieldableComponent? wielded) && wielded.Wielded)
+                    wieldable.TryUnwield(gun, wielded, executor);
+                hands.TryDrop(executor, gun);
+                SEntMan.DeleteEntity(gun);
+                SEntMan.DeleteEntity(victim);
+            });
+            await RunTicksSync(5);
+        }
+
+        foreach (var (gun, provider, outcome) in results)
+            TestContext.Out.WriteLine($"AUDIT\t{gun}\t{provider}\t{outcome}");
+
+        var stale = results.Where(r => r.Outcome.StartsWith("STALE")).Select(r => r.Gun).ToList();
+        Assert.That(stale, Is.Empty, "these guns' ammo counters were left stale by an execution.");
+    }
+
+    /// <summary>Client: builds the gun's item status control, as the hands HUD would.</summary>
+    private Control? CollectCounter(EntityUid serverGun)
+    {
+        if (!CEntMan.TryGetEntity(SEntMan.GetNetEntity(serverGun), out var clientGun))
+            return null;
+
+        var collect = new ItemStatusCollectMessage();
+        CEntMan.EventBus.RaiseLocalEvent(clientGun.Value, collect, true);
+        return collect.Controls.FirstOrDefault();
+    }
+
+    /// <summary>What an ammo counter shows: its labels, bullet rows and chamber or cylinder marks.</summary>
+    private static string Fingerprint(Control control)
+    {
+        var parts = new List<string>();
+        foreach (var child in Descendants(control))
+        {
+            switch (child)
+            {
+                case Label { Visible: true } label:
+                    parts.Add($"L{label.Text}");
+                    break;
+                case Content.Client.Weapons.Ranged.ItemStatus.BaseBulletRenderer bullets:
+                    parts.Add($"B{bullets.Count}/{bullets.Capacity}");
+                    break;
+                case TextureRect { Visible: true } rect:
+                    parts.Add($"T{rect.ModulateSelfOverride?.ToHex()}");
+                    break;
+            }
+        }
+
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>The count an ammo counter shows in its "x07" label.</summary>
+    private static int CounterCount(Control control)
+    {
+        var label = Descendants(control).OfType<Label>().FirstOrDefault(l => l.Text is { Length: > 1 } text && text[0] == 'x');
+        Assert.That(label, Is.Not.Null, "the ammo counter has no count label.");
+        return int.Parse(label!.Text![1..]);
+    }
+
+    private static IEnumerable<Control> Descendants(Control control)
+    {
+        foreach (var child in control.Children)
+        {
+            yield return child;
+            foreach (var nested in Descendants(child))
+                yield return nested;
+        }
     }
 
     /// <summary>
@@ -1411,7 +1663,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            body = SEntMan.SpawnEntity(prototype, map.GridCoords);
+            body = SEntMan.SpawnAttachedTo(prototype, map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, body);
         });
         await RunTicksSync(30);
@@ -1424,7 +1676,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
     {
         var body = await Possess("MobHuman", map);
         EntityUid weapon = default, head = default;
-        await Server.WaitPost(() => weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords));
+        await Server.WaitPost(() => weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords));
         await RunSeconds(2);
 
         await Server.WaitAssertion(() =>
@@ -1508,9 +1760,9 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid victim = default, attacker = default, weapon = default, head = default, brain = default;
         await Server.WaitPost(() =>
         {
-            victim = SEntMan.SpawnEntity(victimProto, map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords);
+            victim = SEntMan.SpawnAttachedTo(victimProto, map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -1548,8 +1800,9 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
     private Verb? ExecuteVerb(EntityUid victim, EntityUid attacker)
     {
+        var name = Loc.GetString(victim == attacker ? "wolfmed-execution-self-verb-name" : "execution-verb-name");
         return SEntMan.System<SharedVerbSystem>().GetLocalVerbs(victim, attacker, typeof(UtilityVerb), force: true)
-            .FirstOrDefault(verb => verb.Text == Loc.GetString("execution-verb-name"));
+            .FirstOrDefault(verb => verb.Text == name);
     }
 
     private string[] Wounds(EntityUid part)

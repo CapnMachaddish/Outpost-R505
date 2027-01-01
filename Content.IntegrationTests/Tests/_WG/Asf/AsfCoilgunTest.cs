@@ -34,7 +34,7 @@ public sealed class AsfCoilgunTest
             maps.CreateMap(out var mapId);
             foreach (var (id, magazine) in Guns)
             {
-                var gun = entities.SpawnEntity(id, new MapCoordinates(0, 0, mapId));
+                var gun = entities.Spawn(id, new MapCoordinates(0, 0, mapId));
                 var ammo = new GetAmmoCountEvent();
                 entities.EventBus.RaiseLocalEvent(gun, ref ammo);
                 Assert.That(ammo.Count, Is.EqualTo(magazine + 1), $"{id} should spawn with a full magazine and a chambered slug.");

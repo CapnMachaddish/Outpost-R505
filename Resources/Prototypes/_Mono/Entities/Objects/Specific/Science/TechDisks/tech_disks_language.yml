@@ -28,15 +28,16 @@
     - ChittinTranslator # Chitinids and arachnids
     # - GaryTranslator # Trait language ## LOUD INCORRECT BUZZER
     # - NovaCygniTranslator # Trait language ## LOUD INCORRECT BUZZER
-    - SiikMaasTranslator # No tajara here ## LOUD INCORRECT BUZZER
+    - SiikTajrTranslator # WOLFGATE(Species): uses the renamed Tajr translator
     #- MarishTranslator # No shadowkin here
     - NewKinPidginTranslator # Vox
     - AzazibaTranslator # Fuck your lore. It ain't ours.
-    - HydraspeakTranslator
+    # WOLFGATE: dropped a removed language
     - ScratchTranslator
     - SqueakishTranslator
     - NovaCygniClassicalTranslator
     - FelyaicTranslator
+    - WGSkrellianTranslator # WOLFGATE(RaceSkrell): the Skrell's own language
 
 - type: entity
   parent: TechDiskBase
@@ -67,7 +68,7 @@
     - ChittinTranslator
     # - GaryTranslator # Trait language ## LOUD INCORRECT BUZZER
     # - NovaCygniTranslator # Trait language ## LOUD INCORRECT BUZZER
-    - SiikMaasTranslator # No tajara here ## LOUD INCORRECT BUZZER
+    - SiikTajrTranslator # WOLFGATE(Species): uses the renamed Tajr translator
     #- MarishTranslator # No shadowkin here
     - AdvancedGalaticCommonTranslatorImplanter
     - CanilunztTranslatorImplanter
@@ -81,7 +82,7 @@
     - ChittinTranslatorImplanter
     # - GaryTranslatorImplanter # Trait language ## LOUD INCORRECT BUZZER
     # - NovaCygniTranslatorImplanter # Trait language ## LOUD INCORRECT BUZZER
-    - SiikMaasTranslatorImplanter # No tajara here ## LOUD INCORRECT BUZZER
+    - SiikQaraTranslatorImplanter # WOLFGATE(Species): uses the renamed Qara implant
     #- MarishTranslatorImplanter # No shadowkin here
     - AnimalTranslator
     - XenoTranslator
@@ -89,13 +90,13 @@
     - NewKinPidginTranslatorImplanter # Vox
     - AzazibaTranslator
     - AzazibaTranslatorImplanter
-    - HydraspeakTranslatorImplanter
+    - WGMachineTranslatorImplanter # WOLFGATE(Species): Encoded Audio for organics
     - ScratchTranslatorImplanter
     - SqueakishTranslatorImplanter
     - NovaCygniClassicalTranslatorImplanter
     - FelyaicTranslatorImplanter
-    - HydraspeakTranslator
     - ScratchTranslator
     - SqueakishTranslator
     - NovaCygniClassicalTranslator
     - FelyaicTranslator
+    - WGSkrellianTranslator # WOLFGATE(RaceSkrell): the Skrell's own language

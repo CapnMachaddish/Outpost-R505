@@ -11,7 +11,6 @@ using Content.Shared._WG.MappingMode;
 using Content.Shared._WG.MappingTools;
 using Robust.Server.Console;
 using Robust.Server.GameObjects;
-using Robust.Server.Placement;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Enums;
 using Robust.Shared.EntitySerialization.Systems;
@@ -19,7 +18,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
-using Robust.Shared.Network.Messages;
+using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using static Content.IntegrationTests.Tests._WG.MappingMode.WGMappingModeTestUtil;
 
@@ -99,7 +98,6 @@ public sealed class WGMappingDenyTest
         var upload = entMan.System<WGMappingUploadSystem>();
         var mapSys = entMan.System<MapSystem>();
         var loader = entMan.System<MapLoaderSystem>();
-        var placement = server.ResolveDependency<IPlacementManager>();
         var console = server.ResolveDependency<IServerConsoleHost>();
         var res = server.ResolveDependency<IResourceManager>();
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
@@ -112,20 +110,16 @@ public sealed class WGMappingDenyTest
 
         NetCoordinates On(float x, float y) => entMan.GetNetCoordinates(new EntityCoordinates(grid, new Vector2(x, y)));
 
-        MsgPlacement Place(string prototype, float x, float y) => new()
+        RequestPlaceEntitiesEvent Place(string prototype, float x, float y) => new()
         {
-            PlaceType = PlacementManagerMessage.RequestPlacement,
-            EntityTemplateName = prototype,
-            NetCoordinates = On(x, y),
-            Align = "None",
-            MsgChannel = a.Channel,
+            Prototype = prototype,
+            Coordinates = new List<NetCoordinates> { On(x, y) },
         };
 
-        void EngineErase(EntityUid target) => placement.HandleNetMessage(new MsgPlacement
+        // Through the engine's own handler, as the client's request arrives.
+        void EngineErase(EntityUid target) => RaiseAs(entMan, a, new RequestEraseEntityEvent
         {
-            PlaceType = PlacementManagerMessage.RequestEntRemove,
-            EntityUid = entMan.GetNetEntity(target),
-            MsgChannel = a.Channel,
+            Entity = entMan.GetNetEntity(target),
         });
 
         MappingToolsDrawEvent AreaErase(Box2i area)
@@ -156,7 +150,7 @@ public sealed class WGMappingDenyTest
             var x = 0.5f;
             foreach (var prototype in SavedDenied.Append("WGMappingDenyTestMarker").Append("WGMappingDenyTestItem"))
             {
-                entMan.SpawnEntity(prototype, new EntityCoordinates(mapGrid, new Vector2(x++, 0.5f)));
+                entMan.SpawnAttachedTo(prototype, new EntityCoordinates(mapGrid, new Vector2(x++, 0.5f)));
             }
 
             return map;
@@ -212,8 +206,8 @@ public sealed class WGMappingDenyTest
                 Assert.That(mapping.AllowPlacement(a, Place("WGMappingDenyTestMarker", 0.5f, 0.5f)), Is.True);
             });
 
-            placement.HandleNetMessage(Place(Narsie, 0.5f, 0.5f));
-            placement.HandleNetMessage(Place(NarsieSpawn, 1.5f, 0.5f));
+            RaiseAs(entMan, a, Place(Narsie, 0.5f, 0.5f));
+            RaiseAs(entMan, a, Place(NarsieSpawn, 1.5f, 0.5f));
             Assert.Multiple(() =>
             {
                 Assert.That(Count(Narsie), Is.Zero, "Nar'Sie isn't placed.");
@@ -229,7 +223,7 @@ public sealed class WGMappingDenyTest
         // Paste: a clipboard carrying a denied entity (already on the map) is refused.
         await server.WaitAssertion(() =>
         {
-            var well = entMan.SpawnEntity("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
+            var well = entMan.SpawnAttachedTo("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
             tools.Copy(a, new MappingSelection { Grid = entMan.GetNetEntity(grid), Area = new Box2i(2, 2, 3, 3) }, cut: false);
             tools.Paste(a, new EntityCoordinates(grid, new Vector2(-2.5f, -2.5f)), 0);
             Assert.That(Count("WGMappingDenyTestWell"), Is.EqualTo(1), "The paste is refused.");
@@ -294,15 +288,15 @@ public sealed class WGMappingDenyTest
         {
             foreach (var prototype in new[] { Narsie, NarsieSpawn })
             {
-                var clicked = entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                var clicked = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
                 EngineErase(clicked);
                 Assert.That(entMan.Deleted(clicked), Is.True, $"{prototype} is erased by a click.");
 
-                var area = entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                var area = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
                 tools.Draw(a, AreaErase(new Box2i(-1, -1, 2, 2)));
                 Assert.That(entMan.Deleted(area), Is.True, $"{prototype} is erased by area.");
 
-                var selected = entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                var selected = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
                 tools.Delete(a, new MappingSelection { Grid = entMan.GetNetEntity(grid), Area = new Box2i(0, 0, 1, 1) });
                 Assert.That(entMan.Deleted(selected), Is.True, $"{prototype} is deleted by a selection.");
                 tools.StepHistory(a, redo: false);
@@ -314,11 +308,11 @@ public sealed class WGMappingDenyTest
         // Purge: every Nar'Sie on the session's maps goes, wherever it sits; other things and observers stay.
         await server.WaitAssertion(() =>
         {
-            entMan.SpawnEntity(Narsie, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
-            entMan.SpawnEntity(Narsie, new EntityCoordinates(session.RootMap, new Vector2(40f, 40f)));
-            var holder = entMan.SpawnEntity("WGMappingDenyTestItem", new EntityCoordinates(grid, new Vector2(-1.5f, 1.5f)));
-            entMan.SpawnEntity(Narsie, new EntityCoordinates(holder, Vector2.Zero));
-            entMan.SpawnEntity("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
+            entMan.SpawnAttachedTo(Narsie, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
+            entMan.SpawnAttachedTo(Narsie, new EntityCoordinates(session.RootMap, new Vector2(40f, 40f)));
+            var holder = entMan.SpawnAttachedTo("WGMappingDenyTestItem", new EntityCoordinates(grid, new Vector2(-1.5f, 1.5f)));
+            entMan.SpawnAttachedTo(Narsie, new EntityCoordinates(holder, Vector2.Zero));
+            entMan.SpawnAttachedTo("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
             Assert.That(Count(Narsie), Is.EqualTo(3));
 
             console.ExecuteCommand(null, $"wg_mappingmode_purge {session.Code} {Narsie}");

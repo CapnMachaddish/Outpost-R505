@@ -32,6 +32,13 @@ public sealed partial class GenitalsComponent : Component
 
     // Owner-controlled runtime state. Defaults come from the profile when anatomy is built; never written back.
 
+    /// <summary>Visual stage shared with anatomy viewers only when the owner opts in.</summary>
+    [DataField, AutoNetworkedField]
+    public byte VisiblePregnancyStage;
+
+    /// <summary>Last overlay drawn on this client. Never stored on the profile.</summary>
+    public byte LastPregnancyStage;
+
     /// <summary>Arousal 0-100.</summary>
     [DataField, AutoNetworkedField]
     public byte Arousal;
@@ -44,6 +51,10 @@ public sealed partial class GenitalsComponent : Component
 
     [DataField, AutoNetworkedField]
     public UndergarmentFlags Undergarments;
+
+    /// <summary>Organs on a part of the custom body that is lost: they are neither drawn nor described until it is back.</summary>
+    [DataField, AutoNetworkedField]
+    public GenitalSlotFlags Lost;
 
     /// <summary>Others cannot start removing an undergarment before this time.</summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
@@ -94,9 +105,12 @@ public sealed partial class GenitalsComponent : Component
         };
     }
 
-    /// <summary>The slot holds an organ that can be exposed; the womb and internal testicles cannot.</summary>
+    /// <summary>The slot holds an organ that can be exposed; the womb, internal testicles and what is on a lost part cannot.</summary>
     public bool HasExternalOrgan(GenitalSlot slot)
     {
+        if ((Lost & (GenitalSlotFlags) (1 << (int) slot)) != 0)
+            return false;
+
         return slot switch
         {
             GenitalSlot.Testicles => Testicles is { } testicles && testicles.Testicles != TesticleType.Internal,

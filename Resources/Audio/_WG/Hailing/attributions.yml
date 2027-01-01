@@ -1,5 +1,5 @@
 # Synthesised tones, made by Tools/_WG/Hailing/gen_hail_sounds.py (mono Vorbis quality 4).
-- files: ["hail_ring.ogg", "hail_calling.ogg", "hail_open.ogg", "hail_close.ogg", "hail_message.ogg"]
+- files: ["hail_ring.ogg", "hail_calling.ogg", "hail_open.ogg", "hail_close.ogg", "hail_message.ogg", "hail_broadcast.ogg"]
   license: "CC0-1.0"
   copyright: "Synthesised for Wolfgate by Tools/_WG/Hailing/gen_hail_sounds.py."
   source: "https://github.com/VanguardControl/Wolfgate"

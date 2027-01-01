@@ -1,4 +1,5 @@
 ﻿using Content.Client.ContextMenu.UI;
+using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
 using Content.Shared.Verbs;
 using Robust.Shared.Maths;
 using Robust.Shared.Utility;
@@ -18,7 +19,7 @@ public sealed partial class ConfirmationMenuElement : ContextMenuElement
             var message = new FormattedMessage();
             message.PushColor(Color.White);
             message.AddMarkupPermissive(value.Trim());
-            Label.SetMessage(message);
+            Label.SetMessage(message.DropStrayClosings()); // WOLFGATE(MarkupTags): closing tags that close nothing are dropped
         }
     }
 

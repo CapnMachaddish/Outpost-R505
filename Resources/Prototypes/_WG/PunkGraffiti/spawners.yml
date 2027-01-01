@@ -1,0 +1,15 @@
+# A punk's tag: becomes SpawnerHoloGraffitiRandom only where no holo graffiti stands within 2 m.
+- type: entity
+  id: WGSpawnerHoloGraffitiVandal
+  parent: MarkerBase
+  name: holograffiti
+  suffix: Vandal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _NF/Markers/general.rsi
+      state: questionmark
+      color: red
+  - type: WGVandalGraffiti

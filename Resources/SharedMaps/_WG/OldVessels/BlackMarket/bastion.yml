@@ -1708,7 +1708,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 220
     components:
@@ -1880,7 +1880,7 @@ entities:
           occludes: True
           ents:
           - 229
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 230
     components:

@@ -9,6 +9,9 @@
     state: "eyes"
   - type: PirateBountyItem # Mono
     id: Cybernetics
+  # WOLFGATE: priced as a printed part, not the 4500 harvested organ it inherits
+  - type: StaticPrice
+    price: 330
 
 - type: entity
   parent: BaseCyberneticEyes
@@ -31,9 +34,17 @@
     onAdd:
     - type: FlashImmunity
     - type: EyeProtection
-    - type: ShowJobIcons
-    - type: ShowMindShieldIcons
-    - type: ShowCriminalRecordIcons
+    # WOLFGATE(Augments) START: the HUD can be switched off with an action
+    # - type: ShowJobIcons
+    # - type: ShowMindShieldIcons
+    # - type: ShowCriminalRecordIcons
+    - type: WGHudEyes
+      action: WGActionToggleSecHudEyes
+      components:
+      - type: ShowJobIcons
+      - type: ShowMindShieldIcons
+      - type: ShowCriminalRecordIcons
+    # WOLFGATE END
 
 - type: entity
   parent: BaseCyberneticEyes
@@ -45,9 +56,20 @@
     onAdd:
     - type: FlashImmunity
     - type: EyeProtection
-    - type: ShowHealthBars
-      damageContainers:
-      - Biological
-    - type: ShowHealthIcons
-      damageContainers:
-      - Biological
+    # WOLFGATE(Augments) START: the HUD can be switched off with an action
+    # - type: ShowHealthBars
+    #   damageContainers:
+    #   - Biological
+    # - type: ShowHealthIcons
+    #   damageContainers:
+    #   - Biological
+    - type: WGHudEyes
+      action: WGActionToggleMedHudEyes
+      components:
+      - type: ShowHealthBars
+        damageContainers:
+        - Biological
+      - type: ShowHealthIcons
+        damageContainers:
+        - Biological
+    # WOLFGATE END

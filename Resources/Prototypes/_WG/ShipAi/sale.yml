@@ -1,0 +1,37 @@
+# Stands in for a station's shipyard console while a docked AI sells its ship. A console is hosted under its own key.
+- type: entity
+  id: WGShipAiSaleHost
+  categories: [ HideSpawnMenu ]
+  name: ship AI sale
+  save: false
+  components:
+  - type: UserInterface
+    interfaces:
+      enum.ShipyardConsoleUiKey.Shipyard:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Security:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Syndicate:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.BlackMarket:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Expedition:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Scrap:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Sr:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Medical:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Ussp:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.SHM:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Mieyo:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.DrakeIndustries:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Viper:
+        type: ShipyardConsoleBoundUserInterface
+      enum.ShipyardConsoleUiKey.Custom:
+        type: ShipyardConsoleBoundUserInterface

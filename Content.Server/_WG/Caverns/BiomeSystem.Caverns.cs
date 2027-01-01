@@ -1,4 +1,5 @@
 using Content.Shared.Parallax.Biomes;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Map;
 
 namespace Content.Server.Parallax;
@@ -14,6 +15,17 @@ public sealed partial class BiomeSystem
 
     /// <summary>Half the side of the box around a loader whose chunks load, in tiles.</summary>
     public float WgLoadRange => _loadRange;
+
+    /// <summary>Load the far landing before checking a vehicle footprint, without holding the chunks open.</summary>
+    public void WgLoadStairsLanding(Entity<BiomeComponent, MapGridComponent> biome, Vector2i stairs)
+    {
+        var reach = new Vector2i(6, 6);
+        var low = SharedMapSystem.GetChunkIndices(stairs - reach, ChunkSize);
+        var high = SharedMapSystem.GetChunkIndices(stairs + reach, ChunkSize);
+        for (var x = low.X; x <= high.X; x++)
+        for (var y = low.Y; y <= high.Y; y++)
+            WgLoadChunk(biome, new Vector2i(x, y) * ChunkSize, hold: false);
+    }
 
     /// <summary>Whether the biome chunk holding this tile index is loaded.</summary>
     public bool WgIsChunkLoaded(Entity<BiomeComponent> biome, Vector2i index)

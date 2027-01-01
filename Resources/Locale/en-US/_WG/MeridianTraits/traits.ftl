@@ -10,8 +10,6 @@ trait-wg-illuminated-desc = You give off a soft glow. It won't replace a flashli
 trait-wg-fragility-name = Fragility
 trait-wg-fragility-desc = Bruises and burns hurt you more than most. You take 25% more blunt and heat damage.
 
-trait-wg-rad-fiend-name = Rad Fiend
-trait-wg-rad-fiend-desc = Radiation does you no harm.
 
 trait-wg-hardened-soles-name = Hardened Soles
 trait-wg-hardened-soles-desc = You're used to going barefoot. Glass shards and other floor hazards don't hurt you.
@@ -21,3 +19,9 @@ trait-wg-canine-traits-desc = You act like a dog and bark now and then when you 
 
 trait-wg-avian-traits-name = Avian Traits
 trait-wg-avian-traits-desc = You act like a bird and squawk now and then when you talk.
+wg-squawk-1 = Bawk!
+wg-squawk-2 = Squawk!
+wg-squawk-3 = Brawk!
+
+trait-wg-reptilian-traits-name = Reptilian Traits
+trait-wg-reptilian-traits-desc = You hissss your s's like a reptilian.

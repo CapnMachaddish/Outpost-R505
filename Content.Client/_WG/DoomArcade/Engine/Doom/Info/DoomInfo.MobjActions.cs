@@ -23,7 +23,7 @@ namespace Content.Client._WG.DoomArcade.Engine
 {
     public static partial class DoomInfo
     {
-        private class MobjActions
+        private sealed class MobjActions
         {
             public void BFGSpray(World world, Mobj actor)
             {

@@ -67,6 +67,11 @@ public sealed partial class ConstructionSystem
         if (!Resolve(uid, ref component))
             return new List<MachinePartState>();
 
+        // WOLFGATE(LazyParts) START: parts never made are read from their prototypes
+        if (_wgLazyParts.TryGetUnmadeParts(uid, out var wgUnmade))
+            return wgUnmade;
+        // WOLFGATE END
+
         return GetAllParts(component);
     }
 
@@ -118,7 +123,7 @@ public sealed partial class ConstructionSystem
 
     public void RefreshParts(EntityUid uid, MachineComponent component)
     {
-        var parts = GetAllParts(component);
+        var parts = GetAllParts(uid, component); // WOLFGATE(LazyParts): counts parts never made
         EntityManager.EventBus.RaiseLocalEvent(uid, new RefreshPartsEvent
         {
             Parts = parts,

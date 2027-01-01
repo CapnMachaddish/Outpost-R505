@@ -37,9 +37,9 @@ public sealed class XenoDoorwayTest
             for (var y = -1; y <= 1; y++)
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
 
-            entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, 2.5f, 1.5f));
-            entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, 2.5f, -0.5f));
-            airlock = entities.SpawnEntity("Airlock", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, 2.5f, 1.5f));
+            entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, 2.5f, -0.5f));
+            airlock = entities.SpawnAttachedTo("Airlock", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
             entities.System<SharedDoorSystem>().StartOpening(airlock);
         });
         await pair.RunSeconds(2);
@@ -49,7 +49,7 @@ public sealed class XenoDoorwayTest
             Assert.That(entities.GetComponent<DoorComponent>(airlock).State, Is.EqualTo(DoorState.Open));
 
             // inside the doorway, as if shoved into it, or walking in from the left
-            xeno = entities.SpawnEntity(caste, new EntityCoordinates(map.Grid, startInDoorway ? 2.5f : 0.5f, 0.5f));
+            xeno = entities.SpawnAttachedTo(caste, new EntityCoordinates(map.Grid, startInDoorway ? 2.5f : 0.5f, 0.5f));
             foreach (var (id, fixture) in entities.GetComponent<FixturesComponent>(xeno).Fixtures)
             {
                 if (!fixture.Hard || (fixture.CollisionMask & WallMask) == 0)

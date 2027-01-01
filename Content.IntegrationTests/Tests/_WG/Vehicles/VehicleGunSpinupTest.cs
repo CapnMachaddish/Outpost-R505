@@ -72,7 +72,7 @@ public sealed class VehicleGunSpinupTest : InteractionTest
     public async Task AGunSpinsUpWhileFiringAndDownWhenItStops()
     {
         var gun = EntityUid.Invalid;
-        await Server.WaitPost(() => gun = SEntMan.SpawnEntity("WGSpinupTestGun", MapData.GridCoords));
+        await Server.WaitPost(() => gun = SEntMan.SpawnAttachedTo("WGSpinupTestGun", MapData.GridCoords));
         await RunTicks(5);
 
         var guns = SEntMan.System<SharedGunSystem>();
@@ -134,7 +134,7 @@ public sealed class VehicleGunSpinupTest : InteractionTest
         var gun = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            gun = SEntMan.SpawnEntity("WGSpinupTestGun", Transform.GetMoverCoordinates(SPlayer));
+            gun = SEntMan.SpawnAttachedTo("WGSpinupTestGun", Transform.GetMoverCoordinates(SPlayer));
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(SPlayer, gun), Is.True, "The user could not hold the gun.");
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(SPlayer, true);
         });

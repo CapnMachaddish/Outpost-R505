@@ -69,6 +69,7 @@ namespace Content.Server.Administration.Systems
         private readonly Dictionary<NetUserId, DiscordRelayInteraction> _relayMessages = new();
 
         private Dictionary<NetUserId, string> _oldMessageIds = new();
+        private int _wgWebhookChanges; // WOLFGATE(LiveFixes): tells an answer to an earlier webhook setting from the current one's
         private readonly Dictionary<NetUserId, Queue<DiscordRelayedData>> _messageQueues = new();
         private readonly HashSet<NetUserId> _processingChannels = new();
         private readonly Dictionary<NetUserId, (TimeSpan Timestamp, bool Typing)> _typingUpdateTimestamps = new();
@@ -272,7 +273,8 @@ namespace Content.Server.Administration.Systems
                 trueSender: SystemUserId,
                 text: inGameMessage,
                 sentAt: DateTime.Now,
-                playSound: false
+                playSound: false,
+                wgSystem: true // WOLFGATE(AHelpTickets): a connect notice, not activity
             );
 
             var admins = GetTargetAdmins(GetAHelpCategory(session.UserId)); // WOLFGATE(EventStaff): gameplay ahelps reach event staff
@@ -302,15 +304,18 @@ namespace Content.Server.Administration.Systems
 
             // Send to Discord chat link (thread-based integration)
             // Fire and forget - don't block the main thread
-            _ = Task.Run(async () =>
-            {
-                var lookup = await _playerLocator.LookupIdAsync(session.UserId);
-                var playerName = lookup?.Username ?? "Unknown";
-                var roundId = _gameTicker.RoundId;
-                var characterName = _minds.GetCharacterName(session.UserId);
-                var discordMessage = $"{session.Name} {message}";
-                _discordChatLink.SendAhelpMessage(session.UserId, playerName, "System", discordMessage, true, roundId, characterName);
-            });
+            // WOLFGATE(AHelpTickets) START: awaited on the main thread; Task.Run read minds, the round id and the database off it
+            _ = WGRelayToThread(session.UserId, "System", $"{session.Name} {message}", true);
+            // _ = Task.Run(async () =>
+            // {
+            //     var lookup = await _playerLocator.LookupIdAsync(session.UserId);
+            //     var playerName = lookup?.Username ?? "Unknown";
+            //     var roundId = _gameTicker.RoundId;
+            //     var characterName = _minds.GetCharacterName(session.UserId);
+            //     var discordMessage = $"{session.Name} {message}";
+            //     _discordChatLink.SendAhelpMessage(session.UserId, playerName, "System", discordMessage, true, roundId, characterName);
+            // });
+            // WOLFGATE END
         }
 
         private void OnGameRunLevelChanged(GameRunLevelChangedEvent args)
@@ -330,7 +335,9 @@ namespace Content.Server.Administration.Systems
             {
                 var id = interaction.Id;
                 if (id == null)
-                    return;
+                    // WOLFGATE: one embed without an id stopped the rest being kept
+                    continue;
+                    // return;
 
                 _oldMessageIds[user] = id;
             }
@@ -374,6 +381,20 @@ namespace Content.Server.Administration.Systems
 
         private async void OnWebhookChanged(string url)
         {
+            // WOLFGATE(LiveFixes) START: the old webhook's channel and message ids aren't the new one's
+            if (_webhookUrl != url)
+            {
+                _oldMessageIds.Clear();
+                // An open ahelp keeps its text, and its next message posts it to the new channel.
+                foreach (var embed in _relayMessages.Values)
+                {
+                    embed.Id = null;
+                }
+            }
+
+            _webhookData = null;
+            var change = ++_wgWebhookChanges;
+            // WOLFGATE END
             _webhookUrl = url;
 
             RaiseNetworkEvent(new BwoinkDiscordRelayUpdated(!string.IsNullOrWhiteSpace(url)));
@@ -388,7 +409,12 @@ namespace Content.Server.Administration.Systems
             {
                 // TODO: Ideally, CVar validation during setting should be better integrated
                 Log.Warning("Webhook URL does not appear to be valid. Using anyways...");
-                await GetWebhookData(url); // Frontier - Support for Custom URLS, we still want to see if theres Webhook data available
+                // WOLFGATE(LiveFixes) START: kept, as the links to an ahelp's embed are built from it
+                // await GetWebhookData(url); // Frontier - Support for Custom URLS, we still want to see if theres Webhook data available
+                var customData = await GetWebhookData(url);
+                if (_wgWebhookChanges == change) // it may have changed again while this one answered
+                    _webhookData = customData;
+                // WOLFGATE END
                 return;
             }
 
@@ -399,7 +425,12 @@ namespace Content.Server.Administration.Systems
             }
 
             // Fire and forget
-            await GetWebhookData(url); // Frontier - Support for Custom URLS
+            // WOLFGATE(LiveFixes) START: kept, as the links to an ahelp's embed are built from it
+            // await GetWebhookData(url); // Frontier - Support for Custom URLS
+            var data = await GetWebhookData(url);
+            if (_wgWebhookChanges == change) // it may have changed again while this one answered
+                _webhookData = data;
+            // WOLFGATE END
         }
 
         private async Task<WebhookData?> GetWebhookData(string url)
@@ -531,6 +562,7 @@ namespace Content.Server.Administration.Systems
             // WOLFGATE END
             if (existingEmbed.Id == null)
             {
+                var wgPostedAt = _wgWebhookChanges; // WOLFGATE(LiveFixes): an id only counts for the webhook that gave it
                 var request = await _httpClient.PostAsync($"{_webhookUrl}?wait=true",
                     new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
 
@@ -552,7 +584,10 @@ namespace Content.Server.Administration.Systems
                     return;
                 }
 
-                existingEmbed.Id = id.ToString();
+                // WOLFGATE(LiveFixes): an id from a webhook that was changed meanwhile isn't kept
+                // existingEmbed.Id = id.ToString();
+                if (_wgWebhookChanges == wgPostedAt)
+                    existingEmbed.Id = id.ToString();
             }
             else
             {
@@ -721,7 +756,7 @@ namespace Content.Server.Administration.Systems
                 return;
             }
 
-            if (_rateLimit.CountAction(eventArgs.SenderSession, RateLimitKey) != RateLimitStatus.Allowed)
+            if (senderAdmin == null && _rateLimit.CountAction(eventArgs.SenderSession, RateLimitKey) != RateLimitStatus.Allowed) // WOLFGATE: admins aren't rate limited in ahelps
                 return;
 
             // WOLFGATE(EventStaff) START: the player's latest message sets the category
@@ -813,6 +848,7 @@ namespace Content.Server.Administration.Systems
 
             LogBwoink(msg);
             WgRecordHistory(message.UserId, adminMsg, message.AdminOnly || _overrideClientName != string.Empty ? null : msg); // WOLFGATE(AHelpResolve): kept for replay on connect
+            WGTicketLine(message, senderId, senderName, fromWebhook); // WOLFGATE(AHelpTickets): every line goes to its ticket
 
             var admins = GetTargetAdmins(category); // WOLFGATE(EventStaff): gameplay ahelps reach event staff
 
@@ -912,14 +948,17 @@ namespace Content.Server.Administration.Systems
             if (sendWebhook && !fromWebhook)
             {
                 // Fire and forget - don't block the main thread
-                _ = Task.Run(async () =>
-                {
-                    var lookup = await _playerLocator.LookupIdAsync(message.UserId);
-                    var playerName = lookup?.Username ?? "Unknown";
-                    var roundId = _gameTicker.RoundId;
-                    var characterName = _minds.GetCharacterName(message.UserId);
-                    _discordChatLink.SendAhelpMessage(message.UserId, playerName, senderName, $"{CategoryTag(category)} {message.Text}", message.AdminOnly, roundId, characterName); // WOLFGATE(EventStaff): tag the category
-                });
+                // WOLFGATE(AHelpTickets) START: awaited on the main thread; Task.Run read minds, the round id and the database off it
+                _ = WGRelayToThread(message.UserId, senderName, $"{CategoryTag(category)} {message.Text}", message.AdminOnly);
+                // _ = Task.Run(async () =>
+                // {
+                //     var lookup = await _playerLocator.LookupIdAsync(message.UserId);
+                //     var playerName = lookup?.Username ?? "Unknown";
+                //     var roundId = _gameTicker.RoundId;
+                //     var characterName = _minds.GetCharacterName(message.UserId);
+                //     _discordChatLink.SendAhelpMessage(message.UserId, playerName, senderName, $"{CategoryTag(category)} {message.Text}", message.AdminOnly, roundId, characterName); // WOLFGATE(EventStaff): tag the category
+                // });
+                // WOLFGATE END
             }
 
             if (admins.Count != 0 || sendsWebhook)
@@ -929,7 +968,7 @@ namespace Content.Server.Administration.Systems
             if (senderChannel != null)
             {
                 var systemText = Loc.GetString("bwoink-system-starmute-message-no-other-users");
-                var starMuteMsg = new BwoinkTextMessage(message.UserId, SystemUserId, systemText);
+                var starMuteMsg = new BwoinkTextMessage(message.UserId, SystemUserId, systemText, wgSystem: true); // WOLFGATE(AHelpTickets): a notice, not activity
                 RaiseNetworkEvent(starMuteMsg, senderChannel);
             }
         }

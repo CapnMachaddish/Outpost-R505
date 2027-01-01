@@ -76,6 +76,10 @@ public sealed partial class WGPlanetWrecks
     [DataField]
     public List<VesselSize> Sizes = new() { VesselSize.Small, VesselSize.Medium };
 
+    /// <summary>The hulls that crash here, by name, such as one navy's; any hull a shipyard sells in those sizes when empty.</summary>
+    [DataField]
+    public List<ProtoId<VesselPrototype>> Vessels = new();
+
     /// <summary>Share of the hull torn away where it hit, as a fraction of its shorter side.</summary>
     [DataField]
     public float Breach = 0.3f;

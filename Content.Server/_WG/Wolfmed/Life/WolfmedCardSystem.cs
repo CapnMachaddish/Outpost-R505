@@ -17,6 +17,9 @@ public sealed partial class WolfmedCardSystem : EntitySystem
 {
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>Ticks between walks of every body for the ones whose turn it is.</summary>
+    private const int WalkTicks = 5;
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _dormancy = default!;
     [Dependency] private WolfmedConsciousnessSystem _consciousness = default!; // playtest 3
@@ -35,12 +38,16 @@ public sealed partial class WolfmedCardSystem : EntitySystem
         // Each body takes its own tick of the interval, so a full server doesn't refresh every card at once.
         var period = WGTickSpread.Period(_timing, (float) TickInterval.TotalSeconds);
         var curTick = _timing.CurTick;
-        var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
-        while (query.MoveNext(out var body, out var consciousness))
+        if (curTick.Value % WalkTicks == 2)
         {
-            if (consciousness.State == WolfmedConsciousness.Unconscious && !_mobState.IsDead(body) &&
-                WGTickSpread.Due(body, curTick, period) && !_dormancy.BodySleeps(body))
-                Refresh(body);
+            var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
+            while (query.MoveNext(out var body, out var consciousness))
+            {
+                if (consciousness.State == WolfmedConsciousness.Unconscious &&
+                    WGTickSpread.DueSince(body, curTick, period, WalkTicks) &&
+                    !_mobState.IsDead(body) && !_dormancy.BodySleeps(body))
+                    Refresh(body);
+            }
         }
 
         if (_timing.CurTime < _next)

@@ -115,6 +115,8 @@
     runningState: icon
     staticPacks:
     - NFSalvageTechfabDeprecatedStatic
+    - WGAiLinkStatic # WOLFGATE(Cyborgs): the AI-Cyborg Network Device
+    - WGResearchDisksStatic # WOLFGATE(ResearchDisks): the research disk case
     dynamicPacks:
     - NFSalvageTechfabDeprecated
   - type: EmagLatheRecipes
@@ -154,6 +156,7 @@
     - StaticGrenades
     - MonoAttachmentsStatic # Mono
     - ReportingStatic # DeltaV
+    - WGEnergyShieldPatrolStatic # WOLFGATE(EnergyShield): civilian and patrol energy shield emitters
     dynamicPacks:
     - NFNfsdTechfabDeprecated
     - DynamicAmmoRecipePack
@@ -199,6 +202,7 @@
     runningState: icon
     staticPacks:
     - NFMercenaryTechfabDeprecatedStatic
+    - WGMercenaryTaroCells # WOLFGATE(Weapons): printable IR cells wow!
     - StaticAmmoRecipePack
     - MonoRestraintsStatic # Mono
     - RoundstartShipgunAmmo # Mono
@@ -267,6 +271,7 @@
     runningState: icon
     staticPacks:
     - NFHackedMercenaryTechfabDeprecatedStatic
+    - WGMercenaryTaroCells # WOLFGATE(Weapons): printable IR cells wow!
     - StaticAmmoRecipePack
     - MonoRestraintsStatic
     - RoundstartShipgunAmmo # Mono

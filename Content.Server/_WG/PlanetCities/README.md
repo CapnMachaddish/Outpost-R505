@@ -10,8 +10,10 @@ layers this module adds when the world has no cavern. Each level is loaded as a 
 site code, so Monolith's map files are used as they are; it loads whole, since a level's buildings don't touch and a grid
 free to split would lose all but one of them. The street's holes over stairs on the level below stay open and pinned, as
 stairwells, so the biome doesn't grow over them. The game map's station is created over the city's grids
-(the whole ground included), so it is joinable with the game map's jobs and spawn points. The prototype lists
-prototypes to swap on load (Crocus's indestructible rock and walls become ordinary ones, its observer spawns go)
+(the whole ground included), so it is joinable with the game map's jobs and spawn points; `joinable: false` (Crocus)
+drops the station's jobs, so the city stays off the join list. The prototype lists
+prototypes to swap on load (Crocus's indestructible rock and walls become ordinary ones, its observer spawns go, and
+the bare computer on its reception counter becomes a field contracts board)
 and road entrances cut from the city's streets to the edge of its footprint, where the world's roads join. A
 fixed city is placed before the world's other sites; one that finds no room is left out with a warning. Bare rock on
 the levels below the street (`terrain`) is dropped before loading where the layer under the world grows its own: the
@@ -34,9 +36,27 @@ Templates are written by `python Tools/_WG/PlanetCities/templates.py` into
 `Resources/Maps/_WG/PlanetCities/Templates`; `--preview DIR` also draws them as PNGs. Copy one to start a new plot;
 don't edit the templates in place, the script overwrites them.
 
+## Hubs
+
+A hub is a whole place around a clearing, for servers where people wake up in one. `WGHubPlanner` works it out from two
+numbers, without a server or a map; nothing builds one yet.
+
+- **The middle** (`PlanCentre`) comes from the season's number, so people can learn it: a clearing with a ragged outline,
+  the road along it, ten plots of 12 by 12 for players' shops and five ways out. `WGHubCentreSettings` has the measures.
+- **Everything beyond** (`Plan`) is new for each number. Streets repeat the outline of the clearing further out, so there is
+  no grid. Building lots fill what the streets leave, square to the world and nearest to the clearing first; the leftover
+  corners become yards.
+- **A form** (`wgHubForm`, `Resources/Prototypes/_WG/PlanetCities/hubs.yml`) says what kind of place it is: a dense city, a tent
+  camp, a wreck yard. It has either lots or things that stand about, such as tents and hulls. A new form is one entry.
+- **Who is there** is given apart from the form. With only players in it a hub has no shops, and its homes are shut.
+
+`HubPlannerTest` checks for many numbers that nothing overlaps, leaves the ground or stands in the clearing, and that every
+building, every shop plot and all four edges can be reached on foot.
+
 ## Plots
 
-A plot is one building, one map file per floor, in `Resources/Maps/_WG/PlanetCities/Plots/<district>/`:
+A plot is one building, one map file per floor, in `Resources/Maps/_WG/PlanetCities/Plots/<district>/`, or in
+`Resources/Maps/_Mono/Crocus/Plots/<district>/` if it was cut from Crocus:
 `<name>_ground.yml` (required), `<name>_upper1.yml`, `<name>_upper2.yml` and `<name>_basement.yml`. Upper floors go on
 the planet's two flight layers above the ground and the basement on the cavern layer below, where the sewers are.
 
@@ -48,7 +68,9 @@ the planet's two flight layers above the ground and the basement on the cavern l
   tile. Storefronts can be windows and glass doors along the whole row.
 - **Back door.** Optional, on the top row of the ground floor, marked `WGCityBackDoor`. Used when the plot backs onto
   an alley.
-- **Shared walls.** The outside walls sit on the rectangle's edge. Neighbouring plots stand wall to wall; the
+- **Yards.** A building may be smaller than its plot. It stands at the street edge, and the ground beside and behind it is
+  open floor without a roof.
+- **Shared walls.** The outside walls sit on the rectangle's edge, but for a yard. Neighbouring plots stand wall to wall; the
   generator keeps one wall where two meet, so don't leave the side edges open.
 - **Stairs.** `WGCityStairs` marks the foot of stairs on a floor; the floor above has `WGCityStairwell` on the same
   tile, which the generator opens. The ground floor's stairs go up to `upper1`; a basement's stairs come up into the
@@ -62,9 +84,22 @@ the planet's two flight layers above the ground and the basement on the cavern l
   abandoned or hostile.
 - **Roofs.** Every tile of every floor is roofed in the templates; keep it, it's what makes the inside indoors.
 
+### Plots cut from maps we have
+
+`python Tools/_WG/PlanetCities/cut_plots.py` cuts plots out of finished maps by the list in `plots.yml`: a box, the side its
+street is on, and a district. It turns the building until its street is in the south, pads it to an allowed size, puts the
+markers on its street and alley doors, and roofs what is shut in. Wiring, stairs, spawn points, weapons and money stay
+behind, and lights become ones that need no cable. It says what a mapper has to look at, such as a room nobody can reach.
+
+A cut is only a start. Once somebody has worked on a plot, its file is what counts: the script never cuts it again unless
+asked for by name with `--force`.
+
+The street plots come from Crocus (Monolith's Jianghui Industrial by starch, kasature90 and others, Monolith #4806 to #4853). The
+rest come from the sites in `PlanetPois`, by the mappers of Wolfgate. A plot has the license of the map it was cut from.
+
 ## Sewers
 
-Sewer pieces are 8x8 cells (16x16 for a chamber) in `Resources/Maps/_WG/PlanetCities/Sewers/`, laid under the
+Sewer pieces are 8x8 cells (16x16 for a chamber) in `Resources/Maps/_WG/PlanetCities/Templates/Sewers/`, laid under the
 streets and rotated to fit. A 6-wide tunnel with a two-tile channel of moving water (`CEWaterMoving`, half speed to
 wade) and catwalks where it turns.
 
@@ -82,6 +117,9 @@ wade) and catwalks where it turns.
 
 ### Server
 
+- [`Content.Server/_WG/PlanetCities/WGHubFormPrototype.cs`](WGHubFormPrototype.cs)
+- [`Content.Server/_WG/PlanetCities/WGHubPlan.cs`](WGHubPlan.cs)
+- [`Content.Server/_WG/PlanetCities/WGHubPlanner.cs`](WGHubPlanner.cs)
 - [`Content.Server/_WG/PlanetCities/WGPlanetCitiesComponent.cs`](WGPlanetCitiesComponent.cs)
 - [`Content.Server/_WG/PlanetCities/WGPlanetCitySystem.cs`](WGPlanetCitySystem.cs)
 - [`Content.Server/_WG/PlanetCities/WGPlanetPoiSystem.Cities.cs`](WGPlanetPoiSystem.Cities.cs)
@@ -99,10 +137,12 @@ wade) and catwalks where it turns.
 - [`Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusAirTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusAirTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusLevelsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/CrocusLevelsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetCities/FixedCityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/FixedCityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/PlanetCities/HubPlannerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetCities/HubPlannerTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/PlanetCities/crocus.yml`](../../../Resources/Prototypes/_WG/PlanetCities/crocus.yml)
+- [`Resources/Prototypes/_WG/PlanetCities/hubs.yml`](../../../Resources/Prototypes/_WG/PlanetCities/hubs.yml)
 - [`Resources/Prototypes/_WG/PlanetCities/markers.yml`](../../../Resources/Prototypes/_WG/PlanetCities/markers.yml)
 - [`Resources/Prototypes/_WG/PlanetCities/residents.yml`](../../../Resources/Prototypes/_WG/PlanetCities/residents.yml)
 - [`Resources/Prototypes/_WG/PlanetCities/turrets.yml`](../../../Resources/Prototypes/_WG/PlanetCities/turrets.yml)
@@ -110,9 +150,18 @@ wade) and catwalks where it turns.
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/PlanetCities/cities.ftl`](../../../Resources/Locale/en-US/_WG/PlanetCities/cities.ftl)
+- [`Resources/Locale/en-US/_WG/PlanetCities/hubs.ftl`](../../../Resources/Locale/en-US/_WG/PlanetCities/hubs.ftl)
 
 ### Maps
 
+- [`Resources/Maps/_WG/PlanetCities/Plots/bars/inn_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/bars/inn_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/atalis_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/atalis_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/verda_corner_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/verda_corner_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/verda_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/verda_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/verda_small_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/verda_small_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/industrial/mechanic_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/industrial/mechanic_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/lots/greenhouse_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/lots/greenhouse_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/shops/gas_station_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/shops/gas_station_ground.yml)
 - [`Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_basement.yml`](../../../Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_basement.yml)
 - [`Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_ground.yml)
 - [`Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_upper1.yml`](../../../Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_upper1.yml)
@@ -147,11 +196,14 @@ wade) and catwalks where it turns.
 
 ### Tools
 
+- [`Tools/_WG/PlanetCities/cut_plots.py`](../../../Tools/_WG/PlanetCities/cut_plots.py)
+- [`Tools/_WG/PlanetCities/plots.yml`](../../../Tools/_WG/PlanetCities/plots.yml)
 - [`Tools/_WG/PlanetCities/templates.py`](../../../Tools/_WG/PlanetCities/templates.py)
 
 ## Non-modular edits
 
 - [`Content.Client/_CE/ZLevels/Core/Overlays/CEZLevelShadowOverlay.cs`](../../../Content.Client/_CE/ZLevels/Core/Overlays/CEZLevelShadowOverlay.cs): a city's upper floors are buildings, roofed already, not a ship overhead.
+- [`Content.Client/Entry/EntryPoint.cs`](../../../Content.Client/Entry/EntryPoint.cs): only the server plans hubs
 - [`Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker.yml): dockworkers spawn with a bag, headset, PDA, survival box and wallet
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/dockworker.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/dockworker.yml): dockworkers keep Common so they can talk to anyone
 

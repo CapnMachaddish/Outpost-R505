@@ -31,6 +31,7 @@ public sealed partial class AltInteractOperator : HTNOperator
     {
         var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         var target = blackboard.GetValue<EntityUid>(Key);
+        if (_entManager.Deleted(target)) return HTNOperatorStatus.Failed; // WOLFGATE(LiveFixes): the planned target can be eaten or deleted before the NPC reaches it
         var intSystem = _entManager.System<SharedInteractionSystem>();
         var count = 0;
 

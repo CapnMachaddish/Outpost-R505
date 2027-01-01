@@ -121,7 +121,7 @@ public sealed class WGWarheadTest
         var uid = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            uid = entMan.SpawnEntity(Keyed, map.GridCoords);
+            uid = entMan.SpawnAttachedTo(Keyed, map.GridCoords);
             var comp = entMan.GetComponent<WGWarheadComponent>(uid);
             warheads.StartCountdown((uid, comp), null);
             warheads.Disarm((uid, comp), null);
@@ -150,11 +150,11 @@ public sealed class WGWarheadTest
 
         await server.WaitAssertion(() =>
         {
-            var uid = entMan.SpawnEntity(Keyed, map.GridCoords);
+            var uid = entMan.SpawnAttachedTo(Keyed, map.GridCoords);
             var warhead = entMan.GetComponent<WGWarheadComponent>(uid);
             var keys = entMan.GetComponent<WGTwoPersonArmingComponent>(uid);
-            var alice = entMan.SpawnEntity(null, map.GridCoords);
-            var bob = entMan.SpawnEntity(null, map.GridCoords);
+            var alice = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var bob = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             warheads.TurnKey((uid, keys), (uid, warhead), alice);
             warheads.TurnKey((uid, keys), (uid, warhead), alice);
@@ -226,9 +226,9 @@ public sealed class WGWarheadTest
                 mapSys.SetTile(grid, new Vector2i(x, 0), map.Tile.Tile);
             }
 
-            fan = entMan.SpawnEntity("AtmosDeviceFanDirectional", new EntityCoordinates(grid.Owner, 1.5f, 0.5f));
-            crowbar = entMan.SpawnEntity("CrowbarRed", new EntityCoordinates(grid.Owner, 2.5f, 0.5f));
-            far = entMan.SpawnEntity("CrowbarRed", new EntityCoordinates(grid.Owner, 12.5f, 0.5f));
+            fan = entMan.SpawnAttachedTo("AtmosDeviceFanDirectional", new EntityCoordinates(grid.Owner, 1.5f, 0.5f));
+            crowbar = entMan.SpawnAttachedTo("CrowbarRed", new EntityCoordinates(grid.Owner, 2.5f, 0.5f));
+            far = entMan.SpawnAttachedTo("CrowbarRed", new EntityCoordinates(grid.Owner, 12.5f, 0.5f));
             Assert.That(decals.TryAddDecal("Dirt", new EntityCoordinates(grid.Owner, 0.5f, 0.5f), out _), Is.True);
 
             var payload = QuietPayload();

@@ -12,6 +12,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Network.Transfer;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Server._WG.GameHub;
 
@@ -21,6 +22,8 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
     private const int ChunkSize = 8192;
 
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IServerNetManager _net = default!;
     [Dependency] private IPrototypeManager _protos = default!;
     [Dependency] private IResourceManager _resources = default!;
     [Dependency] private ITaskManager _task = default!;
@@ -37,51 +40,73 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
         _transfer.RegisterTransferMessage(WGGameHubProtocol.TransferKey);
         _slots = new SemaphoreSlim(Math.Max(1, _cfg.GetCVar(WGGameHubCVars.MaxDownloads)));
 
-        SubscribeNetworkEvent<WGGameManifestRequestEvent>(OnManifestRequest);
-        SubscribeNetworkEvent<WGGameDownloadRequestEvent>(OnDownloadRequest);
+        _net.RegisterNetMessage<MsgWGGameData>(OnMessage);
     }
 
-    private async void OnManifestRequest(WGGameManifestRequestEvent ev, EntitySessionEventArgs args)
+    private void OnMessage(MsgWGGameData message)
     {
-        if (!_protos.TryIndex<WGGamePrototype>(ev.Game, out var game))
+        if (!_players.TryGetSessionByChannel(message.MsgChannel, out var session))
             return;
 
-        var channel = args.SenderSession.Channel;
+        switch (message.Kind)
+        {
+            case WGGameDataMessage.ManifestRequest:
+                OnManifestRequest(message.Game, message.MsgChannel);
+                break;
+            case WGGameDataMessage.DownloadRequest:
+                OnDownloadRequest(message.Game, session);
+                break;
+        }
+    }
+
+    private async void OnManifestRequest(string id, INetChannel channel)
+    {
+        if (!_protos.TryIndex<WGGamePrototype>(id, out var game) || game.DataPath is not { } path)
+            return;
+
         try
         {
-            var (size, version) = await GetManifest(game);
-            SendIfConnected(new WGGameManifestEvent(game.ID, size, version), channel);
+            var (size, version) = await GetManifest(game.ID, path);
+            SendIfConnected(new MsgWGGameData { Kind = WGGameDataMessage.Manifest, Game = game.ID, Size = size, Version = version }, channel);
         }
         catch (Exception e)
         {
             Log.Error($"Can't read the data for game {game.ID}: {e}");
-            SendIfConnected(new WGGameDownloadFailedEvent(game.ID), channel);
+            SendIfConnected(Failed(game.ID), channel);
         }
     }
 
+    private static MsgWGGameData Failed(string game) => new() { Kind = WGGameDataMessage.DownloadFailed, Game = game };
+
     // The player may have left while the worker read the file.
-    private void SendIfConnected(EntityEventArgs message, INetChannel channel)
+    private void SendIfConnected(MsgWGGameData message, INetChannel channel)
     {
         _task.RunOnMainThread(() =>
         {
             if (channel.IsConnected)
-                RaiseNetworkEvent(message, channel);
+                _net.ServerSendMessage(message, channel);
         });
     }
 
-    private void OnDownloadRequest(WGGameDownloadRequestEvent ev, EntitySessionEventArgs args)
+    private void OnDownloadRequest(string id, ICommonSession session)
     {
-        if (!_protos.TryIndex<WGGamePrototype>(ev.Game, out var game) || !_active.Add(args.SenderSession.UserId))
+        if (!_protos.TryIndex<WGGamePrototype>(id, out var game) || game.DataPath is not { } path)
             return;
 
-        Send(args.SenderSession, game);
+        // One download per player at a time. Refuse the other out loud, or the client waits on it for good.
+        if (!_active.Add(session.UserId))
+        {
+            _net.ServerSendMessage(Failed(game.ID), session.Channel);
+            return;
+        }
+
+        Send(session, game.ID, path);
     }
 
-    private Task<(long Size, string Version)> GetManifest(WGGamePrototype game)
+    private Task<(long Size, string Version)> GetManifest(string game, ResPath path)
     {
-        if (!_manifests.TryGetValue(game.ID, out var manifest))
+        if (!_manifests.TryGetValue(game, out var manifest))
         {
-            var path = game.DataPath;
             manifest = Task.Run(() =>
             {
                 using var file = _resources.ContentFileRead(path);
@@ -97,27 +122,27 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
 
                 return (size, Convert.ToHexString(hash.GetHashAndReset()));
             });
-            _manifests[game.ID] = manifest;
+            _manifests[game] = manifest;
         }
 
         return manifest;
     }
 
-    private async void Send(ICommonSession session, WGGamePrototype game)
+    private async void Send(ICommonSession session, string game, ResPath path)
     {
         var channel = session.Channel;
         var acquired = false;
         try
         {
-            var (size, version) = await GetManifest(game);
+            var (size, version) = await GetManifest(game, path);
 
             await _slots.WaitAsync();
             acquired = true;
 
             await using var stream = await OpenTransfer(channel);
-            await using var file = _resources.ContentFileRead(game.DataPath);
+            await using var file = _resources.ContentFileRead(path);
 
-            await stream.WriteAsync(EncodeHeader(game.ID, size, version));
+            await stream.WriteAsync(EncodeHeader(game, size, version));
 
             var bytesPerSecond = Math.Max(1, _cfg.GetCVar(WGGameHubCVars.DownloadRate)) * 1024L;
             var chunk = new byte[ChunkSize];
@@ -141,7 +166,7 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
             _task.RunOnMainThread(() =>
             {
                 if (channel.IsConnected)
-                    RaiseNetworkEvent(new WGGameDownloadFailedEvent(game.ID), channel);
+                    _net.ServerSendMessage(Failed(game), channel);
             });
         }
         finally

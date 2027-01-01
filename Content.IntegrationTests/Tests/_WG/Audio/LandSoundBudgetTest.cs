@@ -27,7 +27,7 @@ public sealed class LandSoundBudgetTest
 
         await server.WaitPost(() =>
         {
-            var item = entMan.SpawnEntity("Crowbar", map.GridCoords);
+            var item = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
 
             for (var i = 0; i < 40; i++)
             {
@@ -64,8 +64,8 @@ public sealed class LandSoundBudgetTest
             server.System<SharedTransformSystem>().SetLocalPosition(other.Owner, new Vector2(40f, 0f));
             server.System<SharedMapSystem>().SetTile(other.Owner, other.Comp, Vector2i.Zero, map.Tile.Tile);
 
-            var here = entMan.SpawnEntity("Crowbar", map.GridCoords);
-            var there = entMan.SpawnEntity("Crowbar", new EntityCoordinates(other.Owner, new Vector2(0.5f, 0.5f)));
+            var here = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
+            var there = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(other.Owner, new Vector2(0.5f, 0.5f)));
 
             int Land(EntityUid item)
             {

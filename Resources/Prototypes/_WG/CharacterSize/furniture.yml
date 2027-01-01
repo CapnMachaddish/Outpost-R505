@@ -1,0 +1,81 @@
+- type: entity
+  id: WGReinforcedChair
+  parent: Chair
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGReinforcedBench
+  parent: BenchComfy
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGOversizedBed
+  parent: Bed
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGOversizedLocker
+  parent: ClosetSteelBase
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGWeighingScale
+  parent: BaseStructure
+  components:
+  - type: WGWeighingScale
+  - type: InteractionOutline
+  - type: Anchorable
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+  - type: ShipRepairable
+    repairTime: 1
+    repairCost: 2
+  - type: Sprite
+    sprite: Objects/Specific/Janitorial/drain.rsi
+    state: icon
+    color: "#b0d7e5"
+    drawdepth: FloorObjects
+  - type: Fixtures
+    fixtures:
+      platform:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.34,-0.34,0.34,0.34"
+        density: 60
+        hard: false
+        layer:
+        - SlipLayer
+        mask:
+        - MobMask
+  - type: StepTrigger
+    stepOn: true
+    requiredTriggeredSpeed: 0
+    intersectRatio: 0.1

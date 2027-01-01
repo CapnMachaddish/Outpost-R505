@@ -6,18 +6,36 @@ the character's profile. Nothing keys on a species or a mob prototype.
 
 - **Chassis panel** (`WGActionChassisPanel`, `WGChassisPanelSystem`): the body's own window onto its parts and
   components. A part can be *isolated* (servos and sensors cut: the limb does nothing and its wounds put no pain on
-  the body) and restored, or *detached* in one piece. A component can be *disconnected* once the bay is open.
-  *Reboot* takes the chassis down for a few seconds and clears its sensor load and lockups. *Overclock* runs the
-  servos faster for charge and heat. A mechanic opens someone else's panel with a multitool.
+  the body) and restored, or *detached* in one piece. A custom body's tail or segment cuts the limbs on it along. A component can be *disconnected* once the bay is open.
+  *Reboot* takes four seconds and clears sensor load and lockups. Structural failure or protective shutdown
+  blocks the reset both at startup and at completion. Isolated limbs still contribute to structural damage.
+  A third overload at 65% damage or higher requires repair below 45%. *Overclock* runs the servos faster
+  for charge and heat. *Mute software* leaves running neuroware out of the owner's readout, except an overdose and the
+  crash after a program. *Mute battery*, on a synth's panel, turns off the sound of the low battery warning, which only
+  the synth itself sees and hears. A mechanic opens someone else's panel with a multitool. Only the body and the
+  mechanics linked into it may see and work the panel (`WGChassisPanelSystem.MayUse`); a link ends when its window closes.
 - **Chassis bay** (`WGChassisBaySystem`): the torso plating opened by the owner from the panel or by anyone with the
   verb. While open, components are pulled and seated by hand - no surgery - and the chassis is slower and its
   components exposed. The owner sees it on their HUD.
+- **Encoded Audio Language** (`Machine`, `WGMachineLanguageSystem`): the one language of every machine, and the one
+  Binary (`RobotTalk`) was merged into. A body converted to Synthetic learns it after its own languages, so the one it
+  speaks by default stays, and forgets it when converted back. IPCs, Synths, Protogens, cyborgs, AIs, pAIs, bots,
+  brains in a box, PDAs and vending machines have it on their prototype, flesh or not. Old saves are translated by
+  `WGLegacyLanguageSystem` (Prototypes module).
 - **Loose limbs** (`WGSyntheticLimbSystem`): chassis limbs come off more readily than flesh and go back on by
   clicking the limb on the body. A limb put back by hand works, badly, until a cable coil repairs its coupling.
+  Each pass tells the one holding the coil how many are left; repair nanites close it too, silently.
 - **Radiation collector** (`WGRadCollectorSystem`, `rad_collector.yml`): a chassis organ that takes the radiation a
   synthetic would otherwise pile up on its body for ever. Full, the overflow strains it and leaks into the core at half
   rate; missing or burnt out (zero integrity, then deleted), it all corrupts the core. Pulled, it vents; a welder
   restores integrity; replacements print at the exosuit fabricator.
+- **Surge pump** (`servo_surge.yml`, `WGServoSurgeSystem`): a replacement coolant pump (or synth heart) with an action
+  that runs the chassis at 1.5 times normal speed for 6 seconds, once every 60. A burst takes 10% of a full cell and 10
+  overheating, and is refused when overclocking would be. It doesn't stack: `WGServoSurgeSpeedSystem` works after every
+  other modifier and gives the surge's speed or the body's own boosted one, whichever is faster, with every slowdown applied to it. For comparison,
+  overclocking is 1.25 times for as long as charge and heat allow, and a Sandevistan is twice the speed and attack rate
+  for 8 seconds every 40 (the TSF's every 80). Printed with the other
+  cybernetics (exosuit fabricator, medical and security techfabs) after High End Surgery (tier 3).
 - **Survival box** (`survival.yml`): a synthetic body is issued `WGBoxSurvivalSynthetic` (spare cell, hydraulic
   fluid, cable, flares, crowbar, mass scanner) in every survival loadout group where an organic one gets a breather box.
 
@@ -37,10 +55,14 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.Controls.cs`](WGChassisPanelSystem.Controls.cs)
 - [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.cs`](WGChassisPanelSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.State.cs`](WGChassisPanelSystem.State.cs)
+- [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.Surge.cs`](WGChassisPanelSystem.Surge.cs)
+- [`Content.Server/_WG/Synthetics/WGChassisServiceEvents.cs`](WGChassisServiceEvents.cs)
 - [`Content.Server/_WG/Synthetics/WGChassisVacuumSystem.cs`](WGChassisVacuumSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGCoolantStarvationSystem.cs`](WGCoolantStarvationSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGLowPowerSystem.cs`](WGLowPowerSystem.cs)
+- [`Content.Server/_WG/Synthetics/WGMachineLanguageSystem.cs`](WGMachineLanguageSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGRadCollectorSystem.cs`](WGRadCollectorSystem.cs)
+- [`Content.Server/_WG/Synthetics/WGServoSurgeSystem.cs`](WGServoSurgeSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGSyntheticLimbSystem.cs`](WGSyntheticLimbSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGSynthManualSystem.cs`](WGSynthManualSystem.cs)
 
@@ -53,6 +75,8 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.Shared/_WG/Synthetics/WGChassisPanelUi.cs`](../../../Content.Shared/_WG/Synthetics/WGChassisPanelUi.cs)
 - [`Content.Shared/_WG/Synthetics/WGLowPowerComponent.cs`](../../../Content.Shared/_WG/Synthetics/WGLowPowerComponent.cs)
 - [`Content.Shared/_WG/Synthetics/WGRadCollectorComponent.cs`](../../../Content.Shared/_WG/Synthetics/WGRadCollectorComponent.cs)
+- [`Content.Shared/_WG/Synthetics/WGServoSurgeComponent.cs`](../../../Content.Shared/_WG/Synthetics/WGServoSurgeComponent.cs)
+- [`Content.Shared/_WG/Synthetics/WGServoSurgeSpeedSystem.cs`](../../../Content.Shared/_WG/Synthetics/WGServoSurgeSpeedSystem.cs)
 - [`Content.Shared/_WG/Synthetics/WGSyntheticEvents.cs`](../../../Content.Shared/_WG/Synthetics/WGSyntheticEvents.cs)
 
 ### Client
@@ -69,17 +93,24 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayOverlayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayOverlayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisColdTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisColdTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelCustomBodyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelCustomBodyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelDollTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelDollTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelWindowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPowerTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisSpeechTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisSpeechTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGMachineLanguageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGMachineLanguageTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGServoSurgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGServoSurgeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthManualTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthManualTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthNeedsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthNeedsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthOwnerInfoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthOwnerInfoTest.cs)
 
 ### Prototypes
 
@@ -90,6 +121,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Resources/Prototypes/_WG/Synthetics/hud_lines.yml`](../../../Resources/Prototypes/_WG/Synthetics/hud_lines.yml)
 - [`Resources/Prototypes/_WG/Synthetics/low_power.yml`](../../../Resources/Prototypes/_WG/Synthetics/low_power.yml)
 - [`Resources/Prototypes/_WG/Synthetics/rad_collector.yml`](../../../Resources/Prototypes/_WG/Synthetics/rad_collector.yml)
+- [`Resources/Prototypes/_WG/Synthetics/servo_surge.yml`](../../../Resources/Prototypes/_WG/Synthetics/servo_surge.yml)
 - [`Resources/Prototypes/_WG/Synthetics/survival.yml`](../../../Resources/Prototypes/_WG/Synthetics/survival.yml)
 - [`Resources/Prototypes/_WG/Synthetics/wounds.yml`](../../../Resources/Prototypes/_WG/Synthetics/wounds.yml)
 
@@ -100,17 +132,27 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Resources/Locale/en-US/_WG/Synthetics/chassis-panel.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/chassis-panel.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/guidebook.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/low-power.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/low-power.ftl)
+- [`Resources/Locale/en-US/_WG/Synthetics/servo-surge.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/servo-surge.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/synthetic-limbs.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/synthetic-limbs.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/synthetics.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/synthetics.ftl)
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.xml`](../../../Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.xml)
+- [`Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.md`](../../../Resources/ServerInfo/_WG/Synthetics/SynthsAndYou.md)
 
 ## Non-modular edits
 
+- [`Content.Server/_HL/Silicons/Synths/Battery/SynthBatteryPowerSystem.cs`](../../_HL/Silicons/Synths/Battery/SynthBatteryPowerSystem.cs)
+  - only the synth sees the warning
+  - only the synth hears it, unless muted on the chassis panel
+- [`Content.Server/Speech/EntitySystems/DamagedSiliconAccentSystem.cs`](../../Speech/EntitySystems/DamagedSiliconAccentSystem.cs): the chance ramps up from DamageAtStartCorruption, not from the first point of damage.
 - [`Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs`](../../../Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs): a chassis part isolated from the panel has no servos.
 - [`Content.Shared/_Onyx/Wounds/PainSystem.cs`](../../../Content.Shared/_Onyx/Wounds/PainSystem.cs): a chassis part isolated from the panel has its damage sensors off.
+- [`Content.Shared/Movement/Systems/MovementSpeedModifierSystem.cs`](../../../Content.Shared/Movement/Systems/MovementSpeedModifierSystem.cs)
+  - a surge pump replaces the boosts and keeps the slowdowns
+  - the slowdowns alone, for a surge pump, which replaces the boosts
+- [`Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs`](../../../Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs): a dead zone, so a scratched chassis still speaks clearly.
+- [`Resources/Locale/en-US/_Mono/reagents/technological.ftl`](../../../Resources/Locale/en-US/_Mono/reagents/technological.ftl): named apart from the nanites that repair a Synth
 - [`Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml): the pump processes contaminants such as Letoferol; the chassis filter flushes all else
 - [`Resources/Prototypes/_EinsteinEngines/Body/Parts/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Body/Parts/ipc.yml)
   - the radiation collector's slot
@@ -122,24 +164,35 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Resources/Prototypes/_EinsteinEngines/Damage/modifier_sets.yml`](../../../Resources/Prototypes/_EinsteinEngines/Damage/modifier_sets.yml): the chassis is plated. Heat and shock still hurt it more than flesh, not half again;
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml)
   - slow hydraulic regeneration, as the synthetic biotype overlay
+  - low-fluid stutter and dizziness from the Downed line, not at 90%
   - room for contaminants; WGChassisFilter flushes everything the pump can't process
-  - synths and IPCs understand each other
   - only contaminants stay in the chemical stream
-- [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml): synths and IPCs understand each other
+  - clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
+- [`Resources/Prototypes/_EinsteinEngines/Language/genericlanguages.yml`](../../../Resources/Prototypes/_EinsteinEngines/Language/genericlanguages.yml): RobotTalk is merged into Machine, the Encoded Audio Language (_StarLight/Language/generic.yml).
+- [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml)
+  - without its slot the tongue came out and never went back in
+  - the description now says that it charges the battery
 - [`Resources/Prototypes/_HL/Body/Parts/synth.yml`](../../../Resources/Prototypes/_HL/Body/Parts/synth.yml)
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcArm must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcHand must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcLeg must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcFoot must stay FIRST
 - [`Resources/Prototypes/_HL/Body/Prototypes/synth.yml`](../../../Resources/Prototypes/_HL/Body/Prototypes/synth.yml): soaks up radiation instead of the body
-- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): synths and IPCs understand each other
+- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): low fluid stutters under the Downed line, as on the IPC, not under 90%
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Cyborgs/base_borg_chassis.yml): every machine speaks one language
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml): every machine speaks one language, whatever its limbs are
 - [`Resources/Prototypes/_Mono/Reagents/letoferol.yml`](../../../Resources/Prototypes/_Mono/Reagents/letoferol.yml): a synthetic chassis takes it too, shorting out while flesh grows over the frame
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): a synthetic body's box, in place of the breather ones
 - [`Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml): a synthetic body's box, in place of the breather ones
 - [`Resources/Prototypes/_Onyx/Wounds/wounds.yml`](../../../Resources/Prototypes/_Onyx/Wounds/wounds.yml)
   - a limb put back by hand. Created only by WGSyntheticLimbSystem.
   - the chassis total sits beside the specific finding (dent, breach, short, overheating), so at 0.87
+- [`Resources/Prototypes/_Shitmed/Research/civilianservices.yml`](../../../Resources/Prototypes/_Shitmed/Research/civilianservices.yml): the synthetics' speed part
+- [`Resources/Prototypes/_StarLight/Language/generic.yml`](../../../Resources/Prototypes/_StarLight/Language/generic.yml): kept from RobotTalk, which this language replaces
+- [`Resources/Prototypes/Entities/Mobs/NPCs/silicon.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/silicon.yml): without it a bot's languages do nothing until a player is in it
+- [`Resources/Prototypes/Entities/Objects/Fun/pai.yml`](../../../Resources/Prototypes/Entities/Objects/Fun/pai.yml): without it a pAI's languages do nothing until a player is in it
 - [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): guide for repairing synthetics
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml): a synthetic body's box, in place of the breather ones
+- [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml): the synthetics' speed part
 
 <!-- WOLFGATE-GENERATED END -->

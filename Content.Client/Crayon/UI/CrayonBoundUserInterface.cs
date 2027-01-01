@@ -24,6 +24,7 @@ namespace Content.Client.Crayon.UI
             _menu = this.CreateWindowCenteredLeft<CrayonWindow>();
             _menu.OnColorSelected += SelectColor;
             _menu.OnSelected += Select;
+            WgAddRotation(_menu); // WOLFGATE(Crayons): the rotation slider
             PopulateCrayons();
         }
 

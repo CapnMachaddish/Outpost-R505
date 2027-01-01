@@ -1,0 +1,39 @@
+# Where the boarding tube comes from: Viper Group researches and prints it, and the Filthy Grail's market sells it.
+- type: technology
+  id: WGViperGroupBoardingTube
+  name: wg-boarding-tube-tech
+  entityIcon: WGBoardingTube
+  discipline: ViperGroup
+  tier: 2
+  cost: 60000
+  recipeUnlocks:
+  - WGBoardingTubeFlatpack
+  technologyPrerequisites:
+  - WGViperGroupHackHarpoon
+  position: 6, -17
+
+- type: latheRecipe
+  id: WGBoardingTubeFlatpack
+  result: WGBoardingTubeFlatpack
+  completetime: 30
+  materials:
+    Steel: 8000
+    Plasteel: 6000
+    Glass: 2000
+    Plasma: 2000
+    Silver: 1000
+
+- type: listing
+  id: WGHollowBoardingTube
+  name: wg-boarding-tube-listing
+  description: wg-boarding-tube-listing-desc
+  icon:
+    sprite: Structures/Doors/Airlocks/Standard/shuttle-syndicate.rsi
+    state: closed
+  productEntity: WGBoardingTubeFlatpack
+  cost:
+    Telecrystal: 40
+  categories:
+  - UplinkDisruption
+  conditions:
+  - !type:WGHollowOnlyCondition

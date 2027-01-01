@@ -1,0 +1,105 @@
+- type: mobFamily
+  id: Crew
+  desc: NPC crew. Numob senses, aim, tactics and commands on the crew's own tree and rules of engagement.
+  priority: 200
+  whitelist:
+    components:
+    - WGCrew
+  root: WGCrewCompound
+  # The crew fight only through numob's combat, so they keep it with the cvar off.
+  always: true
+  expectedJobs: [ MobEva, Medic, Rescue, Work, CrewFire, Grab, Chef, Bartender ]
+  # NpcCrew spawns and owns its crews; the numob demo leaves them be.
+  demoKeep: true
+  # Radio: numob's reports run the crew's intercom; WGCrewCommsSystem gates them on a working headset.
+  # Eva: a crewman with no void kit fetches pressure gear from the ship's lockers when he needs it.
+  # DragsAllies: the fallen are pulled off dangerous ground and to a free bed that heals.
+  traits:
+  - CrewBody
+  - Intelligent
+  - Soldier
+  - SoldierBarks
+  - Radio
+  - Eva
+  - DragsAllies
+  - IdleLife
+  - Patrols
+
+# NPC crew (the Crew family). Numob senses, aims, reloads, treats wounds and uses items for the crew as for any mob;
+# the crew configure it through these values, the tuning trait of their skill (WGCrewSkill* in NpcCrew/skills.yml,
+# reapplied with NumobSystem.ReapplyTraits) and the hostiles their rules keep or hold. Kit and jobs stay the crew's own.
+- type: mobTrait
+  id: CrewBody
+  layer: Body
+  components:
+  - type: MobSenses
+    guardTime: 90
+    # The crew's hold on an attacker they downed is lifted by their own rules (a rally), not by his getting up.
+    resumesOnRecovered: false
+  - type: MobLeash
+    range: 25
+  # Every crewman fights a fire aboard: a fire is never left for want of the role (the shuttle console and the guns keep their
+  # man, WGCrewFireFighter skipDuties).
+  - type: WGCrewFireFighter
+  # Tiles another ship's guns hit are kept off a while: no walk to a shuttle console, a post or a break there, and the fallen
+  # are fetched from them once the fire lets up. A pilot or gunner at his console stays while he is fit
+  # (WGCrewComponent.RelieveAt).
+  - type: MobHazard
+    explosives: true
+    learnsGunfire: true
+  # Answer a boarder before ducking between bursts. Suppression can still force immediate cover.
+  - type: MobCover
+    duckOnSight: false
+  # Morale moves the crewman's cover and suppression, its base from his skill trait. He never flees or gives up alone
+  # and his squad never routs: a crew that loses two of its own rallies at a post (the crew's muster, its rally point
+  # from WGCrewMusterSystem) and pushes together, and a ship's surrender is a stand-down command (WGShipSurrenderSystem).
+  # Whether he can call a rally is his skill trait's (rallies).
+  - type: MobMorale
+    regroupBelow: 0
+    fleeBelow: 0
+  - type: MobSquad
+    retreatBelow: 0
+    routeBelow: 0
+    retreatMode: Rally
+  # Covers a hostile aboard he may not hunt; whether he does is his skill trait's (enabled).
+  - type: MobOverwatch
+  # The crew intercom reaches the whole ship, however long the hull.
+  - type: MobComms
+    sameGridUnlimited: true
+  # Internals in bad air, and the walks to safe air, a spare tank or an air supply (the MobEva job); void kits, which
+  # supplies are the crew's and who keeps his post stay the crew's (WGCrewEvaSystem). A job in vacuum readies him again
+  # every work sweep (5 s), so internals stay on from the walk out until the job ends.
+  - type: MobEva
+    keepOn: 15
+    # Suit storage holds his jetpack (WGCrewShipKitSystem), so his air hangs in the first pocket.
+    tankSlot: pocket1
+  # Throws only with a weapon of his own, and a crewmate already down holds no throw back, or a boarder standing over
+  # the fallen would be safe from every grenade. Whether he throws and his cook time are his skill trait's.
+  - type: MobGrenade
+    needsWeapon: true
+    spareDowned: false
+  # A guard's round, its points from WGCrewRoutineSystem.
+  - type: MobPatrol
+  - type: MobWindowCare
+  # Crew react immediately. Effective skill sets accuracy and firing cadence.
+  - type: MobAim
+    reactionMin: 0
+    reactionMax: 0
+  - type: MobHeavyAttack
+  - type: MobEngageRange
+  - type: WGMeleeCombatant
+  # No marker slots: a crewman is never armed from a numob weapon kit; his loadout is his kit, weapons in slots that he
+  # draws from and holsters to, the longarm on his back first. Unarmed, he looks for a gun before a club.
+  - type: MobInventory
+    markerSlots: []
+    drawSlots: [ back, suitstorage, belt, pocket1, pocket2 ]
+    prefersGuns: true
+    # Medicine for himself and a downed crewmate, in the belt or bag his loadout gives him.
+    supplies:
+    - id: Gauze1
+    - id: Brutepack1
+    - id: WGWolfmedSuture1
+  # Out of combat, use carried or loose medicine before the free fallback.
+  - type: MobItemUse
+    treatsCalm: true
+    conjureTreatment: [ Gauze, Brutepack, MedicatedSuture, RegenerativeMesh ]

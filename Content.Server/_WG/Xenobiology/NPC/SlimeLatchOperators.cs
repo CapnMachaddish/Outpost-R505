@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -14,9 +15,10 @@ using Content.Shared.Nutrition.EntitySystems;
 namespace Content.Server._WG.Xenobiology.NPC;
 
 /// <summary>
-/// Picks a hostile in range for a hungry or grown slime to latch onto. Tamers are spared unless the slime is grown and
-/// hungry.
+/// Picks a hostile in range for a hungry or grown slime to latch onto, never another slime. Tamers are spared unless the
+/// slime is grown and hungry.
 /// </summary>
+[NumobRequires(typeof(SlimeComponent), typeof(MobGrowthComponent), typeof(HungerComponent))]
 public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
 {
     [Dependency] private IEntityManager _ent = default!;
@@ -73,7 +75,9 @@ public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
         var targets = new List<EntityUid>();
         foreach (var entity in _factions.GetNearbyHostiles(owner, range))
         {
-            if (_ent.HasComponent<BeingLatchedComponent>(entity)
+            // A wild slime is Passive, which tamed and lab slimes hunt; slimes don't feed on slimes.
+            if (_ent.HasComponent<SlimeComponent>(entity)
+                || _ent.HasComponent<BeingLatchedComponent>(entity)
                 || _ent.HasComponent<SlimeDamageOvertimeComponent>(entity)
                 || _mobState.IsDead(entity)
                 || entity == slime.Tamer && (full || growth.IsFirstStage))
@@ -112,6 +116,7 @@ public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
 /// <summary>
 /// Latches onto the target in <see cref="LatchKey"/>.
 /// </summary>
+[NumobRequires(typeof(SlimeComponent))]
 public sealed partial class SlimeLatchOperator : HTNOperator
 {
     [Dependency] private IEntityManager _ent = default!;

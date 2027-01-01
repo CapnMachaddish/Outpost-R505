@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.AiSight; // WOLFGATE(AiSight)
 using Content.Server.Administration.Logs;
 using Content.Server.Pointing.Components;
 using Content.Shared.CCVar;
@@ -42,6 +43,7 @@ namespace Content.Server.Pointing.EntitySystems
         [Dependency] private SharedMapSystem _map = default!;
         [Dependency] private IAdminLogManager _adminLogger = default!;
         [Dependency] private ExamineSystemShared _examine = default!;
+        [Dependency] private WGAiSightSystem _wgAiSight = default!; // WOLFGATE(AiSight)
 
         private TimeSpan _pointDelay = TimeSpan.FromSeconds(0.5f);
 
@@ -82,6 +84,7 @@ namespace Content.Server.Pointing.EntitySystems
             string? viewerPointedAtMessage = null)
         {
             var netSource = GetNetEntity(source);
+            var wgToChat = WgTryCountLine(source, viewerMessage); // WOLFGATE(Pointing): the line goes to chat too, with repeats held back
 
             foreach (var viewer in viewers)
             {
@@ -89,6 +92,12 @@ namespace Content.Server.Pointing.EntitySystems
                 {
                     continue;
                 }
+
+                // WOLFGATE(GhostHide) START: a line that names somebody isn't for the ghosts that hid them
+                var wgHides = EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>();
+                if (wgHides.Hides(viewer.UserId, source) || wgHides.Hides(viewer.UserId, pointed))
+                    continue;
+                // WOLFGATE END
 
                 var message = viewerEntity == source
                     ? selfMessage
@@ -99,7 +108,12 @@ namespace Content.Server.Pointing.EntitySystems
                 // Someone pointing at YOU is slightly more important
                 var popupType = viewerEntity == pointed ? PopupType.Medium : PopupType.Small;
 
-                RaiseNetworkEvent(new PopupEntityEvent(message, popupType, netSource), viewerEntity);
+                // WOLFGATE(Pointing) START: a viewer who gets the line in chat doesn't have the popup logged there as well
+                var wgSees = WgSeesPointer(source, viewerEntity);
+                RaiseNetworkEvent(new PopupEntityEvent(message, popupType, netSource) { WgInChat = wgSees }, viewerEntity);
+                if (wgToChat && wgSees)
+                    WgWriteToChat(viewer, message);
+                // WOLFGATE END
             }
 
             _replay.RecordServerMessage(new PopupEntityEvent(viewerMessage, PopupType.Small, netSource));
@@ -188,7 +202,8 @@ namespace Content.Server.Pointing.EntitySystems
                 if (!_minds.TryGetMind(playerSession, out _, out var mind) ||
                     mind.CurrentEntity is not { Valid: true } ent ||
                     !TryComp(ent, out EyeComponent? eyeComp) ||
-                    (eyeComp.VisibilityMask & layer) == 0)
+                    (eyeComp.VisibilityMask & layer) == 0 ||
+                    _wgAiSight.IsKeptFrom(ent, player)) // WOLFGATE(AiSight): the line names whoever points
                     return false;
 
                 return _transform.GetMapCoordinates(ent).InRange(_transform.GetMapCoordinates(player), PointingRange);

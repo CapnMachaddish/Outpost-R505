@@ -35,11 +35,11 @@ public sealed class WGConsoleFrameStyleBox : StyleBox
             return;
 
         // Nested metal lips keep the active display clear of decoration and pointer input.
-        var outer = new UIBox2(box.TopLeft + new Vector2(5 * uiScale), box.BottomRight - new Vector2(5 * uiScale));
+        var outer = WGGaugeScale.Inset(box, 5 * uiScale);
         WGConsoleMetal.Bevel(handle, outer, uiScale, skin.EdgeSoft, skin.EdgeLight);
-        var recess = new UIBox2(box.TopLeft + new Vector2(11 * uiScale), box.BottomRight - new Vector2(11 * uiScale));
+        var recess = WGGaugeScale.Inset(box, 11 * uiScale);
         WGConsoleMetal.Bevel(handle, recess, uiScale, skin.Ink, skin.Edge, true);
-        var lip = new UIBox2(box.TopLeft + new Vector2(19 * uiScale), box.BottomRight - new Vector2(19 * uiScale));
+        var lip = WGGaugeScale.Inset(box, 19 * uiScale);
         handle.DrawRect(lip, skin.EdgeSoft, false);
         var screw = 2.5f * uiScale;
         WGConsoleMetal.Screw(handle, outer.TopLeft + new Vector2(2 * uiScale), screw, skin.EdgeLight);

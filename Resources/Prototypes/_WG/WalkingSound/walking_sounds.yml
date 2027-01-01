@@ -1,0 +1,69 @@
+# Sounds a character's steps can make without shoes, picked in the character creator.
+
+- type: wgWalkingSound
+  id: WGWalkingSoundDefault
+  name: wg-walking-sound-default
+  order: 0
+
+- type: wgWalkingSound
+  id: WGWalkingSoundHeels
+  name: wg-walking-sound-heels
+  sound:
+    collection: FootstepHighHeels
+    params:
+      variation: 0.09
+  order: 1
+
+- type: wgWalkingSound
+  id: WGWalkingSoundBoots
+  name: wg-walking-sound-boots
+  sound:
+    collection: WGFootstepBoots
+    params:
+      variation: 0.09
+  order: 2
+
+- type: wgWalkingSound
+  id: WGWalkingSoundMechanical
+  name: wg-walking-sound-mechanical
+  sound:
+    collection: FootstepBorg
+    params:
+      variation: 0.09
+  order: 3
+
+- type: wgWalkingSound
+  id: WGWalkingSoundSpurs
+  name: wg-walking-sound-spurs
+  sound:
+    collection: FootstepSpurs
+    params:
+      volume: -6
+      variation: 0.09
+  order: 4
+
+- type: wgWalkingSound
+  id: WGWalkingSoundSlither
+  name: wg-walking-sound-slither
+  sound:
+    collection: FootstepSnake
+    params:
+      variation: 0.09
+  order: 5
+
+- type: wgWalkingSound
+  id: WGWalkingSoundHooves
+  name: wg-walking-sound-hooves
+  sound:
+    collection: WGFootstepHooves
+    params:
+      volume: -12
+      variation: 0.09
+  order: 6
+
+- type: soundCollection
+  id: WGFootstepHooves
+  files:
+  - /Audio/_WG/WalkingSound/horsewalk_1.ogg
+  - /Audio/_WG/WalkingSound/horsewalk_2.ogg
+  - /Audio/_WG/WalkingSound/horsewalk_3.ogg

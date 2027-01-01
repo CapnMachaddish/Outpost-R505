@@ -126,10 +126,6 @@
       - state: equipped-head-vox
       - state: equipped-head-unshaded-vox
         shader: unshaded
-      head-hydrakin:
-      - state: equipped-head-hydrakin
-      - state: equipped-head-unshaded-hydrakin
-        shader: unshaded
   - type: PointLight
     radius: 7 #6->7 Mono
   - type: PressureProtection
@@ -224,7 +220,7 @@
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
   id: ClothingHeadHelmetHardsuitSecurity
-  name: judge's hardsuit helmet
+  name: MP-EVA CSW-15 "Constable" hardsuit helmet
   description: Armored hardsuit helmet for security needs.
   components:
   - type: Sprite
@@ -250,7 +246,7 @@
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
   id: ClothingHeadHelmetHardsuitBrigmedic
-  name: brigmedic hardsuit helmet
+  name: MP-EVA CSW-20 "Enforcer" hardsuit helmet # WOLFGATE(Judges): Judge suit reflavoring.
   description: The lightweight helmet of the brigmedic hardsuit. Protects against viruses, and clowns.
   components:
   - type: Sprite
@@ -277,7 +273,7 @@
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
   id: ClothingHeadHelmetHardsuitWarden
-  name: warden's hardsuit helmet
+  name: MP-EVA CSW-25 "Adjudicator" hardsuit helmet # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
   description: A modified riot helmet. Oddly comfortable.
   components:
   - type: Sprite
@@ -390,7 +386,7 @@
 - type: entity
   parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
   id: ClothingHeadHelmetHardsuitSecurityRed
-  name: overseer's hardsuit helmet
+  name: MP-EVA CSW-30 "Marshal" hardsuit helmet
   description: A specially armoured hardsuit helmet belonging to the Overseer. The TSF markings have been defaced.
   components:
   - type: Sprite

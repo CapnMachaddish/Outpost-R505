@@ -33,6 +33,7 @@ doesn't occur.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Xenoarch/XenoarchEntityTableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenoarch/XenoarchEntityTableTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenoarch/XenoArtifactMissingNodeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenoarch/XenoArtifactMissingNodeTest.cs)
 
 ### Prototypes
 
@@ -59,6 +60,7 @@ doesn't occur.
 - [`Content.Server/Administration/Systems/AdminVerbSystem.cs`](../../../Content.Server/Administration/Systems/AdminVerbSystem.cs)
   - the old artifact system is gone
   - the reworked artifacts use the xenoartifact toolshed commands instead
+- [`Content.Server/Spawners/EntitySystems/ConditionalSpawnerSystem.cs`](../../../Content.Server/Spawners/EntitySystems/ConditionalSpawnerSystem.cs): spawn beside the outermost container, not as a hidden child of a bag
 - [`Content.Server/Toolshed/Commands/XenoArtifacts/XenoArtifactCommands.cs`](../../../Content.Server/Toolshed/Commands/XenoArtifacts/XenoArtifactCommands.cs): wizden's xenoartifact toolshed commands
 - [`Content.Server/Xenoarchaeology/Artifact/RandomArtifactSpriteSystem.cs`](../../../Content.Server/Xenoarchaeology/Artifact/RandomArtifactSpriteSystem.cs): wizden's xenoarch rework
 - [`Content.Server/Xenoarchaeology/Artifact/XAE/Components/XAEChargeBatteryComponent.cs`](../../../Content.Server/Xenoarchaeology/Artifact/XAE/Components/XAEChargeBatteryComponent.cs): wizden's xenoarch rework
@@ -270,13 +272,9 @@ doesn't occur.
   - Goob's proper invisibility, as the old effect had
   - stays examinable, or a Close inspection node can never trigger
 - [`Resources/Prototypes/XenoArch/triggers.yml`](../../../Resources/Prototypes/XenoArch/triggers.yml)
-  - Frontier's goblin blood; no sulfur blood here, Shadekin Blood (DarkBlood) added
+  - Frontier's goblin blood; no sulfur blood here, Shadekin Blood (DarkBlood) and Avali Blood added
   - no Mushroom tag here
   - every hitscan beam counts, since ours aren't reparented onto a laser base
-- [`Resources/ServerInfo/_NF/Guidebook/Science/Xenoarchaeology.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Science/Xenoarchaeology.xml): wizden's rework page with the sector intro from the old Frontier page
-- [`Resources/ServerInfo/Guidebook/Science/AnalysisConsole.xml`](../../../Resources/ServerInfo/Guidebook/Science/AnalysisConsole.xml): wizden's xenoarch rework guidebook page
-- [`Resources/ServerInfo/Guidebook/Science/UnlockingNodes.xml`](../../../Resources/ServerInfo/Guidebook/Science/UnlockingNodes.xml): wizden's xenoarch rework guidebook page
-- [`Resources/ServerInfo/Guidebook/Science/Xenoarchaeology.xml`](../../../Resources/ServerInfo/Guidebook/Science/Xenoarchaeology.xml): wizden's xenoarch rework guidebook page
 - [`Resources/Textures/Objects/Specific/Xenoarchaeology/xeno_artifacts.rsi/`](../../../Resources/Textures/Objects/Specific/Xenoarchaeology/xeno_artifacts.rsi/): Artifact activation state from the wizden xenoarch rework.
 
 <!-- WOLFGATE-GENERATED END -->

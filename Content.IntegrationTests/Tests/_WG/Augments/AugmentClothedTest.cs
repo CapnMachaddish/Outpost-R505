@@ -20,7 +20,7 @@ public sealed class AugmentClothedTest : InteractionTest
     [Test]
     public async Task ClothedArmsTest()
     {
-        var profile = HumanoidCharacterProfile.DefaultWithSpecies("Vulpkanin").WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var profile = HumanoidCharacterProfile.DefaultWithSpecies("Vulpkanin").WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleXion2"),
             [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleXion2"),
@@ -32,7 +32,7 @@ public sealed class AugmentClothedTest : InteractionTest
             var coords = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
             var inventory = SEntMan.System<InventorySystem>();
             foreach (var (slot, item) in new[] { ("jumpsuit", "ClothingUniformJumpsuitColorGrey"), ("gloves", "ClothingHandsGlovesColorBlack"), ("outerClothing", "ClothingOuterVestHazard") })
-                Assert.That(inventory.TryEquip(SPlayer, SEntMan.SpawnEntity(item, coords), slot, true, true), Is.True, slot);
+                Assert.That(inventory.TryEquip(SPlayer, SEntMan.SpawnAttachedTo(item, coords), slot, true, true), Is.True, slot);
             SEntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(SPlayer, profile);
         });
         await RunTicks(10);

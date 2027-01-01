@@ -1,0 +1,28 @@
+# WOLFGATE(Ci): keeps the issue "Tests That Fail by Chance" up to date from the records the test shards upload
+name: Flaky Tests
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+jobs:
+  list:
+    name: Flaky Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Write the list into its issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Tools/_WG/Ci/flaky_tests.py --days 14 --issue

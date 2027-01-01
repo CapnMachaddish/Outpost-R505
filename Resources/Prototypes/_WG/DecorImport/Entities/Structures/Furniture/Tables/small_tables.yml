@@ -33,6 +33,8 @@
   id: CMReinforcedAlmayerBlendNorth
   suffix: north
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables.rsi
     state: reqNtable
@@ -175,6 +177,8 @@
   parent: TableBase
   id: GoonTableEndtableHoney
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: endtablehoney
@@ -255,6 +259,8 @@
   parent: TableBase
   id: GoonTableHibachi
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: hibachi
@@ -303,6 +309,8 @@
   id: GoonTablePodiumWhite
   suffix: table
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: podiumwhite
@@ -329,6 +337,8 @@
   id: GoonTablePodiumWhiteNanotrasen
   suffix: nanotrasen
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: podiumwhite-nt
@@ -355,6 +365,8 @@
   id: GoonTablePodiumWhiteSyndicate
   suffix: syndicate
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: podiumwhite-snd
@@ -381,6 +393,8 @@
   id: GoonTablePodiumWood
   suffix: wood
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: podiumwood
@@ -407,6 +421,8 @@
   id: GoonTablePodiumWoodNanotrasen
   suffix: nanotrasen
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: podiumwood-nt
@@ -433,6 +449,8 @@
   id: GoonTablePodiumWoodSyndicate
   suffix: syndicate
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/small_tables_goonstation.rsi
     state: podiumwood-snd

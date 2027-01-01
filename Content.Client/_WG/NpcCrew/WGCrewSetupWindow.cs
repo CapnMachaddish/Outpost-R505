@@ -400,7 +400,8 @@ public sealed partial class WGCrewSetupWindow : DefaultWindow
         button.TrySelectId(Math.Max(0, choices.IndexOf(selected)));
         SelectOnClick(button);
     }
-    private static float Number(LineEdit edit) => float.TryParse(edit.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : float.NaN;
+    /// <summary>The number in a field, or infinity, which both sides refuse. The server would read NaN as 0.</summary>
+    private static float Number(LineEdit edit) => float.TryParse(edit.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : float.PositiveInfinity;
     private readonly record struct CrewKey(NetEntity Grid, string Group);
     private readonly record struct PendingRequest(int Context, int QueueVersion, string Group, WGCrewSetupAction Action, NetEntity? Grid,
         TimeSpan Sent, WGCrewMission? Settings);

@@ -33,7 +33,8 @@ public sealed partial class WolfmedBodySystem : EntitySystem
     {
         if (_body.GetParentPartAndSlotOrNull(part) is not { } parentSlot
             || !HasComp<BodyPartComponent>(part)
-            || !_body.CanDetachPart(parentSlot.Parent, parentSlot.Slot, part))
+            || !_body.CanDetachPart(parentSlot.Parent, parentSlot.Slot, part)
+            || !MayDetach(part))
             return false;
 
         // DropPart is protected; the amputate event is the public door to it, and it also drops held
@@ -41,5 +42,16 @@ public sealed partial class WolfmedBodySystem : EntitySystem
         var ev = new AmputateAttemptEvent(part);
         RaiseLocalEvent(part, ref ev);
         return _body.GetParentPartOrNull(part) is null;
+    }
+
+    /// <summary>Whether a part's body lets it come off.</summary>
+    public bool MayDetach(EntityUid part)
+    {
+        if (CompOrNull<BodyPartComponent>(part)?.Body is not { } body)
+            return true;
+
+        var ev = new WolfmedDetachAttemptEvent(part);
+        RaiseLocalEvent(body, ref ev);
+        return !ev.Cancelled;
     }
 }

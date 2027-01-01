@@ -16,7 +16,7 @@ namespace Content.IntegrationTests.Tests._WG.ShipCommand;
 [TestFixture]
 public sealed class WGFtlUnrestrictedTest
 {
-    private static readonly ResPath Hull = new("/SharedMaps/_WG/OldVessels/balor.yml");
+    private static readonly ResPath Hull = new("/SharedMaps/_WG/OldVessels/BlackMarket/bastion.yml");
 
     [Test]
     public async Task MassLimitDoesNotHoldAnUnrestrictedGrid()
@@ -64,7 +64,7 @@ public sealed class WGFtlUnrestrictedTest
         await server.WaitAssertion(() =>
         {
             var proto = server.ProtoMan.Index<EntityPrototype>("WGFtlDriveUnrestricted");
-            Assert.That(proto.TryGetComponent<FTLDriveComponent>(out var drive, factory), "The command drive has no FTLDrive.");
+            Assert.That(proto.TryComp<FTLDriveComponent>(out var drive, factory), "The command drive has no FTLDrive.");
             Assert.That(drive!.Range, Is.GreaterThanOrEqualTo(60000f), "The command drive doesn't reach across the 30 km sector.");
             Assert.That(drive.MassAffectedDrive, Is.False, "The command drive's range still shrinks with mass.");
         });

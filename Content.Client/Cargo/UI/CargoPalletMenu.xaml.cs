@@ -40,6 +40,13 @@ public sealed partial class CargoPalletMenu : FancyWindow
         OtherMultiplierLabel.Text = $"{multiplier:0.00}x";
     }
 
+    // WOLFGATE(CargoSales): the row only shows while a company takes a share
+    public void WgSetCompanyCut(int cut)
+    {
+        WgCompanyCutRow.Visible = cut > 0;
+        WgCompanyCutLabel.Text = BankSystemExtensions.ToSpesoString(cut);
+    }
+
     public void SetEnabled(bool enabled)
     {
         AppraiseButton.Disabled = !enabled;

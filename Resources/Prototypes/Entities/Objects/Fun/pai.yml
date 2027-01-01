@@ -76,6 +76,7 @@
       components:
         - SecretStash
   # Einstein Engines - Language begin
+  - type: LanguageSpeaker # WOLFGATE(Synthetics): without it a pAI's languages do nothing until a player is in it
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic # Add individual languages so they can speak in said language for privacy.
@@ -88,8 +89,9 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
-    - RobotTalk
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
+    - Machine
     - DroneTalk
     - Marish
     - Freespeak
@@ -106,8 +108,9 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
-    - RobotTalk
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
+    - Machine
     - DroneTalk
     - Marish
     - Freespeak
@@ -162,8 +165,9 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
-    - RobotTalk
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
+    - Machine
     - DroneTalk
     - Marish
     - Freespeak
@@ -181,8 +185,9 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
-    - RobotTalk
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
+    - Machine
     - DroneTalk
     - Marish
     - Freespeak

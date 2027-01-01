@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Redrawn for Wolfgate by Tools/_WG/FieldOfDreams/art.py from Decals/Flora (flora_grass, flora_bushes, flora_flowers), taken from tgstation (https://github.com/tgstation/tgstation); the tufts drawn by the same script.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "moss1"
+    },
+    {
+      "name": "moss2"
+    },
+    {
+      "name": "moss3"
+    },
+    {
+      "name": "moss4"
+    },
+    {
+      "name": "moss5"
+    },
+    {
+      "name": "moss6"
+    },
+    {
+      "name": "reed1"
+    },
+    {
+      "name": "reed2"
+    },
+    {
+      "name": "reed3"
+    },
+    {
+      "name": "reed4"
+    },
+    {
+      "name": "reed5"
+    },
+    {
+      "name": "reed6"
+    },
+    {
+      "name": "reed7"
+    },
+    {
+      "name": "reed8"
+    },
+    {
+      "name": "fern1"
+    },
+    {
+      "name": "fern2"
+    },
+    {
+      "name": "fern3"
+    },
+    {
+      "name": "fern4"
+    },
+    {
+      "name": "fern5"
+    },
+    {
+      "name": "fern6"
+    },
+    {
+      "name": "fern7"
+    },
+    {
+      "name": "fern8"
+    },
+    {
+      "name": "bluebush1"
+    },
+    {
+      "name": "bluebush2"
+    },
+    {
+      "name": "bluebush3"
+    },
+    {
+      "name": "bluebush4"
+    },
+    {
+      "name": "bluebush5"
+    },
+    {
+      "name": "bluebush6"
+    },
+    {
+      "name": "bluebush7"
+    },
+    {
+      "name": "bluebush8"
+    },
+    {
+      "name": "bluebush9"
+    },
+    {
+      "name": "pinkbush1"
+    },
+    {
+      "name": "pinkbush2"
+    },
+    {
+      "name": "pinkbush3"
+    },
+    {
+      "name": "pinkbush4"
+    },
+    {
+      "name": "pinkbush5"
+    },
+    {
+      "name": "pinkbush6"
+    },
+    {
+      "name": "pinkbush7"
+    },
+    {
+      "name": "pinkbush8"
+    },
+    {
+      "name": "pinkbush9"
+    },
+    {
+      "name": "flower1"
+    },
+    {
+      "name": "flower2"
+    },
+    {
+      "name": "flower3"
+    },
+    {
+      "name": "flower4"
+    },
+    {
+      "name": "flower5"
+    },
+    {
+      "name": "flower6"
+    },
+    {
+      "name": "flower7"
+    },
+    {
+      "name": "flower8"
+    },
+    {
+      "name": "flower9"
+    },
+    {
+      "name": "flower10"
+    },
+    {
+      "name": "tuft1"
+    },
+    {
+      "name": "tuft2"
+    },
+    {
+      "name": "tuft3"
+    },
+    {
+      "name": "tuft4"
+    },
+    {
+      "name": "tuft5"
+    },
+    {
+      "name": "tuft6"
+    },
+    {
+      "name": "tuft7"
+    },
+    {
+      "name": "tuft8"
+    }
+  ]
+}

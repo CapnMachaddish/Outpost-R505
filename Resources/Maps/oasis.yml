@@ -78898,7 +78898,7 @@ entities:
     - type: Transform
       pos: 36.5,50.5
       parent: 2
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 9503
     components:
@@ -146266,7 +146266,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -146371,7 +146371,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -146573,7 +146573,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -146786,7 +146786,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -146891,7 +146891,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -146994,7 +146994,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -147099,7 +147099,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -147204,7 +147204,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING
@@ -147308,7 +147308,7 @@ entities:
 
         [bullet] [bold]Modifications:[/bold] Any design changes must receive prior approval from the Authorizing Entity.
 
-        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or speso equivalent.
+        [bullet] [bold]Remittance:[/bold] As payment for authorization and support services the Shipwright agrees to provide the Authorizing Entity the sum of ___________ in either materials or thaler equivalent.
 
 
         [bold]4. INSPECTION & TESTING

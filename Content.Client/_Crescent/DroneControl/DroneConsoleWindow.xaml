@@ -21,6 +21,8 @@
                 <Button Name="SelectAllBtn" Text="Select All" Margin="2"/>
                 <Button Name="DeselectAllBtn" Text="Clear" Margin="2"/>
             </BoxContainer>
+            <!-- WOLFGATE(Drones): parks the selected drones so a ship can dock with them -->
+            <Button Name="ParkBtn" Text="{Loc 'wg-drone-console-park'}" ToolTip="{Loc 'wg-drone-console-park-tooltip'}" Margin="2"/>
         </BoxContainer>
 
         <!-- Mono - wrap -->

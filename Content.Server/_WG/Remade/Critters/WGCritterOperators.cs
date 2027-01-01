@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -7,6 +8,7 @@ using Content.Server.NPC.HTN.PrimitiveTasks;
 namespace Content.Server._WG.Remade.Critters;
 
 /// <summary>Picks cover for a hider and puts it, where it is, and how close to get on the blackboard.</summary>
+[NumobRequires(typeof(WGHiderComponent))]
 public sealed partial class WGPickCoverOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;
@@ -46,6 +48,7 @@ public sealed partial class WGPickCoverOperator : HTNOperator
 }
 
 /// <summary>Climbs under the picked cover and stays there until the plan is dropped: prey in reach, a hunt order, a wound.</summary>
+[NumobRequires(typeof(WGHiderComponent))]
 public sealed partial class WGHideOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;
@@ -90,6 +93,7 @@ public sealed partial class WGHideOperator : HTNOperator
 }
 
 /// <summary>Picks a spot against a wall for a hugger and puts it, and how close to get, on the blackboard.</summary>
+[NumobRequires(typeof(WGWallHuggerComponent))]
 public sealed partial class WGPickWallOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;
@@ -125,6 +129,7 @@ public sealed partial class WGPickWallOperator : HTNOperator
 }
 
 /// <summary>Stands still until a better plan comes along.</summary>
+[NumobRequires]
 public sealed partial class WGHoldOperator : HTNOperator
 {
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

@@ -29,7 +29,7 @@ public sealed class BorgPowerTest
 
         await server.WaitAssertion(() =>
         {
-            var borg = entMan.SpawnEntity(Borg, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
             Assert.That(entMan.HasComponent<BatteryDrinkerComponent>(borg), "The cyborg cannot drain batteries.");
             Assert.That(entMan.HasComponent<BankAccountComponent>(borg), "The cyborg has no bank account.");
 
@@ -38,7 +38,7 @@ public sealed class BorgPowerTest
             Assert.That(ev.Battery, Is.Null, "A cyborg with no cell answered with a battery.");
 
             // Straight into the container: the chassis is locked, so the slot refuses an insert.
-            var cell = entMan.SpawnEntity(Cell, map.GridCoords);
+            var cell = entMan.SpawnAttachedTo(Cell, map.GridCoords);
             Assert.That(containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true));
 
             ev = new GetDrinkerBatteryEvent();

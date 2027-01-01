@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Shared._WG.Guidebook.Markdown;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
@@ -154,8 +155,7 @@ public sealed class WGSynthManualTest : WolfmedGameTest
             var resources = Server.ResolveDependency<IResourceManager>();
             Assert.That(resources.ContentFileExists(entry.Text), $"{entry.Text} does not exist.");
 
-            using var reader = resources.ContentFileReadText(entry.Text);
-            var text = reader.ReadToEnd();
+            var text = WGGuidePageSource.Read(resources, entry.Text);
             Assert.That(text.TrimStart(), Does.StartWith("<Document>"));
             Assert.That(text.TrimEnd(), Does.EndWith("</Document>"));
 

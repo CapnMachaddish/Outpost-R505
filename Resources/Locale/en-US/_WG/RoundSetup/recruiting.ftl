@@ -2,20 +2,21 @@ wg-round-setup-row-recruiting = Recruiting
 wg-round-setup-row-recruiting-tooltip = This crew is looking for members.
 
 wg-round-setup-scenario-formed = Formed Crew
-wg-round-setup-formed-description = A crew formed mid-round around characters already playing. Nobody respawns or changes gear. Pick up a ship from a member's deed under Your ship.
-wg-round-setup-formed-create = Form a crew
+wg-round-setup-formed-description = A crew formed mid-round around characters already playing. Nobody respawns or changes gear. Pick up a ship from a member's deed under Your Ship.
+wg-round-setup-formed-create = Form a Crew
 wg-round-setup-formed-create-help = You're already in the round, so the crew forms around your current character. Add openings on the Crew page, then invite players or post for crew.
 wg-round-setup-formed-no-ship = This crew has no ship to spawn on yet.
+wg-round-setup-formed-no-ship-lobby = This crew formed during the round and has no ship yet, so you can't spawn with it from the lobby. Ask its leader to pick a ship under Your Ship, or join the round first and then join the crew with that character.
 
 wg-round-setup-live-join-help = You join with the character you're playing now. Your ID, job and gear stay as they are; you get the crew radio (:k) and crew ship access.
 wg-round-setup-live-unavailable = Characters already in the round can only join Formed crews and launched Ship crews.
 
 wg-round-setup-recruiting = Recruiting
 wg-round-setup-recruiting-help = Recruiting crews sit at the top of every crew list with a pulsing border.
-wg-round-setup-recruiting-toggle = Looking for crew
+wg-round-setup-recruiting-toggle = Looking for Crew
 wg-round-setup-recruiting-hidden = Not shown yet. Recruiting needs Public or Request access, late joining on, and a free slot in an opening.
 
-wg-round-setup-posting = Post for crew
+wg-round-setup-posting = Post for Crew
 wg-round-setup-posting-help = Send an in-character open invitation to every player who isn't in a crew. Turns recruiting on. Once every 10 minutes.
 wg-round-setup-posting-placeholder = e.g. Salvage run to the debris field, need two hands and a medic.
 wg-round-setup-posting-send = Post

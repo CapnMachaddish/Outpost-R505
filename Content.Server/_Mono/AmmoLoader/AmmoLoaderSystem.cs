@@ -3,6 +3,7 @@ using Content.Server.DeviceLinking.Systems;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Lua.AmmoLoader;
 using Content.Shared._Mono.AmmoLoader;
+using Content.Shared._WG.AmmoLoader; // WOLFGATE(AmmoLoader)
 using Content.Server._Mono.SpaceArtillery.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceLinking;
@@ -219,7 +220,8 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
         Entity<AmmoLoaderComponent> loader,
         EntityUid artillery,
         EntProtoId ammoPrototypeId,
-        EntityUid? user = null)
+        EntityUid? user = null,
+        bool partUsed = false) // WOLFGATE(AmmoLoader): whether to load a part-used magazine or a full one
     {
         if (!Transform(loader).Anchored)
         {
@@ -249,6 +251,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
                 continue;
             if (AmmoLoaderCapacity.IsEmptyAmmoContainer(EntityManager, contained))
                 continue;
+            if (partUsed != WGAmmoLoaderMagazines.IsPartUsed(EntityManager, contained)) continue; // WOLFGATE(AmmoLoader): from the tile dragged
             ammoEntity = contained;
             break;
         }
@@ -546,7 +549,13 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
 
         EjectEmptyContainers(loader);
 
-        foreach (var ammoEntity in loader.Comp.Container.ContainedEntities.ToArray())
+        // WOLFGATE(AmmoLoader) START: part-used magazines go in first, and a gun that holds one magazine takes just one
+        // It used to swap through them all and keep the last.
+        var oneMagazine = _gun.TryGetGun(artillery, out var gunUid) && HasComp<MagazineAmmoProviderComponent>(gunUid);
+        foreach (var ammoEntity in loader.Comp.Container.ContainedEntities
+                     .OrderByDescending(ammo => WGAmmoLoaderMagazines.IsPartUsed(EntityManager, ammo))
+                     .ToArray())
+        // WOLFGATE END
         {
             if (AmmoLoaderCapacity.IsEmptyAmmoContainer(EntityManager, ammoEntity))
                 continue;
@@ -557,6 +566,7 @@ public sealed partial class AmmoLoaderSystem : EntitySystem
             if (TryTransferSingleAmmo(loader, artillery, ammoEntity))
             {
                 successCount++;
+                if (oneMagazine) break; // WOLFGATE(AmmoLoader): the next one would push this one back out
             }
         }
 

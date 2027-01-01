@@ -19,7 +19,19 @@ public sealed partial class CartridgeComponent : Component
     [DataField]
     public SpriteSpecifier? Icon;
 
-    [AutoNetworkedField]
+    /// <summary>
+    /// WOLFGATE(PdaStorage): storage footprint in GQ. Capacity is checked against this on install.
+    /// </summary>
+    [DataField]
+    public int Size = 8;
+
+    /// <summary>
+    /// WOLFGATE(PdaStorage): preinstalled/built-in program. Excluded from the user storage capacity.
+    /// </summary>
+    [DataField]
+    public bool SystemApp;
+
+    [AutoNetworkedField, DataField] // WOLFGATE(Shards): what is installed stays installed on disk
     public InstallationStatus InstallationStatus = InstallationStatus.Cartridge;
 
     /// <summary>

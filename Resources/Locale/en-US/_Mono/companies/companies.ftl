@@ -1,6 +1,9 @@
 # Admin companies
 
-winter-solstice-description = All three branches of the Trans-Solar Marines Federation fall under the direction of the Federation's unified high command, known as Winter Solstice.
+# WOLFGATE(LoreBook) START: Winter Solstice is the UN programme, not a high command
+# winter-solstice-description = All three branches of the Trans-Solar Marines Federation fall under the direction of the Federation's unified high command, known as Winter Solstice.
+winter-solstice-description = Winter Solstice is the programme that built the UN fleet. Its directorate answers only to the Security Council, and it may attach itself to any unit of the United Nations Trans-Solar Federation.
+# WOLFGATE END
 pdv-highcomm-description = The high ranking officials of the PDV - simply referred to as highcomm by scared rahkshans...
 
 # Core companies

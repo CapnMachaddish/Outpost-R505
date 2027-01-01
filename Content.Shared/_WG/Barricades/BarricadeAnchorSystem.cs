@@ -5,7 +5,7 @@ using Content.Shared.FixedPoint;
 
 namespace Content.Shared._WG.Barricades;
 
-/// <summary>Unanchored barricades take extra damage; folding barricade doors only close while anchored and xenos can't open them.</summary>
+/// <summary>Unanchored barricades take extra damage; folding barricade doors only close while anchored, and xenos and the Remade can't open them.</summary>
 public sealed class BarricadeAnchorSystem : EntitySystem
 {
     public override void Initialize()
@@ -31,7 +31,14 @@ public sealed class BarricadeAnchorSystem : EntitySystem
 
     private void OnBeforeDoorOpened(Entity<RMCOpenOnlyWhenUnanchoredComponent> ent, ref BeforeDoorOpenedEvent args)
     {
-        if (HasComp<XenoComponent>(args.User))
+        if (args.User is { } user && ShutsOut(ent, user))
             args.Cancel();
+    }
+
+    /// <summary>Whether this is a folding barricade that the user can't fold, so it has to climb or break it.</summary>
+    public bool ShutsOut(EntityUid barricade, EntityUid user)
+    {
+        return HasComp<RMCOpenOnlyWhenUnanchoredComponent>(barricade)
+            && (HasComp<XenoComponent>(user) || HasComp<WGBarricadeShutOutComponent>(user));
     }
 }

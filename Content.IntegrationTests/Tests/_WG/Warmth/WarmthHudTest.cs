@@ -53,13 +53,13 @@ public sealed class WarmthHudTest
             SetTiles(pair, ground, Grass, Area(new Vector2i(-4, -4), new Vector2i(12, 12)));
             SetTiles(pair, ground, FloorTile, room);
             foreach (var index in Area(new Vector2i(-1, -1), new Vector2i(3, 3)).Except(room))
-                entMan.SpawnEntity(Wall, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
+                entMan.SpawnAttachedTo(Wall, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
 
-            heater = entMan.SpawnEntity(Heater, new EntityCoordinates(ground, 0.5f, 0.5f));
+            heater = entMan.SpawnAttachedTo(Heater, new EntityCoordinates(ground, 0.5f, 0.5f));
             server.System<SharedPowerReceiverSystem>().SetNeedsPower(heater, false);
             entMan.GetComponent<GasThermoMachineComponent>(heater).TargetTemperature = 308.15f;
             entMan.GetComponent<SpaceHeaterComponent>(heater).Mode = SpaceHeaterMode.Heat;
-            inside = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ground, 2.5f, 2.5f));
+            inside = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, 2.5f, 2.5f));
         });
 
         var viewer = await AttachViewer(pair, ground, new Vector2(8.5f, 8.5f));

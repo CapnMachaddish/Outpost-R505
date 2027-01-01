@@ -86,7 +86,7 @@ public partial class SharedBodySystem
             && !_queryWoundHost.HasComp(body) // WOLFGATE(Wolfmed): GUARD C, Wolfmed's WoundHealingSystem owns part recovery.
             && damage > entity.Comp.MinIntegrity
             && damage <= entity.Comp.IntegrityThresholds[TargetIntegrity.HeavilyWounded]
-            && _queryTargeting.HasComp(body)
+            && TakesLimbHits(body) // WOLFGATE(LimbTargeting): a cyborg aims at limbs and has none
             && !_mobState.IsDead(body))
             Damageable.TryChangeDamage(entity, GetHealingSpecifier(entity), canSever: false, targetPart: GetTargetBodyPart(entity));
     }
@@ -114,7 +114,7 @@ public partial class SharedBodySystem
             // WOLFGATE(Wolfmed) START: only Targeting bodies that are not wound hosts self-heal parts.
             if (part.Body is not { } body
                 || _queryWoundHost.HasComp(body)
-                || !_queryTargeting.HasComp(body))
+                || !TakesLimbHits(body)) // WOLFGATE(LimbTargeting)
                 continue;
 
             part.HealingTimer += elapsed;
@@ -141,7 +141,7 @@ public partial class SharedBodySystem
 
         // If our target has a TargetingComponent, that means they will take limb damage
         // And if their attacker also has one, then we use that part.
-        if (_queryTargeting.TryComp(ent, out var targetEnt))
+        if (_queryTargeting.TryComp(ent, out var targetEnt) && targetEnt.TakesLimbHits) // WOLFGATE(LimbTargeting): or a hit on a cyborg would miss the limb it lacks
         {
             var damage = args.Damage;
             TargetBodyPart? targetPart = null;
@@ -329,22 +329,33 @@ public partial class SharedBodySystem
         var enableIntegrity = _queryWoundHost.HasComp(partEnt.Comp.Body)
             ? Content.Shared._WG.Wolfmed.Consciousness.WolfmedLimbIntegrity.ForEnable(damageable, Prototypes)
             : integrity;
+        // WOLFGATE(Wolfmed) START: a wound host's limb switches off at a share of its own max damage
+        var disableLine = partEnt.Comp.IntegrityThresholds[TargetIntegrity.CriticallyWounded];
+        var enableLine = partEnt.Comp.IntegrityThresholds[partEnt.Comp.EnableIntegrity];
+        if (_queryWoundHost.HasComp(partEnt.Comp.Body))
+            Content.Shared._WG.Wolfmed.Consciousness.WolfmedLimbIntegrity.ScaleLines(EntityManager, partEnt, ref disableLine, ref enableLine);
+        // WOLFGATE END
 
         // KILL the body part
-        if (partEnt.Comp.Enabled && enableIntegrity >= partEnt.Comp.IntegrityThresholds[TargetIntegrity.CriticallyWounded]) // WOLFGATE(Wolfmed): playtest 2
+        if (partEnt.Comp.Enabled && enableIntegrity >= disableLine) // WOLFGATE(Wolfmed): playtest 2, scaled line
         {
             var ev = new BodyPartEnableChangedEvent(false);
             RaiseLocalEvent(partEnt, ref ev);
         }
 
         // LIVE the body part
-        if (!partEnt.Comp.Enabled && enableIntegrity <= partEnt.Comp.IntegrityThresholds[partEnt.Comp.EnableIntegrity] && !severed) // WOLFGATE(Wolfmed): playtest 2
+        if (!partEnt.Comp.Enabled && enableIntegrity <= enableLine && !severed) // WOLFGATE(Wolfmed): playtest 2, scaled line
         {
             var ev = new BodyPartEnableChangedEvent(true);
             RaiseLocalEvent(partEnt, ref ev);
         }
 
+        // WOLFGATE(LimbTargeting): the server owns the limb status; a client losing sight of a body took its limbs for severed
+        if (_net.IsClient)
+            return;
+
         if (_queryTargeting.TryComp(partEnt.Comp.Body, out var targeting)
+            && targeting.TakesLimbHits // WOLFGATE(LimbTargeting)
             && HasComp<MobStateComponent>(partEnt.Comp.Body))
         {
             var newIntegrity = GetIntegrityThreshold(partEnt.Comp, integrity.Float(), severed);
@@ -359,6 +370,9 @@ public partial class SharedBodySystem
 
                 Dirty(partEnt.Comp.Body.Value, targeting);
             }
+
+            WgShowZones(partEnt, targeting, severed); // WOLFGATE(LimbTargeting): the worst of the limbs sharing a zone
+
             // Revival events are handled by the server, so we end up being locked to a network event.
             // I hope you like the _net.IsServer, Remuchi :)
             if (_net.IsServer)
@@ -391,6 +405,7 @@ public partial class SharedBodySystem
 
         // Hardcoded shitcode for Groin :)
         result[TargetBodyPart.Groin] = result[TargetBodyPart.Torso];
+        WgShareZones(entityUid, result); // WOLFGATE(LimbTargeting): the worst of the limbs sharing a zone
 
         return result;
     }

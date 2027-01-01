@@ -152,14 +152,14 @@ public sealed class TraderShipTest
         {
             mapSys.SetTile(gridUid, map.Grid.Comp, new Vector2i(0, -1), map.Tile.Tile);
 
-            var trader = entMan.SpawnEntity(DealerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            entMan.SpawnEntity(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            var trader = entMan.SpawnAttachedTo(DealerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
 
             var comp = entMan.GetComponent<TraderComponent>(trader);
             traderSys.RefreshTable((trader, comp));
             Assert.That(comp.Table, Is.Not.Null, "The trader should have found its table.");
 
-            var idCard = entMan.SpawnEntity(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            var idCard = entMan.SpawnAttachedTo(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
             Assert.That(traderSys.GetZoneItems((trader, comp)), Does.Contain(idCard),
                 "The card should start on the table.");
 
@@ -194,7 +194,7 @@ public sealed class TraderShipTest
                 "The hosted listing should have been torn down with the conversation.");
 
             // The salesman hosts a console too, for the sale rules it buys under.
-            var salesman = entMan.SpawnEntity(SalesmanProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            var salesman = entMan.SpawnAttachedTo(SalesmanProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
             var used = entMan.GetComponent<TraderUsedShipsComponent>(salesman);
             Assert.That(shipyardSys.TryHostConsole(salesman, used.Console, out _), Is.True,
                 "The salesman should be able to host the console it buys under.");
@@ -236,11 +236,11 @@ public sealed class TraderShipTest
             mapSys.SetTile(gridUid, map.Grid.Comp, new Vector2i(0, -1), map.Tile.Tile);
             mapSys.SetTile(gridUid, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
 
-            trader = entMan.SpawnEntity(DealerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            entMan.SpawnEntity(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            trader = entMan.SpawnAttachedTo(DealerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
 
             mindSys.WipeMind(session.ContentData()?.Mind);
-            customer = entMan.SpawnEntity(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            customer = entMan.SpawnAttachedTo(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
             var mind = mindSys.CreateMind(session.UserId).Owner;
             mindSys.TransferTo(mind, customer);
         });
@@ -255,8 +255,8 @@ public sealed class TraderShipTest
             var comp = entMan.GetComponent<TraderComponent>(trader);
             traderSys.RefreshTable((trader, comp));
 
-            entMan.SpawnEntity(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
-            voucher = entMan.SpawnEntity(VoucherProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            entMan.SpawnAttachedTo(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            voucher = entMan.SpawnAttachedTo(VoucherProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
 
             Assert.That(traderSys.TryStartConversation((trader, comp), customer), Is.True,
                 "The dealer should have started talking.");
@@ -344,7 +344,7 @@ public sealed class TraderShipTest
         // The customer puts their own card down; the dealer carries on by itself.
         await server.WaitPost(() =>
         {
-            var idCard = entMan.SpawnEntity(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            var idCard = entMan.SpawnAttachedTo(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
             entMan.EnsureComponent<IdCardOwnerComponent>(idCard).UserId = session.UserId;
         });
 
@@ -400,18 +400,18 @@ public sealed class TraderShipTest
             // Deeds write a sector shuttle record; the host component gives it somewhere to go.
             entMan.EnsureComponent<StationSectorServiceHostComponent>(entMan.Spawn());
 
-            trader = entMan.SpawnEntity(DealerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            entMan.SpawnEntity(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            trader = entMan.SpawnAttachedTo(DealerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
 
             mindSys.WipeMind(session.ContentData()?.Mind);
-            customer = entMan.SpawnEntity(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            customer = entMan.SpawnAttachedTo(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
             var mind = mindSys.CreateMind(session.UserId).Owner;
             mindSys.TransferTo(mind, customer);
 
             var vessel = protoMan.Index<VesselPrototype>(VesselProto);
             Assert.That(mapLoader.TryLoadGrid(map.MapId, vessel.ShuttlePath, out var ship, offset: new Vector2(60, 0)), Is.True);
 
-            idCard = entMan.SpawnEntity(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            idCard = entMan.SpawnAttachedTo(IdProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
             entMan.EnsureComponent<IdCardOwnerComponent>(idCard).UserId = session.UserId;
             Assert.That(shipyardSys.TryAssignDeed(ship!.Value.Owner, idCard, session, vessel), Is.True, "The card should hold a deed.");
         });
@@ -524,12 +524,12 @@ public sealed class TraderShipTest
 
             // Somewhere over the hull, or grid traversal drops the marker onto the map instead.
             var deck = entMan.GetComponent<MapGridComponent>(shuttle).LocalAABB.Center;
-            var marker = entMan.SpawnEntity(CashProto, new EntityCoordinates(shuttle, deck));
+            var marker = entMan.SpawnAttachedTo(CashProto, new EntityCoordinates(shuttle, deck));
             metaSys.SetEntityName(marker, MarkerName);
             Assert.That(MarkersAboard(entMan, shuttle), Is.EqualTo(1),
                 "The marker should be aboard before the ship is bought back.");
 
-            console = entMan.SpawnEntity(ConsoleProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            console = entMan.SpawnAttachedTo(ConsoleProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
             appraisal = shipyardSys.GetShipAppraisal(shuttle);
             Assert.That(appraisal, Is.GreaterThan(0), "The vessel should appraise for something.");
         });
@@ -661,7 +661,7 @@ public sealed class TraderShipTest
             entMan.EnsureComponent<VesselComponent>(shuttle).VesselId = VesselProto;
             var deck = entMan.GetComponent<MapGridComponent>(shuttle).LocalAABB.Center;
             // Not cash: the sale teleports preserve-on-sale items (cash, IDs) off the hull first.
-            var marker = entMan.SpawnEntity(MarkerProto, new EntityCoordinates(shuttle, deck));
+            var marker = entMan.SpawnAttachedTo(MarkerProto, new EntityCoordinates(shuttle, deck));
             metaSys.SetEntityName(marker, MarkerName);
 
             // Dent the marker so the copy has damage to keep.
@@ -684,7 +684,7 @@ public sealed class TraderShipTest
             var shuttleComp = entMan.GetComponent<ShuttleComponent>(shuttle);
             Assert.That(shuttleSys.TryFTLDock(shuttle, shuttleComp, dockGrid), Is.True, "The ship should dock to the station hull.");
 
-            console = entMan.SpawnEntity(ConsoleProto, new EntityCoordinates(dockGrid, 0.5f, 0.5f));
+            console = entMan.SpawnAttachedTo(ConsoleProto, new EntityCoordinates(dockGrid, 0.5f, 0.5f));
             listingsBefore = marketSys.Listings.Count;
         });
 
@@ -704,7 +704,7 @@ public sealed class TraderShipTest
                 $"Nothing on a stock hull should need carrying: {string.Join(", ", leftover.Select(uid => entMan.ToPrettyString(uid).ToString()))}");
 
             // A mindless borg rides along with the hull, the way it would through the console.
-            var borg = entMan.SpawnEntity(BorgProto, new EntityCoordinates(shuttle, deck));
+            var borg = entMan.SpawnAttachedTo(BorgProto, new EntityCoordinates(shuttle, deck));
             metaSys.SetEntityName(borg, BorgName);
             Assert.That(marketSys.GetUnsavableAboard(shuttle), Does.Contain(borg),
                 "The borg should be listed for carrying.");

@@ -12,6 +12,10 @@ public sealed partial class AffectableByWeedsComponent : Component
     [DataField, AutoNetworkedField]
     public bool OnFriendlyWeeds;
 
+    /// <summary>Strongest healing among friendly weeds underfoot.</summary>
+    [AutoNetworkedField]
+    public float WeedHealingMultiplier = 1f;
+
     [DataField, AutoNetworkedField]
     public bool OnXenoSlowResin;
 

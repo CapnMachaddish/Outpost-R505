@@ -48,7 +48,7 @@ public sealed class WolfmedSutureTiersTest : WolfmedGameTest
             s.SetAir(map.MapUid, true);
             var healing = SEntMan.System<WoundHealingSystem>();
             var bleeding = SEntMan.System<WoundBleedingSystem>();
-            var medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var removed = new FixedPoint2[3];
             var severity = new FixedPoint2[3];
@@ -56,13 +56,13 @@ public sealed class WolfmedSutureTiersTest : WolfmedGameTest
             var items = new[] { Medicated, Plain, Makeshift };
             for (var i = 0; i < items.Length; i++)
             {
-                var patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                var patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 var arm = Cut(s, patient, medic);
                 var wound = Wound(arm);
                 var before = SEntMan.GetComponent<WoundComponent>(wound).Severity;
                 var rate = bleeding.GetPartRate(arm);
 
-                var item = SEntMan.SpawnEntity(items[i], map.GridCoords);
+                var item = SEntMan.SpawnAttachedTo(items[i], map.GridCoords);
                 var component = SEntMan.GetComponent<HealingComponent>(item);
                 Assert.That(healing.TryApplyHealing(patient, arm, (item, component), medic, out var healed, out _), Is.True,
                     $"{items[i]} did nothing for a cut.");
@@ -100,10 +100,10 @@ public sealed class WolfmedSutureTiersTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.SetAir(map.MapUid, true);
-            var plainMedic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var makeshiftMedic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var clean = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var dirty = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var plainMedic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var makeshiftMedic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var clean = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var dirty = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             cleanWound = Wound(Cut(s, clean, plainMedic));
             dirtyWound = Wound(Cut(s, dirty, makeshiftMedic));
             Assert.That(Contamination(cleanWound), Is.EqualTo(1f));
@@ -157,7 +157,7 @@ public sealed class WolfmedSutureTiersTest : WolfmedGameTest
     /// <summary>Puts the item in the medic's hand, aims at the left arm and clicks the patient with it.</summary>
     private bool Use(EntityUid medic, EntityUid patient, string id, TestMapData map)
     {
-        var item = SEntMan.SpawnEntity(id, map.GridCoords);
+        var item = SEntMan.SpawnAttachedTo(id, map.GridCoords);
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(medic, item), Is.True);
         SEntMan.GetComponent<TargetingComponent>(medic).Target = TargetBodyPart.LeftArm;
         var click = new AfterInteractEvent(medic, item, patient, map.GridCoords, canReach: true);

@@ -1,15 +1,14 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Encounters.Components;
+using Content.Server._WG.Encounters.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Station.Components;
 using Content.Shared._Mono.Company;
-using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.SectorControl;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Station.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -26,6 +25,7 @@ public sealed partial class WGSectorActivitySystem : EntitySystem
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGSectorTerritorySystem _territory = default!;
+    [Dependency] private WGPlayerShipSystem _playerShips = default!;
 
     private static readonly TimeSpan ScanInterval = TimeSpan.FromSeconds(60);
 
@@ -163,7 +163,7 @@ public sealed partial class WGSectorActivitySystem : EntitySystem
         return ships;
     }
 
-    /// <summary>The grids on a map with a living, non-ghost player aboard, leaving out encounter ships and stations without a deed.</summary>
+    /// <summary>The grids on a map with a living, non-ghost player aboard, leaving out encounter ships, stations and unclaimed debris.</summary>
     public HashSet<EntityUid> CrewedShips(MapId map)
     {
         var ships = new HashSet<EntityUid>();
@@ -175,7 +175,7 @@ public sealed partial class WGSectorActivitySystem : EntitySystem
         {
             if (xform.MapID != map || xform.GridUid is not { } grid || grid == xform.MapUid
                 || HasComp<GhostComponent>(uid) || _mobs.IsDead(uid) || HasComp<WGEncounterGridComponent>(grid)
-                || HasComp<StationMemberComponent>(grid) && !HasComp<ShuttleDeedComponent>(grid))
+                || !_playerShips.IsPlayerShip(grid))
                 continue;
 
             ships.Add(grid);
@@ -244,10 +244,10 @@ public sealed partial class WGSectorActivitySystem : EntitySystem
             && faction.NeutralStations.Any(id => string.Equals(id, station.Id, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>Whether a grid is a station: a station member without a deed, or a grid that becomes one.</summary>
+    /// <summary>Whether a grid is a station; see <see cref="WGPlayerShipSystem.IsStation"/>.</summary>
     private bool IsStation(EntityUid grid)
     {
-        return HasComp<StationMemberComponent>(grid) && !HasComp<ShuttleDeedComponent>(grid) || HasComp<BecomesStationComponent>(grid);
+        return _playerShips.IsStation(grid);
     }
 
     /// <summary>

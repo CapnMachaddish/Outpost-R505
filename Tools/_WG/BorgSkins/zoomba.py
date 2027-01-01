@@ -18,6 +18,7 @@ FOLDER = 'modular_nova/modules/borgs/icons'
 SOURCE = 'https://github.com/Aphelion-Moon/Meridian-Rift/blob/{sha}/{folder}/{file}'
 PARENTS = {'generic': 'BorgChassisGeneric', 'engineering': 'BorgChassisEngineer', 'mining': 'BorgChassisMining',
            'janitor': 'BorgChassisJanitor', 'medical': 'BorgChassisMedical', 'service': 'BorgChassisService'}
+TEMPLATE = 'WGBorgZoomba'  # the inventory template that puts a hat on top of the disc (inventory.yml)
 
 # (sheet, icon state, folder and ID part, borg type, chassis name).
 SKINS = [('robots.dmi', 'zoomba_standard', 'Standard', 'generic', 'Zoomba cyborg')]
@@ -60,7 +61,8 @@ def main():
         path = rsi.relative_to(ROOT / 'Resources/Textures').as_posix()
         subtypes.append(f'- type: borgSubtype\n  id: {subtype}\n  parentBorgType: {borg_type}\n'
                         f'  spritePath: {path}\n  dummyPrototype: {dummy}\n\n'
-                        f'- type: wgBorgSkin\n  id: {subtype}\n  animated: true\n  walks: true\n')
+                        f'- type: wgBorgSkin\n  id: {subtype}\n  animated: true\n  walks: true\n'
+                        f'  inventoryTemplate: {TEMPLATE}\n')
         chassis.append(f'- type: entity\n  id: {dummy}\n  parent: {PARENTS[borg_type]}\n'
                        f'  categories: [ HideSpawnMenu ]\n  components:\n  - type: BorgSwitchableSubtype\n'
                        f'    borgSubtype: {subtype}\n')

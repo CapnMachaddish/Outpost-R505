@@ -1,9 +1,8 @@
-using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
+using Content.Server._WG.Performance;
 using Robust.Shared.ContentPack;
-using Robust.Shared.EntitySerialization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -23,28 +22,13 @@ public sealed partial class WGPlanetPoiSystem
     /// <summary>Reads and parses a map file on the thread pool; null if it is missing or isn't one document.</summary>
     private Task<MappingDataNode?> ReadMapAsync(ResPath path)
     {
-        var rooted = path.ToRootedPath();
-        return Task.Run(() =>
-        {
-            TextReader reader;
-            if (_resources.UserData.Exists(rooted))
-                reader = _resources.UserData.OpenText(rooted);
-            else if (_resources.TryContentFileRead(rooted, out var stream))
-                reader = new StreamReader(stream);
-            else
-                return null;
-
-            using (reader)
-            {
-                var documents = DataNodeParser.ParseYamlStream(reader).ToArray();
-                return documents.Length == 1 ? (MappingDataNode?) documents[0].Root : null;
-            }
-        });
+        return WGGridFileReader.ReadAsync(_resources, path);
     }
 
     /// <summary>
-    /// Loads a single-grid map file onto a map, as the loader's own TryLoadGrid does, with the parsing off the main thread.
-    /// A <paramref name="whole"/> grid is kept in one piece however many islands it has.
+    /// Loads a single-grid map file onto a map that isn't initialised yet, as the loader's own TryLoadGrid does, with the
+    /// parsing off the main thread and the entities within the generation budget. A <paramref name="whole"/> grid is kept
+    /// in one piece however many islands it has.
     /// </summary>
     private async Task<Entity<MapGridComponent>?> LoadGridAsync(MapId map, ResPath path, bool whole = false)
     {
@@ -61,23 +45,46 @@ public sealed partial class WGPlanetPoiSystem
             ? await Task.Run(() => TakePlainEntities(data, ((ValueDataNode) grids[0]).Value))
             : new List<DeferredSpawn>();
 
-        var options = new MapLoadOptions { MergeMap = map, ExpectedCategory = FileCategory.Grid };
-        LoadResult? result;
-        using (_preload.Time($"loading {path}, {deferred.Count} spawned after"))
-        {
-            if (!_loader.TryLoadGeneric(data, path.ToString(), out result, options))
-                return null;
-        }
+        if (await StepGridAsync(data, path) is not { } load)
+            return null;
 
-        if (result.Grids.Count != 1)
+        var (staging, grid) = load;
+        if (!_maps.TryGetMap(map, out var target))
         {
-            _loader.Delete(result);
+            Del(staging);
             return null;
         }
 
-        var grid = result.Grids.Single();
+        _transform.SetCoordinates(grid.Owner, new EntityCoordinates(target.Value, Transform(grid.Owner).LocalPosition));
+        Del(staging);
         await SpawnDeferredAsync(grid.Owner, deferred);
         return TerminatingOrDeleted(grid.Owner) ? null : grid;
+    }
+
+    /// <summary>
+    /// Builds a parsed grid file on a new paused map that isn't initialised, within the generation budget. Null if it
+    /// failed, with nothing left of it, or if the round was restarted meanwhile.
+    /// </summary>
+    private async Task<(EntityUid Map, Entity<MapGridComponent> Grid)?> StepGridAsync(MappingDataNode data, ResPath path)
+    {
+        await _preload.Breathe();
+        var load = _loader.BeginLoadGrid(data, path.ToString());
+        while (true)
+        {
+            bool done;
+            using (_preload.Time($"a step of loading {path}"))
+                done = _loader.StepLoad(load, _preload.GenerationLeft());
+
+            if (done)
+                return load.Grid is { } grid ? (load.Map, grid) : null;
+
+            await _preload.NextTick();
+            if (!TerminatingOrDeleted(load.Map))
+                continue;
+
+            _loader.AbortLoad(load);
+            return null;
+        }
     }
 
     /// <summary>An entity left out of a map load, to spawn after it: one saved with nothing but where it stands.</summary>
@@ -232,7 +239,7 @@ public sealed partial class WGPlanetPoiSystem
             if (TerminatingOrDeleted(grid))
                 return;
 
-            var spawned = Spawn(proto, new EntityCoordinates(grid, position));
+            var spawned = SpawnAttachedTo(proto, new EntityCoordinates(grid, position));
             if (rotation != Angle.Zero)
                 _transform.SetLocalRotation(spawned, rotation);
         }

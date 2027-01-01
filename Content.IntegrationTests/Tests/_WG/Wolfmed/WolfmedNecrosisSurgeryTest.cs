@@ -145,7 +145,7 @@ public sealed class WolfmedNecrosisSurgeryTest : WolfmedGameTest
             var part = SEntMan.System<SharedBodySystem>().GetBodyChildrenOfType(body, type).First().Id;
             Assert.That(SEntMan.System<WolfmedNecrosisSystem>().MakeNecrotic(part), Is.Not.Null, "the part did not die.");
 
-            var machine = SEntMan.SpawnEntity("WolfmedTestAutodoc", map.GridCoords);
+            var machine = SEntMan.SpawnAttachedTo("WolfmedTestAutodoc", map.GridCoords);
             pod = (machine, SEntMan.GetComponent<AutodocComponent>(machine));
             Assert.That(SEntMan.System<AutodocSystem>().TryInsert(pod, body), Is.True);
         });
@@ -161,8 +161,8 @@ public sealed class WolfmedNecrosisSurgeryTest : WolfmedGameTest
 
     private (EntityUid Body, EntityUid Surgeon) Setup(EntityCoordinates coordinates)
     {
-        var body = SEntMan.SpawnEntity("MobVulpkanin", coordinates);
-        var surgeon = SEntMan.SpawnEntity("MobHuman", coordinates);
+        var body = SEntMan.SpawnAttachedTo("MobVulpkanin", coordinates);
+        var surgeon = SEntMan.SpawnAttachedTo("MobHuman", coordinates);
         // The test map is vacuum; the patient and the surgeon are not what is being tested.
         foreach (var mob in new[] { body, surgeon })
         {
@@ -185,7 +185,7 @@ public sealed class WolfmedNecrosisSurgeryTest : WolfmedGameTest
             var hands = SEntMan.System<SharedHandsSystem>();
             foreach (var held in hands.EnumerateHeld(surgeon).ToList())
                 SEntMan.DeleteEntity(held);
-            var item = SEntMan.SpawnEntity(tool, SEntMan.GetComponent<TransformComponent>(surgeon).Coordinates);
+            var item = SEntMan.SpawnAttachedTo(tool, SEntMan.GetComponent<TransformComponent>(surgeon).Coordinates);
             Assert.That(hands.TryPickupAnyHand(surgeon, item, checkActionBlocker: false), Is.True, $"the surgeon cannot hold the {tool}.");
 
             var chosen = new SurgeryStepChosenBuiMsg(SEntMan.GetNetEntity(part), surgery, step, false)

@@ -1,0 +1,278 @@
+- type: entity
+  abstract: true
+  id: WGBaseLawbringerUpgrade
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+    layers:
+    - state: screen
+      shader: unshaded
+    - state: icon
+      color: "#FF7777"
+  - type: Item
+    size: Small
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+
+- type: entity
+  id: WGLawbringerUpgradeRapidFire
+  parent: WGBaseLawbringerUpgrade
+  components:
+  - type: WGLawbringerUpgrade
+    mode: WGLawbringerRapidFire
+
+- type: entity
+  id: WGLawbringerUpgradeScatterShot
+  parent: WGBaseLawbringerUpgrade
+  components:
+  - type: WGLawbringerUpgrade
+    mode: WGLawbringerScatterShot
+
+- type: entity
+  id: WGLawbringerUpgradeDoubleWhammy
+  parent: WGBaseLawbringerUpgrade
+  components:
+  - type: WGLawbringerUpgrade
+    mode: WGLawbringerDoubleWhammy
+
+- type: latheRecipePack
+  id: WGLawbringerStatic
+  recipes:
+  - WGLawbringer
+  - WGLawbringerUpgradeScatterShot
+  - WGLawbringerUpgradeDoubleWhammy
+  - WGLawbringerUpgradeRapidFire
+
+- type: latheRecipe
+  id: WGLawbringer
+  result: WeaponEnergyGunLawbringer
+  categories:
+  - Weapons
+  - Energy
+  completetime: 5
+  entities:
+    MonolithicCrystalMedium: 1
+  materials:
+    Plasma: 1000
+    Plasteel: 500
+    Plastitanium: 300
+    Copper: 200
+
+- type: latheRecipe
+  id: WGLawbringerUpgradeScatterShot
+  result: WGLawbringerUpgradeScatterShot
+  categories:
+  - Attachments
+  completetime: 10
+  entities:
+    MonolithicCrystalSmall: 1
+  materials:
+    Plasteel: 1000
+    Plasma: 500
+
+- type: latheRecipe
+  id: WGLawbringerUpgradeDoubleWhammy
+  result: WGLawbringerUpgradeDoubleWhammy
+  categories:
+  - Attachments
+  completetime: 15
+  entities:
+    MonolithicCrystalMedium: 1
+  materials:
+    Plasteel: 2000
+    Uranium: 500
+    Plasma: 500
+
+- type: latheRecipe
+  id: WGLawbringerUpgradeRapidFire
+  result: WGLawbringerUpgradeRapidFire
+  categories:
+  - Attachments
+  completetime: 20
+  entities:
+    MonolithicCrystalLarge: 1
+  materials:
+    Plasteel: 2000
+    Plasma: 2000
+    Uranium: 1000
+
+# WGLawbringerModeSystem applies these rates only while the mode is selected.
+- type: selectableAmmo
+  id: WGLawbringerRapidFire
+  desc: wg-lawbringer-rapid-fire-desc
+  icon:
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    state: omnilaser_greyscale
+  iconColor: "#FFD43B"
+  color: "#FFD43B"
+  protoId: WGBulletLawbringerRapidFire
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Rapid_Fire.wav
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail.ogg
+  fireRate: 8.5
+  fireCost: 75
+
+- type: selectableAmmo
+  id: WGLawbringerScatterShot
+  desc: wg-lawbringer-scatter-shot-desc
+  icon:
+    sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    state: heavylaser-wide
+  color: "#B66BFF"
+  protoId: WGBulletLawbringerScatterShot
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Scatter_Shot.wav
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+  fireRate: 1.5
+  fireCost: 150
+
+- type: selectableAmmo
+  id: WGLawbringerDoubleWhammy
+  desc: wg-lawbringer-double-whammy-desc
+  icon:
+    sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    state: heavylaser-narrow
+  color: "#32FFD2"
+  protoId: WGBulletLawbringerDoubleWhammy
+  soundSelect: /Audio/_WG/Weapons/Guns/Lawbringer/Double_Whammy.wav
+  flags: [ChangeWeaponFireCost, ChangeWeaponFireSound]
+  soundGunshot:
+    path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/chemrail.ogg
+  fireRate: 1.5
+  fireCost: 100
+
+- type: entity
+  id: WGBulletLawbringerRapidFire
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#FFD43BBB"
+      shader: unshaded
+    - state: piercing
+      scale: 2, 1
+      color: "#FFD43B"
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.36, 0.28
+      offset: 0, -0.07
+      color: "#FFD43B"
+      shader: unshaded
+  - type: PointLight
+    color: "#FFD43B"
+    radius: 1.6
+    energy: 3
+  - type: Tracer
+    color: "#FFD43BFF"
+    length: 5
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 16
+        Heat: 4
+    armorPenetration: 0.1
+
+- type: entity
+  id: WGBulletLawbringerScatterPellet
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#B66BFFBB"
+      shader: unshaded
+    - state: piercing
+      scale: 1.8, 1
+      color: "#B66BFF"
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.36, 0.28
+      offset: 0, -0.07
+      color: "#B66BFF"
+      shader: unshaded
+  - type: PointLight
+    color: "#B66BFF"
+    radius: 1.2
+    energy: 2
+  - type: Tracer
+    color: "#B66BFFFF"
+    length: 4
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 7
+        Heat: 2
+
+- type: entity
+  id: WGBulletLawbringerScatterShot
+  parent: WGBulletLawbringerScatterPellet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Ammo
+  - type: ProjectileSpread
+    proto: WGBulletLawbringerScatterPellet
+    count: 5
+    spread: 20
+
+- type: entity
+  id: WGBulletLawbringerTwinRound
+  parent: BaseBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#32FFD2BB"
+      shader: unshaded
+    - state: piercing
+      scale: 2.4, 1
+      color: "#32FFD2"
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.36, 0.28
+      offset: 0, -0.07
+      color: "#32FFD2"
+      shader: unshaded
+  - type: PointLight
+    color: "#32FFD2"
+    radius: 1.6
+    energy: 3
+  - type: Tracer
+    color: "#32FFD2FF"
+    length: 4
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 20
+        Heat: 5
+
+- type: entity
+  id: WGBulletLawbringerDoubleWhammy
+  parent: WGBulletLawbringerTwinRound
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Ammo
+  - type: ProjectileSpread
+    proto: WGBulletLawbringerTwinRound
+    count: 2
+    spread: 6

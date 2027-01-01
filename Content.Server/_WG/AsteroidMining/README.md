@@ -59,7 +59,8 @@ asteroids instead: plain rock with no ore, but the same gas deposits, anomaly ro
   rocks one by one is slower than chewing through tile asteroids was. Holding the rock past the red line (heat 85%) for 2 s blows it up: 35% of the mass survives, the blast grows
   with plasma, and the lasers can't fire for 10 s. Weapons and explosions shatter a rock for a tenth of its mass once
   it has taken its `shatterDamage` (about 530 per vein), so an Apollo or M25 can break a rock in a pinch, but slowly and for
-  far less ore than a mining laser. Past 60% crack progress the rock shakes; when it breaks, `WGAsteroidCrackEffect` draws a
+  far less ore than a mining laser. Rocks are `StructuralInorganic` with `Metallic` resistances, so a ship gun's
+  Structural damage counts at half: an M25 shot does about 180, a small rock takes about 44 of them. Past 60% crack progress the rock shakes; when it breaks, `WGAsteroidCrackEffect` draws a
   flash, a shockwave, small tumbling shards and a dust cloud, and fragments fly apart before the grids' damping
   settles them. Anything else on a cracked asteroid's grid, players included, is left floating where it was.
 - **Hand mining:** `WGAsteroidBoulder` is a pullable chunk of 2-4 veins. Pull it aboard and break it with a pickaxe,
@@ -72,8 +73,11 @@ asteroids instead: plain rock with no ore, but the same gas deposits, anomaly ro
   running inward and an aura round the ore that tightens; after 0.4 s plus 0.03 s per metre it flies into storage.
   Its sprite has `off`, `on` and an unshaded `glow` state, switched by `WGOreMagnetVisuals.Active`.
 - **Sound:** each laser loops a hum while it fires (`mining_laser_heavy.ogg`, `mining_laser_light.ogg`, synthesised by
-  `Tools/_WG/AsteroidMining/gen_laser_hum.py`): a deep rumbling drone for the M40, a higher, lighter one for the M12.
+  a script that is not in the repository): a deep rumbling drone for the M40, a higher, lighter one for the M12.
   It plays on each client, and its pitch climbs with the rock's heat so the window can be found by ear.
+- **Claiming:** a rock or wreck claimed with a banner (`GridClaimerSystem.Debris`) leaves its world chunk, so it isn't
+  unloaded, and gets an atmosphere that the atmos devices already on it join. Once no banner claims it, it belongs to
+  the chunk it is in then. Grid cleanup (Cleanup module) leaves claimed grids alone too.
 - **Getting one:** cargo sells both as flatpacks under Shuttle (M12 2,500, M40 7,500). Their boards are in the cargo
   board pack and cost real materials; the M12 unlocks with Salvage Equipment, next to the M25, and mounts on a light
   energy hardpoint; the M40 unlocks with Mass Excavation and needs a heavy one.
@@ -102,7 +106,9 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
 
 ### Server
 
+- [`Content.Server/_WG/AsteroidMining/AtmosphereSystem.WGClaim.cs`](AtmosphereSystem.WGClaim.cs)
 - [`Content.Server/_WG/AsteroidMining/DebrisFeaturePlacerSystem.Asteroids.cs`](DebrisFeaturePlacerSystem.Asteroids.cs)
+- [`Content.Server/_WG/AsteroidMining/GridClaimerSystem.Debris.cs`](GridClaimerSystem.Debris.cs)
 - [`Content.Server/_WG/AsteroidMining/WGAsteroidClusterComponent.cs`](WGAsteroidClusterComponent.cs)
 - [`Content.Server/_WG/AsteroidMining/WGAsteroidGridComponent.cs`](WGAsteroidGridComponent.cs)
 - [`Content.Server/_WG/AsteroidMining/WGAsteroidSystem.cs`](WGAsteroidSystem.cs)
@@ -153,8 +159,10 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/AsteroidMining/AsteroidMiningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/AsteroidMiningTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/AsteroidMining/ClaimedRockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/ClaimedRockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AsteroidMining/CockpitMiningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/CockpitMiningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AsteroidMining/OreMagnetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/OreMagnetTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/AsteroidMining/WGAsteroidRockDamageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/WGAsteroidRockDamageTest.cs)
 
 ### Prototypes
 
@@ -208,7 +216,14 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
   - drawn once per grid inside the loop; drawn once after it instead
   - per-grid draws moved out of the loop, so its grids batch into one draw call
   - docks draw over their grid's queued outline
-- [`Content.Server/Atmos/EntitySystems/AutomaticAtmosSystem.cs`](../../Atmos/EntitySystems/AutomaticAtmosSystem.cs): asteroid rocks are airless; atmos per rock grid is wasted work
+- [`Content.Server/_Mono/GridClaimer/ClaimableGridComponent.cs`](../../_Mono/GridClaimer/ClaimableGridComponent.cs): a grid a world chunk owned goes back to one when nobody claims it any more
+- [`Content.Server/_Mono/GridClaimer/GridClaimerSystem.cs`](../../_Mono/GridClaimer/GridClaimerSystem.cs)
+  - a claimed grid is never collected with its chunk
+  - adding the banner first made Claimed true, so the rock stayed its chunk's and was unloaded
+  - hand the rock back to its chunk; an ownerless OwnedDebris was never unloaded
+- [`Content.Server/Atmos/EntitySystems/AutomaticAtmosSystem.cs`](../../Atmos/EntitySystems/AutomaticAtmosSystem.cs)
+  - asteroid rocks are airless; atmos per rock grid is wasted work
+  - a claimed rock is someone's base
 - [`Content.Server/Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs`](../../Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs)
   - drifting rocks left a stale key per move
   - a placing handler may swap the debris
@@ -216,6 +231,7 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
   - pulls only ore it can see, with an arc and aura, and a new sprite
   - the field's cyan, to match the new sprite and pull arc
   - on and off states while switched on and powered
+  - taking the magnet apart drops its ore instead of deleting it
 - [`Resources/Prototypes/_Mono/Shipyard/Civilian/caracara.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/caracara.yml): fitted with the M40 mining laser in place of the Apollo
 - [`Resources/Prototypes/_Mono/Shipyard/Civilian/noble.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/noble.yml): M12 mining lasers in place of the mining pulsers
 - [`Resources/Prototypes/_Mono/Shipyard/Civilian/peregrine.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/peregrine.yml): M12 mining lasers in place of the mining autopulsers
@@ -230,7 +246,6 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml): Its Apollo mining laser is swapped for the M40 Prospector, the heavy asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/noble.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/noble.yml): Its M25 mining pulsars are swapped for M12 Prospectors, the light asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/peregrine.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/peregrine.yml): Its M25 mining pulsars are swapped for M12 Prospectors, the light asteroid mining laser.
-- [`Resources/SharedMaps/_Mono/Shuttles/Civilian/rosetta.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/rosetta.yml): Its Apollo mining laser is swapped for the M40 Prospector, the heavy asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/CivilianExp/pelican.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/CivilianExp/pelican.yml): Its M25 mining pulsar is swapped for the M12 Prospector, the light asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/MMC/akasono.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/MMC/akasono.yml): Its M25 mining pulsar is swapped for the M12 Prospector, the light asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/MMC/kami.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/MMC/kami.yml): Its M25 mining pulsars are swapped for M12 Prospectors, the light asteroid mining laser.

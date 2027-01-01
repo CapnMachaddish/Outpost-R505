@@ -1,0 +1,4 @@
+- type: guideEntry
+  id: WGAdBeacon
+  name: guide-entry-wg-ad-beacon
+  text: "/ServerInfo/_WG/AdBeacon/Guidebook/AdBeacon.md"

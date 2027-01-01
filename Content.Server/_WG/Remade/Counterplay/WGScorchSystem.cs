@@ -10,7 +10,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Remade.Counterplay;
 
 /// <summary>Corruption that fire burns away leaves its tile scorched, and corruption can't grow back onto a scorched tile.</summary>
-public sealed class WGScorchSystem : EntitySystem
+public sealed partial class WGScorchSystem : EntitySystem
 {
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private IGameTiming _timing = default!;

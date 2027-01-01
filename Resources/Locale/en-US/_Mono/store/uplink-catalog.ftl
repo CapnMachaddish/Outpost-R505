@@ -48,7 +48,9 @@ uplink-ullman-enforcer-name = U.I. ENFORCER Combat Hardsuit
 uplink-ullman-enforcer-desc = A hardsuit boasting very impressive protection, made by a company considered a criminal organisation by the Federation.
 
 uplink-ullman-enforcer-mk2-name = U.I. ENFORCER mk.II Combat Tacsuit
-uplink-ullman-enforcer-mk2-desc = An advanced tacsuit equipped with tons of gadgets, including a HUD, an in-built mass scanner, flash immunity and a hardshield generator.
+# WOLFGATE(EnergyShield): suit shields are retired; it carries trauma gel instead.
+# uplink-ullman-enforcer-mk2-desc = An advanced tacsuit equipped with tons of gadgets, including a HUD, an in-built mass scanner, flash immunity and a hardshield generator.
+uplink-ullman-enforcer-mk2-desc = An advanced tacsuit equipped with tons of gadgets, including a HUD, an in-built mass scanner, flash immunity and trauma gel.
 
 uplink-ullman-pulse-pistol-name = U.I. Heavy Pulse Pistol
 uplink-ullman-pulse-pistol-desc = A jailbroken replica of the TSFMC's pulse pistol. Especially suited to take down mechs and hardshields.

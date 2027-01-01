@@ -9,7 +9,9 @@
     traits:
     # Ironman gives you the LPC. The others are just free upgrades; Crocus has no bionics.
     - PrybarProsthetics
-    - BionicLegs
+    # WOLFGATE(Traits) START: the Bionic Legs trait is removed.
+    # - BionicLegs
+    # WOLFGATE END
     - Ironman
   startingGear: TSFInfantryGear
   alwaysUseSpawner: true # cuz like, planets are 1 mapgrid, u cant use latejoins bro!!
@@ -22,7 +24,9 @@
   canBeAntag: false
   setPreference: true # just to config loadout
   accessGroups:
-  - AllAccess
+  # WOLFGATE: AllAccess gave infantry Captain, HoS and Command access but not Tsfmc, so their own garrison stayed shut
+  # - AllAccess
+  - GeneralTsfmcAccess
   access:
   - TsfmcEngineering
   guides:

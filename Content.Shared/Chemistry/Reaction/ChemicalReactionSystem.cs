@@ -1,5 +1,6 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems; // WOLFGATE(LiveFixes)
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Database;
 using Content.Shared.EntityEffects;
@@ -173,6 +174,10 @@ namespace Content.Shared.Chemistry.Reaction
                 if (!reactant.Value.Catalyst)
                 {
                     var amountToRemove = unitReactions * reactant.Value.Amount;
+                    // WOLFGATE(LiveFixes) START: a trace of a reactant that rounded to no use at all reacted again and again
+                    if (amountToRemove == FixedPoint2.Zero)
+                        amountToRemove = FixedPoint2.Epsilon;
+                    // WOLFGATE END
                     solution.RemoveReagent(reactant.Key, amountToRemove, ignoreReagentData: true);
                 }
             }
@@ -232,7 +237,7 @@ namespace Content.Shared.Chemistry.Reaction
         /// </summary>
         private bool ProcessReactions(Entity<SolutionComponent> soln, SortedSet<ReactionPrototype> reactions, ReactionMixerComponent? mixerComponent)
         {
-            HashSet<ReactionPrototype> toRemove = new();
+            // HashSet<ReactionPrototype> toRemove = new(); // WOLFGATE(Performance): filled and never read
             List<string>? products = null;
 
             // attempt to perform any applicable reaction
@@ -240,7 +245,7 @@ namespace Content.Shared.Chemistry.Reaction
             {
                 if (!CanReact(soln, reaction, mixerComponent, out var unitReactions))
                 {
-                    toRemove.Add(reaction);
+                    // toRemove.Add(reaction); // WOLFGATE(Performance)
                     continue;
                 }
 
@@ -272,12 +277,17 @@ namespace Content.Shared.Chemistry.Reaction
         public void FullyReactSolution(Entity<SolutionComponent> soln, ReactionMixerComponent? mixerComponent = null)
         {
             // construct the initial set of reactions to check.
-            SortedSet<ReactionPrototype> reactions = new();
-            foreach (var reactant in soln.Comp.Solution.Contents)
-            {
-                if (_reactionsSingle.TryGetValue(reactant.Reagent.Prototype, out var reactantReactions))
-                    reactions.UnionWith(reactantReactions);
-            }
+            // WOLFGATE(Performance) START: only the reactions whose reactants are all there; most solutions have none
+            // SortedSet<ReactionPrototype> reactions = new();
+            // foreach (var reactant in soln.Comp.Solution.Contents)
+            // {
+            //     if (_reactionsSingle.TryGetValue(reactant.Reagent.Prototype, out var reactantReactions))
+            //         reactions.UnionWith(reactantReactions);
+            // }
+            var reactions = WGAddPossible(soln.Comp.Solution, null);
+            if (reactions == null)
+                return;
+            // WOLFGATE END
 
             // Repeatedly attempt to perform reactions, ending when there are no more applicable reactions, or when we
             // exceed the iteration limit.
@@ -285,11 +295,13 @@ namespace Content.Shared.Chemistry.Reaction
             {
                 if (!ProcessReactions(soln, reactions, mixerComponent))
                     return;
+
+                reactions = WGAddPossible(soln.Comp.Solution, reactions) ?? reactions; // WOLFGATE(Performance): an effect may have added the reactant one was missing
             }
 
             // WOLFGATE(LiveFixes) START: name the entity and reagents, since the old message can't identify the reaction loop
             // Log.Error($"{nameof(Solution)} {soln.Owner} could not finish reacting in under {MaxReactionIterations} loops.");
-            Log.Error($"{nameof(Solution)} {ToPrettyString(soln.Owner)} could not finish reacting in under {MaxReactionIterations} loops. Contents: {soln.Comp.Solution}");
+            Log.Error($"{nameof(Solution)} {ToPrettyString(soln.Owner)} could not finish reacting in under {MaxReactionIterations} loops. Contents: {SharedSolutionContainerSystem.ToPrettyString(soln.Comp.Solution)} at {soln.Comp.Solution.Temperature} K");
             // WOLFGATE END
         }
     }

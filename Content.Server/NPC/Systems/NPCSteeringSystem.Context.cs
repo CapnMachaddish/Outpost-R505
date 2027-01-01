@@ -17,17 +17,22 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCSteeringSystem
 {
-    private void ApplySeek(Span<float> interest, Vector2 direction, float weight)
+    // WOLFGATE(Performance) START: the cosine of the angle between two directions is their dot product
+    // private void ApplySeek(Span<float> interest, Vector2 direction, float weight)
+    internal static void ApplySeek(Span<float> interest, Vector2 direction, float weight)
     {
         if (weight == 0f || direction == Vector2.Zero)
             return;
 
-        var directionAngle = (float)direction.ToAngle().Theta;
+        // var directionAngle = (float)direction.ToAngle().Theta;
+        var norm = direction.Normalized();
 
         for (var i = 0; i < InterestDirections; i++)
         {
-            var angle = i * InterestRadians;
-            var dot = MathF.Cos(directionAngle - angle);
+            // var angle = i * InterestRadians;
+            // var dot = MathF.Cos(directionAngle - angle);
+            var dot = Vector2.Dot(norm, Directions[i]);
+            // WOLFGATE END
             dot = (dot + 1f) * 0.5f;
             interest[i] = Math.Clamp(interest[i] + dot * weight, 0f, 1f);
         }
@@ -56,8 +61,8 @@ public sealed partial class NPCSteeringSystem
             return true;
         }
 
-        // WOLFGATE(NpcCrew): a loose crate on the node is shoved, not walked into
-        if (IsCrewShoveBlocked(uid, steering, node))
+        // WOLFGATE(Numob): a loose crate on the node is shoved, not walked into
+        if (IsMobShoveBlocked(uid, steering, node))
             return false;
 
         // TODO: Ideally for "FreeSpace" we check all entities on the tile and build flags dynamically (pathfinder refactor in future).
@@ -72,9 +77,9 @@ public sealed partial class NPCSteeringSystem
 
             foreach (var intersecting in ents)
             {
-                // WOLFGATE(NpcCrew) START: compare both bodies for every NPC; the engine helper reads the first fixtures twice.
+                // WOLFGATE(Numob) START: compare both bodies for every NPC; the engine helper reads the first fixtures twice.
                 // if (!_physics.IsCurrentlyHardCollidable((uid, fixtures, physics), intersecting))
-                if (!IsCrewObstacleCollidable(uid, intersecting))
+                if (!IsObstacleCollidable(uid, intersecting))
                 // WOLFGATE END
                 {
                     continue;
@@ -197,11 +202,13 @@ public sealed partial class NPCSteeringSystem
             return false;
         }
 
-        // WOLFGATE(NpcCrew) START: crew out of a fight hold short of a burning tile rather than walk through the fire
-        if (!directMove && IsCrewFireAhead(uid, targetCoordinates))
+        // WOLFGATE(Numob) START: hazard-aware mobs out of a fight hold short of a tile that would hurt them, or arrive there
+        if (!directMove && IsMobHazardAhead(uid, targetCoordinates, out var wgArrived))
         {
-            steering.Status = SteeringStatus.NoPath;
-            return false;
+            steering.Status = wgArrived ? SteeringStatus.InRange : SteeringStatus.NoPath;
+            if (wgArrived)
+                ResetStuck(steering, ourCoordinates);
+            return wgArrived;
         }
         // WOLFGATE END
 
@@ -239,8 +246,15 @@ public sealed partial class NPCSteeringSystem
                 ResetStuck(steering, ourCoordinates);
                 SteeringObstacleStatus status;
 
-                // WOLFGATE(NpcCrew) START: stop blended input while access-aware crew settle at an obstacle.
+                // WOLFGATE(Numob) START: stop blended input while access-aware NPCs settle at an obstacle.
                 if ((steering.Flags & PathFlags.Access) != 0x0)
+                    moveMultiplier = 0f;
+                // WOLFGATE END
+
+                // WOLFGATE(Xenonids) START: one that climbs or smashes its way settles too, or it sways in and out of reach and never starts
+                // Not at a door, which some of them open by walking into it.
+                if ((steering.Flags & (PathFlags.Climbing | PathFlags.Smashing)) != 0x0
+                    && (node.Data.Flags & PathfindingBreadcrumbFlag.Door) == 0x0)
                     moveMultiplier = 0f;
                 // WOLFGATE END
 
@@ -331,8 +345,8 @@ public sealed partial class NPCSteeringSystem
                 // and I don't want to spam grafana even harder than it gets spammed rn.
                 Log.Debug($"NPC {ToPrettyString(uid)} found stuck at {ourCoordinates}");
                 needsPath = true;
-                // WOLFGATE(NpcCrew): stuck crew stop short of a held spot or step aside, as a repath runs back into the same body
-                if (TryUnstickCrew(uid, steering, xform, direction, targetDistance))
+                // WOLFGATE(Numob): stuck mobs stop short of a held spot or step aside, as a repath runs back into the same body
+                if (TryUnstickMob(uid, steering, xform, direction, targetDistance))
                     return true;
 
                 if (stuckTime.TotalSeconds > maxStuckTime * 3)
@@ -362,6 +376,7 @@ public sealed partial class NPCSteeringSystem
         // <Monolith> - early port of wizden#38846
         // whether we should want to brake right now
         var haveToBrake = finalInRange && velocityHigh;
+        haveToBrake |= velocityHigh && MobBrakesEarly(uid, steering, ourCoordinates, velLen, acceleration * moveSpeed); // WOLFGATE(Numob): a flying mob starts braking once its stop would carry it to the destination
 
         // If we don't have a path yet then do nothing; this is to avoid stutter-stepping if it turns out there's no path
         // available but we assume there was. Brake if we have to, though.
@@ -466,7 +481,7 @@ public sealed partial class NPCSteeringSystem
             return;
         }
 
-        if (IsCrewSidestepping(uid, steering)) // WOLFGATE(NpcCrew): a crewman stepping aside reaches that tile before a repath
+        if (IsMobSidestepping(uid, steering)) // WOLFGATE(Numob): a mob stepping aside reaches that tile before a repath
             return;
 
         if (!needsPath && steering.CurrentPath.Count > 0)
@@ -474,7 +489,9 @@ public sealed partial class NPCSteeringSystem
             needsPath = steering.CurrentPath.Count > 0 && (steering.CurrentPath.Peek().Data.Flags & PathfindingBreadcrumbFlag.Invalid) != 0x0;
 
             // If the target has sufficiently moved.
-            var lastNode = GetCoordinates(steering.CurrentPath.Last());
+            // WOLFGATE(Performance): LINQ's Last made an enumerator for every walking NPC each tick
+            // var lastNode = GetCoordinates(steering.CurrentPath.Last());
+            var lastNode = GetCoordinates(WgLastNode(steering.CurrentPath));
 
             if (lastNode.TryDistance(EntityManager, steering.Coordinates, out var lastDistance) &&
                 lastDistance > steering.RepathRange)
@@ -526,7 +543,7 @@ public sealed partial class NPCSteeringSystem
         if (found)
         {
             nodes.RemoveRange(0, index);
-            _pathfindingSystem.Simplify(nodes);
+            // _pathfindingSystem.Simplify(nodes); // WOLFGATE(Performance): it returns a new list, which nothing read
             return;
         }
 
@@ -561,7 +578,7 @@ public sealed partial class NPCSteeringSystem
             break;
         }
 
-        _pathfindingSystem.Simplify(nodes);
+        // _pathfindingSystem.Simplify(nodes); // WOLFGATE(Performance): as above
     }
 
     /// <summary>
@@ -604,6 +621,7 @@ public sealed partial class NPCSteeringSystem
     /// </summary>
     private void CollisionAvoidance(
         EntityUid uid,
+        NPCSteeringComponent steering, // WOLFGATE(Performance): keeps the bodies near
         Angle offsetRot,
         Vector2 worldPos,
         float agentRadius,
@@ -614,8 +632,11 @@ public sealed partial class NPCSteeringSystem
     {
         var objectRadius = 0.25f;
         var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
-        var ents = _entSetPool.Get();
-        _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
+        // WOLFGATE(Performance) START: looked up every few ticks, not every one
+        // var ents = _entSetPool.Get();
+        // _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
+        var ents = WgBodiesNear(uid, steering, xform, worldPos, detectionRadius, layer, mask);
+        // WOLFGATE END
 
         foreach (var ent in ents)
         {
@@ -668,12 +689,17 @@ public sealed partial class NPCSteeringSystem
             }
         }
 
-        _entSetPool.Return(ents);
+        // WOLFGATE(Performance) START: Separation runs next and uses this list
+        // _entSetPool.Return(ents);
+        _wgSteerNearby = ents;
+        // WOLFGATE END
     }
 
     #endregion
 
     #region Dynamic Avoidance
+
+    private List<EntityUid>? _wgSteerNearby; // WOLFGATE(Performance): CollisionAvoidance's list, on its way to Separation
 
     /// <summary>
     /// Tries to avoid mobs of the same faction.
@@ -693,8 +719,14 @@ public sealed partial class NPCSteeringSystem
         var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
         var ourVelocity = body.LinearVelocity;
         _factionQuery.TryGetComponent(uid, out var ourFaction);
-        var ents = _entSetPool.Get();
-        _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Approximate);
+        // WOLFGATE(Performance) START: the wider avoidance lookup holds all of this one; its static bodies have no velocity, so the loop skips them
+        // var ents = _entSetPool.Get();
+        // _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Approximate);
+        if (_wgSteerNearby is not { } ents)
+            return;
+
+        _wgSteerNearby = null;
+        // WOLFGATE END
 
         foreach (var ent in ents)
         {
@@ -752,7 +784,7 @@ public sealed partial class NPCSteeringSystem
             }
         }
 
-        _entSetPool.Return(ents);
+        // _entSetPool.Return(ents); // WOLFGATE(Performance): the list is reused by the next NPC
     }
 
     #endregion

@@ -107,7 +107,7 @@ public sealed partial class FaunaDigAmbushSystem : EntitySystem
         if (!AllowedTile(ent, coords))
             return false;
 
-        var hole = Spawn(ent.Comp.Hole, coords);
+        var hole = SpawnAttachedTo(ent.Comp.Hole, coords);
         var container = _container.EnsureContainer<ContainerSlot>(hole, ContainerId);
         if (!_container.Insert(ent.Owner, container))
         {
@@ -207,6 +207,6 @@ public sealed partial class FaunaDigAmbushSystem : EntitySystem
     {
         _audio.PlayPvs(ent.Comp.Sound, coords);
         if (ent.Comp.Splash is { } splash)
-            Spawn(splash, coords);
+            SpawnAttachedTo(splash, coords);
     }
 }

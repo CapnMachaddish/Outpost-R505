@@ -81,7 +81,7 @@ public sealed partial class WGTradeSupplySystem : EntitySystem
     public List<WGSupplyReport> Reports()
     {
         var grids = new HashSet<EntityUid>();
-        var vendors = EntityQueryEnumerator<WGTradeVendorComponent, TransformComponent>();
+        var vendors = AllEntityQuery<WGTradeVendorComponent, TransformComponent>(); // a station in stasis is still counted
         while (vendors.MoveNext(out _, out var xform))
         {
             if (xform.GridUid is { } grid)
@@ -91,7 +91,7 @@ public sealed partial class WGTradeSupplySystem : EntitySystem
         var reports = new List<WGSupplyReport>();
         foreach (var grid in grids)
         {
-            var stocks = _market.StockedGoods(grid).Select(good => _market.VendorStock(grid, good)).ToList();
+            var stocks = _market.StockedGoods(grid).Select(good => _market.ForSale(grid, good)).ToList();
             if (stocks.Count > 0)
             {
                 reports.Add(new WGSupplyReport(Name(grid), _sector.IsBlockaded(grid), _shortages.IsShort(grid), stocks.Count,

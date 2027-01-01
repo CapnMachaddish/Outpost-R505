@@ -1,0 +1,209 @@
+# The Moyo wound set: the Slime set (_Onyx/Wounds/wounds.yml) under Moyo names, on the parts in ../Body/parts.yml.
+# A gel body with no bones: no fractures, no scars, a slime's bleeding and pain. The burn is pain only, as the slime's
+# is; heat kills a Moyo through the cooked deep-core (WolfmedBrain.heatStrokeDrains), not through weeping burns.
+- type: bodyPartProfile
+  id: WGMoyoBodyPartProfile
+  treatmentCapabilities: [Biological]
+  bleedingMultiplier: 1.15
+  scarrable: false
+  acceptedDamageTypes:
+    - Blunt
+    - Slash
+    - Piercing
+    - Heat
+    - Cold
+    - Shock
+    - Caustic
+  supportedWounds:
+    - WGMoyoBluntWound
+    - WGMoyoSlashWound
+    - WGMoyoPiercingWound
+    - WGMoyoBurnWound
+    - ElectricalWound
+    - SurgicalIncisionWound
+    - DismembermentWound
+    - AmputationConsequenceWound
+    - InternalBleedingWound
+    - SystemicBleedingWound
+  organDamage:
+    # Inert, as on the slime profile: the torso's organReach (_WG/Wolfmed/Body/parts.yml) decides what reaches the organs.
+    chances:
+      Head: 0.05
+      Torso: 0.04
+
+- type: wound
+  id: WGMoyoBluntWound
+  name: wg-moyo-wound-blunt
+  damageTypes:
+    Blunt:
+      reopenMinimumDamage: 18
+      severityMultiplier: 1
+  maximumSeverity: 200
+  healingMultiplier: 0.15 # Wolfmed's model: removed damage barely closes a wound.
+  behaviors:
+  - !type:WoundPainBehavior
+    painPerSeverity: 0.7
+    minSeverity: 10
+  stages:
+    Minor:
+      name: wound-stage-minor
+      severity: 0
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.05
+        chance: 0.25
+    Moderate:
+      name: wound-stage-moderate
+      severity: 25
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.08
+        chance: 0.35
+    Severe:
+      name: wound-stage-severe
+      severity: 50
+      behaviors:
+      - !type:WoundFunctionalityBehavior
+        state: Impaired
+      - !type:WoundBleedingBehavior
+        rate: 0.12
+        chance: 0.5
+    Critical:
+      name: wound-stage-critical
+      severity: 80
+      behaviors:
+      - !type:WoundFunctionalityBehavior
+        state: Disabled
+      - !type:WoundBleedingBehavior
+        rate: 0.18
+        chance: 0.7
+
+- type: wound
+  id: WGMoyoSlashWound
+  name: wg-moyo-wound-slash
+  damageTypes:
+    Slash:
+      reopenMinimumDamage: 15
+      severityMultiplier: 1
+  maximumSeverity: 200
+  healingMultiplier: 0.15
+  behaviors:
+  - !type:WoundPainBehavior
+    painPerSeverity: 0.67
+    minSeverity: 10
+  stages:
+    Minor:
+      name: wound-stage-minor
+      severity: 0
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.1
+    Moderate:
+      name: wound-stage-moderate
+      severity: 25
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.15
+    Severe:
+      name: wound-stage-severe
+      severity: 50
+      behaviors:
+      - !type:WoundFunctionalityBehavior
+        state: Impaired
+      - !type:WoundBleedingBehavior
+        rate: 0.2
+    Critical:
+      name: wound-stage-critical
+      severity: 80
+      behaviors:
+      - !type:WoundFunctionalityBehavior
+        state: Disabled
+      - !type:WoundBleedingBehavior
+        rate: 0.3
+
+- type: wound
+  id: WGMoyoPiercingWound
+  name: wg-moyo-wound-piercing
+  damageTypes:
+    Piercing:
+      reopenMinimumDamage: 18
+      severityMultiplier: 1
+  maximumSeverity: 200
+  healingMultiplier: 0.15
+  behaviors:
+  - !type:WoundPainBehavior
+    painPerSeverity: 0.67
+    minSeverity: 10
+  stages:
+    Minor:
+      name: wound-stage-minor
+      severity: 0
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.15
+    Moderate:
+      name: wound-stage-moderate
+      severity: 25
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.2
+    Severe:
+      name: wound-stage-severe
+      severity: 50
+      behaviors:
+      - !type:WoundFunctionalityBehavior
+        state: Impaired
+      - !type:WoundBleedingBehavior
+        rate: 0.25
+    Critical:
+      name: wound-stage-critical
+      severity: 80
+      behaviors:
+      - !type:WoundFunctionalityBehavior
+        state: Disabled
+      - !type:WoundBleedingBehavior
+        rate: 0.35
+
+- type: wound
+  id: WGMoyoBurnWound
+  name: wg-moyo-wound-burn
+  damageTypes:
+    Heat:
+      reopenMinimumDamage: 15
+    Cold:
+      reopenMinimumDamage: 18
+      severityMultiplier: 1
+    Caustic:
+      reopenMinimumDamage: 12
+      severityMultiplier: 1
+  maximumSeverity: 200
+  healingMultiplier: 0.15
+  stages:
+    Minor:
+      name: wound-stage-minor
+      severity: 0
+      behaviors:
+      - !type:WoundPainBehavior
+        painPerSeverity: 0.8
+        minSeverity: 10
+    Moderate:
+      name: wound-stage-moderate
+      severity: 25
+      behaviors:
+      - !type:WoundPainBehavior
+        painPerSeverity: 0.8
+        minSeverity: 10
+    Severe:
+      name: wound-stage-severe
+      severity: 50
+      behaviors:
+      - !type:WoundPainBehavior
+        painPerSeverity: 0.8
+        minSeverity: 10
+    Critical:
+      name: wound-stage-critical
+      severity: 80
+      behaviors:
+      - !type:WoundPainBehavior
+        painPerSeverity: 0.8
+        minSeverity: 10

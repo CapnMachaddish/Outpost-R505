@@ -134,20 +134,3 @@
       - state: tip
         map: [ "enum.AmmoVisualLayers.Tip" ]
         color: "#C04000"
-
-#armor-piercing:
-
-- type: entity
-  id: Cartridge57x28mmPlasteelAP
-  name: cartridge (5.7x28mm AP)
-  parent: BaseCartridge57x28mm
-  components:
-  - type: CartridgeAmmo
-    proto: Bullet57x28mmPlasteelAP
-  - type: Sprite
-    layers:
-      - state: base
-        map: [ "enum.AmmoVisualLayers.Base" ]
-      - state: tip
-        map: [ "enum.AmmoVisualLayers.Tip" ]
-        color: "#888888"

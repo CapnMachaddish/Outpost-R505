@@ -18,10 +18,12 @@ public sealed partial class WGCrewTest
     [Test]
     public async Task RemoteCrewRunsEditableQueue()
     {
+        await AddAtmosphere();
         var deck = await CreateDeck(new Vector2(2000, 2000), 7, gravity: true);
         EntityUid pilot = default;
         await Server.WaitAssertion(() =>
         {
+            FillCrewTestAir(deck);
             SEntMan.SpawnAtPosition(TestHelm, new EntityCoordinates(deck, new Vector2(3.5f)));
             pilot = Server.System<WGCrewSystem>().SpawnCrewman(WGCrewRoles.Pilot,
                 new EntityCoordinates(deck, new Vector2(2.5f, 3.5f)), "remote")!.Value;

@@ -1,0 +1,37 @@
+# The deep-blue pack: what a medic gives a Moyo in place of a blood pack (WGMoyoDeepBluePackComponent, through
+# WGMoyoDeepBlueSystem). Thirty units, the blood pack's measure, into the deep-blue, and the Bloodloss they stood for
+# healed with them. Deep-blue is a poison to anyone else, so the pack refuses every other body. Stocked by the NanoMed
+# beside the blood packs. The sprite is the medical set's blue pack until the art project draws one.
+- type: entity
+  parent: BaseHealingItem
+  id: WGDeepBluePack
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
+  components:
+  - type: Sprite
+    state: bloodpack-blue
+  # Held, the pack shows its own teal in-hands, not the ointment tube BaseHealingItem gives every healing item.
+  - type: Item
+    sprite: _WG/Moyo/Objects/Medical/deep_blue_pack.rsi
+    heldPrefix: deep-blue
+  - type: WGMoyoDeepBluePack
+  - type: Stack
+    stackType: WGDeepBluePack
+    count: 15
+  - type: StackPrice
+    price: 40
+  # Fits a survival box, as a medipen does.
+  - type: Tag
+    tags: [ SurvivalBox ]
+  # Examining a pack offers the medic's page on the patient it is for.
+  - type: GuideHelp
+    guides:
+    - WGMoyoMedical
+
+# One pack, for the abyssal survival kit.
+- type: entity
+  parent: WGDeepBluePack
+  id: WGDeepBluePack1
+  components:
+  - type: Stack
+    stackType: WGDeepBluePack
+    count: 1

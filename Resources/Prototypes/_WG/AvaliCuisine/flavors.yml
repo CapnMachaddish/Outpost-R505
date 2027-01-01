@@ -1,0 +1,41 @@
+# Flavors for the Avali cuisine, used by its reagents and dishes.
+
+- type: flavor
+  id: WGKiriJelly
+  flavorType: Complex
+  description: wg-flavor-complex-kiri-jelly
+
+- type: flavor
+  id: WGMuliJuice
+  flavorType: Complex
+  description: wg-flavor-complex-muli-juice
+
+- type: flavor
+  id: WGPiruFlour
+  flavorType: Complex
+  description: wg-flavor-complex-piru-flour
+
+- type: flavor
+  id: WGNakatiSpice
+  flavorType: Complex
+  description: wg-flavor-complex-nakati-spice
+
+- type: flavor
+  id: WGShakiri
+  flavorType: Complex
+  description: wg-flavor-complex-shakiri
+
+- type: flavor
+  id: WGShakiriSpritz
+  flavorType: Complex
+  description: wg-flavor-complex-shakiri-spritz
+
+- type: flavor
+  id: WGCrimsonHurricane
+  flavorType: Complex
+  description: wg-flavor-complex-crimson-hurricane
+
+- type: flavor
+  id: WGShakiriRogers
+  flavorType: Complex
+  description: wg-flavor-complex-shakiri-rogers

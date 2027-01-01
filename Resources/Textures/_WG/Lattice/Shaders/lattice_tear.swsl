@@ -1,0 +1,164 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec2 viewportMin;
+uniform highp vec2 viewportSize;
+uniform highp vec2 worldToScreenX;
+uniform highp vec2 worldToScreenY;
+// Up to 12 tears: centre, age in seconds (negative for none), and kind:
+// 0 hull, 1 shield, 2 rift, 3 broken Ward, 4 strike, 5 Hymnbreaker, 6 lash.
+uniform highp vec2[12] centres;
+uniform highp float[12] ages;
+uniform highp float[12] kinds;
+uniform bool still;
+
+// Lenses space round each point with a photon ring, folds it six ways, splits its colours and burns in a hex lattice.
+
+highp float hash1(highp vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+// Distance to the nearest hex cell edge; 0 on an edge.
+highp float hexEdge(highp vec2 p, highp float size) {
+    p = p / size;
+    highp vec2 r = vec2(1.0, 1.7320508);
+    highp vec2 h = r * 0.5;
+    highp vec2 a = mod(p, r) - h;
+    highp vec2 b = mod(p - h, r) - h;
+    highp vec2 g = dot(a, a) < dot(b, b) ? a : b;
+    highp vec2 q = abs(g);
+    return 0.5 - max(dot(q, vec2(0.5, 0.8660254)), q.x);
+}
+
+highp vec3 iris(highp float x) {
+    return vec3(0.60, 0.30, 0.92) + vec3(0.32, 0.24, 0.10) * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + x));
+}
+
+highp vec2 rotate(highp vec2 p, highp float a) {
+    highp float c = cos(a);
+    highp float s = sin(a);
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+
+void fragment() {
+    highp vec2 world = viewportMin + UV * viewportSize;
+    highp vec2 source = world;
+    highp float prism = 0.0;
+    highp float ring = 0.0;
+    highp float burn = 0.0;
+    highp float flash = 0.0;
+    highp float dark = 0.0;
+    highp float hue = 0.0;
+    for (int i = 0; i < 12; i++) {
+        highp float age = ages[i];
+        if (age < 0.0) {
+            continue;
+        }
+
+        highp float kind = kinds[i];
+        highp float size = 8.0;
+        highp float life = 1.0;
+        highp float hole = 0.0;
+        if (kind > 5.5) {
+            size = 5.0;
+            life = 0.6;
+        } else if (kind > 4.5) {
+            size = 30.0;
+            life = 2.2;
+        } else if (kind > 3.5) {
+            size = 10.0;
+            life = 1.1;
+        } else if (kind > 2.5) {
+            size = 26.0;
+            life = 2.2;
+            hole = 1.0;
+        } else if (kind > 1.5) {
+            size = 16.0;
+            life = 1.6;
+            hole = 1.0;
+        } else if (kind > 0.5) {
+            size = 7.0;
+            life = 0.9;
+        }
+
+        if (age > life) {
+            continue;
+        }
+
+        highp vec2 off = world - centres[i];
+        highp float d = length(off);
+        highp float u = age / life;
+        highp float open = smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.55, 1.0, u));
+        highp float reach = size * (0.9 + 0.5 * u);
+        highp float within = 1.0 - smoothstep(reach * 0.6, reach, d);
+        if (within <= 0.0 && d > size * 3.0) {
+            continue;
+        }
+
+        // Lensing towards the point.
+        highp float lens = open * size * size * 0.18 / (d + size * 0.35);
+        highp vec2 bent = off - off / max(d, 0.001) * lens * within;
+
+        // Six-fold mirror fold, turning.
+        highp float fold = open * (1.0 - smoothstep(size * 0.45, size * 0.9, d));
+        if (fold > 0.01) {
+            highp float wedge = 1.0471976;
+            highp float angle = atan(bent.y, bent.x) + age * 0.8;
+            highp float a = mod(angle, wedge);
+            a = min(a, wedge - a);
+            highp vec2 folded = vec2(cos(a), sin(a)) * length(bent);
+            bent = mix(bent, rotate(folded, -age * 0.8), fold);
+        }
+
+        // Twist round a dark iris.
+        if (hole > 0.5) {
+            highp float twist = open * 2.6 * exp(-d / (size * 0.7));
+            bent = rotate(bent, twist);
+            dark = max(dark, open * (1.0 - smoothstep(size * 0.12, size * 0.3, d)));
+        }
+
+        source += bent - off;
+
+        // Photon ring.
+        highp float wobble = 1.0 + 0.06 * sin(atan(off.y, off.x) * 6.0 + age * 9.0);
+        highp float edge = (d - size * 0.55 * wobble) / (0.5 + size * 0.04);
+        ring = max(ring, exp(-edge * edge) * open);
+        prism = max(prism, within * open);
+        hue += atan(off.y, off.x) * 0.16 + d * 0.05;
+
+        // Hex lattice burn.
+        highp float hexes = 1.0 - smoothstep(0.0, 0.06, hexEdge(rotate(off, age * 0.5), 1.4 + size * 0.04));
+        burn = max(burn, hexes * (1.0 - smoothstep(size * 0.4, size * 1.15, d)) * (1.0 - u) * (1.0 - u));
+
+        flash += exp(-d * d / (size * size * 0.3)) * max(0.0, 1.0 - age / 0.18);
+    }
+
+    if (prism < 0.002 && ring < 0.002 && burn < 0.002 && flash < 0.002 && dark < 0.002) {
+        discard;
+    }
+
+    highp vec2 coord = FRAGCOORD.xy;
+    highp vec2 move = source - world;
+    if (!still) {
+        coord += worldToScreenX * move.x + worldToScreenY * move.y;
+    }
+
+    // Radial colour split.
+    highp vec2 bend = worldToScreenX * move.x + worldToScreenY * move.y;
+    highp vec2 part = normalize(bend + vec2(0.0001, 0.0)) * prism * (still ? 2.0 : 5.0);
+    highp vec2 safe = SCREEN_PIXEL_SIZE * 0.5;
+    highp float r = zTextureSpec(SCREEN_TEXTURE, clamp((coord + part) * SCREEN_PIXEL_SIZE, safe, vec2(1.0) - safe)).r;
+    highp float g = zTextureSpec(SCREEN_TEXTURE, clamp(coord * SCREEN_PIXEL_SIZE, safe, vec2(1.0) - safe)).g;
+    highp float b = zTextureSpec(SCREEN_TEXTURE, clamp((coord - part) * SCREEN_PIXEL_SIZE, safe, vec2(1.0) - safe)).b;
+    highp vec3 col = vec3(r, g, b);
+
+    highp vec3 film = iris(hue + TIME * 0.4);
+    col = mix(col, col * vec3(0.85, 0.7, 1.15), prism * 0.2);
+    col += film * burn * 0.6;
+    col += mix(film, vec3(1.0), 0.45) * ring * 1.1;
+    col = mix(col, vec3(0.02, 0.0, 0.05), clamp(dark, 0.0, 1.0));
+    col = mix(col, vec3(0.97, 0.9, 1.0), clamp(flash, 0.0, 1.0) * 0.85);
+    COLOR = vec4(col, 1.0);
+}

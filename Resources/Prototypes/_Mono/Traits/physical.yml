@@ -69,40 +69,42 @@
 #  components:
 #  - type: Tenacity
 
-- type: trait
-  id: WillToLive
-  name: trait-will-to-live-name
-  description: trait-will-to-live-desc
-  category: Physical
-  cost: 1
-  mutuallyExclusiveTraits:
-  - WillToDie
-  - Redshirt
+# WOLFGATE(Traits) START: Wolfmed doesn't use the damage threshold for death, so these did nothing for their points.
+#- type: trait
+#  id: WillToLive
+#  name: trait-will-to-live-name
+#  description: trait-will-to-live-desc
+#  category: Physical
+#  cost: 1
+#  mutuallyExclusiveTraits:
+#  - WillToDie
+#  - Redshirt
 # WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: WillToLive
-
-- type: trait
-  id: WillToDie
-  name: trait-will-to-die-name
-  description: trait-will-to-die-desc
-  category: Physical
-  cost: -1
-  mutuallyExclusiveTraits:
-  - WillToLive
+#  biotypeBlacklist:
+#  - Synthetic
+#  blacklist:
+#    components:
+#    - BorgChassis
+#  components:
+#  - type: WillToLive
+#
+#- type: trait
+#  id: WillToDie
+#  name: trait-will-to-die-name
+#  description: trait-will-to-die-desc
+#  category: Physical
+#  cost: -1
+#  mutuallyExclusiveTraits:
+#  - WillToLive
 # WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: WillToDie
+#  biotypeBlacklist:
+#  - Synthetic
+#  blacklist:
+#    components:
+#    - BorgChassis
+#  components:
+#  - type: WillToDie
+# WOLFGATE END
 
 - type: trait
   id: Thieving
@@ -110,53 +112,59 @@
   description: trait-thieving-desc
   category: Physical
   cost: 2
-  speciesBlacklist:
-  - Felinid
+  # WOLFGATE(Traits) START: Felinids may take it; nothing on their body gives them the skill
+  # speciesBlacklist:
+  # - Felinid
+  # WOLFGATE END
   components:
   - type: Thieving
     stealthy: false
     timeMultiplier: 0.5
     identifyHidden: true
 
-- type: trait
-  id: BionicLegs
-  name: trait-bionic-legs-name
-  description: trait-bionic-legs-desc
-  category: Physical
-  cost: 2
-  components:
-  - type: BionicLegs
+# WOLFGATE(Traits) START: removed; no-slip legs and a faster sprint for 2 points, cheaper than the same augment.
+# - type: trait
+#   id: BionicLegs
+#   name: trait-bionic-legs-name
+#   description: trait-bionic-legs-desc
+#   category: Physical
+#   cost: 2
+#   components:
+#   - type: BionicLegs
+# WOLFGATE END
 
-- type: trait
-  id: OsteogenesisImperfecta
-  name: trait-osteogenesis-imperfecta-name
-  description: trait-osteogenesis-imperfecta-desc
-  category: Physical
-  cost: -6
+# WOLFGATE(Traits) START: removed; Wolfmed doesn't read the crit threshold or the old bleeding, so these were free points.
+# - type: trait
+#   id: OsteogenesisImperfecta
+#   name: trait-osteogenesis-imperfecta-name
+#   description: trait-osteogenesis-imperfecta-desc
+#   category: Physical
+#   cost: -6
 # WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: GlassJaw
-    critDecrease: 50
-
-- type: trait
-  id: Hemophilia
-  name: trait-hemophilia-name
-  description: trait-hemophilia-desc
-  category: Physical
-  cost: -4
+#   biotypeBlacklist:
+#   - Synthetic
+#   blacklist:
+#     components:
+#     - BorgChassis
+#   components:
+#   - type: GlassJaw
+#     critDecrease: 50
+#
+# - type: trait
+#   id: Hemophilia
+#   name: trait-hemophilia-name
+#   description: trait-hemophilia-desc
+#   category: Physical
+#   cost: -4
 # WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: Hemophilia
+#   biotypeBlacklist:
+#   - Synthetic
+#   blacklist:
+#     components:
+#     - BorgChassis
+#   components:
+#   - type: Hemophilia
+# WOLFGATE END
 
 - type: trait
   id: Voracious
@@ -174,43 +182,26 @@
     - type: Voracious
       consumptionSpeedMultiplier: 2.0
 
-- type: trait
-  id: BionicSpinarette
-  name: trait-bionic-spinarette-name
-  description: trait-bionic-spinarette-desc
-  category: Physical
-  cost: 2
-# WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  speciesBlacklist:
-    - Arachnid
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-    - type: Sericulture
-      action: ActionSericulture
-      productionLength: 2
-      entityProduced: MaterialWebSilk1
-      hungerCost: 4
+# WOLFGATE(InnateOrgans): BionicSpinarette is the WGProducerGland organ now
 
-- type: trait
-  id: Feeble
-  name: trait-feeble-name
-  description: trait-feeble-desc
-  category: Physical
-  cost: -4
-  mutuallyExclusiveTraits:
-   - Steadfast
-  speciesBlacklist:
-   - Felinid
-   - Tajaran
-  components:
-    - type: SlowOnDamage
-      speedModifierThresholds:
-        "45": 0.70
-        "65": 0.46
+# WOLFGATE(Traits) START: removed; its slow-on-damage is skipped because every species already has one, so it was free points.
+# - type: trait
+#   id: Feeble
+#   name: trait-feeble-name
+#   description: trait-feeble-desc
+#   category: Physical
+#   cost: -4
+#   mutuallyExclusiveTraits:
+#    - Steadfast
+#   speciesBlacklist:
+#    - Felinid
+#    - Tajaran
+#   components:
+#     - type: SlowOnDamage
+#       speedModifierThresholds:
+#         "45": 0.70
+#         "65": 0.46
+# WOLFGATE END
 
 #- type: trait
 #  id: TrapAvoider
@@ -234,42 +225,27 @@
   components:
   - type: SelfAware
 
-- type: trait
-  id: LiquorLifeline
-  name: trait-liquor-lifeline-name
-  description: trait-liquor-lifeline-desc
-  category: Physical
-  cost: 6
-  mutuallyExclusiveTraits:
-  - AlcoholTolerance
-# WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  speciesBlacklist:
-  - Dwarf
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: LiquorLifeline
+# WOLFGATE(InnateOrgans): LiquorLifeline is the WGDwarfLiver organ now
 
-- type: trait
-  id: Redshirt
-  name: trait-redshirt-name
-  description: trait-redshirt-desc
-  category: Physical
-  cost: -3
-  mutuallyExclusiveTraits:
-  - WillToLive
+# WOLFGATE(Traits) START: Wolfmed doesn't use the damage threshold for death, so these did nothing for their points.
+#- type: trait
+#  id: Redshirt
+#  name: trait-redshirt-name
+#  description: trait-redshirt-desc
+#  category: Physical
+#  cost: -3
+#  mutuallyExclusiveTraits:
+#  - WillToLive
 # WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: WillToDie
-    deadDecrease: 100
+#  biotypeBlacklist:
+#  - Synthetic
+#  blacklist:
+#    components:
+#    - BorgChassis
+#  components:
+#  - type: WillToDie
+#    deadDecrease: 100
+# WOLFGATE END
 
 - type: trait
   id: StrikingCalluses
@@ -289,8 +265,10 @@
   description: trait-steadfast-desc
   category: Physical
   cost: 3
-  mutuallyExclusiveTraits:
-  - Feeble
+# WOLFGATE(Traits) START: Feeble is removed.
+#  mutuallyExclusiveTraits:
+#  - Feeble
+# WOLFGATE END
   speciesBlacklist:
   - Felinid
   - Tajaran
@@ -298,7 +276,10 @@
     components:
     - BorgChassis
   components:
-  - type: SlowOnDamage
+  # WOLFGATE(Traits) START: every body already has SlowOnDamage, so adding it again did nothing
+  # - type: SlowOnDamage
+  - type: WGSteadfast
+  # WOLFGATE END
     speedModifierThresholds:
       "70": 0.83
       "90": 0.70
@@ -321,25 +302,7 @@
 #          Slash: 3.5
 #          Piercing: 3.5
 
-- type: trait
-  id: HardenedLymphocytes
-  name: trait-hardened-lymphocytes-name
-  description: trait-hardened-lymphocytes-desc
-  category: Physical
-  cost: 4
-# WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: DamageProtectionBuff
-    modifiers:
-      dermal:
-        id: HardenedLymphocytesTrait
-        flatReductions:
-          Radiation: 1
+# WOLFGATE(InnateOrgans): HardenedLymphocytes is the WGFilterSpleen organ now
 
 - type: trait
   id: Ironman
@@ -358,92 +321,16 @@
   category: Physical
   cost: 1
   components:
-  - type: TemperatureProtection
+  # WOLFGATE(Warmth) START: TemperatureProtection on a body is only read on Vulpkanin and Canines, who have it already
+  # - type: TemperatureProtection
+  - type: WGColdTolerance
+  # WOLFGATE END
     coolingCoefficient: 0.6
 
-- type: trait
-  id: AlcoholTolerance
-  name: trait-alcohol-tolerance-name
-  description: trait-alcohol-tolerance-desc
-  category: Physical
-  cost: 1
-  mutuallyExclusiveTraits:
-  - LightweightDrunk
-  - LiquorLifeline
-# WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  speciesBlacklist:
-  - Dwarf
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: AlcoholTolerance
-    visualScaleMultiplier: 0.35
+# WOLFGATE(InnateOrgans): AlcoholTolerance is the WGStrongLiver organ now
+# WOLFGATE(InnateOrgans): PlateletFactories is the WGMendingMarrow organ now
 
-- type: trait
-  id: PlateletFactories
-  name: trait-platelet-factories-name
-  description: trait-platelet-factories-desc
-  category: Physical
-  cost: 6
-  mutuallyExclusiveTraits:
-  - Hemophilia
-# WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  biotypeBlacklist:
-  - Synthetic
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: PlateletFactories
-    intervalSeconds: 1
-    damagePerInterval:
-      groups:
-        Brute: -1.5
-        Burn: -2
-    critMultiplier: .25
-
-- type: trait
-  id: NaniteRepairDrones
-  name: trait-nanite-repair-drones-name
-  description: trait-nanite-repair-drones-desc
-  category: Physical
-  cost: 8
-  speciesBlacklist:
-  - Human
-  - Chitinid
-  - Oni
-  - Vulpkanin
-  - WGCanine # WOLFGATE(Species): Canine is a Vulpkanin copy
-  - Vox
-  - Diona
-  - Moth
-  - Goblin
-  - Arachnid
-  - Resomi
-  - Harpy
-  - Reptilian
-  - Hydrakin
-  - Rodentia
-  - Dwarf
-  - SlimePerson
-  - Felinid
-  - Tajaran
-  - Feroxi
-  blacklist:
-    components:
-    - BorgChassis
-  components:
-  - type: PlateletFactories
-    intervalSeconds: 1
-    damagePerInterval:
-      groups:
-        Brute: -1.5
-        Burn: -2
-    # WOLFGATE(Wolfmed): the drones repair a chassis too; flesh-only mending left every chassis wound open
-    mendCapabilities: [ Biological, Mechanical, Electrical ]
+# WOLFGATE(InnateOrgans): NaniteRepairDrones is the WGRepairNanites organ now
 
 - type: trait
   id: Helmsmanship

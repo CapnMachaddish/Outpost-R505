@@ -99,8 +99,9 @@ public partial class BaseShuttleControl : MapGridControl
         var minDistance = MathF.Pow(EquatorialMultiplier, EquatorialMultiplier * 1.5f);
         var maxDistance = MathF.Pow(2f, EquatorialMultiplier * 6f);
         var cornerDistance = WgFitInstrument ? WorldRangeVector.Length() : MathF.Sqrt(WorldRange * WorldRange + WorldRange * WorldRange); // WOLFGATE(CombatConsole): fill rectangular plots with range rings.
+        cornerDistance += WgInstrumentShiftMetres; // WOLFGATE(RadarLabels): rings round a ship out of the middle reach further
 
-        var origin = MidPointVector; // Mono
+        var origin = WgInstrumentCentre; // Mono // WOLFGATE(RadarLabels): round the ship, was MidPointVector
 
         for (var radius = minDistance; radius <= maxDistance; radius *= EquatorialMultiplier)
         {
@@ -113,7 +114,7 @@ public partial class BaseShuttleControl : MapGridControl
             var textDimensions = handle.GetDimensions(Font, text, UIScale);
 
             handle.DrawCircle(origin, scaledRadius, color, false);
-            handle.DrawString(Font, ScalePosition(new Vector2(0f, -radius)) - new Vector2(0f, textDimensions.Y), text, UIScale, color);
+            handle.DrawString(Font, origin - new Vector2(0f, scaledRadius + textDimensions.Y), text, UIScale, color); // WOLFGATE(RadarLabels): on the ring, wherever it is centred
         }
 
         const int gridLinesRadial = 8;
@@ -123,6 +124,7 @@ public partial class BaseShuttleControl : MapGridControl
             Angle angle = (Math.PI / gridLinesRadial) * i;
             // TODO: Handle distance properly.
             var aExtent = angle.ToVec() * (WgFitInstrument ? WorldRangeVector.Length() * MinimapScale : ScaledMinimapRadius * 1.42f); // WOLFGATE(CombatConsole): extend plot axes to the viewport corners.
+            aExtent += angle.ToVec() * WgInstrumentShift; // WOLFGATE(RadarLabels): from a ship out of the middle too
             var lineColor = Color.MediumSpringGreen.WithAlpha(0.02f);
             handle.DrawLine(origin - aExtent, origin + aExtent, lineColor);
         }
@@ -131,8 +133,9 @@ public partial class BaseShuttleControl : MapGridControl
     // Frontier Corvax: north line drawing
     protected void DrawNorthLine(DrawingHandleScreen handle, Angle angle)
     {
-        var origin = MidPointVector;
+        var origin = WgInstrumentCentre; // WOLFGATE(RadarLabels): from the ship, was MidPointVector
         var aExtent = (angle - Math.Tau / 4).ToVec() * (WgFitInstrument ? WorldRangeVector.Length() * MinimapScale : ScaledMinimapRadius * 1.42f); // WOLFGATE(CombatConsole): extend the north line across the rectangular viewport.
+        aExtent += (angle - Math.Tau / 4).ToVec() * WgInstrumentShift; // WOLFGATE(RadarLabels): from a ship out of the middle too
         var lineColor = Color.Red.WithAlpha(0.1f);
         handle.DrawLine(origin, origin + aExtent, lineColor);
     }
@@ -154,7 +157,7 @@ public partial class BaseShuttleControl : MapGridControl
         const float regularLabelScale = 0.62f;
         const float cardinalLabelScale = 0.72f;
 
-        var origin = MidPointVector;
+        var origin = WgInstrumentCentre; // WOLFGATE(RadarLabels): bearings from the ship, was MidPointVector
         var viewportSize = new Vector2(PixelWidth, PixelHeight);
 
         var subtleGray = Color.FromHex("#676767");
@@ -232,7 +235,7 @@ public partial class BaseShuttleControl : MapGridControl
         const float regularLabelScale = 0.62f;
         const float cardinalLabelScale = 0.72f;
 
-        var origin = MidPointVector;
+        var origin = WgInstrumentCentre; // WOLFGATE(RadarLabels): bearings from the ship, was MidPointVector
         var radius = MathF.Max(8f, SizeFull * 0.5f - ringInset);
 
         var subtleGray = Color.FromHex("#676767");
@@ -381,6 +384,11 @@ public partial class BaseShuttleControl : MapGridControl
             return false;
 
         edgePoint = origin + direction * t;
+
+        // WOLFGATE(RadarLabels) START: a bearing from a ship out of view may pass the viewport by
+        if (edgePoint.X < min.X - 1f || edgePoint.Y < min.Y - 1f || edgePoint.X > max.X + 1f || edgePoint.Y > max.Y + 1f)
+            return false;
+        // WOLFGATE END
 
         if (tx < ty)
             inwardNormal = direction.X > 0f ? -Vector2.UnitX : Vector2.UnitX;

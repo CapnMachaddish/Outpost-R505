@@ -1,3 +1,4 @@
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -14,6 +15,7 @@ namespace Content.Server._WG.Remade.Roster;
 /// Fights from range: closes in until it sees the target from the hold range, stands and lets its abilities fire, and backs
 /// away when the target gets too close. Steering is handed to the NPC steering system.
 /// </summary>
+[NumobRequires]
 public sealed partial class WGSkirmishOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;

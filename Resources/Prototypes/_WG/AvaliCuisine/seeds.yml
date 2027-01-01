@@ -1,0 +1,156 @@
+# Avali crops, ported from NovaSector (originally Skyrat PR #16138).
+# Kiri and muli are harvested whole; piru and nakati regrow (their seed genes in SS13 were repeated harvest).
+
+- type: seed
+  id: WGKiri
+  name: wg-seeds-kiri-name
+  noun: wg-seeds-noun-starters
+  displayName: wg-seeds-kiri-display-name
+  plantRsi: _WG/AvaliCuisine/Hydroponics/kiri.rsi
+  packetPrototype: WGKiriSeeds
+  productPrototypes:
+    - WGFoodKiri
+  lifespan: 60
+  endurance: 50
+  maturation: 6
+  production: 6
+  yield: 3
+  potency: 10
+  growthStages: 4
+  waterConsumption: 0.6
+  idealLight: 8
+  chemicals:
+    WGKiriJelly:
+      Min: 2
+      Max: 10
+      PotencyDivisor: 10
+    Vitamin:
+      Min: 1
+      Max: 4
+      PotencyDivisor: 25
+    Nutriment:
+      Min: 1
+      Max: 10
+      PotencyDivisor: 20
+
+- type: entity
+  parent: SeedBase
+  id: WGKiriSeeds
+  name: wg-seeds-kiri-packet-name
+  components:
+  - type: Seed
+    seedId: WGKiri
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/kiri.rsi
+
+- type: seed
+  id: WGMuli
+  name: wg-seeds-muli-name
+  noun: wg-seeds-noun-starters
+  displayName: wg-seeds-muli-display-name
+  plantRsi: _WG/AvaliCuisine/Hydroponics/muli.rsi
+  packetPrototype: WGMuliSeeds
+  productPrototypes:
+    - WGFoodMuli
+  lifespan: 60
+  endurance: 50
+  maturation: 6
+  production: 6
+  yield: 3
+  potency: 10
+  growthStages: 4
+  waterConsumption: 0.6
+  idealLight: 8
+  chemicals:
+    WGMuliJuice:
+      Min: 2
+      Max: 10
+      PotencyDivisor: 10
+    Vitamin:
+      Min: 1
+      Max: 4
+      PotencyDivisor: 25
+    Nutriment:
+      Min: 1
+      Max: 10
+      PotencyDivisor: 20
+
+- type: entity
+  parent: SeedBase
+  id: WGMuliSeeds
+  name: wg-seeds-muli-packet-name
+  components:
+  - type: Seed
+    seedId: WGMuli
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/muli.rsi
+
+- type: seed
+  id: WGNakati
+  name: wg-seeds-nakati-name
+  noun: wg-seeds-noun-starters
+  displayName: wg-seeds-nakati-display-name
+  plantRsi: _WG/AvaliCuisine/Hydroponics/nakati.rsi
+  packetPrototype: WGNakatiSeeds
+  productPrototypes:
+    - WGFoodNakati
+  harvestRepeat: Repeat
+  lifespan: 60
+  endurance: 50
+  maturation: 6
+  production: 6
+  yield: 3
+  potency: 10
+  growthStages: 4
+  waterConsumption: 0.6
+  idealLight: 8
+  chemicals:
+    WGNakatiSpice:
+      Min: 2
+      Max: 10
+      PotencyDivisor: 10
+
+- type: entity
+  parent: SeedBase
+  id: WGNakatiSeeds
+  name: wg-seeds-nakati-packet-name
+  components:
+  - type: Seed
+    seedId: WGNakati
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/nakati.rsi
+
+- type: seed
+  id: WGPiru
+  name: wg-seeds-piru-name
+  noun: wg-seeds-noun-starters
+  displayName: wg-seeds-piru-display-name
+  plantRsi: _WG/AvaliCuisine/Hydroponics/piru.rsi
+  packetPrototype: WGPiruSeeds
+  productPrototypes:
+    - WGFoodPiru
+  harvestRepeat: Repeat
+  lifespan: 60
+  endurance: 50
+  maturation: 6
+  production: 6
+  yield: 3
+  potency: 10
+  growthStages: 4
+  waterConsumption: 0.6
+  idealLight: 8
+  chemicals:
+    WGPiruFlour:
+      Min: 2
+      Max: 10
+      PotencyDivisor: 10
+
+- type: entity
+  parent: SeedBase
+  id: WGPiruSeeds
+  name: wg-seeds-piru-packet-name
+  components:
+  - type: Seed
+    seedId: WGPiru
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/piru.rsi

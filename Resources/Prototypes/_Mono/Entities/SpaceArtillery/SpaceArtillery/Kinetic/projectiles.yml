@@ -101,6 +101,14 @@
     damage:
       types:
         Piercing: 120
+    # WOLFGATE(Weapons) START: a blast this small makes no explosion effect or sound, so the hit shows one
+    impactEffect: WGSmallShellImpactEffect
+    soundHit:
+      collection: ExplosionSmall
+      params:
+        volume: -4
+    forceSound: true # or a wall's own bullet sound plays instead
+    # WOLFGATE END
   - type: ShipWeaponProjectile
   - type: TimedDespawn
     lifetime: 3
@@ -150,6 +158,14 @@
     damage:
       types:
         Piercing: 160
+    # WOLFGATE(Weapons) START: a blast this small makes no explosion effect or sound, so the hit shows one
+    impactEffect: WGSmallShellImpactEffect
+    soundHit:
+      collection: ExplosionSmall
+      params:
+        volume: -4
+    forceSound: true # or a wall's own bullet sound plays instead
+    # WOLFGATE END
   - type: ShipWeaponProjectile
   - type: TimedDespawn
     lifetime: 2.2
@@ -570,7 +586,7 @@
     shape: circle
     radarColor: "#FFFFFF"
   - type: TimedDespawn
-    lifetime: 4
+    lifetime: 5.2 # WOLFGATE(Weapons): Longbow range from 1160 m to 1508 m
   - type: PointLight
     color: "#FCBA03"
   - type: ExplodeOnTrigger
@@ -610,7 +626,7 @@
     shape: circle
     radarColor: "#FFFFFF"
   - type: TimedDespawn
-    lifetime: 4
+    lifetime: 6.2 # WOLFGATE(Weapons): guided Longbow round reaches about 1500 m
   - type: PointLight
     color: "#FCBA03"
   - type: ExplodeOnTrigger

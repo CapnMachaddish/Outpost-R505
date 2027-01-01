@@ -54,6 +54,7 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
         SubscribeLocalEvent<ToggleableClothingComponent, GetVerbsEvent<EquipmentVerb>>(OnGetVerbs);
         SubscribeLocalEvent<AttachedClothingComponent, GetVerbsEvent<EquipmentVerb>>(OnGetAttachedStripVerbsEvent);
         SubscribeLocalEvent<ToggleableClothingComponent, ToggleClothingDoAfterEvent>(OnDoAfterComplete);
+        InitializeRepair(); // WOLFGATE(LiveFixes): restore the hood or helmet a loaded suit lost
     }
 
     private void GetRelayedVerbs(Entity<ToggleableClothingComponent> toggleable, ref InventoryRelayedEvent<GetVerbsEvent<EquipmentVerb>> args)
@@ -212,9 +213,11 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
 
             _inventorySystem.TryUnequip(args.Equipee, part.Value, force: true);
 
-            // WOLFGATE START: whatever the piece replaced goes back on, instead of staying shut inside the piece
-            if (TryComp<AttachedClothingComponent>(part.Key, out var attached)
-                && attached.ClothingContainer?.ContainedEntity is { } stored)
+            // WOLFGATE START: restore displaced clothing only while the wearer and item are live
+            if (!TerminatingOrDeleted(args.Equipee)
+                && TryComp<AttachedClothingComponent>(part.Key, out var attached)
+                && attached.ClothingContainer?.ContainedEntity is { } stored
+                && !TerminatingOrDeleted(stored))
                 _inventorySystem.TryEquip(args.Equipee, stored, part.Value, silent: true, force: true);
             // WOLFGATE END
         }
@@ -293,8 +296,8 @@ public sealed partial class ToggleableClothingSystem : EntitySystem
         if (toggleableComp.LifeStage > ComponentLifeStage.Running)
             return;
 
-        // WOLFGATE: a suit deleted along with its wearer can't take the piece back
-        if (TerminatingOrDeleted(comp.AttachedUid))
+        // WOLFGATE: only return a clothing piece to its suit while both are live
+        if (TerminatingOrDeleted(attached.Owner) || TerminatingOrDeleted(comp.AttachedUid))
             return;
 
         // As unequipped gets called in the middle of container removal, we cannot call a container-insert without causing issues.

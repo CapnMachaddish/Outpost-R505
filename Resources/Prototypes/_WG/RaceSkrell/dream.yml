@@ -1,0 +1,181 @@
+# The Shared Dream: the figure someone walks it in, the light over a dreaming body, and what the garden is made of besides the
+# Field of Dreams' own plants.
+
+# Looks like the dreamer. It has no hands, no body to hurt and nothing in it, so nothing gets in or out of the dream with it.
+- type: entity
+  save: false
+  id: WGSkrellDreamSelf
+  parent: [ BaseMob, InventoryBase ]
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ContainerContainer
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    # The anatomy anchors every humanoid list has. A figure has no body, so nothing is ever drawn on them.
+    - map: [ "enum.HumanoidVisualLayers.TailBehind" ]
+    - map: [ "enum.GenitalVisualLayers.Behind" ]
+    - map: [ "enum.HumanoidVisualLayers.Chest" ]
+    - map: [ "enum.HumanoidVisualLayers.Head" ]
+    - map: [ "enum.HumanoidVisualLayers.Snout" ]
+    - map: [ "enum.HumanoidVisualLayers.Eyes" ]
+    - map: [ "enum.HumanoidVisualLayers.RArm" ]
+    - map: [ "enum.HumanoidVisualLayers.LArm" ]
+    - map: [ "enum.HumanoidVisualLayers.RLeg" ]
+    - map: [ "enum.HumanoidVisualLayers.LLeg" ]
+    - map: [ "enum.HumanoidVisualLayers.Genital" ]
+    - map: [ "enum.HumanoidVisualLayers.UndergarmentTop" ]
+    - map: [ "enum.HumanoidVisualLayers.UndergarmentBottom" ]
+    - map: ["enum.HumanoidVisualLayers.LFoot"]
+    - map: ["enum.HumanoidVisualLayers.RFoot"]
+    - map: [ "enum.HumanoidVisualLayers.UndergarmentSocks" ]
+    - map: ["jumpsuit"]
+    - map: [ "balaclava" ]
+    - map: ["enum.HumanoidVisualLayers.LHand"]
+    - map: ["enum.HumanoidVisualLayers.RHand"]
+    - map: ["enum.HumanoidVisualLayers.Handcuffs"]
+      color: "#ffffff"
+      sprite: Objects/Misc/handcuffs.rsi
+      state: body-overlay-2
+      visible: false
+    - map: [ "gloves" ]
+    - map: [ "enum.GenitalVisualLayers.Under" ]
+    - map: [ "shoes" ]
+    - map: [ "ears" ]
+    - map: [ "outerClothing" ]
+    - map: [ "enum.GenitalVisualLayers.Over" ]
+    - map: [ "eyes" ]
+    - map: [ "belt" ]
+    - map: [ "id" ]
+    - map: [ "back" ]
+    - map: [ "neck" ]
+    - map: [ "enum.HumanoidVisualLayers.TailOversuit" ]
+    - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
+    - map: [ "enum.HumanoidVisualLayers.Hair" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
+    - map: [ "enum.HumanoidVisualLayers.Tail" ]
+    - map: [ "helmetcover" ]
+    - map: [ "helmetattachment" ]
+    - map: [ "mask" ]
+    - map: [ "head" ]
+    - map: [ "pocket1" ]
+    - map: [ "pocket2" ]
+  - type: Appearance
+  - type: HumanoidAppearance
+    species: Human
+  - type: MobState
+  - type: Buckle
+  - type: StandingState
+  - type: Speech
+    speechVerb: Default
+  - type: TypingIndicator
+  - type: Grammar
+  - type: Emoting
+  # Everyone understands everyone in a dream.
+  - type: LanguageKnowledge
+    speaks:
+    - TauCetiBasic
+    understands:
+    - TauCetiBasic
+
+# Hangs over a dreaming body, where everyone awake can see it.
+- type: entity
+  id: WGSkrellDreamMotes
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/FieldOfDreams/plants.rsi
+    drawdepth: Effects
+    noRot: true
+    offset: 0,0.8
+    scale: 0.6,0.6
+    layers:
+    - state: flower1
+      map: [ "random" ]
+      shader: unshaded
+  - type: RandomSprite
+    available:
+    - random:
+        flower1: ""
+        flower2: ""
+        flower3: ""
+        flower4: ""
+        flower5: ""
+  - type: PointLight
+    color: "#c9b8ff"
+    radius: 2.5
+    energy: 1.6
+
+# Where the garden ends.
+- type: entity
+  id: WGSkrellDreamEdge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+
+# Flowers that open where a dreamer stands, and close again.
+- type: entity
+  id: WGSkrellDreamBloom
+  parent: WGDreamFlowers
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 60
+  - type: PointLight
+    color: "#ffd6fb"
+    radius: 2
+    energy: 1.5
+
+- type: entity
+  id: WGActionSharedDream
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/wand-magic-sparkles.svg.192dpi.png
+    event: !type:WGSkrellDreamActionEvent
+
+- type: entity
+  id: WGActionDreamWake
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/sun.svg.192dpi.png
+    event: !type:WGDreamWakeActionEvent
+
+- type: entity
+  id: WGActionDreamBloom
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 5
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/star.svg.192dpi.png
+    event: !type:WGDreamBloomActionEvent
+
+- type: alert
+  id: WGSharedDreamInvite
+  clickEvent: !type:WGStepIntoDreamAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/wand-magic-sparkles.svg.192dpi.png
+  name: wg-shared-dream-alert-name
+  description: wg-shared-dream-alert-desc

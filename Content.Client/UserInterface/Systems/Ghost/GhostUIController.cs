@@ -169,6 +169,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         // WOLFGATE END
         Gui.TargetWindow.OnGhostnadoClicked += OnGhostnadoClicked;
         Gui.GhostRespawnPressed += GuiOnGhostRespawnPressed;
+        UpdateRespawn(_respawn?.RespawnResetTime); // WOLFGATE(Respawn): a GUI loaded after the timer arrived showed the button as ready
         UpdateGui();
     }
 
@@ -205,7 +206,8 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         // _system?.RequestWarps();
         // WOLFGATE END
         Gui?.TargetWindow.Populate();
-        Gui?.TargetWindow.OpenCentered();
+        Gui?.TargetWindow.OpenDocked(); // WOLFGATE(Ghost): the menu docks where the player left it
+        // Gui?.TargetWindow.OpenCentered();
     }
 
     private void GhostRolesPressed()

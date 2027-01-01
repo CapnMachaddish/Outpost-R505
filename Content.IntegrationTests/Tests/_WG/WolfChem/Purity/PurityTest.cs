@@ -127,7 +127,7 @@ public sealed class PurityTest
 
             Solution Mix(params Solution[] inputs)
             {
-                var beaker = server.EntMan.SpawnEntity("WGPurityTestBeaker", map.GridCoords);
+                var beaker = server.EntMan.SpawnAttachedTo("WGPurityTestBeaker", map.GridCoords);
                 solutions.TryGetSolution(beaker, "beaker", out var ent, out var solution);
                 foreach (var input in inputs)
                 {
@@ -182,6 +182,9 @@ public sealed class PurityTest
                     if (purity.OptimalTemp is not { } optimal || !server.ProtoMan.TryIndex<ReactionPrototype>(purity.ID, out var reaction))
                         continue;
 
+                    // With no tolerance only one exact temperature beats the floor, which no thermobath holds.
+                    Assert.That(purity.Tolerance, Is.GreaterThan(0f), $"{purity.ID} has an optimum and no tolerance.");
+
                     Assert.That(optimal - purity.Drift, Is.GreaterThanOrEqualTo(reaction.MinimumTemperature), $"{purity.ID} can drift below its reaction's range.");
                     Assert.That(optimal + purity.Drift, Is.LessThanOrEqualTo(reaction.MaximumTemperature), $"{purity.ID} can drift above its reaction's range.");
                 }
@@ -220,8 +223,8 @@ public sealed class PurityTest
             var bloodstream = server.System<BloodstreamSystem>();
             var intox = server.System<WGIntoxicationSystem>();
 
-            standard = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            graded = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            standard = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            graded = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             intox.AddLevel(standard, profile, 100f);
             intox.AddLevel(graded, profile, 100f);
 
@@ -270,8 +273,8 @@ public sealed class PurityTest
         await server.WaitAssertion(() =>
         {
             var solutions = server.System<SharedSolutionContainerSystem>();
-            var master = entMan.SpawnEntity("ChemMaster", map.GridCoords);
-            var beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
+            var master = entMan.SpawnAttachedTo("ChemMaster", map.GridCoords);
+            var beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
             Assert.That(solutions.TryGetFitsInDispenser(beaker, out var beakerSoln, out var beakerSolution), Is.True);
             beakerSolution!.AddReagent("WGPurityTestA", FixedPoint2.New(20), 0.6f);
             Assert.That(server.System<ItemSlotsSystem>().TryInsert(master, SharedChemMaster.InputSlotName, beaker, null), Is.True);
@@ -317,7 +320,7 @@ public sealed class PurityTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var swallowed = new Solution();
             swallowed.AddReagent("WGPurityTestA", FixedPoint2.New(30), 0.4f);
 
@@ -361,7 +364,7 @@ public sealed class PurityTest
         {
             var protos = server.ResolveDependency<IPrototypeManager>();
             var reagent = protos.Index<ReagentPrototype>("WGPurityTestHeal");
-            var target = server.EntMan.SpawnEntity(null, map.GridCoords);
+            var target = server.EntMan.SpawnAttachedTo(null, map.GridCoords);
             var threshold = new ReagentThreshold { Min = FixedPoint2.New(5) };
 
             bool Trips(float grade)

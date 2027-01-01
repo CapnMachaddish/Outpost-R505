@@ -13,7 +13,7 @@ namespace Content.Client._WG.Warheads;
 /// <summary>
 /// Tracks nuclear detonations on the client and drives their flash, shockwave, fireball, cloud and camera shake.
 /// </summary>
-public sealed class WGWarheadEffectsSystem : EntitySystem
+public sealed partial class WGWarheadEffectsSystem : EntitySystem
 {
     [Dependency] private CameraRecoilSystem _recoil = default!;
     [Dependency] private IOverlayManager _overlays = default!;

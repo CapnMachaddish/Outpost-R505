@@ -45,10 +45,11 @@ namespace Content.Client.Construction
         }
 
         /// <inheritdoc />
-        public override void StartHijack(PlacementManager manager)
+        public override void StartHijack(PlacementSystem manager) // WOLFGATE(EngineCompat): engine v299 replaced PlacementManager with PlacementSystem
         {
             base.StartHijack(manager);
             manager.CurrentTextures = _prototype?.Layers.Select(sprite => sprite.DirFrame0()).ToList();
+            _constructionSystem.WgOffsetGhost(manager.CurrentPlacementOverlayEntity, _prototype); // WOLFGATE(Construction): a wall light is drawn a tile off its own
         }
     }
 }

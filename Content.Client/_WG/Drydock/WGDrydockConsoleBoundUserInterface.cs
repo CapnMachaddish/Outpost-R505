@@ -23,9 +23,11 @@ public sealed class WGDrydockConsoleBoundUserInterface : BoundUserInterface
         _window.OnRepairPressed += OnRepairPressed;
         _window.OnBreakPressed += () => SendMessage(new WGDrydockBreakMessage());
         _window.OnCleanDriftPressed += () => SendMessage(new WGDrydockCleanDriftMessage());
+        _window.OnRecordPressed += () => SendMessage(new WGDrydockRecordMessage());
         _window.OnUpgradePressed += OnUpgradePressed;
         _window.OnCancelBookingPressed += OnCancelBookingPressed;
         _window.OnBerthLightsPressed += OnBerthLightsPressed;
+        _window.OnModuleRemovePressed += slot => SendMessage(new WGDrydockRemoveModuleMessage(slot));
         SendMessage(new WGDrydockQuoteRequestMessage());
     }
 
@@ -39,9 +41,9 @@ public sealed class WGDrydockConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new WGDrydockRepairMessage());
     }
 
-    private void OnUpgradePressed(string upgrade)
+    private void OnUpgradePressed(string upgrade, int tier)
     {
-        SendMessage(new WGDrydockUpgradeMessage(upgrade));
+        SendMessage(new WGDrydockUpgradeMessage(upgrade, tier));
     }
 
     private void OnCancelBookingPressed()

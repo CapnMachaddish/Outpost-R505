@@ -11,7 +11,7 @@ public sealed partial class CEZLevelsSystem
     private bool WgIsOrbitLayer(EntityUid mapUid) => HasComp<WGOrbitLayerComponent>(mapUid);
 
     /// <summary>Disables z-gravity on an orbit layer and restores it when the grid leaves.</summary>
-    // Orbit has no terrain, so CE z-physics would otherwise walk a parked grid down every layer to the ground.
+    // A parked hull carries no z motion; UpdateGridGravity also leaves the layer alone.
     private void WgRefreshOrbitParking(EntityUid grid, EntityUid? mapUid)
     {
         if (!ZPhysicsQuery.TryComp(grid, out var zPhys))

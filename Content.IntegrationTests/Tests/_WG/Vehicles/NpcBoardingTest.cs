@@ -23,12 +23,19 @@ public sealed class NpcBoardingTest
 {
     private static readonly Vector2 VehicleSpot = new(5.5f, 5.5f);
 
-    /// <summary>The interior test chassis on a floor with gravity, the player sat inside it and a mugger he's angered outside.</summary>
+    /// <summary>
+    /// Where the mugger starts: well inside his boarding range and his HTN's sight, so he heads for the vehicle rather
+    /// than wandering off before the boarding check picks him up.
+    /// </summary>
+    private static readonly Vector2 MuggerSpot = new(-0.5f, 5.5f);
+
+    /// <summary>The interior test chassis on a breathable floor with gravity, the player sat inside it and a mugger he's angered outside.</summary>
     private static async Task<(EntityUid Vehicle, EntityUid Player, EntityUid Mugger)> Rig(TestPair pair, bool locked)
     {
         var server = pair.Server;
         var entMan = server.EntMan;
-        var map = await pair.CreateTestMap();
+        // In vacuum the mugger passes out before he can finish the walk on a slow run.
+        var map = await Wolfmed.WolfmedGameTest.CreateTestMap(pair);
         EntityUid vehicle = default, player = default, mugger = default;
         await server.WaitPost(() =>
         {
@@ -42,8 +49,8 @@ public sealed class NpcBoardingTest
             gravity.Inherent = true;
             entMan.Dirty(map.Grid.Owner, gravity);
 
-            vehicle = entMan.SpawnEntity("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
-            player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, VehicleSpot + new Vector2(1f, 0f)));
+            vehicle = entMan.SpawnAttachedTo("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
+            player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, VehicleSpot + new Vector2(1f, 0f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         await server.WaitRunTicks(5);
@@ -59,7 +66,7 @@ public sealed class NpcBoardingTest
                 entMan.GetComponent<VehicleLockComponent>(vehicle).Locked = true;
 #pragma warning restore RA0002
             }
-            mugger = entMan.SpawnEntity("WGStrangerMugger", new EntityCoordinates(map.Grid.Owner, -5.5f, 5.5f));
+            mugger = entMan.SpawnAttachedTo("WGStrangerMugger", new EntityCoordinates(map.Grid.Owner, MuggerSpot));
         });
         await server.WaitRunTicks(2);
         await server.WaitPost(() =>
@@ -69,6 +76,20 @@ public sealed class NpcBoardingTest
             server.System<DamageableSystem>().TryChangeDamage(mugger, damage, origin: player);
         });
         return (vehicle, player, mugger);
+    }
+
+    /// <summary>What the mugger was doing when he didn't get in, for a failure message.</summary>
+    private static string Why(TestPair pair, EntityUid vehicle, EntityUid mugger)
+    {
+        var entMan = pair.Server.EntMan;
+        var transforms = pair.Server.System<SharedTransformSystem>();
+        var boarder = entMan.GetComponent<WGVehicleBoarderComponent>(mugger);
+        var distance = (transforms.GetWorldPosition(mugger) - transforms.GetWorldPosition(vehicle)).Length();
+        entMan.TryGetComponent<Content.Server.NPC.Components.NPCSteeringComponent>(mugger, out var steering);
+        return $"Making for {boarder.Vehicle}, {distance:0.0} tiles off, alive {pair.Server.System<Content.Shared.Mobs.Systems.MobStateSystem>().IsAlive(mugger)}, "
+               + $"awake {entMan.HasComponent<ActiveNPCComponent>(mugger)}, brain {entMan.GetComponent<Content.Server.NPC.HTN.HTNComponent>(mugger).Enabled}, "
+               + $"steering {steering?.Status.ToString() ?? "none"}, hostile {entMan.GetComponent<WGStrangerComponent>(mugger).Hostile}, "
+               + $"stranger target {entMan.GetComponent<WGStrangerComponent>(mugger).Target}.";
     }
 
     [Test]
@@ -85,7 +106,7 @@ public sealed class NpcBoardingTest
             Assert.That(hostiles, Does.Contain(player), "Hit from the cab, he should go for the player.");
             Assert.That(hostiles, Does.Contain(vehicle), "...and the vehicle he's sat in.");
             Assert.That(entMan.TryGetComponent<VehicleInteriorOccupantComponent>(mugger, out var occupant) && occupant.Vehicle == vehicle,
-                Is.True, "He should have climbed in after the player.");
+                Is.True, "He should have climbed in after the player. " + Why(pair, vehicle, mugger));
         });
         await pair.CleanReturnAsync();
     }
@@ -100,7 +121,8 @@ public sealed class NpcBoardingTest
         var (vehicle, player, mugger) = await Rig(pair, locked: false);
         await Strangers.StrangerTest.RunUntil(pair, () => entMan.HasComponent<VehicleInteriorOccupantComponent>(mugger), 60, 100);
         await server.WaitAssertion(() =>
-            Assert.That(entMan.HasComponent<VehicleInteriorOccupantComponent>(mugger), Is.True, "He should have climbed in after the player."));
+            Assert.That(entMan.HasComponent<VehicleInteriorOccupantComponent>(mugger), Is.True,
+                "He should have climbed in after the player. " + Why(pair, vehicle, mugger)));
 
         // Long enough for the NPC pause check, which runs every two seconds, to have looked at him in there.
         await pair.RunSeconds(5);
@@ -159,7 +181,7 @@ public sealed class NpcBoardingTest
             for (var x = -4; x < 16; x++)
             for (var y = -4; y < 16; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            vehicle = entMan.SpawnEntity("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
+            vehicle = entMan.SpawnAttachedTo("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
         });
         await server.WaitRunTicks(5);
         await server.WaitAssertion(() =>

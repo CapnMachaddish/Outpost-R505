@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseMobSpeciesOrganic
+  parent: [ BaseMobSpeciesOrganic, WGFeroxiBody ] # WOLFGATE(RaceFeroxi): full gills, tasting the water, snapping at fish, teeth and towing
   id: BaseMobFeroxi
   name: Urist McFin
   save: false
@@ -8,6 +8,7 @@
   - type: HumanoidAppearance
     species: Feroxi
     hideLayersOnEquip:
+    - Hair # WOLFGATE(Species): helmets cover the hair
     - Snout
   - type: Hunger
   # - type: Carriable # ShibaStation - disabled because broken, for now.
@@ -16,6 +17,11 @@
   - type: Thirst
     baseDecayRate: 0 # WOLFGATE(Species): was 0.2; Feroxi never get thirsty, so they never dry out either
   - type: WGNeverThirsty # WOLFGATE(Species): no drain, a Kelotane overdose included, makes a Feroxi thirsty
+  # WOLFGATE(Liquids) START: Feroxi swim faster and tread water with less effort
+  - type: WGSwimAffinity
+    speed: 1.15
+    effort: 0.5
+  # WOLFGATE END
   - type: Icon
     sprite: _DV/Mobs/Species/Feroxi/parts.rsi
     state: full
@@ -136,6 +142,7 @@
   - type: HumanoidAppearance
     species: Feroxi
     hideLayersOnEquip:
+    - Hair # WOLFGATE(Species): helmets cover the hair
     - Snout
   - type: Sprite # Why does feroxi redefine sprites in basemob but NOT in dummy (lobby) ???, fixing that - Goob 120
     netsync: false

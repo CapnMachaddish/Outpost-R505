@@ -13,7 +13,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// crash dulls both; opioids make the ship answer late and hold the stick through a nod; cannabis softens the brakes
 /// and the turn; alcohol makes the heading wander. All of it scales with the phase of the high.
 /// </summary>
-public sealed class WGDrugPilotingSystem : EntitySystem
+public sealed partial class WGDrugPilotingSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;

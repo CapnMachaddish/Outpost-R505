@@ -5,6 +5,9 @@ using System.Text;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.Performance;
+using Content.Server._WG.RaceArachnid;
+using Robust.Shared.Serialization.Markdown.Mapping;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._Mono.Ships.Components;
@@ -105,6 +108,24 @@ public sealed class UsedShipListing
         _data = null;
         Writing = null;
         return true;
+    }
+
+    /// <summary>
+    /// Reads the grid's YAML into data off the main thread, unpacking it there too; null if writing it failed. What it
+    /// reads is taken now, so packing the listing meanwhile changes nothing.
+    /// </summary>
+    public Task<MappingDataNode?> ParseAsync()
+    {
+        if (_packed is { } packed)
+        {
+            return WGGridFileReader.ParseAsync(() =>
+                new StreamReader(new GZipStream(new MemoryStream(packed), CompressionMode.Decompress), Encoding.UTF8));
+        }
+
+        var text = _data ?? (Writing is { IsCompletedSuccessfully: true } writing ? writing.GetAwaiter().GetResult() : null);
+        return text == null
+            ? Task.FromResult<MappingDataNode?>(null)
+            : WGGridFileReader.ParseAsync(() => new StringReader(text));
     }
 
     private static string Unpack(byte[] packed)
@@ -267,6 +288,9 @@ public sealed partial class UsedShipMarketSystem : EntitySystem
         if (carry.Count > 0)
             Log.Info($"Copying {ToPrettyString(shuttle)} for resale with {carry.Count} crew or machines aboard.");
 
+        // Before the hull is parked: undocking rebuilds the pipe networks at its docks.
+        _reinit.StorePipeGas(shuttle);
+
         // A docked hull's joints and docks point at the station; the copy cannot carry them and a
         // dangling reference makes the whole load fail. Retiring undocks it first.
         var writing = _retire.RetireWithCopy(shuttle, carry);
@@ -334,12 +358,14 @@ public sealed partial class UsedShipMarketSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether an entity is aboard only for a moment: a playing sound or a timed effect. Every
-    /// humming computer parents an unsavable audio stream to the grid, and nobody can carry one off.
+    /// Whether an entity is left out of the copy: one aboard only for a moment (a playing sound, a timed effect or an
+    /// Arachnid's web) or a pipe its reactor or turbine spawns again. Every humming computer parents an unsavable audio
+    /// stream to the grid, and nobody can carry one off.
     /// </summary>
     private bool IsTransient(EntityUid uid)
     {
-        return HasComp<AudioComponent>(uid) || HasComp<TimedDespawnComponent>(uid);
+        return HasComp<AudioComponent>(uid) || HasComp<TimedDespawnComponent>(uid) || HasComp<WGSilkWebComponent>(uid)
+               || HasComp<WGRespawnedPartComponent>(uid);
     }
 
     #endregion
@@ -348,13 +374,19 @@ public sealed partial class UsedShipMarketSystem : EntitySystem
 
     /// <summary>
     /// Loads a listing's grid and docks it to a station, exactly as a shipyard purchase would.
-    /// Leaves the deed to the caller, which needs the buyer's session.
+    /// Leaves the deed to the caller, which needs the buyer's session. <paramref name="parsed"/> is the listing's YAML
+    /// already parsed (<see cref="UsedShipListing.ParseAsync"/>); without it the text is read here.
     /// </summary>
-    public bool TryLoadListing(UsedShipListing listing, EntityUid station, [NotNullWhen(true)] out EntityUid? shuttle)
+    public bool TryLoadListing(UsedShipListing listing, EntityUid station, [NotNullWhen(true)] out EntityUid? shuttle,
+        MappingDataNode? parsed = null)
     {
         shuttle = null;
 
-        if (!_shipyard.TryAddSavedShip(listing.Data, out var grid))
+        EntityUid? grid;
+        var loaded = parsed != null
+            ? _shipyard.TryAddSavedShip(parsed, out grid)
+            : _shipyard.TryAddSavedShip(listing.Data, out grid);
+        if (!loaded || grid == null)
             return false;
 
         _shipyard.StripForResale(grid.Value);

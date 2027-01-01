@@ -1,0 +1,30 @@
+- type: trait
+  id: WGPettable
+  name: trait-wg-pettable-name
+  description: trait-wg-pettable-desc
+  category: Quirks
+  mutuallyExclusiveTraits:
+  - WGTouchAverse
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: WGTouch
+    userMessage: wg-touch-pettable-user
+    othersMessage: wg-touch-pettable-others
+
+- type: trait
+  id: WGTouchAverse
+  name: trait-wg-touch-averse-name
+  description: trait-wg-touch-averse-desc
+  category: Quirks
+  mutuallyExclusiveTraits:
+  - WGPettable
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: WGTouch
+    userMessage: wg-touch-averse-user
+    othersMessage: wg-touch-averse-others
+    averse: true

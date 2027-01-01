@@ -9,6 +9,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server.NPC.Components;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.Encounters;
@@ -21,7 +22,9 @@ using Content.Shared.Verbs;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -34,6 +37,9 @@ namespace Content.IntegrationTests.Tests._WG.Encounters;
 public sealed partial class WGEncounterTest
 {
     private const int AbductRansomAmount = 5000;
+
+    /// <summary>A free deck tile on the Bastion, outside its cell: in through the engineering hatch.</summary>
+    private static readonly Vector2 AbductorDeck = new(0.5f, -1.5f);
 
     [TestPrototypes]
     private const string AbductPrototypes = @"
@@ -48,32 +54,6 @@ public sealed partial class WGEncounterTest
     spesos: 10000
     title: wg-bounty-title-abductor-light
     description: wg-bounty-desc-abductor-light
-  ships:
-  - key: abductor
-    vessel: Hazel
-    side: pirates
-    profile: WGCrewProfileAbductor
-    captain: false
-    deckhands: 2
-    guards: 0
-    evades: false
-    abduct:
-      ransom: 5000
-      markMin: 100000
-      markMax: 100000
-      holdTime: 100000
-
-- type: wgEncounter
-  id: WGTestAbductorBastion
-  name: wg-encounter-name-convoy
-  start: Manual
-  lifetime: Persistent
-  bounty:
-    ship: abductor
-    target: Crew
-    spesos: 10000
-    title: wg-bounty-title-abductor-medium
-    description: wg-bounty-desc-abductor-medium
   ships:
   - key: abductor
     vessel: Bastion
@@ -147,21 +127,17 @@ public sealed partial class WGEncounterTest
         return (encounter, ship, ship.Abduct!, cell);
     }
 
-    /// <summary>
-    /// Crew stun, cuff and drag a mob to the chair across each abductor hull, door included, and it stays alive. On the
-    /// Bastion the drag comes in through the engineering hatch.
-    /// </summary>
-    [TestCase("WGTestAbductor", 4.5f, -3.5f)]
-    [TestCase("WGTestAbductorBastion", 0.5f, -1.5f)]
-    public async Task GrabbersStunCuffAndStrapSomeoneIn(string prototype, float x, float y)
+    /// <summary>Crew stun, cuff and drag a mob to the chair across the hull, door included, and it stays alive.</summary>
+    [Test]
+    public async Task GrabbersStunCuffAndStrapSomeoneIn()
     {
-        var (_, ship, _, cell) = await StartAbductor(new Vector2(3000f, 3000f), prototype);
+        var (_, ship, _, cell) = await StartAbductor(new Vector2(3000f, 3000f));
         EntityUid captive = default;
         await Server.WaitAssertion(() =>
         {
             // Outside the cell; the player stands aboard too, or the crew's AI stays asleep.
-            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, new Vector2(x, y)));
-            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, new Vector2(x, y)));
+            captive = SEntMan.SpawnAttachedTo("MobHuman", Transform(ship.Grid, AbductorDeck));
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, AbductorDeck));
             var grabbers = Server.System<WGCrewGrabberSystem>();
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
             var sent = 0;
@@ -231,7 +207,7 @@ public sealed partial class WGEncounterTest
         var mob = default(EntityUid);
         await Server.WaitAssertion(() =>
         {
-            mob = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(cell).Coordinates);
+            mob = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(cell).Coordinates);
             SEntMan.EnsureComponent<BankAccountComponent>(SPlayer);
             var bank = Server.System<BankSystem>();
             bank.TryGetBalance(SPlayer, out var balance);
@@ -258,10 +234,10 @@ public sealed partial class WGEncounterTest
             Assert.That(SEntMan.GetComponent<TransformComponent>(mob).GridUid, Is.EqualTo(ship.Grid), "Still aboard, not sent home.");
 
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
-            while (crew.MoveNext(out var member))
+            while (crew.MoveNext(out var uid, out var member))
             {
                 if (member.Group == ship.Group)
-                    Assert.That(member.Engagement, Is.EqualTo(Content.Shared._WG.NpcCrew.WGCrewEngagement.Never), "The crew stand down.");
+                    Assert.That(Server.System<WGCrewSystem>().GetEngagement(uid), Is.EqualTo(Content.Server._WG.Numob.MobEngagement.Never), "The crew stand down.");
             }
 
             Assert.That(abduct.Unlocked, Is.Not.Empty, "The doors are unlocked.");
@@ -283,10 +259,10 @@ public sealed partial class WGEncounterTest
             Assert.That(abduct.Unlocked, Is.Empty);
             Assert.That(abduct.Truce, Is.Empty);
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
-            while (crew.MoveNext(out var member))
+            while (crew.MoveNext(out var uid, out var member))
             {
                 if (member.Group == ship.Group)
-                    Assert.That(member.Engagement, Is.Not.EqualTo(Content.Shared._WG.NpcCrew.WGCrewEngagement.Never));
+                    Assert.That(Server.System<WGCrewSystem>().GetEngagement(uid), Is.Not.EqualTo(Content.Server._WG.Numob.MobEngagement.Never));
             }
         });
     }
@@ -299,7 +275,7 @@ public sealed partial class WGEncounterTest
         await Server.WaitAssertion(() =>
         {
             var spawner = Server.System<Content.Server._WG.Administration.Systems.AdminVesselSpawnSystem>();
-            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Hazel");
+            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Bastion");
             Assert.That(spawner.TrySpawnVessel(vessel, MapData.MapId, new Vector2(30000f, 30000f), null, out var first), Is.True);
             Assert.That(spawner.TrySpawnVessel(vessel, MapData.MapId, new Vector2(30200f, 30000f), null, out var second), Is.True);
             Assert.That(spawner.TrySpawnVessel(vessel, MapData.MapId, new Vector2(30400f, 30000f), null, out var third), Is.True);
@@ -316,7 +292,7 @@ public sealed partial class WGEncounterTest
             var docking = Server.System<Content.Server.Shuttles.Systems.DockingSystem>();
             docking.Dock(docking.GetDocks(reaver)[0], docking.GetDocks(player)[0]);
             Assert.That(spared.HoldsFireOn(judge, reaver), Is.False, "Docked to an empty ship.");
-            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(player, new Vector2(4.5f, -3.5f)));
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(player, AbductorDeck));
         });
 
         await RunTicks(2);
@@ -346,7 +322,7 @@ public sealed partial class WGEncounterTest
             }
 
             Assert.That(mob.IsValid(), Is.True, "The crew are non-lethal.");
-            var baton = SEntMan.SpawnEntity("WGCrewAbductorBaton", SEntMan.GetComponent<TransformComponent>(mob).Coordinates);
+            var baton = SEntMan.SpawnAttachedTo("WGCrewAbductorBaton", SEntMan.GetComponent<TransformComponent>(mob).Coordinates);
             var battery = SEntMan.GetComponent<Content.Shared.Power.Components.BatteryComponent>(baton);
             Server.System<Content.Server.Power.EntitySystems.BatterySystem>().SetCharge(baton, 1f, battery);
             var toggle = Server.System<Content.Shared.Item.ItemToggle.ItemToggleSystem>();
@@ -368,10 +344,19 @@ public sealed partial class WGEncounterTest
         EntityUid body = default;
         await Server.WaitAssertion(() =>
         {
-            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Hazel");
+            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Bastion");
             Assert.That(Server.System<Content.Server._WG.Administration.Systems.AdminVesselSpawnSystem>()
                 .TrySpawnVessel(vessel, MapData.MapId, new Vector2(9000f, 9300f), null, out var grid), Is.True);
             mark = grid!.Value;
+
+            // Docking tries to open each port once. Keep both ships' airlocks powered through the boarding.
+            var power = Server.System<Content.Server.Power.EntitySystems.PowerReceiverSystem>();
+            var airlocks = SEntMan.EntityQueryEnumerator<AirlockComponent, TransformComponent>();
+            while (airlocks.MoveNext(out var door, out _, out var xform))
+            {
+                if (xform.GridUid == ship.Grid || xform.GridUid == mark)
+                    power.SetNeedsPower(door, false);
+            }
 
             var encounters = Server.System<WGEncounterSystem>();
             var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
@@ -379,9 +364,19 @@ public sealed partial class WGEncounterTest
                 "Nobody is aboard to take.");
             Assert.That(abduct.Mark, Is.Null);
 
+            // Nobody can cuff an AI in its core, so it doesn't count.
+            var players = Server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
+            var core = SEntMan.SpawnAttachedTo("PlayerStationAiVessel", Transform(mark, AbductorDeck));
+            Assert.That(Server.System<Content.Shared.Silicons.StationAi.SharedStationAiSystem>()
+                .TryGetHeld(new Entity<Content.Shared.Silicons.StationAi.StationAiCoreComponent?>(core, null), out var ai), Is.True);
+            players.SetAttachedEntity(ServerSession, ai, force: true);
+            Assert.That(encounters.AdminOrder((encounter, comp), "abductor", WGEncounterAdminOrder.Board, mark, null), Is.Not.Null,
+                "An abductor goes for a ship with only an AI aboard.");
+
             // The test body is bare: the player takes a real one aboard.
-            body = SEntMan.SpawnEntity("MobHuman", Transform(mark, new Vector2(4.5f, -3.5f)));
-            Server.ResolveDependency<Robust.Server.Player.IPlayerManager>().SetAttachedEntity(ServerSession, body, force: true);
+            body = SEntMan.SpawnAttachedTo("MobHuman", Transform(mark, AbductorDeck));
+            players.SetAttachedEntity(ServerSession, body, force: true);
+            SEntMan.DeleteEntity(core);
             Assert.That(encounters.AdminOrder((encounter, comp), "abductor", WGEncounterAdminOrder.Board, mark, null), Is.Null);
             Assert.That(abduct.Mark, Is.EqualTo(mark));
             Assert.That(abduct.Phase, Is.EqualTo(WGAbductPhase.Close).Or.EqualTo(WGAbductPhase.Dock));
@@ -403,10 +398,16 @@ public sealed partial class WGEncounterTest
                 var at = SEntMan.GetComponent<TransformComponent>(body);
                 story.Append($"\n{(i + 1) / 2}s {abduct.Phase} body on {at.GridUid} {at.LocalPosition} cuffs {SEntMan.GetComponent<CuffableComponent>(body).CuffedHandCount} ");
                 story.Append($"stamina {SEntMan.GetComponent<StaminaComponent>(body).StaminaDamage} puller {SEntMan.GetComponent<Content.Shared.Movement.Pulling.Components.PullableComponent>(body).Puller}");
+                var docking = Server.System<Content.Server.Shuttles.Systems.DockingSystem>();
+                foreach (var dock in docking.GetDocks(ship.Grid).Concat(docking.GetDocks(mark)))
+                {
+                    var door = SEntMan.GetComponent<DoorComponent>(dock.Owner);
+                    story.Append($" | dock {dock.Owner} {door.State} powered {SEntMan.GetComponent<AirlockComponent>(dock.Owner).Powered}");
+                }
                 var crew = SEntMan.EntityQueryEnumerator<WGCrewGrabberComponent, TransformComponent>();
                 while (crew.MoveNext(out var uid, out var job, out var where))
                 {
-                    story.Append($" | {uid} on {where.GridUid} {where.LocalPosition} swings {job.Swings}");
+                    story.Append($" | {uid} on {where.GridUid} {where.LocalPosition} swings {job.Swings} {DescribeWalk(uid)}");
                 }
             });
         }
@@ -419,6 +420,76 @@ public sealed partial class WGEncounterTest
             Assert.That(SEntMan.GetComponent<TransformComponent>(body).GridUid, Is.EqualTo(ship.Grid));
             Assert.That(SEntMan.GetComponent<MobStateComponent>(body).CurrentState, Is.EqualTo(Content.Shared.Mobs.MobState.Alive));
         });
+    }
+
+    /// <summary>An AI counts towards the most players a mark may have aboard, though nobody can cuff it.</summary>
+    [Test]
+    public async Task AbductorCountsAnAiAsCrew()
+    {
+        var at = new Vector2(15000f, -15000f);
+        var (encounter, ship, abduct, _) = await StartAbductor(at);
+        var others = await Server.AddDummySessions(2);
+        EntityUid mark = default;
+        var crew = new List<EntityUid>();
+        string State() => RaiderState(encounter, ship, mark);
+
+        void AssertAboard()
+        {
+            foreach (var uid in crew)
+            {
+                Assert.That(SEntMan.GetComponent<TransformComponent>(uid).GridUid, Is.EqualTo(mark), $"Precondition: {SEntMan.ToPrettyString(uid)} is aboard.");
+            }
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(ship.Abduct!.Config.MaxCrew, Is.EqualTo(2), "Precondition: three players are one too many.");
+            mark = PutPlayerOnGrid(at + new Vector2(0f, 2000f));
+            // Each stands two tiles from the next: on one tile the core pushes the people off the ship.
+            for (var x = 1; x <= 6; x++)
+            {
+                Server.System<SharedMapSystem>().SetTile(mark, SEntMan.GetComponent<MapGridComponent>(mark), new Vector2i(x, 0), new Tile(1));
+            }
+
+            // The deck is open to space, and they have to live through the whole test.
+            foreach (var (player, x) in new[] { (ServerSession, 2.5f), (others[0], 4.5f) })
+            {
+                var body = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(mark, new Vector2(x, 0.5f)));
+                crew.Add(body);
+                Server.System<Content.Shared.Damage.Systems.SharedGodmodeSystem>().EnableGodmode(body);
+                Server.PlayerMan.SetAttachedEntity(player, body, force: true);
+            }
+
+            var core = SEntMan.SpawnAttachedTo("PlayerStationAiVessel", new EntityCoordinates(mark, new Vector2(6.5f, 0.5f)));
+            Assert.That(Server.System<Content.Shared.Silicons.StationAi.SharedStationAiSystem>()
+                .TryGetHeld(new Entity<Content.Shared.Silicons.StationAi.StationAiCoreComponent?>(core, null), out var ai), Is.True);
+            crew.Add(ai);
+            Server.PlayerMan.SetAttachedEntity(others[1], ai, force: true);
+            abduct.NextMark = TimeSpan.Zero;
+        });
+        await RunTicks(300);
+        await Server.WaitAssertion(() =>
+        {
+            AssertAboard();
+            Assert.That(abduct.NextMark, Is.GreaterThan(TimeSpan.Zero), "Precondition: it has looked for a mark.");
+            Assert.That(abduct.Mark, Is.Null, $"It goes after a ship with more players than it takes on. {State()}");
+
+            Server.PlayerMan.SetAttachedEntity(others[0], null);
+            abduct.NextMark = TimeSpan.Zero;
+        });
+        await WaitUntilServer(() => abduct.Mark == mark, 900, State);
+        await EndNewbieScene(encounter, mark);
+        await Server.RemoveAllDummySessions();
+    }
+
+    /// <summary>Show where a crew member was trying to walk and what was touching them.</summary>
+    private string DescribeWalk(EntityUid mob)
+    {
+        var steering = SEntMan.GetComponentOrNull<NPCSteeringComponent>(mob);
+        var contacts = Server.System<SharedPhysicsSystem>().GetContactingEntities(mob)
+            .Select(uid => SEntMan.ToPrettyString(uid));
+        return $"steering {steering?.Status} to {steering?.Coordinates}, direct {steering?.DirectMove}, "
+            + $"path {steering?.CurrentPath.Count}, contacts [{string.Join(", ", contacts)}]";
     }
 
     /// <summary>The prisoner buys their way out from the chair, and goes home uncuffed with the money gone.</summary>
@@ -498,8 +569,8 @@ public sealed partial class WGEncounterTest
             mapSystem.SetTiles(grid, deck);
             Server.System<SharedTransformSystem>().SetCoordinates(home, new EntityCoordinates(MapData.MapUid, new Vector2(-3000f, -2900f)));
 
-            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, new Vector2(4.5f, -3.5f)));
-            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, new Vector2(4.5f, -3.5f)));
+            captive = SEntMan.SpawnAttachedTo("MobHuman", Transform(ship.Grid, AbductorDeck));
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, AbductorDeck));
             abduct.Mark = home;
             abduct.Prisoner = captive;
             abduct.Cell = cell;
@@ -526,7 +597,36 @@ public sealed partial class WGEncounterTest
                                                         && SEntMan.GetComponent<DoorBoltComponent>(door).BoltsDown);
         }
 
-        await WaitUntilServer(Sealed, 3000);
+        // This wait flakes on CI with no clue why, so a miss reports what kept the door from sealing.
+        var sealedUp = false;
+        for (var waited = 0; waited < 3000 && !sealedUp; waited += 20)
+        {
+            await RunTicks(20);
+            await Server.WaitPost(() => sealedUp = Sealed());
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            if (sealedUp)
+                return;
+
+            var at = SEntMan.GetComponent<TransformComponent>(cell).Coordinates;
+            var story = new System.Text.StringBuilder($"phase {abduct.Phase}, prisoner buckled to {SEntMan.GetComponent<BuckleComponent>(captive).BuckledTo}");
+            var doors = new HashSet<Entity<AirlockComponent>>();
+            lookup.GetEntitiesInRange(at, 2.5f, doors);
+            foreach (var door in doors)
+            {
+                var powered = SEntMan.GetComponentOrNull<Content.Server.Power.Components.ApcPowerReceiverComponent>(door)?.Powered;
+                story.Append($"; door {SEntMan.GetComponent<DoorComponent>(door).State}, bolted {SEntMan.GetComponent<DoorBoltComponent>(door).BoltsDown}, powered {powered}");
+            }
+
+            var crew = new HashSet<Entity<WGCrewComponent>>();
+            lookup.GetEntitiesInRange(at, 2.5f, crew);
+            foreach (var hand in crew)
+                story.Append($"; crewman {SEntMan.ToPrettyString(hand)} at {SEntMan.GetComponent<TransformComponent>(hand).LocalPosition}, duty {hand.Comp.Duty}, post {hand.Comp.Post}, grabbing {SEntMan.HasComponent<WGCrewGrabberComponent>(hand)}");
+
+            Assert.Fail($"The cell was never sealed: {story}");
+        });
 
         // Looked at in the chair: the test's bare home grid has no air, so a few ticks there hurt on their own.
         await Server.WaitAssertion(() =>
@@ -590,7 +690,7 @@ public sealed partial class WGEncounterTest
         });
     }
 
-    private EntityCoordinates Transform(EntityUid parent, Vector2 offset)
+    private new EntityCoordinates Transform(EntityUid parent, Vector2 offset)
     {
         return new EntityCoordinates(parent, offset);
     }

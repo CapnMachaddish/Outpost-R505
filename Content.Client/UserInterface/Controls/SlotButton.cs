@@ -14,6 +14,10 @@ namespace Content.Client.UserInterface.Controls
             Highlight = slotData.Highlighted;
             StorageTexturePath = "Slots/back";
             SlotName = slotData.SlotName;
+            // WOLFGATE(GearMounts) START: a mount's slot says which part of the body it is on
+            if (slotData.SlotDef.WgIsMount)
+                ToolTip = slotData.SlotDisplayName;
+            // WOLFGATE END
         }
     }
 }

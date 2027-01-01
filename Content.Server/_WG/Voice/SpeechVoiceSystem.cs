@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server._EinsteinEngines.Language;
+using Content.Server._WG.GhostHide;
 using Content.Server.Chat.Systems;
 using Content.Server.Radio;
 using Content.Shared._EinsteinEngines.Language;
@@ -29,6 +30,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGGhostHideSystem _hides = default!;
 
     private EntityQuery<ActorComponent> _actorQuery;
     private EntityQuery<DeafComponent> _deafQuery;
@@ -113,6 +115,11 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
         if (!ent.Comp.Voice.Enabled || string.IsNullOrWhiteSpace(args.Message) || !args.Language.SpeechOverride.RequireSpeech)
             return;
 
+        var silence = new SpeechVoiceSilenceEvent();
+        RaiseLocalEvent(ent, ref silence);
+        if (silence.Silent)
+            return;
+
         var line = LineFor((ent, FormattedMessage.EscapeText(args.Message)));
         var voice = VoiceFor(ent, line);
         var range = args.IsWhisper ? SpeechVoice.WhisperRange : SpeechVoice.VoiceRange;
@@ -123,7 +130,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
         _groups.Clear();
         foreach (var session in Filter.Empty().AddInRange(_transform.GetMapCoordinates(ent), range).Recipients)
         {
-            if (line.Served.Contains(session) || IsDeaf(session))
+            if (line.Served.Contains(session) || IsDeaf(session) || _hides.Hides(session.UserId, ent))
                 continue;
 
             var understands = Understands(session, args.Language);
@@ -199,7 +206,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
             {
                 if (!listenersFound)
                 {
-                    FindListeners(line);
+                    FindListeners(line, key.Source);
                     listenersFound = true;
                 }
 
@@ -223,7 +230,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
     }
 
     /// <summary>Records where each player who could hear a loudspeaker stands, once per line.</summary>
-    private void FindListeners(Line line)
+    private void FindListeners(Line line, EntityUid source)
     {
         _listeners.Clear();
         foreach (var session in _player.NetworkedSessions)
@@ -231,6 +238,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
             if (session.AttachedEntity is not { } entity
                 || line.Served.Contains(session)
                 || IsDeaf(session)
+                || _hides.Hides(session.UserId, source)
                 || !TryComp(entity, out TransformComponent? xform))
             {
                 continue;

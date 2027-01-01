@@ -17,11 +17,12 @@ public sealed partial class WGShipScenarioSystem
     [Dependency] private StationJobsSystem _stationJobs = default!;
 
     /// <summary>Uses the station's existing services or command job, even when that job is occupied.</summary>
+    /// <remarks>Spawning stations without job slots, such as planet-city outposts, are skipped; TryGetJobSlot throws on them.</remarks>
     private bool IsDepartureStation(EntityUid station, WGCrewFaction faction) => faction == WGCrewFaction.None
         ? HasComp<StationSectorServiceHostComponent>(station)
         : HasComp<StationSpawningComponent>(station) && !HasComp<ExtraShuttleInformationComponent>(station) &&
-          !HasComp<WGShipScenarioStationComponent>(station) &&
-          WGFactionCrewPolicy.CommandJob(faction) is { } command && _stationJobs.TryGetJobSlot(station, command, out _);
+          !HasComp<WGShipScenarioStationComponent>(station) && TryComp<StationJobsComponent>(station, out var jobs) &&
+          WGFactionCrewPolicy.CommandJob(faction) is { } command && _stationJobs.TryGetJobSlot(station, command, out _, jobs);
 
     /// <summary>Docks at the selected station, or finds clear space around it when all compatible berths are occupied.</summary>
     private bool TryStartAtStation(EntityUid hull, MapGridComponent hullGrid, EntityUid map, MapId mapId, WGCrewFaction faction)

@@ -1,0 +1,8 @@
+# Someone asks for, or offers, a language lesson.
+- type: alert
+  id: WGLanguageLesson
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/comment-dots.svg.192dpi.png
+  name: wg-lesson-alert-name
+  description: wg-lesson-alert-desc

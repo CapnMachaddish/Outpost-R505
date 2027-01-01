@@ -32,6 +32,11 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ Destruction ]
+      - !type:SpawnEntitiesBehavior # WOLFGATE(RaceDwarf): breaks into rocks for a forge
+        spawn:
+          DesertStone:
+            min: 2
+            max: 5
   - type: VehicleSmashable
     minDestroyWeightClass: Medium
   - type: Icon
@@ -71,6 +76,11 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ Destruction ]
+      - !type:SpawnEntitiesBehavior # WOLFGATE(RaceDwarf): breaks into rocks for a forge
+        spawn:
+          DesertStone:
+            min: 2
+            max: 5
   - type: VehicleSmashable
     minDestroyWeightClass: Medium
   - type: Icon
@@ -100,6 +110,11 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ Destruction ]
+      - !type:SpawnEntitiesBehavior # WOLFGATE(RaceDwarf): breaks into rocks for a forge
+        spawn:
+          DesertStone:
+            min: 2
+            max: 5
   - type: Clickable
   - type: Physics
     bodyType: Static

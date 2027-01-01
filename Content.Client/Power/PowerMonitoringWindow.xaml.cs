@@ -84,7 +84,7 @@ public sealed partial class PowerMonitoringWindow : FancyWindow
                 stationName = stationMetaData.EntityName;
 
             var msg = new FormattedMessage();
-            msg.AddMarkupOrThrow(Loc.GetString("power-monitoring-window-station-name", ("stationName", stationName)));
+            msg.AddMarkupOrThrow(Loc.GetString("power-monitoring-window-station-name", ("stationName", FormattedMessage.EscapeText(stationName)))); // WOLFGATE(MarkupTags): a ship's name shows as typed
 
             StationName.SetMessage(msg);
         }

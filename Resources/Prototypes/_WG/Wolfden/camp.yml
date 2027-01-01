@@ -1,0 +1,113 @@
+# What stands about in a tent camp. Positions are tiles from the middle: along the long side, then across.
+
+- type: wgDenSite
+  id: WGDenTentFamily
+  kind: Tent
+  weight: 3
+  room: 6,6
+  things:
+  - ids: [ AU14PropTent4, AU14PropTent5 ]
+    at: -0.5,1.5
+  - ids: &rolls [ CMBedrollComfyGreen, CMBedrollComfyBlue, CMBedrollComfyRed, CMBedrollComfyYellow, CMBedrollComfyPink ]
+    at: -1.5,-0.5
+  - ids: *rolls
+    at: 1.5,-0.5
+    chance: 0.6
+  - ids: [ CrateWood ]
+    at: 2.5,1.5
+    chance: 0.7
+  folk: !type:NestedSelector
+    tableId: WGCityResidents
+  mostFolk: 2
+
+- type: wgDenSite
+  id: WGDenTentLone
+  kind: Tent
+  weight: 2
+  room: 6,6
+  things:
+  - ids: [ AU14PropTent5, AU14PropTent6 ]
+    at: -0.5,0.5
+  - ids: *rolls
+    at: 1.5,-1.5
+  - ids: [ AuroraCampfire ]
+    at: -1.5,-1.5
+    chance: 0.5
+  folk: !type:NestedSelector
+    tableId: WGStrangersCamp
+
+- type: wgDenSite
+  id: WGDenTentStores
+  kind: Tent
+  room: 8,6
+  things:
+  - ids: [ AU14PropTent1, AU14PropTent3 ]
+    at: -1.5,1.5
+  - ids: [ CrateWood ]
+    at: 1.5,1.5
+  - ids: [ CrateWood ]
+    at: 2.5,1.5
+    chance: 0.6
+  - ids: [ TableWood ]
+    at: -0.5,-1.5
+  - ids: [ AU14TallFloodlight ]
+    at: 3.5,-1.5
+    chance: 0.5
+  folk: !type:NestedSelector
+    tableId: WGCityResidents
+
+- type: wgDenSite
+  id: WGDenFire
+  kind: Fire
+  weight: 3
+  room: 6,6
+  things:
+  - ids: [ Bonfire ]
+    at: 0.5,0.5
+  - ids: [ WoodenBench ]
+    at: -1.5,0.5
+  - ids: [ ChairWood ]
+    at: 2.5,0.5
+  - ids: [ ChairWood ]
+    at: 0.5,-1.5
+    chance: 0.7
+  folk: !type:NestedSelector
+    tableId: WGCityResidents
+  mostFolk: 3
+
+- type: wgDenSite
+  id: WGDenTruck
+  kind: Truck
+  weight: 2
+  room: 6,6
+  things:
+  - ids:
+    - RMCPropVehicleSmallTruckBrown
+    - RMCPropVehicleSmallTruckBlue
+    - RMCPropVehicleSmallTruckGreen
+    - RMCPropVehicleSmallTruckRed
+    - RMCPropVehicleSmallTruckBrownCargo
+    at: -0.5,0.5
+  - ids: [ CrateWood ]
+    at: 2.5,0.5
+    chance: 0.5
+  - ids: [ AuroraCampfire ]
+    at: -0.5,-2.5
+    chance: 0.3
+  folk: !type:NestedSelector
+    tableId: WGStrangersCamp
+
+- type: wgDenSite
+  id: WGDenTruckBox
+  kind: Truck
+  room: 8,6
+  things:
+  - ids: [ RMCPropVehicleBoxVanWhite, RMCPropVehicleBoxVanMaintGrey, RMCPropVehicleBoxVanMining ]
+    at: -0.5,0.5
+  - ids: [ TableWood ]
+    at: 2.5,-1.5
+  - ids: [ CrateWood ]
+    at: 3.5,0.5
+    chance: 0.6
+  folk: !type:NestedSelector
+    tableId: WGCityResidents

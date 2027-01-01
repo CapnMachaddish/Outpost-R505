@@ -18,6 +18,7 @@ using Robust.Shared.Map.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.PlanetPois;
@@ -39,10 +40,21 @@ public sealed partial class WGPlanetPoiSystem
     /// <summary>Tiles between the spots tried when random tries find nowhere for a wreck or camp.</summary>
     private const int WreckSweepStep = 6;
 
-    private async Task PlaceWrecksAsync(EntityUid ground, MapGridComponent grid, BiomeComponent biome, EntityUid orbit, Vector2 centre, float radius,
-        WGPlanetPoiTablePrototype table, WGPlanetPoiComponent record, HashSet<EntityUid> created)
+    /// <summary>Vessels drawn for one wreck when the ones before tore down to nothing to stand on.</summary>
+    private const int WreckDraws = 4;
+
+    private enum WreckPlacement : byte
     {
-        if (table.Wrecks is not { } wrecks)
+        Placed,
+        Failed,
+        /// <summary>The breach and the walls left no deck for its crew and wildlife.</summary>
+        NoDeck,
+    }
+
+    private async Task PlaceWrecksAsync(EntityUid ground, MapGridComponent grid, BiomeComponent biome, EntityUid orbit, Vector2 centre, float radius,
+        WGPlanetPoiTablePrototype table, WGPlanetPoiComponent record, HashSet<EntityUid> created, WGPlanetWrecks? wrecks)
+    {
+        if (wrecks == null)
             return;
         if (!_proto.TryIndex(wrecks.Theme, out var theme))
         {
@@ -50,26 +62,45 @@ public sealed partial class WGPlanetPoiSystem
             return;
         }
 
-        var pool = _proto.EnumeratePrototypes<VesselPrototype>()
-            .Where(vessel => !vessel.Abstract && vessel.Purchasable && wrecks.Sizes.Contains(vessel.Category) && vessel.ShuttlePath != default)
-            .OrderBy(vessel => vessel.ID)
-            .ToList();
+        foreach (var id in wrecks.Vessels)
+        {
+            if (!_proto.HasIndex(id))
+                Log.Error($"Unknown vessel {id} among the wrecks of {table.ID}.");
+        }
+
+        // Named hulls crash whether or not a shipyard sells them: a navy's ships are mostly not for sale.
+        var pool = wrecks.Vessels.Count > 0
+            ? wrecks.Vessels.Where(id => _proto.HasIndex(id)).Select(id => _proto.Index(id))
+                .Where(vessel => !vessel.Abstract && vessel.ShuttlePath != default).OrderBy(vessel => vessel.ID).ToList()
+            : _proto.EnumeratePrototypes<VesselPrototype>()
+                .Where(vessel => !vessel.Abstract && vessel.Purchasable && wrecks.Sizes.Contains(vessel.Category) && vessel.ShuttlePath != default)
+                .OrderBy(vessel => vessel.ID)
+                .ToList();
         if (pool.Count == 0)
             return;
 
         var count = _random.Next(wrecks.MinCount, wrecks.MaxCount + 1);
         for (var i = 0; i < count; i++)
         {
-            await _preload.Breathe();
-            if (TerminatingOrDeleted(ground))
-                return;
-            var vessel = _random.Pick(pool);
-            if (!await TryPlaceWreckAsync(ground, grid, biome, orbit, centre, radius, table, record, wrecks, theme, vessel, created))
+            for (var draw = 0; draw < WreckDraws; draw++)
+            {
+                await _preload.Breathe();
+                if (TerminatingOrDeleted(ground))
+                    return;
+                var vessel = _random.Pick(pool);
+                var placed = await TryPlaceWreckAsync(ground, grid, biome, orbit, centre, radius, table, record, wrecks, theme, vessel, created);
+                if (placed == WreckPlacement.Placed)
+                    break;
+                if (placed == WreckPlacement.NoDeck && draw < WreckDraws - 1)
+                    continue;
+
                 Log.Warning($"No wreck of {vessel.ID} on {ToPrettyString(ground)}; it is skipped.");
+                break;
+            }
         }
     }
 
-    private async Task<bool> TryPlaceWreckAsync(EntityUid ground, MapGridComponent grid, BiomeComponent biome, EntityUid orbit, Vector2 centre, float radius,
+    private async Task<WreckPlacement> TryPlaceWreckAsync(EntityUid ground, MapGridComponent grid, BiomeComponent biome, EntityUid orbit, Vector2 centre, float radius,
         WGPlanetPoiTablePrototype table, WGPlanetPoiComponent record, WGPlanetWrecks wrecks, WGWreckThemePrototype theme, VesselPrototype vessel,
         HashSet<EntityUid> created)
     {
@@ -77,13 +108,15 @@ public sealed partial class WGPlanetPoiSystem
         try
         {
             if (await LoadGridAsync(stagingId, vessel.ShuttlePath) is not { } ship || TerminatingOrDeleted(ground))
-                return false;
+                return WreckPlacement.Failed;
             var hull = ship.Comp.LocalAABB;
             var reach = hull.Size.Length() / 2f;
             if (!TryWreckSpot((ground, biome), grid, centre, radius, table, reach, out var spot, wrecks.EdgeMargin))
-                return false;
+                return WreckPlacement.Failed;
 
             WreckHull(ship, theme, wrecks.Breach);
+            if (OpenDeck(ship).Count == 0)
+                return WreckPlacement.NoDeck;
 
             // The hull comes to rest at any angle, its middle on the spot.
             var angle = _random.NextAngle();
@@ -94,7 +127,7 @@ public sealed partial class WGPlanetPoiSystem
             created.Add(ship.Owner);
             await InitializeTransferredAsync(ship.Owner, _maps.IsInitialized(targetMap), _maps.IsPaused(targetMap));
             if (TerminatingOrDeleted(ground) || TerminatingOrDeleted(ship))
-                return false;
+                return WreckPlacement.Failed;
             SettleWreck(ship);
 
             // Clear and pin the ground under it, so nothing the biome grows comes up through the deck.
@@ -108,7 +141,7 @@ public sealed partial class WGPlanetPoiSystem
                     continue;
                 under.Add(tile);
                 anchored.Clear();
-                var enumerator = _maps.GetAnchoredEntitiesEnumerator(ground, grid, tile);
+                var enumerator = _maps.GetAnchoredEntities(ground, grid, tile);
                 while (enumerator.MoveNext(out var uid))
                     anchored.Add(uid.Value);
                 foreach (var uid in anchored)
@@ -128,10 +161,10 @@ public sealed partial class WGPlanetPoiSystem
 
             await _preload.Breathe();
             if (TerminatingOrDeleted(ground) || TerminatingOrDeleted(ship))
-                return false;
+                return WreckPlacement.Failed;
             await SpawnWreckFaunaAsync(ship, theme);
             if (TerminatingOrDeleted(ground) || TerminatingOrDeleted(ship))
-                return false;
+                return WreckPlacement.Failed;
 
             var origin = spot.Floored();
             var bounds = new Box2i((int) MathF.Floor(spot.X - reach), (int) MathF.Floor(spot.Y - reach),
@@ -150,7 +183,7 @@ public sealed partial class WGPlanetPoiSystem
             created.Add(site.Signal);
             record.Sites.Add(site);
             ClearFurnitureInside(record, bounds);
-            return true;
+            return WreckPlacement.Placed;
         }
         finally
         {
@@ -164,7 +197,7 @@ public sealed partial class WGPlanetPoiSystem
     /// landing zone and <paramref name="edgeMargin"/> (the table's when null) of the edge.
     /// </summary>
     private bool TryWreckSpot(Entity<BiomeComponent> ground, MapGridComponent grid, Vector2 centre, float radius, WGPlanetPoiTablePrototype table,
-        float reach, out Vector2 spot, int? edgeMargin = null)
+        float reach, out Vector2 spot, int? edgeMargin = null, bool sweepRing = true)
     {
         spot = default;
         var inner = table.CentreClear + reach + WreckClearance;
@@ -192,6 +225,9 @@ public sealed partial class WGPlanetPoiSystem
             if (Free(spot))
                 return true;
         }
+
+        if (!sweepRing)
+            return false;
 
         // Lakes and roads can leave only a few gaps big enough, which random tries miss: sweep the whole ring.
         var sweep = new List<Vector2>();
@@ -265,9 +301,46 @@ public sealed partial class WGPlanetPoiSystem
             {
                 if (occupied.Contains(tile) || !_random.Prob(theme.OvergrowthChance))
                     continue;
-                Spawn(_random.Pick(theme.Overgrowth), new EntityCoordinates(ship.Owner, (Vector2) tile + new Vector2(0.5f)));
+                SpawnAttachedTo(_random.Pick(theme.Overgrowth), new EntityCoordinates(ship.Owner, (Vector2) tile + new Vector2(0.5f)));
             }
         }
+    }
+
+    /// <summary>
+    /// Makes a hull loaded in open space a derelict: breached, consoles and deed gone, crew and loot aboard. Returns
+    /// whether any deck is left.
+    /// </summary>
+    public bool WreckAdrift(Entity<MapGridComponent> ship, ProtoId<WGWreckThemePrototype> themeId, float breach)
+    {
+        if (!_proto.TryIndex(themeId, out var theme))
+        {
+            Log.Error($"Unknown wreck theme {themeId} for {ToPrettyString(ship)}.");
+            return false;
+        }
+
+        WreckHull(ship, theme, breach);
+        RemComp<ShuttleDeedComponent>(ship);
+        var open = OpenDeck(ship);
+        if (open.Count == 0)
+            return false;
+
+        if (theme.Loot is { } loot && _random.Prob(theme.LootChance))
+        {
+            foreach (var id in _entityTables.GetSpawns(loot, _random))
+                SpawnAttachedTo(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
+        }
+
+        if (theme.Crew is not { } crew)
+            return true;
+
+        var survivors = _random.Next(theme.MinCrew, theme.MaxCrew + 1);
+        for (var i = 0; i < survivors; i++)
+        {
+            foreach (var id in _entityTables.GetSpawns(crew, _random))
+                SpawnAttachedTo(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
+        }
+
+        return true;
     }
 
     /// <summary>A wreck is ground now: it doesn't fly, fall, belong to anyone or count as a vessel, and it has gravity and a roof.</summary>
@@ -288,6 +361,13 @@ public sealed partial class WGPlanetPoiSystem
         EnsureComp<RoofComponent>(ship);
         foreach (var tile in _maps.GetAllTiles(ship.Owner, ship.Comp))
             _roof.SetRoof((ship.Owner, ship.Comp, null), tile.GridIndices, true);
+    }
+
+    /// <summary>The hull's deck that nothing solid stands on.</summary>
+    private List<Vector2i> OpenDeck(Entity<MapGridComponent> ship)
+    {
+        var solid = SolidTiles(ship);
+        return _maps.GetAllTiles(ship.Owner, ship.Comp).Select(t => t.GridIndices).Where(t => !solid.Contains(t)).ToList();
     }
 
     /// <summary>
@@ -325,29 +405,28 @@ public sealed partial class WGPlanetPoiSystem
     /// <summary>The wildlife that moved in, what's left in the hold and what's left of the crew.</summary>
     private async Task SpawnWreckFaunaAsync(Entity<MapGridComponent> ship, WGWreckThemePrototype theme)
     {
-        if (theme.Fauna is not { } fauna)
-            return;
-        var solid = SolidTiles(ship);
-        var open = _maps.GetAllTiles(ship.Owner, ship.Comp).Select(t => t.GridIndices).Where(t => !solid.Contains(t)).ToList();
+        var open = OpenDeck(ship);
         if (open.Count == 0)
             return;
 
-        var count = _random.Next(theme.MinFauna, theme.MaxFauna + 1);
-        for (var i = 0; i < count; i++)
+        // A theme with no wildlife still has its hold and its crew.
+        var count = theme.Fauna == null ? 0 : _random.Next(theme.MinFauna, theme.MaxFauna + 1);
+        var fauna = theme.Fauna;
+        for (var i = 0; i < count && fauna != null; i++)
         {
-            foreach (var id in _entityTables.GetSpawns(fauna))
+            foreach (var id in _entityTables.GetSpawns(fauna, _random))
             {
                 await _preload.Breathe();
                 if (TerminatingOrDeleted(ship))
                     return;
-                Spawn(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
+                SpawnAttachedTo(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
             }
         }
 
         if (theme.Loot is { } loot && _random.Prob(theme.LootChance))
         {
-            foreach (var id in _entityTables.GetSpawns(loot))
-                Spawn(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
+            foreach (var id in _entityTables.GetSpawns(loot, _random))
+                SpawnAttachedTo(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
         }
 
         if (theme.Crew is not { } crew)
@@ -355,12 +434,12 @@ public sealed partial class WGPlanetPoiSystem
         var survivors = _random.Next(theme.MinCrew, theme.MaxCrew + 1);
         for (var i = 0; i < survivors; i++)
         {
-            foreach (var id in _entityTables.GetSpawns(crew))
+            foreach (var id in _entityTables.GetSpawns(crew, _random))
             {
                 await _preload.Breathe();
                 if (TerminatingOrDeleted(ship))
                     return;
-                Spawn(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
+                SpawnAttachedTo(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
             }
         }
     }

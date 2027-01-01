@@ -456,6 +456,7 @@
   boilingPoint: 100.0
   meltingPoint: 0.0
   tileReactions: # WOLFGATE(Wolfmed): GORE: a mop's water takes Wolfmed's blood off the tile, wall splats and its own floor decals
+    - !type:ExtinguishTileReaction {} # WOLFGATE(Liquids): preserve water's gas fire cooling alongside blood cleanup
     - !type:WolfmedCleanSplats {} # WOLFGATE(Wolfmed)
   friction: 0.4
   metabolisms:
@@ -558,9 +559,14 @@
   physicalDesc: reagent-physical-desc-sweet
   flavor: arnoldpalmer
   color: "#d8cc5d"
+  # WOLFGATE(DrinkPorts) START: fill-level glass sprite from upstream #33570
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/arnoldpalmer.rsi
-    state: icon
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  # WOLFGATE END
   metabolisms:
     Drink:
       effects:
@@ -619,7 +625,7 @@
   flavor: sweet
   color: "#485000"
   metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/beerstein.rsi
+    sprite: Objects/Consumable/Drinks/rewriter.rsi # WOLFGATE(DrinkPorts): fill-level glass sprite from upstream #33570
     state: icon_empty
   metamorphicMaxFillLevels: 5
   metamorphicFillBaseName: fill-

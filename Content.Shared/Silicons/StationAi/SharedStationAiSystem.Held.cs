@@ -115,20 +115,43 @@ public abstract partial class SharedStationAiSystem
         if (!TryGetEntity(ev.Entity, out var target))
             return;
 
+        // WOLFGATE(Cyborgs) START: door menu commands are the AI's
+        if (!TryComp(ev.Actor, out StationAiHeldComponent? aiComp))
+            return;
+        // WOLFGATE END
+
         // Validate AI core can interact.
-        if (TryComp(ev.Actor, out StationAiHeldComponent? aiComp) && !ValidateAi((ev.Actor, aiComp)))
+        if (!ValidateAi((ev.Actor, aiComp)))
         {
             ShowDeviceNotRespondingPopup(ev.Actor);
             return;
         }
 
+        if (WGRefuseStation(ev.Actor, target.Value)) // WOLFGATE(AiStations): another side's station
+            return;
+
+        // WOLFGATE(Cyborgs) START: another ship's door gives an AI emergency access alone, and slowly; every change is logged
+        if (!WGDoorActionNow(ev.Actor, target.Value, ev.Event))
+            return;
+
+        var before = WGReadDoor(target.Value);
+        // WOLFGATE END
+
         ev.Event.User = ev.Actor;
         RaiseLocalEvent(target.Value, (object) ev.Event);
+
+        // WOLFGATE(Cyborgs) START: every change is logged
+        if (WGReadDoor(target.Value) is var after && after != before)
+            WGLogDoorChange(ev.Actor, target.Value, before, after);
+        // WOLFGATE END
     }
 
-    private void OnMessageAttempt(BoundUserInterfaceMessageAttempt ev)
+    private void OnMessageAttempt(ref BoundUserInterfaceMessageAttempt ev) // WOLFGATE(EngineCompat): engine v292 made the event by-ref
     {
         if (ev.Actor == ev.Target)
+            return;
+
+        if (WGStationStopsMessage(ref ev)) // WOLFGATE(AiStations): the AI, or its cyborg, on another side's station
             return;
 
         if (TryComp(ev.Actor, out StationAiHeldComponent? aiComp) &&
@@ -140,7 +163,19 @@ public abstract partial class SharedStationAiSystem
                 ShowDeviceNotRespondingPopup(ev.Actor);
             }
             ev.Cancel();
+            return;
         }
+
+        // WOLFGATE(Cyborgs) START: an AI works only what its own ship or station carries
+        if (aiComp != null
+            && TryComp(ev.Target, out StationAiWhitelistComponent? machine)
+            && !WGInReach(ev.Actor, (ev.Target, machine), ev.UiKey))
+        {
+            ev.Cancel();
+            if (_net.IsServer)
+                _uiSystem.CloseUi(ev.Target, ev.UiKey, ev.Actor);
+        }
+        // WOLFGATE END
     }
 
     private void OnHeldInteraction(Entity<StationAiHeldComponent> ent, ref InteractionAttemptEvent args)
@@ -160,6 +195,14 @@ public abstract partial class SharedStationAiSystem
             }
             return;
         }
+
+        // WOLFGATE(AiStations) START: another side's station doesn't answer to this AI
+        if (args.Target is { } machine && WGRefuseStation(ent.Owner, machine))
+        {
+            args.Cancelled = true;
+            return;
+        }
+        // WOLFGATE END
 
         // Validate the AI core can interact.
         if (!ValidateAi((ent.Owner, ent.Comp)))
@@ -186,6 +229,14 @@ public abstract partial class SharedStationAiSystem
         var user = args.User;
 
         var target = args.Target;
+
+        // WOLFGATE(Cyborgs) START: another ship's door only opens its menu beside the crewmate the AI is watching
+        if (!WGDoorInReach(user, target))
+            return;
+        // WOLFGATE END
+
+        if (WGStationRefuses(user, target)) // WOLFGATE(AiStations): no door menu on another side's station
+            return;
 
         var isOpen = _uiSystem.IsUiOpen(target, AiUi.Key, user);
 
@@ -216,6 +267,11 @@ public abstract partial class SharedStationAiSystem
 
     private void ShowDeviceNotRespondingPopup(EntityUid toEntity)
     {
+        // WOLFGATE(AiCockpit) START: a click that is answered in words needs no plain line
+        if (WGHoldsNotResponding(toEntity))
+            return;
+        // WOLFGATE END
+
         var currentTime = _timing.CurTime;
 
         // Check if we're still in cooldown.
@@ -231,6 +287,7 @@ public abstract partial class SharedStationAiSystem
         // Update the last popup time and show the popup.
         _lastDeviceNotRespondingPopup[toEntity] = currentTime;
         _popup.PopupClient(Loc.GetString("ai-device-not-responding"), toEntity, PopupType.MediumCaution);
+        WGSayNotResponding(toEntity); // WOLFGATE(AiCockpit): the client doesn't foresee it for a click
     }
 
     private void OnHeldComponentRemove(Entity<StationAiHeldComponent> ent, ref ComponentRemove args)

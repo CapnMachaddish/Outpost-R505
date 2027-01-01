@@ -6,6 +6,8 @@ using Content.Shared._WG.TradeGoods;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.TradeGoods;
 
@@ -25,7 +27,7 @@ public sealed class MarketAppTest
             var station = new WGMarketStation { Name = "Halcyon", Faction = "Trans-Solarian Federation" };
             station.Prices.Add(new WGMarketPrice("medical supplies", 9500, 1.9f, "blockade", 1f, true));
             station.Prices.Add(new WGMarketPrice("metals", 2000, 0.5f, "glutted", 5f, false));
-            station.Buys.Add(new WGMarketPrice("fabric", 1130, 1.13f, "scarce", 1f, false, 44, 0.37f));
+            station.Buys.Add(new WGMarketPrice("fabric", 1130, 1.13f, "scarce", 1f, false, 44, 0.37f, Vendors: "Cargo Depot Trade Goods Vendor"));
             var rival = new WGMarketStation { Name = "Camelot", Faction = "USSP" };
             rival.Prices.Add(new WGMarketPrice("medical supplies", 6000, 1f, "steady", 1f, false));
             var state = new WGMarketUiState();
@@ -69,6 +71,11 @@ public sealed class MarketAppTest
             Assert.That(texts, Has.Some.Contains("Need some? Camelot is cheapest: 9.25 each, 1200 in stock"));
             Assert.That(texts, Has.Some.Contains("No station has this to sell"));
             Assert.That(texts, Has.Some.EqualTo("44 left"), "A vendor row should show its stock.");
+            Assert.That(texts.Count(text => text.StartsWith("Sold at ")), Is.EqualTo(1), "Only a row to buy names a vendor.");
+            Assert.That(texts, Has.Some.Contains("Cargo Depot Trade Goods Vendor"), "The row should name its vendor.");
+            var sold = Labels(fragment).Single(label => label.Text?.StartsWith("Sold at ") == true);
+            Assert.That(sold.ToolTip, Is.EqualTo(sold.Text), "Hovering the vendor line should show all of it.");
+            Assert.That(sold.MouseFilter, Is.EqualTo(Control.MouseFilterMode.Pass), "The vendor line should take the mouse.");
             Assert.That(texts, Has.Some.Contains("310 crates in the sector, 40 waiting on freight"));
             Assert.That(texts, Has.Some.Contains("23 made and 19 used an hour"));
             Assert.That(texts, Has.Some.Contains("Short at Halcyon"));
@@ -83,6 +90,101 @@ public sealed class MarketAppTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PrivatePricesExpireWhenThePdaChangesHands()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        EntityUid loader = default, first = default, second = default;
+        NetEntity net = default;
+        await server.WaitPost(() =>
+        {
+            first = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, first);
+            loader = em.SpawnAttachedTo("PassengerPDA", new EntityCoordinates(first, 0, 0));
+            net = em.GetNetEntity(loader);
+        });
+        await pair.RunTicksSync(10);
+
+        var prices = new WGMarketUiState();
+        prices.Stations.Add(new WGMarketStation { Name = "Private fence", Underground = true });
+        prices.Stations[0].Prices.Add(new WGMarketPrice("fabric", 2000, 1f, "steady", 1f, false));
+        async Task SendPrices()
+        {
+            await server.WaitPost(() => em.EntityNetManager!.SendSystemNetworkMessage(
+                new WGMarketPrivateStateEvent(net, prices), pair.Player!.Channel));
+            await pair.RunTicksSync(4);
+        }
+
+        await SendPrices();
+        var open = new WGMarketUiState { Private = true };
+        open.Stations.Add(new WGMarketStation { Name = "Public port" });
+        open.Stations[0].Prices.Add(new WGMarketPrice("fabric", 1000, 1f, "steady", 1f, false));
+        MarketUiFragment fragment = default!;
+        await client.WaitAssertion(() =>
+        {
+            var pda = client.EntMan.GetEntity(net);
+            Assert.That(client.System<WGMarketSystem>().Private(pda), Is.Not.Null);
+            fragment = new MarketUiFragment(pda);
+            fragment.UpdatePublicState(open);
+            Assert.That(Texts(fragment), Has.Some.Contains("Private fence"));
+        });
+
+        var ui = client.ResolveDependency<IUserInterfaceManager>();
+        await client.WaitPost(() => ui.StateRoot.AddChild(fragment));
+        try
+        {
+            await server.WaitPost(() => em.System<SharedTransformSystem>().SetCoordinates(loader, new EntityCoordinates(second, 0, 0)));
+            await pair.RunTicksSync(10);
+            await client.WaitAssertion(() =>
+            {
+                // Tick simulation does not pump the UI. Let the open window notice the handoff itself.
+                ui.GetType().GetMethod("FrameUpdate")!.Invoke(ui, new object[] { new FrameEventArgs(0) });
+                Assert.That(Texts(fragment), Has.Some.Contains("Public port"));
+                Assert.That(Texts(fragment), Has.None.Contains("Private fence"));
+            });
+
+            await SendPrices(); // A late packet for the previous holder must not refill the cache.
+            await client.WaitAssertion(() =>
+            {
+                var pda = client.EntMan.GetEntity(net);
+                Assert.That(client.System<WGMarketSystem>().Private(pda), Is.Null);
+                var reopened = new MarketUiFragment(pda);
+                reopened.UpdatePublicState(open);
+                Assert.That(Texts(reopened), Has.Some.Contains("Public port"));
+                Assert.That(Texts(reopened), Has.None.Contains("Private fence"));
+            });
+        }
+        finally
+        {
+            await client.WaitPost(() => fragment.Orphan());
+        }
+
+        await server.WaitPost(() => em.System<SharedTransformSystem>().SetCoordinates(loader, new EntityCoordinates(first, 0, 0)));
+        await pair.RunTicksSync(10);
+        await client.WaitAssertion(() =>
+            Assert.That(client.System<WGMarketSystem>().Private(client.EntMan.GetEntity(net)), Is.Null));
+        await pair.CleanReturnAsync();
+    }
+
+    private static IEnumerable<Label> Labels(Control control)
+    {
+        if (control is Label label)
+            yield return label;
+
+        foreach (var child in control.Children)
+        {
+            foreach (var nested in Labels(child))
+            {
+                yield return nested;
+            }
+        }
     }
 
     /// <summary>Every label's and rich-text label's text under a control.</summary>

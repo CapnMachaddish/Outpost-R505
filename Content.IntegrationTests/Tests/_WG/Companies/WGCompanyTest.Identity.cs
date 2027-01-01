@@ -39,6 +39,7 @@ public sealed partial class WGCompanyTest
         var server = pair.Server;
         var em = server.EntMan;
         var companies = server.System<WGCompanySystem>();
+        var shuttles = server.System<Content.Shared.Shuttles.Systems.SharedShuttleSystem>();
         var client = pair.Client.System<WGCompanyClientSystem>();
         var ticker = server.System<GameTicker>();
         var preferences = server.ResolveDependency<IServerPreferencesManager>();
@@ -51,6 +52,7 @@ public sealed partial class WGCompanyTest
         int? id = null;
         var paidLoadouts = 0;
         var boughtShip = EntityUid.Invalid;
+        var factionShip = EntityUid.Invalid;
         try
         {
             await server.WaitPost(() =>
@@ -133,7 +135,15 @@ public sealed partial class WGCompanyTest
                 Assert.That(examine.CompanyRankId, Is.EqualTo(topRank));
                 Assert.That(em.HasComponent<WGCompanyRankHudComponent>(body), Is.True);
             });
-            // The HUD swaps the ID's job icon for the rank icon once the client has fetched it.
+            // A player who turns the switch off spawns with their job's own title.
+            string Title() => companies.RankTitleFor(owner, (HumanoidCharacterProfile) preferences.GetPreferences(owner.UserId).SelectedCharacter, "Contractor");
+            await server.WaitAssertion(() => Assert.That(Title(), Is.EqualTo("Captain")));
+            await pair.Client.WaitPost(() => pair.Client.CfgMan.SetCVar(WGCompanyCVars.ShowRankTitle, false));
+            await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
+            await server.WaitAssertion(() => Assert.That(Title(), Is.Null, "The rank is hidden."));
+            await pair.Client.WaitPost(() => pair.Client.CfgMan.SetCVar(WGCompanyCVars.ShowRankTitle, true));
+            await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
+            // The HUD draws the rank icon beside the ID's job icon once the client has fetched it.
             await pair.Client.WaitPost(() => client.GetRankIconPath(topRank));
             await pair.RunTicksSync(pair.SecondsToTicks(1f));
             await pair.Client.WaitAssertion(() =>
@@ -144,8 +154,9 @@ public sealed partial class WGCompanyTest
                 var icons = new GetStatusIconsEvent(new System.Collections.Generic.List<StatusIconData> { job });
                 clientEm.EventBus.RaiseLocalEvent(clientBody, ref icons);
                 Assert.That(client.GetRankIconPath(topRank), Is.Not.Null);
-                Assert.That(icons.StatusIcons.OfType<JobIconPrototype>(), Is.Empty, "The rank icon replaces the job icon.");
-                Assert.That(icons.StatusIcons[0].Icon, Is.EqualTo(new Robust.Shared.Utility.SpriteSpecifier.Texture(client.GetRankIconPath(topRank)!.Value)));
+                Assert.That(icons.StatusIcons, Has.Count.GreaterThan(1), "The rank icon joins the job icon.");
+                Assert.That(icons.StatusIcons[0], Is.SameAs(job), "The job icon stays.");
+                Assert.That(icons.StatusIcons[1].Icon, Is.EqualTo(new Robust.Shared.Utility.SpriteSpecifier.Rsi(client.GetRankIconPath(topRank)!.Value, Content.Client._WG.Companies.WGCompanyClientSystem.IconState)));
             });
             await pair.RunTicksSync(pair.SecondsToTicks(1.5f));
             await server.WaitAssertion(() =>
@@ -179,22 +190,38 @@ public sealed partial class WGCompanyTest
                 Assert.That(record!.WGCompanyRank, Is.EqualTo(topRank));
 
                 // A ship bought with the member's ID flies under the company, name and colour included.
-                var bought = em.SpawnEntity(null, Robust.Shared.Map.MapCoordinates.Nullspace);
+                var bought = em.Spawn(null, Robust.Shared.Map.MapCoordinates.Nullspace);
                 em.AddComponent<Content.Shared.Shuttles.Components.IFFComponent>(bought);
                 em.EnsureComponent<Content.Shared._Mono.Company.CompanyComponent>(bought);
                 companies.MarkBoughtShip(bought, card);
                 boughtShip = bought;
                 Assert.That(em.GetComponent<Content.Shared._WG.Companies.WGCompanyShipComponent>(bought).Tag, Is.EqualTo("RANK"));
+
+                // One that flies for a faction shows the faction instead.
+                factionShip = em.Spawn(null, Robust.Shared.Map.MapCoordinates.Nullspace);
+                em.AddComponent<Content.Shared.Shuttles.Components.IFFComponent>(factionShip);
+                em.EnsureComponent<Content.Shared._Mono.Company.CompanyComponent>(factionShip).CompanyName = "TSF";
+                companies.MarkBoughtShip(factionShip, card);
                 Assert.That(record.JobTitle, Is.EqualTo("Captain"), "The manifest shows the rank, not the job.");
             });
             await pair.RunTicksSync(pair.SecondsToTicks(2.5f));
             await server.WaitAssertion(() =>
             {
                 Assert.That(string.IsNullOrEmpty(em.GetComponent<Content.Shared._Mono.Company.CompanyComponent>(boughtShip).CompanyName), Is.True,
-                    "The faction company can't override the company's colour on radar labels.");
+                    "A None faction can't override the company's colour on radar labels.");
                 Assert.That(em.GetComponent<Content.Shared.Shuttles.Components.IFFComponent>(boughtShip).Color,
-                    Is.EqualTo(em.GetComponent<Content.Shared._WG.Companies.WGCompanyShipComponent>(boughtShip).Colour));
+                    Is.EqualTo(Content.Shared._WG.Companies.WGCompanyPolicy.RadarColour(
+                        em.GetComponent<Content.Shared._WG.Companies.WGCompanyShipComponent>(boughtShip).Colour)));
+                Assert.That(em.GetComponent<Content.Shared._Mono.Company.CompanyComponent>(factionShip).CompanyName.Id, Is.EqualTo("TSF"),
+                    "The company flag leaves the hull's faction in place.");
+                Assert.That(em.GetComponent<Content.Shared.Shuttles.Components.IFFComponent>(factionShip).Color,
+                    Is.EqualTo(Content.Shared.Shuttles.Components.IFFComponent.IFFColor), "A faction ship keeps its own colour.");
+                Assert.That(shuttles.GetIFFLabel(factionShip), Does.Not.Contain("RANK"), "A faction ship's label leaves the company out.");
+                em.GetComponent<Content.Shared._Mono.Company.CompanyComponent>(boughtShip).CompanyName = "PDV";
             });
+            await pair.RunTicksSync(pair.SecondsToTicks(2.5f));
+            await server.WaitAssertion(() => Assert.That(em.GetComponent<Content.Shared.Shuttles.Components.IFFComponent>(boughtShip).Color,
+                Is.EqualTo(Content.Shared.Shuttles.Components.IFFComponent.IFFColor), "A company ship given a faction gets its own colour back."));
             await pair.Client.WaitAssertion(() => Assert.That(Content.Client._WG.Companies.WGCompanyRankIcons.Get(topRank), Is.Not.Null,
                 "Screens that draw job icons get the rank icon."));
 

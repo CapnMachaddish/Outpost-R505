@@ -230,6 +230,19 @@ public sealed class ExplosionGridTileFlood : ExplosionTileFlood
         NewTiles.Add(tile);
     }
 
+    // WOLFGATE(Explosion) START: lets a tile's processing tell what another tile of the blast will hit
+    /// <summary>
+    /// Whether the blast hits a tile of this grid, its open ground or the blocker on it.
+    /// </summary>
+    public bool WgHits(Vector2i tile)
+    {
+        return ProcessedTiles.Contains(tile) || UnenteredBlockedTiles.Contains(tile) || EnteredBlockedTiles.Contains(tile);
+    }
+
+    /// <summary>The tiles the blast has finished with. It doesn't come back to them.</summary>
+    public readonly HashSet<Vector2i> WgDone = new();
+    // WOLFGATE END
+
     private void JumpToSpace(Vector2i tile)
     {
         // Did we already jump/process this tile?

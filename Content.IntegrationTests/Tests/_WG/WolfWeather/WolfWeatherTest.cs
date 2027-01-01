@@ -238,8 +238,8 @@ public sealed class WolfWeatherTest
             var roofs = server.System<SharedRoofSystem>();
             var bolt = new WolfWeatherLightning();
 
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
-            var ghost = entMan.SpawnEntity("MobObserver", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var ghost = entMan.SpawnAttachedTo("MobObserver", new EntityCoordinates(grid, 0.5f, 0.5f));
             Assert.That(lightning.IsValidTarget(mob), Is.True);
             Assert.That(lightning.IsValidTarget(ghost), Is.False, "Lightning picked a ghost.");
 
@@ -301,14 +301,14 @@ public sealed class WolfWeatherTest
             var xforms = server.System<SharedTransformSystem>();
             var settings = server.ResolveDependency<IPrototypeManager>().Index(DefaultSettings);
 
-            var loose = entMan.SpawnEntity("Paper", new EntityCoordinates(grid, 0.5f, 0.5f));
-            var anchored = entMan.SpawnEntity("Paper", new EntityCoordinates(grid, 0.5f, 3.5f));
+            var loose = entMan.SpawnAttachedTo("Paper", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var anchored = entMan.SpawnAttachedTo("Paper", new EntityCoordinates(grid, 0.5f, 3.5f));
             xforms.AnchorEntity(anchored);
-            var indoors = entMan.SpawnEntity("Paper", new EntityCoordinates(grid, 0.5f, -3.5f));
+            var indoors = entMan.SpawnAttachedTo("Paper", new EntityCoordinates(grid, 0.5f, -3.5f));
             var roof = entMan.EnsureComponent<RoofComponent>(grid);
             roofs.SetRoof((grid, grid.Comp, roof), new Vector2i(0, -4), true);
-            var edge = entMan.SpawnEntity("Paper", new EntityCoordinates(grid, Half + 0.5f, 6.5f));
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, -3.5f, 0.5f));
+            var edge = entMan.SpawnAttachedTo("Paper", new EntityCoordinates(grid, Half + 0.5f, 6.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, -3.5f, 0.5f));
 
             // Far past the threshold, so every candidate is rolled in.
             var gale = new Vector2(30f, 0f);

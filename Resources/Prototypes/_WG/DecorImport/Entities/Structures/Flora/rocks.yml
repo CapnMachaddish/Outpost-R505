@@ -40,7 +40,7 @@
     - state: rock_1
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: AuroraFloraRockKonyang
   placement:
     mode: SnapgridCenter
@@ -53,11 +53,12 @@
     - state: rock_aurora
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: AuroraFloraRockSnow
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: rocklarge1
@@ -66,7 +67,7 @@
     - state: rocklarge1
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: AuroraRockKonyangMoss
   placement:
     mode: SnapgridCenter
@@ -92,7 +93,7 @@
     - state: pebble
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: AuroraRockKonyangWater
   placement:
     mode: SnapgridCenter
@@ -105,7 +106,7 @@
     - state: rock_water
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CMBouldersSmallboulderdarkBoulderDark3
   suffix: smallboulderdark dark3
   placement:
@@ -119,7 +120,7 @@
     - state: bouldersmalldark3
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CMDamBoulderBoulder3
   suffix: boulder3
   placement:
@@ -133,7 +134,7 @@
     - state: boulder3
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CMHybrisaBouldersSmallboulderdark
   suffix: smallboulderdark
   placement:
@@ -147,7 +148,7 @@
     - state: bouldersmalldark1
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CMPropDamBoulder
   suffix: dam
   placement:
@@ -232,6 +233,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: rock1_darkpack
@@ -494,6 +496,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: snowrock_1
@@ -520,6 +523,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: volcano_1
@@ -531,7 +535,7 @@
     energy: 2.5
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: VoreFloraSmallbould
   placement:
     mode: SnapgridCenter
@@ -544,7 +548,7 @@
     - state: smallerboulder
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: VoreFloraBboulder1
   placement:
     mode: SnapgridCenter
@@ -557,7 +561,7 @@
     - state: bigboulder1
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: VoreFloraBboulder2
   placement:
     mode: SnapgridCenter
@@ -596,7 +600,7 @@
     - state: bsc_dust
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CMHybrisaBouldersWideBoulderdark
   suffix: boulderdark
   placement:
@@ -610,7 +614,7 @@
     - state: boulderwidedark
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CMBouldersLargeBoulderdarkBoulderDark2
   suffix: dark2
   placement:
@@ -624,7 +628,7 @@
     - state: boulder_largedark2
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CMPropHybrisaBoulders
   placement:
     mode: SnapgridCenter

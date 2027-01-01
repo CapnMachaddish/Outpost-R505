@@ -74,6 +74,13 @@ public sealed partial class WGPlanetPreloadSystem
         return _slice.Elapsed.TotalMilliseconds >= GenerationBudget();
     }
 
+    /// <summary>What is left of this tick's generation budget, for work that takes a budget of its own; never less than 1 ms.</summary>
+    public TimeSpan GenerationLeft()
+    {
+        GenerationSpent();
+        return TimeSpan.FromMilliseconds(Math.Max(1, GenerationBudget() - _slice.Elapsed.TotalMilliseconds));
+    }
+
     /// <summary>Carries on at once while the tick has budget left, and on the next tick once it is spent.</summary>
     public async Task Breathe()
     {

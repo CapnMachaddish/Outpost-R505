@@ -32,4 +32,7 @@ public sealed partial class WGSkidComponent : Component
 
     /// <summary>Detached wreckage: wears and scars terrain but skips the occupant crush.</summary>
     public bool Debris;
+
+    /// <summary>When the skid was first updated; debris still moving long after is wedged and is settled.</summary>
+    public TimeSpan Started;
 }

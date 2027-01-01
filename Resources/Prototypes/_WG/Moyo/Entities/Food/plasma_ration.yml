@@ -1,0 +1,34 @@
+# The plasma ration: food a Moyo can carry, issued in the abyssal survival kit. Ten units of liquid plasma, a sheet's
+# worth, in a pouch that stays sealed until opened. A drink and not a can: cans are pressurised and spray when shaken.
+- type: entity
+  parent: DrinkBase
+  id: WGFoodMoyoPlasmaRation
+  name: plasma ration
+  description: A sealed gel pouch of liquid plasma. Food for a Moyo. Poison to anyone else.
+  components:
+  - type: Openable
+    sound:
+      collection: packetOpenSounds
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 10
+        reagents:
+        - ReagentId: Plasma
+          Quantity: 10
+  - type: Item
+    size: Tiny
+  # The pouch shows its torn seal once opened, as a can does.
+  - type: Sprite
+    sprite: _WG/Moyo/Objects/Consumable/plasma_ration.rsi
+    state: icon
+    layers:
+    - state: icon
+      map: ["enum.OpenableVisuals.Layer"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.OpenableVisuals.Opened:
+        enum.OpenableVisuals.Layer:
+          True: {state: "icon_open"}
+          False: {state: "icon"}

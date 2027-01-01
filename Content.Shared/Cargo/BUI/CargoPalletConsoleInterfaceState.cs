@@ -30,6 +30,11 @@ public sealed class CargoPalletConsoleInterfaceState : BoundUserInterfaceState
     /// </summary>
     public double OtherMultiplier;
 
+    /// <summary>
+    /// What the viewer's company takes of the sale, already off the appraisal
+    /// </summary>
+    public int WgCompanyCut; // WOLFGATE(CargoSales)
+
     public CargoPalletConsoleInterfaceState(int appraisal, int count, bool enabled, double tradeCrateMultiplier = 1, double otherMultiplier = 1)
     {
         Appraisal = appraisal;

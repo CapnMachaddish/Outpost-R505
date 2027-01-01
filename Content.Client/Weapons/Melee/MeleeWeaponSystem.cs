@@ -1,4 +1,7 @@
 using System.Linq;
+using Content.Client._WG.HoldToAttack; // WOLFGATE(HoldToAttack)
+using Content.Client._WG.MeleeCombat; // WOLFGATE(MeleeCombat)
+using Content.Shared._WG.MeleeCombat; // WOLFGATE(MeleeCombat)
 using Content.Client.Gameplay;
 using Content.Shared._White.Blink;
 using Content.Shared.CombatMode;
@@ -33,6 +36,11 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
     [Dependency] private MapSystem _map = default!;
     [Dependency] private TransformSystem _transform = default!; // Goobstation
+    [Dependency] private WGMeleeWindupInputSystem _wgWindup = default!; // WOLFGATE(MeleeCombat): a fighter's heavy blow winds up first
+    [Dependency] private Content.Shared._WG.Xenonids.XenoSystem _wgXeno = default!; // WOLFGATE(Xenonids): a hive's wide swings spare wild xenos
+    [Dependency] private WGMeleeCombatSystem _wgMelee = default!; // WOLFGATE(MeleeCombat): attack modes adjust reach and heavy arc
+
+    [Dependency] private WGHoldToAttackSystem _wgHold = default!; // WOLFGATE(HoldToAttack): repeats light swings while the button is held
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -79,6 +87,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
 
+        // WOLFGATE(Weapons): a weapon whose own gun fires on the secondary key leaves that key to the gun
+        if (WGGunOwnsSecondaryKey(weaponUid))
+            altDown = BoundKeyState.Up;
+
         if (weapon.AutoAttack || useDown != BoundKeyState.Down && altDown != BoundKeyState.Down)
         {
             if (weapon.Attacking)
@@ -86,6 +98,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                 RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(weaponUid)));
             }
         }
+
+        // WOLFGATE(HoldToAttack): with the option on, a held light attack counts as a new press once the weapon is ready
+        if (useDown == BoundKeyState.Down && altDown != BoundKeyState.Down && _wgHold.RepeatsSwing(weaponUid, weapon))
+            RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(weaponUid)));
 
         if (weapon.Attacking || weapon.NextAttack > Timing.CurTime)
         {
@@ -139,8 +155,11 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // Heavy attack.
         if (altDown == BoundKeyState.Down)
         {
+            if (WGEndsKata(userOverride, weaponUid)) // WOLFGATE(RaceOni): the last step of a kata takes the key
+                return;
+
             // If it's an unarmed attack then do a disarm
-            if (weapon.AltDisarm && weaponUid == userOverride)
+            if (WGShoves(userOverride, weaponUid, weapon)) // WOLFGATE(RaceOni): some fists wind up a heavy blow instead
             {
                 EntityUid? target = null;
 
@@ -172,6 +191,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             }
             // WD EDIT END
 
+            // WOLFGATE(MeleeCombat): a fighter winds a heavy blow up first; it lands when the windup ends
+            if (_wgWindup.HandleHeavyInput(userOverride, weaponUid, weapon))
+                return;
+
             ClientHeavyAttack(userOverride, coordinates, weaponUid, weapon);
             return;
         }
@@ -182,7 +205,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             var attackerPos = TransformSystem.GetMapCoordinates(userOverride);
 
             if (mousePos.MapId != attackerPos.MapId ||
-                (attackerPos.Position - mousePos.Position).Length() > weapon.Range)
+                (attackerPos.Position - mousePos.Position).Length() > _wgMelee.SwingRange(userOverride, weaponUid, weapon.Range)) // WOLFGATE(CharacterSize): a large body and attack modes adjust reach
             {
                 return;
             }
@@ -269,11 +292,12 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var userPos = TransformSystem.GetWorldPosition(userXform);
         var direction = targetMap.Position - userPos;
-        var distance = MathF.Min(component.Range, direction.Length());
+        var distance = MathF.Min(_wgMelee.SwingRange(user, meleeUid, component.Range), direction.Length()); // WOLFGATE(MeleeCombat): attack modes adjust reach
 
         // This should really be improved. GetEntitiesInArc uses pos instead of bounding boxes.
         // Server will validate it with InRangeUnobstructed.
-        var entities = GetNetEntityList(ArcRayCast(userPos, direction.ToWorldAngle(), component.Angle, distance, userXform.MapID, user).ToList());
+        // WOLFGATE(Xenonids): what a hive's wide swing spares goes last, so it takes no target's place
+        var entities = GetNetEntityList(ArcRayCast(userPos, direction.ToWorldAngle(), _wgMelee.SwingAngle(user, meleeUid, component.Angle), distance, userXform.MapID, user).OrderBy(hit => _wgXeno.SparesWild(user, hit)).ToList()); // WOLFGATE(MeleeCombat): attack modes adjust heavy arc
         RaisePredictiveEvent(new HeavyAttackEvent(GetNetEntity(meleeUid), entities.GetRange(0, Math.Min(MaxTargets, entities.Count)), GetNetCoordinates(coordinates)));
     }
 
@@ -291,7 +315,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     {
         var attackerPos = TransformSystem.GetMapCoordinates(attacker);
 
-        if (mousePos.MapId != attackerPos.MapId || (attackerPos.Position - mousePos.Position).Length() > meleeComponent.Range)
+        if (mousePos.MapId != attackerPos.MapId || (attackerPos.Position - mousePos.Position).Length() > _wgMelee.SwingRange(attacker, weaponUid, meleeComponent.Range)) // WOLFGATE(MeleeCombat): attack modes adjust reach
             return;
 
         EntityUid? target = null;

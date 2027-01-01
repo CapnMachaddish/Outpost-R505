@@ -31,7 +31,7 @@ public sealed class WGRecoveryPadTest
     private static EntityUid Person(IEntityManager entMan, EntityCoordinates where, string name)
     {
         var mindSys = entMan.System<SharedMindSystem>();
-        var body = entMan.SpawnEntity("MobHuman", where);
+        var body = entMan.SpawnAttachedTo("MobHuman", where);
         var mind = mindSys.CreateMind(null, name);
         mindSys.TransferTo(mind, body, mind: mind.Comp);
         return body;
@@ -49,12 +49,12 @@ public sealed class WGRecoveryPadTest
         var map = await pair.CreateTestMap();
         await server.WaitAssertion(() =>
         {
-            var padUid = entMan.SpawnEntity("WGRecoveryPad", map.GridCoords);
+            var padUid = entMan.SpawnAttachedTo("WGRecoveryPad", map.GridCoords);
             var pad = new Entity<WGRecoveryPadComponent>(padUid, entMan.GetComponent<WGRecoveryPadComponent>(padUid));
             var target = Person(entMan, map.GridCoords, "Somebody");
             entMan.System<MobStateSystem>().ChangeMobState(target, MobState.Dead);
 
-            var body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<Content.Server.Mind.MindSystem>().ControlMob(session.UserId, body);
             if (admins.IsAdmin(session))
                 admins.DeAdmin(session);
@@ -110,11 +110,11 @@ public sealed class WGRecoveryPadTest
             maps.SetTile(away, away.Comp, Vector2i.Right, map.Tile.Tile);
             xforms.SetWorldPosition(away, new Vector2(60, 60));
 
-            var padUid = entMan.SpawnEntity("WGRecoveryPad", map.GridCoords);
+            var padUid = entMan.SpawnAttachedTo("WGRecoveryPad", map.GridCoords);
             pad = (padUid, entMan.GetComponent<WGRecoveryPadComponent>(padUid));
             pad.Comp.ChargeTime = TimeSpan.FromSeconds(2);
 
-            op = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            op = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<Content.Server.Mind.MindSystem>().ControlMob(session.UserId, op);
             if (admins.IsAdmin(session, includeDeAdmin: true))
                 admins.ReAdmin(session);
@@ -210,11 +210,11 @@ public sealed class WGRecoveryPadTest
             maps.SetTile(away, away.Comp, Vector2i.Right, map.Tile.Tile);
             xforms.SetWorldPosition(away, new Vector2(60, 60));
 
-            var padUid = entMan.SpawnEntity("WGRecoveryPad", map.GridCoords);
+            var padUid = entMan.SpawnAttachedTo("WGRecoveryPad", map.GridCoords);
             pad = (padUid, entMan.GetComponent<WGRecoveryPadComponent>(padUid));
             pad.Comp.ChargeTime = TimeSpan.FromSeconds(1);
 
-            op = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            op = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<Content.Server.Mind.MindSystem>().ControlMob(session.UserId, op);
             if (admins.IsAdmin(session, includeDeAdmin: true))
                 admins.ReAdmin(session);
@@ -223,8 +223,8 @@ public sealed class WGRecoveryPadTest
 
             // A body in a crate, the crate held in a container of another entity. (An unfolded body bag can't go in a
             // container at all, FoldableSystem, so the audit's bag in a morgue tray doesn't arise.)
-            morgue = entMan.SpawnEntity("Morgue", new EntityCoordinates(away, 0.5f, 0.5f));
-            bag = entMan.SpawnEntity("CrateGenericSteel", new EntityCoordinates(away, 1.5f, 0.5f));
+            morgue = entMan.SpawnAttachedTo("Morgue", new EntityCoordinates(away, 0.5f, 0.5f));
+            bag = entMan.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(away, 1.5f, 0.5f));
             dead = Person(entMan, new EntityCoordinates(away, 1.5f, 0.5f), "Crated One");
             entMan.System<MobStateSystem>().ChangeMobState(dead, MobState.Dead);
             // Closed first: an open storage drops what it's given beside itself instead of taking it in.
