@@ -420,7 +420,7 @@
   id: IndustrialPressEconomyElectronicsMMC
   parent: IndustrialPressEconomyElectronics
   name: industrial press (electronics)
-  description: Capable of forming metal into all types of shapes. This one is calibrated for electronics. This is a higher quality pattern patented by Meiyo Manufacturing Concerns.
+  description: Capable of forming metal into all types of shapes. This one is calibrated for electronics. This is a higher quality pattern patented by Mieyo Manufacturing Concerns.
   components:
   - type: Sprite
     sprite: _Mono/Structures/Machines/pressinator.rsi
@@ -516,7 +516,7 @@
   id: IndustrialPressEconomyPlatesMMC
   parent: IndustrialPressEconomyPlates
   name: industrial press (plates)
-  description: Capable of forming metal into all types of shapes. This one is calibrated for plating. This is a higher quality pattern patented by Meiyo Manufacturing Concerns.
+  description: Capable of forming metal into all types of shapes. This one is calibrated for plating. This is a higher quality pattern patented by Mieyo Manufacturing Concerns.
   components:
   - type: Sprite
     sprite: _Mono/Structures/Machines/pressinator.rsi

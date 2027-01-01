@@ -73,7 +73,7 @@
   parent: SeatBase
   id: N14Toilet
   name: toilet
-  description: Waste not, want not
+  description: Waste not, want not.
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Decoration/world.rsi

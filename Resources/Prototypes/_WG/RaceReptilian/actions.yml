@@ -57,8 +57,8 @@
 
 - type: entity
   id: WGActionFootThump
-  name: Foot Thump
-  description: Thump the floor with your foot in one of the five patterns Reptilians thump with their tails. Anyone near hears the thump. Those within 12 tiles who know Draconic and stand on the same floor feel it through walls and know what it means.
+  name: Thump
+  description: Thump the floor in one of five patterns, either with your foot or tail. Anyone nearby hears the thump, but those nearby who know Draconic can understand what it means.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

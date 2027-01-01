@@ -1,6 +1,7 @@
 - type: entity
   id: ActionDashMuscleFibersImplant
-  name: muscle fibers dash
+  # WOLFGATE: text edited in the Localization Editor
+  name: Muscle Fibers Dash
   description: Use your muscle fibers implant to do a quick dash.
   categories: [ HideSpawnMenu ]
   components:

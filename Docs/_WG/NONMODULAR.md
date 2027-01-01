@@ -638,6 +638,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Maps/Dungeon/haunted.yml`](../../Resources/Maps/Dungeon/haunted.yml): Removed every chasm.
 - [`Resources/Maps/Dungeon/mineshaft.yml`](../../Resources/Maps/Dungeon/mineshaft.yml): Removed every chasm.
 - [`Resources/migration.yml`](../../Resources/migration.yml): Monolith#4816 renamed the WL-01 suit and helmet without a migration
+- [`Resources/Prototypes/_CE/Entities/Actions/zLevels.yml`](../../Resources/Prototypes/_CE/Entities/Actions/zLevels.yml): text edited in the Localization Editor
 - [`Resources/Prototypes/_DV/Catalog/Jukebox/Standard.yml`](../../Resources/Prototypes/_DV/Catalog/Jukebox/Standard.yml): licence does not cover this fork, track removed
 - [`Resources/Prototypes/_DV/CosmicCult/Tileset/walls.yml`](../../Resources/Prototypes/_DV/CosmicCult/Tileset/walls.yml): the grille under a window without the Window tag is live
 - [`Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/kitsune.yml`](../../Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/kitsune.yml): ears draw on the ear layer, matching their marking category
@@ -676,6 +677,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/_Goobstation/Recipes/Crafting/Graphs/filters.yml`](../../Resources/Prototypes/_Goobstation/Recipes/Crafting/Graphs/filters.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/circuits.yml`](../../Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/circuits.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/engineering.yml`](../../Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/engineering.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/_Mono/Actions/cybernetics.yml`](../../Resources/Prototypes/_Mono/Actions/cybernetics.yml): text edited in the Localization Editor
 - [`Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/production_bounties.yml`](../../Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/production_bounties.yml): the camera bounty asked for optical sensors (OpticsEconomy1)
 - [`Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/value_bounties.yml`](../../Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/value_bounties.yml)
   - MMC cash bounties pay 0.9x their value so cash-to-MIC-to-cash can't loop for profit
@@ -779,6 +781,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml`](../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml): AllAccess gave infantry Captain, HoS and Command access but not Tsfmc, so their own garrison stayed shut
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml`](../../Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml): responders start with advanced jaws of life
 - [`Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/civilian.yml`](../../Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/civilian.yml): TSF contractors speak and understand Sol Common
+- [`Resources/Prototypes/_Mono/Shipyard/CivilianMil/femur.yml`](../../Resources/Prototypes/_Mono/Shipyard/CivilianMil/femur.yml): text edited in the Localization Editor
 - [`Resources/Prototypes/_Mono/Shipyard/PDV/europa.yml`](../../Resources/Prototypes/_Mono/Shipyard/PDV/europa.yml)
   - Europa refit fills its four empty hardpoints with GS-001 Equinox autocannons.
   - was AME, but the Europa flies on a fission reactor

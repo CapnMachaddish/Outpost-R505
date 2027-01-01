@@ -22,7 +22,7 @@ mmc-bounty-name-electromagnet-t3 = Superconductive Electromagnets
 
 mmc-bounty-name-armor-t1 = Basic Armor Plates
 mmc-bounty-name-armor-t2 = Heavy Armor Plates
-mmc-bounty-name-armor-t3 = Compound Armor Plates
+mmc-bounty-name-armor-t3 = Composite Armor Plates
 mmc-bounty-name-armor-t4 = EMAG Armor Plates
 
 mmc-bounty-name-radio-t1 = T/R Broadband Radios

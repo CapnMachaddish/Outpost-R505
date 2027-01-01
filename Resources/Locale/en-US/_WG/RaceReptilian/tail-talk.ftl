@@ -13,8 +13,8 @@ wg-reptilian-thump-no-floor = You need a floor under you to thump on.
 wg-reptilian-thump-soon = You only just thumped. Wait a moment.
 
 # The same with a foot, for other species that know Draconic.
-wg-reptilian-foot-thump-emote-name = Thump Foot
+wg-reptilian-foot-thump-emote-name = Thump
 wg-reptilian-foot-thump-emote = thumps the floor with { POSS-ADJ($entity) } foot.
-wg-reptilian-foot-thump-felt = You feel a foot thump through the floor: { $meaning }.
-wg-reptilian-foot-thump-sent = You thump your foot: { $meaning }.
+wg-reptilian-foot-thump-felt = You feel a thump through the floor: { $meaning }.
+wg-reptilian-foot-thump-sent = You thump the ground: { $meaning }.
 wg-reptilian-thump-no-foot = You have no foot to thump.

@@ -344,7 +344,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorPaper
   name: scattered paper
-  description: A mess of papers
+  description: A mess of papers.
   suffix: 8 states
   components:
   - type: Sprite
@@ -357,7 +357,7 @@
   id: N14DecorFloorPaper1
   suffix: 4 states
   name: scattered paper
-  description: A mess of papers
+  description: A mess of papers.
   components:
   - type: Sprite
     state: papers_1
@@ -380,7 +380,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorScrapwood
   name: wood scraps
-  description: wood scraps
+  description: A heap of wood scraps.
   suffix: 6 states
   components:
   - type: Sprite
@@ -390,7 +390,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorBrickrubble
   name: brick rubble
-  description: brick rubble
+  description: These used to be part of a wall or roof.
   suffix: "6 states"
   components:
   - type: Sprite
@@ -400,7 +400,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorCardboard
   name: cardboard boxes
-  description: cardboard scrap boxes
+  description: Old, rotting cardboard boxes, all empty.
   suffix: "6 states"
   components:
   - type: Sprite
@@ -422,7 +422,7 @@
   parent: BaseStructure
   id: N14DecorFloorPalletStack
   name: pallet stack
-  description: a stack of wooden pallets
+  description: A stack of wooden pallets.
   suffix: "2 states"
   components:
   - type: Sprite
@@ -483,7 +483,7 @@
   parent: N14DecorFloorPalletStack
   id: N14DecorFloorBrickStack
   name: brick stack
-  description: a neat stack of bricks
+  description: A neat stack of bricks.
   components:
   - type: Sprite
     state: brickpile
@@ -548,7 +548,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorBookPile1
   name: book pile
-  description: a pile of books
+  description: A pile of books.
   components:
   - type: Sprite
     state: bookpile_1
@@ -593,7 +593,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorFood1
   name: food stuff
-  description: some old food stuff
+  description: A small collection of bottles, empty rusting cans, and utensils.
   components:
   - type: Sprite
     state: foodstuff_1
@@ -637,7 +637,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorTrashbags1
   name: trash bags
-  description: some old trash bags
+  description: Some old trash bags. There's no telling how long these have been out here.
   components:
   - type: Sprite
     state: trashbags_1
@@ -692,7 +692,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorGlass1
   name: glass bottles
-  description: some old glass scraps
+  description: Old, empty, and broken glass bottles. The labels on them are too faded to read.
   components:
   - type: Sprite
     state: glass_1
@@ -746,7 +746,7 @@
   parent: N14DecorFloorWorldBase
   id: N14DecorFloorSkeleton
   name: skeleton
-  description: looks a little worse for wear
+  description: Looks a little worse for wear.
   components:
   - type: Sprite
     state: skeleton
