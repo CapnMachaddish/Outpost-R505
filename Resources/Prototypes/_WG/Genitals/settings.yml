@@ -7,8 +7,8 @@
   partialArousal: 30
   fullArousal: 70
   vaginaArousedFrom: Full       # the aroused vulva art is only drawn at full arousal
-  minLengthCm: 5
-  maxLengthCm: 60
+  minLengthCm: 10         # OUTPOST R505 - fuck you, big
+  maxLengthCm: 120        # OUTPOST R505 - fuck you, big
   defaultLengthCm: 15
   lengthStepMaxCm: [ 17, 24, 32, 44 ]
   defaultTesticleSize: 2
