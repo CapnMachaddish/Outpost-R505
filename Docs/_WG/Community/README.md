@@ -15,6 +15,7 @@ the classic Natisk remains available to encounters. The vessel and game-map prot
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Community/akula.yml`](../../../Resources/Prototypes/_WG/Community/akula.yml)
+- [`Resources/Prototypes/_WG/Community/aperta.yml`](../../../Resources/Prototypes/_WG/Community/aperta.yml)
 - [`Resources/Prototypes/_WG/Community/bonita.yml`](../../../Resources/Prototypes/_WG/Community/bonita.yml)
 - [`Resources/Prototypes/_WG/Community/botania.yml`](../../../Resources/Prototypes/_WG/Community/botania.yml)
 - [`Resources/Prototypes/_WG/Community/commuter.yml`](../../../Resources/Prototypes/_WG/Community/commuter.yml)
@@ -35,6 +36,7 @@ the classic Natisk remains available to encounters. The vessel and game-map prot
 ### Shared maps
 
 - [`Resources/SharedMaps/_WG/Community/akula.yml`](../../../Resources/SharedMaps/_WG/Community/akula.yml)
+- [`Resources/SharedMaps/_WG/Community/aperta.yml`](../../../Resources/SharedMaps/_WG/Community/aperta.yml)
 - [`Resources/SharedMaps/_WG/Community/bonita.yml`](../../../Resources/SharedMaps/_WG/Community/bonita.yml)
 - [`Resources/SharedMaps/_WG/Community/botania.yml`](../../../Resources/SharedMaps/_WG/Community/botania.yml)
 - [`Resources/SharedMaps/_WG/Community/commuter.yml`](../../../Resources/SharedMaps/_WG/Community/commuter.yml)

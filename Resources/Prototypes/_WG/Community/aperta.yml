@@ -1,0 +1,35 @@
+#Author: MacaroniCritter (Discord, Github)
+
+- type: vessel
+  id: WGAperta
+  parent: BaseVessel
+  name: 'HI Aperta'
+  description: 'A recommissioned world builder. The Aperta was once the staple of Heedless Imperative''s fleet sales. Now, here in the Collossus it''s ghosts serve as a benchmark in cost saving and service excellence. With the refitted drydock, dual AK570s, and restored mining laser it''s once again ready to work! This one even saved it''s Z-Pinch!'
+  price: 108506 # appraised at 90422
+  category: Medium # 244 tiles
+  group: Shipyard
+  shuttlePath: /SharedMaps/_WG/Community/aperta.yml
+  guidebookPage: null
+  class:
+  - Salvage
+  - Civilian
+  engine:
+  - Plasma
+
+- type: gameMap
+  id: WGAperta
+  mapName: 'HI Aperta'
+  mapPath: /SharedMaps/_WG/Community/aperta.yml
+  minPlayers: 0
+  stations:
+    WGAperta:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Aperta {1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ 0, 0 ]
