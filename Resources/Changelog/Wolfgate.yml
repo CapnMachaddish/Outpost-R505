@@ -19719,3 +19719,12 @@ Entries:
   id: 110244
   time: '2027-01-01T21:31:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1221
+- author: MacaroniCritter
+  changes:
+    - type: Add
+      message: Added the Aperta.
+    - type: Remove
+      message: Removed the Carabela.
+  id: 110245
+  time: '2027-01-01T21:47:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1448
