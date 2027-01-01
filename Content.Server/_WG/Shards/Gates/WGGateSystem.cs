@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Shards.Load;
 using Content.Shared._WG.Shards;
 using Content.Shared.Ghost;
 using Content.Shared.Hands.EntitySystems;
@@ -36,6 +37,7 @@ public sealed partial class WGGateSystem : EntitySystem
     [Dependency] private SharedPointLightSystem _lights = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private WGShardLoadSystem _load = default!;
     [Dependency] private WGShardSystem _shards = default!;
 
     /// <summary>How near somebody has to come for a gate to stir, and to go through it, in tiles.</summary>
@@ -131,7 +133,8 @@ public sealed partial class WGGateSystem : EntitySystem
     {
         to = null;
         where = null;
-        if (Transform(gate).MapUid is not { } map || !_shards.TryGetShard(map, out var from))
+        // Out of a zone that is going away no gate leads, and nothing new is made behind one.
+        if (Transform(gate).MapUid is not { } map || !_shards.TryGetShard(map, out var from) || from.Goal == WGShardGoal.Gone)
             return false;
 
         var ev = new WGGateLeadsEvent(who, from, gate.Comp.Marked);
@@ -165,6 +168,7 @@ public sealed partial class WGGateSystem : EntitySystem
         {
             var pull = MathF.Max(0, _cfg.GetCVar(WGShardCVars.ThoughtPull));
             var choices = _proto.Index(layout.Table).Choices
+                .FindAll(choice => _load.MayMake(choice.Kind))
                 .ConvertAll(choice => (choice.Kind, Weight: choice.Weight * (thought != null && choice.Thoughts.Contains(thought.ID) ? pull : 1)));
             if (Pick(choices) is not { } kind)
                 return null;

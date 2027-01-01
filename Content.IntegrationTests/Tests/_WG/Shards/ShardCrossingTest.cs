@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.Shards;
+using Content.Server._WG.Shards.Load;
 using Content.Shared._WG.Shards;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
@@ -49,6 +50,7 @@ public sealed class ShardCrossingTest
             cfg.SetCVar(WGShardCVars.HalfSize, 16);
             cfg.SetCVar(WGShardCVars.EmptySeconds, 100000f);
             cfg.SetCVar(WGShardCVars.BlinkMinutes, 0f);
+            ShardLoadTest.NoLimits(cfg);
             cfg.SetCVar(WGShardCVars.Enabled, true);
         });
         return pair;
@@ -243,6 +245,52 @@ public sealed class ShardCrossingTest
         Assert.That(zones, Has.Length.EqualTo(2));
         Assert.That(Count(pair, zones), Is.EqualTo((1, 1, 0, 10)), "what lay on its ground is gone");
         Assert.That(Count(pair, zones.Single(zone => zone.Id == stop.Id)), Is.EqualTo((1, 1, 0, 10)));
+        await Return(pair);
+    }
+
+    /// <summary>A zone somebody left for a place like that waits for its next save, but not for long where memory is short.</summary>
+    [Test]
+    public async Task AnEmptyZoneWaitsLessOnABusyServer()
+    {
+        await using var pair = await Pair();
+        var server = pair.Server;
+        var shards = server.System<WGShardSystem>();
+        var home = await Zone(pair, 45);
+        var stop = await Zone(pair, 46, Stop);
+        EntityUid body = default;
+        await server.WaitPost(() =>
+        {
+            body = Person(pair, home);
+            var rider = server.EntMan.SpawnAttachedTo("MobHuman", At(home, 2, 2));
+            var minds = server.System<SharedMindSystem>();
+            minds.TransferTo(minds.CreateMind(null), rider, createGhost: false);
+            server.System<SharedTransformSystem>().SetCoordinates(rider, new EntityCoordinates(body, Vector2.Zero));
+            Assert.That((shards.CountPeople(home), shards.PeopleIn(home.Map!.Value).Count), Is.EqualTo((2, 1)), "two people, of whom one carries the other");
+
+            server.CfgMan.SetCVar(WGShardCVars.BlinkMinutes, 600f);
+            shards.SoonestSave = TimeSpan.FromSeconds(2);
+        });
+        await pair.RunTicksSync(30);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(shards.Cross(body, stop, At(stop, 0, 0)), Is.True);
+            server.CfgMan.SetCVar(WGShardCVars.EmptySeconds, 1f);
+        });
+        await pair.RunTicksSync(240);
+        Assert.That(home.State, Is.EqualTo(WGShardState.Awake), "it waits");
+        await server.WaitPost(() =>
+        {
+            // A setting that is changed meanwhile counts from now on.
+            server.CfgMan.SetCVar(WGShardCVars.BlinkMinutes, 10f);
+            server.System<WGShardLoadSystem>().Ask(WGShardLoadStep.StoreSoon);
+        });
+        await Until(pair, home, WGShardState.Stored);
+        Assert.That(stop.File, Is.Not.Null, "who left it is saved with it");
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(WGShardCVars.BlinkMinutes, 0f);
+            shards.SoonestSave = TimeSpan.FromMinutes(1);
+        });
         await Return(pair);
     }
 

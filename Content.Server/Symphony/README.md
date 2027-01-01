@@ -23,6 +23,9 @@ The hooks for the SSymphony panel. It is the one module outside `_WG`: its files
 - Dials (contract version 30, `SymphonyDialsSystem`): `/symphony/dials` lists the settings the game marks for staff, each with
   name, help, range and when a change counts, and changes them; `/symphony/dials/history` lists the changes and
   `/symphony/dials/undo` undoes one. Laid out in the [Dials module](../_WG/Dials/README.md).
+- Zones (contract version 31, `SymphonyZonesSystem`): `/symphony/zones` lists the zones a server keeps on disk and what load
+  control holds back, `/symphony/zones/load` asks for more to be held back, and `/symphony/zones/act` wakes, stores or saves a
+  zone. Laid out in the [Shards module](../_WG/Shards/README.md).
 - Server log: `/symphony/logs?after=<seq>` answers the server's latest log lines (the last 5000, what its console
   prints), each with a sequence number so the panel asks only for what is new. A line repeated straight after itself is
   counted on one entry. Kept in memory by `SymphonyLogBuffer`; the panel's own polls are left out of it.
@@ -152,6 +155,7 @@ ticket table, the feedback table, the census tables, the guidebook tables, the m
 - [`Content.Server/Symphony/SymphonyStatusSystem.cs`](SymphonyStatusSystem.cs)
 - [`Content.Server/Symphony/SymphonyTestMerges.cs`](SymphonyTestMerges.cs)
 - [`Content.Server/Symphony/SymphonyUploads.cs`](SymphonyUploads.cs)
+- [`Content.Server/Symphony/SymphonyZonesSystem.cs`](SymphonyZonesSystem.cs)
 
 ### Shared
 

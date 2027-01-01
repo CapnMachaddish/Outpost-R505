@@ -188,6 +188,37 @@ public sealed partial class WGShardSystem
         return shard.File is { } file && shard.People.TryGetValue(file, out var people) ? people : NoPeople;
     }
 
+    /// <summary>How many people a zone is home to for the moment, on the server or not.</summary>
+    public int CountPeople(WGShard shard) => CountPeople().GetValueOrDefault(shard);
+
+    /// <summary>The same for every zone, in one go over them all. Zones without anybody aren't in it.</summary>
+    public Dictionary<WGShard, int> CountPeople()
+    {
+        // A body can be in the files of several zones. The newest one has it.
+        var newest = new Dictionary<Guid, string>();
+        foreach (var shard in _shards.Values)
+        {
+            foreach (var number in PeopleOnDisk(shard).Keys)
+            {
+                if (!newest.TryGetValue(number, out var file) || string.CompareOrdinal(shard.File, file) > 0)
+                    newest[number] = shard.File!;
+            }
+        }
+
+        var here = Bodies().GroupBy(uid => Transform(uid).MapUid!.Value).ToDictionary(group => group.Key, group => group.Count());
+        var counts = new Dictionary<WGShard, int>();
+        foreach (var shard in _shards.Values)
+        {
+            var count = shard.Map is { } map && !TerminatingOrDeleted(map)
+                ? here.GetValueOrDefault(map)
+                : PeopleOnDisk(shard).Count(body => body.Value != Guid.Empty && newest[body.Key] == shard.File);
+            if (count > 0)
+                counts[shard] = count;
+        }
+
+        return counts;
+    }
+
     /// <summary>Whether another zone has a body in a file that was written after this zone's.</summary>
     private bool IsNewerElsewhere(WGShard shard, Guid number)
     {

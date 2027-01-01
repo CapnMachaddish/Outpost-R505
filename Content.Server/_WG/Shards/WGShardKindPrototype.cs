@@ -1,4 +1,5 @@
 using Content.Server._WG.Shards.Gates;
+using Content.Server._WG.Shards.Load;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
@@ -26,6 +27,10 @@ public sealed partial class WGShardKindPrototype : IPrototype
     /// <summary>Hours after which one that nobody has been in is deleted. Left empty, it stays.</summary>
     [DataField]
     public float? LastsHours;
+
+    /// <summary>From which step of load control on no more of it are made. Left empty, it always can be.</summary>
+    [DataField]
+    public WGShardLoadStep? HeldBackFrom;
 
     /// <summary>What of it is saved.</summary>
     [DataField]

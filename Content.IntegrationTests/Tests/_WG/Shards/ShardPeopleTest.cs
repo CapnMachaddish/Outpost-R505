@@ -91,6 +91,7 @@ public sealed class ShardPeopleTest
             cfg.SetCVar(WGShardCVars.HalfSize, 24);
             cfg.SetCVar(WGShardCVars.EmptySeconds, 100000f);
             cfg.SetCVar(WGShardCVars.BlinkMinutes, 0f);
+            ShardLoadTest.NoLimits(cfg);
             cfg.SetCVar(WGShardCVars.Enabled, true);
         });
         return pair;
@@ -812,6 +813,7 @@ public sealed class ShardPeopleTest
         var shards = server.System<WGShardSystem>();
         await server.WaitAssertion(() => Assert.That(shards.Rewind(zones[from.Id], older), Is.True));
         await Until(pair, () => !zones[from.Id].Busy, "the older file counts");
+        await server.WaitAssertion(() => Assert.That((shards.CountPeople(zones[from.Id]), shards.CountPeople(zones[to.Id])), Is.EqualTo((0, givenUp ? 0 : 1)), "an old copy is nobody"));
         if (givenUp)
         {
             // Without the file that says they gave it up, it is theirs again, and with it, it isn't.

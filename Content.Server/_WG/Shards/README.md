@@ -134,6 +134,39 @@ in the same places after every load, and `WGGatePlanner` keeps them apart. Trees
   other gate somewhere else. Without an answer the marked one stays dark.
 - **Wild zones** (`lastsHours`) are deleted once nobody has been in them for that long. One that somebody's body sleeps in stays.
 
+## When the server has too much to do
+
+`WGShardLoadSystem` looks at how long a tick takes, averaged over `wg.shards.load_seconds`, and at how much memory is left on the
+computer. The worse of the two decides what is held back. Each step keeps those before it:
+
+| Step | Held back | Tick from | Free memory up to |
+|---|---|---|---|
+| `NoHomes` | New homes | 20 ms | 12 GB |
+| `NoWild` | New wild zones: a gate nobody has been through stays dark | 24 ms | 8 GB |
+| `StoreSoon` | Empty zones go to disk after 10 seconds. One that somebody left for the hub waits for the hub's next save, which comes up to once a minute then | 28 ms | 5 GB |
+| `Quiet` | No more wild animals come near people. Station events go on. What a game mode adds can look at the step | 31 ms | 3 GB |
+
+Nobody is sent away, and a zone that exists can always be entered. A step begins at once. It ends when things have been a tenth better
+than its limit for `wg.shards.load_calm_seconds`, one step at a time. All the numbers are first guesses and dials of the group
+Load Control; 0 turns a limit off, which a server for development with little memory needs.
+
+- A kind of zone says with `heldBackFrom` from which step on no more of it are made. Ask `WGShardLoadSystem.MayMake` before
+  `WGShardSystem.Create`; staff with `wgshard make` are not held back.
+- Anything else that can wait subscribes to `WGShardLoadChangedEvent` or reads `Step`.
+- `WGShardLoadSystem.Ask` is for the panel, which also sees the other server on the same computer. It can hold back more than this
+  server would by itself and never less. What it asked for counts for 60 seconds.
+- `wgshard load` shows all of it. `wgshard strain 15 5` makes every tick take 15 ms longer for five minutes, to see it work.
+
+## The panel
+
+Contract version 31, behind the admin API token (`SymphonyZonesSystem`).
+
+| Path | Method | Does |
+|---|---|---|
+| `/symphony/zones` | GET | `enabled`, `ready`, `load` and `zones`. `load` has `step` (what is held back, 0 to 4 as above), `own` (by itself), `asked` (by the panel), `tick_ms`, `strain_ms` and `free_gb`. Each zone has `id`, `kind`, `state`, `people`, `things`, `files`, `saved_at`, `empty_seconds`, `fault` and `work`: for `make`, `save`, `load` and `delete` what the last one cost in `ms`, the `longest` a tick had to wait for it and over how many `ticks`. |
+| `/symphony/zones/load` | POST | `{"step"}`: hold back at least this much for the next 60 seconds. Answers like GET. |
+| `/symphony/zones/act` | POST | `{"actor", "zone", "action"}` with `wake`, `store` or `save`. 404 if there is no such zone, 409 if it can't be done now, such as storing one that somebody is in. Goes into the admin log. |
+
 ## Not here yet
 
 - Nothing stops people at a zone's edge.
@@ -156,6 +189,8 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 - [`Content.Server/_WG/Shards/Gates/WGGatePlanner.cs`](Gates/WGGatePlanner.cs)
 - [`Content.Server/_WG/Shards/Gates/WGGatePrototypes.cs`](Gates/WGGatePrototypes.cs)
 - [`Content.Server/_WG/Shards/Gates/WGGateSystem.cs`](Gates/WGGateSystem.cs)
+- [`Content.Server/_WG/Shards/Load/WGShardLoadPlanner.cs`](Load/WGShardLoadPlanner.cs)
+- [`Content.Server/_WG/Shards/Load/WGShardLoadSystem.cs`](Load/WGShardLoadSystem.cs)
 - [`Content.Server/_WG/Shards/ServerDbBase.Shards.cs`](ServerDbBase.Shards.cs)
 - [`Content.Server/_WG/Shards/ServerDbManager.Shards.cs`](ServerDbManager.Shards.cs)
 - [`Content.Server/_WG/Shards/VocalSystem.Shards.cs`](VocalSystem.Shards.cs)
@@ -194,6 +229,7 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardCrossingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardCrossingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardGateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardGateTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shards/ShardLoadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardLoadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardPeopleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardPeopleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs)
@@ -208,6 +244,7 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 
 - [`Resources/Locale/en-US/_WG/Shards/commands.ftl`](../../../Resources/Locale/en-US/_WG/Shards/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Shards/gates.ftl`](../../../Resources/Locale/en-US/_WG/Shards/gates.ftl)
+- [`Resources/Locale/en-US/_WG/Shards/load.ftl`](../../../Resources/Locale/en-US/_WG/Shards/load.ftl)
 
 ## Non-modular edits
 

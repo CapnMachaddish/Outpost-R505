@@ -34,6 +34,7 @@ public sealed class ShardRegisterTest
             cfg.SetCVar(WGShardCVars.HalfSize, 24);
             cfg.SetCVar(WGShardCVars.EmptySeconds, 100000f);
             cfg.SetCVar(WGShardCVars.BlinkMinutes, 0f);
+            ShardLoadTest.NoLimits(cfg);
             cfg.SetCVar(WGShardCVars.Enabled, true);
         });
         return pair;

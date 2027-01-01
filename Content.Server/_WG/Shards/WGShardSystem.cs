@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._WG.Shards.Load;
 using Content.Server._WG.Shipyard;
 using Content.Server.GameTicking;
 using Content.Server.Maps;
@@ -37,6 +38,7 @@ public sealed partial class WGShardSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UsedShipReinitSystem _reinit = default!;
+    [Dependency] private WGShardLoadSystem _load = default!;
 
     private static readonly TimeSpan LookEvery = TimeSpan.FromSeconds(1);
 
@@ -157,6 +159,8 @@ public sealed partial class WGShardSystem : EntitySystem
         if (shard.Goal == WGShardGoal.Gone)
             return;
 
+        // Whoever asks is about to come in, so it isn't left alone yet.
+        shard.EmptySince = null;
         shard.Goal = WGShardGoal.Awake;
         Steer(shard);
     }
@@ -238,6 +242,7 @@ public sealed partial class WGShardSystem : EntitySystem
     /// <summary>Sends zones to disk that have been empty long enough, and saves those that are due.</summary>
     private void Look()
     {
+        var emptySeconds = _load.Step >= WGShardLoadStep.StoreSoon ? MathF.Min(_emptySeconds, _cfg.GetCVar(WGShardCVars.EmptySecondsSoon)) : _emptySeconds;
         FindInhabited();
         _looked.Clear();
         _looked.AddRange(_shards.Values);
@@ -271,7 +276,7 @@ public sealed partial class WGShardSystem : EntitySystem
             else
                 shard.EmptySince ??= _timing.CurTime;
 
-            if (shard.EmptySince is { } since && _timing.CurTime - since >= TimeSpan.FromSeconds(_emptySeconds))
+            if (shard.EmptySince is { } since && _timing.CurTime - since >= TimeSpan.FromSeconds(emptySeconds))
             {
                 if (WaitsItsTurn(shard))
                     continue;
@@ -284,11 +289,13 @@ public sealed partial class WGShardSystem : EntitySystem
             if (_blinkMinutes <= 0)
                 continue;
 
-            shard.NextBlink ??= _timing.CurTime + TimeSpan.FromMinutes(_proto.Index(shard.Kind).BlinkMinutes ?? _blinkMinutes);
-            if (_timing.CurTime >= shard.NextBlink && !WaitsItsTurn(shard))
+            if (_timing.CurTime - shard.RunsSince >= Interval(shard) && !WaitsItsTurn(shard))
                 Blink(shard);
         }
     }
+
+    /// <summary>How long a zone runs between two saves, by the settings as they are now.</summary>
+    private TimeSpan Interval(WGShard shard) => TimeSpan.FromMinutes(_proto.Index(shard.Kind).BlinkMinutes ?? _blinkMinutes);
 
     /// <summary>Whether a zone on disk has lasted as long as its kind does. Nobody's body is deleted with one.</summary>
     private bool IsOver(WGShard shard)
@@ -346,7 +353,7 @@ public sealed partial class WGShardSystem : EntitySystem
     {
         _maps.SetPaused(map, false);
         shard.EmptySince = null;
-        shard.NextBlink = null;
+        shard.RunsSince = _timing.CurTime;
         SetState(shard, WGShardState.Awake);
     }
 
@@ -373,7 +380,7 @@ public sealed partial class WGShardSystem : EntitySystem
         shard.Map = null;
         shard.Emptying = false;
         shard.EmptySince = null;
-        shard.NextBlink = null;
+        shard.RunsSince = null;
         if (shard.File == null || shard.Goal == WGShardGoal.Gone)
         {
             Forget(shard);

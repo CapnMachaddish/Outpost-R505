@@ -100,7 +100,9 @@ public sealed class WGShard(Guid id, ProtoId<WGShardKindPrototype> kind, int see
     internal Task Listing = Task.CompletedTask;
 
     internal TimeSpan? EmptySince;
-    internal TimeSpan? NextBlink;
+
+    /// <summary>Since when time has run in it without a save.</summary>
+    internal TimeSpan? RunsSince;
 
     public override string ToString() => $"zone {Id.ToString()[..8]} ({Kind})";
 }

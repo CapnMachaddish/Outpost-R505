@@ -4,6 +4,7 @@
   id: WGShardWild
   meet: true
   lastsHours: 12
+  heldBackFrom: NoWild
   gates: &gates
     table: WGGatesWild
   source: !type:WGShardPlanetSource
@@ -13,6 +14,7 @@
   id: WGShardWildSilva
   meet: true
   lastsHours: 12
+  heldBackFrom: NoWild
   gates: *gates
   source: !type:WGShardPlanetSource
     planet: WGSilvaSurface

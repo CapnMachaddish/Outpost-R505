@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Server._WG.Shards;
+using Content.Server._WG.Shards.Load;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared.Damage;
 using Content.Shared.EntityTable;
@@ -33,6 +35,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private WGShardLoadSystem _load = default!;
 
     private sealed class Site(EntityCoordinates coordinates, ProtoId<EntityTablePrototype> table)
     {
@@ -197,6 +200,10 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         var candidates = new List<Site>();
         foreach (var site in _sites.Values)
         {
+            // A zone on a server that has too much to do gets no more of them.
+            if (_load.Step >= WGShardLoadStep.Quiet && HasComp<WGShardComponent>(site.Coordinates.EntityId))
+                continue;
+
             if (site.NextSpawn <= _timing.CurTime && NearObserver(site.Coordinates, visitors, 64) &&
                 (site.Source != null || !NearObserver(site.Coordinates, observers, 24)))
                 candidates.Add(site);

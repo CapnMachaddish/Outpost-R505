@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._WG.Shards.Load;
 using Content.Shared.Ghost;
 using Content.Shared.Mind.Components;
 
@@ -111,8 +112,18 @@ public sealed partial class WGShardSystem
     /// </summary>
     private bool WaitsItsTurn(WGShard shard)
     {
-        return shard.Tied.Count > 0
-               && Group(shard).Exists(other => other != shard && Keeps(other) == WGShardKeep.People && other.NextBlink is { } due && _timing.CurTime < due);
+        return _blinkMinutes > 0 && shard.Tied.Count > 0
+               && Group(shard).Exists(other => other != shard && Keeps(other) == WGShardKeep.People && _timing.CurTime - other.RunsSince < Turn(other));
+    }
+
+    /// <summary>The least time between two saves of a zone that others wait for, while empty zones have to go soon.</summary>
+    internal TimeSpan SoonestSave = TimeSpan.FromMinutes(1);
+
+    /// <summary>How long a zone runs before it is saved for the sake of those that wait for it.</summary>
+    private TimeSpan Turn(WGShard shard)
+    {
+        var interval = Interval(shard);
+        return _load.Step >= WGShardLoadStep.StoreSoon && interval > SoonestSave ? SoonestSave : interval;
     }
 
     /// <summary>
