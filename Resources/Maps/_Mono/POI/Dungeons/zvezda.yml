@@ -4,7 +4,7 @@ meta:
   engineVersion: 299.2.5
   forkId: ""
   forkVersion: ""
-  time: 01/01/2027 14:43:42
+  time: 01/01/2027 14:58:39
   entityCount: 11087
 maps: []
 grids:
@@ -25566,6 +25566,11 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: DeviceLinkSource
+      linkedPorts:
+        3104:
+        - - OrderSender
+          - OrderReceiver
 - proto: ComputerMarketConsoleNFLow
   entities:
   - uid: 3975
