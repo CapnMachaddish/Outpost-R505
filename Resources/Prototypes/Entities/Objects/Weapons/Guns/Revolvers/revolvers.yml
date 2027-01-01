@@ -92,7 +92,8 @@
   description: A robust and simple revolver, still effective even in space. Uses .357 magnum ammo.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Revolvers/inspector.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/inspector.rsi # WOLFGATE(Resprites): first batch
+  # The new art has no belt or suit storage states, so a worn one keeps the old sprite.
   - type: Clothing
     sprite: Objects/Weapons/Guns/Revolvers/inspector.rsi
   - type: RevolverAmmoProvider
@@ -123,7 +124,8 @@
   description: A rugged, advanced .357 magnum revolver design that has stood the test of time. It has recieved an upgrade allowing for a double-tap burst firing pattern.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Revolvers/python.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/python.rsi # WOLFGATE(Resprites): first batch
+  # The new art has no belt or suit storage states, so a worn one keeps the old sprite.
   - type: Clothing
     sprite: Objects/Weapons/Guns/Revolvers/python.rsi
   - type: Gun

@@ -37,12 +37,36 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 
 ### Textures
 
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Tools/drill.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Tools/drill.rsi/)
 - [`Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcd.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcd.rsi/)
 - [`Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcdmilitary.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcdmilitary.rsi/)
 - [`Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcdpirate.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcdpirate.rsi/)
 - [`Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcdshipyard.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Tools/rcdshipyard.rsi/)
 - [`Resources/Textures/_WG/Resprites/_WG/Objects/Tools/shipyardrpd.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Tools/shipyardrpd.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler_smg.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/disabler_smg.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/energygun.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/energygun.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/holoflare_pistol.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/holoflare_pistol.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/laser_pistol.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/laser_pistol.rsi/)
 - [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/lawbringer.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Battery/lawbringer.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk32.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk32.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk58.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk58.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/viper.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/viper.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/argenti.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/argenti.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/fitz.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/fitz.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/inspector.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/inspector.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/python.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/python.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/ward.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Revolvers/ward.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/dragonfang.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/dragonfang.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/lecter.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/lecter.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/lecter_inhands_32x.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/lecter_inhands_32x.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/riversong.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/riversong.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/riversong_inhands_32x.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/riversong_inhands_32x.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/md10.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/md10.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/ms100.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/ms100.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/ms250.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/ms250.rsi/)
+- [`Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/ms500.rsi/`](../../../Resources/Textures/_WG/Resprites/_WG/Structures/ShuttleComponents/ms500.rsi/)
 - [`Resources/Textures/_WG/Resprites/_WG/Tiles/half_h.png`](../../../Resources/Textures/_WG/Resprites/_WG/Tiles/half_h.png)
 - [`Resources/Textures/_WG/Resprites/_WG/Tiles/half_v.png`](../../../Resources/Textures/_WG/Resprites/_WG/Tiles/half_v.png)
 - [`Resources/Textures/_WG/Resprites/_WG/Tiles/halftilt_ne_s_l.png`](../../../Resources/Textures/_WG/Resprites/_WG/Tiles/halftilt_ne_s_l.png)
@@ -493,6 +517,8 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 - [`Resources/migration.yml`](../../../Resources/migration.yml)
   - GoobStation command cloak and mantle resprites renamed the chief engineer's set
   - migrate renamed wall cabinet prototypes
+- [`Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): first batch
+- [`Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Pistols/pistols.yml`](../../../Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Pistols/pistols.yml): first batch
 - [`Resources/Prototypes/_Goobstation/Entities/Markers/Spawners/mechs.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Markers/Spawners/mechs.yml): modern tgstation Ripley sprites
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mech_construction.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mech_construction.yml): build steps that end in the modern tgstation sprite
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mechs.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mechs.yml): modern tgstation Ripley sprites
@@ -500,6 +526,8 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 - [`Resources/Prototypes/_Mono/Entities/Objects/Tools/repair.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Tools/repair.yml)
   - SRD uses the shipyard RCD sprite
   - keep the old SRD inhands, the base now uses the shipyard RCD
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Rifles/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Rifles/tsfmc.yml): first batch
+- [`Resources/Prototypes/_Mono/Entities/Structures/Machines/shield_generator.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/shield_generator.yml): first batch
 - [`Resources/Prototypes/_Mono/Entities/Structures/Storage/Closets/wall_departments.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Storage/Closets/wall_departments.yml)
   - Changed shader to unshaded to make the locker's lock glow in the dark.
   - Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
@@ -524,6 +552,8 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 - [`Resources/Prototypes/_NF/Entities/Mobs/Corpses/loadouts.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/Corpses/loadouts.yml)
   - GoobStation cloak resprite renamed the chief engineer's cloak
   - GoobStation mantle resprite renamed the chief engineer's mantle
+- [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): first batch
+- [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/Revolvers/revolvers.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/Revolvers/revolvers.yml): first batch
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/frame_wallmount.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/frame_wallmount.yml): Needed
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/jukebox.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/jukebox.yml): Needed
 - [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/closets.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/closets.yml): Repath Frontier closet prototypes for the new closet sprites.
@@ -573,8 +603,16 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 - [`Resources/Prototypes/Entities/Markers/Spawners/mechs.yml`](../../../Resources/Prototypes/Entities/Markers/Spawners/mechs.yml): modern tgstation Ripley sprites
 - [`Resources/Prototypes/Entities/Objects/Specific/Mech/mech_construction.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Mech/mech_construction.yml): build steps that end in the modern tgstation sprite
 - [`Resources/Prototypes/Entities/Objects/Specific/Mech/mechs.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Mech/mechs.yml): modern tgstation Ripley sprites
-- [`Resources/Prototypes/Entities/Objects/Tools/tools.yml`](../../../Resources/Prototypes/Entities/Objects/Tools/tools.yml): RCD sprite without the old one drawn underneath
+- [`Resources/Prototypes/Entities/Objects/Tools/tools.yml`](../../../Resources/Prototypes/Entities/Objects/Tools/tools.yml)
+  - first batch
+  - RCD sprite without the old one drawn underneath
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): first batch
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Pistols/pistols.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Pistols/pistols.yml)
+  - first batch
+  - fit the new sprite
+  - the base pistol's worn sprite is the old art
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/magic.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/magic.yml): Port closet sprite mappings from upstream respritening batches.
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Revolvers/revolvers.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Revolvers/revolvers.yml): first batch
 - [`Resources/Prototypes/Entities/Structures/conveyor.yml`](../../../Resources/Prototypes/Entities/Structures/conveyor.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Entities/Structures/cryogenic_sleep_unit.yml`](../../../Resources/Prototypes/Entities/Structures/cryogenic_sleep_unit.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Entities/Structures/hydro_tray.yml`](../../../Resources/Prototypes/Entities/Structures/hydro_tray.yml): Imp Sprite Ports

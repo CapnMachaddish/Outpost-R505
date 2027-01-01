@@ -76,11 +76,11 @@
   components:
   - type: Item
     size: Huge
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/lecter_inhands_32x.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/lecter_inhands_32x.rsi    # WOLFGATE(Resprites): first batch
     shape:
     - 0,0,3,2 # 4x3
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/lecter.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/lecter.rsi    # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -90,7 +90,7 @@
     - map: ["barrelAttachment"]
     - map: ["opticAttachment"]
   - type: Clothing
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/lecter_inhands_32x.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/lecter_inhands_32x.rsi    # WOLFGATE(Resprites): first batch
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
@@ -407,9 +407,9 @@
   components:
   - type: Item
     size: Large
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/riversong_inhands_32x.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/riversong_inhands_32x.rsi   # WOLFGATE(Resprites): first batch
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/riversong.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/riversong.rsi   # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -419,7 +419,7 @@
     - map: ["barrelAttachment"]
     - map: ["opticAttachment"]
   - type: Clothing
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/riversong_inhands_32x.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/riversong_inhands_32x.rsi   # WOLFGATE(Resprites): first batch
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
@@ -568,9 +568,9 @@
   components:
   - type: Item
     size: Large
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi  # WOLFGATE(Resprites): first batch
   - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/dragonfang.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/dragonfang.rsi  # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -580,7 +580,7 @@
     - map: ["barrelAttachment"]
     - map: ["opticAttachment"]
   - type: Clothing
-    sprite: _Mono/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Rifles/dragonfang_inhands_32x.rsi  # WOLFGATE(Resprites): first batch
   - type: ChamberMagazineAmmoProvider
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg

@@ -410,6 +410,15 @@
     unpoweredBonus: 6 # Base is 6
     shieldColor: "#FF3333"
     collisionResistanceMultiplier: 0.05
+  - type: Sprite
+    sprite: _WG/Resprites/_WG/Structures/ShuttleComponents/ms500.rsi # WOLFGATE(Resprites): first batch
+    snapCardinals: true
+    layers:
+    - state: control
+    - state: control_on
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+      visible: false
   - type: ShipRepairable
     repairTime: 30
     repairCost: 300
@@ -446,7 +455,7 @@
     shieldColor: "#9933FF"
     collisionResistanceMultiplier: 0.6
   - type: Sprite
-    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    sprite: _WG/Resprites/_WG/Structures/ShuttleComponents/ms250.rsi # WOLFGATE(Resprites): first batch
     snapCardinals: true
     layers:
     - state: control
@@ -454,7 +463,6 @@
       shader: unshaded
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       visible: false
-      color: "#9933FF"
   - type: Destructible
     thresholds:
     - trigger:
@@ -539,7 +547,7 @@
     shieldColor: "#3399FF"
     collisionResistanceMultiplier: 0.5
   - type: Sprite
-    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    sprite: _WG/Resprites/_WG/Structures/ShuttleComponents/ms100.rsi # WOLFGATE(Resprites): first batch
     snapCardinals: true
     layers:
     - state: control
@@ -547,7 +555,6 @@
       shader: unshaded
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       visible: false
-      color: "#3399FF"
   - type: Destructible
     thresholds:
     - trigger:
