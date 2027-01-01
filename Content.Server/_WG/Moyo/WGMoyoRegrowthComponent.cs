@@ -54,7 +54,7 @@ public sealed partial class WGMoyoRegrowthComponent : Component
     /// The markings on each layer of the body while its part was there, so a part grown back can wear them: a fresh
     /// part knows nothing of the body it grows on, and the part that was lost took its own record with it.
     /// </summary>
-    [ViewVariables]
+    [DataField]
     public Dictionary<HumanoidVisualLayers, List<Marking>> Markings = new();
 
     /// <summary>Markings fading back in on regrown parts.</summary>

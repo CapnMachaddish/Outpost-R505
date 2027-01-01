@@ -23,7 +23,7 @@ public sealed partial class WGInnateOrgansComponent : Component
 public sealed partial class WGOrganGrantsComponent : Component
 {
     /// <summary>The organs behind each granted component, by the component's name.</summary>
-    [ViewVariables]
+    [DataField]
     public Dictionary<string, HashSet<EntityUid>> Sources = new();
 }
 

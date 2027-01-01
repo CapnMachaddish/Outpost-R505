@@ -15,6 +15,12 @@ public sealed partial class GridPacifiedComponent : Component
     [DataField]
     public bool PrePacified = false;
 
+    // WOLFGATE(Shards) START: saved with the body, so that it isn't taken for a trait when the body is loaded
+    /// <summary>Whether the Pacified component on the entity is this one's doing.</summary>
+    [DataField]
+    public bool WGApplied;
+    // WOLFGATE END
+
     /// <summary>
     /// Until what time an entity will be pacified for. The component is removed when this is exceeded.
     /// </summary>

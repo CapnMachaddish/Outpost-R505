@@ -7,8 +7,8 @@ namespace Content.Server._WG.BodyRig;
 [RegisterComponent]
 public sealed partial class BodyRigLimbsComponent : Component
 {
-    /// <summary>The body the limbs were fitted to.</summary>
-    [ViewVariables]
+    /// <summary>The body the limbs were fitted to. The rest is found again from it when a saved body is loaded.</summary>
+    [DataField]
     public string Hash = "";
 
     /// <summary>The body itself, to fit the limbs to again when they were restored some other way.</summary>

@@ -14,9 +14,11 @@ namespace Content.Server._WG.CharacterSize;
 public sealed partial class WGStomachCapacityComponent : Component
 {
     /// <summary>Volume before size modifiers.</summary>
+    [DataField]
     public FixedPoint2 Original;
 
     /// <summary>Limit to reach as any excess contents digest.</summary>
+    [DataField]
     public FixedPoint2 Target;
 }
 

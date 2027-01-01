@@ -431,7 +431,7 @@ public sealed partial class ThavenMoodsSystem : SharedThavenMoodSystem
             TryAddMood(uid, mood, comp, true, false);
         */
 
-        comp.Action = _actions.AddAction(uid, ActionViewMoods);
+        _actions.AddAction(uid, ref comp.Action, ActionViewMoods); // WOLFGATE(Shards): one that comes back from disk has it already
     }
 
     private void OnThavenMoodShutdown(EntityUid uid, ThavenMoodsBoundComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref

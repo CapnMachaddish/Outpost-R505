@@ -26,7 +26,7 @@ public sealed partial class MechComponent : Component
     /// <summary>
     /// How much "health" the mech has left.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField, DataField] // WOLFGATE(Shards): one that comes back from disk is as it was
     public FixedPoint2 Integrity;
 
     /// <summary>
@@ -92,7 +92,7 @@ public sealed partial class MechComponent : Component
     /// <summary>
     /// Whether the mech has been destroyed and is no longer pilotable.
     /// </summary>
-    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField, DataField] // WOLFGATE(Shards): one that comes back from disk is as it was
     public bool Broken = false;
 
     /// <summary>

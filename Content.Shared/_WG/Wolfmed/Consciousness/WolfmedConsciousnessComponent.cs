@@ -211,14 +211,14 @@ public sealed partial class WolfmedConsciousnessComponent : Component
     /// Server: the body has been on its feet at least once. A body still being assembled has no legs yet,
     /// which reads as both legs gone, and the dwell must not hold a crewman down before they ever stood up.
     /// </summary>
-    [ViewVariables]
+    [DataField]
     public bool WasUp;
 
     /// <summary>
     /// Server: the body has had a working leg at least once. Until then a missing pair of legs is a body
     /// still being assembled, and downing it played the body-fall sound on every spawn.
     /// </summary>
-    [ViewVariables]
+    [DataField]
     public bool HadLegs;
 }
 

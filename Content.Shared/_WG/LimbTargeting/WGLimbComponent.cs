@@ -7,14 +7,14 @@ namespace Content.Shared._WG.LimbTargeting;
 public sealed partial class WGLimbComponent : Component
 {
     /// <summary>Limbs of one zone are numbered in this order.</summary>
-    [ViewVariables, AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public int Order;
 
     /// <summary>A hit on a zone lands on one of its limbs by this weight.</summary>
-    [ViewVariables, AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public float Size = 1f;
 
     /// <summary>How large it is to aim at, to another of its kind.</summary>
-    [ViewVariables, AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public float Aim = 1f;
 }
