@@ -7,6 +7,7 @@ using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Shards;
 using Content.Server._WG.PlanetCities;
 using Content.Server._WG.Shards;
+using Content.Server._WG.Shards.Gates;
 using Content.Server._WG.Shards.Load;
 using Content.Server._WG.Wolfden;
 using Content.Server._WG.Wolfden.Homes;
@@ -15,6 +16,7 @@ using Content.Shared._WG.Shards;
 using Content.Shared._WG.Wolfden;
 using Content.Shared.Humanoid;
 using Content.Shared.Mind;
+using Content.Shared.Parallax.Biomes;
 using Robust.Shared;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Log;
@@ -217,6 +219,241 @@ public sealed class DenHomeTest
         }
 
         return crates;
+    }
+
+    /// <summary>The ID of the tile at a place in a zone.</summary>
+    private static string TileAt(TestPair pair, WGShard zone, int x, int y)
+    {
+        var grid = pair.Server.EntMan.GetComponent<MapGridComponent>(zone.Map!.Value);
+        var defs = pair.Server.ResolveDependency<ITileDefinitionManager>();
+        return defs[pair.Server.System<SharedMapSystem>().GetTileRef(zone.Map!.Value, grid, new Vector2i(x, y)).Tile.TypeId].ID;
+    }
+
+    /// <summary>A home on an island, with a hut's corner and a crate in the core, and another crate and a sleeper outside of it.</summary>
+    private static async Task<(WGShard Home, EntityUid Sleeper)> Furnished(TestPair pair, NetUserId? who = null)
+    {
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var homes = server.System<WGDenHomeSystem>();
+        await Until(pair, () => server.System<WGShardSystem>() is { Listed: true, Ready: true }, "zones can be made");
+        WGShard home = default!;
+        EntityUid sleeper = default;
+        await server.WaitPost(() => home = homes.Settle(new NetUserId(Guid.NewGuid()), "WGLandIsland")!);
+        await Until(pair, () => home is { State: WGShardState.Awake, Busy: false }, "the home is there");
+        await server.WaitPost(() =>
+        {
+            var map = home.Map!.Value;
+            var plating = new Tile(server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
+            server.System<SharedMapSystem>().SetTile(map, ents.GetComponent<MapGridComponent>(map), new Vector2i(17, 17), plating);
+            ents.SpawnAtPosition("WallSolid", new EntityCoordinates(map, new Vector2(17.5f, 17.5f)));
+            ents.SpawnAtPosition("CrateWood", new EntityCoordinates(map, new Vector2(5.5f, 5.5f)));
+            ents.SpawnAtPosition("CrateWood", new EntityCoordinates(map, new Vector2(20.5f, 0.5f)));
+            sleeper = ents.SpawnAtPosition("MobHuman", new EntityCoordinates(map, new Vector2(20.5f, 2.5f)));
+            var minds = server.System<SharedMindSystem>();
+            minds.TransferTo(minds.CreateMind(who, "Somebody"), sleeper);
+        });
+        await pair.RunTicksSync(5);
+        return (home, sleeper);
+    }
+
+    [Test]
+    public async Task AResetLeavesTheCore()
+    {
+        var pair = await Pair();
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var shards = server.System<WGShardSystem>();
+        var homes = server.System<WGDenHomeSystem>();
+        var (home, sleeper) = await Furnished(pair);
+        var map = home.Map!.Value;
+        var core = Enumerable.Range(-18, 36).SelectMany(x => Enumerable.Range(-18, 36).Select(y => (x, y))).ToList();
+        List<string> before = default!;
+        List<Vector2> gates = default!;
+        List<Vector2> Gates()
+        {
+            var found = new List<Vector2>();
+            var query = ents.AllEntityQueryEnumerator<WGGateComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var xform))
+            {
+                if (xform.MapUid == map)
+                    found.Add(xform.LocalPosition);
+            }
+
+            return found.OrderBy(at => at.X).ThenBy(at => at.Y).ToList();
+        }
+
+        // The planet has ponds of its own, so there is always a little.
+        int Lake() => Enumerable.Range(-48, 96).Sum(x => Enumerable.Range(-48, 96).Count(y => TileAt(pair, home, x, y) == "WGLake"));
+        var water = 0;
+
+        await server.WaitAssertion(() =>
+        {
+            before = core.ConvertAll(at => TileAt(pair, home, at.x, at.y));
+            gates = Gates();
+            Assert.That(gates, Has.Count.EqualTo(4));
+            water = Lake();
+            Assert.That(water, Is.GreaterThan(1500), "an island lies in water");
+            Assert.That(homes.TryGetHome(home, out var known), Is.True);
+            Assert.That(shards.Renew(home, 1, note => (WGDenHome.Read(note)! with { Shape = "WGLandGlade", Resets = 1 }).Write()), Is.True);
+            Assert.That(shards.Renew(home, 2, _ => ""), Is.False, "one at a time");
+
+            // Somebody changes something about the home while that is under way.
+            shards.SetNote(home, (known! with { Visited = DateTime.UnixEpoch }).Write());
+        });
+        await Until(pair, () => home is { State: WGShardState.Awake, Busy: false }, "the land is new");
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(home.Fault, Is.Null);
+            Assert.That(home.Map, Is.EqualTo(map));
+            Assert.That(core.ConvertAll(at => TileAt(pair, home, at.x, at.y)), Is.EqualTo(before), "the floor of the core is as it was");
+            Assert.That(Lake(), Is.LessThan(water / 3), "a glade lies in a wood");
+            Assert.That(Crates(ents, map), Is.EqualTo(1), "what stood in the core is there, what stood outside isn't");
+            var at = ents.GetComponent<TransformComponent>(sleeper).LocalPosition;
+            Assert.That(Math.Max(Math.Abs(at.X), Math.Abs(at.Y)), Is.LessThanOrEqualTo(18), "whoever slept outside lies in the core");
+            Assert.That(Gates(), Has.Count.EqualTo(4).And.Not.EqualTo(gates), "the gates are elsewhere");
+            Assert.That(homes.TryGetHome(home, out var known) ? (known.Resets, known.Visited) : default, Is.EqualTo((1, DateTime.UnixEpoch)));
+        });
+
+        // And it is on disk like that.
+        await server.WaitPost(shards.Killed);
+        await Until(pair, () => shards.Listed, "the list is read");
+        home = shards.Shards.Single(shard => shard.Id == home.Id);
+        Assert.That(homes.TryGetHome(home, out var still) ? (still.Shape, still.Visited) : default, Is.EqualTo(("WGLandGlade", DateTime.UnixEpoch)));
+        await server.WaitPost(() => shards.Wake(home));
+        await Until(pair, () => home is { State: WGShardState.Awake, Busy: false }, "it is back");
+        await server.WaitAssertion(() => Assert.That((Lake() < water / 3, Crates(ents, home.Map!.Value)), Is.EqualTo((true, 1))));
+        await Return(pair);
+    }
+
+    /// <summary>The server dies while the land is in pieces. The home is as it was, and the reset is still to come.</summary>
+    [Test]
+    public async Task AResetCutShortCostsNothing()
+    {
+        var pair = await Pair();
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var shards = server.System<WGShardSystem>();
+        var homes = server.System<WGDenHomeSystem>();
+        var (home, _) = await Furnished(pair);
+        await server.WaitPost(() => server.CfgMan.SetCVar(WGShardCVars.SliceMs, 1f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(homes.TryGetHome(home, out var known), Is.True);
+            Assert.That(shards.Renew(home, 1, note => (WGDenHome.Read(note)! with { Shape = "WGLandGlade", Resets = 1 }).Write()), Is.True);
+        });
+        await Until(pair, () => home.State == WGShardState.Building, "the land is being taken away");
+        await pair.RunTicksSync(30);
+        Assert.That(home.State, Is.EqualTo(WGShardState.Building));
+        Assert.That(ents.GetComponent<BiomeComponent>(home.Map!.Value).Enabled, Is.False, "nothing grows by itself meanwhile");
+        await server.WaitPost(() =>
+        {
+            shards.Killed();
+            server.CfgMan.SetCVar(WGShardCVars.SliceMs, 50f);
+        });
+        await Until(pair, () => shards.Listed, "the list is read");
+        home = shards.Shards.Single(shard => shard.Id == home.Id);
+        await server.WaitPost(() => shards.Wake(home));
+        await Until(pair, () => home is { State: WGShardState.Awake, Busy: false }, "it is back");
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(homes.TryGetHome(home, out var known) ? (known.Shape, known.Resets) : default, Is.EqualTo(("WGLandIsland", 0)));
+            Assert.That(Crates(ents, home.Map!.Value), Is.EqualTo(2));
+            var sleepers = 0;
+            var query = ents.AllEntityQueryEnumerator<HumanoidAppearanceComponent, TransformComponent>();
+            while (query.MoveNext(out _, out _, out var xform))
+            {
+                sleepers += xform.MapUid == home.Map ? 1 : 0;
+            }
+
+            Assert.That(sleepers, Is.EqualTo(1));
+        });
+        await Return(pair);
+    }
+
+    /// <summary>Something goes wrong while the land is in pieces. Whoever sleeps there is in the home that is loaded again.</summary>
+    [Test]
+    public async Task AResetThatFailsKeepsWhoSleepsThere()
+    {
+        var pair = await Pair();
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var shards = server.System<WGShardSystem>();
+        var left = await server.AddDummySession();
+        var who = left.UserId;
+        var (home, _) = await Furnished(pair, who);
+        await server.RemoveDummySession(left);
+        var failure = pair.ServerLogHandler.FailureLevel;
+        await server.WaitAssertion(() =>
+        {
+            pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
+            Assert.That(shards.Renew(home, 1, _ => throw new InvalidOperationException("For testing")), Is.True);
+        });
+        await Until(pair, () => home is { State: WGShardState.Stored, Busy: false }, "it is given up");
+        pair.ServerLogHandler.FailureLevel = failure;
+        Assert.That(home.Fault, Is.Not.Null);
+        await server.WaitPost(() => shards.Wake(home));
+        await Until(pair, () => home is { State: WGShardState.Awake, Busy: false }, "it is back");
+        await server.WaitAssertion(() =>
+        {
+            var bodies = new List<(EntityUid, EntityUid?)>();
+            var query = ents.AllEntityQueryEnumerator<HumanoidAppearanceComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out var xform))
+            {
+                bodies.Add((uid, xform.MapUid));
+            }
+
+            Assert.That(bodies, Has.Count.EqualTo(1), "one body");
+            Assert.That(bodies[0].Item2, Is.EqualTo(home.Map), "and it is at home");
+            Assert.That(server.System<SharedMindSystem>().TryGetMind(who, out _, out var mind) ? mind.OwnedEntity : null, Is.EqualTo(bodies[0].Item1), "its player comes back to it");
+            Assert.That(Crates(ents, home.Map!.Value), Is.EqualTo(2));
+        });
+        await Return(pair);
+    }
+
+    /// <summary>Whoever comes home after the land is due is asked first, and gets in once it is as they chose.</summary>
+    [Test]
+    public async Task WhoeverComesHomeLateChooses()
+    {
+        var pair = await Pair();
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var den = server.System<WGDenSystem>();
+        var homes = server.System<WGDenHomeSystem>();
+        var minds = server.System<SharedMindSystem>();
+        var player = server.PlayerMan.Sessions.Single();
+        await Until(pair, () => den.HubMap != null, "the hub stands");
+        WGShard home = default!;
+        await server.WaitPost(() =>
+        {
+            home = homes.Settle(player.UserId, "WGLandIsland")!;
+            Assert.That(homes.TryGetHome(home, out var known), Is.True);
+            server.System<WGShardSystem>().SetNote(home, (known! with { Due = DateTime.UtcNow.AddMinutes(-1) }).Write());
+        });
+        await Until(pair, () => home is { State: WGShardState.Awake, Busy: false }, "the home is there");
+        EntityUid body = default;
+        await server.WaitPost(() =>
+        {
+            body = ents.SpawnAtPosition("MobHuman", new EntityCoordinates(den.HubMap!.Value, new Vector2(102.5f, 0.5f)));
+            minds.TransferTo(minds.GetOrCreateMind(player.UserId), body, ghostCheckOverride: true, createGhost: false);
+        });
+        await Until(pair, () => homes.IsAsking(home), "they are asked");
+        await pair.RunTicksSync(60);
+        Assert.That(ents.GetComponent<TransformComponent>(body).MapUid, Is.EqualTo(den.HubMap), "nobody gets in before that");
+        await server.WaitPost(() => homes.Choose(home, "WGLandGlade"));
+        await Until(pair, () => ents.GetComponent<TransformComponent>(body).MapUid == home.Map, "they are at home");
+        Assert.That(homes.TryGetHome(home, out var now) ? (now.Shape, now.Resets) : default, Is.EqualTo(("WGLandGlade", 1)));
+        Assert.That(now!.Due, Is.GreaterThan(DateTime.UtcNow.AddHours(11)));
+
+        // A home from a time without resets gets a time of its own once there are some.
+        await server.WaitPost(() =>
+        {
+            server.System<WGShardSystem>().SetNote(home, (now with { Due = DateTime.MaxValue }).Write());
+            server.System<SharedTransformSystem>().SetCoordinates(body, new EntityCoordinates(den.HubMap!.Value, new Vector2(102.5f, 0.5f)));
+        });
+        await Until(pair, () => ents.GetComponent<TransformComponent>(body).MapUid == home.Map, "they are at home again");
+        Assert.That(homes.TryGetHome(home, out now), Is.True);
+        Assert.That(now!.Due, Is.InRange(DateTime.UtcNow.AddHours(11), DateTime.UtcNow.AddDays(30)));
+        await Return(pair);
     }
 
     [Test]

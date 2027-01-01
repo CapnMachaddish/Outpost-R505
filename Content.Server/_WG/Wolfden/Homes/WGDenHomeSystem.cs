@@ -92,8 +92,14 @@ public sealed partial class WGDenHomeSystem : EntitySystem
     public (WGShardKindPrototype Kind, WGLandShapePrototype Shape) ShapeOf(int seed)
     {
         var wanted = _shards.Shards.Where(shard => shard.Kind == HomeKind && shard.Seed == seed).Select(shard => TryGetHome(shard, out var home) ? home.Shape : null).FirstOrDefault();
+        return (_proto.Index(HomeKind), Shape(wanted, seed));
+    }
+
+    /// <summary>A shape by its ID, or one by the number if there is none like that any more.</summary>
+    public WGLandShapePrototype Shape(string? id, int seed)
+    {
         var shapes = Shapes();
-        return (_proto.Index(HomeKind), shapes.Find(shape => shape.ID == wanted) ?? shapes[new Random(seed).Next(shapes.Count)]);
+        return shapes.Find(shape => shape.ID == id) ?? shapes[new Random(seed).Next(shapes.Count)];
     }
 
     /// <summary>Makes a home for a player. Null if the server has too much to do for a new one, or isn't ready.</summary>
@@ -102,7 +108,7 @@ public sealed partial class WGDenHomeSystem : EntitySystem
         if (!_enabled || !_shards.Ready || !_shards.Listed || !_load.MayMake(HomeKind))
             return null;
 
-        var made = new WGDenHome { Owner = user.UserId, Shape = shape?.Id ?? _random.Pick(Shapes()).ID, Visited = DateTime.UtcNow };
+        var made = new WGDenHome { Owner = user.UserId, Shape = shape?.Id ?? _random.Pick(Shapes()).ID, Due = NextDue(), Visited = DateTime.UtcNow };
         var shard = _shards.Create(HomeKind, _random.Next(1, int.MaxValue), made.Write());
         Log.Info($"A new home for {user}: {shard}, {made.Shape}.");
         return shard;
@@ -124,6 +130,9 @@ public sealed partial class WGDenHomeSystem : EntitySystem
         foreach (var gone in _read.Keys.Where(shard => shard.State == WGShardState.Gone).ToList())
         {
             _read.Remove(gone);
+            _chosen.Remove(gone);
+            if (_asking.Remove(gone, out var eui))
+                eui.Withdraw();
         }
 
         if (_den.HubMap is not { } hub || !_shards.TryGetShard(hub, out var hubShard))
@@ -165,8 +174,15 @@ public sealed partial class WGDenHomeSystem : EntitySystem
         if (home is { State: WGShardState.Stored, Fault: null })
             _shards.Wake(home);
 
+        var renews = MakeAnewIfDue(home, player);
         if (!over)
             return;
+
+        if (renews)
+        {
+            Tell(who, player, "wg-den-home-changes");
+            return;
+        }
 
         if (home.Map is { } map && _shards.IsOpen(home) && _shards.Cross(who, home, new EntityCoordinates(map, Arrival)))
         {

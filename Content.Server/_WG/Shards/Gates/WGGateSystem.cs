@@ -300,6 +300,14 @@ public sealed partial class WGGateSystem : EntitySystem
             PutUpAll(shard, map, layout);
     }
 
+    /// <summary>Puts other gates on a zone the next time it wakes, with something new behind them. The old ones have to be gone.</summary>
+    public void Renumber(EntityUid map, int number)
+    {
+        var gates = EnsureComp<WGGatesComponent>(map);
+        gates.Number = number;
+        gates.Behind.Clear();
+    }
+
     private void PutUpAll(WGShard shard, EntityUid map, WGGateLayout layout)
     {
         var gates = EnsureComp<WGGatesComponent>(map);

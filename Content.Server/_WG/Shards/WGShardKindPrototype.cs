@@ -57,6 +57,17 @@ public abstract partial class WGShardSource
     /// <param name="half">Tiles from the middle to the edge.</param>
     public abstract IEnumerable<EntityUid> Make(IEntityManager entMan, int seed, int half);
 
+    /// <summary>
+    /// Makes the ground of a zone anew and leaves what has to stay, a small piece at a time. Nobody is in the zone but those who
+    /// sleep there. If it fails halfway, the zone is as it was when it was last saved.
+    /// </summary>
+    /// <param name="number">How often that was done before, counting this time.</param>
+    /// <param name="note">What will be noted of the zone once it is done.</param>
+    public virtual IEnumerable<EntityUid> Renew(IEntityManager entMan, EntityUid map, int seed, int half, int number, string note)
+    {
+        throw new NotSupportedException($"The ground of {GetType().Name} can't be made anew.");
+    }
+
     /// <summary>Puts back what a map of this kind has and no file carries. Called on every loaded map before it wakes.</summary>
     public virtual void Dress(IEntityManager entMan, EntityUid map)
     {

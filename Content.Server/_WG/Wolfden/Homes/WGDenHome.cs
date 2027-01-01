@@ -15,6 +15,12 @@ public sealed record WGDenHome
     /// <summary>The shape of its land (<c>wgLandShape</c>).</summary>
     public string Shape { get; init; } = "";
 
+    /// <summary>How often the land around the core was made anew.</summary>
+    public int Resets { get; init; }
+
+    /// <summary>When that is due again. It is done when somebody comes home after that.</summary>
+    public DateTime Due { get; init; }
+
     /// <summary>When somebody was last there.</summary>
     public DateTime Visited { get; init; }
 

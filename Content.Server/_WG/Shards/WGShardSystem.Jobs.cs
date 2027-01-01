@@ -131,6 +131,9 @@ public sealed partial class WGShardSystem
 
         if (shard.Map is { } rest)
         {
+            // Whoever sleeps there is in the file that counts now, if there is one.
+            if (shard.File != null && shard.Goal != WGShardGoal.Gone)
+                SendToSleep(rest);
             Evacuate(rest, false);
             QueueDel(rest);
         }

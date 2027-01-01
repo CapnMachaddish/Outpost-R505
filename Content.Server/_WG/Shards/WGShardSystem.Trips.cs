@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._WG.Shards.Gates;
 using Content.Shared.Mind.Components;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -65,6 +66,59 @@ public sealed partial class WGShardSystem
 
         Resume(shard, map);
         Log.Info($"Made {shard}: {cost}");
+    }
+
+    /// <summary>
+    /// Has the ground of a zone made anew, with other gates and a new note. It is saved before and after, so a server that dies
+    /// meanwhile has it as it was or as it is then. False if somebody is in it or something is being done to it.
+    /// </summary>
+    /// <param name="note">Makes the new note out of the one there is. Asked again at the end, as somebody may have noted something meanwhile.</param>
+    public bool Renew(WGShard shard, int number, Func<string, string> note)
+    {
+        if (!IsOpen(shard) || shard.Busy || shard.Goal != WGShardGoal.Awake || Keeps(shard) != WGShardKeep.Everything || IsInhabited(shard.Map!.Value))
+            return false;
+
+        Start(shard, MakeAnew(shard, number, note));
+        return true;
+    }
+
+    [Dependency] private WGGateSystem _gates = default!;
+
+    private IEnumerable<NextTick> MakeAnew(WGShard shard, int number, Func<string, string> note)
+    {
+        var map = shard.Map!.Value;
+        _maps.SetPaused(map, true);
+        SetState(shard, WGShardState.Blinking);
+        foreach (var wait in Save(shard, map))
+        {
+            yield return wait;
+        }
+
+        // From here on the map is in pieces. If anything goes wrong, the file that was just written is what there is.
+        var cost = Count(shard, WGShardPhase.Make);
+        SetState(shard, WGShardState.Building);
+        foreach (var _ in Source(shard).Renew(EntityManager, map, shard.Seed, HalfOf(map, shard), number, note(shard.Note)))
+        {
+            if (Spent)
+                yield return default;
+        }
+
+        _gates.Renumber(map, number);
+        Resume(shard, map);
+        Log.Info($"Made the ground of {shard} anew for the {number}. time: {cost}");
+
+        // The note goes with the new file, and not with the one before it.
+        shard.Note = note(shard.Note);
+        foreach (var wait in BlinkOnce(shard))
+        {
+            yield return wait;
+        }
+    }
+
+    /// <summary>Tiles from the middle to the edge of a zone that is there. The setting may have changed since it was made.</summary>
+    private int HalfOf(EntityUid map, WGShard shard)
+    {
+        return CompOrNull<WGGatesComponent>(map) is { Half: > 0 } gates ? gates.Half : HalfSize(shard);
     }
 
     private IEnumerable<NextTick> BlinkOnce(WGShard shard)
