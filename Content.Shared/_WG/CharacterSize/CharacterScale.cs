@@ -9,7 +9,7 @@ public static class CharacterScale
     public const float Minimum = 0.8f;
 
     /// <summary>The largest setting before sizes went past 120%. No art limits a slider below it.</summary>
-    public const float Guaranteed = 1.2f;
+    public const float Guaranteed = 2.0f; // OUTPOST R505: NAH FUCK YOU, COMMIT BIGULUS
 
     /// <summary>Limit each measured axis to 64 pixels after scaling, but never below <see cref="Guaranteed"/>.</summary>
     public static float Maximum(int pixels) => Math.Max(Guaranteed, (float) BodyRigRules.MaxCanvas / pixels);
