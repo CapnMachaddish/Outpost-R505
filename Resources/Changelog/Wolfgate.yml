@@ -19699,3 +19699,14 @@ Entries:
   id: 110242
   time: '2027-01-01T18:55:09.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1593
+- author: Balls2zawall
+  changes:
+    - type: Fix
+      message: Cleaned up ADS ship radar signatures, they're less blocky now.
+    - type: Fix
+      message: >-
+        Fixed the issue of an ADS maintenance unit spawning on the outside of
+        the ADS Wyrm.
+  id: 110243
+  time: '2027-01-01T20:51:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1616
