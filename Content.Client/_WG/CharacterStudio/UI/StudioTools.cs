@@ -88,6 +88,7 @@ public static class StudioTools
         new("pick"),
         new("show-body"),
         new("show-hair"),
+        new("underwear"),
         new("show-clothes"),
         new("show-joints", Near: "make-custom"),
         new("show-only", For: StudioFor.Part),
@@ -98,6 +99,7 @@ public static class StudioTools
         new("library-all"),
         new("library-delete"),
         new("library-browse"),
+        new("import-body"),
 
         new("pencil", StudioRoom.Paint),
         new("eraser", StudioRoom.Paint),
@@ -141,7 +143,6 @@ public static class StudioTools
         new("keep-part", StudioRoom.Build, StudioTab.Shape, StudioFor.Part),
         new("standing-spot", StudioRoom.Build, StudioTab.Shape, StudioFor.Body, "canvas"),
         new("species-body", StudioRoom.Build, StudioTab.Shape, StudioFor.Body),
-        new("import-body", StudioRoom.Build, StudioTab.Shape, StudioFor.Body, "library-browse"),
         new("export-body", StudioRoom.Build, StudioTab.Shape, StudioFor.Body),
 
         new("holds", StudioRoom.Build, StudioTab.Abilities, StudioFor.Part),
@@ -189,7 +190,6 @@ public static class StudioTools
 
         new("outfit", StudioRoom.Dress),
         new("helmet", StudioRoom.Dress),
-        new("underwear", StudioRoom.Dress),
         new("garments", StudioRoom.Dress),
 
         new("animation", StudioRoom.Animate),
@@ -225,7 +225,9 @@ public static class StudioTools
         new("marking-frames", StudioRoom.Animate, For: StudioFor.Marking, Near: "add-marking"),
         new("marking-order", StudioRoom.Animate, For: StudioFor.Marking, Near: "add-marking"),
 
-        new("tasks", StudioRoom.Check),
+        new("must-fix", StudioRoom.Check),
+        new("worth-look", StudioRoom.Check),
+        new("on-purpose", StudioRoom.Check, Near: "worth-look"),
         new("stats", StudioRoom.Check),
         new("used", StudioRoom.Check),
     };

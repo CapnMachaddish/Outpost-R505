@@ -176,6 +176,8 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 - [`Content.Server/_Mono/GridPacifiedSystem.cs`](../../_Mono/GridPacifiedSystem.cs)
   - a body saved with its player in it has it already
   - one it was saved with is its own
+- [`Content.Server/_Mono/SpawnCoordinates/SpawnCoordinatesSystem.cs`](../../_Mono/SpawnCoordinates/SpawnCoordinatesSystem.cs): only the place, as that is all anybody is told
+- [`Content.Server/_NF/CryoSleep/PlayerJobComponent.cs`](../../_NF/CryoSleep/PlayerJobComponent.cs): without the map, whose number means nothing in the file of another
 - [`Content.Server/Body/Components/RespiratorComponent.cs`](../../Body/Components/RespiratorComponent.cs): or a body breathes in again after every trip to disk
 - [`Content.Server/Entry/EntryPoint.cs`](../../Entry/EntryPoint.cs): saves the zones that are awake while they and the database are still there
 - [`Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs`](../../../Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs): or one that comes back from disk gets another battery

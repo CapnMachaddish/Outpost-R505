@@ -1,4 +1,5 @@
 using Content.Server._DV.Planet;
+using Content.Server._WG.Planets;
 using Content.Server._WG.Planets.Atmosphere;
 using Content.Server.Parallax;
 using Content.Shared._DV.Planet;
@@ -46,5 +47,6 @@ public sealed partial class WGShardPlanetSource : WGShardSource
     {
         // Without it, air would be simulated on every tile of the zone and not only on what is built.
         entMan.System<WGTerrainAtmosphereSystem>().AddTo(map, surface: true);
+        entMan.System<WGPlanetWeatherSystem>().LightNights(map);
     }
 }

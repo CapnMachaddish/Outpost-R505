@@ -25,12 +25,16 @@ Shift+1 to Shift+5 open the rooms and Shift+6 the abilities.
   screen; see the RaceProtogen module.
 - **Dress**, under **Items**: hats, hair, bags, held items, mounted gear, underwear and anatomy are dragged, turned, flipped
   or hidden, on the standing body or in a frame. Under **Clothes**: what each limb is dressed as, in all garments or one by
-  one. Under both, the outfit that the dolls wear, with its helmet up or its underwear off if wanted. See the Underwear module.
+  one. Under both, the outfit that the dolls wear, with its helmet up if wanted. **Garments of the Outfit** says what it is made
+  of; taking something off makes it a **Custom** one, and picking an outfit puts all of it on. **Underwear** hides the
+  character's underwear on the dolls and the canvas, in every room; the same box is under **Show**. See the Underwear module.
 - **Animate**: the walk, the run and the talk, the poses the body strikes on request and the loops of parts, with their
   frames; or the frames of a marking. A frame that is picked stays picked in Paint and under Items, which then change that
   frame only and say so in a line at the top of the panel, with the frames before and after it.
-- **Check**: the tasks, how much of what a body may have it uses, and what the body changes in play next to a human's
-  (`BodyRigShapeSystem.Stats`). The number on the rail is that of the tasks.
+- **Check**: **Must Fix** lists what keeps the character from being saved or worn, and **Worth a Look** what may have been
+  forgotten. A line goes to its part, room and view. **On Purpose** beside a guess takes it out of the count until it is taken
+  back. Under them, how much of what a body may have it uses, and what it changes in play next to a human's
+  (`BodyRigShapeSystem.Stats`). The number on the rail counts both lists and is red while something must be fixed.
 
 What few people need is under **More** in each panel. It stays open if it is left open, on this computer
 (`wg.character_studio.open_folds`), and says how many of its settings were changed. **Find a Tool** searches names, old names
@@ -48,6 +52,12 @@ of tools: it names the rows of the panels too, so a new tool gets an entry there
 - **Anatomy** is listed among the items only for the organs the character has and only while the player is shown
   anatomy at all. It starts where the game puts it; **Carried By** says the part, **Side You See** the side of the art that shows
   in the view, **In Front Of** what it goes over, and **Place by Itself** goes back.
+- **On Purpose** is remembered on this computer for each body, by its hash (`wg.character_studio.on_purpose`, `StudioNotes`), and
+  in the draft of a body that isn't saved yet. The body itself holds none of it. While the studio is open `StudioDocument`
+  numbers the parts, so a guess stays answered when its part is renamed or others are removed.
+- `StudioChecklist` makes the guesses. It counts the layers of a limb together, and leaves out a view in which the body hides
+  the limb, a part without art that carries others or gear or is only drawn in frames, decoration that hangs from nothing,
+  and limbs that wear no clothing. A new guess has to be silent on every species' own body and on what players often mean.
 - **Animations** hold frames. Press **New Loop** with a part picked to have that part move by itself, and
   choose under **Plays** when it does. **Rest Between** has it rest a random time, from the shortest to the longest set, and
   **Starts With** has it start with another loop. Played by itself it doesn't wait; the dolls at rest play all loops as in the
@@ -65,7 +75,7 @@ of tools: it names the rows of the panels too, so a new tool gets an entry there
   A pose that is kept while moving can be picked. **Foot Marks** leaves a mark where each foot stands: one spot for each
   step while the feet keep still, a streak where they slide. The view says which walk plays and what stride would keep the feet
   still. On a wide screen it is a column of its own, and otherwise takes the panel's place. The stride of the walk shown can be
-  set there.
+  set there, unless the panel beside it has that walk's.
 - **Items** can do more than be moved, turned and flipped. **Only For** gives one kind of item (satchels, tanks, cloaks and so
   on) a place of its own in the slot. **Behind** puts items over or under a part in the view shown, such as a bag under a tail.
   **Side You See** picks the side of the art and **Keep Items in a Box** places each item by its visible pixels: against the
@@ -88,8 +98,8 @@ of tools: it names the rows of the panels too, so a new tool gets an entry there
 - The **Library** menu holds saved bodies and markings. **Browse Bodies and Parts** opens the library window: the player's
   bodies and parts, and those other players share, with a
   picture of each. A part is kept with **Save This Part** in Build, and added to a body from there. Bodies and
-  parts can also go to a `.wgbody.dat` file in the CharacterStudio folder of the game data, and be imported from one.
-  Older `.wgbody` files import too.
+  parts can also go to a `.wgbody.dat` file in the CharacterStudio folder of the game data, and be read from one.
+  **Import a File** in the Library menu reads both, older `.wgbody` files too.
 - **Unsaved work** is kept on the player's disk five seconds after an edit (`CharacterStudio/draft-<server>-<account>-<slot>.bin`), and
   offered when the studio opens again after a crash or a lost connection.
 
@@ -129,6 +139,7 @@ or marking at a time with the pauses the server asks for, and what was drawn on 
 - [`Content.Client/_WG/CharacterStudio/StudioChecklist.cs`](StudioChecklist.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioDocument.cs`](StudioDocument.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioDraft.cs`](StudioDraft.cs)
+- [`Content.Client/_WG/CharacterStudio/StudioNotes.cs`](StudioNotes.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioStack.cs`](StudioStack.cs)
 - [`Content.Client/_WG/CharacterStudio/StudioThumbnail.cs`](StudioThumbnail.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/CharacterStudioUIController.cs`](UI/CharacterStudioUIController.cs)
@@ -164,11 +175,14 @@ or marking at a time with the pauses the server asks for, and what was drawn on 
 - [`Content.Client/_WG/CharacterStudio/UI/StudioLibraryWindow.cs`](UI/StudioLibraryWindow.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioMenu.cs`](UI/StudioMenu.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioMovementView.cs`](UI/StudioMovementView.cs)
+- [`Content.Client/_WG/CharacterStudio/UI/StudioNames.cs`](UI/StudioNames.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioPick.cs`](UI/StudioPick.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioRecoverWindow.cs`](UI/StudioRecoverWindow.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioReplaceWindow.cs`](UI/StudioReplaceWindow.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioSamples.Anatomy.cs`](UI/StudioSamples.Anatomy.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioSamples.cs`](UI/StudioSamples.cs)
+- [`Content.Client/_WG/CharacterStudio/UI/StudioTaskRow.cs`](UI/StudioTaskRow.cs)
+- [`Content.Client/_WG/CharacterStudio/UI/StudioText.cs`](UI/StudioText.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioTools.cs`](UI/StudioTools.cs)
 - [`Content.Client/_WG/CharacterStudio/UI/StudioWearsFigure.cs`](UI/StudioWearsFigure.cs)
 
@@ -198,6 +212,6 @@ or marking at a time with the pauses the server asks for, and what was drawn on 
 
 ## Non-modular edits
 
-None.
+- [`Content.Client/Lobby/LobbyUIController.cs`](../../Lobby/LobbyUIController.cs): the next one in the slot starts anew
 
 <!-- WOLFGATE-GENERATED END -->

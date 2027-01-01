@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Content.IntegrationTests.Pair;
+using Content.Server._NF.CryoSleep;
 using Content.Server._WG.Shards;
 using Content.Server.Body.Systems;
 using Content.Server.GameTicking;
@@ -251,6 +252,8 @@ public sealed class ShardPeopleTest
 
         if (ents.TryGetComponent(body, out HandsComponent? hands))
             look["hands"] = $"{string.Join(", ", hands.SortedHands)}, using {hands.ActiveHand?.Name}, holding {string.Join(", ", server.System<SharedHandsSystem>().EnumerateHeld(body, hands).Select(held => ents.GetComponent<MetaDataComponent>(held).EntityPrototype?.ID))}";
+        if (ents.TryGetComponent(body, out PlayerJobComponent? job))
+            look["came from"] = $"{job.SpawnCoordinates}";
         if (ents.TryGetComponent(body, out VocalComponent? voice))
             look["voice"] = $"{voice.EmoteSounds?.ID}";
         if (ents.TryGetComponent(body, out ThirstComponent? thirst))
@@ -340,7 +343,8 @@ public sealed class ShardPeopleTest
                          ("Human", 1.15f, 1.15f), ("Human", 0.85f, 0.85f), ("SlimePerson", 1f, 1.1f), ("Vox", 1f, 1f), ("Diona", 1.1f, 1f), ("IPC", 1f, 0.9f), ("Thaven", 1f, 1f),
                      })
             {
-                Person(pair, shard, species, x += 4, 6, width, height);
+                // They first came to this world somewhere else, as anybody with a job does.
+                server.EntMan.AddComponent<PlayerJobComponent>(Person(pair, shard, species, x += 4, 6, width, height)).SpawnCoordinates = new System.Numerics.Vector2(x * 3, 1234);
             }
 
             x = -14f;

@@ -12,6 +12,19 @@ public sealed partial class WGPlanetWeatherSystem
     [Dependency] private SharedLightCycleSystem _lightCycles = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
 
+    /// <summary>How much of the day's light is left in the middle of a night.</summary>
+    private const float NightLight = 0.12f;
+
+    /// <summary>Keeps the nights of a planet that has no weather of its own from being pitch black.</summary>
+    public void LightNights(EntityUid map)
+    {
+        if (!TryComp<LightCycleComponent>(map, out var cycle) || cycle.MinLightLevel == NightLight)
+            return;
+
+        cycle.MinLightLevel = NightLight;
+        Dirty(map, cycle);
+    }
+
     /// <summary>The time a map's light cycle is at, as the client lights it (Content.Client.Light.LightCycleSystem).</summary>
     public TimeSpan CycleTime(EntityUid map, LightCycleComponent cycle)
     {
@@ -34,13 +47,13 @@ public sealed partial class WGPlanetWeatherSystem
         if (lowerMap is { } lower && TryComp<LightCycleComponent>(lower, out var lowerCycle))
             original = lowerCycle.OriginalColor;
         if (cycle.Duration != duration || cycle.InitialOffset || !cycle.Enabled ||
-            cycle.OriginalColor != original || cycle.MinLightLevel != 0.12f)
+            cycle.OriginalColor != original || cycle.MinLightLevel != NightLight)
         {
             cycle.Duration = duration;
             cycle.InitialOffset = false;
             cycle.Enabled = true;
             cycle.OriginalColor = original;
-            cycle.MinLightLevel = 0.12f;
+            cycle.MinLightLevel = NightLight;
             Dirty(map, cycle);
         }
         if (cycle.Offset != offset)

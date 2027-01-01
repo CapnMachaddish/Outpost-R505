@@ -287,6 +287,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         }
 
         _doc.SetOrgans(_character?.InnateOrgans ?? new List<WGOrganPick>(), false);
+        ReadNotes(DraftName(), true);
         if (BodiesEnabled && _character?.BodyRig is { } hash)
             LoadBody(hash, 0, string.Empty, false);
 
@@ -462,6 +463,8 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         // A library entry may have gone since the step that comes back.
         MatchEntries();
         AfterEdit();
+        // Answers are no steps, so those given to the body as it was changed are on the saved one now.
+        KeepNotes(false);
     }
 
     #region Building blocks
@@ -490,17 +493,9 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     }
 
     /// <summary>A line in red, which shows whole when pointed at if it doesn't fit.</summary>
-    private static Label Warning(string loc)
+    private static StudioText Warning(string loc)
     {
-        var text = Loc.GetString(loc);
-        return new Label
-        {
-            Text = text,
-            ToolTip = text,
-            ClipText = true,
-            MouseFilter = MouseFilterMode.Pass,
-            StyleClasses = { "Danger" },
-        };
+        return new StudioText(true) { Text = Loc.GetString(loc), StyleClasses = { "Danger" } };
     }
 
     /// <summary>Groups controls using the character creator's inset panels.</summary>

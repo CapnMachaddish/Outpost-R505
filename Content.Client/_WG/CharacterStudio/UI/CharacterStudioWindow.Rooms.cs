@@ -43,7 +43,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>The panel on the right, whose place the body moving over a floor takes on a small screen.</summary>
     private Control _inspector = default!;
 
-    private Label _panelTitle = default!;
+    private StudioText _panelTitle = default!;
     private Label _taskBadge = default!;
 
     /// <summary>What a species' own body lacks for the room, and the way to one that has it.</summary>
@@ -53,7 +53,7 @@ public sealed partial class CharacterStudioWindow
     private Button _customButton = default!;
 
     private Control _frameRow = default!;
-    private Label _frameName = default!;
+    private StudioText _frameName = default!;
     private Button _frameStanding = default!;
     private CustomMarkingIconButton _framePlay = default!;
 
@@ -137,7 +137,7 @@ public sealed partial class CharacterStudioWindow
 
     private Control BuildRight()
     {
-        _panelTitle = new Label { ClipText = true, HorizontalExpand = true, StyleClasses = { StyleWolfgate.StyleClassCreatorHeading } };
+        _panelTitle = new StudioText(true) { HorizontalExpand = true, StyleClasses = { StyleWolfgate.StyleClassCreatorHeading } };
         _customButton = ToolRow("make-custom", TextButton("wg-studio-tool-make-custom", MakeCustom));
         _speciesNote = new RichTextLabel { HorizontalExpand = true };
         _speciesPanel = Column(_speciesNote, _customButton);
@@ -200,7 +200,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Which frame is worked on, in the rooms besides Animate that change one.</summary>
     private Control BuildFrameRow()
     {
-        _frameName = new Label { ClipText = true, HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
+        _frameName = new StudioText(true) { HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
         _framePlay = new CustomMarkingIconButton("play", Loc.GetString("wg-character-studio-motion-play"), IconScale) { ToggleMode = true };
         _framePlay.AddStyleClass(StyleWolfgate.StyleClassCreatorToggle);
         _framePlay.OnToggled += args =>
@@ -242,7 +242,6 @@ public sealed partial class CharacterStudioWindow
         _frameName.Text = animated ? Loc.GetString("wg-studio-frame-marking", ("frame", _frame + 1), ("frames", Art.Frames))
             : PoseFrame == null ? Loc.GetString("wg-studio-frame-standing", ("animation", MotionName))
             : Loc.GetString("wg-studio-frame-body", ("animation", MotionName), ("frame", _pose + 1), ("frames", frames));
-        _frameName.ToolTip = _frameName.Text;
     }
 
     /// <summary>Opens a room, and one of its tabs or the one that was open there last.</summary>
@@ -412,7 +411,6 @@ public sealed partial class CharacterStudioWindow
     {
         _panelTitle.Text = PanelTitle();
         _panelTitle.Visible = _panelTitle.Text.Length > 0;
-        _panelTitle.ToolTip = _panelTitle.Text;
         FillFrameRow();
         RefreshFolds();
     }
@@ -473,6 +471,7 @@ public sealed partial class CharacterStudioWindow
         foreach (var fold in _folds)
         {
             fold.Refresh(fold == _garmentFold ? Loc.GetString("wg-studio-tool-garments")
+                : fold == _purposeFold ? Loc.GetString("wg-studio-on-purpose-count", ("count", _onPurpose.ChildCount))
                 : title.Length == 0 || fold.Holds(_organSearch) && PickedPart == null ? Loc.GetString("wg-studio-more")
                 : Loc.GetString("wg-studio-more-for", ("name", title)));
         }

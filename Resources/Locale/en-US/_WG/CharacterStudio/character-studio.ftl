@@ -369,8 +369,6 @@ wg-character-studio-order-tooltip = Higher numbers draw on top of lower numbers.
 
 wg-character-studio-exported = Saved to { $path } in your game data folder.
 wg-character-studio-open-folder = Open Folder
-wg-character-studio-body-import = Import File
-wg-character-studio-body-import-tooltip = Open a body or add a part from another player's file.
 
 wg-character-studio-anchor-x-tooltip = Pixels to the right of where the item goes by itself.
 wg-character-studio-anchor-y-tooltip = Pixels down from where the item goes by itself.
@@ -520,7 +518,6 @@ wg-character-studio-summary = { $parts } of { $max } parts{ $redrawn ->
 
 ## Tasks
 
-wg-character-studio-tasks-none = No tasks.
 wg-character-studio-task-torso-none = Set one part as the torso
 wg-character-studio-task-torsos = { $part }: only one part can be the torso
 wg-character-studio-task-heads = { $part }: only one part can be the head
@@ -540,8 +537,7 @@ wg-character-studio-task-empty-north = { $part }: no art in the back view
 wg-character-studio-task-empty-sides = { $part }: no art in the side views
 wg-character-studio-task-loose = { $part }: not attached to a part
 wg-character-studio-task-hold = { $part }: set the position of the held item
-wg-character-studio-task-unreachable = { $part }: clothing cannot show at this depth
-wg-character-studio-task-bare = { $part }: wears no clothing
+wg-character-studio-task-unreachable = { $part }: its clothing doesn't show, as it is Behind or In Front in every view
 
 ## Reasons and errors
 
@@ -558,8 +554,8 @@ wg-character-studio-error-art = { $name } is still loading. Wait or remove the m
 wg-character-studio-error-blank = { $name } is empty. Draw on it or remove it.
 wg-character-studio-error-refused = { $name }: { $error }
 wg-character-studio-error-worn = Each character can wear up to { $max } markings. Remove one to make room. One top, one bottom and one pair of socks don't count towards the limit.
-wg-character-studio-error-pick = Click to select the part with this problem.
-wg-character-studio-dolls-stale = The preview shows the last valid body. Fix the error above to see your latest changes and animations.
+wg-character-studio-error-pick = Click to go there.
+wg-character-studio-dolls-stale = The preview shows the last body that works. Fix what is in red to see your changes.
 wg-character-studio-error-import = Use a { $size }x{ $size } pixel PNG with four views. Put front and back across the top, then right and left across the bottom.
 wg-character-studio-error-import-moved = The selected layer changed. Select the intended layer and import the file again.
 wg-character-studio-error-read = The game cannot read the image.

@@ -17,7 +17,7 @@ public sealed class StudioFold : BoxContainer
     private readonly BoxContainer _content;
     private readonly Button _header;
     private readonly Label _chevron;
-    private readonly Label _title;
+    private readonly StudioText _title;
     private readonly Label _count;
 
     /// <summary>The player opened or closed it.</summary>
@@ -34,7 +34,7 @@ public sealed class StudioFold : BoxContainer
         SeparationOverride = 4;
         _chevron = WGFontAwesome.Label("chevron-right", ChevronSize);
         _chevron.MinWidth = 14;
-        _title = new Label { ClipText = true, HorizontalExpand = true };
+        _title = new StudioText { HorizontalExpand = true };
         _count = new Label { StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel } };
         _header = new Button
         {
@@ -101,6 +101,7 @@ public sealed class StudioFold : BoxContainer
     public void Refresh(string title)
     {
         _title.Text = title;
+        _header.ToolTip = $"{title}\n{Loc.GetString("wg-studio-more-tooltip")}";
         var any = false;
         foreach (var row in _content.Children)
         {

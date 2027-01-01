@@ -96,10 +96,9 @@ public sealed partial class CharacterStudioWindow
         _ownColours = Row();
         FillOwnColours();
         _usedColours = new WrapContainer { SeparationOverride = 2, CrossSeparationOverride = 2, HorizontalExpand = true };
-        _noUsedColours = new Label
+        _noUsedColours = new StudioText(true)
         {
             Text = Loc.GetString("wg-custom-marking-editor-used-colours-none"),
-            ClipText = true,
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
             StyleClasses = { "LabelSubText" },
@@ -138,10 +137,9 @@ public sealed partial class CharacterStudioWindow
         _markingName.OnFocusExit += _ => RenameMarking();
         _placement = Options<CustomMarkingPlacement>("wg-custom-marking-placement", placement =>
             EditMarking(marking => marking with { Placement = placement, Sides = 0 }));
-        _placementSummary = new Label
+        _placementSummary = new StudioText(true)
         {
             Text = Loc.GetString("wg-custom-marking-editor-sides-short"),
-            ClipText = true,
             StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel },
         };
         return _markingPanel = Column(

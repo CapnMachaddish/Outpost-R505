@@ -99,9 +99,6 @@ public sealed partial class StudioLibraryWindow : CustomMarkingWindow
     /// <summary>Writes a body or a part to a file.</summary>
     public Action<BodyRigData, string>? OnExport;
 
-    /// <summary>Reads a body or a part from a file.</summary>
-    public Action? OnImport;
-
     /// <param name="slot">The character slot whose bodies are listed beside those for every character.</param>
     /// <param name="skin">The skin colour the pictures have.</param>
     /// <param name="eyes">The eye colour the pictures have.</param>
@@ -135,13 +132,6 @@ public sealed partial class StudioLibraryWindow : CustomMarkingWindow
 
         _search = new LineEdit { PlaceHolder = Loc.GetString("wg-character-studio-browser-search"), HorizontalExpand = true };
         _search.OnTextChanged += _ => Search();
-        var import = new Button
-        {
-            Text = Loc.GetString("wg-character-studio-body-import"),
-            ToolTip = Loc.GetString("wg-character-studio-body-import-tooltip"),
-        };
-        import.OnPressed += _ => OnImport?.Invoke();
-
         var manage = new Button
         {
             Text = Loc.GetString("wg-character-studio-browser-manage"),
@@ -169,7 +159,7 @@ public sealed partial class StudioLibraryWindow : CustomMarkingWindow
             SeparationOverride = 6,
             Children =
             {
-                CharacterStudioWindow.Row(tabs, _search, import, manage),
+                CharacterStudioWindow.Row(tabs, _search, manage),
                 new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, Children = { _grid } },
                 CharacterStudioWindow.Row(_note, _before, _after),
             },
@@ -500,13 +490,13 @@ public sealed partial class StudioLibraryWindow : CustomMarkingWindow
                     SetSize = new Vector2(PictureSize, PictureSize),
                     HorizontalAlignment = HAlignment.Center,
                 },
-                new Label { Text = name, ToolTip = name, ClipText = true, StyleClasses = { StyleWolfgate.StyleClassCreatorCardTitle } },
+                new StudioText(true) { Text = name, StyleClasses = { StyleWolfgate.StyleClassCreatorCardTitle } },
             },
         };
         if (author != null)
         {
             var by = Loc.GetString("wg-character-studio-browser-author", ("author", author));
-            column.AddChild(new Label { Text = by, ToolTip = by, ClipText = true, StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel } });
+            column.AddChild(new StudioText(true) { Text = by, StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel } });
         }
 
         foreach (var action in actions)

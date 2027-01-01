@@ -1,5 +1,6 @@
 using Content.Shared._WG.CharacterSize;
 using System.Linq;
+using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.Stylesheets;
 using Content.Shared._WG.BodyRig;
 using Robust.Client.UserInterface;
@@ -111,7 +112,7 @@ public sealed partial class BodyRigStatsPanel : BoxContainer
             // Controls get no tooltip otherwise.
             MouseFilter = MouseFilterMode.Pass,
             ToolTip = $"{name}: {Loc.GetString($"{loc}-tooltip", args)}",
-            Children = { new Label { Text = name, ClipText = true, HorizontalExpand = true }, value },
+            Children = { new StudioText { Text = name, HorizontalExpand = true }, value },
         };
     }
 

@@ -20,6 +20,12 @@ public sealed class StudioDraft
     /// <summary>For a draft with a marking whose facings are placed apart, which holds those too.</summary>
     private const byte SidesVersion = 2;
 
+    /// <summary>For a draft with something done on purpose, which says that and whether it has such a marking too.</summary>
+    private const byte NotesVersion = 3;
+
+    /// <summary>Most notes read, which is more than there are guesses to make.</summary>
+    private const int MaxNotes = 1000;
+
     /// <summary>Most markings read, which is more than a character can wear.</summary>
     private const int MaxMarkings = 64;
 
@@ -45,6 +51,9 @@ public sealed class StudioDraft
     /// <summary>The markings. An entry is as the library had it then.</summary>
     public List<StudioMarking> Markings = new();
 
+    /// <summary>What the player did on purpose with the body, as <see cref="StudioDocument.WriteNotes"/> has it.</summary>
+    public List<string> Notes = new();
+
     public static StudioDraft Of(StudioDocument doc, string character)
     {
         return new StudioDraft
@@ -57,6 +66,7 @@ public sealed class StudioDraft
             BodyHash = doc.SourceHash,
             BodyChanged = doc.BodyChanged,
             Markings = new List<StudioMarking>(doc.Markings),
+            Notes = doc.WriteNotes(false),
         };
     }
 
@@ -66,7 +76,17 @@ public sealed class StudioDraft
         // A draft without them stays readable to a build that doesn't know them.
         var sided = Markings.Exists(marking => marking.Sides != 0 || marking.Worn is { Sides: not 0 });
         stream.Write(Magic);
-        stream.WriteByte(sided ? SidesVersion : Version);
+        stream.WriteByte(Notes.Count > 0 ? NotesVersion : sided ? SidesVersion : Version);
+        if (Notes.Count > 0)
+        {
+            stream.WriteByte(sided ? (byte) 1 : (byte) 0);
+            WriteInt(stream, Notes.Count);
+            foreach (var note in Notes)
+            {
+                WriteText(stream, note);
+            }
+        }
+
         WriteText(stream, Character);
         WriteInt(stream, (int) (Time.Ticks >> 32));
         WriteInt(stream, unchecked((int) Time.Ticks));
@@ -122,10 +142,25 @@ public sealed class StudioDraft
             }
 
             var version = bytes[at++];
-            if (version is not (Version or SidesVersion))
+            if (version is not (Version or SidesVersion or NotesVersion))
                 return null;
 
-            var draft = new StudioDraft { Character = ReadText(bytes, ref at) ?? string.Empty };
+            var draft = new StudioDraft();
+            var sided = version == SidesVersion;
+            if (version == NotesVersion)
+            {
+                sided = bytes[at++] == 1;
+                var notes = ReadInt(bytes, ref at);
+                if (notes is < 0 or > MaxNotes)
+                    return null;
+
+                for (var i = 0; i < notes; i++)
+                {
+                    draft.Notes.Add(ReadText(bytes, ref at) ?? string.Empty);
+                }
+            }
+
+            draft.Character = ReadText(bytes, ref at) ?? string.Empty;
             var high = ReadInt(bytes, ref at);
             draft.Time = new DateTime((long) high << 32 | (uint) ReadInt(bytes, ref at), DateTimeKind.Utc);
             if (ReadBytes(bytes, ref at) is { } body)
@@ -149,7 +184,7 @@ public sealed class StudioDraft
 
             for (var i = 0; i < count; i++)
             {
-                if (ReadMarking(bytes, ref at, version == SidesVersion) is not { } marking)
+                if (ReadMarking(bytes, ref at, sided) is not { } marking)
                     return null;
 
                 draft.Markings.Add(marking);

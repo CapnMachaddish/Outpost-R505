@@ -199,7 +199,7 @@ public sealed class CustomMarkingWindowsTest
                 Assert.That(time.Value, Is.EqualTo(CustomMarkingRules.DefaultFrameTime / 1000f).Within(0.001f), "the first frame's");
                 Assert.That(Descendants(animated).OfType<Label>().Select(label => label.Text),
                     Does.Contain(Loc.GetString("wg-custom-marking-editor-frame-count", ("frame", 1), ("frames", 2))));
-                Assert.That(Descendants(animated).OfType<Label>().Select(label => label.Text), Does.Not.Contain(tooMuch));
+                Assert.That(Descendants(animated).OfType<Label>().Select(label => label is StudioText text ? text.Text : label.Text), Does.Not.Contain(tooMuch));
                 Assert.That(Descendants(animated).OfType<Button>().Select(button => button.Text), Does.Not.Contain(tooMuch));
                 Assert.That(Descendants(animated).OfType<CustomMarkingCanvas>().Select(canvas => canvas.Erase), Has.All.Not.Null,
                     "the body is shown without what the marking erases");
@@ -214,7 +214,7 @@ public sealed class CustomMarkingWindowsTest
             var vanished = new CharacterStudioWindow(() => profile);
             vanished.OpenCentered();
             vanished.OpenMarking(null, vanishing, "Gone");
-            Assert.That(Descendants(vanished).OfType<Button>().Select(button => button.Text), Does.Contain(tooMuch));
+            Assert.That(Descendants(vanished).OfType<StudioText>().Where(text => text.VisibleInTree).Select(text => text.Text), Does.Contain(tooMuch));
             CharacterStudioTest.CloseStudio(vanished);
         });
 

@@ -58,6 +58,16 @@ wg-studio-hint-build = Pick a part in the list, or Ctrl+click it here, to change
 wg-studio-hint-dress = Pick an outfit to see it on the characters below.
 wg-studio-hint-animate = This is how the body stands. Pick a frame to change the movement.
 wg-studio-hint-check = This is your character as the game shows it.
+wg-studio-must-fix-none = Nothing keeps you from saving.
+wg-studio-worth-look-none = Nothing else to look at.
+wg-studio-on-purpose-count = On Purpose ({ $count })
+wg-studio-task-on-purpose = On Purpose
+wg-studio-task-on-purpose-tooltip = This is meant to be so. Don't count it for this body any more.
+wg-studio-task-take-back = Take Back
+wg-studio-task-take-back-tooltip = Count this again.
+wg-studio-check-count = { $must } to fix, { $worth } worth a look.
+wg-studio-outfit-custom = Custom ({ $outfit })
+wg-studio-outfit-lacks = The outfit has nothing there.
 
 ## Find a Tool
 
@@ -166,6 +176,9 @@ wg-studio-tool-library-delete-about = Delete the item from your library.
 wg-studio-tool-library-browse = Browse Bodies and Parts
 wg-studio-tool-library-browse-was = Browse...
 wg-studio-tool-library-browse-about = See your bodies and parts and those shared by others, with pictures. Share them, keep a copy, or save them to a file.
+wg-studio-tool-import-body = Import a File
+wg-studio-tool-import-body-was = Import File
+wg-studio-tool-import-body-about = Open a body or add a part from a file another player gave you.
 
 ## Paint
 
@@ -295,9 +308,6 @@ wg-studio-tool-standing-spot-about = Where a person would stand on a large canva
 wg-studio-tool-species-body = Go Back to the Species Body
 wg-studio-tool-species-body-was = Use Default Species Body
 wg-studio-tool-species-body-about = Take the custom body off. A saved one stays in your library.
-wg-studio-tool-import-body = Import a File
-wg-studio-tool-import-body-was = Import File
-wg-studio-tool-import-body-about = Open a body or add a part from a file another player gave you.
 wg-studio-tool-export-body = Export This Body
 wg-studio-tool-export-body-was = Export File
 wg-studio-tool-export-body-about = Save the body as a file to give to others.
@@ -437,7 +447,7 @@ wg-studio-tool-outfit-about = What the character wears here. It changes nothing 
 wg-studio-tool-helmet = Helmet Up
 wg-studio-tool-helmet-about = Put up a hood, a hardsuit's helmet or a modsuit's parts.
 wg-studio-tool-underwear = Underwear
-wg-studio-tool-underwear-about = Show the character's underwear here.
+wg-studio-tool-underwear-about = Show or hide the character's undershirt, underpants and socks while you work.
 wg-studio-tool-garments = Garments of the Outfit
 wg-studio-tool-garments-was = Uniform, Suit, Gloves, Shoes, Hat, Eyes, Mask, Ears, Neck, Back, Belt, ID
 wg-studio-tool-garments-about = Take single garments of the outfit off.
@@ -539,8 +549,14 @@ wg-studio-tool-marking-order-about = Turn the marking's frames around, or play t
 
 ## Check
 
-wg-studio-tool-tasks = Tasks
-wg-studio-tool-tasks-about = What must be fixed before you can save, and what is worth a look. Click one to go there.
+wg-studio-tool-must-fix = Must Fix
+wg-studio-tool-must-fix-was = Tasks
+wg-studio-tool-must-fix-about = What keeps you from saving or wearing what is open. Click a line to go there.
+wg-studio-tool-worth-look = Worth a Look
+wg-studio-tool-worth-look-was = Tasks
+wg-studio-tool-worth-look-about = What you may have forgotten. You can save all the same. Click a line to go there.
+wg-studio-tool-on-purpose = On Purpose
+wg-studio-tool-on-purpose-about = What you said is meant to be so. Take a line back to be told of it again.
 wg-studio-tool-stats = In the Game
 wg-studio-tool-stats-was = Body Stats
 wg-studio-tool-stats-about = What the body changes in play, next to a human's.

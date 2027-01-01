@@ -38,6 +38,7 @@ public sealed partial class CharacterStudioWindow
     private StudioMenu _saveMenu = default!;
     private OptionButton _library = default!;
     private Button _browseButton = default!;
+    private Button _importButton = default!;
     private Button _loadButton = default!;
     private Button _sharedButton = default!;
     private WGWarnButton _deleteButton = default!;
@@ -69,7 +70,7 @@ public sealed partial class CharacterStudioWindow
     private TimeSpan _nextMarkingSave;
 
     /// <summary>The body as it was when Save was pressed, which is what is sent and what the answer is about.</summary>
-    private (int Key, BodyRigData Body, int Entry, string? Hash, string Name, string SentName, bool Changed)? _sentBody;
+    private (int Key, BodyRigData Body, int Entry, string? Hash, string Name, string SentName, bool Changed, List<string> Notes)? _sentBody;
 
     private StudioMarking? _sentMarking;
 
@@ -84,10 +85,11 @@ public sealed partial class CharacterStudioWindow
 
     private Control BuildTopBar()
     {
-        _status = new Label { ClipText = true, HorizontalExpand = true, VerticalAlignment = VAlignment.Center, MouseFilter = MouseFilterMode.Pass };
+        _status = new StudioText(true) { HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
         _openFolder = TextButton("wg-character-studio-open-folder", () => _res.UserData.OpenOsWindow(ExportFolder));
         _openFolder.Visible = false;
-        _errorButton = new Button { Visible = false, ClipText = true, HorizontalExpand = true, StyleClasses = { "Caution" } };
+        _errorText = new StudioText { HorizontalExpand = true, Align = Label.AlignMode.Center };
+        _errorButton = new Button { Visible = false, HorizontalExpand = true, StyleClasses = { "Caution" }, Children = { _errorText } };
         _errorButton.OnPressed += _ =>
         {
             if (_fault is { } task)
@@ -133,6 +135,7 @@ public sealed partial class CharacterStudioWindow
                      ToolRow("library-saved", _library, _libraryMenu),
                      Row(_loadButton, ToolRow("library-all", _sharedButton, _libraryMenu), ToolRow("library-delete", _deleteButton, _libraryMenu)),
                      _browseButton,
+                     _importButton = ToolButton("import-body", ImportBody, _libraryMenu),
                  })
         {
             _libraryMenu.Items.AddChild(control);
@@ -236,6 +239,8 @@ public sealed partial class CharacterStudioWindow
         Allow(_deleteButton, Loc.GetString("wg-character-studio-delete-tooltip"), none ?? busy);
 
         Allow(_browseButton, Loc.GetString("wg-character-studio-browse-tooltip"),
+            BodiesEnabled ? null : Loc.GetString("wg-body-rig-error-disabled"));
+        Allow(_importButton, Loc.GetString("wg-studio-tool-import-body-about"),
             BodiesEnabled ? null : Loc.GetString("wg-body-rig-error-disabled"));
         _undoButton.Disabled = !_doc.CanUndo;
         _redoButton.Disabled = !_doc.CanRedo;
@@ -344,6 +349,7 @@ public sealed partial class CharacterStudioWindow
             _unread = null;
             _hidden.Clear();
             _doc.OpenBody(body.Clone(), entry, hash, name, false);
+            ReadNotes(StudioNotes.KeyOf(hash), false);
             MatchEntries();
             return;
         }
@@ -353,6 +359,7 @@ public sealed partial class CharacterStudioWindow
             StopLoading();
             _hidden.Clear();
             _doc.OpenBody(body.Clone(), entry, hash, name);
+            ReadNotes(StudioNotes.KeyOf(hash), false);
             MatchEntries();
             _pick = StudioPick.Body;
             AfterEdit();
@@ -447,7 +454,7 @@ public sealed partial class CharacterStudioWindow
 
         EndStroke();
         // A body that isn't sent again was accepted when it was saved, whatever the limits are now.
-        var sendsBody = _doc.BodyChanged || _doc.BodyUnsaved && _doc.BodyEntry == 0;
+        var sendsBody = SendsBody;
         if (sendsBody && BodyRigRules.Validate(StudioDocument.Copy(_doc.Body!), _bodies.Limits) is { } error)
         {
             ShowFault(error);
@@ -483,7 +490,7 @@ public sealed partial class CharacterStudioWindow
         _freshMarking = null;
         if (_doc.BodyUnsaved)
         {
-            _sentBody = (_doc.BodyKey, _doc.Body!, _doc.BodyEntry, _doc.SourceHash, _doc.BodyName, _doc.BodyName, sendsBody);
+            _sentBody = (_doc.BodyKey, _doc.Body!, _doc.BodyEntry, _doc.SourceHash, _doc.BodyName, _doc.BodyName, sendsBody, _doc.WriteNotes(false));
             _queue.Enqueue(null);
         }
 
@@ -528,7 +535,7 @@ public sealed partial class CharacterStudioWindow
             if (_doc.BodyEntry != 0 && name == _doc.SourceName)
                 name = Loc.GetString("wg-character-studio-part-copied", ("name", name));
 
-            _sentBody = (_doc.BodyKey, body, 0, _doc.SourceHash, _doc.BodyName, name, true);
+            _sentBody = (_doc.BodyKey, body, 0, _doc.SourceHash, _doc.BodyName, name, true, _doc.WriteNotes(false));
             _queue.Enqueue(null);
         }
         else
@@ -656,8 +663,17 @@ public sealed partial class CharacterStudioWindow
             _swappedBody = (before, saved.Hash);
 
         // Another body may have been opened, or this one drawn on or renamed, since it was sent.
-        if (_doc.BodySaved(sent.Key, sent.Body, saved.Id, saved.Hash, saved.Name) && _doc.BodyName == sent.Name)
-            _doc.BodyName = saved.Name;
+        if (_doc.BodySaved(sent.Key, sent.Body, saved.Id, saved.Hash, saved.Name))
+        {
+            if (_doc.BodyName == sent.Name)
+                _doc.BodyName = saved.Name;
+        }
+
+        // What was sent has the answers it was sent with, unless it is still what is open.
+        if (_doc.BodyHash == saved.Hash)
+            KeepNotes(false);
+        else
+            WriteNotes(_cfg, StudioNotes.KeyOf(saved.Hash), sent.Notes);
 
         _queue.Dequeue();
         SaveNext();
@@ -695,6 +711,7 @@ public sealed partial class CharacterStudioWindow
             Hash = ReferenceEquals(marking.Art, sent.Art) ? saved.Hash : marking.Hash,
             Worn = marking.Worn == null ? null : worn,
         });
+        KeepNotes(true);
         _queue.Dequeue();
         SaveNext();
     }

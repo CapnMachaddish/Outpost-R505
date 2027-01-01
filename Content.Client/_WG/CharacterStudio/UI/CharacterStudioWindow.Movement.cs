@@ -273,11 +273,20 @@ public sealed partial class CharacterStudioWindow
             DeleteMover();
     }
 
-    /// <summary>Makes the window wider for a column beside the inspector, or as wide as before.</summary>
+    /// <summary>By how much the window was made wider for the column.</summary>
+    private float _widened;
+
+    /// <summary>Makes the window wider for a column beside the inspector, as far as the screen goes, or as wide as before.</summary>
     private void Widen(bool wider, Vector2 room)
     {
         MinSize = wider ? SmallestSize + room : SmallestSize;
-        SetSize = Vector2.Max(MinSize, wider ? SetSize + room : SetSize - room);
+        var before = SetSize.X;
+        var width = wider ? MathF.Max(before, MathF.Min(before + room.X, Parent?.Width ?? float.MaxValue)) : before - _widened;
+        SetSize = Vector2.Max(MinSize, new Vector2(width, SetSize.Y));
+        _widened = wider ? SetSize.X - before : 0;
+        // It grows to the right, where it may have no room left.
+        if (wider && Parent is { } screen)
+            LayoutContainer.SetPosition(this, Position with { X = MathF.Max(0, MathF.Min(Position.X, screen.Width - SetSize.X)) });
     }
 
     /// <summary>Makes the doll that moves, dressed as the others are.</summary>
@@ -347,10 +356,17 @@ public sealed partial class CharacterStudioWindow
             : BodyRigData.GaitOf(walk!.Value) == BodyRigGait.Run
                 ? "wg-character-studio-motion-run"
                 : "wg-character-studio-motion-walk");
-        _movementStrideRow.Visible = animation != null;
+        ShowMovementStride();
         _movementStride.Value = animation?.Stride ?? 0;
         _movementSuggest.Disabled = animation == null || _movement.StepsOf(walk!.Value)?.Stride == null;
         _movementSays.SetMessage(MovementText(animation, animation == null ? null : _movement.StepsOf(walk!.Value)?.Stride));
+    }
+
+    /// <summary>Shows the stride of the walk under the view, unless the panel beside it has that one's in sight.</summary>
+    private void ShowMovementStride()
+    {
+        _movementStrideRow.Visible = _movement.Walk is { } walk && _localBody?.Animation(BodyRigTrigger.Walk, walk) != null
+                                     && !(_movementBeside && _posePanel.Visible && _motion == (BodyRigTrigger.Walk, walk));
     }
 
     private static string MovementText(BodyRigAnimation? animation, int? suggested)

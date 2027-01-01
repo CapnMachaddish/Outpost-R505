@@ -50,7 +50,7 @@ public sealed partial class WGShardSystem
     {
         var cost = Count(shard, WGShardPhase.Make);
         SetState(shard, WGShardState.Building);
-        foreach (var made in Source(shard).Make(EntityManager, shard.Seed, _halfSize))
+        foreach (var made in Source(shard).Make(EntityManager, shard.Seed, _proto.Index(shard.Kind).HalfSize ?? _halfSize))
         {
             shard.Map = made;
             if (Spent)

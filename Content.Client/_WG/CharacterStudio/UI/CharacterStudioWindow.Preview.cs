@@ -37,21 +37,32 @@ public sealed partial class CharacterStudioWindow
     private readonly EntityUid?[] _dolls = new EntityUid?[BodyRigRules.Facings];
     private readonly StudioDollView[] _views = new StudioDollView[BodyRigRules.Facings];
     private readonly ContainerButton[] _facingButtons = new ContainerButton[BodyRigRules.Facings];
-    private readonly HashSet<string> _stripped = new();
     private readonly List<JobPrototype?> _outfits = new();
+
+    /// <summary>The outfit the dolls are dressed from, by its place in the list.</summary>
+    private int _worn = PlainOutfit;
+
+    /// <summary>The garments of it that were taken off, by slot.</summary>
+    private readonly HashSet<string> _stripped = new();
+
+    /// <summary>The slots that the outfit has something for.</summary>
+    private readonly HashSet<string> _outfitSlots = new();
 
     /// <summary>The markings worn by the dolls that are not saved as they are, by key: the art and what it is kept under.</summary>
     private readonly Dictionary<int, (CustomMarkingArt Art, string? Key)> _drafts = new();
 
     private OptionButton _outfit = default!;
     private CheckBox _raised = default!;
-    private CheckBox _hat = default!;
     private CheckBox _underwear = default!;
+
+    /// <summary>The same box in the Show menu, for the other rooms.</summary>
+    private CheckBox _showUnderwear = default!;
 
     /// <summary>The garments the dolls were made to keep on while the rest is hidden.</summary>
     private UnderwearSlot _keptOn;
     private Button _errorButton = default!;
-    private Label _status = default!;
+    private StudioText _errorText = default!;
+    private StudioText _status = default!;
 
     /// <summary>Opens the export folder, shown while the status says a file was saved there.</summary>
     private Button _openFolder = default!;
@@ -75,14 +86,8 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Whether the body open can't be drawn, so the dolls keep the last that could.</summary>
     private bool _stale;
 
-    /// <summary>What is left to do on the body.</summary>
-    private List<StudioTask> _taskList = new();
-
     /// <summary>The task the error shown is about.</summary>
     private StudioTask? _fault;
-
-    /// <summary>What the checklist shows, to make it again only when that changed.</summary>
-    private readonly List<string> _taskTexts = new();
 
     private void ShutdownPreview()
     {
@@ -171,8 +176,12 @@ public sealed partial class CharacterStudioWindow
             return gone;
         }
 
+        // One that was undone to is drawn already, whatever came between.
         if (ReferenceEquals(body, _localBody))
+        {
+            SetStale(false);
             return null;
+        }
 
         var drawable = BodyRigRules.IsDrawable(BodyRigRules.Validate(StudioDocument.Copy(body), BodyRigRules.Limits.Widest));
         SetStale(!drawable);
@@ -203,8 +212,8 @@ public sealed partial class CharacterStudioWindow
             return;
 
         // What limbs wear can't be seen on dolls that wear nothing.
-        if (clothing && _outfit.SelectedId == 0)
-            _outfit.SelectId(PlainOutfit);
+        if (clothing && _worn == 0)
+            WearOutfit(PlainOutfit);
 
         RebuildDolls();
     }
@@ -239,6 +248,7 @@ public sealed partial class CharacterStudioWindow
         if (_doc.Body is { } body)
             FillClothing(body);
 
+        FillOutfit();
         // What anatomy there is to place is read off them.
         FillAnchors();
     }
@@ -252,7 +262,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Makes a doll in the outfit picked, with the open body and markings on.</summary>
     private EntityUid MakeDoll()
     {
-        var job = Dressed ? _outfits[_outfit.SelectedId] : null;
+        var job = Dressed ? _outfits[_worn] : null;
         var inventory = _entMan.System<InventorySystem>();
         // The suit would cover the uniform worked on.
         var stripped = new HashSet<string>(_stripped);
@@ -260,19 +270,33 @@ public sealed partial class CharacterStudioWindow
             stripped.Add("outerClothing");
 
         var doll = _lobby.LoadProfileEntity(Bare(_character!), job, job != null);
-        if (Dressed && _outfit.SelectedId == PlainOutfit)
+        if (Dressed && _worn == PlainOutfit)
             EquipGear(doll, PlainGear);
 
+        var had = SlotsWorn(inventory, doll);
         foreach (var slot in stripped)
         {
             Strip(inventory, doll, slot);
         }
 
         if (Dressed && _raised.Pressed)
-            Raise(doll, stripped);
+            had.UnionWith(Raise(doll, stripped));
+
+        if (Dressed)
+        {
+            // What came off along with something else isn't the player's to put back.
+            var left = SlotsWorn(inventory, doll);
+            _outfitSlots.Clear();
+            _outfitSlots.UnionWith(had.Where(slot => left.Contains(slot) || _stripped.Contains(slot)));
+        }
 
         Dress(doll);
         return doll;
+    }
+
+    private static HashSet<string> SlotsWorn(InventorySystem inventory, EntityUid doll)
+    {
+        return PreviewSlots.Where(slot => inventory.TryGetSlotEntity(doll, slot, out _)).ToHashSet();
     }
 
     private void EquipGear(EntityUid doll, ProtoId<StartingGearPrototype> gear)
@@ -286,9 +310,9 @@ public sealed partial class CharacterStudioWindow
 
     /// <summary>
     /// Puts up what a doll's clothing has folded away, such as a hardsuit's helmet, in place of what is worn there. A
-    /// doll's clothing has none of it, as only the server makes it.
+    /// doll's clothing has none of it, as only the server makes it. Returns the slots it has something for.
     /// </summary>
-    private void Raise(EntityUid doll, HashSet<string>? without = null)
+    private HashSet<string> Raise(EntityUid doll, HashSet<string>? without = null)
     {
         var inventory = _entMan.System<InventorySystem>();
         var pieces = new Dictionary<string, EntProtoId>();
@@ -328,6 +352,8 @@ public sealed partial class CharacterStudioWindow
 
             Equip(inventory, doll, raised, slot);
         }
+
+        return pieces.Keys.ToHashSet();
     }
 
     /// <summary>Puts an item made for a doll on it, or deletes it when it doesn't go on.</summary>
@@ -429,7 +455,7 @@ public sealed partial class CharacterStudioWindow
         }
 
         mounts.SetMounts(doll, wanted);
-        if (!Dressed || _outfit.SelectedId == 0)
+        if (!Dressed || _worn == 0)
             return;
 
         foreach (var mount in wanted)
@@ -530,8 +556,8 @@ public sealed partial class CharacterStudioWindow
     }
 
     /// <summary>
-    /// Says what the body can do, the first thing wrong with what is open, as the server would, and in the Check room
-    /// everything left to do.
+    /// Says what the body can do, the first thing that keeps what is open from being saved, and in the Check room everything
+    /// left to do.
     /// </summary>
     private void UpdateErrors()
     {
@@ -556,36 +582,29 @@ public sealed partial class CharacterStudioWindow
                 ("cost", BodyRigRules.Cost(body, _bodies.Limits.Costs)),
                 ("budget", Math.Max(0, _bodies.Limits.Budget))));
 
-            _taskList = StudioChecklist.Of(body, _bodies.Limits);
-            CheckGarments(body);
-            var unknown = _entMan.System<WGGearMountSystem>().UnknownMount(body);
-            if (unknown >= 0)
-                _taskList.Add(new StudioTask("wg-body-rig-error-mount", true, unknown));
-
-            foreach (var task in _taskList)
-            {
-                if (!task.Blocks)
-                    continue;
-
-                _fault = task;
-                error = TaskText(task);
-                break;
-            }
+            CheckBody(body);
         }
 
+        CheckMarkings();
         CheckOrgans();
         FillStats();
-        if (error == null && _erasedTooMuch)
-            error = Loc.GetString("wg-custom-marking-editor-erase-too-much", ("percent", CustomMarkingErase.MinKeptPercent));
+        foreach (var task in _taskList)
+        {
+            if (!task.Blocks)
+                continue;
 
-        if (error == null && !CustomMarkingRules.Fits(_doc.Markings.Select(m => m.Placement), MaxWorn))
-            error = Loc.GetString("wg-character-studio-error-worn", ("max", MaxWorn));
+            _fault = task;
+            error = TaskText(task);
+            break;
+        }
+
+        // It keeps nothing from being saved, but is best told while it is erased.
+        if (error == null && _erasedTooMuch)
+            error = ErasedText;
 
         _errorButton.Visible = error != null;
-        _errorButton.Text = error ?? string.Empty;
-        _errorButton.ToolTip = _fault is { Part: >= 0 } ? Loc.GetString("wg-character-studio-error-pick") : error;
-
-        _taskBadge.Text = _taskList.Count == 0 ? string.Empty : _taskList.Count.ToString();
+        _errorText.Text = error ?? string.Empty;
+        _errorButton.ToolTip = _fault != null ? $"{error}\n{Loc.GetString("wg-character-studio-error-pick")}" : error;
         FillTasks();
     }
 
@@ -628,36 +647,6 @@ public sealed partial class CharacterStudioWindow
         return (int) MathF.Round(share * 100);
     }
 
-    /// <summary>Lists what is left to do, each a button that goes there.</summary>
-    private void FillTasks()
-    {
-        var texts = _taskList.ConvertAll(TaskText);
-        if (_tasks.ChildCount > 0 && texts.SequenceEqual(_taskTexts))
-            return;
-
-        _taskTexts.Clear();
-        _taskTexts.AddRange(texts);
-        _tasks.RemoveAllChildren();
-        if (texts.Count == 0)
-            _tasks.AddChild(Note("wg-character-studio-tasks-none"));
-
-        for (var i = 0; i < texts.Count; i++)
-        {
-            // Read when pressed: an edit may have changed the task but not what it says.
-            var index = i;
-            var button = new Button { Text = texts[i], ToolTip = texts[i], ClipText = true, HorizontalExpand = true };
-            if (_taskList[i].Blocks)
-                button.AddStyleClass("Caution");
-
-            button.OnPressed += _ =>
-            {
-                if (index < _taskList.Count)
-                    GoTo(_taskList[index]);
-            };
-            _tasks.AddChild(button);
-        }
-    }
-
     private string TaskText(StudioTask task)
     {
         if (task.Text is { } text)
@@ -673,6 +662,13 @@ public sealed partial class CharacterStudioWindow
     private void GoTo(StudioTask task)
     {
         LeaveFrame();
+        if (task.Marking is { } marking)
+        {
+            Pick(StudioPick.Marking(marking));
+            SetRoom(StudioRoom.Paint);
+            return;
+        }
+
         if (task.Part >= 0)
             Pick(StudioPick.Part(task.Part));
         else if (_doc.Body != null || task.Mode == StudioMode.Organs)

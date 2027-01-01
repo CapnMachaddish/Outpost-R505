@@ -13,7 +13,7 @@ public sealed partial class CharacterStudioWindow
 {
     private Control _anchorPanel = default!;
     private RichTextLabel _itemNote = default!;
-    private OptionButton _anchorSlot = default!;
+    private StudioNames _anchorSlot = default!;
     private CheckBox _anchorHidden = default!;
     private CheckBox _anchorHides = default!;
     private Control _anchorHideRow = default!;
@@ -31,7 +31,7 @@ public sealed partial class CharacterStudioWindow
 
     private CheckBox _fitGarment = default!;
     private Control _anatomy = default!;
-    private OptionButton _anchorPart = default!;
+    private StudioNames _anchorPart = default!;
     private OptionButton _anchorView = default!;
     private OptionButton _anchorDraw = default!;
     private Button _anchorOwn = default!;
@@ -46,7 +46,7 @@ public sealed partial class CharacterStudioWindow
     private OptionButton _anchorKindPick = default!;
     private OptionButton _anchorOrder = default!;
     private Control _anchorOrderRow = default!;
-    private OptionButton _anchorBeside = default!;
+    private StudioNames _anchorBeside = default!;
     private Control _anchorBesideRow = default!;
     private Control _anchorViewRow = default!;
     private OptionButton _anchorLevel = default!;
@@ -66,8 +66,13 @@ public sealed partial class CharacterStudioWindow
     private SpinBox _rootX = default!;
     private SpinBox _rootY = default!;
 
+    /// <summary>The outfit's id in the menu while some of it was taken off, which no other has.</summary>
+    private const int CustomOutfit = 10000;
+
     /// <summary>The clothes that can be taken off the dolls, one by one.</summary>
     private StudioFold _garmentFold = default!;
+
+    private readonly Dictionary<string, CheckBox> _slotBoxes = new();
 
     private Control BuildDressRoom()
     {
@@ -81,7 +86,7 @@ public sealed partial class CharacterStudioWindow
 
     private Control BuildAnchorPanel(StudioFold fold)
     {
-        _anchorSlot = new OptionButton();
+        _anchorSlot = new StudioNames();
         _anchorSlot.OnItemSelected += args => PickAnchor(_anchorChoices[args.Id]);
         _anchorX = Number(-BodyRigRules.MaxCanvas, BodyRigRules.MaxCanvas, value => EditAnchor(anchor => anchor.X[Facing] = value));
         _anchorY = Number(-BodyRigRules.MaxCanvas, BodyRigRules.MaxCanvas, value => EditAnchor(anchor => anchor.Y[Facing] = value));
@@ -94,7 +99,7 @@ public sealed partial class CharacterStudioWindow
 
         _anchorOrder = Options<BodyRigOrder>("wg-character-studio-anchor-order", SetOrder);
         _anchorOrder.ToolTip = Loc.GetString("wg-character-studio-anchor-order-tooltip");
-        _anchorBeside = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-anchor-beside-tooltip") };
+        _anchorBeside = new StudioNames { ToolTip = Loc.GetString("wg-character-studio-anchor-beside-tooltip") };
         _anchorBeside.OnItemSelected += args => EditAnchor(anchor => anchor.Beside[Facing] = args.Id);
         _anchorOrderRow = ToolField("item-behind", _anchorOrder);
         _anchorBesideRow = Field("wg-character-studio-anchor-beside", _anchorBeside);
@@ -162,7 +167,7 @@ public sealed partial class CharacterStudioWindow
         _anchorBoxed = ToolCheck("item-box", false, SetBoxed);
         _anchorBoxed.ToolTip = Loc.GetString("wg-character-studio-anchor-box-tooltip");
 
-        _anchorPart = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-anchor-part-tooltip") };
+        _anchorPart = new StudioNames { ToolTip = Loc.GetString("wg-character-studio-anchor-part-tooltip") };
         _anchorPart.OnItemSelected += args => EditAnchor(anchor => anchor.Part = args.Id);
         _fitGarment = ToolCheck("item-fit", false, _ => ToggleGarmentFit());
         _anchorDraw = Options<BodyRigDraw>("wg-character-studio-anchor-draw", draw => EditAnchor(anchor => anchor.Draw = draw));
@@ -256,7 +261,11 @@ public sealed partial class CharacterStudioWindow
         _outfit.SelectId(PlainOutfit);
         _outfit.OnItemSelected += args =>
         {
-            _outfit.SelectId(args.Id);
+            // What is worn already stays as it was changed.
+            if (args.Id == CustomOutfit)
+                return;
+
+            WearOutfit(args.Id);
             RebuildDolls();
         };
 
@@ -264,22 +273,18 @@ public sealed partial class CharacterStudioWindow
         {
             // It goes where the hat is.
             if (on)
-            {
-                _hat.Pressed = true;
                 _stripped.Remove("head");
-            }
 
             RebuildDolls();
         });
         _raised.ToolTip = Loc.GetString("wg-character-studio-raised-tooltip");
-        _underwear = ToolCheck("underwear", true, _ => RebuildDolls());
-        _underwear.ToolTip = Loc.GetString("wg-character-studio-underwear-tooltip");
+        _underwear = Check("wg-studio-tool-underwear", "wg-character-studio-underwear-tooltip", true, ShowUnderwear);
 
         // Both separations are the same: GridContainer measures with them and then arranges with them swapped.
         var slots = new GridContainer { Columns = 4, HSeparationOverride = 6, VSeparationOverride = 6 };
         foreach (var slot in PreviewSlots)
         {
-            var check = Check($"wg-character-studio-slot-{slot.ToLowerInvariant()}", "wg-character-studio-slot-tooltip", true, on =>
+            _slotBoxes[slot] = Check($"wg-character-studio-slot-{slot.ToLowerInvariant()}", "wg-character-studio-slot-tooltip", true, on =>
             {
                 if (on)
                     _stripped.Remove(slot);
@@ -287,11 +292,8 @@ public sealed partial class CharacterStudioWindow
                     _stripped.Add(slot);
 
                 RebuildDolls();
-                RefreshFolds();
             });
-            slots.AddChild(check);
-            if (slot == "head")
-                _hat = check;
+            slots.AddChild(_slotBoxes[slot]);
         }
 
         _garmentFold = MakeFold("garments");
@@ -300,6 +302,49 @@ public sealed partial class CharacterStudioWindow
         var row = Row(_raised, _underwear);
         row.SeparationOverride = 16;
         return Column(ToolField("outfit", _outfit), row, _garmentFold);
+    }
+
+    /// <summary>Has the dolls wear all of an outfit.</summary>
+    private void WearOutfit(int outfit)
+    {
+        _worn = outfit;
+        _stripped.Clear();
+    }
+
+    /// <summary>Shows the outfit worn, as a custom one once something of it was taken off, and in the boxes what is on.</summary>
+    private void FillOutfit()
+    {
+        foreach (var (slot, box) in _slotBoxes)
+        {
+            box.Pressed = _outfitSlots.Contains(slot) && !_stripped.Contains(slot);
+            Allow(box, Loc.GetString("wg-character-studio-slot-tooltip"), _outfitSlots.Contains(slot) ? null : Loc.GetString("wg-studio-outfit-lacks"));
+        }
+
+        var listed = _outfit.GetItemId(_outfit.ItemCount - 1) == CustomOutfit;
+        if (_stripped.Count > 0)
+        {
+            if (!listed)
+                _outfit.AddItem(string.Empty, CustomOutfit);
+
+            var name = _worn == PlainOutfit ? Loc.GetString("wg-character-studio-outfit-plain") : _outfits[_worn]?.LocalizedName ?? string.Empty;
+            _outfit.SetItemText(_outfit.GetIdx(CustomOutfit), Loc.GetString("wg-studio-outfit-custom", ("outfit", name)));
+            _outfit.SelectId(CustomOutfit);
+        }
+        else
+        {
+            _outfit.SelectId(_worn);
+            if (listed)
+                _outfit.RemoveItem(_outfit.GetIdx(CustomOutfit));
+        }
+
+        RefreshFolds();
+    }
+
+    /// <summary>Shows underwear on the dolls and the canvas or not. The box in Dress and the one under Show are the same.</summary>
+    private void ShowUnderwear(bool on)
+    {
+        _underwear.Pressed = _showUnderwear.Pressed = on;
+        RebuildDolls();
     }
 
     /// <summary>

@@ -60,7 +60,7 @@ public sealed class StudioTailChecklistTest
             body.Parts[back].Name = "Tail Back";
             Assert.That(Missing(body), Is.Empty, "One of the layers was renamed.");
 
-            // A view that no layer draws is still missing, and so is one of a limb, whatever the limb beside it draws.
+            // A view that no layer draws is still missing. An arm in two layers counts together too, but not with the other arm.
             StudioBody.Remove(body, back);
             var tail = body.Parts.FindIndex(p => p.Name == name);
             Assert.That(Missing(body), Is.EqualTo(new[] { ($"{NoArt}-north", tail) }));
@@ -75,7 +75,11 @@ public sealed class StudioTailChecklistTest
                 }
             }
 
-            Assert.That(Missing(body), Does.Contain(($"{NoArt}-north", twin)));
+            Assert.That(Missing(body), Is.EqualTo(new[] { ($"{NoArt}-north", tail) }));
+            body.Parts[twin].Name = "Other";
+            StudioBody.SetSide(body, twin, body.Parts[twin].Side == BodyRigSide.Left ? BodyRigSide.Right : BodyRigSide.Left);
+            StudioBody.Remove(body, body.Parts.FindIndex(p => p.Kind == BodyRigKind.Arm && p.Side == body.Parts[twin].Side && p != body.Parts[twin]));
+            Assert.That(Missing(body), Has.Some.Matches<(string Loc, int Part)>(task => task.Loc == $"{NoArt}-north" && body.Parts[task.Part].Name == "Other"));
         });
 
         await client.WaitPost(() => client.EntMan.DeleteEntity(doll));

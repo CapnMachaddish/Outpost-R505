@@ -20,12 +20,12 @@ public sealed partial class CharacterStudioWindow
     private Control _posePanel = default!;
     private Control _poseControls = default!;
     private Control _poseSettings = default!;
-    private OptionButton _motionPick = default!;
+    private StudioNames _motionPick = default!;
     private OptionButton _posePlay = default!;
     private LineEdit _poseName = default!;
     private CheckBox _poseStays = default!;
     private Control _poseFromRow = default!;
-    private OptionButton _poseFrom = default!;
+    private StudioNames _poseFrom = default!;
     private Control _strideRow = default!;
     private FloatSpinBox _stride = default!;
     private Control _poseWalkRow = default!;
@@ -38,7 +38,7 @@ public sealed partial class CharacterStudioWindow
     private FloatSpinBox _shortestWait = default!;
     private FloatSpinBox _longestWait = default!;
     private Control _loopFollow = default!;
-    private OptionButton _loopLeader = default!;
+    private StudioNames _loopLeader = default!;
     private Button _newPose = default!;
     private Button _newLoop = default!;
     private Button _dropPose = default!;
@@ -193,7 +193,7 @@ public sealed partial class CharacterStudioWindow
         _loopWait = ToolBlock("loop-wait", Row(_shortestWait, FieldLabel("wg-character-studio-loop-wait-to"), _longestWait));
         _loopWait.ToolTip = Loc.GetString("wg-character-studio-loop-wait-tooltip", ("max", BodyRigRules.MaxLoopWait / 1000));
 
-        _loopLeader = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-loop-follow-tooltip") };
+        _loopLeader = new StudioNames { ToolTip = Loc.GetString("wg-character-studio-loop-follow-tooltip") };
         _loopLeader.OnItemSelected += args => EditPose(loop => loop.Follows = args.Id - 1);
         _loopFollow = ToolField("loop-follow", _loopLeader);
     }
@@ -235,7 +235,7 @@ public sealed partial class CharacterStudioWindow
         for (var i = 0; repeats && i < _doc.Body!.Count(BodyRigTrigger.Loop); i++)
         {
             if (i != _motion.Number && BodyRigLoops.CanLead(_doc.Body, i))
-                _loopLeader.AddItem(_doc.Body.Animation(BodyRigTrigger.Loop, i)!.Name, i + 1);
+                _loopLeader.AddName(_doc.Body.Animation(BodyRigTrigger.Loop, i)!.Name, i + 1);
         }
 
         // One that others follow can't follow another.
@@ -303,6 +303,7 @@ public sealed partial class CharacterStudioWindow
             ("max", CustomMarkingFrameStrip.Seconds(BodyRigRules.MaxFrameTime)));
         _poseTime.Value = (picked?.Time ?? BodyRigFrame.DefaultTime) / 1000f;
         FillCarry();
+        ShowMovementStride();
         Allow(_resetPose, Loc.GetString("wg-character-studio-motion-reset-tooltip"),
             PickedPart == null ? Loc.GetString("wg-character-studio-reason-pick-part") : null);
     }
@@ -361,18 +362,18 @@ public sealed partial class CharacterStudioWindow
             if (animation.Trigger == BodyRigTrigger.Pose)
             {
                 number++;
-                _motionPick.AddItem(Loc.GetString("wg-character-studio-pose-item", ("number", number), ("name", animation.Name)), number);
+                _motionPick.AddName(Loc.GetString("wg-character-studio-pose-item", ("number", number), ("name", animation.Name)), number);
                 if (animation.Stays)
                 {
-                    _motionPick.AddItem(Loc.GetString("wg-character-studio-pose-walk-item", ("number", number), ("name", animation.Name)),
+                    _motionPick.AddName(Loc.GetString("wg-character-studio-pose-walk-item", ("number", number), ("name", animation.Name)),
                         FirstPoseWalk + number - 1);
-                    _motionPick.AddItem(Loc.GetString("wg-character-studio-pose-run-item", ("number", number), ("name", animation.Name)),
+                    _motionPick.AddName(Loc.GetString("wg-character-studio-pose-run-item", ("number", number), ("name", animation.Name)),
                         FirstPoseRun + number - 1);
                 }
             }
             else if (animation.Trigger == BodyRigTrigger.Loop)
             {
-                _motionPick.AddItem(Loc.GetString("wg-character-studio-loop-item", ("name", animation.Name)), FirstLoop + loops++);
+                _motionPick.AddName(Loc.GetString("wg-character-studio-loop-item", ("name", animation.Name)), FirstLoop + loops++);
             }
         }
 
@@ -431,7 +432,7 @@ public sealed partial class CharacterStudioWindow
         for (var i = 0; i < _doc.Body!.Count(BodyRigTrigger.Pose); i++)
         {
             if (StudioBody.CanStartFrom(_doc.Body, _motion.Number, i))
-                _poseFrom.AddItem(Loc.GetString("wg-character-studio-pose-item", ("number", i + 1), ("name", _doc.Body.Animation(BodyRigTrigger.Pose, i)!.Name)), i + 1);
+                _poseFrom.AddName(Loc.GetString("wg-character-studio-pose-item", ("number", i + 1), ("name", _doc.Body.Animation(BodyRigTrigger.Pose, i)!.Name)), i + 1);
         }
 
         // A draft may have one that can't be.

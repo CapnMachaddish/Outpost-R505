@@ -37,13 +37,13 @@ public sealed partial class CharacterStudioWindow
     private CheckBox _frameSpot = default!;
     private SpinBox _frameX = default!;
     private SpinBox _frameY = default!;
-    private Control _bodyFiles = default!;
+    private Control _exportBody = default!;
     private Button _speciesBody = default!;
 
     private LineEdit _partName = default!;
     private OptionButton _kind = default!;
     private OptionButton _side = default!;
-    private OptionButton _attached = default!;
+    private StudioNames _attached = default!;
     private OptionButton _tint = default!;
     private Control _tintColourRow = default!;
     private WolfgateColorPicker _tintColour = default!;
@@ -114,8 +114,8 @@ public sealed partial class CharacterStudioWindow
         _framePanel = ToolRow("standing-spot", Column(_frameSpot, Row(Wide(_frameX), Wide(_frameY)), Note("wg-character-studio-frame-note")));
 
         _speciesBody = ToolButton("species-body", MakeSpecies);
-        _bodyFiles = Row(Wide(ToolButton("import-body", ImportBody)), Wide(ToolButton("export-body", ExportBody)));
-        fold.Put(_framePanel, _speciesBody, _bodyFiles);
+        _exportBody = ToolButton("export-body", ExportBody);
+        fold.Put(_framePanel, _speciesBody, _exportBody);
         fold.Count(_framePanel, () => _doc.Body is { } body
             && (body.FrameX, body.FrameY) != ((body.Canvas - BodyRigRules.FrameSize) / 2, body.Canvas - BodyRigRules.FrameSize));
         return _bodyPanel = Column(
@@ -133,7 +133,7 @@ public sealed partial class CharacterStudioWindow
         _kind = Options<BodyRigKind>("wg-character-studio-kind", kind => EditBody(body => StudioBody.SetKind(body, _pick.Id, kind)));
         _kind.ToolTip = Loc.GetString("wg-character-studio-kind-tooltip");
         _side = Options<BodyRigSide>("wg-character-studio-side", side => EditBody(body => StudioBody.SetSide(body, _pick.Id, side)));
-        _attached = new OptionButton();
+        _attached = new StudioNames();
         // The ids start at what hangs from nothing, which is -1 in the body.
         _attached.OnItemSelected += args => AttachPart(args.Id - 1);
         _tint = Options<BodyRigTint>("wg-character-studio-tint", tint => EditPart(part => part.Tint = tint));
@@ -291,7 +291,7 @@ public sealed partial class CharacterStudioWindow
         for (var i = 0; i < body.Parts.Count; i++)
         {
             if (i != _pick.Id && (i == part.Parent || StudioBody.CanAttach(body, _pick.Id, i)))
-                _attached.AddItem(PartName(i), i + 1);
+                _attached.AddName(PartName(i), i + 1);
         }
 
         _attached.TrySelectId(part.Parent + 1);
@@ -306,7 +306,7 @@ public sealed partial class CharacterStudioWindow
         var shape = _tabs[StudioRoom.Build] == StudioTab.Shape;
         _shapePanel.Visible = shape;
         _abilityPanel.Visible = !shape;
-        _bodyPanel.Visible = _speciesBody.Visible = _bodyFiles.Visible = whole;
+        _bodyPanel.Visible = _speciesBody.Visible = _exportBody.Visible = whole;
         _framePanel.Visible = whole && body!.Canvas > BodyRigRules.FrameSize;
         _frameSpot.Pressed = _placingFrame;
         _markingNote.Visible = PickedMarking != null;

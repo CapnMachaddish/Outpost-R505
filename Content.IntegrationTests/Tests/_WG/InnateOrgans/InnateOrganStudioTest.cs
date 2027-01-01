@@ -196,7 +196,7 @@ public sealed class InnateOrganStudioTest : InteractionTest
         {
             _window.OpenOrganGroups(true);
             var line = Under(_window).Single(control => control.Name == "MoreWGNightEyes");
-            Assert.That(line.ToolTip, Does.StartWith(Loc.GetString("wg-organ-night-eyes-desc")));
+            Assert.That(line.ToolTip, Does.StartWith($"{Loc.GetString("wg-organ-night-eyes")}\n{Loc.GetString("wg-organ-night-eyes-desc")}"));
             Assert.That(line.ToolTip, Does.EndWith(Loc.GetString("wg-organ-night-eyes-limit")));
             Assert.That(Under(line).Count(control => control.Name == "LimitWGNightEyes"), Is.EqualTo(1));
         });
@@ -222,14 +222,14 @@ public sealed class InnateOrganStudioTest : InteractionTest
                 _window.OpenOrganGroups(true);
                 Assert.That(Listed(), Is.True);
                 _window.AddOrgan("WGPrehensileTail", WGAugmentSlot.Chest);
-                Assert.That((List<string>) Call("OrganProblems")!, Has.Count.EqualTo(1), "A human has no tail.");
+                Assert.That((List<(string Id, string Text)>) Call("OrganProblems")!, Has.Count.EqualTo(1), "A human has no tail.");
             });
             await Server.WaitPost(() => Server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, false));
             await RunTicks(10);
             await Client.WaitAssertion(() =>
             {
                 Assert.That(Listed(), Is.False, "An open studio drops them as the server turns them off.");
-                Assert.That((List<string>) Call("OrganProblems")!, Is.Empty);
+                Assert.That((List<(string Id, string Text)>) Call("OrganProblems")!, Is.Empty);
             });
         }
         finally
@@ -246,7 +246,7 @@ public sealed class InnateOrganStudioTest : InteractionTest
     {
         await Client.WaitAssertion(() =>
         {
-            var problems = () => (List<string>) Call("OrganProblems")!;
+            var problems = () => (List<(string Id, string Text)>) Call("OrganProblems")!;
             Assert.That(problems(), Is.Empty);
             _window.AddOrgan("WGFlightMuscles", WGAugmentSlot.Chest);
             Assert.That(problems(), Has.Count.EqualTo(1), "It needs wings.");

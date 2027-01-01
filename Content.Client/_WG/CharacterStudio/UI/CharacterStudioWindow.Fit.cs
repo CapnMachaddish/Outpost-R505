@@ -70,7 +70,7 @@ public sealed partial class CharacterStudioWindow
         _anchorBeside.Clear();
         for (var i = 0; i < body.Parts.Count; i++)
         {
-            _anchorBeside.AddItem(PartName(i), i);
+            _anchorBeside.AddName(PartName(i), i);
         }
 
         if (_anchorBesideRow.Visible && anchor!.Beside[Facing] >= 0 && anchor.Beside[Facing] < body.Parts.Count)

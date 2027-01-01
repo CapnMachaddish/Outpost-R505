@@ -227,7 +227,7 @@ public sealed partial class CharacterStudioWindow
 
         foreach (var (slot, part) in AnchorChoices(body))
         {
-            _anchorSlot.AddItem(AnchorName((slot, part)), _anchorChoices.Count);
+            _anchorSlot.AddName(AnchorName((slot, part)), _anchorChoices.Count);
             _anchorChoices.Add((slot, part));
         }
 
@@ -355,7 +355,7 @@ public sealed partial class CharacterStudioWindow
         _anchorPart.Clear();
         for (var i = 0; i < body.Parts.Count; i++)
         {
-            _anchorPart.AddItem(PartName(i), i);
+            _anchorPart.AddName(PartName(i), i);
         }
 
         if (standing.Part >= 0 && standing.Part < body.Parts.Count)
