@@ -33,6 +33,10 @@ public sealed partial class WGDenHubSource : WGShardSource
     [DataField(required: true)]
     public ProtoId<WGDenAnchorPrototype> Anchor;
 
+    /// <summary>Who keeps the shops, where there are people. Each comes before any comes a second time.</summary>
+    [DataField]
+    public List<EntProtoId> Keepers = new();
+
     /// <summary>What the map itself gets, such as rules for its floor.</summary>
     [DataField]
     public ComponentRegistry Components = new();
@@ -77,6 +81,19 @@ public sealed partial class WGDenHubSource : WGShardSource
         }
 
         var (plan, buildings, paths, lamps) = planning.GetAwaiter().GetResult();
+
+        // Trodden ground for the counter of each shop in the open and for who stands before it, so that nothing grows there.
+        foreach (var thing in plan.Things.Where(thing => thing.Shop && hub.Folk != WGHubFolk.PlayersOnly))
+        {
+            var front = Keeper(thing);
+            for (var step = 0; step < 2; step++)
+            {
+                front -= new Vector2i(0, 1);
+                if (plan.Contains(front.X, front.Y) && plan[front.X, front.Y] is (WGHubTile.Open or WGHubTile.Rim))
+                    paths.Add(front);
+            }
+        }
+
         var comp = entMan.EnsureComponent<WGDenHubComponent>(map);
         comp.Hub = hub;
         comp.Arrivals = Arrivals(plan, anchor.Respect);
@@ -103,16 +120,22 @@ public sealed partial class WGDenHubSource : WGShardSource
         yield return map;
 
         var sites = protos.EnumeratePrototypes<WGDenSitePrototype>().OrderBy(site => site.ID, StringComparer.Ordinal).ToList();
+        var keepers = new Queue<EntProtoId>(Keepers.OrderBy(_ => random.Next()));
         foreach (var thing in plan.Things)
         {
             Furnish(entMan, map, thing, sites, hub.Folk, random);
+            yield return map;
+            if (!thing.Shop || hub.Folk == WGHubFolk.PlayersOnly)
+                continue;
+
+            OpenShop(entMan, map, Keeper(thing), keepers);
             yield return map;
         }
 
         if (look == null)
             yield break;
 
-        foreach (var made in BuildCity(entMan, (map, ground.Comp2), buildings, lamps, look, hub, random))
+        foreach (var made in BuildCity(entMan, (map, ground.Comp2), buildings, lamps, look, hub, keepers, random))
         {
             yield return made;
         }
@@ -176,6 +199,9 @@ public sealed partial class WGDenHubSource : WGShardSource
             yield return ground;
         }
     }
+
+    /// <summary>Where the keeper of a shop in the open stands: in the middle of its south side, with the counter before them.</summary>
+    private static Vector2i Keeper(WGHubPlacedThing thing) => new((int) thing.Area.Center.X, thing.Area.Bottom);
 
     /// <summary>The road tiles nearest the clearing.</summary>
     private static List<Vector2i> Arrivals(WGHubPlan plan, int respect)

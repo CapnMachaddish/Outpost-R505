@@ -36,6 +36,11 @@ which moves with his grid); the Approach and Eat devour branches of `WGTraderCom
 with his `Devourer`, he stays awake for it with no player near (`NPCStayAwakeEvent`), and he gives them all back up
 when he dies.
 
+`TraderShelfComponent` gives a shop shelves: as many of each item as its machines list, or `TraderShopComponent.MaxPerLine` where a machine has no end of it.
+They run out, fill up again over `FillHours` and cost up to `Scarce` more the emptier they are, rounded up to a whole thaler, so a cheap item can go up by more than that. `TraderBuyerComponent` lets a trader buy: for the `SellGoods` action he makes an offer for the goods on the counter that fit one
+of his `wants`, pays in cash, and gives less for each one he already has until he has used them up. An offer
+stands while the customer thinks it over, and he takes nothing that holds something else. Neither is saved.
+
 On a commanded ship (ShipCommand), the shop quotes each customer through its price rules (the Counter service):
 the catalogue shows each line's quoted price, checkout charges the sum of the lines as shown and lists them so on the
 receipt, goods are taxed at what they sold for and carry the ship's bargain mark when that is below the line's price,
@@ -59,6 +64,7 @@ A cyborg ID card nobody has used counts as an NPC's once the module it came with
 ### Server
 
 - [`Content.Server/_WG/Traders/IdCardOwnerSystem.cs`](IdCardOwnerSystem.cs)
+- [`Content.Server/_WG/Traders/TraderBuyerSystem.cs`](TraderBuyerSystem.cs)
 - [`Content.Server/_WG/Traders/TraderDevourSystem.cs`](TraderDevourSystem.cs)
 - [`Content.Server/_WG/Traders/TraderEvents.cs`](TraderEvents.cs)
 - [`Content.Server/_WG/Traders/TraderFleeComponent.cs`](TraderFleeComponent.cs)
@@ -70,6 +76,7 @@ A cyborg ID card nobody has used counts as an NPC's once the module it came with
 - [`Content.Server/_WG/Traders/TraderShipyardSystem.cs`](TraderShipyardSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShopSystem.cs`](TraderShopSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShopSystem.Delivery.cs`](TraderShopSystem.Delivery.cs)
+- [`Content.Server/_WG/Traders/TraderShopSystem.Shelf.cs`](TraderShopSystem.Shelf.cs)
 - [`Content.Server/_WG/Traders/TraderSystem.cs`](TraderSystem.cs)
 - [`Content.Server/_WG/Traders/TraderUsedShipsSystem.cs`](TraderUsedShipsSystem.cs)
 - [`Content.Server/_WG/Traders/TraderVehicleRepairSystem.cs`](TraderVehicleRepairSystem.cs)
@@ -78,6 +85,7 @@ A cyborg ID card nobody has used counts as an NPC's once the module it came with
 
 - [`Content.Shared/_WG/Traders/IdCardOwnerComponent.cs`](../../../Content.Shared/_WG/Traders/IdCardOwnerComponent.cs)
 - [`Content.Shared/_WG/Traders/InteractionRangeBonusEvent.cs`](../../../Content.Shared/_WG/Traders/InteractionRangeBonusEvent.cs)
+- [`Content.Shared/_WG/Traders/TraderBuyerComponent.cs`](../../../Content.Shared/_WG/Traders/TraderBuyerComponent.cs)
 - [`Content.Shared/_WG/Traders/TraderComponent.cs`](../../../Content.Shared/_WG/Traders/TraderComponent.cs)
 - [`Content.Shared/_WG/Traders/TraderCVars.cs`](../../../Content.Shared/_WG/Traders/TraderCVars.cs)
 - [`Content.Shared/_WG/Traders/TraderDevourComponent.cs`](../../../Content.Shared/_WG/Traders/TraderDevourComponent.cs)
@@ -86,6 +94,7 @@ A cyborg ID card nobody has used counts as an NPC's once the module it came with
 - [`Content.Shared/_WG/Traders/TraderParcelComponent.cs`](../../../Content.Shared/_WG/Traders/TraderParcelComponent.cs)
 - [`Content.Shared/_WG/Traders/TraderReachSystem.cs`](../../../Content.Shared/_WG/Traders/TraderReachSystem.cs)
 - [`Content.Shared/_WG/Traders/TraderRefuelComponent.cs`](../../../Content.Shared/_WG/Traders/TraderRefuelComponent.cs)
+- [`Content.Shared/_WG/Traders/TraderShelfComponent.cs`](../../../Content.Shared/_WG/Traders/TraderShelfComponent.cs)
 - [`Content.Shared/_WG/Traders/TraderShipyardComponent.cs`](../../../Content.Shared/_WG/Traders/TraderShipyardComponent.cs)
 - [`Content.Shared/_WG/Traders/TraderShopComponent.cs`](../../../Content.Shared/_WG/Traders/TraderShopComponent.cs)
 - [`Content.Shared/_WG/Traders/TraderUi.cs`](../../../Content.Shared/_WG/Traders/TraderUi.cs)
@@ -110,6 +119,7 @@ A cyborg ID card nobody has used counts as an NPC's once the module it came with
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderIronmanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderIronmanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderLitterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderLitterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderRoadsideServicesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderRoadsideServicesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Traders/TraderShelfTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderShelfTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderShipTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traders/TraderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traders/TraderTest.cs)

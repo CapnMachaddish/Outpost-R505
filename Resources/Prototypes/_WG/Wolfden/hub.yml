@@ -8,6 +8,7 @@
   source: !type:WGDenHubSource
     planet: WGAsclepiuSurface
     anchor: WGDenAnchorScion
+    keepers: [ WGDenKeeperGeneral, WGDenKeeperTools, WGDenKeeperSeeds, WGDenKeeperFood, WGDenKeeperMedicine, WGDenKeeperClothes ]
     components:
     - type: ProtectedGrid
       preventFloorRemoval: true

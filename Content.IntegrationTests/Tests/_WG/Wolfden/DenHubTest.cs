@@ -7,8 +7,10 @@ using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Shards;
 using Content.Server._WG.PlanetCities;
 using Content.Server._WG.Shards;
+using Content.Server._WG.Traders;
 using Content.Server._WG.Wolfden;
 using Content.Shared._WG.Shards;
+using Content.Shared._WG.Traders;
 using Content.Shared._WG.Wolfden;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -274,6 +276,32 @@ public sealed class DenHubTest
         await Return(pair);
     }
 
+    /// <summary>Shops in the open have a counter with nothing else on it, and room for who stands before it.</summary>
+    [Test]
+    public async Task ShopsInTheOpenHaveRoom()
+    {
+        var pair = await Pair(Camp, WGHubFolk.Residents);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var den = server.System<WGDenSystem>();
+        await Until(pair, () => den.HubMap != null, "the camp stands");
+        await server.WaitAssertion(() =>
+        {
+            var map = den.HubMap!.Value;
+            var grid = entMan.GetComponent<MapGridComponent>(map);
+            var maps = server.System<SharedMapSystem>();
+            List<string?> On(Vector2i tile) => maps.GetAnchoredEntities(map, grid, tile).Select(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID).ToList();
+            var keepers = Around(entMan, map, 0, 200).Where(thing => thing.Item1.StartsWith("WGDenKeeper")).ToList();
+            Assert.That(keepers, Has.Count.GreaterThan(3));
+            foreach (var (_, at) in keepers)
+            {
+                Assert.That(On(at - new Vector2i(0, 1)), Is.EqualTo(new[] { "TableWood" }), $"the counter south of {at}");
+                Assert.That(On(at - new Vector2i(0, 2)), Is.Empty, $"before the counter south of {at}");
+            }
+        });
+        await Return(pair);
+    }
+
     /// <summary>A city stands with its houses, lamps and people, or without the people.</summary>
     [TestCase("WGHubDenseCity", WGHubFolk.Residents)]
     [TestCase("WGHubEmptyCity", WGHubFolk.PlayersOnly)]
@@ -322,6 +350,19 @@ public sealed class DenHubTest
             }
 
             Assert.That(people, folk == WGHubFolk.Residents ? Is.GreaterThan(15) : Is.Zero);
+
+            // The first six shops are six different ones.
+            var keepers = things.Select(thing => thing.Item1).Where(id => id.StartsWith("WGDenKeeper")).ToList();
+            Assert.That(keepers.Distinct().Count(), folk == WGHubFolk.Residents ? Is.EqualTo(Math.Min(6, keepers.Count)).And.GreaterThan(3) : Is.Zero);
+            var traders = entMan.AllEntityQueryEnumerator<TraderComponent, TransformComponent>();
+            while (traders.MoveNext(out var trader, out var comp, out var place))
+            {
+                if (place.MapUid != map)
+                    continue;
+
+                server.System<TraderSystem>().RefreshTable((trader, comp));
+                Assert.That(comp.Table, Is.Not.Null, "a keeper stands at a counter");
+            }
         });
         await Return(pair);
     }

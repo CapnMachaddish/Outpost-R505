@@ -84,9 +84,10 @@ public sealed class ShardLoadTest
         });
         await Until(pair, () => load.Step == WGShardLoadStep.None, "nothing is held back any more");
 
-        // The panel can ask for more, for as long as it keeps asking.
+        // The panel can ask for more, for as long as it keeps asking. By itself the server holds nothing back now, however slow it is.
         await server.WaitAssertion(() =>
         {
+            NoLimits(server.CfgMan);
             load.Ask(WGShardLoadStep.StoreSoon);
             Assert.That(load.Step, Is.EqualTo(WGShardLoadStep.StoreSoon));
             Assert.That(load.Own, Is.EqualTo(WGShardLoadStep.None));

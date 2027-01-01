@@ -22,7 +22,7 @@ public sealed partial class WGDenHubSource
     private const float FewAtHome = 0.25f;
 
     private IEnumerable<EntityUid> BuildCity(IEntityManager entMan, Entity<MapGridComponent> map, List<WGHubBuilding> buildings,
-        List<Vector2i> lamps, WGDenLookPrototype look, WGDenHub hub, Random random)
+        List<Vector2i> lamps, WGDenLookPrototype look, WGDenHub hub, Queue<EntProtoId> keepers, Random random)
     {
         entMan.EnsureComponent<RoofComponent>(map);
         foreach (var building in buildings)
@@ -31,6 +31,13 @@ public sealed partial class WGDenHubSource
             foreach (var made in PutUp(entMan, map, building, lit))
             {
                 yield return made;
+            }
+
+            if (building.Use == WGHubLotUse.Shop && hub.Folk != WGHubFolk.PlayersOnly && Counter(building) is { } counter)
+            {
+                OpenShop(entMan, map, counter, keepers);
+                yield return map;
+                continue;
             }
 
             foreach (var made in Settle(entMan, map, building, look, hub.Folk, random))
@@ -84,14 +91,48 @@ public sealed partial class WGDenHubSource
         }
     }
 
+    /// <summary>
+    /// Where a shopkeeper stands in a building: on free floor with room for a counter to the south of it and for a customer
+    /// beyond that, as far from the front door as can be.
+    /// </summary>
+    private static Vector2i? Counter(WGHubBuilding building)
+    {
+        var free = Free(building);
+        var doors = building.Plot.FrontDoors;
+        var places = free.Where(tile => free.Contains(tile - new Vector2i(0, 1)) && free.Contains(tile - new Vector2i(0, 2))
+                                        && (free.Contains(tile + new Vector2i(1, -1)) || free.Contains(tile + new Vector2i(-1, -1)))).ToList();
+        if (places.Count == 0)
+            return null;
+
+        return building.Origin + places.OrderByDescending(tile => doors.Count == 0 ? 0 : doors.Min(door => (door - tile).LengthSquared)).ThenBy(tile => tile.X).ThenBy(tile => tile.Y).First();
+    }
+
+    /// <summary>The next keeper in line, behind a counter of their own.</summary>
+    private static void OpenShop(IEntityManager entMan, EntityUid map, Vector2i tile, Queue<EntProtoId> keepers)
+    {
+        if (!keepers.TryDequeue(out var keeper))
+            return;
+
+        keepers.Enqueue(keeper);
+        entMan.SpawnAttachedTo("TableWood", Middle(map, tile - new Vector2i(0, 1)));
+        entMan.SpawnAttachedTo(keeper, Middle(map, tile));
+    }
+
+    /// <summary>Floor under a roof that nothing stands on.</summary>
+    private static HashSet<Vector2i> Free(WGHubBuilding building)
+    {
+        var free = building.Plot.Roofed.ToHashSet();
+        free.ExceptWith(building.Plot.Things.Select(thing => thing.At.Floored()));
+        return free;
+    }
+
     /// <summary>Puts the people of a building into it, on floor that nothing stands on. To dress one takes a while, so they come one by one.</summary>
     private static IEnumerable<EntityUid> Settle(IEntityManager entMan, EntityUid map, WGHubBuilding building, WGDenLookPrototype look, WGHubFolk folk, Random random)
     {
         if (look.Folk == null || folk == WGHubFolk.PlayersOnly || building.Use == WGHubLotUse.Shut || folk == WGHubFolk.Few && random.NextSingle() >= FewAtHome)
             yield break;
 
-        var taken = building.Plot.Things.Select(thing => thing.At.Floored()).ToHashSet();
-        var free = building.Plot.Roofed.Where(tile => !taken.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y).ToList();
+        var free = Free(building).OrderBy(tile => tile.X).ThenBy(tile => tile.Y).ToList();
         var most = building.Use == WGHubLotUse.Landmark ? 3 : building.Use == WGHubLotUse.Home ? 2 : 1;
         for (var left = random.Next(1, most + 1); left > 0 && free.Count > 0; left--)
         {

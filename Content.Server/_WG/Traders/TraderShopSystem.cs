@@ -383,6 +383,9 @@ public sealed partial class TraderShopSystem : EntitySystem
             entries.AddRange(block);
         }
 
+        if (TryComp<TraderShelfComponent>(ent, out var shelf))
+            return Shelve((ent, ent.Comp, shelf), entries);
+
         if (ent.Comp.RandomStock <= 0)
             return entries;
 
