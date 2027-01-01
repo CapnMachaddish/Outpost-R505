@@ -19606,3 +19606,17 @@ Entries:
   id: 110233
   time: '2027-01-01T10:49:48.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1599
+- author: MacaroniCritter
+  changes:
+    - type: Fix
+      message: Fixed multiple bugs within the Espial
+  id: 110234
+  time: '2027-01-01T13:41:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1603
+- author: MacaroniCritter
+  changes:
+    - type: Tweak
+      message: Updates the Natisk Ship.
+  id: 110235
+  time: '2027-01-01T13:43:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1026
