@@ -19641,3 +19641,27 @@ Entries:
   id: 110236
   time: '2027-01-01T16:02:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1614
+- author: NEWSUI
+  changes:
+    - type: Tweak
+      message: >-
+        Increased the Longbow's range to 1.5 km and lowered its maximum spread
+        to 5 degrees.
+  id: 110237
+  time: '2027-01-01T18:00:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1585
+- author: Moro91GIT
+  changes:
+    - type: Tweak
+      message: Revamped sprites and description for the Air Alarm.
+    - type: Tweak
+      message: Revamped sprites and description for the Fire Alarm.
+    - type: Tweak
+      message: Revamped sprites and description for the Wall Recharger.
+    - type: Tweak
+      message: >-
+        Revamped sprites for the ATM and its wallmounted variant. PDV and
+        Security Deposit variants are unaffected.
+  id: 110238
+  time: '2027-01-01T18:03:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1577
