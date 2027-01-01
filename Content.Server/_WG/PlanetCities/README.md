@@ -55,7 +55,8 @@ building, every shop plot and all four edges can be reached on foot.
 
 ## Plots
 
-A plot is one building, one map file per floor, in `Resources/Maps/_WG/PlanetCities/Plots/<district>/`:
+A plot is one building, one map file per floor, in `Resources/Maps/_WG/PlanetCities/Plots/<district>/`, or in
+`Resources/Maps/_Mono/Crocus/Plots/<district>/` if it was cut from Crocus:
 `<name>_ground.yml` (required), `<name>_upper1.yml`, `<name>_upper2.yml` and `<name>_basement.yml`. Upper floors go on
 the planet's two flight layers above the ground and the basement on the cavern layer below, where the sewers are.
 
@@ -67,7 +68,9 @@ the planet's two flight layers above the ground and the basement on the cavern l
   tile. Storefronts can be windows and glass doors along the whole row.
 - **Back door.** Optional, on the top row of the ground floor, marked `WGCityBackDoor`. Used when the plot backs onto
   an alley.
-- **Shared walls.** The outside walls sit on the rectangle's edge. Neighbouring plots stand wall to wall; the
+- **Yards.** A building may be smaller than its plot. It stands at the street edge, and the ground beside and behind it is
+  open floor without a roof.
+- **Shared walls.** The outside walls sit on the rectangle's edge, but for a yard. Neighbouring plots stand wall to wall; the
   generator keeps one wall where two meet, so don't leave the side edges open.
 - **Stairs.** `WGCityStairs` marks the foot of stairs on a floor; the floor above has `WGCityStairwell` on the same
   tile, which the generator opens. The ground floor's stairs go up to `upper1`; a basement's stairs come up into the
@@ -80,6 +83,19 @@ the planet's two flight layers above the ground and the basement on the cavern l
 - **Who's there.** Leave NPCs and loot as spawners, not placed mobs, so the generator can make a block lived-in,
   abandoned or hostile.
 - **Roofs.** Every tile of every floor is roofed in the templates; keep it, it's what makes the inside indoors.
+
+### Plots cut from maps we have
+
+`python Tools/_WG/PlanetCities/cut_plots.py` cuts plots out of finished maps by the list in `plots.yml`: a box, the side its
+street is on, and a district. It turns the building until its street is in the south, pads it to an allowed size, puts the
+markers on its street and alley doors, and roofs what is shut in. Wiring, stairs, spawn points, weapons and money stay
+behind, and lights become ones that need no cable. It says what a mapper has to look at, such as a room nobody can reach.
+
+A cut is only a start. Once somebody has worked on a plot, its file is what counts: the script never cuts it again unless
+asked for by name with `--force`.
+
+The street plots come from Crocus (Monolith's Jianghui Industrial by starch, kasature90 and others, Monolith #4806 to #4853). The
+rest come from the sites in `PlanetPois`, by the mappers of Wolfgate. A plot has the license of the map it was cut from.
 
 ## Sewers
 
@@ -138,6 +154,14 @@ wade) and catwalks where it turns.
 
 ### Maps
 
+- [`Resources/Maps/_WG/PlanetCities/Plots/bars/inn_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/bars/inn_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/atalis_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/atalis_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/verda_corner_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/verda_corner_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/verda_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/verda_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/homes/verda_small_house_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/homes/verda_small_house_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/industrial/mechanic_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/industrial/mechanic_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/lots/greenhouse_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/lots/greenhouse_ground.yml)
+- [`Resources/Maps/_WG/PlanetCities/Plots/shops/gas_station_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Plots/shops/gas_station_ground.yml)
 - [`Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_basement.yml`](../../../Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_basement.yml)
 - [`Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_ground.yml`](../../../Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_ground.yml)
 - [`Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_upper1.yml`](../../../Resources/Maps/_WG/PlanetCities/Templates/Plots/plot_12x12_upper1.yml)
@@ -172,6 +196,8 @@ wade) and catwalks where it turns.
 
 ### Tools
 
+- [`Tools/_WG/PlanetCities/cut_plots.py`](../../../Tools/_WG/PlanetCities/cut_plots.py)
+- [`Tools/_WG/PlanetCities/plots.yml`](../../../Tools/_WG/PlanetCities/plots.yml)
 - [`Tools/_WG/PlanetCities/templates.py`](../../../Tools/_WG/PlanetCities/templates.py)
 
 ## Non-modular edits
