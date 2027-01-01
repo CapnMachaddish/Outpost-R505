@@ -523,11 +523,12 @@
     vessels:
     - Strayk
     # WOLFGATE(OldVessels) START: classic ships returned at this tier
-    - Natisk
     - Gruznyk
     - Sekunda
     - Svinya
     # WOLFGATE END
+    # WOLFGATE(Community): USSP T0 voucher includes the community Natisk
+    - WGNatisk
 
 - type: entity
   parent: BaseShipLPCRenewable
