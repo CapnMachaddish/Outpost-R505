@@ -1,10 +1,10 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 299.2.2
+  engineVersion: 299.2.5
   forkId: wolfgate-mapping
-  forkVersion: 20261224-160025-69c06b4-a8b8e7e0
-  time: 12/27/2026 18:12:12
+  forkVersion: 20270101-023312-850a687-b4068c53
+  time: 01/01/2027 21:41:40
   entityCount: 758
 maps: []
 grids:
@@ -2239,6 +2239,9 @@ entities:
       parent: 834
       rot: 3.141592653589793 rad
       pos: -0.5,-12.5
+    - type: GasMixer
+      inletTwoConcentration: 0.21
+      inletOneConcentration: 0.79
 - proto: GasPassiveVent
   entities:
   - uid: 251
