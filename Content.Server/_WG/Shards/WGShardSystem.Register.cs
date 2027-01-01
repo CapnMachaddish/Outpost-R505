@@ -333,7 +333,8 @@ public sealed partial class WGShardSystem
             // One that was being taken apart has its file already. One that was still being built has nobody in it.
             if (shard.State is WGShardState.Awake or WGShardState.Blinking or WGShardState.Leaving
                 && shard is { Goal: not WGShardGoal.Gone, Emptying: false, Map: { } map }
-                && !TerminatingOrDeleted(map))
+                && !TerminatingOrDeleted(map)
+                && IsKept(shard))
                 waiting.Enqueue(shard);
         }
 

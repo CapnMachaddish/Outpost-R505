@@ -162,7 +162,7 @@ public sealed partial class WGShardSystem : EntitySystem
     /// <summary>Sends a zone to disk. False if somebody is in it.</summary>
     public bool Store(WGShard shard)
     {
-        if (shard.Goal == WGShardGoal.Gone || shard.Map is { } map && IsInhabited(map))
+        if (!IsKept(shard) || shard.Goal == WGShardGoal.Gone || shard.Map is { } map && IsInhabited(map))
             return false;
 
         shard.Goal = WGShardGoal.Stored;
@@ -170,10 +170,13 @@ public sealed partial class WGShardSystem : EntitySystem
         return true;
     }
 
+    /// <summary>Whether a zone goes to disk at all.</summary>
+    public bool IsKept(WGShard shard) => _proto.Index(shard.Kind).Kept;
+
     /// <summary>Saves a zone that stays where it is. False if it isn't awake or is being worked on already.</summary>
     public bool Blink(WGShard shard)
     {
-        if (shard.State != WGShardState.Awake || shard.Busy)
+        if (!IsKept(shard) || shard.State != WGShardState.Awake || shard.Busy)
             return false;
 
         Start(shard, BlinkOnce(shard));
@@ -244,6 +247,9 @@ public sealed partial class WGShardSystem : EntitySystem
                 FallBack(shard);
                 continue;
             }
+
+            if (!IsKept(shard))
+                continue;
 
             if (_inhabited.Contains(map))
                 shard.EmptySince = null;

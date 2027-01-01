@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Construction.Components;
 using Content.Shared._Goobstation.Construction;
+using Content.Shared._WG.Wolfden; // WOLFGATE(Wolfden)
 using Content.Shared._WG.Billiards; // WOLFGATE(Billiards)
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
@@ -482,6 +483,17 @@ namespace Content.Server.Construction
             var startNode = constructionGraph.Nodes[constructionPrototype.StartNode];
             var targetNode = constructionGraph.Nodes[constructionPrototype.TargetNode];
             var pathFind = constructionGraph.Path(startNode.Name, targetNode.Name);
+
+            // WOLFGATE(Wolfden) START: some ground is not for building on
+            var wgHere = new WGBuildHereAttemptEvent(user, location);
+            RaiseLocalEvent(ref wgHere);
+            if (wgHere.Refused is { } wgRefused)
+            {
+                _popup.PopupEntity(wgRefused, user, user);
+                RaiseNetworkEvent(new AckStructureConstructionMessage(ack), user);
+                return false;
+            }
+            // WOLFGATE END
 
             if (senderSession is {} session) // Goobstation - ignore check for constructor
             {

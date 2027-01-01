@@ -3,7 +3,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Roles;
 using Content.Shared.GameTicking;
 using Content.Shared.Roles.Jobs;
-using Robust.Shared.Map;
+using System.Numerics; // WOLFGATE(Shards)
 
 namespace Content.Server._Mono.SpawnCoordinates;
 
@@ -23,12 +23,12 @@ public sealed partial class SpawnCoordinatesSystem : EntitySystem
         SubscribeLocalEvent<JobRoleComponent, GetBriefingEvent>(OnGetBriefing);
     }
 
-    private MapCoordinates? GetSpawnCoordinates(EntityUid ent)
+    private Vector2? GetSpawnCoordinates(EntityUid ent) // WOLFGATE(Shards): only the place, as that is all anybody is told
     {
         if (!TryComp<PlayerJobComponent>(ent, out var comp))
             return null;
 
-        comp.SpawnCoordinates ??= _transform.GetMapCoordinates(ent);
+        comp.SpawnCoordinates ??= _transform.GetMapCoordinates(ent).Position; // WOLFGATE(Shards)
         return comp.SpawnCoordinates.Value;
     }
 

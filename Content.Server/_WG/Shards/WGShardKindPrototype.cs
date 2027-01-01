@@ -13,6 +13,17 @@ public sealed partial class WGShardKindPrototype : IPrototype
     /// <summary>What a new zone of this kind is made of.</summary>
     [DataField(required: true)]
     public WGShardSource Source = default!;
+
+    /// <summary>
+    /// Whether zones of this kind are saved. One that isn't stays awake with nobody in it, and is gone when the round or
+    /// the server ends.
+    /// </summary>
+    [DataField]
+    public bool Kept = true;
+
+    /// <summary>Tiles from the middle to the edge, where that differs from <c>wg.shards.half_size</c>.</summary>
+    [DataField]
+    public int? HalfSize;
 }
 
 /// <summary>Makes the ground of a new zone.</summary>

@@ -218,7 +218,7 @@ public sealed partial class WGShardSystem
     /// </summary>
     public bool Travel(WGShard shard, int trips, Action<WGShard, int> report)
     {
-        if (shard.State != WGShardState.Awake || shard.Busy || shard.Map is not { } map || IsInhabited(map))
+        if (!IsKept(shard) || shard.State != WGShardState.Awake || shard.Busy || shard.Map is not { } map || IsInhabited(map))
             return false;
 
         Start(shard, GoAndReturn(shard, trips, trip => report(shard, trip)));

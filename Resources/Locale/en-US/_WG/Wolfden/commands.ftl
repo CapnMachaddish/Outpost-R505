@@ -1,0 +1,17 @@
+cmd-wgden-desc = Show Wolfden's hub, build another, go there, and stir or calm its stone.
+cmd-wgden-help = Usage: { $command } <show | renew [form|any] [folk|any] [number] | tp | stir <cause> <strength> [minutes] | calm <cause>>
+cmd-wgden-invalid-args = Expected one of: show, renew [form|any] [folk|any] [number], tp, stir <cause> <strength> [minutes], calm <cause>.
+cmd-wgden-hub = The hub is { $form }, { $folk }, number { $number } of season { $season }.
+cmd-wgden-building = Being built: { $form }, { $folk }, number { $number }. Everybody moves over when it is done.
+cmd-wgden-no-hub = There is no hub to go to.
+cmd-wgden-refused = That can't be built now. Either one is being built already, that form has nothing to build it from yet, or wg.den.enabled or wg.shards.enabled is off.
+cmd-wgden-cause = The stone stirs: { $cause }, strength { $strength }.
+cmd-wgden-no-cause = The stone doesn't stir because of "{ $cause }".
+cmd-wgden-calmed = The stone no longer stirs because of "{ $cause }".
+cmd-wgden-hint-sub = <show|renew|tp|stir|calm>
+cmd-wgden-hint-form = [form]
+cmd-wgden-hint-folk = [folk]
+cmd-wgden-hint-number = [number]
+cmd-wgden-hint-cause = <cause>
+cmd-wgden-hint-strength = <strength: 1 restless, 2 awake>
+cmd-wgden-hint-minutes = [minutes]

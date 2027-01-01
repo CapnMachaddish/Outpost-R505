@@ -127,6 +127,9 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("gameMap");
             _prototypeManager.RegisterIgnore("gameMapPool");
             _prototypeManager.RegisterIgnore("wgHubForm"); // WOLFGATE(PlanetCities): only the server plans hubs
+            // WOLFGATE(Wolfden): only the server builds hubs
+            _prototypeManager.RegisterIgnore("wgDenAnchor");
+            _prototypeManager.RegisterIgnore("wgDenSite");
             _prototypeManager.RegisterIgnore("lobbyBackground");
             _prototypeManager.RegisterIgnore("gamePreset");
             _prototypeManager.RegisterIgnore("noiseChannel");
