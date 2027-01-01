@@ -1,9 +1,10 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       xmlns:hail="clr-namespace:Content.Client._WG.Hailing"
+                      xmlns:ads="clr-namespace:Content.Client._WG.AdBeacon"
                       Title="{Loc 'hail-window-title'}"
                       MinSize="380 480"
-                      SetSize="380 540">
+                      SetSize="380 680">
     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
         <hail:HailScreen Name="Viewscreen" MinSize="0 176"/>
         <Label Name="StatusLabel" ClipText="True" MinSize="0 23" FontColorOverride="#00ff2a"/>
@@ -23,6 +24,7 @@
                     </BoxContainer>
                 </ScrollContainer>
             </PanelContainer>
+            <ads:WGBroadcastList Name="Broadcasts" VerticalExpand="True" SizeFlagsStretchRatio="1.5"/>
         </BoxContainer>
 
         <!-- A hail going out, coming in, open or just finished -->

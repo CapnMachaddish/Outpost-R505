@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original ad beacon by Mal (GitHub vinylspiders).",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "base"
+    },
+    {
+      "name": "no-power"
+    },
+    {
+      "name": "on-unshaded"
+    },
+    {
+      "name": "off-unshaded"
+    },
+    {
+      "name": "out-of-funds-unshaded"
+    },
+    {
+      "name": "panel"
+    },
+    {
+      "name": "sending-unshaded",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.15,
+          0.15,
+          0.25
+        ]
+      ]
+    }
+  ]
+}

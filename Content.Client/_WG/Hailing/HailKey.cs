@@ -1,3 +1,5 @@
+using Content.Client._WG.AdBeacon;
+using Content.Shared._WG.AdBeacon;
 using Content.Shared._WG.Hailing;
 using Robust.Client.UserInterface.Controls;
 
@@ -5,9 +7,10 @@ namespace Content.Client._WG.Hailing;
 
 /// <summary>
 /// The HAIL key on the shuttle console's tab row. It opens the hail window and doubles as the hail lamp: its
-/// caption and tint follow the console's hail, and it flashes while one is coming in. It takes no room of
-/// its own, so a hail never moves the console's layout. The console can sit hidden behind the cockpit, where
-/// the engine stops ticking it, so <see cref="HailKeySystem"/> ticks the key instead.
+/// caption and tint follow the console's hail, and it flashes while one is coming in, or briefly for a
+/// broadcast. It takes no room of its own, so a hail never moves the console's layout. The console can sit
+/// hidden behind the cockpit, where the engine stops ticking it, so <see cref="HailKeySystem"/> ticks the key
+/// instead.
 /// </summary>
 public sealed partial class HailKey : Button
 {
@@ -21,17 +24,25 @@ public sealed partial class HailKey : Button
 
     private const float PulseRate = 1.5f;
 
+    /// <summary>Flashes for a broadcast. The half leaves the key at full colour.</summary>
+    private const float BroadcastPulses = 4.5f;
+
     private static readonly Color RingColor = Color.FromHex("#ffb030");
     private static readonly Color CallColor = Color.FromHex("#8fd0ff");
     private static readonly Color OpenColor = Color.FromHex("#7dff8f");
+    private static readonly Color BroadcastColor = Color.FromHex("#d6a8ff");
     private static readonly Color NoticeColor = Color.FromHex("#b0b0b0");
 
     /// <summary>A hail was answered, at either end.</summary>
     public event Action? ChannelOpened;
 
+    /// <summary>Whether the key is lit for an advert, with no hail or word about the last one over it.</summary>
+    public bool ShowsBroadcast => _state == null && _noticeTime <= 0f && _broadcast != null;
+
     private EntityUid? _console;
     private HailState? _state;
     private bool _choosing;
+    private WGHelmBroadcast? _broadcast;
     private string? _notice;
     private float _noticeTime;
     private float _pollAccumulator;
@@ -107,11 +118,21 @@ public sealed partial class HailKey : Button
         if (_pollAccumulator >= PollInterval)
             Poll();
 
-        if (_state != HailState.Ringing)
-            return;
+        if (_state == HailState.Ringing)
+        {
+            _pulse += frameTime * PulseRate;
+            Pulse(RingColor);
+        }
+        else if (ShowsBroadcast && _pulse < BroadcastPulses)
+        {
+            _pulse = MathF.Min(_pulse + frameTime * PulseRate, BroadcastPulses);
+            Pulse(BroadcastColor);
+        }
+    }
 
-        _pulse += frameTime * PulseRate;
-        Modulate = Color.InterpolateBetween(Color.White, RingColor, MathF.Abs(MathF.Sin(_pulse * MathF.PI)));
+    private void Pulse(Color color)
+    {
+        Modulate = Color.InterpolateBetween(Color.White, color, MathF.Abs(MathF.Sin(_pulse * MathF.PI)));
     }
 
     private void Poll()
@@ -126,7 +147,11 @@ public sealed partial class HailKey : Button
         var choosing = hail is { State: HailState.Connected, Options.Count: > 0 };
         var changed = choosing != _choosing;
         _choosing = choosing;
-        Show(hail?.State, changed);
+
+        var broadcast = _entManager.TrySystem(out WGHelmBroadcastSystem? broadcasts) ? broadcasts.GetOnShow(_console) : null;
+        var broadcastChanged = broadcast != _broadcast;
+        _broadcast = broadcast;
+        Show(hail?.State, changed || broadcastChanged);
 
         // Answers to pick bring the window up like an answered hail does.
         if (changed && choosing)
@@ -166,9 +191,22 @@ public sealed partial class HailKey : Button
                 break;
 
             default:
-                var notice = _noticeTime > 0f && _notice != null;
-                Text = notice ? _notice : Loc.GetString("hail-console-button");
-                Modulate = notice ? NoticeColor : Color.White;
+                if (_noticeTime > 0f && _notice != null)
+                {
+                    Text = _notice;
+                    Modulate = NoticeColor;
+                }
+                else if (_broadcast != null)
+                {
+                    Text = Loc.GetString("hail-key-broadcast");
+                    Modulate = BroadcastColor;
+                }
+                else
+                {
+                    Text = Loc.GetString("hail-console-button");
+                    Modulate = Color.White;
+                }
+
                 break;
         }
 

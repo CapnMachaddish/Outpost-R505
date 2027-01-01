@@ -48,6 +48,7 @@
     WGVendingMachineAvaliPantryFlatpack: 4294967295 # WOLFGATE(AvaliCuisine): the Avali pantry vendor is bought here too
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
     WGFlatpackShieldUnarmed: 4294967295 # WOLFGATE(ShipShields): the Rampart, a shield for ships without guns
+    WGAdBeaconFlatpack: 4294967295 # WOLFGATE(AdBeacon): ad beacons are an off-the-shelf fitting
     # WOLFGATE(DockingTube) START: the docking umbilicals are off-the-shelf fittings
     WGFlatpackDockingTube: 4294967295
     WGFlatpackDockingTubeLong: 4294967295
