@@ -19728,3 +19728,22 @@ Entries:
   id: 110245
   time: '2027-01-01T21:47:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1448
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The feet of custom bodies no longer flicker back and forth, or switch
+        between walking and running, on a slow connection.
+  id: 110246
+  time: '2027-01-01T23:41:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1618
+- author: GalacticCoalitionOps
+  changes:
+    - type: Tweak
+      message: >-
+        Reworded 44 lines of in-game text (_Mono/Actions, _WG/Moyo,
+        _WG/RaceReptilian, (top level), _WG/Ghost and 7 others). Written by
+        bendonji, moonridden, oomfieneko and muratendmo.
+  id: 110247
+  time: '2027-01-01T23:42:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1627
