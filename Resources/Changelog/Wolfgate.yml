@@ -19574,3 +19574,10 @@ Entries:
   id: 110231
   time: '2027-01-01T00:47:22.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1600
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Players who can't reach the server's fast file channel can join again.
+  id: 110232
+  time: '2027-01-01T02:04:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1601
