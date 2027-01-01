@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server._DV.Planet;
 using Content.Server._WG.PlanetCities;
+using Content.Server._WG.PlanetCities.Plots;
 using Content.Server._WG.Planets;
 using Content.Server._WG.Planets.Atmosphere;
 using Content.Server._WG.Shards;
@@ -61,22 +62,26 @@ public sealed partial class WGDenHubSource : WGShardSource
         maps.InitializeMap(map, unpause: false);
         yield return map;
 
-        var planning = Task.Run(() =>
+        var look = protos.EnumeratePrototypes<WGDenLookPrototype>().FirstOrDefault(one => one.Form == hub.Form);
+        var plots = look == null ? null : entMan.System<WGCityPlotSystem>().Ground();
+        var planning = Task.Run(async () =>
         {
             var centre = WGHubPlanner.PlanCentre(hub.Season, half, new WGHubCentreSettings { Respect = anchor.Respect });
-            return WGHubPlanner.Plan(centre, form, hub.Folk, seed);
+            var whole = WGHubPlanner.Plan(centre, form, hub.Folk, seed);
+            var made = plots == null ? new List<WGHubBuilding>() : WGHubBuilder.Build(whole, await plots, seed);
+            return (whole, made, WGHubBuilder.Paths(whole, made), look?.Lamp == null ? new List<Vector2i>() : WGHubBuilder.Lamps(whole, made, look.LampsApart));
         });
         while (!planning.IsCompleted)
         {
             yield return map;
         }
 
-        var plan = planning.GetAwaiter().GetResult();
+        var (plan, buildings, paths, lamps) = planning.GetAwaiter().GetResult();
         var comp = entMan.EnsureComponent<WGDenHubComponent>(map);
         comp.Hub = hub;
         comp.Arrivals = Arrivals(plan, anchor.Respect);
         var random = new Random(seed);
-        foreach (var made in LayGround(entMan, ground, plan, anchor.Respect, random))
+        foreach (var made in LayGround(entMan, ground, plan, paths, anchor.Respect, look, random))
         {
             yield return made;
         }
@@ -103,6 +108,20 @@ public sealed partial class WGDenHubSource : WGShardSource
             Furnish(entMan, map, thing, sites, hub.Folk, random);
             yield return map;
         }
+
+        if (look == null)
+            yield break;
+
+        foreach (var made in BuildCity(entMan, (map, ground.Comp2), buildings, lamps, look, hub, random))
+        {
+            yield return made;
+        }
+
+        foreach (var lot in plan.Lots.Where(lot => !WGHubBuilder.HasBuilding(lot.Use)))
+        {
+            Furnish(entMan, map, new WGHubPlacedThing(lot.Area, $"{lot.Use}", lot.Area.Height > lot.Area.Width, false), sites, hub.Folk, random);
+            yield return map;
+        }
     }
 
     public override void Dress(IEntityManager entMan, EntityUid map)
@@ -115,11 +134,15 @@ public sealed partial class WGDenHubSource : WGShardSource
     /// Lays what is planned before the planet grows, and keeps the planet off it: a tile that is pinned gets neither its
     /// floor nor its plants.
     /// </summary>
-    private IEnumerable<EntityUid> LayGround(IEntityManager entMan, Entity<BiomeComponent, MapGridComponent> ground, WGHubPlan plan, int respect, Random random)
+    private IEnumerable<EntityUid> LayGround(IEntityManager entMan, Entity<BiomeComponent, MapGridComponent> ground, WGHubPlan plan, HashSet<Vector2i> paths, int respect,
+        WGDenLookPrototype? look, Random random)
     {
         var biomes = entMan.System<BiomeSystem>();
         var maps = entMan.System<SharedMapSystem>();
-        var path = (ContentTileDefinition) IoCManager.Resolve<ITileDefinitionManager>()[Path.Id];
+        var defs = IoCManager.Resolve<ITileDefinitionManager>();
+        var path = (ContentTileDefinition) defs[(look?.Road ?? Path).Id];
+        var pavement = (ContentTileDefinition) defs[(look?.Pavement ?? Path).Id];
+        var growth = look?.Growth ?? Growth;
         var tiles = new List<(Vector2i, Tile)>();
         for (var y = -plan.Half; y < plan.Half; y++)
         {
@@ -127,13 +150,19 @@ public sealed partial class WGDenHubSource : WGShardSource
             for (var x = -plan.Half; x < plan.Half; x++)
             {
                 var at = new Vector2i(x, y);
+                if (paths.Contains(at))
+                {
+                    tiles.Add((at, new Tile(pavement.TileId, variant: (byte) random.Next(pavement.Variants))));
+                    continue;
+                }
+
                 switch (plan[x, y])
                 {
                     case WGHubTile.Street:
                         tiles.Add((at, new Tile(path.TileId, variant: (byte) random.Next(path.Variants))));
                         continue;
                     case WGHubTile.Wild when new Vector2(x, y).Length() > respect + 1:
-                    case WGHubTile.Open when random.NextSingle() < Growth:
+                    case WGHubTile.Open when random.NextSingle() < growth:
                     case WGHubTile.Rim:
                         continue;
                 }

@@ -150,8 +150,7 @@ public sealed partial class WGDenSystem : EntitySystem
         if (number == 0)
             number = _random.Next(1, int.MaxValue);
         _nextIs = default;
-        var rolled = Describe(number);
-        _nextIs = rolled with { Form = form ?? rolled.Form, Folk = folk ?? rolled.Folk };
+        _nextIs = Describe(number, form, folk);
         _next = _shards.Create(HubKind, number);
         Log.Info($"Building a hub: {_nextIs.Form}, {_nextIs.Folk}, number {number} of season {_nextIs.Season}.");
         return true;
@@ -161,22 +160,23 @@ public sealed partial class WGDenSystem : EntitySystem
     /// What the hub of a number is. The same number gives the same hub as long as the season, the forms and the settings
     /// that fix its form or its people stay.
     /// </summary>
-    public WGDenHub Describe(int number)
+    /// <param name="form">Null leaves it to the settings and the number, as for <paramref name="folk"/>. Nobody lives in a form that is deserted.</param>
+    public WGDenHub Describe(int number, ProtoId<WGHubFormPrototype>? form = null, WGHubFolk? folk = null)
     {
-        if (_nextIs.Number == number)
+        if (_nextIs.Number == number && form == null && folk == null)
             return _nextIs;
 
         // Not the numbers the planner begins with, or the streets would go with the form.
         var random = new Random(number ^ 0x5745);
         var forms = Buildable().ToList();
-        var left = random.NextSingle() * forms.Sum(form => form.Weight);
-        var rolled = forms.FirstOrDefault(form => (left -= form.Weight) <= 0) ?? forms[^1];
-        left = random.NextSingle() * Crowds.Sum(crowd => crowd.Weight);
-        var folk = Crowds.FirstOrDefault(crowd => (left -= crowd.Weight) <= 0).Folk;
+        var left = random.NextSingle() * forms.Sum(one => one.Weight);
+        var rolled = forms.FirstOrDefault(one => (left -= one.Weight) <= 0) ?? forms[^1];
+        left = random.NextSingle() * Crowds.Sum(one => one.Weight);
+        var crowd = Crowds.FirstOrDefault(one => (left -= one.Weight) <= 0).Folk;
 
         if (_cfg.GetCVar(WGDenCVars.HubForm) is { Length: > 0 } named)
         {
-            if (forms.Find(form => form.ID == named) is { } wanted)
+            if (forms.Find(one => one.ID == named) is { } wanted)
                 rolled = wanted;
             else
                 Log.Error($"{WGDenCVars.HubForm.Name} is {named}, which is no form of a hub that can be built.");
@@ -185,12 +185,14 @@ public sealed partial class WGDenSystem : EntitySystem
         if (_cfg.GetCVar(WGDenCVars.HubFolk) is { Length: > 0 } who)
         {
             if (TryParseFolk(who, out var wanted))
-                folk = wanted;
+                crowd = wanted;
             else
                 Log.Error($"{WGDenCVars.HubFolk.Name} is {who}, which is none of {string.Join(", ", Enum.GetNames<WGHubFolk>())}.");
         }
 
-        return new WGDenHub(_cfg.GetCVar(WGDenCVars.Season), number, rolled.ID, rolled.Deserted ? WGHubFolk.PlayersOnly : folk);
+        if (form is { } asked)
+            rolled = _proto.Index(asked);
+        return new WGDenHub(_cfg.GetCVar(WGDenCVars.Season), number, rolled.ID, rolled.Deserted ? WGHubFolk.PlayersOnly : folk ?? crowd);
     }
 
     public static bool TryParseFolk(string text, out WGHubFolk folk)
@@ -198,12 +200,19 @@ public sealed partial class WGDenSystem : EntitySystem
         return Enum.TryParse(text, true, out folk) && Enum.IsDefined(folk);
     }
 
-    /// <summary>The forms there is everything for: a site for each kind of thing that stands about in them.</summary>
+    /// <summary>
+    /// The forms there is everything for: a site for each kind of thing that stands about in them, or a look for their
+    /// streets and a building or a site for each use of their lots.
+    /// </summary>
     public IEnumerable<WGHubFormPrototype> Buildable()
     {
         var kinds = _proto.EnumeratePrototypes<WGDenSitePrototype>().Select(site => site.Kind).ToHashSet();
+        var looks = _proto.EnumeratePrototypes<WGDenLookPrototype>().Select(look => look.Form.Id).ToHashSet();
         return _proto.EnumeratePrototypes<WGHubFormPrototype>()
-            .Where(form => form.Things.Count > 0 && form.Lots.Count == 0 && form.Things.All(thing => kinds.Contains(thing.Kind)))
+            .Where(form => form.Things.All(thing => kinds.Contains(thing.Kind))
+                           && (form.Lots.Count == 0
+                               ? form.Things.Count > 0
+                               : looks.Contains(form.ID) && form.Uses.Keys.All(use => WGHubBuilder.HasBuilding(use) || kinds.Contains($"{use}"))))
             .OrderBy(form => form.ID, StringComparer.Ordinal);
     }
 
