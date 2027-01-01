@@ -1,3 +1,4 @@
+using Content.Shared._WG.Dials;
 using Robust.Shared.Configuration;
 
 namespace Content.Shared._WG.SideServer;
@@ -22,6 +23,7 @@ public sealed class WGSideServerCVars
         CVarDef.Create("wg.side.money", "shared", CVar.SERVERONLY);
 
     /// <summary>What a character has in a side server's own wallet the first time it is used there.</summary>
+    [WGDial("side-server", Min = 0, Max = 1000000000, Effect = WGDialAttribute.Restart)]
     public static readonly CVarDef<int> WalletStart =
         CVarDef.Create("wg.side.wallet_start", 75000, CVar.SERVERONLY);
 

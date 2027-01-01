@@ -20,6 +20,9 @@ The hooks for the SSymphony panel. It is the one module outside `_WG`: its files
 - Censuses: the panel reads `wolfgate_census` and `wolfgate_census_response`, lists and saves censuses through
   `/symphony/census` (GET and POST) and deletes one through `/symphony/census/delete`; opening one tells the players
   online. Laid out in the [Census module](../_WG/Census/README.md).
+- Dials (contract version 30, `SymphonyDialsSystem`): `/symphony/dials` lists the settings the game marks for staff, each with
+  name, help, range and when a change counts, and changes them; `/symphony/dials/history` lists the changes and
+  `/symphony/dials/undo` undoes one. Laid out in the [Dials module](../_WG/Dials/README.md).
 - Server log: `/symphony/logs?after=<seq>` answers the server's latest log lines (the last 5000, what its console
   prints), each with a sequence number so the panel asks only for what is new. A line repeated straight after itself is
   counted on one entry. Kept in memory by `SymphonyLogBuffer`; the panel's own polls are left out of it.
@@ -132,6 +135,7 @@ ticket table, the feedback table, the census tables, the guidebook tables, the m
 - [`Content.Server/Symphony/SymphonyCommandsSystem.cs`](SymphonyCommandsSystem.cs)
 - [`Content.Server/Symphony/SymphonyCompaniesSystem.cs`](SymphonyCompaniesSystem.cs)
 - [`Content.Server/Symphony/SymphonyCVarsSystem.cs`](SymphonyCVarsSystem.cs)
+- [`Content.Server/Symphony/SymphonyDialsSystem.cs`](SymphonyDialsSystem.cs)
 - [`Content.Server/Symphony/SymphonyFeedbackSystem.cs`](SymphonyFeedbackSystem.cs)
 - [`Content.Server/Symphony/SymphonyGuidebookEditsSystem.cs`](SymphonyGuidebookEditsSystem.cs)
 - [`Content.Server/Symphony/SymphonyGuidebookSystem.cs`](SymphonyGuidebookSystem.cs)

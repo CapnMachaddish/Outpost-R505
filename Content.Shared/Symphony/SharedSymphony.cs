@@ -1,4 +1,4 @@
-﻿namespace Content.Shared.Symphony;
+namespace Content.Shared.Symphony;
 
 /// <summary>
 /// The contract between this build and the SSymphony panel. Bump <see cref="ModuleVersion"/> whenever the status
@@ -43,9 +43,10 @@ public static class SharedSymphony
     /// /symphony/guidebook/misses, the guidebook category and guide_page in feedback reports, and the guidebook edit
     /// endpoints. Version 28 added /symphony/companies/action: locking, unlocking, warning, paying out and deleting
     /// a player company, and wolfgate_company_notice, which the panel reads. Version 29 added /symphony/lobby/fields:
-    /// the size, colour, shadow and visibility of the title screen's text fields.
+    /// the size, colour, shadow and visibility of the title screen's text fields. Version 30 added /symphony/dials,
+    /// /symphony/dials/history and /symphony/dials/undo: the settings the game marks for staff, changing them, and what was changed.
     /// </summary>
-    public const int ModuleVersion = 29; // WOLFGATE(TitleScreen): 29 adds /symphony/lobby/fields
+    public const int ModuleVersion = 30; // WOLFGATE(Dials): 30 adds /symphony/dials
 
     /// <summary>
     /// Key of the one-time Discord link URL in a whitelist refusal's structured properties.

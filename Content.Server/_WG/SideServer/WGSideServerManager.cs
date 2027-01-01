@@ -49,6 +49,9 @@ public sealed partial class WGSideServerManager
     private ISawmill _sawmill = default!;
     private WGSideIdentity? _identity;
     private bool _ready;
+
+    /// <summary>Whether what staff have set is in force. A side server has a wallet to start with, and that is one of them.</summary>
+    private bool _settled;
     private readonly CancellationTokenSource _stopped = new();
 
     /// <summary>The accounts this server holds: how many things need each, and since when.</summary>
@@ -361,7 +364,7 @@ public sealed partial class WGSideServerManager
         if (HoldAgain(user))
             return new WGLeaseClaim(true);
 
-        if (!_ready)
+        if (!_ready || IsSide && !_settled)
             return new WGLeaseClaim(false);
 
         WGLeaseClaim? claim = null;
@@ -491,11 +494,24 @@ public sealed partial class WGSideServerManager
             _sawmill.Info($"Money goes from {before} to {identity.Purse}. Every balance stays where it is.");
     }
 
+    /// <summary>
+    /// What staff have set is in force now, which may be after the first round has read its money. Called once, before
+    /// anybody's characters load.
+    /// </summary>
+    public void SettingsLoaded()
+    {
+        if (_identity is { } identity)
+            identity.WalletStart = ReadWalletStart();
+        _settled = true;
+    }
+
+    private int ReadWalletStart() => Math.Max(0, _cfg.GetCVar(WGSideServerCVars.WalletStart));
+
     private void ReadPurse(WGSideIdentity identity)
     {
         var mode = _cfg.GetCVar(WGSideServerCVars.Money);
         identity.Purse = WGPurseRules.Parse(mode);
-        identity.WalletStart = Math.Max(0, _cfg.GetCVar(WGSideServerCVars.WalletStart));
+        identity.WalletStart = ReadWalletStart();
         if (identity is { IsSide: true, Purse: WGPurse.None } && !mode.Trim().Equals("none", StringComparison.OrdinalIgnoreCase))
             _sawmill.Error($"{WGSideServerCVars.Money.Name} is \"{mode}\", which is no kind of money. This round has none.");
     }

@@ -35,6 +35,9 @@ public sealed class RollbackCoverageTest
         "wolfgate_ahelp_ticket", "wolfgate_body_rig_sharing_ban", "wolfgate_company_notice",
         "wolfgate_player_position",
 
+        // What staff changed about a server's settings, and who did.
+        "wolfgate_dial", "wolfgate_dial_change",
+
         // Which servers share the database and who holds each account. Out of date the moment a server stops.
         "wolfgate_account_lease", "wolfgate_side_server",
 
