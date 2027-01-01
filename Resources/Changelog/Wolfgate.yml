@@ -19581,3 +19581,28 @@ Entries:
   id: 110232
   time: '2027-01-01T02:04:15.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1601
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The character studio's tasks are split into Must Fix and Worth a Look.
+        Press On Purpose to hide a guess for good.
+    - type: Fix
+      message: >-
+        The character studio no longer reports missing art for tails and limbs
+        made of two layers, or for parts the body hides.
+    - type: Tweak
+      message: >-
+        The character studio has one outfit menu, and it shows when you took
+        something off.
+    - type: Fix
+      message: Underwear can be shown or hidden in every room of the character studio.
+    - type: Fix
+      message: Long names in the character studio no longer run over other text.
+    - type: Fix
+      message: >-
+        Try It Out no longer pushes the character studio off the edge of a wide
+        screen.
+  id: 110233
+  time: '2027-01-01T10:49:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1599
