@@ -19620,3 +19620,24 @@ Entries:
   id: 110235
   time: '2027-01-01T13:43:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1026
+- author: Balls2zawall
+  changes:
+    - type: Tweak
+      message: >-
+        Removed christmas decorations from Halcyon, Hokkaido, Helios, Central,
+        and Camelot.
+    - type: Add
+      message: >-
+        Added adult toy vendors to Central's dorm area and nearby Zvezda's dorm
+        area in maintenance.
+    - type: Add
+      message: Added expedition shipyards to Zvezda.
+    - type: Tweak
+      message: >-
+        Tweaked Zvezda to be safer when wandering around, and lowered the amount
+        of free loot that spawns in the cargo area.
+    - type: Tweak
+      message: Labeled Zvezda's cargo dock on mass scanners.
+  id: 110236
+  time: '2027-01-01T16:02:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1614
