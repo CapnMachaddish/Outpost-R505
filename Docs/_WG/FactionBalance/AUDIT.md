@@ -139,7 +139,7 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | SecurityWeapons | VCD QBH-12 Pulse Carbine (`WeaponPulseCarbine`) | 250 |
 | SecuritySupplies | water bottle (`DrinkWaterBottleFull`) | 1 |
 | SecuritySupplies | seclite (`FlashlightSeclite`) | 1 |
-| SecuritySupplies | M.R.E. (`BoxMRE`) | 2 |
+| SecuritySupplies | MRE (`MonoMRE`) | 2 |
 | SecuritySupplies | flare box (`BoxFlare`) | 2 |
 | SecuritySupplies | global positioning system (`HandheldGPSBasic`) | 2 |
 | SecuritySupplies | handicomms (`RadioHandheldNF`) | 2 |
@@ -159,7 +159,7 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | SecuritySupplies | HandheldHealthAnalyzer (`HandheldHealthAnalyzer`) | 5 |
 | SecuritySupplies | WGMedkitSyntheticFilled (`WGMedkitSyntheticFilled`) | 5 |
 | SecuritySupplies | hyper-capacity power cell (`PowerCellHyper`) | 8 |
-| SecuritySupplies | bulk ration crate (`WGCrateFoodRations`) | 15 |
+| SecuritySupplies | bulk ration crate (`WGCrateMonoMRERations`) | 15 |
 
 ## PDV uplink (125 listings; 13 kit replacements)
 
@@ -269,7 +269,7 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | PirateWeapons | China-Lake bundle (`ClothingBackpackDuffelPDVFilledGrenadeLauncher`) | 150 |
 | PdvSupplies | water bottle (`DrinkWaterBottleFull`) | 1 |
 | PdvSupplies | seclite (`FlashlightSeclite`) | 1 |
-| PdvSupplies | M.R.E. (`BoxMRE`) | 2 |
+| PdvSupplies | MRE (`MonoMRE`) | 2 |
 | PdvSupplies | flare box (`BoxFlare`) | 2 |
 | PdvSupplies | global positioning system (`HandheldGPSBasic`) | 2 |
 | PdvSupplies | handicomms (`RadioHandheldNF`) | 2 |
@@ -289,7 +289,7 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | PdvSupplies | HandheldHealthAnalyzer (`HandheldHealthAnalyzer`) | 5 |
 | PdvSupplies | WGMedkitSyntheticFilled (`WGMedkitSyntheticFilled`) | 5 |
 | PdvSupplies | hyper-capacity power cell (`PowerCellHyper`) | 8 |
-| PdvSupplies | bulk ration crate (`WGCrateFoodRations`) | 15 |
+| PdvSupplies | bulk ration crate (`WGCrateMonoMRERations`) | 15 |
 
 ## TSF lathe packs (40 recipes)
 

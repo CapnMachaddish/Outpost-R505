@@ -5,11 +5,22 @@
   id: WGCrateFoodRations
   parent: CratePlasticBiodegradable
   name: bulk ration crate
-  description: A flimsy crate stacked with boxes of military meal rations.
+  description: A flimsy crate stacked with boxes of ancient military rations.
   components:
   - type: StorageFill
     contents:
     - id: BoxMRE
+      amount: 12
+
+- type: entity
+  id: WGCrateMonoMRERations
+  parent: CratePlasticBiodegradable
+  name: bulk ration crate
+  description: A flimsy crate stacked with baggies of modern military rations.
+  components:
+  - type: StorageFill
+    contents:
+    - id: MonoMRE
       amount: 12
 
 - type: entity

@@ -46,7 +46,7 @@
 
 - type: listing
   id: WGUplinkTsfSupplyMreBox
-  productEntity: BoxMRE
+  productEntity: MonoMRE
   cost:
     FederationMilitaryCredit: 2
   categories:
@@ -59,7 +59,7 @@
 
 - type: listing
   id: WGUplinkTsfSupplyRationCrate
-  productEntity: WGCrateFoodRations
+  productEntity: WGCrateMonoMRERations
   cost:
     FederationMilitaryCredit: 15
   categories:
@@ -347,7 +347,7 @@
 
 - type: listing
   id: WGUplinkPdvSupplyMreBox
-  productEntity: BoxMRE
+  productEntity: MonoMRE
   cost:
     Doubloon: 2
   categories:
@@ -360,7 +360,7 @@
 
 - type: listing
   id: WGUplinkPdvSupplyRationCrate
-  productEntity: WGCrateFoodRations
+  productEntity: WGCrateMonoMRERations
   cost:
     Doubloon: 15
   categories:
