@@ -20,6 +20,9 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 
 - A kind of place is a `wgHubForm` (module `PlanetCities`). One with things that stand about, such as the tent camp, can be built once there is a `wgDenSite` for each kind of thing. One with building lots, such as the
   dense and the empty city, needs a `wgDenLook` (road, pavement, lamps, who lives there) and a `wgDenSite` for each use without a building, such as `Park`. Its houses are the plots of `PlanetCities`.
+- **Homes** (`Homes`, `homes.yml`): a zone for each player, made the first time they walk up to the edge of the hub. Whoever walks over the edge comes home. The
+  land has the outline of a `wgLandShape`; a `wgDenOutside` says what lies around it. Whose it is stands in the zone's note. Rollback: a home goes back
+  with its zone.
 - **City shops** (`shops.yml`): where people live, each shop building, tent or truck marked as a shop gets one of the `keepers` of the hub, behind a counter.
   They are traders with shelves and wants (module `Traders`). Nothing costs less than twice what it appraises for, and nobody pays more than
   half of that.
@@ -39,6 +42,9 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 
 ### Server
 
+- [`Content.Server/_WG/Wolfden/Homes/WGDenHome.cs`](Homes/WGDenHome.cs)
+- [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSource.cs`](Homes/WGDenHomeSource.cs)
+- [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.cs`](Homes/WGDenHomeSystem.cs)
 - [`Content.Server/_WG/Wolfden/WGDenCommand.cs`](WGDenCommand.cs)
 - [`Content.Server/_WG/Wolfden/WGDenHubComponent.cs`](WGDenHubComponent.cs)
 - [`Content.Server/_WG/Wolfden/WGDenHubSource.City.cs`](WGDenHubSource.City.cs)
@@ -59,12 +65,14 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Wolfden/camp.yml`](../../../Resources/Prototypes/_WG/Wolfden/camp.yml)
 - [`Resources/Prototypes/_WG/Wolfden/city.yml`](../../../Resources/Prototypes/_WG/Wolfden/city.yml)
+- [`Resources/Prototypes/_WG/Wolfden/homes.yml`](../../../Resources/Prototypes/_WG/Wolfden/homes.yml)
 - [`Resources/Prototypes/_WG/Wolfden/hub.yml`](../../../Resources/Prototypes/_WG/Wolfden/hub.yml)
 - [`Resources/Prototypes/_WG/Wolfden/shops.yml`](../../../Resources/Prototypes/_WG/Wolfden/shops.yml)
 - [`Resources/Prototypes/_WG/Wolfden/twin.yml`](../../../Resources/Prototypes/_WG/Wolfden/twin.yml)
@@ -72,6 +80,7 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Wolfden/commands.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/commands.ftl)
+- [`Resources/Locale/en-US/_WG/Wolfden/homes.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/homes.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/hub.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/hub.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/shops.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/shops.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/twin.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/twin.ftl)

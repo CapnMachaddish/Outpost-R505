@@ -54,6 +54,15 @@ public sealed class WGShard(Guid id, ProtoId<WGShardKindPrototype> kind, int see
     /// <summary>The bodies in each of its files by their number, and whose they are. An empty ID is nobody's.</summary>
     internal readonly Dictionary<string, Dictionary<Guid, Guid>> People = new();
 
+    /// <summary>What was noted of it when each of its files was the one that counts.</summary>
+    internal readonly Dictionary<string, string> Notes = new();
+
+    /// <summary>
+    /// What the game mode has to know of it while it is on disk. This module doesn't look into it. Changed with
+    /// <see cref="WGShardSystem.SetNote"/>.
+    /// </summary>
+    public string Note { get; internal set; } = "";
+
     /// <summary>What the last of each kind of work cost.</summary>
     public readonly Dictionary<WGShardPhase, WGShardWork> Work = new();
 

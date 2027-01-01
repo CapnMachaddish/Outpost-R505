@@ -89,6 +89,13 @@ public sealed partial class WGDenSystem : EntitySystem
 
         _nextLook = _timing.CurTime + LookEvery;
         UpdateStones();
+
+        // A hub that is on no list any more is none, however that came about.
+        if (_hub is { } hub && !IsKnown(hub))
+            _hub = null;
+        if (_next is { } next && !IsKnown(next))
+            _next = null;
+
         if (_hub == null && _next == null && _timing.CurTime >= _notBefore)
             Renew(number: _cfg.GetCVar(WGDenCVars.HubNumber));
         if (HubMap != null)
@@ -121,6 +128,8 @@ public sealed partial class WGDenSystem : EntitySystem
         BringOver(old);
         _shards.Delete(old);
     }
+
+    private bool IsKnown(WGShard shard) => _shards.TryGetShard(shard.Id, out var known) && known == shard;
 
     private bool IsOldHub(WGShard shard) => shard.Kind == HubKind && shard != _hub && shard != _next;
 

@@ -145,9 +145,9 @@ public sealed partial class WGShardSystem : EntitySystem
     }
 
     /// <summary>Makes a new zone. It is built over the next seconds and is awake when its state says so.</summary>
-    public WGShard Create(ProtoId<WGShardKindPrototype> kind, int seed)
+    public WGShard Create(ProtoId<WGShardKindPrototype> kind, int seed, string note = "")
     {
-        var shard = new WGShard(Guid.NewGuid(), kind, seed);
+        var shard = new WGShard(Guid.NewGuid(), kind, seed) { Note = note };
         _shards.Add(shard.Id, shard);
         Start(shard, Make(shard));
         return shard;
@@ -243,6 +243,7 @@ public sealed partial class WGShardSystem : EntitySystem
     private void Look()
     {
         var emptySeconds = _load.Step >= WGShardLoadStep.StoreSoon ? MathF.Min(_emptySeconds, _cfg.GetCVar(WGShardCVars.EmptySecondsSoon)) : _emptySeconds;
+        WriteNotes(_shards.Values);
         FindInhabited();
         _looked.Clear();
         _looked.AddRange(_shards.Values);
