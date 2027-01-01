@@ -25,6 +25,7 @@ public sealed partial class WGMoyoExertionSystem : EntitySystem
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
     [Dependency] private ThirstSystem _thirst = default!;
+    [Dependency] private WGMoyoCoolingFieldSystem _coolingField = default!;
     [Dependency] private WGMoyoWaterFeedSystem _waterFeed = default!;
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
@@ -97,7 +98,7 @@ public sealed partial class WGMoyoExertionSystem : EntitySystem
     {
         free = false;
         if (TryComp(ent, out WGSealedMembraneComponent? membrane) && membrane.Sealed || _waterFeed.IsCooled(ent) ||
-            HasComp<WGMoyoCoolingFieldWearerComponent>(ent))
+            _coolingField.IsCooled(ent))
             return true;
 
         // The same probe the vent reads: a hardsuit and helmet let a thousandth through.

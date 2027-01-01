@@ -307,19 +307,25 @@ ent-WGClothingHeadHelmetHardsuitAbyssRecolour = { ent-WGClothingHeadHelmetHardsu
     .desc = { ent-WGClothingHeadHelmetHardsuitAbyss.desc }
     .suffix = Recolourable
 
-# Heat gear (Entities/Clothing/heat_gear.yml): the cold suit, and the cooling field (WGMoyoCoolingFieldSystem).
+# Heat gear (Entities/Clothing/heat_gear.yml): the cold suit, and the cooling and warming fields (WGMoyoCoolingFieldSystem).
 ent-WGClothingUniformMoyoColdSuit = cold suit
     .desc = A fitted body glove with coolant lines. Connect a water vapor tank to your internals, and the suit gives a Moyo water and takes heat out of the body, under any outer suit. It does not hold pressure, and very hot air overwhelms it.
 ent-WGClothingNeckMoyoCoolingField = cooling field emitter
     .desc = A pendant that puts a thin cold field around its wearer. The field stops most of the heat from hot air and takes out some body heat. It uses a power cell. It does not form in a sealed suit or with an energy shield, and very hot air overwhelms it.
 ent-WGActionToggleMoyoCoolingField = Toggle cooling field
     .desc = Turns your cooling field on or off.
+ent-WGClothingNeckMoyoWarmingField = warming field emitter
+    .desc = A pendant that puts a thin warm field around its wearer. The field holds in most of the heat that cold air takes and warms a cold body. It uses a power cell. It does not form in a sealed suit or with an energy shield, and extreme cold overwhelms it.
+ent-WGActionToggleMoyoWarmingField = Toggle warming field
+    .desc = Turns your warming field on or off.
 wg-moyo-cooling-field-not-worn = Wear the emitter on your neck first.
 wg-moyo-cooling-field-sealed = The field cannot form in a sealed suit.
-wg-moyo-cooling-field-sealed-collapse = Your sealed suit stops the cooling field.
+wg-moyo-cooling-field-sealed-collapse = Your sealed suit stops the field.
 wg-moyo-cooling-field-shield = The field cannot form while an energy shield is on.
-wg-moyo-cooling-field-shield-collapse = Your energy shield stops the cooling field.
+wg-moyo-cooling-field-shield-collapse = Your energy shield stops the field.
 wg-moyo-cooling-field-examine = {CAPITALIZE(SUBJECT($target))} {CONJUGATE-BE($target)} in a cold, shimmering field.
+wg-moyo-warming-field-examine = {CAPITALIZE(SUBJECT($target))} {CONJUGATE-BE($target)} in a warm, shimmering field.
+wg-moyo-cooling-field-opposite = A cooling field and a warming field cannot run together.
 
 # The laminar cartel blade (Entities/Objects/Weapons/laminar_blade.yml).
 ent-WGMoyoLaminarBlade = laminar cartel blade

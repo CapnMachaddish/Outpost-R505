@@ -17,12 +17,18 @@
   equipment:
     jumpsuit: WGClothingUniformMoyoColdSuit
 
-# The cooling field emitter, in the neck picks at its own price: it is a powered device, not an accessory.
+# The cooling and warming field emitters, in the neck picks at their own price: they are powered devices, not accessories.
 - type: loadout
   id: WGLoadoutMoyoCoolingField
   price: 400
   equipment:
     neck: WGClothingNeckMoyoCoolingField
+
+- type: loadout
+  id: WGLoadoutMoyoWarmingField
+  price: 400
+  equipment:
+    neck: WGClothingNeckMoyoWarmingField
 
 - type: loadout
   id: WGLoadoutMoyoAbyssGloves

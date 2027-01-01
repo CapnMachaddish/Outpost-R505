@@ -336,7 +336,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         });
     }
 
-    /// <summary>The ClothesMate sells both pieces, the loadout window offers both, and each has a name and description.</summary>
+    /// <summary>The ClothesMate sells every piece, the loadout window offers it, and each has a name and description.</summary>
     [Test]
     public async Task GearIsOnSaleTest()
     {
@@ -347,7 +347,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
             var offered = prototypes.EnumeratePrototypes<LoadoutGroupPrototype>().SelectMany(g => g.Loadouts).ToHashSet();
             Assert.Multiple(() =>
             {
-                foreach (var (id, loadout) in new[] { (ColdSuit, "WGLoadoutMoyoColdSuit"), (Field, "WGLoadoutMoyoCoolingField") })
+                foreach (var (id, loadout) in new[] { (ColdSuit, "WGLoadoutMoyoColdSuit"), (Field, "WGLoadoutMoyoCoolingField"), (WarmingFieldTest.Field, "WGLoadoutMoyoWarmingField") })
                 {
                     var proto = prototypes.Index<EntityPrototype>(id);
                     Assert.That(proto.Name, Is.Not.Empty, $"{id} has no name.");

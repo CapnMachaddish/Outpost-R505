@@ -33,6 +33,7 @@ public sealed partial class WGMoyoFeelSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
+    [Dependency] private WGMoyoCoolingFieldSystem _field = default!;
     [Dependency] private WGMoyoExertionSystem _exertion = default!;
     [Dependency] private WGMoyoVentSystem _vent = default!;
     [Dependency] private WGMoyoWaterFeedSystem _waterFeed = default!;
@@ -275,12 +276,15 @@ public sealed partial class WGMoyoFeelSystem : EntitySystem
             forecast.AirPull = pull * forecast.Capacity / (pull + forecast.Capacity) * temperature.AtmosTemperatureTransferEfficiency;
         }
 
+        // A warming field holds heat in only under normal, so it is left out of what a warm body loses.
+        var warming = _field.GetWarmingPass(uid);
+
         // One joule out, as the vent and running read it.
         var probe = new ModifyChangedTemperatureEvent(-1f);
         RaiseLocalEvent(uid, probe);
         forecast.ShareOutCool = MathF.Max(0f, -probe.TemperatureDelta);
         AddMembrane(uid, air, ref forecast);
-        forecast.ShareOut = _waterFeed.GetWarmShare(uid, forecast.ShareOutCool);
+        forecast.ShareOut = _waterFeed.GetWarmShare(uid, forecast.ShareOutCool / (warming > 0f ? warming : 1f));
 
         if (air != null && air.TotalMoles >= VacuumMoles && _vent.GetVent(uid) is { } vent)
         {
@@ -331,7 +335,7 @@ public sealed partial class WGMoyoFeelSystem : EntitySystem
         }
 
         if (!TryComp(uid, out WGMoyoCoolingFieldWearerComponent? wearer) ||
-            !TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field))
+            !TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field) || field.Warms)
             return;
 
         forecast.CoolLine = forecast.Normal + field.CoolAbove;

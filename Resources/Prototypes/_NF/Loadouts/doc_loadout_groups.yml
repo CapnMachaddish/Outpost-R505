@@ -123,6 +123,7 @@
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoCoolingField
+  - WGLoadoutMoyoWarmingField
   # WOLFGATE END
 
 - type: loadoutGroup
