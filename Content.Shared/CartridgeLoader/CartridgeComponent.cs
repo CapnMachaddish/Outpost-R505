@@ -31,7 +31,7 @@ public sealed partial class CartridgeComponent : Component
     [DataField]
     public bool SystemApp;
 
-    [AutoNetworkedField]
+    [AutoNetworkedField, DataField] // WOLFGATE(Shards): what is installed stays installed on disk
     public InstallationStatus InstallationStatus = InstallationStatus.Cartridge;
 
     /// <summary>

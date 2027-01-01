@@ -2615,6 +2615,10 @@ namespace Content.Server.Database
         [Required]
         public string Rounds { get; set; } = "[]";
 
+        /// <summary>Whose bodies are in each file, as a JSON object of user ids by file.</summary>
+        [Required]
+        public string People { get; set; } = "{}";
+
         /// <summary>How many things were in it when it was last saved.</summary>
         public int Things { get; set; }
 

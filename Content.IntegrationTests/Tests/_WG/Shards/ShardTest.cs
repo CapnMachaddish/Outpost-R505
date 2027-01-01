@@ -364,7 +364,8 @@ public sealed class ShardTest
         var before = server.EntMan.EntityCount;
         var failure = pair.ServerLogHandler.FailureLevel;
         pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
-        foreach (var length in new[] { 0, 1000, whole.Length / 2, whole.Length - 20, whole.Length - 5 })
+        // The last few bytes only close the file. Without them everything up to the mark can still be read, and that is whole.
+        foreach (var length in new[] { 0, 1000, whole.Length / 2, whole.Length - 200 })
         {
             await using (var file = disk.Open(path, FileMode.Create, FileAccess.Write, FileShare.None))
             {

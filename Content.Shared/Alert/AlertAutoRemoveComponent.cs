@@ -5,6 +5,8 @@ namespace Content.Shared.Alert;
 /// <summary>
 ///     Copy of the entity's alerts that are flagged for autoRemove, so that not all of the alerts need to be checked constantly
 /// </summary>
+// WOLFGATE(Shards): alerts aren't saved either, and an alert's key can't be written
+[UnsavedComponent]
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class AlertAutoRemoveComponent : Component
 {
