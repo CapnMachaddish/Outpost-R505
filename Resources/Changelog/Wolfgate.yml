@@ -19665,3 +19665,12 @@ Entries:
   id: 110238
   time: '2027-01-01T18:03:10.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1577
+- author: Stalkeros2
+  changes:
+    - type: Tweak
+      message: >-
+        TSF and PDV MREs have been swapped out from storage box C-rations to
+        modern conventional MREs.
+  id: 110239
+  time: '2027-01-01T18:12:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1611
