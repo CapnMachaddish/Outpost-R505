@@ -2,9 +2,9 @@ meta:
   format: 7
   category: Grid
   engineVersion: 299.2.5
-  forkId: wolfgate-mapping
-  forkVersion: 20270101-023312-850a687-b4068c53
-  time: 01/01/2027 13:03:48
+  forkId: ""
+  forkVersion: ""
+  time: 01/01/2027 14:43:42
   entityCount: 11087
 maps: []
 grids:
@@ -4302,6 +4302,7 @@ entities:
             2: 4352
         chunkSize: 4
     - type: GridPathfinding
+    - type: GridSplitNode
     - type: ImplicitRoof
     - type: MapGrid
       chunks:
@@ -5985,6 +5986,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 48.5,-28.5
+    - type: Docking
+      name: Cargo-Dock
   - uid: 186
     components:
     - type: Transform
