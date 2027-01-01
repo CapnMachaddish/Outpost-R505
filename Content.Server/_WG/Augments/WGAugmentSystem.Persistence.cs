@@ -110,9 +110,7 @@ public sealed partial class WGAugmentSystem
         if (spawnSlot is not { } slot)
             return;
 
-        if (profile.BioAugments.Length > 0 && WGBioOrder.Organic(profile, _proto)
-            && !WGBioOrder.HasCyberware(profile, _proto))
-            Bio.Restore(mob, profile.BioAugments, newRound: true);
+        if (profile.BioAugments.Length > 0 && WGBioOrder.Organic(profile, _proto)) // OUTPOST R505 - no more biomod incompatibility with cyberware
 
         // On a side server the body has them for the round, and nothing that becomes of them is the character's.
         if (_side.IsSide)

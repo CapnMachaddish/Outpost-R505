@@ -52,7 +52,7 @@ public sealed partial class WGAugmentSystem
 
     private void OnBioRoot(Entity<WGBioStatusComponent> ent, ref ContainerIsInsertingAttemptEvent args)
     {
-        if (args.Container.ID == SharedBodySystem.BodyRootContainerId && HasHardware(args.EntityUid))
+        if (args.Container.ID == SharedBodySystem.BodyRootContainerId)
             args.Cancel();
     }
 
@@ -62,50 +62,12 @@ public sealed partial class WGAugmentSystem
             return;
 
         var slot = args.Container.ID;
-        if ((slot.StartsWith(SharedBodySystem.PartSlotContainerIdPrefix, StringComparison.Ordinal)
+        if (slot.StartsWith(SharedBodySystem.PartSlotContainerIdPrefix, StringComparison.Ordinal)
              || slot.StartsWith(SharedBodySystem.OrganSlotContainerIdPrefix, StringComparison.Ordinal))
-            && HasHardware(args.EntityUid))
             args.Cancel();
     }
 
-    /// <summary>Check the entire graft, including upgraded organic organs inside a donor limb.</summary>
-    private bool HasHardware(EntityUid graft)
-    {
-        if (!TryComp<BodyPartComponent>(graft, out var part))
-            return HasComp<OrganComponent>(graft) && IsHardware(graft);
-
-        foreach (var (child, component) in _body.GetBodyPartChildren(graft, part))
-        {
-            if (IsHardware(child))
-                return true;
-            foreach (var (organ, _) in _body.GetPartOrgans(child, component))
-            {
-                if (IsHardware(organ))
-                    return true;
-            }
-        }
-        return false;
-    }
-
-    private bool IsHardware(EntityUid uid)
-    {
-        if (HasComp<CyberneticsComponent>(uid))
-            return true;
-
-        var id = Prototype(uid);
-        foreach (var augment in _proto.EnumeratePrototypes<WGAugmentPrototype>())
-        {
-            if (id != null && (augment.Part?.Id == id || augment.Organ?.Id == id))
-                return true;
-            if (augment.Kind == WGAugmentKind.Upgrade && Surgeon(augment) is { } surgeon
-                && (surgeon.TargetOrgan != null
-                    ? CompOrNull<OrganComponent>(uid)?.SlotId == surgeon.TargetOrgan
-                    : CompOrNull<BodyPartComponent>(uid)?.PartType == surgeon.TargetBodyPart)
-                && _autoSurgeon.WgHasUpgrade(uid, surgeon))
-                return true;
-        }
-        return false;
-    }
+    // OUTPOST R505 - no more biomod incompatibility with cyberware
 
     /// <summary>Report installed DNA to a scanner without disclosing the owner's fuel or pulse readings.</summary>
     public Dictionary<string, int>? ReadMutations(EntityUid body) =>
@@ -141,10 +103,9 @@ public sealed partial class WGAugmentSystem
         return new BioAccount(session, played.Slot, profile);
     }
 
-    /// <summary>Reject grafted cyberware as well as saved hardware and trait prosthetics.</summary>
+    // OUTPOST R505 - no more biomod incompatibility with cyberware
     internal bool CanGrantBio(EntityUid body, BioAccount? account) =>
-        (account == null || WGBioOrder.Organic(account.Profile, _proto) && !WGBioOrder.HasCyberware(account.Profile, _proto))
-        && _body.GetRootPartOrNull(body) is { } root && !HasHardware(root.Entity);
+        (account == null || WGBioOrder.Organic(account.Profile, _proto)) && _body.GetRootPartOrNull(body) is { } root;
 
     /// <summary>Saves DNA, a black goo balance or both to a character, and leaves the rest of it as it is by then.</summary>
     /// <param name="state">The DNA, or null to keep it.</param>
@@ -158,7 +119,7 @@ public sealed partial class WGAugmentSystem
 
     internal void RefreshChemicals(BioAccount account) => _preferences.ResendPreferences(account.Session.UserId);
 
-    /// <summary>Reject mixed orders before any hardware can be sold, installed or paid for.</summary>
+    // OUTPOST R505 - no more biomod incompatibility with cyberware
     internal bool TrySettleBio(NetUserId user, int slot, ref HumanoidCharacterProfile sent,
         HumanoidCharacterProfile? stored)
     {
@@ -172,9 +133,7 @@ public sealed partial class WGAugmentSystem
             return true;
         }
 
-        if (stored == null || sent.BioAugments != state || !WGBankedChemical.SameBalances(sent, stored)
-            || WGBioOrder.HasCyberware(sent, _proto) || stored.AugmentUnlocks.Count > 0
-            || pending && (_played.GetValueOrDefault(user)?.Slot == slot || _asleep.GetValueOrDefault(user)?.Slot == slot))
+        if (stored == null || sent.BioAugments != state || sent.BankedGoo != bank || pending && (_played.GetValueOrDefault(user)?.Slot == slot || _asleep.GetValueOrDefault(user)?.Slot == slot))
             return false;
 
         var order = WGBioOrder.Quote(sent, _proto);
