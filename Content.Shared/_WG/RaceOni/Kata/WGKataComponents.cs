@@ -50,7 +50,7 @@ public sealed partial class WGKataComponent : Component, ITransferredByCloning
     [DataField]
     public List<WGKataKind> Picked = new();
 
-    [ViewVariables, AutoNetworkedField]
+    [DataField, AutoNetworkedField]
     public List<WGKataKind> Known = new();
 
     /// <summary>How long the next step can take.</summary>

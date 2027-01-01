@@ -95,6 +95,11 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             return;
         }
 
+        // WOLFGATE(Shards) START: a body loaded from disk has its looks already
+        if (humanoid.WGKept)
+            return;
+        // WOLFGATE END
+
         if (string.IsNullOrEmpty(humanoid.Initial)
             || !_proto.TryIndex(humanoid.Initial, out HumanoidProfilePrototype? startingSet))
         {

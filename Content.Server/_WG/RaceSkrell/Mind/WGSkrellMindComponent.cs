@@ -30,7 +30,7 @@ public sealed partial class WGSkrellMindComponent : Component
     public Dictionary<WGSkrellPower, WGSkrellPowerNumbers> Powers = new();
 
     /// <summary>The action button of each power.</summary>
-    [ViewVariables]
+    [DataField]
     public Dictionary<WGSkrellPower, EntityUid?> Actions = new();
 
     /// <summary>When each power can be used again.</summary>

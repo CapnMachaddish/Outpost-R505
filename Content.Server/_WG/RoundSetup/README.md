@@ -191,6 +191,7 @@ A ship that finds no room at its start is refused without another try for 5 seco
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Hulls.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Hulls.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Shards.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Shards.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAi.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAi.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiCompany.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiCompany.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiSale.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiSale.cs)

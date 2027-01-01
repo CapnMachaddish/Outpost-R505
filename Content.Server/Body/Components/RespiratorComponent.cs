@@ -76,6 +76,7 @@ namespace Content.Server.Body.Components
         public int SuffocationCycleThreshold = 3;
 
         [ViewVariables]
+        [DataField] // WOLFGATE(Shards): or a body breathes in again after every trip to disk
         public RespiratorStatus Status = RespiratorStatus.Inhaling;
     }
 }

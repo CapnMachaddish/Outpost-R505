@@ -26,7 +26,8 @@ while nobody is on it would never save the zone the last player left.
 | `Stored` | On disk only. Time stands still in it |
 
 An empty zone goes to disk after `wg.shards.empty_seconds` (60). One with people in it blinks every
-`wg.shards.blink_minutes` (20). A ghost doesn't keep a zone awake, a body whose player has left does.
+`wg.shards.blink_minutes` (20). Only somebody who is on the server keeps a zone awake. Ghosts don't,
+and neither do bodies whose players have left: those go to disk with their zone.
 
 ## How a trip works
 
@@ -49,6 +50,27 @@ Things to know before changing it:
 - **Migrations, but no holidays.** Renamed prototypes are renamed from `migration.yml`. The engine's own way would also swap in
   what a holiday puts in place of ordinary things, and a zone saved that day would keep it.
 - **What the game no longer has** is left out and logged. What it held is set down where it stood. A missing floor becomes plating.
+
+## People and animals
+
+Everything with a mob state, a vehicle or a mech goes along, although their prototypes say that maps leave them out.
+
+- **Somebody who leaves the server** sleeps where they are. The row of a zone says whose bodies are in each of its files
+  (`people`). When the player is back, the zone wakes and they are in their body again, after a restart as well. Until then they get
+  no second body (`PlayerBeforeSpawnEvent`), and nobody is spawned before the list is read (`HoldSpawn`). `WGShardSystem.Return` does the same for somebody who is on the server already.
+- **In two files at once:** somebody can go from one zone to another and the server die before both are saved. The newer file counts.
+  The older copy is taken out when its zone is loaded, with all it carries. It is known by its number (`WGShardSleeperComponent.Body`),
+  which a body keeps for good. One whose player lives on in quite another is no copy and is left alone.
+- **The crew of a scenario** is the exception: Crew Setup puts them in place there and then, in a new body, whether the list is read or
+  not. The old body stays in its zone with all it has. If the zone is loaded or saved while they live in the new one, the old one is
+  nobody's from then on.
+- **What no file carries** is noted before a save and put back after a load (`WGShardSystem.Notes.cs`): a body's hands, and which button or
+  organ each of its abilities belongs to. That covers any component field that points at something in the same body, so a new ability
+  needs nothing of its own.
+- **Any other value** that a body has to keep needs a `[DataField]`, or is worked out again on `WGShardBodyLoadedEvent`. What is set on map init
+  and nowhere else is lost: a zone's things have been through that already.
+- **A component that can't be written** is left out with an error in the log, and the rest of the thing goes along. **A thing that can't be written** at all is left out. A player's body never is: the save fails, and the zone stays awake
+  with them in it.
 
 ## Files
 
@@ -77,18 +99,18 @@ snapshots. Its rollback changes the row back; the next start of the server reads
 
 ## Practice
 
-The first loads on a fresh server run code that isn't compiled yet and stop everything for up to 0.4 seconds. So the server
-sends a zone nobody sees to disk and back `wg.shards.practice_trips` (12) times before it does anything else. Zones asked for
+The first loads on a fresh server run code that isn't compiled yet and stop everything for up to 0.4 seconds, and for up to 1.5 if there are bodies in it. So the server
+sends a zone nobody sees, with a body of each species in it, to disk and back `wg.shards.practice_trips` (12) times before it does anything else. Zones asked for
 earlier wait.
 
 ## Not here yet
 
-- People and animals are not saved. A zone with a player's body in it stays awake; animals are lost with their zone.
 - Nothing stops people at a zone's edge.
+- Things can still be in two files at once when somebody carries them to another zone and the server dies before both are saved.
 
 ## Tests
 
-`ShardTest`, and `ShardRegisterTest` for the list. For a long run set `WG_SHARD_TRIPS` to a number of trips, and `WG_SHARD_BIG` to 1 for a colony of 11,000 things:
+`ShardTest`, `ShardRegisterTest` for the list and `ShardPeopleTest` for who is in a zone. For a long run set `WG_SHARD_TRIPS` to a number of trips, and `WG_SHARD_BIG` to 1 for a colony of 11,000 things:
 the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -98,28 +120,40 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 
 ### Server
 
+- [`Content.Server/_WG/Shards/BodyRigSystem.Shards.cs`](BodyRigSystem.Shards.cs)
 - [`Content.Server/_WG/Shards/ServerDbBase.Shards.cs`](ServerDbBase.Shards.cs)
 - [`Content.Server/_WG/Shards/ServerDbManager.Shards.cs`](ServerDbManager.Shards.cs)
+- [`Content.Server/_WG/Shards/VocalSystem.Shards.cs`](VocalSystem.Shards.cs)
+- [`Content.Server/_WG/Shards/WGGuidSerializer.cs`](WGGuidSerializer.cs)
 - [`Content.Server/_WG/Shards/WGShard.cs`](WGShard.cs)
 - [`Content.Server/_WG/Shards/WGShardCleaner.cs`](WGShardCleaner.cs)
 - [`Content.Server/_WG/Shards/WGShardCommand.cs`](WGShardCommand.cs)
 - [`Content.Server/_WG/Shards/WGShardComponent.cs`](WGShardComponent.cs)
 - [`Content.Server/_WG/Shards/WGShardFile.cs`](WGShardFile.cs)
 - [`Content.Server/_WG/Shards/WGShardKindPrototype.cs`](WGShardKindPrototype.cs)
+- [`Content.Server/_WG/Shards/WGShardNotesComponent.cs`](WGShardNotesComponent.cs)
 - [`Content.Server/_WG/Shards/WGShardPlanetSource.cs`](WGShardPlanetSource.cs)
+- [`Content.Server/_WG/Shards/WGShardSleeperComponent.cs`](WGShardSleeperComponent.cs)
 - [`Content.Server/_WG/Shards/WGShardStore.cs`](WGShardStore.cs)
+- [`Content.Server/_WG/Shards/WGShardSystem.Bodies.cs`](WGShardSystem.Bodies.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.cs`](WGShardSystem.cs)
+- [`Content.Server/_WG/Shards/WGShardSystem.Faults.cs`](WGShardSystem.Faults.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Jobs.cs`](WGShardSystem.Jobs.cs)
+- [`Content.Server/_WG/Shards/WGShardSystem.Notes.cs`](WGShardSystem.Notes.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Register.cs`](WGShardSystem.Register.cs)
+- [`Content.Server/_WG/Shards/WGShardSystem.Sleepers.cs`](WGShardSystem.Sleepers.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Trips.cs`](WGShardSystem.Trips.cs)
 
 ### Shared
 
+- [`Content.Shared/_WG/Shards/HumanoidAppearanceComponent.Shards.cs`](../../../Content.Shared/_WG/Shards/HumanoidAppearanceComponent.Shards.cs)
+- [`Content.Shared/_WG/Shards/SharedHandsSystem.Shards.cs`](../../../Content.Shared/_WG/Shards/SharedHandsSystem.Shards.cs)
 - [`Content.Shared/_WG/Shards/WGShardCVars.cs`](../../../Content.Shared/_WG/Shards/WGShardCVars.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shards/ShardPeopleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardPeopleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs)
 
@@ -137,6 +171,20 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - zones that live on disk, and which file of each counts
   - a server reads all of its own zones when it starts
+- [`Content.Server/_CE/ZLevels/Core/CEZLevelsSystem.View.cs`](../../_CE/ZLevels/Core/CEZLevelsSystem.View.cs): or every return to a body leaves one more in it
+- [`Content.Server/_Impstation/Thaven/ThavenMoodSystem.cs`](../../_Impstation/Thaven/ThavenMoodSystem.cs): one that comes back from disk has it already
+- [`Content.Server/_Mono/GridPacifiedSystem.cs`](../../_Mono/GridPacifiedSystem.cs)
+  - a body saved with its player in it has it already
+  - one it was saved with is its own
+- [`Content.Server/Body/Components/RespiratorComponent.cs`](../../Body/Components/RespiratorComponent.cs): or a body breathes in again after every trip to disk
 - [`Content.Server/Entry/EntryPoint.cs`](../../Entry/EntryPoint.cs): saves the zones that are awake while they and the database are still there
+- [`Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs`](../../../Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs): or one that comes back from disk gets another battery
+- [`Content.Shared/_Mono/GridPacifiedComponent.cs`](../../../Content.Shared/_Mono/GridPacifiedComponent.cs): saved with the body, so that it isn't taken for a trait when the body is loaded
+- [`Content.Shared/Alert/AlertAutoRemoveComponent.cs`](../../../Content.Shared/Alert/AlertAutoRemoveComponent.cs): alerts aren't saved either, and an alert's key can't be written
+- [`Content.Shared/CartridgeLoader/CartridgeComponent.cs`](../../../Content.Shared/CartridgeLoader/CartridgeComponent.cs): what is installed stays installed on disk
+- [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs): a body loaded from disk has its looks already
+- [`Content.Shared/Mech/Components/MechComponent.cs`](../../../Content.Shared/Mech/Components/MechComponent.cs): one that comes back from disk is as it was
+- [`Content.Shared/Nutrition/Components/ThirstComponent.cs`](../../../Content.Shared/Nutrition/Components/ThirstComponent.cs): a body that comes back from disk still knows it
+- [`Content.Shared/PDA/PdaComponent.cs`](../../../Content.Shared/PDA/PdaComponent.cs): it keeps its name on disk
 
 <!-- WOLFGATE-GENERATED END -->

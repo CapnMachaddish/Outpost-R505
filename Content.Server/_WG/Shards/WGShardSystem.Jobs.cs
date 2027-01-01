@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using System.Linq;
 using Content.Shared._WG.Shards;
+using Content.Shared.Humanoid.Prototypes;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Shards;
@@ -118,7 +121,7 @@ public sealed partial class WGShardSystem
 
         if (shard.Map is { } rest)
         {
-            Evacuate(rest);
+            Evacuate(rest, false);
             QueueDel(rest);
         }
 
@@ -188,6 +191,13 @@ public sealed partial class WGShardSystem
         foreach (var wait in Make(shard))
         {
             yield return wait;
+        }
+
+        // Bodies have most of the kinds of components there are, and each kind has code of its own to compile.
+        foreach (var species in _proto.EnumeratePrototypes<SpeciesPrototype>().Where(species => species.RoundStart).ToList())
+        {
+            SpawnAttachedTo(species.Prototype, new EntityCoordinates(shard.Map!.Value, default));
+            yield return default;
         }
 
         foreach (var wait in GoAndReturn(shard, trips, null))
