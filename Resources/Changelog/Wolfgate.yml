@@ -19681,3 +19681,21 @@ Entries:
   id: 110240
   time: '2027-01-01T18:23:47.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1612
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Added ad beacons, which spend thalers to advertise to nearby ships. Buy
+        one from a FlatpackVend.
+  id: 110241
+  time: '2027-01-01T18:54:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1325
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Added the warming field emitter, a neck pendant that keeps its wearer
+        warm in cold air. Find it at the ClothesMate or in your loadout.
+  id: 110242
+  time: '2027-01-01T18:55:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1593
