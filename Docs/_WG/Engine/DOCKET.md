@@ -74,6 +74,14 @@ reaches players at the next engine bump.
 - **In content:** a client can no longer save `.wad`, `.dsg`, `.sta`, `.nv` or `.wgbody` files, so game downloads, Doom
   saves, the MAME cabinet's saves and Character Studio's body files use new names. The old ones are still read.
 
+## Client and server: upstream's security release 299.2.5
+
+- **Where:** upstream tag `v299.2.5`.
+- **Evidence:** the launcher manifest marks 299.2.4 insecure and sends its players to 299.2.5. From 2026-12-31 22:56 UTC
+  nobody could join until Wolfgate#1600.
+- **Wanted:** merge v299.2.5 (Lupine#43) and move the gitlink. The server then reports engine 299.2.5, a stock release.
+- **In content:** sprites and sounds from memory no longer go through mounted files (Wolfgate#1600).
+
 ## Client: the tile atlas is close to 2048 pixels tall
 
 - **Where:** `Robust.Client/Map/ClydeTileDefinitionManager.cs`, which packs every tile into one texture.
