@@ -70,7 +70,9 @@ public sealed partial class WGDenSystem : EntitySystem
         base.Initialize();
         Subs.CVar(_cfg, WGDenCVars.Enabled, value => _enabled = value, true);
         SubscribeLocalEvent<WGShardStateChangedEvent>(OnShard);
+        SubscribeLocalEvent<WGShardReturnAttemptEvent>(OnReturnAttempt);
         InitializeStone();
+        InitializeGates();
     }
 
     public override void Shutdown()
@@ -89,6 +91,47 @@ public sealed partial class WGDenSystem : EntitySystem
         UpdateStones();
         if (_hub == null && _next == null && _timing.CurTime >= _notBefore)
             Renew(number: _cfg.GetCVar(WGDenCVars.HubNumber));
+        if (HubMap != null)
+            WakeOldHubs();
+
+        // What only makes sense here, such as some recipes, asks for this.
+        var visitors = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (visitors.MoveNext(out var uid, out _, out var xform))
+        {
+            if (HasComp<WGShardComponent>(xform.MapUid))
+                EnsureComp<WGDenVisitorComponent>(uid);
+        }
+    }
+
+    /// <summary>Hubs of a server that is no more: bare maps with the people on them who were there at the end.</summary>
+    private void WakeOldHubs()
+    {
+        foreach (var old in _shards.Shards.Where(IsOldHub).ToList())
+        {
+            if (old is { State: WGShardState.Stored, Fault: null })
+                _shards.Wake(old);
+            else if (old is { State: WGShardState.Awake, Goal: not WGShardGoal.Gone })
+                Leave(old);
+        }
+    }
+
+    /// <summary>Everybody moves from an old hub to the one there is, and the old one goes.</summary>
+    private void Leave(WGShard old)
+    {
+        BringOver(old);
+        _shards.Delete(old);
+    }
+
+    private bool IsOldHub(WGShard shard) => shard.Kind == HubKind && shard != _hub && shard != _next;
+
+    /// <summary>
+    /// Whoever was in the last hub is put into this one, so there has to be one first. If that one could not be loaded, it is
+    /// tried once more for each who comes back, and then they are told like with any other zone.
+    /// </summary>
+    private void OnReturnAttempt(ref WGShardReturnAttemptEvent args)
+    {
+        if (_enabled && IsOldHub(args.Shard) && (args.Shard.Fault == null || HubMap == null))
+            args.NotYet = true;
     }
 
     /// <summary>
@@ -167,12 +210,21 @@ public sealed partial class WGDenSystem : EntitySystem
     /// <summary>Puts somebody on the road around the stone. False while there is no hub.</summary>
     public bool Arrive(EntityUid who)
     {
-        if (HubMap is not { } map || !TryComp<WGDenHubComponent>(map, out var hub))
+        if (HubMap is not { } map || ArrivalIn(map) is not { } place)
             return false;
 
-        var tile = hub.Arrivals.Count > 0 ? _random.Pick(hub.Arrivals) : Vector2i.Zero;
-        _transform.SetCoordinates(who, new EntityCoordinates(map, tile + new Vector2(0.5f, 0.5f)));
+        _transform.SetCoordinates(who, place);
         return true;
+    }
+
+    /// <summary>A place on the road around the stone.</summary>
+    private EntityCoordinates? ArrivalIn(EntityUid map)
+    {
+        if (!TryComp<WGDenHubComponent>(map, out var hub))
+            return null;
+
+        var tile = hub.Arrivals.Count > 0 ? _random.Pick(hub.Arrivals) : Vector2i.Zero;
+        return new EntityCoordinates(map, tile + new Vector2(0.5f, 0.5f));
     }
 
     private void OnShard(ref WGShardStateChangedEvent args)
@@ -193,42 +245,55 @@ public sealed partial class WGDenSystem : EntitySystem
                 var ev = new WGDenHubReadyEvent(args.Shard.Map!.Value, _nextIs);
                 RaiseLocalEvent(ref ev);
                 break;
+            case WGShardState.Awake when _enabled && IsOldHub(args.Shard) && HubMap != null:
+                Leave(args.Shard);
+                break;
             case WGShardState.Gone when args.Shard == _next:
-                Log.Error($"A hub could not be built. The next is tried in {TryAgain.TotalSeconds:0} seconds: {args.Shard.Fault}");
-                _notBefore = _timing.CurTime + TryAgain;
+                if (args.Shard.Fault is { } fault)
+                {
+                    Log.Error($"A hub could not be built. The next is tried in {TryAgain.TotalSeconds:0} seconds: {fault}");
+                    _notBefore = _timing.CurTime + TryAgain;
+                }
+
                 _next = null;
                 break;
-            case WGShardState.Gone when args.Shard == _hub:
+
+            // A new round begins, or somebody deleted its map.
+            case WGShardState.Gone or WGShardState.Stored when args.Shard == _hub:
                 _hub = null;
                 break;
         }
     }
 
-    /// <summary>Takes everybody out of an old hub, also those whose players have left, along with what they sit in.</summary>
+    /// <summary>What somebody is in or on, as far up as it goes.</summary>
+    private EntityUid Top(EntityUid uid, EntityUid map)
+    {
+        while (Transform(uid).ParentUid is var parent && parent != map && parent.IsValid())
+        {
+            uid = parent;
+        }
+
+        return uid;
+    }
+
+    /// <summary>Takes everybody out of an old hub, also those who sleep there, along with what they sit in.</summary>
     private void BringOver(WGShard old)
     {
         if (old.Map is not { } map)
             return;
 
-        var moving = new HashSet<EntityUid>();
-        var query = EntityQueryEnumerator<MindContainerComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var mind, out var xform))
-        {
-            if (xform.MapUid != map || uid == map || !mind.HasMind && !HasComp<ActorComponent>(uid))
-                continue;
-
-            var top = uid;
-            while (Transform(top).ParentUid is var parent && parent != map && parent.IsValid())
-            {
-                top = parent;
-            }
-
-            moving.Add(top);
-        }
-
-        foreach (var uid in moving)
+        // Unlike at a gate, also with the chair they sit in.
+        foreach (var uid in _shards.PeopleIn(map).Select(uid => Top(uid, map)).ToHashSet())
         {
             Arrive(uid);
+        }
+
+        // Ghosts are nobody's body, but they want to see what comes next.
+        var ghosts = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (ghosts.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapUid == map)
+                Arrive(uid);
         }
     }
 }

@@ -103,14 +103,45 @@ The first loads on a fresh server run code that isn't compiled yet and stop ever
 sends a zone nobody sees, with a body of each species in it, to disk and back `wg.shards.practice_trips` (12) times before it does anything else. Zones asked for
 earlier wait.
 
+## From one zone to another
+
+`WGShardSystem.Cross` takes somebody to another zone with what they wear, carry and pull, or whatever carries them. However people get
+from one zone to another, the two are tied from then on until both are saved (`WGShardSystem.Ties.cs`):
+
+- Tied zones are saved together, also by way of a third. All stand still, all files are written, and then one transaction changes all their
+  rows. A server that dies at any moment has everybody and everything in one zone, and never in two or in none.
+- While they are saved nobody crosses between them (`IsOpen`). If somebody does by other means, every save that is under way starts over.
+  Once the rows are being changed it is too late for that: that save counts, and the two stay tied until the next.
+- A zone that is to be deleted is saved with those it is tied to first, until nothing is tied to it. If that fails, it stays and is tried
+  again every 5 seconds. If the server stops before it worked, the zone is there again after the start.
+- One that was never saved is deleted right away, since nobody is in a file of it. Those it was tied to are tied to each other then. They are
+  not saved because of it, so save them yourself if it matters.
+- A zone that is on disk already isn't tied to anything: it was saved after the last one had left it.
+- A zone that only keeps its people (`keeps: People`), such as a hub, decides when those tied to it are saved, as it has the most people
+  who would notice.
+
+## Gates
+
+A kind of zone with `gates` gets arches on its edges (`Gates/WGGateSystem.cs`). Where they stand comes from the zone's number, so they are
+in the same places after every load, and `WGGatePlanner` keeps them apart. Trees and rocks are cleared away around them once.
+
+- **What is behind an arch** is settled when the first person comes within 14 tiles, and then stays. It is built while they walk up to
+  it; the arch lights up when it can be entered. A `wgGateTable` has the choices with their weights.
+- **What somebody thinks of** pulls (`wg.shards.thought_pull`). A `wgThought` says what to hold: a log makes one think of woods, a
+  flower of somebody. A thought that is about people can lead to a zone that others are in, if its kind allows it (`meet`).
+- **The way out** is on the opposite edge, by a dark arch that leads nowhere. There is no way back through it.
+- **The marked gate** leads where the game mode says, which answers `WGGateLeadsEvent`. The same event can send anybody through any
+  other gate somewhere else. Without an answer the marked one stays dark.
+- **Wild zones** (`lastsHours`) are deleted once nobody has been in them for that long. One that somebody's body sleeps in stays.
+
 ## Not here yet
 
 - Nothing stops people at a zone's edge.
-- Things can still be in two files at once when somebody carries them to another zone and the server dies before both are saved.
+- Things that get to another zone without a person, such as thrown ones, don't tie the two. Whoever moves them calls `WGShardSystem.Tie`.
 
 ## Tests
 
-`ShardTest`, `ShardRegisterTest` for the list and `ShardPeopleTest` for who is in a zone. For a long run set `WG_SHARD_TRIPS` to a number of trips, and `WG_SHARD_BIG` to 1 for a colony of 11,000 things:
+`ShardTest`, `ShardRegisterTest` for the list, `ShardPeopleTest` for who is in a zone, `ShardCrossingTest`, which kills the server at seven points of a joint save, and `ShardGateTest`. For a long run set `WG_SHARD_TRIPS` to a number of trips, and `WG_SHARD_BIG` to 1 for a colony of 11,000 things:
 the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -121,6 +152,10 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 ### Server
 
 - [`Content.Server/_WG/Shards/BodyRigSystem.Shards.cs`](BodyRigSystem.Shards.cs)
+- [`Content.Server/_WG/Shards/Gates/WGGateComponents.cs`](Gates/WGGateComponents.cs)
+- [`Content.Server/_WG/Shards/Gates/WGGatePlanner.cs`](Gates/WGGatePlanner.cs)
+- [`Content.Server/_WG/Shards/Gates/WGGatePrototypes.cs`](Gates/WGGatePrototypes.cs)
+- [`Content.Server/_WG/Shards/Gates/WGGateSystem.cs`](Gates/WGGateSystem.cs)
 - [`Content.Server/_WG/Shards/ServerDbBase.Shards.cs`](ServerDbBase.Shards.cs)
 - [`Content.Server/_WG/Shards/ServerDbManager.Shards.cs`](ServerDbManager.Shards.cs)
 - [`Content.Server/_WG/Shards/VocalSystem.Shards.cs`](VocalSystem.Shards.cs)
@@ -136,38 +171,47 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 - [`Content.Server/_WG/Shards/WGShardSleeperComponent.cs`](WGShardSleeperComponent.cs)
 - [`Content.Server/_WG/Shards/WGShardStore.cs`](WGShardStore.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Bodies.cs`](WGShardSystem.Bodies.cs)
+- [`Content.Server/_WG/Shards/WGShardSystem.Crossing.cs`](WGShardSystem.Crossing.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.cs`](WGShardSystem.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Faults.cs`](WGShardSystem.Faults.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Jobs.cs`](WGShardSystem.Jobs.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Notes.cs`](WGShardSystem.Notes.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Register.cs`](WGShardSystem.Register.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Sleepers.cs`](WGShardSystem.Sleepers.cs)
+- [`Content.Server/_WG/Shards/WGShardSystem.Ties.cs`](WGShardSystem.Ties.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Trips.cs`](WGShardSystem.Trips.cs)
+- [`Content.Server/_WG/Shards/WGShardTravellerComponent.cs`](WGShardTravellerComponent.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/Shards/HumanoidAppearanceComponent.Shards.cs`](../../../Content.Shared/_WG/Shards/HumanoidAppearanceComponent.Shards.cs)
 - [`Content.Shared/_WG/Shards/SharedHandsSystem.Shards.cs`](../../../Content.Shared/_WG/Shards/SharedHandsSystem.Shards.cs)
+- [`Content.Shared/_WG/Shards/WGGateVisuals.cs`](../../../Content.Shared/_WG/Shards/WGGateVisuals.cs)
 - [`Content.Shared/_WG/Shards/WGShardCVars.cs`](../../../Content.Shared/_WG/Shards/WGShardCVars.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shards/ShardCrossingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardCrossingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shards/ShardGateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardGateTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardPeopleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardPeopleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs)
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/Shards/gates.yml`](../../../Resources/Prototypes/_WG/Shards/gates.yml)
 - [`Resources/Prototypes/_WG/Shards/kinds.yml`](../../../Resources/Prototypes/_WG/Shards/kinds.yml)
+- [`Resources/Prototypes/_WG/Shards/wild.yml`](../../../Resources/Prototypes/_WG/Shards/wild.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Shards/commands.ftl`](../../../Resources/Locale/en-US/_WG/Shards/commands.ftl)
+- [`Resources/Locale/en-US/_WG/Shards/gates.ftl`](../../../Resources/Locale/en-US/_WG/Shards/gates.ftl)
 
 ## Non-modular edits
 
-- [`Content.Client/Entry/EntryPoint.cs`](../../../Content.Client/Entry/EntryPoint.cs): kinds of zones are server-only
+- [`Content.Client/Entry/EntryPoint.cs`](../../../Content.Client/Entry/EntryPoint.cs): zones, and where their gates lead, are server-only
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - zones that live on disk, and which file of each counts
   - a server reads all of its own zones when it starts

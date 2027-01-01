@@ -2,7 +2,8 @@
 
 - type: wgShardKind
   id: WGShardDenHub
-  kept: false
+  keeps: People
+  blinkMinutes: 10
   halfSize: 104
   source: !type:WGDenHubSource
     planet: WGAsclepiuSurface

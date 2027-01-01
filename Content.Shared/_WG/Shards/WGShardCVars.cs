@@ -32,6 +32,10 @@ public sealed class WGShardCVars
     public static readonly CVarDef<float> BlinkMinutes =
         CVarDef.Create("wg.shards.blink_minutes", 20f, CVar.SERVERONLY);
 
+    /// <summary>How many times likelier a gate leads to what the first person to come near it thinks of. 1 is no pull at all.</summary>
+    public static readonly CVarDef<float> ThoughtPull =
+        CVarDef.Create("wg.shards.thought_pull", 3f, CVar.SERVERONLY);
+
     /// <summary>How many files are kept for each zone. The newest is the one that counts.</summary>
     public static readonly CVarDef<int> KeepFiles =
         CVarDef.Create("wg.shards.keep_files", 5, CVar.SERVERONLY);

@@ -63,6 +63,9 @@ public sealed partial class WGShardSystem
         return true;
     }
 
+    /// <summary>Whether a player still waits to be put back into their body.</summary>
+    internal bool IsReturning(NetUserId user) => _returning.ContainsKey(user);
+
     private void OnPlayerStatus(object? sender, SessionStatusEventArgs args)
     {
         if (args.NewStatus == SessionStatus.InGame)
@@ -302,6 +305,11 @@ public sealed partial class WGShardSystem
                 _returning.Remove(user);
                 continue;
             }
+
+            var attempt = new WGShardReturnAttemptEvent(shard);
+            RaiseLocalEvent(ref attempt);
+            if (attempt.NotYet)
+                continue;
 
             switch (shard.State)
             {

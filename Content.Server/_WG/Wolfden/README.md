@@ -2,10 +2,13 @@
 
 The colony server's game mode. So far it is the hub, the place everybody wakes up in.
 
-- **The hub** is a zone of a module `Shards` that is never saved (`WGShardDenHub`). `WGHubPlanner` (module `PlanetCities`) plans it from two numbers: the season's gives the middle, the
-  hub's own everything beyond. After a restart it is another place. `WGDenHubSource` builds the plan over many ticks: ground first, then the planet's own growth, then the stone and what stands about.
+- **The hub** is a zone of the module `Shards` of which only the people are saved (`WGShardDenHub`). `WGHubPlanner` (module `PlanetCities`) plans it from two numbers: the season's gives the middle, the
+  hub's own everything beyond. After a restart it is another place, and whoever was in the last one finds themselves on its road. `WGDenHubSource` builds the plan over many ticks: ground first, then the planet's own growth, then the stone and what stands about.
 - **Another hub** while the server runs: `wgden renew`. The one there is stays until the new one is done. Then players find themselves on its road, with what they wear, carry and sit in. Anything
   left lying about is gone. `wgden renew` takes a random number; `wgden renew any any 1234` builds the hub of that one.
+- **The way here** is the iron gate, which stands on an edge of every zone that has gates. It leads to the road around the stone and is lit at night.
+- **A twin charm** (`WGDenTwin`) is made of a plank and comes apart in the hand. Whoever has one half on them is led by any arch to whoever has the other, if that one is in a zone that
+  takes strangers in. The recipe is there only for who has been in a zone (`WGDenVisitor`), so nobody sees it on Wolfgate.
 - **The stone** (`WGDenScion`) stands in the exact middle. It can be hurt and never breaks, it heals slowly (`wg.den.stone_heals`), and what was done to it stays for the season, across restarts
   (`data/wolfden/stone.json`). The admin log has an entry of its own for blows to the stone, with what it has taken by then. Whoever or whatever deals them, such as a turret, gets at most one in 20 seconds for each stone, so that is no list of every blow. What weapons log by themselves comes on top. Nobody can start a structure within seven tiles of it, by hand or with an RCD.
 - **Its mood** is the sum of its causes, each with a name, a strength and an end: asleep, restless from 1, awake from 2. `wgden stir` and `wgden calm` set them; other systems call
@@ -39,6 +42,7 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Content.Server/_WG/Wolfden/WGDenPrototypes.cs`](WGDenPrototypes.cs)
 - [`Content.Server/_WG/Wolfden/WGDenStoneComponent.cs`](WGDenStoneComponent.cs)
 - [`Content.Server/_WG/Wolfden/WGDenSystem.cs`](WGDenSystem.cs)
+- [`Content.Server/_WG/Wolfden/WGDenSystem.Gates.cs`](WGDenSystem.Gates.cs)
 - [`Content.Server/_WG/Wolfden/WGDenSystem.Stone.cs`](WGDenSystem.Stone.cs)
 
 ### Shared
@@ -47,6 +51,7 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Content.Shared/_WG/Wolfden/WGDenRespectComponent.cs`](../../../Content.Shared/_WG/Wolfden/WGDenRespectComponent.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenRespectSystem.cs`](../../../Content.Shared/_WG/Wolfden/WGDenRespectSystem.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenStone.cs`](../../../Content.Shared/_WG/Wolfden/WGDenStone.cs)
+- [`Content.Shared/_WG/Wolfden/WGDenVisitorComponent.cs`](../../../Content.Shared/_WG/Wolfden/WGDenVisitorComponent.cs)
 
 ### Integration tests
 
@@ -56,11 +61,13 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 
 - [`Resources/Prototypes/_WG/Wolfden/camp.yml`](../../../Resources/Prototypes/_WG/Wolfden/camp.yml)
 - [`Resources/Prototypes/_WG/Wolfden/hub.yml`](../../../Resources/Prototypes/_WG/Wolfden/hub.yml)
+- [`Resources/Prototypes/_WG/Wolfden/twin.yml`](../../../Resources/Prototypes/_WG/Wolfden/twin.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Wolfden/commands.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/commands.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/hub.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/hub.ftl)
+- [`Resources/Locale/en-US/_WG/Wolfden/twin.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/twin.ftl)
 
 ## Non-modular edits
 
