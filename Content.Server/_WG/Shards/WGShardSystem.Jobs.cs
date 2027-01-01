@@ -13,6 +13,9 @@ public sealed partial class WGShardSystem
     /// <summary>Milliseconds of a tick that practice may take. Nobody is there yet to notice.</summary>
     private const double PracticeSliceMs = 25;
 
+    /// <summary>The same for each zone in turn when all of them are saved at the end of a round.</summary>
+    private const double HurrySliceMs = 100;
+
     /// <summary>What a job yields when its time in this tick is up, or when it has to wait.</summary>
     private readonly record struct NextTick;
 
@@ -29,7 +32,7 @@ public sealed partial class WGShardSystem
     private Job? _practice;
     private int _turn;
 
-    private double Budget => Ready ? _sliceMs : PracticeSliceMs;
+    private double Budget => _hurry ? HurrySliceMs : Ready ? _sliceMs : PracticeSliceMs;
 
     /// <summary>Whether this tick's time for zones is used up.</summary>
     private bool Spent => _tick.Elapsed.TotalMilliseconds >= Budget;
@@ -51,7 +54,7 @@ public sealed partial class WGShardSystem
             return;
         }
 
-        if (_jobs.Count == 0)
+        if (!Listed || _jobs.Count == 0)
             return;
 
         _tick.Restart();

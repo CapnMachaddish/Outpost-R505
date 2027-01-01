@@ -20,7 +20,7 @@ public sealed class RollbackCoverageTest
         "profile_component", "profile_item", "wayfarer_safety_deposit_box", "wayfarer_safety_deposit_box_item",
         "wolfgate_bank_ledger", "wolfgate_character_faction", "wolfgate_company", "wolfgate_company_ledger",
         "wolfgate_company_licence", "wolfgate_company_member", "wolfgate_company_rank", "wolfgate_contract_standing",
-        "wolfgate_contract_story", "wolfgate_side_mail", "wolfgate_side_total", "wolfgate_side_wallet",
+        "wolfgate_contract_story", "wolfgate_shard", "wolfgate_side_mail", "wolfgate_side_total", "wolfgate_side_wallet",
     };
 
     /// <summary>Tables a rollback doesn't touch, by reason.</summary>

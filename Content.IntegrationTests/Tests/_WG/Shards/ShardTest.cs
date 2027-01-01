@@ -294,16 +294,19 @@ public sealed class ShardTest
         await Return(pair);
     }
 
-    /// <summary>A new round deletes every map. The zone is then as it was when it was last saved.</summary>
+    /// <summary>
+    /// A new round deletes every map, and what was awake is saved before that. One that somebody deletes by hand is as it
+    /// was when it was last saved.
+    /// </summary>
     [Test]
-    public async Task ARoundRestartFallsBackToTheFile()
+    public async Task ARoundRestartKeepsEverything()
     {
         await using var pair = await Pair(connected: true, rounds: true);
         var server = pair.Server;
         var (shard, colony) = await Colony(pair, 77);
         await server.WaitPost(() => server.System<WGShardSystem>().Blink(shard));
         await Until(pair, shard, WGShardState.Awake);
-        var things = colony.Things(shard.Map!.Value);
+        Dictionary<string, int> things = default!;
         WGShard unsaved = default!;
         await server.WaitPost(() =>
         {
@@ -311,7 +314,11 @@ public sealed class ShardTest
             unsaved = server.System<WGShardSystem>().Create(Kind, 78);
         });
         await pair.RunTicksSync(5);
-        await server.WaitPost(() => server.System<GameTicker>().RestartRound());
+        await server.WaitPost(() =>
+        {
+            things = colony.Things(shard.Map!.Value);
+            server.System<GameTicker>().RestartRound();
+        });
         await pair.RunTicksSync(5);
         Assert.Multiple(() =>
         {
@@ -323,10 +330,16 @@ public sealed class ShardTest
         await pair.RunTicksSync(2);
         Assert.That(ShardColony.Difference(things, colony.Things(shard.Map!.Value)), Is.Empty);
 
-        // The same when somebody deletes the map by hand.
-        await server.WaitPost(() => server.EntMan.DeleteEntity(shard.Map!.Value));
+        await server.WaitPost(() =>
+        {
+            colony.Put(shard.Map!.Value, "Wrench", 2, 1);
+            server.EntMan.DeleteEntity(shard.Map!.Value);
+        });
         await Until(pair, shard, WGShardState.Stored);
         Assert.That(shard.Map, Is.Null);
+        await Wake(pair, shard);
+        await pair.RunTicksSync(2);
+        Assert.That(ShardColony.Difference(things, colony.Things(shard.Map!.Value)), Is.Empty);
         await Return(pair);
     }
 
@@ -460,7 +473,7 @@ public sealed class ShardTest
         {
             Assert.That(shards.Ready, Is.True);
             Assert.That(maps, Is.EqualTo(1));
-            Assert.That(server.ResolveDependency<IResourceManager>().UserData.DirectoryEntries(new ResPath("/shards")), Is.Empty);
+            Assert.That(server.ResolveDependency<IResourceManager>().UserData.DirectoryEntries(new ResPath("/shards")), Has.None.EqualTo(Guid.Empty.ToString("N")));
         });
         await Return(pair);
     }

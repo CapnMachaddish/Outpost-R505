@@ -32,10 +32,13 @@ public sealed partial class WGSideWriteGuard : DbCommandInterceptor
         ["preference"] = new[] { "mono_coins" },
     };
 
-    /// <summary>Money, which it does write: the banks it shares with the main server, and what goes with them.</summary>
+    /// <summary>
+    /// What it does write: the banks it shares with the main server and what goes with them, and the zones on its own disk.
+    /// </summary>
     public static readonly string[] Allowed =
     {
-        "profile.bank_balance", "wolfgate_bank_ledger", "wolfgate_side_mail", "wolfgate_side_total", "wolfgate_side_wallet",
+        "profile.bank_balance", "wolfgate_bank_ledger", "wolfgate_shard", "wolfgate_side_mail", "wolfgate_side_total",
+        "wolfgate_side_wallet",
     };
 
     /// <summary>Off until the server knows its database is ready, as migrations go through the same options.</summary>

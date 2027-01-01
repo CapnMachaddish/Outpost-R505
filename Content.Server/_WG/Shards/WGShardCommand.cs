@@ -31,8 +31,13 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
     private const string SubTp = "tp";
     private const string SubTrips = "trips";
     private const string SubDelete = "delete";
+    private const string SubFiles = "files";
+    private const string SubRewind = "rewind";
 
-    private static readonly string[] Subcommands = { SubList, SubMake, SubStore, SubWake, SubBlink, SubTp, SubTrips, SubDelete };
+    private static readonly string[] Subcommands =
+    {
+        SubList, SubMake, SubStore, SubWake, SubBlink, SubTp, SubTrips, SubDelete, SubFiles, SubRewind,
+    };
 
     /// <inheritdoc/>
     public override string Command => WolfgateAdminCommands.Shard;
@@ -61,6 +66,14 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
                 if (TryFind(shell, id, out var shard))
                     Act(shell, args[0], shard);
                 return;
+            case [SubFiles, var id]:
+                if (TryFind(shell, id, out var kept))
+                    ListFiles(shell, kept);
+                return;
+            case [SubRewind, var id, var file]:
+                if (TryFind(shell, id, out var older))
+                    Rewind(shell, older, file);
+                return;
             case [SubTrips, var id, var number] when int.TryParse(number, out var trips) && trips > 0:
                 if (TryFind(shell, id, out var traveller))
                     Travel(shell, traveller, trips);
@@ -72,8 +85,34 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
         }
     }
 
+    private void ListFiles(IConsoleShell shell, WGShard shard)
+    {
+        foreach (var file in _shards.FilesOf(shard))
+        {
+            shell.WriteLine(Loc.GetString(file == shard.File ? "cmd-wgshard-file-counts" : "cmd-wgshard-file", ("file", file)));
+        }
+    }
+
+    private void Rewind(IConsoleShell shell, WGShard shard, string file)
+    {
+        if (!_shards.Rewind(shard, file))
+        {
+            shell.WriteError(Loc.GetString("cmd-wgshard-rewind-refused", ("id", Short(shard)), ("state", $"{shard.State}"), ("file", file)));
+            return;
+        }
+
+        shell.WriteLine(Loc.GetString("cmd-wgshard-rewound", ("id", Short(shard)), ("file", file)));
+        Note(shell, $"{SubRewind} to {file}", shard);
+    }
+
     private void List(IConsoleShell shell)
     {
+        if (!_shards.Listed)
+        {
+            shell.WriteLine(Loc.GetString("cmd-wgshard-unlisted"));
+            return;
+        }
+
         if (_shards.Shards.Count == 0)
         {
             shell.WriteLine(Loc.GetString("cmd-wgshard-empty"));
@@ -159,10 +198,16 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
         Note(shell, SubTrips, shard);
     }
 
+    /// <summary>The zones whose id starts like this, two at most.</summary>
+    private List<WGShard> Find(string start)
+    {
+        return _shards.Shards.Where(s => $"{s.Id}".StartsWith(start, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+    }
+
     /// <summary>Finds a zone by the start of its id.</summary>
     private bool TryFind(IConsoleShell shell, string start, out WGShard shard)
     {
-        var found = _shards.Shards.Where(s => $"{s.Id}".StartsWith(start, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+        var found = Find(start);
         shard = found.FirstOrDefault()!;
         if (found.Count == 1)
             return true;
@@ -188,7 +233,9 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
                 _proto.EnumeratePrototypes<WGShardKindPrototype>().Select(kind => kind.ID).Order(), Loc.GetString("cmd-wgshard-hint-kind")),
             [SubMake, _, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgshard-hint-seed")),
             [SubTrips, _, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgshard-hint-trips")),
-            [SubStore or SubWake or SubBlink or SubTp or SubTrips or SubDelete, _] => CompletionResult.FromHintOptions(
+            [SubRewind, var id, _] => CompletionResult.FromHintOptions(
+                Find(id) is [var one] ? _shards.FilesOf(one) : Array.Empty<string>(), Loc.GetString("cmd-wgshard-hint-file")),
+            [SubStore or SubWake or SubBlink or SubTp or SubTrips or SubDelete or SubFiles or SubRewind, _] => CompletionResult.FromHintOptions(
                 _shards.Shards.Select(Short).Order(), Loc.GetString("cmd-wgshard-hint-id")),
             _ => CompletionResult.Empty,
         };

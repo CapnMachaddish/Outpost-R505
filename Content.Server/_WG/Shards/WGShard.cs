@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Shards;
@@ -44,8 +45,11 @@ public sealed class WGShard(Guid id, ProtoId<WGShardKindPrototype> kind, int see
     /// <summary>The number its ground was made from.</summary>
     public readonly int Seed = seed;
 
-    /// <summary>Names of its files, oldest first.</summary>
+    /// <summary>Names of its files. The last one counts, the others are in the order in which they stopped counting.</summary>
     public readonly List<string> Files = new();
+
+    /// <summary>The files that counted when the last rounds began, oldest first. Kept so that a rollback finds them.</summary>
+    internal readonly List<string> Rounds = new();
 
     /// <summary>What the last of each kind of work cost.</summary>
     public readonly Dictionary<WGShardPhase, WGShardWork> Work = new();
@@ -73,6 +77,9 @@ public sealed class WGShard(Guid id, ProtoId<WGShardKindPrototype> kind, int see
 
     /// <summary>The work being measured now.</summary>
     internal WGShardWork? Current;
+
+    /// <summary>The last change of its row in the database.</summary>
+    internal Task Listing = Task.CompletedTask;
 
     internal TimeSpan? EmptySince;
     internal TimeSpan? NextBlink;

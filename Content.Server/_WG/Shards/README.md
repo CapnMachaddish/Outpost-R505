@@ -9,12 +9,13 @@ while nobody is on it would never save the zone the last player left.
 ## Using it
 
 - `WGShardSystem.Create(kind, seed)` makes a zone, `Store` sends it to disk, `Wake` brings it back, `Blink` saves it
-  where it stands and `Delete` removes it with its files. All of them return at once; the work follows over the next
-  seconds. `WGShardStateChangedEvent` says when a zone gets somewhere.
+  where it stands, `Delete` removes it and `Rewind` puts an older file in the place of the one that counts. All of them
+  return at once; the work follows over the next seconds. `WGShardStateChangedEvent` says when a zone gets somewhere.
+  `Listed` says whether the zones of the last run are known yet.
 - A kind (`wgShardKind`) names a source, which makes the ground. A new sort of ground is a class under `WGShardSource`
   with one method.
-- For staff: `wgshard list`, `make`, `store`, `wake`, `blink`, `tp`, `delete`, and `trips <id> <count>`, which sends a zone
-  to disk and back and prints what each trip cost.
+- For staff: `wgshard list`, `make`, `store`, `wake`, `blink`, `tp`, `delete`, `files <id>` and `rewind <id> <file>` to go back
+  to an older file, and `trips <id> <count>`, which sends a zone to disk and back and prints what each trip cost.
 
 | State | Meaning |
 |---|---|
@@ -52,8 +53,27 @@ Things to know before changing it:
 ## Files
 
 One folder for each zone under `shards` in the server's data folder, with the last `wg.shards.keep_files` (5) files. A file is
-an ordinary map file, compressed with Brotli, with a `wgShard` part of its own that holds the version. Only the newest one counts; an older one is never taken
+an ordinary map file, compressed with Brotli, with a `wgShard` part of its own that holds the version. An older one is never taken
 by itself, because what has left a zone since would then exist twice.
+
+## The list
+
+`wolfgate_shard` in the database has a row for each zone with the name of the file that counts. A save puts its file on disk
+first and changes the row after. So whenever the server dies, the row names a whole file: the one from before the save or the
+new one. The server reads the list when it starts, once for its own row in `server`, and makes and loads nothing before that.
+
+- **No database:** a save whose row can't be changed has failed. The zone goes on, its last file counts and the next save tries
+  again. The new file stays on disk, because the row may have been changed and only the answer lost. If the database is away
+  when the server stops, what happened since the last save is lost.
+- **The end of a round or of the server:** every zone that is awake is saved in one go, four side by side, before anything is
+  cleared away (`SaveAllNow`). The server does nothing else until that is over.
+- **The clock:** a server with zones writes its game time to `shards/clock` once a minute, and the next one starts from there.
+  Machines and cooldowns that are saved with the time they are due would otherwise wait for as long as the last server had been up.
+  After weeks of this the time is a large number; code that turns it into a `float` loses a quarter of a second after a month.
+- **Deleted zones** keep their row and files for a week. Files that no row knows of go after a week too.
+
+Rollback: the files that counted when the last 12 rounds began are kept however often a zone is saved, as many as the panel has
+snapshots. Its rollback changes the row back; the next start of the server reads it.
 
 ## Practice
 
@@ -63,18 +83,12 @@ earlier wait.
 
 ## Not here yet
 
-- The list of zones is in memory only. After a restart the files are still there, but no zone knows of them.
-- Nothing is saved when a round restarts or the server stops. What is awake then falls back to its last file.
 - People and animals are not saved. A zone with a player's body in it stays awake; animals are lost with their zone.
-- Time fields that are saved as a plain moment lie in the future on a server that started later than the one that saved
-  them. Until the server's clock carries on across restarts, some machines and cooldowns in an old file wait for hours.
 - Nothing stops people at a zone's edge.
-
-Rollback: nothing is in the database, so a round rollback doesn't touch zones.
 
 ## Tests
 
-`ShardTest`. For a long run set `WG_SHARD_TRIPS` to a number of trips, and `WG_SHARD_BIG` to 1 for a colony of 11,000 things:
+`ShardTest`, and `ShardRegisterTest` for the list. For a long run set `WG_SHARD_TRIPS` to a number of trips, and `WG_SHARD_BIG` to 1 for a colony of 11,000 things:
 the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -84,6 +98,8 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 
 ### Server
 
+- [`Content.Server/_WG/Shards/ServerDbBase.Shards.cs`](ServerDbBase.Shards.cs)
+- [`Content.Server/_WG/Shards/ServerDbManager.Shards.cs`](ServerDbManager.Shards.cs)
 - [`Content.Server/_WG/Shards/WGShard.cs`](WGShard.cs)
 - [`Content.Server/_WG/Shards/WGShardCleaner.cs`](WGShardCleaner.cs)
 - [`Content.Server/_WG/Shards/WGShardCommand.cs`](WGShardCommand.cs)
@@ -94,6 +110,7 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 - [`Content.Server/_WG/Shards/WGShardStore.cs`](WGShardStore.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.cs`](WGShardSystem.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Jobs.cs`](WGShardSystem.Jobs.cs)
+- [`Content.Server/_WG/Shards/WGShardSystem.Register.cs`](WGShardSystem.Register.cs)
 - [`Content.Server/_WG/Shards/WGShardSystem.Trips.cs`](WGShardSystem.Trips.cs)
 
 ### Shared
@@ -103,6 +120,7 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardColony.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardRegisterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shards/ShardTest.cs)
 
 ### Prototypes
@@ -116,5 +134,9 @@ the cost of every trip is written to `shard-trips.txt` beside the test binaries.
 ## Non-modular edits
 
 - [`Content.Client/Entry/EntryPoint.cs`](../../../Content.Client/Entry/EntryPoint.cs): kinds of zones are server-only
+- [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
+  - zones that live on disk, and which file of each counts
+  - a server reads all of its own zones when it starts
+- [`Content.Server/Entry/EntryPoint.cs`](../../Entry/EntryPoint.cs): saves the zones that are awake while they and the database are still there
 
 <!-- WOLFGATE-GENERATED END -->

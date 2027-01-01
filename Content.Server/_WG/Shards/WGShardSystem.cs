@@ -49,6 +49,7 @@ public sealed partial class WGShardSystem : EntitySystem
     private TimeSpan _nextLook;
 
     private bool _enabled;
+    private bool _running;
     private int _halfSize;
     private float _sliceMs;
     private float _emptySeconds;
@@ -58,7 +59,10 @@ public sealed partial class WGShardSystem : EntitySystem
     /// <summary>Every zone there is, awake or not.</summary>
     public IReadOnlyCollection<WGShard> Shards => _shards.Values;
 
-    /// <summary>Whether the server has practised, so zones are being made and loaded. Until then they queue.</summary>
+    /// <summary>
+    /// Whether the server has practised. Zones are made and loaded once it has and <see cref="Listed"/> is set as well.
+    /// Until then they queue.
+    /// </summary>
     public bool Ready { get; private set; }
 
     public override void Initialize()
@@ -71,12 +75,24 @@ public sealed partial class WGShardSystem : EntitySystem
         Subs.CVar(_cfg, WGShardCVars.EmptySeconds, value => _emptySeconds = value, true);
         Subs.CVar(_cfg, WGShardCVars.BlinkMinutes, value => _blinkMinutes = value, true);
         Subs.CVar(_cfg, WGShardCVars.KeepFiles, value => _keepFiles = Math.Max(1, value), true);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevel);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        WriteRow = row => _db.SetShardAsync(row);
+        if (_enabled)
+            ReadClock();
+        _running = true;
     }
 
     /// <summary>Switched on, the server practises first. Switched off, everything stops where it is.</summary>
     private void OnEnabled(bool enabled)
     {
+        // Everything else on the server goes by its clock already, so it can't be set forward any more.
+        if (enabled && _running && _store.ReadClock() is { } last && last > _timing.CurTime)
+        {
+            Log.Error($"Zones stay off: they were saved by a clock at {last}, and this server's is behind that. Start it with {WGShardCVars.Enabled.Name} on.");
+            return;
+        }
+
         _enabled = enabled;
         if (!enabled)
         {
@@ -104,7 +120,14 @@ public sealed partial class WGShardSystem : EntitySystem
         if (!_enabled)
             return;
 
+        if (!Listed)
+            _reading ??= ReadRegister();
+
+        UnlistAgain();
         RunJobs();
+        if (_timing.CurTime >= _nextClock)
+            WriteClock();
+
         if (_timing.CurTime < _nextLook)
             return;
 
@@ -152,7 +175,7 @@ public sealed partial class WGShardSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Deletes a zone for good, files and all. Whoever is in it is sent out first.</summary>
+    /// <summary>Deletes a zone. Whoever is in it is sent out first. Its files go a week later.</summary>
     public void Delete(WGShard shard)
     {
         shard.Goal = WGShardGoal.Gone;
@@ -288,7 +311,10 @@ public sealed partial class WGShardSystem : EntitySystem
 
     private void Forget(WGShard shard)
     {
-        _store.RemoveAll(shard.Id);
+        // The zone the server practises with is on no list.
+        if (_shards.ContainsKey(shard.Id))
+            Unlist(shard);
+
         shard.Files.Clear();
         SetState(shard, WGShardState.Gone);
         _shards.Remove(shard.Id);
@@ -314,6 +340,13 @@ public sealed partial class WGShardSystem : EntitySystem
         SetState(shard, WGShardState.Stored);
     }
 
+    /// <summary>The round is over and nothing of it has been cleared away yet.</summary>
+    private void OnRunLevel(GameRunLevelChangedEvent args)
+    {
+        if (args.New == GameRunLevel.PreRoundLobby)
+            SaveAllNow();
+    }
+
     /// <summary>A new round deletes every map without asking.</summary>
     private void OnRoundRestart(RoundRestartCleanupEvent args)
     {
@@ -323,10 +356,9 @@ public sealed partial class WGShardSystem : EntitySystem
         _looked.AddRange(_shards.Values);
         foreach (var shard in _looked)
         {
-            if (shard.Map != null)
-                Log.Warning($"The round ended while {shard} was in memory; what happened since its last save is lost.");
-
             FallBack(shard);
         }
+
+        NoteRound();
     }
 }

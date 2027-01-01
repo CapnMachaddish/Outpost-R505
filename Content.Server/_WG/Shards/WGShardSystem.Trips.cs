@@ -109,7 +109,7 @@ public sealed partial class WGShardSystem
     }
 
     /// <summary>
-    /// Writes a zone to a new file. The zone stands still already. When this returns, that file is the one that counts.
+    /// Writes a zone to a new file. The zone stands still already. When this is over, that file is the one that counts.
     /// Whoever calls decides whether the zone goes on.
     /// </summary>
     private IEnumerable<NextTick> Save(WGShard shard, EntityUid map)
@@ -187,14 +187,12 @@ public sealed partial class WGShardSystem
 
         var size = file.Written.GetAwaiter().GetResult();
         _store.Commit(shard.Id, name);
-        shard.Files.Add(name);
-        while (shard.Files.Count > _keepFiles)
+        shard.Things = serializer.EntityData.Count - 1;
+        foreach (var wait in MakeCount(shard, name))
         {
-            _store.Remove(shard.Id, shard.Files[0]);
-            shard.Files.RemoveAt(0);
+            yield return wait;
         }
 
-        shard.Things = serializer.EntityData.Count - 1;
         Log.Debug($"Saved {shard}, {shard.Things} things, {size / 1024} KB: {cost}");
         yield return default;
     }

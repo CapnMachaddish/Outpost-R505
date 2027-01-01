@@ -200,6 +200,10 @@ namespace Content.Server.Entry
         protected override void Dispose(bool disposing)
         {
             _playTimeTracking?.Shutdown();
+            // WOLFGATE(Shards): saves the zones that are awake while they and the database are still there
+            if (_dbManager != null && _sysMan != null && _sysMan.TryGetEntitySystem(out _WG.Shards.WGShardSystem? shards))
+                shards.SaveAllNow();
+
             // WOLFGATE(SideServer) START: lets go of its accounts while the database is still there
             if (_dbManager != null)
                 IoCManager.Resolve<_WG.SideServer.WGSideServerManager>().Shutdown();
