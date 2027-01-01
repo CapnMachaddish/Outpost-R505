@@ -68,7 +68,10 @@ public sealed partial class CharacterStudioWindow
     /// </summary>
     private static void Explain(StudioTool tool, Control row, Control control)
     {
-        control.TooltipSupplier ??= sender => TipOf(tool, row, sender);
+        // A menu of names says the one picked over what its setting is for.
+        if (control.TooltipSupplier == null || control is StudioNames)
+            control.TooltipSupplier = sender => TipOf(tool, row, sender);
+
         foreach (var child in control.Children)
         {
             Explain(tool, row, child);
@@ -93,6 +96,9 @@ public sealed partial class CharacterStudioWindow
 
         if (string.IsNullOrWhiteSpace(text))
             text = tool.About;
+
+        if (sender is StudioNames names)
+            text = names.TipFor(text)!;
 
         return tool.Was is { } was && was != tool.Name ? $"{text}\n{Loc.GetString("wg-studio-tool-was", ("name", was))}" : text;
     }

@@ -3,6 +3,8 @@ using Content.Shared._WG.InnateOrgans;
 using Content.Shared.Preferences;
 using Robust.Client;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Shared.Configuration;
+using Robust.Shared.Network;
 
 namespace Content.Client._WG.CharacterStudio.UI;
 
@@ -13,6 +15,8 @@ public sealed partial class CharacterStudioUIController : UIController
     public readonly StudioMovement Movement = new();
 
     [Dependency] private IBaseClient _client = default!;
+    [Dependency] private IClientNetManager _net = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private CharacterStudioWindow? _studio;
 
@@ -98,6 +102,12 @@ public sealed partial class CharacterStudioUIController : UIController
 
         studio.OpenMarking(entry, art, name, replacing);
         return true;
+    }
+
+    /// <summary>A character was deleted: the next one in its slot isn't asked for by what was answered for it.</summary>
+    public void ForgetCharacter(int slot)
+    {
+        CharacterStudioWindow.WriteNotes(_cfg, CharacterStudioWindow.DraftName(_net, slot), new List<string>());
     }
 
     /// <summary>

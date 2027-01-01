@@ -46,7 +46,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Makes the list of animations, and what is set for a pose or a loop.</summary>
     private void BuildPoseSettings()
     {
-        _motionPick = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-motion-pick-tooltip") };
+        _motionPick = new StudioNames { ToolTip = Loc.GetString("wg-character-studio-motion-pick-tooltip") };
         _motionPick.OnItemSelected += args =>
         {
             if (args.Id >= FirstPoseRun)
@@ -81,7 +81,7 @@ public sealed partial class CharacterStudioWindow
         });
         _posePlay.ToolTip = Loc.GetString("wg-character-studio-pose-play-tooltip");
         _poseStays = ToolCheck("pose-stays", false, stays => EditPose(pose => pose.Stays = stays));
-        _poseFrom = new OptionButton { ToolTip = Loc.GetString("wg-character-studio-pose-from-tooltip") };
+        _poseFrom = new StudioNames { ToolTip = Loc.GetString("wg-character-studio-pose-from-tooltip") };
         _poseFrom.OnItemSelected += args => EditPose(pose => pose.From = args.Id - 1);
 
         _poseWalk = Wide(TextButton("wg-character-studio-pose-walk-make", PickWalk));

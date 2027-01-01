@@ -2,6 +2,7 @@ using System.Linq;
 using System.Text;
 using Content.Shared._WG.CustomMarkings;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Network;
 using Robust.Shared.Utility;
 using Timer = Robust.Shared.Timing.Timer;
 
@@ -86,8 +87,13 @@ public sealed partial class CharacterStudioWindow
     /// </summary>
     private string DraftName()
     {
+        return DraftName(_net, _slot);
+    }
+
+    public static string DraftName(IClientNetManager net, int? slot)
+    {
         var name = new StringBuilder("draft-");
-        if (_net.ServerChannel is { } channel)
+        if (net.ServerChannel is { } channel)
         {
             foreach (var letter in $"{channel.RemoteEndPoint}-{channel.UserId.UserId}")
             {
@@ -96,7 +102,7 @@ public sealed partial class CharacterStudioWindow
         }
 
         name.Append('-');
-        name.Append(_slot?.ToString() ?? "new");
+        name.Append(slot?.ToString() ?? "new");
         return name.ToString();
     }
 
@@ -238,6 +244,7 @@ public sealed partial class CharacterStudioWindow
         var body = BodiesEnabled ? draft.Body : null;
         _doc.Restore(body, draft.BodyName, entry?.Name ?? (known ? draft.BodyName : string.Empty), body == null ? 0 : entry?.Id ?? 0,
             body != null && known ? draft.BodyHash : null, draft.BodyChanged, markings);
+        _doc.ReadNotes(draft.Notes, false);
         _pick = StudioPick.Body;
         AfterEdit();
         DressBody();

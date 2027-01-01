@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Numerics;
 using Content.Client._WG.CustomMarkings.UI;
 using Content.Client._WG.Stylesheets;
 using Content.Client.Stylesheets;
@@ -14,7 +16,7 @@ namespace Content.Client._WG.CharacterStudio.UI;
 public sealed partial class CharacterStudioWindow
 {
     /// <summary>Two lines of the hint, under the canvas.</summary>
-    private const float HintHeight = 40;
+    private const float HintHeight = 42;
 
     private const int HintFontSize = 10;
 
@@ -25,7 +27,13 @@ public sealed partial class CharacterStudioWindow
     private Label _canvasHeading = default!;
 
     /// <summary>The hint beside the dolls, and the one over them for a window with no room there.</summary>
-    private readonly RichTextLabel[] _hints = { new() { HorizontalExpand = true }, new() { HorizontalExpand = true } };
+    private readonly RichTextLabel[] _hints =
+    {
+        new() { HorizontalExpand = true, MouseFilter = MouseFilterMode.Pass },
+        new() { HorizontalExpand = true, MouseFilter = MouseFilterMode.Pass },
+    };
+
+    private string _hint = string.Empty;
 
     private Control _hintBeside = default!;
     private Control _hintOver = default!;
@@ -47,6 +55,8 @@ public sealed partial class CharacterStudioWindow
         // Wrapping text asks for all the width it could use; this leaves it what there is.
         _hintBeside = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, Children = { _hints[0] } };
         _hintOver = new ScrollContainer { HScrollEnabled = false, MinHeight = HintHeight, Children = { _hints[1] } };
+        _hintBeside.OnResized += FitHints;
+        _hintOver.OnResized += FitHints;
         var strip = Row(BuildDolls(), _hintBeside);
         strip.SeparationOverride = 10;
         var card = Card(Column(head, Mark("pick", _canvasHost), _hintOver, strip));
@@ -69,6 +79,7 @@ public sealed partial class CharacterStudioWindow
         _showMenu = new StudioMenu(Loc.GetString("wg-studio-show")) { ToolTip = Loc.GetString("wg-studio-show-tooltip") };
         _showBody = Show("show-body", "wg-character-studio-view-body-tooltip", true, _ => UpdateBody());
         _showHair = Show("show-hair", "wg-custom-marking-editor-show-hair-tooltip", true, _ => UpdateBody());
+        _showUnderwear = Show("underwear", "wg-character-studio-underwear-tooltip", true, ShowUnderwear);
         _dressed = Show("show-clothes", "wg-character-studio-view-dressed-tooltip", false, on =>
         {
             if (_room == StudioRoom.Check)
@@ -147,11 +158,33 @@ public sealed partial class CharacterStudioWindow
 
     private void SetHint(string text)
     {
-        // As small as the names of the dolls, so that the longest are read whole beside them.
-        var message = FormattedMessage.FromMarkupPermissive($"[font size={HintFontSize}]{FormattedMessage.EscapeText(text)}[/font]");
+        if (text == _hint)
+            return;
+
+        _hint = text;
+        FitHints();
+    }
+
+    /// <summary>Shows as many sentences of the hint as there is room for, the first ones first, and all of them when pointed at.</summary>
+    private void FitHints()
+    {
         foreach (var hint in _hints)
         {
-            hint.SetMessage(message, HintTags);
+            var room = hint.Parent!.Size;
+            var sentences = _hint.Split(". ");
+            for (var shown = sentences.Length; shown > 0; shown--)
+            {
+                var text = shown == sentences.Length ? _hint : $"{string.Join(". ", sentences.Take(shown).ToList())}.";
+                // As small as the names of the dolls, so that the longest are read whole beside them.
+                hint.SetMessage(FormattedMessage.FromMarkupPermissive($"[font size={HintFontSize}]{FormattedMessage.EscapeText(text)}[/font]"), HintTags);
+                hint.ToolTip = shown == sentences.Length ? null : _hint;
+                if (room.X <= 0)
+                    break;
+
+                hint.Measure(new Vector2(room.X, float.PositiveInfinity));
+                if (hint.DesiredSize.Y <= room.Y)
+                    break;
+            }
         }
     }
 }

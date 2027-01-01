@@ -38,7 +38,6 @@ public sealed partial class CharacterStudioWindow
             OnAdd = AddLoose,
             OnKeep = SaveCopy,
             OnExport = WriteBody,
-            OnImport = ImportBody,
         };
         browser.OnClose += () => _browser = null;
         _browser = browser;

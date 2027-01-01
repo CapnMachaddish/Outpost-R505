@@ -58,13 +58,30 @@ public sealed class StudioDocument
     /// <param name="Made">The new body it started as, which nobody has worked on yet.</param>
     private sealed record Source(int Key, int Entry, string? Hash, BodyRigData? Body, string Name, BodyRigData? Made = null);
 
-    private readonly record struct State(BodyRigData? Body, string Name, Source Source, IReadOnlyList<StudioMarking> Markings, IReadOnlyList<WGOrganPick> Organs);
+    /// <param name="Parts">A number for each part of the body, which it keeps whatever it is called and wherever it is in the list.</param>
+    private readonly record struct State(
+        BodyRigData? Body,
+        string Name,
+        Source Source,
+        IReadOnlyList<StudioMarking> Markings,
+        IReadOnlyList<WGOrganPick> Organs,
+        IReadOnlyList<int> Parts);
+
+    /// <summary>The owner of notes on the character, which stay whatever body is open.</summary>
+    private const int Character = int.MinValue;
 
     private readonly List<State> _undo = new();
     private readonly List<State> _redo = new();
-    private State _state = new(null, string.Empty, new Source(0, 0, null, null, string.Empty), Array.Empty<StudioMarking>(), Array.Empty<WGOrganPick>());
+    private State _state = new(null, string.Empty, new Source(0, 0, null, null, string.Empty), Array.Empty<StudioMarking>(), Array.Empty<WGOrganPick>(), Array.Empty<int>());
     private int _lastKey;
     private int _lastSource;
+    private int _lastPart;
+
+    /// <summary>The guesses answered with On Purpose. No step: undoing an edit doesn't ask again.</summary>
+    private readonly HashSet<StudioNote> _notes = new();
+
+    /// <summary>Kept notes on markings that aren't open, as they were read.</summary>
+    private readonly HashSet<string> _strayNotes = new();
 
     /// <summary>The run of edits that the last step is made of, or null when it is a single one.</summary>
     private int? _run;
@@ -135,6 +152,7 @@ public sealed class StudioDocument
     public void OpenBody(BodyRigData body, int entry, string hash, string name, bool step = true)
     {
         var source = new Source(++_lastSource, entry, hash, body, name);
+        var parts = NumberParts(body);
         if (step)
             Push();
         else
@@ -144,7 +162,7 @@ public sealed class StudioDocument
 
         State Open(State state)
         {
-            return state with { Body = body, Name = name, Source = source };
+            return state with { Body = body, Name = name, Source = source, Parts = parts };
         }
     }
 
@@ -152,7 +170,7 @@ public sealed class StudioDocument
     public void NewBody(BodyRigData? body, string name)
     {
         Push();
-        _state = _state with { Body = body, Name = name, Source = new Source(++_lastSource, 0, null, null, string.Empty, body) };
+        _state = _state with { Body = body, Name = name, Source = new Source(++_lastSource, 0, null, null, string.Empty, body), Parts = NumberParts(body) };
     }
 
     /// <summary>
@@ -180,7 +198,7 @@ public sealed class StudioDocument
         Push();
         var keyed = markings.ConvertAll(marking => marking with { Key = ++_lastKey });
         var source = new Source(++_lastSource, entry, hash, changed || hash == null ? null : body, savedName);
-        _state = new State(body, name, source, keyed, _state.Organs);
+        _state = new State(body, name, source, keyed, _state.Organs, NumberParts(body));
     }
 
     private void EachStep(Func<State, State> change)
@@ -210,11 +228,149 @@ public sealed class StudioDocument
             return;
 
         var copy = Copy(Body);
+        // An edit moves and drops these, but never swaps one for another.
+        var before = copy.Parts.ToArray();
         edit(copy);
         StudioBody.PruneLoops(copy);
+        var parts = FollowParts(before, copy);
         Push(run);
-        _state = _state with { Body = copy };
+        _state = _state with { Body = copy, Parts = parts };
     }
+
+    #region On purpose
+
+    /// <summary>Whether the player said that what a task guesses at is meant to be so.</summary>
+    public bool IsOnPurpose(StudioTask task)
+    {
+        return _notes.Contains(NoteOn(task));
+    }
+
+    public void SetOnPurpose(StudioTask task, bool on)
+    {
+        if (on)
+            _notes.Add(NoteOn(task));
+        else
+            _notes.Remove(NoteOn(task));
+    }
+
+    private StudioNote NoteOn(StudioTask task)
+    {
+        var owner = task.OfCharacter ? Character : task.Part >= 0 && task.Part < _state.Parts.Count ? _state.Parts[task.Part] : OfBody;
+        return new StudioNote(task.Loc, owner, task.Facing, task.Anchor, task.Marking ?? 0);
+    }
+
+    /// <summary>The owner of notes on the body as a whole.</summary>
+    private int OfBody => -1 - BodyKey;
+
+    /// <summary>
+    /// The notes on the body open, with its parts by their place in the list, or those on the character, with its markings by
+    /// what they are saved under. One on a marking that isn't saved as it is waits until it is.
+    /// </summary>
+    public List<string> WriteNotes(bool character)
+    {
+        var written = new List<string>();
+        foreach (var note in _notes)
+        {
+            var part = -1;
+            for (var i = 0; i < _state.Parts.Count; i++)
+            {
+                if (_state.Parts[i] == note.Owner)
+                    part = i;
+            }
+
+            var about = part.ToString();
+            if (note.Marking != 0)
+            {
+                if (Marking(note.Marking)?.Hash is not { } hash)
+                    continue;
+
+                about = $"{OfMarking}{StudioNotes.KeyOf(hash)}";
+            }
+
+            if (character ? note.Owner == Character : part >= 0 || note.Owner == OfBody)
+                written.Add($"{note.About}|{about}|{note.Facing}|{(note.Anchor is { } anchor ? (int) anchor : -1)}");
+        }
+
+        if (character)
+            written.AddRange(_strayNotes);
+
+        written.Sort(StringComparer.Ordinal);
+        return written;
+    }
+
+    /// <summary>Takes notes from <see cref="WriteNotes"/> for the body open now, or for the character. What makes no sense is left out.</summary>
+    public void ReadNotes(List<string> notes, bool character)
+    {
+        foreach (var note in notes)
+        {
+            var fields = note.Split('|');
+            if (character && fields.Length == 4 && fields[1].StartsWith(OfMarking, StringComparison.Ordinal))
+            {
+                _strayNotes.Add(note);
+                continue;
+            }
+
+            if (fields.Length != 4 || !int.TryParse(fields[1], out var part) || !int.TryParse(fields[2], out var facing) || !int.TryParse(fields[3], out var anchor)
+                || part >= _state.Parts.Count)
+                continue;
+
+            var owner = character ? Character : part < 0 ? OfBody : _state.Parts[part];
+            _notes.Add(new StudioNote(fields[0], owner, facing, anchor < 0 ? null : (BodyRigAnchorSlot) anchor));
+        }
+
+        foreach (var marking in _state.Markings)
+        {
+            TakeNotes(marking);
+        }
+    }
+
+    /// <summary>What the marking of a note starts with where a part has its place.</summary>
+    private const string OfMarking = "m";
+
+    /// <summary>Takes the kept notes on a marking, now that it is open.</summary>
+    private void TakeNotes(StudioMarking marking)
+    {
+        if (marking.Hash is not { } hash)
+            return;
+
+        var key = $"{OfMarking}{StudioNotes.KeyOf(hash)}";
+        foreach (var note in _strayNotes.ToArray())
+        {
+            var fields = note.Split('|');
+            if (fields[1] != key || !int.TryParse(fields[2], out var facing) || !int.TryParse(fields[3], out var anchor))
+                continue;
+
+            _notes.Add(new StudioNote(fields[0], Character, facing, anchor < 0 ? null : (BodyRigAnchorSlot) anchor, marking.Key));
+            _strayNotes.Remove(note);
+        }
+    }
+
+    private IReadOnlyList<int> NumberParts(BodyRigData? body)
+    {
+        var parts = new int[body?.Parts.Count ?? 0];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            parts[i] = ++_lastPart;
+        }
+
+        return parts;
+    }
+
+    /// <summary>The numbers of a body's parts after an edit: those it had go with them wherever they are now, and new ones get new numbers.</summary>
+    /// <param name="before">The parts of the copy that was edited, as they were in the list before.</param>
+    private IReadOnlyList<int> FollowParts(BodyRigPart[] before, BodyRigData after)
+    {
+        var parts = new int[after.Parts.Count];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var was = Array.FindIndex(before, part => ReferenceEquals(part, after.Parts[i]));
+            parts[i] = was >= 0 && was < _state.Parts.Count ? _state.Parts[was] : ++_lastPart;
+        }
+
+        return parts;
+    }
+
+    #endregion
 
     public StudioMarking? Marking(int key)
     {
@@ -232,6 +388,7 @@ public sealed class StudioDocument
             EachStep(Add);
 
         _state = Add(_state);
+        TakeNotes(added);
         return added.Key;
 
         State Add(State state)
