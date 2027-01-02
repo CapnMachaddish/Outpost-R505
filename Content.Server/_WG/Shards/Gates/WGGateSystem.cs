@@ -111,12 +111,20 @@ public sealed partial class WGGateSystem : EntitySystem
         foreach (var who in _people.GetValueOrDefault(map) ?? new List<EntityUid>())
         {
             var far = (_transform.GetWorldPosition(who) - at).Length();
-            if (far > Near || !TryLead(gate, who, out var to, out _))
+            if (far > Near)
                 continue;
 
-            _shards.Wake(to);
-            state = _shards.IsOpen(to) ? WGGateState.Open : state == WGGateState.Open ? state : WGGateState.Stirring;
-            if (far <= Through && _shards.IsOpen(to))
+            var now = WGGateState.Away;
+            if (TryLead(gate, who, out var to, out _, out var away))
+            {
+                _shards.Wake(to);
+                now = _shards.IsOpen(to) ? WGGateState.Open : WGGateState.Stirring;
+            }
+            else if (!away)
+                continue;
+
+            state = (WGGateState) Math.Max((byte) state, (byte) now);
+            if (far <= Through && now >= WGGateState.Open)
                 going.Add((gate, who));
         }
 
@@ -125,19 +133,25 @@ public sealed partial class WGGateSystem : EntitySystem
 
         gate.Comp.State = state;
         _appearance.SetData(gate, WGGateVisuals.State, state);
-        _lights.SetEnabled(gate, state == WGGateState.Open);
+        _lights.SetEnabled(gate, state >= WGGateState.Open);
+        if (!_lights.TryGetLight(gate, out var light))
+            return;
+
+        gate.Comp.Light ??= light.Color;
+        _lights.SetColor(gate, state == WGGateState.Away ? gate.Comp.AwayLight : gate.Comp.Light.Value, light);
     }
 
-    /// <summary>Where a gate leads somebody. False if nowhere.</summary>
-    private bool TryLead(Entity<WGGateComponent> gate, EntityUid who, [NotNullWhen(true)] out WGShard? to, out EntityCoordinates? where)
+    /// <summary>Where a gate leads somebody. False if nowhere, or off this server.</summary>
+    private bool TryLead(Entity<WGGateComponent> gate, EntityUid who, [NotNullWhen(true)] out WGShard? to, out EntityCoordinates? where, out bool away)
     {
+        away = false;
         to = null;
         where = null;
         // Out of a zone that is going away no gate leads, and nothing new is made behind one.
         if (Transform(gate).MapUid is not { } map || !_shards.TryGetShard(map, out var from) || from.Goal == WGShardGoal.Gone)
             return false;
 
-        var ev = new WGGateLeadsEvent(who, from, gate.Comp.Marked);
+        var ev = new WGGateLeadsEvent(who, from, gate.Comp.Marked) { Gate = gate, Index = gate.Comp.Index };
         RaiseLocalEvent(ref ev);
         if (ev.To != null)
         {
@@ -146,7 +160,8 @@ public sealed partial class WGGateSystem : EntitySystem
             return true;
         }
 
-        if (gate.Comp.Marked || !TryComp<WGGatesComponent>(map, out var gates))
+        away = ev.Away;
+        if (away || gate.Comp.Marked || !TryComp<WGGatesComponent>(map, out var gates))
             return false;
 
         if (gates.Behind.TryGetValue(gate.Comp.Index, out var known) && _shards.TryGetShard(known, out to) && to.Goal != WGShardGoal.Gone)
@@ -230,7 +245,17 @@ public sealed partial class WGGateSystem : EntitySystem
         if (Transform(who).MapUid != Transform(gate).MapUid || (_transform.GetWorldPosition(who) - _transform.GetWorldPosition(gate)).Length() > Through)
             return;
 
-        if (!TryLead(gate, who, out var to, out var where) || !_shards.IsOpen(to))
+        if (!TryLead(gate, who, out var to, out var where, out var away))
+        {
+            if (!away || Transform(gate).MapUid is not { } here || !_shards.TryGetShard(here, out var from))
+                return;
+
+            var ev = new WGGateAwayEvent(who, gate, from, gate.Comp.Index);
+            RaiseLocalEvent(ref ev);
+            return;
+        }
+
+        if (!_shards.IsOpen(to))
             return;
 
         if (where != null)

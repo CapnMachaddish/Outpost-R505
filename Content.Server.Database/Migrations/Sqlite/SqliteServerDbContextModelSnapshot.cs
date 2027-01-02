@@ -2871,6 +2871,71 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("wolfgate_contract_story", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateCrossing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("wolfgate_crossing_id");
+
+                    b.Property<DateTime?>("ArrivedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("arrived_at");
+
+                    b.Property<Guid?>("ArrivedInstance")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("arrived_instance");
+
+                    b.Property<int?>("ArrivedServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("arrived_server_id");
+
+                    b.Property<Guid>("Body")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("body");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("BLOB")
+                        .HasColumnName("data");
+
+                    b.Property<int>("FromServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("from_server_id");
+
+                    b.Property<DateTime>("LeftAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("left_at");
+
+                    b.Property<string>("Planet")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("planet");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("profile_id");
+
+                    b.Property<DateTime?>("SettledAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("settled_at");
+
+                    b.Property<int>("ToRole")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("to_role");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_crossing");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("wolfgate_crossing", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateCustomMarking", b =>
                 {
                     b.Property<int>("Id")
@@ -4351,13 +4416,26 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("INTEGER")
                         .HasColumnName("server_id");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("address");
+
                     b.Property<DateTime?>("AliveUntil")
                         .HasColumnType("TEXT")
                         .HasColumnName("alive_until");
 
+                    b.Property<int>("Cap")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("cap");
+
                     b.Property<Guid>("Instance")
                         .HasColumnType("TEXT")
                         .HasColumnName("instance");
+
+                    b.Property<int>("Players")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("players");
 
                     b.Property<int>("Role")
                         .HasColumnType("INTEGER")

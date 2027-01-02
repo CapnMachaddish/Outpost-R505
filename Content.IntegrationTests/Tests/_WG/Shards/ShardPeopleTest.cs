@@ -6,6 +6,7 @@ using Content.IntegrationTests.Pair;
 using Content.Server._NF.CryoSleep;
 using Content.Server._WG.Shards;
 using Content.Server.Body.Systems;
+using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Shared._Mono;
 using Content.Shared._WG.Shards;
@@ -401,6 +402,100 @@ public sealed class ShardPeopleTest
         await Return(pair);
     }
 
+    /// <summary>Somebody is packed with all they have and unpacked on a server without zones, and is as they were.</summary>
+    [Test]
+    public async Task AreTheSameOutOfAParcel()
+    {
+        await using var pair = await Pair();
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var shards = server.System<WGShardSystem>();
+        var shard = await Zone(pair, 32);
+        var there = await pair.CreateTestMap();
+        var people = new List<EntityUid>();
+        await server.WaitPost(() =>
+        {
+            people.Add(Person(pair, shard, "Human", 2, 2, 1.15f, 1.15f));
+            people.Add(Person(pair, shard, "Diona", 6, 2, 1f, 0.9f));
+        });
+        await pair.RunTicksSync(30);
+        foreach (var body in people)
+        {
+            Dictionary<string, string> before = default!;
+            System.Threading.Tasks.Task<byte[]> packing = default!;
+            await server.WaitPost(() =>
+            {
+                before = Look(server, body);
+                packing = shards.Pack(body);
+                ents.DeleteEntity(body);
+            });
+            await Until(pair, () => packing.IsCompleted, "they are packed");
+            var parcel = await packing;
+            Assert.That(parcel, Has.Length.InRange(1000, 200_000));
+
+            // Wolfgate has no zones, and nothing of this may wait for them.
+            EntityUid? back = null;
+            var over = false;
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(WGShardCVars.Enabled, false);
+                shards.Unpack(parcel, "a parcel", _ => there.GridCoords, null, TimeSpan.Zero, (_, made) => (back, over) = (made, true));
+            });
+            await Until(pair, () => over, "they are unpacked");
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(back, Is.Not.Null);
+                Assert.That(ents.GetComponent<TransformComponent>(back!.Value).MapUid, Is.EqualTo(there.MapUid));
+                Assert.That(ents.GetComponent<MetaDataComponent>(back.Value).EntityPaused, Is.False);
+                var after = Look(server, back.Value);
+                Assert.Multiple(() =>
+                {
+                    foreach (var (what, value) in before)
+                    {
+                        Assert.That(after.GetValueOrDefault(what), Is.EqualTo(value), what);
+                    }
+                });
+                server.CfgMan.SetCVar(WGShardCVars.Enabled, true);
+            });
+
+            // No place for them, and nothing of them is left.
+            over = false;
+            var end = WGUnpacked.Here;
+            var bodies = 0;
+            await server.WaitPost(() =>
+            {
+                bodies = ents.Count<HumanoidAppearanceComponent>();
+                shards.Unpack(parcel, "a parcel", _ => null, null, TimeSpan.Zero, (how, made) => (end, back, over) = (how, made, true));
+            });
+            await Until(pair, () => over, "it is given up");
+            await pair.RunTicksSync(5);
+            Assert.That((end, back, ents.Count<HumanoidAppearanceComponent>()), Is.EqualTo((WGUnpacked.NoPlace, (EntityUid?) null, bodies)));
+
+            // Until it is known whose they are, nobody can get at them. They turn out to be another server's.
+            over = false;
+            var whose = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            EntityUid? waiting = null;
+            await server.WaitPost(() => shards.Unpack(parcel, "a parcel", _ => there.GridCoords, body =>
+            {
+                waiting = body;
+                return whose.Task;
+            }, TimeSpan.Zero, (how, made) => (end, back, over) = (how, made, true)));
+            await Until(pair, () => waiting != null, "they are whole");
+            await pair.RunTicksSync(5);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That((over, ents.GetComponent<MetaDataComponent>(waiting!.Value).EntityPaused), Is.EqualTo((false, true)));
+                Assert.That(ents.GetComponent<TransformComponent>(waiting.Value).MapUid, Is.Not.EqualTo(there.MapUid));
+            });
+            whose.SetResult(false);
+            await Until(pair, () => over, "they are elsewhere");
+            await pair.RunTicksSync(5);
+            Assert.That((end, back, ents.Count<HumanoidAppearanceComponent>()), Is.EqualTo((WGUnpacked.Elsewhere, (EntityUid?) null, bodies)));
+        }
+
+        await Return(pair);
+    }
+
     /// <summary>One component that can't be written must not cost the body it is on.</summary>
     [Test]
     public async Task ABrokenComponentCostsOnlyItself()
@@ -657,6 +752,126 @@ public sealed class ShardPeopleTest
             Assert.That(Bodies(pair, one), Is.Empty, "the older file still had them");
             Assert.That(Bodies(pair, other), Has.Count.EqualTo(1));
         });
+        await Return(pair);
+    }
+
+    /// <summary>
+    /// Somebody goes to another server, comes back and dies, and this one crashes after each. The record of journeys says where they
+    /// are, whatever is in the file of their zone.
+    /// </summary>
+    [Test]
+    public async Task NoFileCountsForATraveller()
+    {
+        await using var pair = await Pair(connected: true);
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var shards = server.System<WGShardSystem>();
+        var minds = server.System<SharedMindSystem>();
+        var (read, write) = (shards.ReadInNoFile, shards.WriteArrivals);
+        var away = new HashSet<Guid>();
+        var settled = new Dictionary<Guid, WGJourneyEnd>();
+        shards.ReadInNoFile = () => System.Threading.Tasks.Task.FromResult(away.ToHashSet());
+        var answer = System.Threading.Tasks.Task.CompletedTask;
+        shards.WriteArrivals = async journeys =>
+        {
+            await answer;
+            lock (settled)
+            {
+                foreach (var (ended, how) in journeys)
+                {
+                    settled[ended] = how;
+                }
+            }
+        };
+
+        var user = server.ResolveDependency<IPlayerManager>().Sessions.Single().UserId;
+        var zone = await Zone(pair, 39);
+        EntityUid body = default;
+        await server.WaitPost(() =>
+        {
+            body = Person(pair, zone, "Human", 2, 2, 1f, 1f);
+            minds.TransferTo(minds.GetOrCreateMind(user), body, ghostCheckOverride: true, createGhost: false);
+        });
+        await Blink(pair, zone);
+        var number = ents.GetComponent<WGShardSleeperComponent>(body).Body;
+        Assert.That(shards.TryGetSleeper(user, out _), Is.True);
+
+        System.Threading.Tasks.Task<byte[]> packing = default!;
+        await server.WaitPost(() => packing = shards.Pack(body));
+        await Until(pair, () => packing.IsCompleted, "they are packed");
+        var parcel = await packing;
+        async System.Threading.Tasks.Task Leave()
+        {
+            await server.WaitPost(() =>
+            {
+                away.Add(number);
+                shards.Gone(user, number);
+                if (minds.TryGetMind(user, out var mind, out _))
+                    minds.WipeMind(mind.Value);
+                ents.DeleteEntity(body);
+            });
+        }
+
+        var journey = Guid.Empty;
+        async System.Threading.Tasks.Task Come()
+        {
+            journey = Guid.NewGuid();
+            EntityUid? back = null;
+            var over = false;
+            await server.WaitPost(() => shards.Unpack(parcel, "a parcel", _ => new EntityCoordinates(zone.Map!.Value, 2.5f, 2.5f), null, TimeSpan.Zero, (_, made) => (back, over) = (made, true)));
+            await Until(pair, () => over, "they are unpacked");
+            body = back!.Value;
+            Assert.That(ents.GetComponent<WGShardSleeperComponent>(body).Body, Is.EqualTo(number), "the number is theirs for good");
+            await server.WaitPost(() => shards.Came(body, journey));
+        }
+
+        async System.Threading.Tasks.Task Crash(int bodies, string why)
+        {
+            zone = (await Kill(pair))[zone.Id];
+            Assert.That((shards.CountPeople(zone), shards.TryGetSleeper(user, out _)), Is.EqualTo((bodies, bodies > 0)), why);
+            await Wake(pair, zone);
+            await server.WaitAssertion(() => Assert.That(Bodies(pair, zone), Has.Count.EqualTo(bodies), why));
+        }
+
+        await Leave();
+        Assert.That(shards.TryGetSleeper(user, out _), Is.False);
+        await Crash(0, "the file is from before they left");
+        await Come();
+        await Crash(0, "they came, but no file had them yet");
+        Assert.That(settled, Is.Empty);
+
+        await Come();
+        await Blink(pair, zone);
+        await Until(pair, () => settled.Count > 0, "it is written down");
+        Assert.That(settled, Is.EqualTo(new Dictionary<Guid, WGJourneyEnd> { [journey] = WGJourneyEnd.InFile }));
+        away.Clear();
+        await Crash(1, "the file has them now");
+
+        await server.WaitPost(() => body = Bodies(pair, zone).Single());
+        await Leave();
+        settled.Clear();
+        await Come();
+        await server.WaitPost(() => ents.DeleteEntity(body));
+        await Blink(pair, zone);
+        await Until(pair, () => settled.Count > 0, "it is written down");
+        Assert.That(settled, Is.EqualTo(new Dictionary<Guid, WGJourneyEnd> { [journey] = WGJourneyEnd.NoMore }), "they are no more");
+        await Crash(0, "and an older file doesn't bring them back");
+
+        // The database takes its time, and they have left, come again and been saved again before it has answered.
+        settled.Clear();
+        var slow = new System.Threading.Tasks.TaskCompletionSource();
+        answer = slow.Task;
+        await Come();
+        await Blink(pair, zone);
+        var first = journey;
+        await Leave();
+        await Come();
+        await Blink(pair, zone);
+        Assert.That(settled, Is.Empty);
+        slow.SetResult();
+        await Until(pair, () => settled.Count == 2, "both are written down");
+        Assert.That(settled, Is.EqualTo(new Dictionary<Guid, WGJourneyEnd> { [first] = WGJourneyEnd.InFile, [journey] = WGJourneyEnd.InFile }));
+        (shards.ReadInNoFile, shards.WriteArrivals) = (read, write);
         await Return(pair);
     }
 

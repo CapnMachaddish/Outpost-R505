@@ -33,11 +33,11 @@ public sealed partial class WGSideWriteGuard : DbCommandInterceptor
     };
 
     /// <summary>
-    /// What it does write: the banks it shares with the main server and what goes with them, and the zones on its own disk.
+    /// What it does write: the banks it shares with the main server and what goes with them, the zones on its own disk, and who walks over.
     /// </summary>
     public static readonly string[] Allowed =
     {
-        "profile.bank_balance", "wolfgate_bank_ledger", "wolfgate_shard", "wolfgate_side_mail", "wolfgate_side_total",
+        "profile.bank_balance", "wolfgate_bank_ledger", "wolfgate_crossing", "wolfgate_shard", "wolfgate_side_mail", "wolfgate_side_total",
         "wolfgate_side_wallet",
     };
 

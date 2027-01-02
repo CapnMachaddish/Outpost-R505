@@ -19,4 +19,7 @@ public enum WGGateState : byte
     Stirring,
 
     Open,
+
+    /// <summary>It leads off this server.</summary>
+    Away,
 }

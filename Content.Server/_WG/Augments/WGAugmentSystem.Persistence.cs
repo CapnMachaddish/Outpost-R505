@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._NF.CryoSleep;
+using Content.Server._WG.Crossing;
 using Content.Server.Chat.Managers;
 using Content.Server.Mind;
 using Content.Server.Preferences.Managers;
@@ -73,6 +74,7 @@ public sealed partial class WGAugmentSystem
         SubscribeLocalEvent<BodyComponent, CryosleepWakeUpEvent>(OnCryoWakeUp);
         SubscribeLocalEvent<BodyComponent, EntityTerminatingEvent>(OnSleepingBodyDeleted);
         SubscribeLocalEvent<RoundEndedEvent>(OnRoundEnded);
+        SubscribeLocalEvent<WGCrossingCameEvent>(OnCameOver);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             _played.Clear();
@@ -126,6 +128,23 @@ public sealed partial class WGAugmentSystem
 
         if (_preferences.GetPreferencesOrNull(user)?.Characters.GetValueOrDefault(slot.Slot) is HumanoidCharacterProfile stored)
             MarkPaid(mob, stored, new WGAugmentOwner(user, slot.Slot));
+    }
+
+    /// <summary>
+    /// Somebody is back from the other server, which was a sleep for their augments. From here on they can lose them again.
+    /// What the body came back without stays with the character, as nobody can tell whether it was ever in it.
+    /// </summary>
+    private void OnCameOver(ref WGCrossingCameEvent args)
+    {
+        Bio.SetSleeping(args.Body, false);
+        if (_side.IsSide
+            || _preferences.GetPreferencesOrNull(args.User) is not { SelectedCharacter: HumanoidCharacterProfile profile } prefs
+            || !_mind.TryGetMind(args.Body, out var mind, out _))
+            return;
+
+        var slot = prefs.SelectedCharacterIndex;
+        Track(args.User, new PlayedCharacter(slot, mind, args.Body, new(profile.Augments), new(profile.AugmentImplants)) { Unfitted = Unfitted(args.Body, profile) });
+        MarkPaid(args.Body, profile, new WGAugmentOwner(args.User, slot));
     }
 
     internal void Track(NetUserId user, PlayedCharacter character)

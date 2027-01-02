@@ -6,6 +6,7 @@ using Content.Client._WG.Augments.UI;
 using Content.Client.Lobby;
 using Content.Server._NF.CryoSleep;
 using Content.Server._WG.Augments;
+using Content.Server._WG.Crossing;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Augments;
 using Content.Shared.GameTicking;
@@ -202,6 +203,29 @@ public sealed class AugmentRespawnTest
             Assert.That(Stored().Augments, Is.Empty);
         });
         await Clean(mind, mob);
+
+        // Back from the other server in the body they were unpacked with. It is theirs like the one they left in, so dead at
+        // the end it costs them the eyes.
+        (mind, mob, played) = await Spawn();
+        EntityUid back = default;
+        await server.WaitPost(() =>
+        {
+            entities.EventBus.RaiseLocalEvent(mob, new CryosleepBeforeMindRemovedEvent(mob, userId), true);
+            back = Body();
+            minds.TransferTo(mind, back);
+            entities.DeleteEntity(mob);
+        });
+        await Run(augments.SaveAllAtRoundEnd);
+        await server.WaitAssertion(() => Assert.That(Stored().AugmentUnlocks, Is.EquivalentTo(new[] { eyes }), "Leaving for the other server cost the eyes."));
+        await server.WaitPost(() =>
+        {
+            var came = new WGCrossingCameEvent(back, userId, "WGSurfaceMerak", false);
+            entities.EventBus.RaiseEvent(EventSource.Local, ref came);
+            mobState.ChangeMobState(back, MobState.Dead);
+        });
+        await Run(augments.SaveAllAtRoundEnd);
+        await server.WaitAssertion(() => Assert.That(Stored().AugmentUnlocks, Is.Empty, "A character that came back and died kept its eyes."));
+        await Clean(mind, back);
 
         // Alive in a clone with copies of the eyes: everything is gone too.
         (mind, mob, played) = await Spawn();

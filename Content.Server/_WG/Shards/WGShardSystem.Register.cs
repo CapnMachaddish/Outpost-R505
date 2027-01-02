@@ -61,6 +61,7 @@ public sealed partial class WGShardSystem
             try
             {
                 _server = (await _entry.ServerEntity).Id;
+                await ReadJourneys();
                 await TakeOver(await _db.GetShardsAsync(_server));
                 Listed = true;
                 NoteRound();
@@ -302,6 +303,11 @@ public sealed partial class WGShardSystem
                 throw new InvalidOperationException("The list of zones could not be changed, so the last files still count.", listing.Exception);
         }
 
+        // An older file that is put back has nobody who came since.
+        var written = listed.FindAll(change => change.IsNew);
+        if (written.Count > 0)
+            Settle(written.SelectMany(change => change.Shard.People.GetValueOrDefault(change.Files[^1], NoPeople).Keys).ToHashSet());
+
         foreach (var (shard, files, spare, isNew) in changes)
         {
             var before = PeopleOnDisk(shard).Keys.ToList();
@@ -506,6 +512,8 @@ public sealed partial class WGShardSystem
             Log.Error($"{shard} is still on the list and will be back if the server stops now: {shard.Listing.Exception?.GetBaseException().Message}");
         }
 
+        SendBack();
+        FinishSettling();
         if (_enabled)
             WriteClock();
     }
@@ -582,6 +590,11 @@ public sealed partial class WGShardSystem
         _returning.Clear();
         _early.Clear();
         _unlisting.Clear();
+        _settlingTask.ContinueWith(_ => { }).Wait();
+        _settlingTask = Task.CompletedTask;
+        _inNoFile.Clear();
+        _arrived.Clear();
+        _unsettled.Clear();
         _reading = null;
         Listed = false;
     }

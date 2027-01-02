@@ -1,6 +1,7 @@
 using Content.Server._NF.Shuttles.Components;
 using Content.Server.Station.Components;
 using Content.Shared.Station.Components;
+using Robust.Shared.Network;
 
 namespace Content.Server._NF.CryoSleep;
 
@@ -33,5 +34,13 @@ public sealed partial class CryoSleepSystem
             _stationJobs.TryAdjustJobSlot(station, held, 1, clamp: true);
             return;
         }
+    }
+
+    /// <summary>Gives back the job of somebody who leaves the round for good, body and all, as when they go to sleep.</summary>
+    public void WgGiveBackJob(EntityUid body, NetUserId user)
+    {
+        WgReopenMindlessJob(body);
+        if (TryComp<PlayerJobComponent>(body, out var job) && job.SpawnStation is { } station && TryComp<StationJobsComponent>(station, out var jobs))
+            _stationJobs.TryRemovePlayerJobs(station, user, jobs);
     }
 }

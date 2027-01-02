@@ -81,6 +81,8 @@ public sealed partial class WGShardSystem : EntitySystem
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevel);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         WriteRows = rows => _db.SetShardsAsync(rows);
+        ReadInNoFile = () => _db.InNoFile();
+        WriteArrivals = journeys => _db.SettleArrivals(journeys);
         InitializeSleepers();
         InitializeTies();
         if (_enabled)
@@ -123,6 +125,7 @@ public sealed partial class WGShardSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        RunParcels();
         if (!_enabled)
             return;
 
@@ -130,6 +133,7 @@ public sealed partial class WGShardSystem : EntitySystem
             _reading ??= ReadRegister();
 
         UnlistAgain();
+        WriteSettled();
         RunJobs();
         RefitLate();
         LetReturn();

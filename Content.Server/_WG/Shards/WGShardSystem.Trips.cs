@@ -438,9 +438,7 @@ public sealed partial class WGShardSystem
         yield return default;
         var cost = Count(shard, WGShardPhase.Load);
         SetState(shard, WGShardState.Building);
-        _migrations.WGTryGetMigrations(out var migrations);
-        var aliases = _proto.EnumeratePrototypes<TileAliasPrototype>().ToDictionary(alias => alias.ID, alias => alias.Target);
-        var cleaner = new WGShardCleaner(_proto, _tiles, _components, migrations ?? new List<MappingDataNode>(), aliases);
+        var cleaner = Cleaner();
         var saved = _store.Read(shard.Id, shard.File!);
         var reading = Task.Run(() =>
         {
