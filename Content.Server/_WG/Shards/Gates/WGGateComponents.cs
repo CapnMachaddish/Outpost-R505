@@ -20,6 +20,14 @@ public sealed partial class WGGateComponent : Component
 
     [ViewVariables]
     public WGGateState State;
+
+    /// <summary>The colour it shines in when it leads off this server.</summary>
+    [DataField]
+    public Color AwayLight = Color.FromHex("#7FD4FF");
+
+    /// <summary>The colour it has otherwise.</summary>
+    [ViewVariables]
+    public Color? Light;
 }
 
 /// <summary>On the map of a zone: what is behind its gates, for as long as the zone stays as it is.</summary>
@@ -52,4 +60,16 @@ public record struct WGGateLeadsEvent(EntityUid Who, WGShard From, bool Marked)
 
     /// <summary>Where they come out. Left empty, it is the far side of the zone.</summary>
     public EntityCoordinates? Where;
+
+    /// <summary>Which of its zone's gates it is.</summary>
+    public int Index;
+
+    public EntityUid Gate;
+
+    /// <summary>Set if it leads this person off the server. Then <see cref="WGGateAwayEvent"/> is raised for as long as they stand in it.</summary>
+    public bool Away;
 }
+
+/// <summary>Somebody stands in a gate that leads off this server.</summary>
+[ByRefEvent]
+public readonly record struct WGGateAwayEvent(EntityUid Who, EntityUid Gate, WGShard From, int Index);

@@ -37,6 +37,7 @@
           Dark: { color: "#6E6E78" }
           Stirring: { color: "#A79E92" }
           Open: { color: "#FFFFFF" }
+          Away: { color: "#A8E1FF" }
   - type: PointLight
     enabled: false
     radius: 4

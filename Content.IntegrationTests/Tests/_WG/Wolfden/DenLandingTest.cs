@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.Shards;
+using Content.Server._WG.Crossing;
 using Content.Server._WG.PlanetCities;
 using Content.Server._WG.Shards;
 using Content.Server._WG.Shards.Gates;
@@ -119,6 +120,27 @@ public sealed class DenLandingTest
             Assert.That(landings.Ready("WGDenLandingAsclepiu")?.Id, Is.Not.Null.And.Not.EqualTo(place), "each planet has its own");
         });
         await Until(() => shards.Shards.All(shard => !shard.Busy), "nothing is being made");
+
+        // Whoever walks over from Merak on Wolfgate comes out here too. Whoever set out from here and never got there is back on the spot.
+        await server.WaitAssertion(() =>
+        {
+            EntityCoordinates? Where(string planet, bool home)
+            {
+                var ev = new WGCrossingArrivalEvent(one, planet, home, first);
+                ents.EventBus.RaiseEvent(EventSource.Local, ref ev);
+                return ev.Where;
+            }
+
+            var map = MapOf(first)!.Value;
+            var arrival = ents.GetComponent<WGDenLandingComponent>(map).Arrival;
+            Assert.That(Where("WGSurfaceMerak", false), Is.EqualTo((EntityCoordinates?) new EntityCoordinates(map, arrival + new System.Numerics.Vector2(0.5f, 0.5f))));
+            Assert.That(Where("WGSurfaceAsclepiu", false)?.EntityId, Is.Not.Null.And.Not.EqualTo(map));
+
+            var spot = new MapCoordinates(5.5f, 6.5f, ents.GetComponent<TransformComponent>(first).MapID);
+            var left = new WGCrossingLeavingEvent(first, spot);
+            ents.EventBus.RaiseEvent(EventSource.Local, ref left);
+            Assert.That(Where("WGSurfaceAsclepiu", true), Is.EqualTo((EntityCoordinates?) new EntityCoordinates(map, spot.Position)));
+        });
 
         // It goes to disk while nobody is there. Whoever comes next finds the arch again.
         int Dark(WGShard zone)

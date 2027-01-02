@@ -71,6 +71,12 @@ public sealed partial class WGSideServerManager
     /// <summary>Whether the database is shared at all.</summary>
     public bool Active => Role != WGSideRole.Off;
 
+    /// <summary>The number the database has for this server. Null before it is known, or where the database isn't shared.</summary>
+    public int? ServerId => _identity?.ServerId;
+
+    /// <summary>Whether the database has been told who this server is. Before that it can't say what concerns this one alone.</summary>
+    public bool Known => !Active || _identity != null;
+
     /// <summary>
     /// Whether this is a side server, where nothing of value but money can be saved. Whatever takes money for something
     /// that is saved, or hands out something that was saved, asks this first.

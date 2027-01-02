@@ -23,4 +23,5 @@ public static class WolfgateAdminCommands
     public const string SecondChance = "secondchance";
     public const string Shard = "wgshard";
     public const string Den = "wgden";
+    public const string Crossing = "wgcrossing";
 }

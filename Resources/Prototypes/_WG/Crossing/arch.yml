@@ -1,0 +1,28 @@
+# The way to the other server, on the open ground of a planet. Dark while there is no room over there.
+
+- type: entity
+  parent: WGGateBase
+  id: WGCrossingArch
+  name: dark arch
+  description: An arch of old stone.
+  components:
+  - type: WGCrossingArch
+  - type: Sprite
+    sprite: ADT/Structures/Specific/necropolis_gate.rsi
+    noRot: true
+    offset: 0,0.9
+    drawdepth: Effects
+    layers:
+    - state: gate_open
+      map: [ "base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.WGGateVisuals.State:
+        base:
+          Dark: { color: "#55555E" }
+          Away: { color: "#A8E1FF" }
+  - type: PointLight
+    enabled: false
+    radius: 5
+    energy: 1.2
+    color: "#7FD4FF"

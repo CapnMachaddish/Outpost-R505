@@ -35,7 +35,7 @@ public sealed partial class WGShardSystem
     private Job? _practice;
     private int _turn;
 
-    private double Budget => _hurry ? HurrySliceMs : Ready ? _sliceMs : PracticeSliceMs;
+    private double Budget => _hurry ? HurrySliceMs : Ready || !_enabled ? _sliceMs : PracticeSliceMs;
 
     /// <summary>Whether this tick's time for zones is used up.</summary>
     private bool Spent => _tick.Elapsed.TotalMilliseconds >= Budget;

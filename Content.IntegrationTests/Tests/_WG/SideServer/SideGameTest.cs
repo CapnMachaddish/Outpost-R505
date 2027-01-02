@@ -31,7 +31,7 @@ public sealed class SideGameTest
     private const int Start = 10000;
 
     /// <summary>The game's server given a role, as if it had started with it. Undone when disposed.</summary>
-    private sealed class InRole : IAsyncDisposable
+    internal sealed class InRole : IAsyncDisposable
     {
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
         private readonly TestPair _pair;
@@ -115,7 +115,7 @@ public sealed class SideGameTest
         }
     }
 
-    private static async Task<(TestPair Pair, EntityUid Body)> Player()
+    internal static async Task<(TestPair Pair, EntityUid Body)> Player()
     {
         var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;

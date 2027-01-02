@@ -85,6 +85,7 @@ namespace Content.Server.Database
         // WOLFGATE(SideServer) START: two game servers on one database
         public DbSet<WolfgateSideServer> WolfgateSideServer { get; set; } = null!;
         public DbSet<WolfgateAccountLease> WolfgateAccountLease { get; set; } = null!;
+        public DbSet<WolfgateCrossing> WolfgateCrossing { get; set; } = null!; // WOLFGATE(Crossing): people on their way between two servers
         public DbSet<WolfgateSideMail> WolfgateSideMail { get; set; } = null!;
         public DbSet<WolfgateSideTotal> WolfgateSideTotal { get; set; } = null!;
         public DbSet<WolfgateSideWallet> WolfgateSideWallet { get; set; } = null!;
@@ -677,6 +678,11 @@ namespace Content.Server.Database
             // WOLFGATE(Shards) START: a server reads all of its own zones when it starts
             modelBuilder.Entity<WolfgateShard>()
                 .HasIndex(s => s.ServerId);
+            // WOLFGATE END
+
+            // WOLFGATE(Crossing) START: looked up for each player who joins
+            modelBuilder.Entity<WolfgateCrossing>()
+                .HasIndex(c => c.UserId);
             // WOLFGATE END
 
             // WOLFGATE(Dials) START: one value for each dial of a server, and its history by server
@@ -2793,6 +2799,60 @@ namespace Content.Server.Database
 
         /// <summary>Until when it counts as running. Null once it has stopped.</summary>
         public DateTime? AliveUntil { get; set; }
+
+        // WOLFGATE(Crossing): whether there is room on it, and where it is
+        public int Players { get; set; }
+
+        /// <summary>How many it takes. 0 if nobody can come over now.</summary>
+        public int Cap { get; set; }
+
+        /// <summary>What a client connects to, such as ss14://example.com:1212.</summary>
+        [MaxLength(256)]
+        public string? Address { get; set; }
+    }
+
+    // WOLFGATE(Crossing): people on their way between two servers
+    /// <summary>Somebody who walked from one server to the other, with all they took along.</summary>
+    public class WolfgateCrossing
+    {
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.None)]
+        public Guid Id { get; set; }
+
+        public Guid UserId { get; set; }
+
+        /// <summary>The character. Its profile may be deleted since.</summary>
+        public int ProfileId { get; set; }
+
+        public int FromServerId { get; set; }
+
+        /// <summary>WGSideRole of the server they are on their way to.</summary>
+        public int ToRole { get; set; }
+
+        /// <summary>The planet they left from and come out on.</summary>
+        [Required, MaxLength(64)]
+        public string Planet { get; set; } = "";
+
+        /// <summary>The number of their body. A file from before this still has that body, and it no longer counts there.</summary>
+        public Guid Body { get; set; }
+
+        /// <summary>The body and what it wears and carries, packed.</summary>
+        [Required]
+        public byte[] Data { get; set; } = Array.Empty<byte>();
+
+        public DateTime LeftAt { get; set; }
+
+        /// <summary>When they were unpacked last, where, and by which run of that server. Here again if they never got over.</summary>
+        public DateTime? ArrivedAt { get; set; }
+
+        public int? ArrivedServerId { get; set; }
+
+        public Guid? ArrivedInstance { get; set; }
+
+        /// <summary>
+        /// When the other server had them in a file of its own, or has nothing to keep of them beyond the round. Until then a
+        /// crash there would lose them, so the next run unpacks them again.
+        /// </summary>
+        public DateTime? SettledAt { get; set; }
     }
 
     /// <summary>The server that holds an account. Only that one writes the account's characters.</summary>

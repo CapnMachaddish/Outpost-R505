@@ -2995,6 +2995,71 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("wolfgate_contract_story", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateCrossing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wolfgate_crossing_id");
+
+                    b.Property<DateTime?>("ArrivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrived_at");
+
+                    b.Property<Guid?>("ArrivedInstance")
+                        .HasColumnType("uuid")
+                        .HasColumnName("arrived_instance");
+
+                    b.Property<int?>("ArrivedServerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("arrived_server_id");
+
+                    b.Property<Guid>("Body")
+                        .HasColumnType("uuid")
+                        .HasColumnName("body");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("data");
+
+                    b.Property<int>("FromServerId")
+                        .HasColumnType("integer")
+                        .HasColumnName("from_server_id");
+
+                    b.Property<DateTime>("LeftAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("left_at");
+
+                    b.Property<string>("Planet")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("planet");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("integer")
+                        .HasColumnName("profile_id");
+
+                    b.Property<DateTime?>("SettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("settled_at");
+
+                    b.Property<int>("ToRole")
+                        .HasColumnType("integer")
+                        .HasColumnName("to_role");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_crossing");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("wolfgate_crossing", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateCustomMarking", b =>
                 {
                     b.Property<int>("Id")
@@ -4517,13 +4582,26 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("server_id");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("address");
+
                     b.Property<DateTime?>("AliveUntil")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("alive_until");
 
+                    b.Property<int>("Cap")
+                        .HasColumnType("integer")
+                        .HasColumnName("cap");
+
                     b.Property<Guid>("Instance")
                         .HasColumnType("uuid")
                         .HasColumnName("instance");
+
+                    b.Property<int>("Players")
+                        .HasColumnType("integer")
+                        .HasColumnName("players");
 
                     b.Property<int>("Role")
                         .HasColumnType("integer")

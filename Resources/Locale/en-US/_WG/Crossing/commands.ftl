@@ -1,0 +1,12 @@
+cmd-wgcrossing-desc = Show how the other server is doing, put up an arch to it where you stand, or go there.
+cmd-wgcrossing-help = Usage: { $command } <show | arch <planet> | go <planet>>
+cmd-wgcrossing-invalid-args = Expected one of: show, arch <planet>, go <planet>.
+cmd-wgcrossing-there = The other server has { $players } of { $cap } players, and { $coming } on their way. Address: { $address }
+cmd-wgcrossing-down = The other server is down, or this one shares its database with none.
+cmd-wgcrossing-no-address = none
+cmd-wgcrossing-open = People can go there.
+cmd-wgcrossing-closed = Nobody can go there at the moment.
+cmd-wgcrossing-no-planet = There is no crossing from { $planet }.
+cmd-wgcrossing-no-body = You need a body for that.
+cmd-wgcrossing-hint-sub = <show|arch|go>
+cmd-wgcrossing-hint-planet = <planet>

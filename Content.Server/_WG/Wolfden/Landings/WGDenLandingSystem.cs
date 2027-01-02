@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Crossing;
 using Content.Server._WG.Shards;
 using Content.Server._WG.Shards.Load;
 using Content.Shared._WG.Wolfden;
@@ -47,6 +48,7 @@ public sealed partial class WGDenLandingSystem : EntitySystem
     /// <summary>Players on their way, and where to.</summary>
     private readonly Dictionary<ICommonSession, ProtoId<WGDenLandingPrototype>> _bound = new();
 
+
     private TimeSpan _nextLook;
     private bool _enabled;
 
@@ -59,6 +61,9 @@ public sealed partial class WGDenLandingSystem : EntitySystem
             _now.Clear();
             _bound.Clear();
         });
+        SubscribeLocalEvent<WGCrossingLeavingEvent>(OnLeaving);
+        SubscribeLocalEvent<WGCrossingArrivalEvent>(OnArrival);
+        SubscribeLocalEvent<WGCrossingCameEvent>(OnCame);
     }
 
     /// <summary>The landing zone of a planet, made or woken if need be. Null if the server has too much to do for a new one.</summary>
@@ -79,6 +84,56 @@ public sealed partial class WGDenLandingSystem : EntitySystem
             return null;
 
         return _now[landing] = _shards.Create(kind, _random.Next(1, int.MaxValue));
+    }
+
+    /// <summary>Their body keeps where they were, as the server may have restarted before they turn round.</summary>
+    private void OnLeaving(ref WGCrossingLeavingEvent args)
+    {
+        if (!_enabled || !_maps.TryGetMap(args.From.MapId, out var map) || !_shards.TryGetShard(map.Value, out var zone))
+            return;
+
+        var spot = EnsureComp<WGDenSpotComponent>(args.Body);
+        spot.Zone = zone.Id;
+        spot.At = args.From.Position;
+    }
+
+    /// <summary>Whoever comes from Wolfgate comes out in the landing zone of the planet they left.</summary>
+    private void OnArrival(ref WGCrossingArrivalEvent args)
+    {
+        if (!_enabled || args.Where != null)
+            return;
+
+        // Right after a start nobody knows yet which zones there are.
+        if (!_shards.Ready || !_shards.Listed)
+            return;
+
+        if (args.Home && TryComp<WGDenSpotComponent>(args.Body, out var spot) && _shards.TryGetShard(spot.Zone, out var zone)
+            && zone is { Goal: not WGShardGoal.Gone } and not { State: WGShardState.Stored, Fault: not null })
+        {
+            _shards.Wake(zone);
+            if (_shards.IsOpen(zone))
+                args.Where = new EntityCoordinates(zone.Map!.Value, spot.At);
+            return;
+        }
+
+        // A planet without a landing zone may have been one that had one when they left.
+        var planet = args.Planet;
+        var landings = _proto.EnumeratePrototypes<WGDenLandingPrototype>().OrderBy(one => one.ID, StringComparer.Ordinal).ToList();
+        if ((landings.Find(one => one.Planet.Id == planet) ?? landings.FirstOrDefault()) is { } landing
+            && Ready(landing.ID) is { } there && _shards.IsOpen(there))
+            args.Where = Arrival(there.Map!.Value, landing.ID);
+    }
+
+    private void OnCame(ref WGCrossingCameEvent args)
+    {
+        RemComp<WGDenSpotComponent>(args.Body);
+        if (!args.Home && Transform(args.Body).MapUid is { } map && TryComp<WGDenLandingComponent>(map, out var landing))
+            Welcome(args.Body, landing.Landing);
+    }
+
+    private void Welcome(EntityUid who, ProtoId<WGDenLandingPrototype> landing)
+    {
+        _popup.PopupEntity(Loc.GetString("wg-den-landing-arrived", ("planet", Loc.GetString(_proto.Index(landing).Name))), who, who, PopupType.Large);
     }
 
     /// <summary>Sends a player to the landing zone of a planet as soon as it is there. False if it can't be.</summary>
@@ -119,7 +174,7 @@ public sealed partial class WGDenLandingSystem : EntitySystem
                 continue;
 
             _bound.Remove(player);
-            _popup.PopupEntity(Loc.GetString("wg-den-landing-arrived", ("planet", Loc.GetString(_proto.Index(landing).Name))), who, who, PopupType.Large);
+            Welcome(who, landing);
         }
     }
 

@@ -1,4 +1,5 @@
 using Content.Server._WG.Shards;
+using Content.Shared._WG.Planets;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Wolfden.Landings;
@@ -13,6 +14,10 @@ public sealed partial class WGDenLandingPrototype : IPrototype
     /// <summary>The name of the planet.</summary>
     [DataField(required: true)]
     public LocId Name;
+
+    /// <summary>The planet on Wolfgate.</summary>
+    [DataField(required: true)]
+    public ProtoId<WGPlanetSurfacePrototype> Planet;
 
     [DataField(required: true)]
     public ProtoId<WGShardKindPrototype> Kind;
