@@ -58,6 +58,7 @@ public sealed partial class WGDenHomeSystem : EntitySystem
         base.Initialize();
         Subs.CVar(_cfg, WGDenCVars.Enabled, value => _enabled = value, true);
         SubscribeLocalEvent<WGShardCrossedEvent>(OnCrossed);
+        InitializePeople();
     }
 
     /// <summary>What a zone is as a home, if it is one.</summary>
@@ -74,10 +75,10 @@ public sealed partial class WGDenHomeSystem : EntitySystem
         return home != null;
     }
 
-    /// <summary>The home of a player, on disk or not. Null if they have none yet.</summary>
+    /// <summary>A player's own home, on disk or not. Null if they have none yet.</summary>
     public WGShard? HomeOf(NetUserId user)
     {
-        return _shards.Shards.Where(shard => shard.Goal != WGShardGoal.Gone && TryGetHome(shard, out var home) && home.Owner == user.UserId)
+        return _shards.Shards.Where(shard => shard.Goal != WGShardGoal.Gone && TryGetHome(shard, out var home) && !home.Shared && home.Owner == user.UserId)
             .MaxBy(shard => TryGetHome(shard, out var home) ? home.Visited : default);
     }
 
@@ -103,21 +104,27 @@ public sealed partial class WGDenHomeSystem : EntitySystem
     }
 
     /// <summary>Makes a home for a player. Null if the server has too much to do for a new one, or isn't ready.</summary>
-    public WGShard? Settle(NetUserId user, ProtoId<WGLandShapePrototype>? shape = null)
+    /// <param name="shared">The name of a home for several. Left empty, it is the player's own.</param>
+    public WGShard? Settle(NetUserId user, ProtoId<WGLandShapePrototype>? shape = null, string? shared = null)
     {
         if (!_enabled || !_shards.Ready || !_shards.Listed || !_load.MayMake(HomeKind))
             return null;
 
-        var made = new WGDenHome { Owner = user.UserId, Shape = shape?.Id ?? _random.Pick(Shapes()).ID, Due = NextDue(), Visited = DateTime.UtcNow };
+        var name = _players.TryGetSessionById(user, out var session) ? session.Name : "";
+        var made = new WGDenHome { Owner = user.UserId, OwnerName = name, Shared = shared != null, Name = shared ?? "", Shape = shape?.Id ?? _random.Pick(Shapes()).ID, Due = NextDue(), Visited = DateTime.UtcNow };
         var shard = _shards.Create(HomeKind, _random.Next(1, int.MaxValue), made.Write());
         Log.Info($"A new home for {user}: {shard}, {made.Shape}.");
+        ShowAnew();
         return shard;
     }
 
     private void OnCrossed(ref WGShardCrossedEvent args)
     {
-        if (TryGetHome(args.To, out var home))
-            _shards.SetNote(args.To, (home with { Visited = DateTime.UtcNow }).Write());
+        if (!TryGetHome(args.To, out var home))
+            return;
+
+        var name = TryComp<ActorComponent>(args.Who, out var actor) && actor.PlayerSession.UserId == home.Owner ? actor.PlayerSession.Name : home.OwnerName;
+        _shards.SetNote(args.To, (home with { Visited = DateTime.UtcNow, OwnerName = name }).Write());
     }
 
     public override void Update(float frameTime)
@@ -163,7 +170,7 @@ public sealed partial class WGDenHomeSystem : EntitySystem
     /// <summary>Makes somebody's home ready, and takes them there once they are over the edge.</summary>
     private void LeadHome(EntityUid who, ICommonSession player, bool over)
     {
-        var home = HomeOf(player.UserId);
+        var home = HeadOf(player.UserId);
         if (home == null && (home = Settle(player.UserId)) == null)
         {
             if (over)

@@ -1,5 +1,6 @@
 using Content.Server._WG.Shards;
 using Content.Server._WG.Shards.Gates;
+using Content.Server._WG.Wolfden.Homes;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
@@ -48,7 +49,7 @@ public sealed partial class WGDenSystem
             return;
         }
 
-        if (Twin(args.Who) is { } pair && Holder(pair, args.From) is { } there)
+        if (Twin(args.Who) is { } pair && Holder(pair, args.From, args.Who) is { } there)
             args.To = there;
     }
 
@@ -81,7 +82,7 @@ public sealed partial class WGDenSystem
     /// The zone in which somebody has the other half of a pair in hand or on them. It has to be one that takes strangers in, and not the one
     /// that is being left.
     /// </summary>
-    private WGShard? Holder(Guid pair, WGShard from)
+    private WGShard? Holder(Guid pair, WGShard from, EntityUid who)
     {
         var query = EntityQueryEnumerator<WGDenTwinComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var twin, out var xform))
@@ -90,7 +91,7 @@ public sealed partial class WGDenSystem
                 && xform.MapUid is { } map
                 && _shards.TryGetShard(map, out var there)
                 && there != from
-                && _proto.Index(there.Kind).Meet
+                && (_proto.Index(there.Kind).Meet || TryComp<ActorComponent>(who, out var actor) && EntityManager.System<WGDenHomeSystem>().MayEnter(there, actor.PlayerSession.UserId))
                 && HasComp<ActorComponent>(xform.ParentUid)
                 && HasOnThem(xform.ParentUid).Contains(uid))
                 return there;

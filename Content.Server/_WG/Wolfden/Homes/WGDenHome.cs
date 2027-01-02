@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Content.Server._WG.Shapes;
 using Content.Server._WG.Shards;
+using Content.Shared._WG.Wolfden.Homes;
 using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 
@@ -11,6 +12,27 @@ public sealed record WGDenHome
 {
     /// <summary>The player it belongs to.</summary>
     public Guid Owner { get; init; }
+
+    /// <summary>The owner's name when it was last seen, for lists.</summary>
+    public string OwnerName { get; init; } = "";
+
+    /// <summary>Whether it is one for a group. Everybody has one of their own beside it.</summary>
+    public bool Shared { get; init; }
+
+    /// <summary>What it is called. A home of one's own has no name.</summary>
+    public string Name { get; init; } = "";
+
+    public WGDenDoor Door { get; init; } = WGDenDoor.Closed;
+
+    /// <summary>What lets somebody in where the door asks for a code.</summary>
+    public string Code { get; init; } = "";
+
+    /// <summary>Who lives there beside the owner.</summary>
+    public Dictionary<Guid, WGDenMember> Members { get; init; } = new();
+
+    /// <summary>Who has asked to live there, and who was invited, with their names.</summary>
+    public Dictionary<Guid, string> Asked { get; init; } = new();
+    public Dictionary<Guid, string> Invited { get; init; } = new();
 
     /// <summary>The shape of its land (<c>wgLandShape</c>).</summary>
     public string Shape { get; init; } = "";
@@ -42,6 +64,9 @@ public sealed record WGDenHome
         }
     }
 }
+
+/// <summary>Somebody who lives in a home that isn't theirs.</summary>
+public sealed record WGDenMember(string Name, WGDenRank Rank);
 
 /// <summary>What is laid where the land of a shape ends. Shapes with something around them that isn't here can't be had.</summary>
 [Prototype("wgDenOutside")]

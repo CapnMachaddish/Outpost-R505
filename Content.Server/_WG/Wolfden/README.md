@@ -23,6 +23,8 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - **Homes** (`Homes`, `homes.yml`): a zone for each player, made the first time they walk up to the edge of the hub. Whoever walks over the edge comes home. The
   land has the outline of a `wgLandShape`; a `wgDenOutside` says what lies around it. Whose it is stands in the zone's note. Rollback: a home goes back
   with its zone.
+- **Shared homes**: everybody can live in one beside their own, with up to 12 people. The owner sets the door (`WGDenDoor`) and who is a keeper; keepers let
+  people in. `WGDenHomeRules` has all the rules. The window opens at the stone in the hub, and there one picks the home the edge leads to.
 - **The reset**: after `wg.den.reset_hours` the land around the core of a home (36 by 36 tiles) is made anew, when somebody comes home and nobody is there.
   They choose its shape. The core stays where it is; whoever sleeps outside of it is laid at its edge, and everything else there goes. The home is saved
   before and after (`WGShardSystem.Renew`).
@@ -46,8 +48,11 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 ### Server
 
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHome.cs`](Homes/WGDenHome.cs)
+- [`Content.Server/_WG/Wolfden/Homes/WGDenHomeRules.cs`](Homes/WGDenHomeRules.cs)
+- [`Content.Server/_WG/Wolfden/Homes/WGDenHomesEui.cs`](Homes/WGDenHomesEui.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSource.cs`](Homes/WGDenHomeSource.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.cs`](Homes/WGDenHomeSystem.cs)
+- [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.People.cs`](Homes/WGDenHomeSystem.People.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.Reset.cs`](Homes/WGDenHomeSystem.Reset.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenLandEui.cs`](Homes/WGDenLandEui.cs)
 - [`Content.Server/_WG/Wolfden/WGDenCommand.cs`](WGDenCommand.cs)
@@ -62,6 +67,8 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 
 ### Shared
 
+- [`Content.Shared/_WG/Wolfden/Homes/WGDenDoor.cs`](../../../Content.Shared/_WG/Wolfden/Homes/WGDenDoor.cs)
+- [`Content.Shared/_WG/Wolfden/Homes/WGDenHomesMessages.cs`](../../../Content.Shared/_WG/Wolfden/Homes/WGDenHomesMessages.cs)
 - [`Content.Shared/_WG/Wolfden/Homes/WGDenLandMessages.cs`](../../../Content.Shared/_WG/Wolfden/Homes/WGDenLandMessages.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenCVars.cs`](../../../Content.Shared/_WG/Wolfden/WGDenCVars.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenRespectComponent.cs`](../../../Content.Shared/_WG/Wolfden/WGDenRespectComponent.cs)
@@ -71,10 +78,13 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 
 ### Client
 
+- [`Content.Client/_WG/Wolfden/Homes/WGDenHomesEui.cs`](../../../Content.Client/_WG/Wolfden/Homes/WGDenHomesEui.cs)
+- [`Content.Client/_WG/Wolfden/Homes/WGDenHomesWindow.cs`](../../../Content.Client/_WG/Wolfden/Homes/WGDenHomesWindow.cs)
 - [`Content.Client/_WG/Wolfden/Homes/WGDenLandEui.cs`](../../../Content.Client/_WG/Wolfden/Homes/WGDenLandEui.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs)
 
