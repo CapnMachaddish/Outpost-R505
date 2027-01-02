@@ -1,0 +1,16 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              Orientation="Vertical"
+              SeparationOverride="4">
+    <BoxContainer Orientation="Horizontal">
+        <Label Text="{Loc 'wg-ad-broadcast-heading'}" StyleClasses="LabelSubText" HorizontalExpand="True"/>
+        <CheckBox Name="BlockAdsBox" Text="{Loc 'wg-ad-block-ads'}" ToolTip="{Loc 'wg-ad-block-ads-tooltip'}"/>
+    </BoxContainer>
+    <PanelContainer StyleClasses="AngleRect" VerticalExpand="True">
+        <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+            <BoxContainer Orientation="Vertical">
+                <BoxContainer Name="Entries" Orientation="Vertical" SeparationOverride="4"/>
+                <Label Name="EmptyLabel" Text="{Loc 'wg-ad-broadcast-none'}" StyleClasses="LabelSubText" Align="Center" Margin="0 12"/>
+            </BoxContainer>
+        </ScrollContainer>
+    </PanelContainer>
+</BoxContainer>

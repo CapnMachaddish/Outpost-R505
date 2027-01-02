@@ -1,0 +1,281 @@
+# The city's shops: shelves that run out and fill up again, and keepers who buy what the city is short of. Nothing costs less
+# than twice what it appraises for, and nobody pays more than half of that, so no shop feeds another.
+
+- type: traderDialogue
+  id: WGDenKeeperDialogue
+  greeting: wg-den-keeper-greeting
+  farewell: wg-den-keeper-farewell
+  options:
+  - prompt: wg-den-keeper-prompt-shop
+    response: wg-den-keeper-response-shop
+    action: OpenShop
+  - prompt: wg-den-keeper-prompt-sell
+    response: wg-den-keeper-response-sell
+    action: SellGoods
+
+- type: entity
+  abstract: true
+  parent: WGBaseTrader
+  id: WGDenKeeperBase
+  name: shopkeeper
+  description: Keeps a shop in town.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RandomHumanoidAppearance
+    randomizeName: true
+  - type: Trader
+    dialogue: WGDenKeeperDialogue
+  - type: TraderShelf
+
+- type: entity
+  abstract: true
+  parent: VendingMachineAmmo
+  id: WGDenStockBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VendingMachine
+    pack: WGTraderDenGeneralInventory
+    requiresCash: true
+  - type: MarketModifier
+    mod: 2
+
+- type: entity
+  parent: WGDenKeeperBase
+  id: WGDenKeeperGeneral
+  suffix: General
+  components:
+  - type: Loadout
+    prototypes: [ WGCityResidentGearCargo ]
+  - type: TraderShop
+    vendors: [ WGDenStockGeneral ]
+  - type: TraderBuyer
+    wants:
+    - name: wg-den-want-materials
+      most: 60
+      whitelist:
+        tags: [ RawMaterial ]
+
+- type: entity
+  parent: WGDenStockBase
+  id: WGDenStockGeneral
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VendingMachine
+    pack: WGTraderDenGeneralInventory
+    requiresCash: true
+
+- type: vendingMachineInventory
+  id: WGTraderDenGeneralInventory
+  startingInventory:
+    Lantern: 4
+    Matchbox: 6
+    Bucket: 4
+    ClothingBackpack: 3
+    MaterialCloth10: 4
+    Flare: 8
+    FoodTinBeans: 10
+    DrinkMugMetal: 4
+    KitchenKnife: 2
+
+- type: entity
+  parent: WGDenKeeperBase
+  id: WGDenKeeperTools
+  suffix: Tools
+  components:
+  - type: Loadout
+    prototypes: [ WGCityResidentGearEngineer ]
+  - type: TraderShop
+    vendors: [ WGDenStockTools ]
+  - type: TraderBuyer
+    wants:
+    - name: wg-den-want-ore
+      most: 90
+      whitelist:
+        tags: [ Ore ]
+    - name: wg-den-want-materials
+      most: 60
+      whitelist:
+        tags: [ RawMaterial ]
+
+- type: entity
+  parent: WGDenStockBase
+  id: WGDenStockTools
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VendingMachine
+    pack: WGTraderDenToolsInventory
+    requiresCash: true
+
+- type: vendingMachineInventory
+  id: WGTraderDenToolsInventory
+  startingInventory:
+    Wrench: 3
+    Crowbar: 3
+    Screwdriver: 3
+    Wirecutter: 3
+    Welder: 2
+    Pickaxe: 2
+    Shovel: 3
+    HydroponicsToolHatchet: 3
+    SheetSteel10: 5
+    SheetGlass10: 4
+    MaterialWoodPlank10: 6
+
+- type: entity
+  parent: WGDenKeeperBase
+  id: WGDenKeeperSeeds
+  suffix: Seeds
+  components:
+  - type: Loadout
+    prototypes: [ WGCityResidentGearFarmer ]
+  - type: TraderShop
+    vendors: [ WGDenStockSeeds ]
+  - type: TraderBuyer
+    wants:
+    - name: wg-den-want-vegetables
+      most: 30
+      whitelist:
+        tags: [ Vegetable ]
+    - name: wg-den-want-fruit
+      most: 30
+      whitelist:
+        tags: [ Fruit ]
+
+- type: entity
+  parent: WGDenStockBase
+  id: WGDenStockSeeds
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VendingMachine
+    pack: WGTraderDenSeedsInventory
+    requiresCash: true
+
+- type: vendingMachineInventory
+  id: WGTraderDenSeedsInventory
+  startingInventory:
+    WheatSeeds: 8
+    PotatoSeeds: 6
+    CarrotSeeds: 6
+    TomatoSeeds: 6
+    CabbageSeeds: 6
+    CornSeeds: 6
+    OnionSeeds: 6
+    TobaccoSeeds: 3
+    HydroponicsToolMiniHoe: 3
+    HydroponicsToolSpade: 3
+    HydroponicsToolClippers: 2
+
+- type: entity
+  parent: WGDenKeeperBase
+  id: WGDenKeeperMedicine
+  suffix: Medicine
+  components:
+  - type: Loadout
+    prototypes: [ WGCityResidentGearMedic ]
+  - type: TraderShop
+    vendors: [ WGDenStockMedicine ]
+  - type: TraderBuyer
+    wants:
+    - name: wg-den-want-cloth
+      most: 30
+      whitelist:
+        tags: [ ClothMade ]
+    - name: wg-den-want-fruit
+      most: 15
+      whitelist:
+        tags: [ Fruit ]
+
+- type: entity
+  parent: WGDenStockBase
+  id: WGDenStockMedicine
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VendingMachine
+    pack: WGTraderDenMedicineInventory
+    requiresCash: true
+
+- type: vendingMachineInventory
+  id: WGTraderDenMedicineInventory
+  startingInventory:
+    Brutepack: 4
+    Ointment: 4
+    Gauze: 6
+    PillCanister: 3
+    Bloodpack: 1
+
+- type: entity
+  parent: WGDenKeeperBase
+  id: WGDenKeeperFood
+  suffix: Food
+  components:
+  - type: Loadout
+    prototypes: [ WGCityResidentGearCook ]
+  - type: TraderShop
+    vendors: [ WGDenStockFood ]
+  - type: TraderBuyer
+    wants:
+    - name: wg-den-want-meat
+      most: 30
+      whitelist:
+        tags: [ Meat ]
+    - name: wg-den-want-vegetables
+      most: 30
+      whitelist:
+        tags: [ Vegetable ]
+    - name: wg-den-want-fruit
+      most: 20
+      whitelist:
+        tags: [ Fruit ]
+
+- type: entity
+  parent: WGDenStockBase
+  id: WGDenStockFood
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VendingMachine
+    pack: WGTraderDenFoodInventory
+    requiresCash: true
+
+- type: vendingMachineInventory
+  id: WGTraderDenFoodInventory
+  startingInventory:
+    FoodBreadPlain: 6
+    FoodSoupStew: 6
+    FoodPieMeat: 3
+    DrinkWaterBottleFull: 10
+    DrinkBeerBottleFull: 8
+
+- type: entity
+  parent: WGDenKeeperBase
+  id: WGDenKeeperClothes
+  suffix: Clothes
+  components:
+  - type: Loadout
+    prototypes: [ WGCityResidentGearClerk ]
+  - type: TraderShop
+    vendors: [ WGDenStockClothes ]
+  - type: TraderBuyer
+    wants:
+    - name: wg-den-want-cloth
+      most: 60
+      whitelist:
+        tags: [ ClothMade ]
+
+- type: entity
+  parent: WGDenStockBase
+  id: WGDenStockClothes
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: VendingMachine
+    pack: WGTraderDenClothesInventory
+    requiresCash: true
+
+- type: vendingMachineInventory
+  id: WGTraderDenClothesInventory
+  startingInventory:
+    ClothingOuterWinterCoat: 3
+    ClothingShoesBootsWork: 4
+    ClothingHandsGlovesColorBlack: 4
+    ClothingHeadHatUshanka: 3
+    ClothingUniformJumpsuitColorGrey: 4
+    MaterialCloth10: 4

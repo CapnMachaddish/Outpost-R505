@@ -1286,6 +1286,7 @@
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoCoolingField
+  - WGLoadoutMoyoWarmingField
   # WOLFGATE END
 #  - ContractorClothingCloakCmo # Temp removed for MOM. Will return if replaced.
 #  - ContractorClothingNeckMantleCMO # Temp removed for MOM. Will return if replaced.

@@ -6,7 +6,7 @@
   components:
   - type: CanShootWithShield # WOLFGATE(Weapons): fired in one hand, with no two-handed grip to lose
   - type: Sprite
-    sprite: _DV/Objects/Weapons/Guns/Battery/energygun.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/energygun.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -21,7 +21,7 @@
     slots: # Frontier
     - Back # Frontier
     - suitStorage # Frontier
-    sprite: _DV/Objects/Weapons/Guns/Battery/energygun.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/energygun.rsi # WOLFGATE(Resprites): first batch
   - type: Gun
     fireRate: 3 # WOLFGATE(Weapons): was 2; part of the laser sustain buff
     soundGunshot:

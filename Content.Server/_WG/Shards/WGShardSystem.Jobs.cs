@@ -57,7 +57,17 @@ public sealed partial class WGShardSystem
             return;
         }
 
-        if (!Listed || _jobs.Count == 0)
+        if (!Listed)
+            return;
+
+        foreach (var shard in _released)
+        {
+            if (_shards.ContainsKey(shard.Id))
+                Steer(shard);
+        }
+
+        _released.Clear();
+        if (_jobs.Count == 0)
             return;
 
         _tick.Restart();
@@ -121,6 +131,9 @@ public sealed partial class WGShardSystem
 
         if (shard.Map is { } rest)
         {
+            // Whoever sleeps there is in the file that counts now, if there is one.
+            if (shard.File != null && shard.Goal != WGShardGoal.Gone)
+                SendToSleep(rest);
             Evacuate(rest, false);
             QueueDel(rest);
         }
@@ -138,6 +151,7 @@ public sealed partial class WGShardSystem
         }
 
         _jobs.Clear();
+        _released.Clear();
         if (_practice == null)
             return;
 
@@ -218,7 +232,7 @@ public sealed partial class WGShardSystem
     /// </summary>
     public bool Travel(WGShard shard, int trips, Action<WGShard, int> report)
     {
-        if (!IsKept(shard) || shard.State != WGShardState.Awake || shard.Busy || shard.Map is not { } map || IsInhabited(map))
+        if (Keeps(shard) != WGShardKeep.Everything || shard.State != WGShardState.Awake || shard.Busy || shard.Map is not { } map || IsInhabited(map))
             return false;
 
         Start(shard, GoAndReturn(shard, trips, trip => report(shard, trip)));

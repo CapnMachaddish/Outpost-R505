@@ -2619,6 +2619,12 @@ namespace Content.Server.Database
         [Required]
         public string People { get; set; } = "{}";
 
+        /// <summary>
+        /// What the game mode has to know of the zone while it is on disk, such as whose home it is, as a JSON object by file.
+        /// </summary>
+        [Required]
+        public string Notes { get; set; } = "{}";
+
         /// <summary>How many things were in it when it was last saved.</summary>
         public int Things { get; set; }
 

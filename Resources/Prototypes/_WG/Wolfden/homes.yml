@@ -1,0 +1,26 @@
+# Homes: a zone for each player, which stays as they leave it.
+
+- type: wgShardKind
+  id: WGShardHome
+  heldBackFrom: NoHomes
+  gates:
+    table: WGGatesWild
+  source: !type:WGDenHomeSource
+    planet: WGAsclepiuSurface
+    start:
+    - ids: [ Bonfire ]
+      at: 0.5,0.5
+    - ids: [ CMBedrollComfyGreen, CMBedrollComfyBlue, CMBedrollComfyRed, CMBedrollComfyYellow, CMBedrollComfyPink ]
+      at: -1.5,0.5
+
+# What lies around the land of a shape. The shapes with rock, bog, mist and lava wait for theirs.
+- type: wgDenOutside
+  id: WGDenOutsideWater
+  outside: Water
+  tile: WGLake
+
+- type: wgDenOutside
+  id: WGDenOutsideWood
+  outside: Wood
+  things: [ FloraTree, FloraTreeLarge, FloraTreeConifer ]
+  density: 0.22

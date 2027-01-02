@@ -23,7 +23,7 @@
   parent: BaseVesselIFFDisabled
   name: ADS Wyrm
   description: A pre-Fracture Automated Defense System gunship with torpedo tubes and a long reach. Not for sale; admins and the ADS only.
-  price: 350000
+  price: 410000
   purchasable: false
   category: Small
   group: BlackMarket

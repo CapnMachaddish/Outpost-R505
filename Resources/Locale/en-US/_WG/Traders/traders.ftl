@@ -201,3 +201,13 @@ trader-repair-fine = Nothing wrong with { THE($vehicle) } that I can fix.
 trader-repair-quote = { CAPITALIZE(THE($vehicle)) }, full repair: { $cost }.
 trader-repair-done = { CAPITALIZE(THE($vehicle)) } is good to go.
 trader-devour-start = { CAPITALIZE(THE($trader)) } kneels over { THE($target) } and starts to eat.
+
+# Traders who buy
+trader-buyer-nothing = Put something on the counter that I can use. I'm after { $wants }.
+trader-buyer-enough = I have all I need for now.
+trader-buyer-offer = { $count ->
+    [one] { $money } for it. Deal?
+   *[other] { $money } for the { $count } of them. Deal?
+}
+trader-buyer-changed = That's not what I made you an offer for. Ask me again.
+trader-buyer-thanks = Thanks. Here's your money.

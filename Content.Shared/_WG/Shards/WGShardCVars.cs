@@ -1,3 +1,4 @@
+using Content.Shared._WG.Dials;
 using Robust.Shared.Configuration;
 
 namespace Content.Shared._WG.Shards;
@@ -6,6 +7,9 @@ namespace Content.Shared._WG.Shards;
 [CVarDefs]
 public sealed class WGShardCVars
 {
+    /// <summary>What the dials of load control are listed under.</summary>
+    private const string LoadDials = "shard-load";
+
     /// <summary>Whether this server runs zones. Off, nothing below does anything.</summary>
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.shards.enabled", false, CVar.SERVERONLY);
@@ -31,6 +35,58 @@ public sealed class WGShardCVars
     /// </summary>
     public static readonly CVarDef<float> BlinkMinutes =
         CVarDef.Create("wg.shards.blink_minutes", 20f, CVar.SERVERONLY);
+
+    /// <summary>How many times likelier a gate leads to what the first person to come near it thinks of. 1 is no pull at all.</summary>
+    public static readonly CVarDef<float> ThoughtPull =
+        CVarDef.Create("wg.shards.thought_pull", 3f, CVar.SERVERONLY);
+
+    /// <summary>Seconds after which an empty zone goes to disk while the server has too much to do.</summary>
+    [WGDial(LoadDials, Min = 0, Max = 3600)]
+    public static readonly CVarDef<float> EmptySecondsSoon =
+        CVarDef.Create("wg.shards.empty_seconds_soon", 10f, CVar.SERVERONLY);
+
+    /// <summary>Over how many seconds the work in a tick is averaged.</summary>
+    [WGDial(LoadDials, Min = 1, Max = 600)]
+    public static readonly CVarDef<float> LoadSeconds =
+        CVarDef.Create("wg.shards.load_seconds", 10f, CVar.SERVERONLY);
+
+    /// <summary>Seconds it has to be better before less is held back.</summary>
+    [WGDial(LoadDials, Min = 0, Max = 3600)]
+    public static readonly CVarDef<float> LoadCalmSeconds =
+        CVarDef.Create("wg.shards.load_calm_seconds", 60f, CVar.SERVERONLY);
+
+    // From how many milliseconds of work in a tick, and from how little free memory on, each step counts. 0 turns one off.
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> NoHomesMs =
+        CVarDef.Create("wg.shards.load_no_homes_ms", 20f, CVar.SERVERONLY);
+
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> NoHomesGb =
+        CVarDef.Create("wg.shards.load_no_homes_gb", 12f, CVar.SERVERONLY);
+
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> NoWildMs =
+        CVarDef.Create("wg.shards.load_no_wild_ms", 24f, CVar.SERVERONLY);
+
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> NoWildGb =
+        CVarDef.Create("wg.shards.load_no_wild_gb", 8f, CVar.SERVERONLY);
+
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> StoreSoonMs =
+        CVarDef.Create("wg.shards.load_store_soon_ms", 28f, CVar.SERVERONLY);
+
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> StoreSoonGb =
+        CVarDef.Create("wg.shards.load_store_soon_gb", 5f, CVar.SERVERONLY);
+
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> QuietMs =
+        CVarDef.Create("wg.shards.load_quiet_ms", 31f, CVar.SERVERONLY);
+
+    [WGDial(LoadDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> QuietGb =
+        CVarDef.Create("wg.shards.load_quiet_gb", 3f, CVar.SERVERONLY);
 
     /// <summary>How many files are kept for each zone. The newest is the one that counts.</summary>
     public static readonly CVarDef<int> KeepFiles =

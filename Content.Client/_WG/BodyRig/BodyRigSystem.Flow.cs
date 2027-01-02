@@ -21,6 +21,12 @@ public sealed partial class BodyRigSystem
     /// <summary>How long a change of speed takes to be noticed, in seconds: one that sets out is slow for a moment.</summary>
     private const float SpeedTime = 0.25f;
 
+    /// <summary>The most that one drawing of the screen counts for in that, so that a hitch is no change of speed.</summary>
+    private const float MostPart = 0.1f;
+
+    /// <summary>From this much of the time against the way it faces a body goes backwards.</summary>
+    private const float MostlyBack = 0.7f;
+
     /// <summary>Faster than this, in tiles a second, nothing walks: it was moved.</summary>
     private const float MostSpeed = 20;
 
@@ -80,9 +86,9 @@ public sealed partial class BodyRigSystem
     private BodyRigPosed? Walk(EntityUid uid, Worn worn, float covered, float speed, float pace, float frameTime)
     {
         var flow = worn.Flow;
-        Hasten(flow, covered, speed, frameTime);
+        covered = Hasten(flow, covered, speed, frameTime);
         if (worn.Variant.Rig.WalkFor(flow.At.Pose, flow.Runs ? BodyRigGait.Run : BodyRigGait.Walk) is { } walk)
-            return Cycle(worn, BodyRigTrigger.Walk, walk, covered / Math.Max(0.1f, Comp<SpriteComponent>(uid).Scale.X), frameTime * (covered < 0 ? -pace : pace));
+            return Cycle(worn, BodyRigTrigger.Walk, walk, covered / Math.Max(0.1f, Comp<SpriteComponent>(uid).Scale.X), frameTime * (flow.Backwards ? -pace : pace));
 
         return flow.At.Pose >= 0 ? Here(worn, FrameOf(worn.Variant, flow.At)) : null;
     }
@@ -205,16 +211,35 @@ public sealed partial class BodyRigSystem
         return Vector2.Dot(gone, xform.LocalRotation.ToWorldVec()) < -covered / 2 ? -covered : covered;
     }
 
-    /// <summary>Finds out whether a body that goes somewhere walks or runs.</summary>
-    /// <param name="speed">How fast it means to go.</param>
-    private static void Hasten(Flow flow, float covered, float speed, float frameTime)
+    /// <summary>
+    /// Finds out whether a body that goes somewhere walks or runs, and how far its feet go on. On a slow line the server's word
+    /// pulls one back a little over and over, which is neither speed nor a step back: it goes on once it has made up for that.
+    /// </summary>
+    /// <param name="speed">How fast it means to go, and so the most it is taken to.</param>
+    private static float Hasten(Flow flow, float covered, float speed, float frameTime)
     {
         if (!flow.Walks)
-            (flow.Walks, flow.Speed, flow.Runs) = (true, speed, speed >= RunFrom);
+            (flow.Walks, flow.Speed, flow.Runs, flow.Backwards, flow.Against, flow.Owed) = (true, speed, speed >= RunFrom, false, 0, 0);
         else if (frameTime > 0)
-            flow.Speed += (Math.Abs(covered) / frameTime - flow.Speed) * Math.Min(1, frameTime / SpeedTime);
+        {
+            var part = Math.Min(MostPart, frameTime / SpeedTime);
+            if (covered != 0)
+                flow.Against += ((covered < 0 ? 1 : 0) - flow.Against) * part;
+
+            // Each pull is short, so one that goes backwards does so most of the time.
+            var backwards = flow.Against > (flow.Backwards ? 1 - MostlyBack : MostlyBack);
+            if (backwards != flow.Backwards)
+                (flow.Backwards, flow.Owed) = (backwards, 0);
+
+            if (covered == 0 || covered < 0 == backwards)
+                flow.Speed += (Math.Min(Math.Abs(covered) / frameTime, speed) - flow.Speed) * part;
+        }
 
         flow.Runs = flow.Speed >= RunFrom || flow.Runs && flow.Speed >= WalkBelow;
+        var way = flow.Backwards ? -1 : 1;
+        var on = covered * way - flow.Owed;
+        flow.Owed = Math.Clamp(-on, 0, MostSlip);
+        return Math.Max(0, on) * way;
     }
 
     /// <summary>Whether a humanoid goes somewhere on its feet, how fast next to a human's run, and in tiles a second.</summary>
@@ -439,6 +464,14 @@ public sealed partial class BodyRigSystem
 
         public float Speed;
         public bool Runs;
+
+        /// <summary>Whether it goes backwards, and how much of the time it lately went against the way it faces, from 0 to 1.</summary>
+        public bool Backwards;
+
+        public float Against;
+
+        /// <summary>The tiles it was pulled back by and hasn't gone again yet.</summary>
+        public float Owed;
 
         /// <summary>What it stood on and where when that was last looked at.</summary>
         public (EntityUid Parent, Vector2 At)? Ground;

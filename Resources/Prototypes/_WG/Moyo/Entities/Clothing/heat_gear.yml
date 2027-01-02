@@ -1,4 +1,4 @@
-# Heat gear for the Hot exped tier (50 C), open to every species. Art: the Moyo SS14 art project, approved by Kiki
+# Heat gear for the Hot exped tier (50 C), and its twin for the cold, open to every species. Art: the Moyo SS14 art project, approved by Kiki
 # 2026-12-12 (Textures/_WG/Moyo/Clothing/Uniforms/cold_suit.rsi and Neck/cooling_field_emitter.rsi). Names and
 # descriptions: Locale/en-US/_WG/Moyo/moyo.ftl.
 
@@ -123,3 +123,43 @@
   - type: WGMoyoCoolingField
   - type: StaticPrice
     price: 400
+
+- type: entity
+  parent: WGActionToggleMoyoCoolingField
+  id: WGActionToggleMoyoWarmingField
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    iconColor: "#ff9645"
+
+# The warming field emitter: the cooling field the other way round, in warm colours (Kiki, 2026-12-31, for cold-blooded
+# crew). Switched on it holds in most of the heat cold air takes and warms the body to just under its normal temperature,
+# enough for the Tundra tier (a lizard still slows a little there) and not for Frozen. It never holds heat in a body over its normal temperature.
+- type: entity
+  parent: WGClothingNeckMoyoCoolingField
+  id: WGClothingNeckMoyoWarmingField
+  components:
+  - type: Sprite
+    layers:
+    - state: icon-1-c1
+      color: "#d6c3a4"
+    - state: icon-2-c2
+      color: "#ff9645"
+  - type: Clothing
+    clothingVisuals:
+      neck:
+      - state: equipped-NECK-1-c1
+        color: "#d6c3a4"
+      - state: equipped-NECK-2-c2
+        color: "#ff9645"
+  - type: WGGags
+    colors:
+    - "#d6c3a4" # metal
+    - "#ff9645" # gem
+    - "#ff9645" # field: its shimmer and light
+  - type: ToggleClothing
+    action: WGActionToggleMoyoWarmingField
+  - type: PointLight
+    color: "#ff9645"
+  - type: WGMoyoCoolingField
+    warms: true

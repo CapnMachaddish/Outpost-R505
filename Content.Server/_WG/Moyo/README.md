@@ -150,7 +150,7 @@ Three additions of 2026-12-09:
 Heat gear for the Hot exped tier, 2026-12-12 (Kiki's rulings: a cold suit and a cooling field, both open to every
 species, and no stronger Moyo suits; `Entities/Clothing/heat_gear.yml`, the art project's art). In 50 C air a Moyo
 in a jumpsuit passes its heat damage line within a minute; with either piece it stays under the Hot alert, running
-or not, and 200 C air (Burning) overwhelms both:
+or not, and 200 C air (Burning) overwhelms both. The warming field, for the cold, came later:
 
 - **The cold suit** (`WGClothingUniformMoyoColdSuit`, jumpsuit slot), a body glove with coolant lines, built on the
   stock greyscale jumpsuit so it fits every body that one does. It carries the hardsuit's `WGMoyoWaterFeed` from the
@@ -169,10 +169,17 @@ or not, and 200 C air (Burning) overwhelms both:
   would not keep the two apart. It lights in its third colour, its gem
   turns unshaded, and the client draws a faint rim in the field colour around the wearer
   (`WGMoyoCoolingFieldVisualsSystem`, the EnergyShield module's skin shader with no cells); an examine line says so.
+- **The warming field** (`WGClothingNeckMoyoWarmingField`), the cooling field's twin for the cold, 2026-12-31, made for
+  cold-blooded crew: the same component with `warms: true`, the same sprite in warm colours, the same cell and refusals.
+  It holds in 95 % of the heat the air takes, up to 3 kW, and warms the body to 1 K under normal, up to 2 kW. A body at or
+  over its normal temperature cools as it would without the field. Measured with nothing else on, after 90 seconds: a
+  lizard keeps 35 C in 20 C air (22 C without) and 31 C in the Cold tier's 2 C (4 C without), over the 25 C where it
+  starts to slow; in the Tundra tier's -10 C it settles near 19 C, a little slow, and a human keeps 33 C. The Frozen tier
+  overwhelms it. A cooling and a warming field do not run together.
 
-The ClothesMate sells both, and `loadouts.py` puts the cold suit in every jumpsuit group and the field (at its price,
-400) in every neck group that carries the Meridian clothing, except the hidden ones. A body wearing two fields is in the
-field while either runs.
+The ClothesMate sells all three, and `loadouts.py` puts the cold suit in every jumpsuit group and the fields (at their
+price, 400 each) in every neck group that carries the Meridian clothing, except the hidden ones. A body wearing two
+fields of a kind is in the field while either runs.
 
 Entry points: `WGMoyo` (species), `WGMobMoyo` (the mob, where every number sits), `WGDeepBlue` (the blood),
 `WGDeepBluePack` (the medic's pack for it), `WGMoyan` (the language), `WGOrganMoyoMacrochondria` and `WGOrganMoyoVent`
@@ -784,6 +791,7 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSwimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSwimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/WarmingFieldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/WarmingFieldTest.cs)
 
 ### Prototypes
 

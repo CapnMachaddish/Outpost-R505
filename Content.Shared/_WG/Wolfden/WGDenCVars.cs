@@ -1,3 +1,4 @@
+using Content.Shared._WG.Dials;
 using Robust.Shared.Configuration;
 
 namespace Content.Shared._WG.Wolfden;
@@ -6,6 +7,8 @@ namespace Content.Shared._WG.Wolfden;
 [CVarDefs]
 public sealed class WGDenCVars
 {
+    private const string HomeDials = "den-homes";
+
     /// <summary>Whether this server has a hub. It needs <c>wg.shards.enabled</c>.</summary>
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.den.enabled", false, CVar.SERVERONLY);
@@ -25,6 +28,11 @@ public sealed class WGDenCVars
     /// <summary>Who lives in the next hub: Residents, Few or PlayersOnly. Empty leaves it to the number.</summary>
     public static readonly CVarDef<string> HubFolk =
         CVarDef.Create("wg.den.hub_folk", "", CVar.SERVERONLY);
+
+    /// <summary>Hours until the land around a home is made anew, the next time somebody comes home. 0 leaves it.</summary>
+    [WGDial(HomeDials, Min = 0, Max = 1000)]
+    public static readonly CVarDef<float> ResetHours =
+        CVarDef.Create("wg.den.reset_hours", 12f, CVar.SERVERONLY);
 
     /// <summary>How much of what harms the stone heals in an hour.</summary>
     public static readonly CVarDef<float> StoneHeals =

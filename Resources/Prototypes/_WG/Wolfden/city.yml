@@ -1,0 +1,115 @@
+# Hubs that are cities: what their streets are made of, the lamps along them, and lots without a building.
+
+- type: wgDenLook
+  id: WGDenLookDenseCity
+  form: WGHubDenseCity
+  road: FloorAsphalt
+  pavement: FloorConcreteCrocus
+  growth: 0.04
+  lamp: WGDenStreetLamp
+  lampOut: WGDenStreetLampOut
+  lampsOut: 0.08
+  lampsApart: 11
+  folk: !type:NestedSelector
+    tableId: WGCityResidents
+
+- type: wgDenLook
+  id: WGDenLookEmptyCity
+  form: WGHubEmptyCity
+  road: FloorAsphalt
+  pavement: FloorConcreteCrocus
+  growth: 0.3
+  lamp: WGDenStreetLamp
+  lampOut: WGDenStreetLampOut
+  lampsOut: 0.8
+
+# There is no grid in a hub, so its lamps burn by themselves.
+- type: entity
+  parent: BaseUrbanPost
+  id: WGDenStreetLampOut
+  name: street lamp
+  description: An old street lamp. It doesn't burn any more.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/DecorImport/Structures/Lighting/poles.rsi
+    offset: 0,1
+    layers:
+    - state: classic_lamp
+
+- type: entity
+  parent: WGDenStreetLampOut
+  id: WGDenStreetLamp
+  description: An old street lamp, and it still burns.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: classic_lamp
+    - state: classic_lamp_light
+      shader: unshaded
+  - type: PointLight
+    radius: 12
+    energy: 2
+    softness: 1
+    color: "#FFE0A0"
+
+- type: wgDenSite
+  id: WGDenParkLarge
+  kind: Park
+  weight: 3
+  room: 12,12
+  things:
+  - ids: &trees [ FloraTree, FloraTreeLarge, FloraTreeConifer ]
+    at: -3.5,3.5
+  - ids: *trees
+    at: 3.5,3.5
+  - ids: *trees
+    at: 4.5,-3.5
+    chance: 0.7
+  - ids: *trees
+    at: -4.5,-3.5
+    chance: 0.7
+  - ids: [ BenchParkMiddle ]
+    at: -1.5,0.5
+  - ids: [ BenchParkMiddle ]
+    at: 1.5,0.5
+  - ids: [ WGDenStreetLamp, WGDenStreetLampOut ]
+    at: 0.5,2.5
+  - ids: &bushes [ CitadelRPFloraLeafyBush, CitadelRPFloraBroadleafBush, CitadelRPFloraTallFern ]
+    at: -2.5,-2.5
+  - ids: *bushes
+    at: 2.5,-4.5
+  - ids: *bushes
+    at: 0.5,4.5
+
+- type: wgDenSite
+  id: WGDenParkSmall
+  kind: Park
+  things:
+  - ids: *trees
+    at: 1.5,1.5
+  - ids: [ BenchParkMiddle ]
+    at: -1.5,0.5
+  - ids: *bushes
+    at: -1.5,-2.5
+    chance: 0.7
+
+- type: wgDenSite
+  id: WGDenEmptyLot
+  kind: Empty
+  weight: 2
+  things:
+  - ids: *bushes
+    at: 2.5,1.5
+    chance: 0.6
+  - ids: [ CitadelRPFloraMossyRock, CitadelRPFloraMossyRockPile ]
+    at: -2.5,-1.5
+    chance: 0.5
+
+- type: wgDenSite
+  id: WGDenEmptyLotTruck
+  kind: Empty
+  things:
+  - ids: [ RMCPropVehicleSmallTruckBrown, RMCPropVehicleSmallTruckBlue, RMCPropVehicleSmallTruckGreen, RMCPropVehicleSmallTruckRed ]
+    at: 0.5,0.5

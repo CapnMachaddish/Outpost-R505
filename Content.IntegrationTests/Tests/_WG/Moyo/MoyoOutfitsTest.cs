@@ -65,6 +65,7 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
         (Cloak, "neck"),
         (Hood, "head"),
         ("WGClothingNeckMoyoCoolingField", "neck"),
+        ("WGClothingNeckMoyoWarmingField", "neck"),
     };
 
     [Test]

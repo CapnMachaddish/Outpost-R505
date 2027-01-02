@@ -44,9 +44,10 @@ public static class SharedSymphony
     /// endpoints. Version 28 added /symphony/companies/action: locking, unlocking, warning, paying out and deleting
     /// a player company, and wolfgate_company_notice, which the panel reads. Version 29 added /symphony/lobby/fields:
     /// the size, colour, shadow and visibility of the title screen's text fields. Version 30 added /symphony/dials,
-    /// /symphony/dials/history and /symphony/dials/undo: the settings the game marks for staff, changing them, and what was changed.
+    /// /symphony/dials/history and /symphony/dials/undo: the settings the game marks for staff, changing them, and what was changed. Version 31 added /symphony/zones,
+    /// /symphony/zones/load and /symphony/zones/act: the zones kept on disk, what load control holds back, and asking for more of that.
     /// </summary>
-    public const int ModuleVersion = 30; // WOLFGATE(Dials): 30 adds /symphony/dials
+    public const int ModuleVersion = 31; // WOLFGATE(Shards): 31 adds /symphony/zones
 
     /// <summary>
     /// Key of the one-time Discord link URL in a whitelist refusal's structured properties.

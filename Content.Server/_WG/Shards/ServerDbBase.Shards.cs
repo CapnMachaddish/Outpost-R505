@@ -24,11 +24,17 @@ public abstract partial class ServerDbBase
         return shards;
     }
 
-    public async Task SetShardAsync(WolfgateShard shard, CancellationToken cancel = default)
+    public async Task SetShardsAsync(IReadOnlyCollection<WolfgateShard> shards, CancellationToken cancel = default)
     {
         await using var db = await GetDb(cancel);
-        var known = await db.DbContext.WolfgateShard.AnyAsync(row => row.Id == shard.Id, cancel);
-        db.DbContext.Entry(shard).State = known ? EntityState.Modified : EntityState.Added;
+        var ids = shards.Select(shard => shard.Id).ToList();
+        var known = await db.DbContext.WolfgateShard.Where(row => ids.Contains(row.Id)).Select(row => row.Id).ToListAsync(cancel);
+        foreach (var shard in shards)
+        {
+            db.DbContext.Entry(shard).State = known.Contains(shard.Id) ? EntityState.Modified : EntityState.Added;
+        }
+
+        // One call is one transaction: all of them change or none does.
         await db.DbContext.SaveChangesAsync(cancel);
     }
 

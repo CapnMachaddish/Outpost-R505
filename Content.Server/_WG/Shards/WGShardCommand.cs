@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Shards.Load;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Shared._WG.Administration;
@@ -22,6 +23,7 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private WGShardLoadSystem _load = default!;
 
     private const string SubList = "list";
     private const string SubMake = "make";
@@ -33,10 +35,15 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
     private const string SubDelete = "delete";
     private const string SubFiles = "files";
     private const string SubRewind = "rewind";
+    private const string SubLoad = "load";
+    private const string SubStrain = "strain";
+
+    /// <summary>Minutes a strain lasts if nothing else is said.</summary>
+    private const float StrainMinutes = 5;
 
     private static readonly string[] Subcommands =
     {
-        SubList, SubMake, SubStore, SubWake, SubBlink, SubTp, SubTrips, SubDelete, SubFiles, SubRewind,
+        SubList, SubMake, SubStore, SubWake, SubBlink, SubTp, SubTrips, SubDelete, SubFiles, SubRewind, SubLoad, SubStrain,
     };
 
     /// <inheritdoc/>
@@ -55,6 +62,15 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
         {
             case [SubList]:
                 List(shell);
+                return;
+            case [SubLoad]:
+                ShowLoad(shell);
+                return;
+            case [SubStrain, var text] when float.TryParse(text, out var ms) && ms >= 0:
+                Strain(shell, ms, StrainMinutes);
+                return;
+            case [SubStrain, var text, var time] when float.TryParse(text, out var ms) && ms >= 0 && float.TryParse(time, out var minutes) && minutes is > 0 and <= 1440:
+                Strain(shell, ms, minutes);
                 return;
             case [SubMake, var kind]:
                 MakeOne(shell, kind, Random.Shared.Next());
@@ -129,6 +145,25 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
                 ("files", shard.Files.Count),
                 ("fault", shard.Fault ?? Loc.GetString("cmd-wgshard-row-none"))));
         }
+    }
+
+    private void ShowLoad(IConsoleShell shell)
+    {
+        shell.WriteLine(Loc.GetString("cmd-wgshard-load",
+            ("step", $"{_load.Step}"),
+            ("own", $"{_load.Own}"),
+            ("asked", $"{_load.Asked}"),
+            ("ms", $"{_load.TickMs:0.0}"),
+            ("free", _load.FreeGb is { } free ? $"{free:0.0}" : "?"),
+            ("strain", $"{_load.StrainMs:0.#}")));
+    }
+
+    private void Strain(IConsoleShell shell, float ms, float minutes)
+    {
+        var (most, lasts) = _load.Strain(ms, TimeSpan.FromMinutes(minutes));
+        _adminLogger.Add(LogType.AdminCommands, LogImpact.High, $"{shell.Player?.Name ?? "Server"} makes every tick take {most} ms longer for {lasts.TotalMinutes:0.###} minutes");
+        shell.WriteLine(Loc.GetString("cmd-wgshard-strained", ("ms", $"{most:0.#}"), ("minutes", $"{lasts.TotalMinutes:0.###}")));
+        ShowLoad(shell);
     }
 
     private void MakeOne(IConsoleShell shell, string kind, int seed)
@@ -231,6 +266,8 @@ public sealed partial class WGShardCommand : LocalizedEntityCommands
             [_] => CompletionResult.FromHintOptions(Subcommands, Loc.GetString("cmd-wgshard-hint-sub")),
             [SubMake, _] => CompletionResult.FromHintOptions(
                 _proto.EnumeratePrototypes<WGShardKindPrototype>().Select(kind => kind.ID).Order(), Loc.GetString("cmd-wgshard-hint-kind")),
+            [SubStrain, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgshard-hint-ms")),
+            [SubStrain, _, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgshard-hint-minutes")),
             [SubMake, _, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgshard-hint-seed")),
             [SubTrips, _, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgshard-hint-trips")),
             [SubRewind, var id, _] => CompletionResult.FromHintOptions(

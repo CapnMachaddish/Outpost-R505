@@ -1,6 +1,7 @@
 - type: entity
   id: CEActionZLevelUp
-  name: Move up
+  # WOLFGATE: text edited in the Localization Editor
+  name: Move Up
   description: Move up one Z-Level
   components:
   - type: InstantAction
@@ -12,7 +13,8 @@
 
 - type: entity
   id: CEActionZLevelDown
-  name: Move down
+  # WOLFGATE: text edited in the Localization Editor
+  name: Move Down
   description: Move down one Z-Level
   components:
   - type: InstantAction
@@ -24,7 +26,8 @@
 
 - type: entity
   id: CEActionToggleLookUp
-  name: Look up
+  # WOLFGATE: text edited in the Localization Editor
+  name: Look Up
   description: You lift your head and look up at the sky.
   components:
   - type: InstantAction

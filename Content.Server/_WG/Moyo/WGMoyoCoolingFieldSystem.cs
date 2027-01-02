@@ -18,9 +18,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Moyo;
 
 /// <summary>
-/// Runs worn cooling fields (<see cref="WGMoyoCoolingFieldComponent"/>): it refuses one that would form inside a
-/// sealed suit or beside an energy shield, holds off incoming heat and cools the wearer while one runs, and lights it in
-/// the item's field colour.
+/// Runs worn cooling and warming fields (<see cref="WGMoyoCoolingFieldComponent"/>): it refuses one that would form
+/// inside a sealed suit, beside an energy shield or in a field of the other kind, holds off incoming heat and cools the
+/// wearer while one runs (or holds heat in and warms them), and lights it in the item's field colour.
 /// </summary>
 public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
 {
@@ -71,6 +71,13 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
         return true;
     }
 
+    /// <summary>Whether a running field cools this body; one that warms it does not count.</summary>
+    public bool IsCooled(EntityUid body)
+    {
+        return TryComp(body, out WGMoyoCoolingFieldWearerComponent? wearer) &&
+               TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field) && !field.Warms;
+    }
+
     /// <summary>Why a field can't run on this body now, as a locale id, or null when it can.</summary>
     private string? Refusal(EntityUid wearer)
     {
@@ -99,6 +106,14 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
         {
             args.Cancelled = true;
             args.Popup = Loc.GetString(refusal);
+            return;
+        }
+
+        if (OtherRunningField(wearer, ent) is { } other &&
+            Comp<WGMoyoCoolingFieldComponent>(other).Warms != ent.Comp.Warms)
+        {
+            args.Cancelled = true;
+            args.Popup = Loc.GetString("wg-moyo-cooling-field-opposite");
         }
     }
 
@@ -152,7 +167,7 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
             : null;
     }
 
-    /// <summary>One step of a running field: it stops off its wearer or refills its cap and cools the body.</summary>
+    /// <summary>One step of a running field: it stops off its wearer, or refills its cap and cools or warms the body.</summary>
     private void Step(Entity<WGMoyoCoolingFieldComponent> ent)
     {
         if (!TryGetWearer(ent, out var wearer))
@@ -170,7 +185,24 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
 
         var seconds = (float) ent.Comp.Interval.TotalSeconds;
         ent.Comp.Budget = ent.Comp.BlockWatts * seconds;
-        Cool(ent, wearer, seconds);
+        if (ent.Comp.Warms)
+            Warm(ent, wearer, seconds);
+        else
+            Cool(ent, wearer, seconds);
+    }
+
+    /// <summary>Makes up the heat the wearer lacks under the warming line. A chilled core follows the skin by itself.</summary>
+    private void Warm(Entity<WGMoyoCoolingFieldComponent> ent, EntityUid wearer, float seconds)
+    {
+        if (!TryComp(wearer, out TemperatureComponent? temperature) ||
+            !TryComp(wearer, out ThermalRegulatorComponent? regulator))
+            return;
+
+        var line = regulator.NormalBodyTemperature - ent.Comp.CoolAbove;
+        var lack = (line - temperature.CurrentTemperature) * _temperature.GetHeatCapacity(wearer, temperature);
+        var added = MathF.Min(lack, ent.Comp.CoolingWatts * seconds);
+        if (added > 0f)
+            _temperature.ChangeHeat(wearer, added, ignoreHeatResistance: true, temperature);
     }
 
     /// <summary>Takes out the heat the wearer has over the cooling line, and pulls an overheated core down after it.</summary>
@@ -190,18 +222,44 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
             _bodyTemperature.CoolCore(wearer, seconds, ent.Comp.CoreCoolSeconds);
     }
 
-    /// <summary>Holds off incoming heat while the field runs, down to its share, until the step's cap is spent.</summary>
+    /// <summary>
+    /// Holds off incoming heat while the field runs, or holds the body's own in if it warms, down to its share, until the
+    /// step's cap is spent.
+    /// </summary>
     private void OnModifyTemperature(Entity<WGMoyoCoolingFieldComponent> ent,
         ref InventoryRelayedEvent<ModifyChangedTemperatureEvent> args)
     {
         var change = args.Args;
-        if (change.TemperatureDelta <= 0f || ent.Comp.Budget <= 0f ||
-            !TryComp(ent, out ItemToggleComponent? toggle) || !toggle.Activated)
+        var blocked = ent.Comp.Warms ? -change.TemperatureDelta : change.TemperatureDelta;
+        if (blocked <= 0f || ent.Comp.Budget <= 0f ||
+            !TryComp(ent, out ItemToggleComponent? toggle) || !toggle.Activated ||
+            ent.Comp.Warms && !IsUnderNormal(ent))
             return;
 
-        var held = MathF.Min(change.TemperatureDelta * (1f - ent.Comp.PassShare), ent.Comp.Budget);
-        change.TemperatureDelta -= held;
+        var held = MathF.Min(blocked * (1f - ent.Comp.PassShare), ent.Comp.Budget);
+        change.TemperatureDelta += ent.Comp.Warms ? held : -held;
         ent.Comp.Budget -= held;
+    }
+
+    /// <summary>The share of its own heat a running warming field lets a cold body lose now, or 1 if it holds none.</summary>
+    public float GetWarmingPass(EntityUid body)
+    {
+        if (!TryComp(body, out WGMoyoCoolingFieldWearerComponent? wearer) ||
+            !TryComp(wearer.Field, out WGMoyoCoolingFieldComponent? field) || !field.Warms || field.Budget <= 0f ||
+            !TryComp(wearer.Field, out ItemToggleComponent? toggle) || !toggle.Activated ||
+            !IsUnderNormal((wearer.Field, field)))
+            return 1f;
+
+        return field.PassShare;
+    }
+
+    /// <summary>Whether the wearer is under their normal temperature: a warm field never keeps a hot body from cooling.</summary>
+    private bool IsUnderNormal(Entity<WGMoyoCoolingFieldComponent> ent)
+    {
+        return TryGetWearer(ent, out var wearer) &&
+               TryComp(wearer, out TemperatureComponent? temperature) &&
+               TryComp(wearer, out ThermalRegulatorComponent? regulator) &&
+               temperature.CurrentTemperature < regulator.NormalBodyTemperature;
     }
 
     private void OnExamined(Entity<WGMoyoCoolingFieldWearerComponent> ent, ref ExaminedEvent args)
@@ -219,7 +277,8 @@ public sealed partial class WGMoyoCoolingFieldSystem : EntitySystem
             ent.Comp.Field = other;
         }
 
-        args.PushMarkup(Loc.GetString("wg-moyo-cooling-field-examine",
+        var warms = TryComp(ent.Comp.Field, out WGMoyoCoolingFieldComponent? field) && field.Warms;
+        args.PushMarkup(Loc.GetString(warms ? "wg-moyo-warming-field-examine" : "wg-moyo-cooling-field-examine",
             ("target", Identity.Entity(ent, EntityManager))));
     }
 }

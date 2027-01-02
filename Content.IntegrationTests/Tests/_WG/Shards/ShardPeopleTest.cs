@@ -91,6 +91,7 @@ public sealed class ShardPeopleTest
             cfg.SetCVar(WGShardCVars.HalfSize, 24);
             cfg.SetCVar(WGShardCVars.EmptySeconds, 100000f);
             cfg.SetCVar(WGShardCVars.BlinkMinutes, 0f);
+            ShardLoadTest.NoLimits(cfg);
             cfg.SetCVar(WGShardCVars.Enabled, true);
         });
         return pair;
@@ -613,7 +614,7 @@ public sealed class ShardPeopleTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A zone goes back to an older file, so that somebody's newest body is in another zone now.</summary>
+    /// <summary>A zone goes back to an older file with somebody in it who has gone to another zone since.</summary>
     [Test]
     public async Task AnOlderFileGivesABodyUp()
     {
@@ -635,14 +636,12 @@ public sealed class ShardPeopleTest
         var old = one.File!;
         await server.WaitPost(() => Go(other));
         await Blink(pair, other);
-        await server.WaitPost(() => Go(one));
-        await Blink(pair, one);
         await server.WaitPost(() => minds.WipeMind(minds.GetMind(user)));
         await Store(pair, one);
         await server.WaitAssertion(() =>
         {
             Assert.That(shards.TryGetSleeper(user, out var at), Is.True);
-            Assert.That(at, Is.EqualTo(one));
+            Assert.That(at, Is.EqualTo(other));
             Assert.That(shards.Rewind(one, old), Is.True);
         });
         await Until(pair, one, WGShardState.Stored);
@@ -650,7 +649,13 @@ public sealed class ShardPeopleTest
         await server.WaitAssertion(() =>
         {
             Assert.That(shards.TryGetSleeper(user, out var at), Is.True);
-            Assert.That(at, Is.EqualTo(other), "the other zone's file is the newer one now");
+            Assert.That(at, Is.EqualTo(other), "the other zone's file is still the newer one");
+        });
+        await Wake(pair, one);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Bodies(pair, one), Is.Empty, "the older file still had them");
+            Assert.That(Bodies(pair, other), Has.Count.EqualTo(1));
         });
         await Return(pair);
     }
@@ -789,6 +794,7 @@ public sealed class ShardPeopleTest
         await Blink(pair, to);
         var empty = to.File!;
         await Blink(pair, from);
+        var older = from.File!;
         await server.WaitPost(() => server.System<SharedTransformSystem>().SetCoordinates(body, new EntityCoordinates(to.Map!.Value, 2.5f, 2.5f)));
         if (givenUp)
             await server.WaitPost(() => minds.TransferTo(minds.GetMind(user)!.Value, server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords), ghostCheckOverride: true, createGhost: false));
@@ -803,7 +809,11 @@ public sealed class ShardPeopleTest
             Assert.That(server.System<WGShardSystem>().TryGetSleeper(user, out var at), Is.EqualTo(!givenUp));
             Assert.That(at?.Id, Is.EqualTo(givenUp ? (Guid?) null : to.Id));
         });
+        // The two were saved together since, so both have them only if one goes back.
         var shards = server.System<WGShardSystem>();
+        await server.WaitAssertion(() => Assert.That(shards.Rewind(zones[from.Id], older), Is.True));
+        await Until(pair, () => !zones[from.Id].Busy, "the older file counts");
+        await server.WaitAssertion(() => Assert.That((shards.CountPeople(zones[from.Id]), shards.CountPeople(zones[to.Id])), Is.EqualTo((0, givenUp ? 0 : 1)), "an old copy is nobody"));
         if (givenUp)
         {
             // Without the file that says they gave it up, it is theirs again, and with it, it isn't.

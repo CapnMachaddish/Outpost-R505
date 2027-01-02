@@ -1,7 +1,7 @@
 - type: entity
   id: FireAlarm
   name: fire alarm
-  description: A fire alarm. Spicy!
+  description: An emergency fire alarm button, used to manually trigger the alarm when necessary. # WOLFGATE: clarify the alarm's use
   components:
   # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
   - type: ShipRepairable
@@ -74,11 +74,17 @@
     layoutId: FireAlarm
   - type: Sprite
     sprite: Structures/Wallmounts/air_monitors.rsi
+    offset: 0, -0.25
     layers:
     - state: fire0
       map: ["fireAlarmBase"]
     - state: fire_off
       map: ["fireAlarmState"]
+      shader: unshaded # WOLFGATE: keep the alarm state visible in low light
+    # WOLFGATE: the alert level light goes over fire_off, which would hide it
+    - state: fire_0
+      map: ["enum.AlertLevelDisplay.Layer"]
+      shader: unshaded
     - state: fire_b2
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: Transform
@@ -120,7 +126,7 @@
 - type: entity
   id: FireAlarmAssembly
   name: fire alarm assembly
-  description: A fire alarm assembly. Very mild.
+  description: A fire alarm assembly set. This one appears to be missing some electronics. # WOLFGATE: clarify the assembly's state
   components:
   - type: WallMount
   - type: Clickable
@@ -136,7 +142,7 @@
       enum.ConstructionVisuals.Key:
         enum.ConstructionVisuals.Layer:
           assembly: { state: fire_b1 }
-          electronics: { state: fire_b2 }
+          electronics: { state: fire_b1 } # WOLFGATE: the resprited fire_b2 sits 8 px off this frame
   - type: Construction
     graph: FireAlarm
     node: assembly
@@ -155,11 +161,17 @@
   components:
   - type: Sprite
     sprite: Structures/Wallmounts/air_monitors_xeno.rsi
+    offset: 0, 0 # WOLFGATE: the xeno art was not redrawn, so it keeps its old position
     layers:
     - state: fire0
       map: ["fireAlarmBase"]
     - state: fire_off
       map: ["fireAlarmState"]
+      shader: unshaded # WOLFGATE: keep the alarm state visible in low light
+    # WOLFGATE: the alert level light goes over fire_off, which would hide it
+    - state: fire_0
+      map: ["enum.AlertLevelDisplay.Layer"]
+      shader: unshaded
     - state: fire_b2
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
     - type: Construction
@@ -175,4 +187,12 @@
     layers:
     - state: fire_b1
       map: [ "enum.ConstructionVisuals.Layer" ]
+  # WOLFGATE START: the xeno frames line up, so it keeps showing its electronics
+  - type: GenericVisualizer
+    visuals:
+      enum.ConstructionVisuals.Key:
+        enum.ConstructionVisuals.Layer:
+          assembly: { state: fire_b1 }
+          electronics: { state: fire_b2 }
+  # WOLFGATE END
   - type: Construction

@@ -638,6 +638,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Maps/Dungeon/haunted.yml`](../../Resources/Maps/Dungeon/haunted.yml): Removed every chasm.
 - [`Resources/Maps/Dungeon/mineshaft.yml`](../../Resources/Maps/Dungeon/mineshaft.yml): Removed every chasm.
 - [`Resources/migration.yml`](../../Resources/migration.yml): Monolith#4816 renamed the WL-01 suit and helmet without a migration
+- [`Resources/Prototypes/_CE/Entities/Actions/zLevels.yml`](../../Resources/Prototypes/_CE/Entities/Actions/zLevels.yml): text edited in the Localization Editor
 - [`Resources/Prototypes/_DV/Catalog/Jukebox/Standard.yml`](../../Resources/Prototypes/_DV/Catalog/Jukebox/Standard.yml): licence does not cover this fork, track removed
 - [`Resources/Prototypes/_DV/CosmicCult/Tileset/walls.yml`](../../Resources/Prototypes/_DV/CosmicCult/Tileset/walls.yml): the grille under a window without the Window tag is live
 - [`Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/kitsune.yml`](../../Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/kitsune.yml): ears draw on the ear layer, matching their marking category
@@ -676,6 +677,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/_Goobstation/Recipes/Crafting/Graphs/filters.yml`](../../Resources/Prototypes/_Goobstation/Recipes/Crafting/Graphs/filters.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/circuits.yml`](../../Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/circuits.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/engineering.yml`](../../Resources/Prototypes/_Goobstation/Recipes/Lathes/Packs/engineering.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/_Mono/Actions/cybernetics.yml`](../../Resources/Prototypes/_Mono/Actions/cybernetics.yml): text edited in the Localization Editor
 - [`Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/production_bounties.yml`](../../Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/production_bounties.yml): the camera bounty asked for optical sensors (OpticsEconomy1)
 - [`Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/value_bounties.yml`](../../Resources/Prototypes/_Mono/Catalogs/Bounties/MMC/value_bounties.yml)
   - MMC cash bounties pay 0.9x their value so cash-to-MIC-to-cash can't loop for profit
@@ -779,6 +781,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml`](../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml): AllAccess gave infantry Captain, HoS and Command access but not Tsfmc, so their own garrison stayed shut
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml`](../../Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml): responders start with advanced jaws of life
 - [`Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/civilian.yml`](../../Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/civilian.yml): TSF contractors speak and understand Sol Common
+- [`Resources/Prototypes/_Mono/Shipyard/CivilianMil/femur.yml`](../../Resources/Prototypes/_Mono/Shipyard/CivilianMil/femur.yml): text edited in the Localization Editor
 - [`Resources/Prototypes/_Mono/Shipyard/PDV/europa.yml`](../../Resources/Prototypes/_Mono/Shipyard/PDV/europa.yml)
   - Europa refit fills its four empty hardpoints with GS-001 Equinox autocannons.
   - was AME, but the Europa flies on a fission reactor
@@ -893,10 +896,28 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/Entities/Structures/Machines/chemistry.yml`](../../Resources/Prototypes/Entities/Structures/Machines/chemistry.yml): a tabletop machine's fixture, so it anchors on tables and counters like the grinder
 - [`Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml`](../../Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/Entities/Structures/Machines/smartfridge.yml`](../../Resources/Prototypes/Entities/Structures/Machines/smartfridge.yml): taking it apart deleted everything inside
+- [`Resources/Prototypes/Entities/Structures/Power/chargers.yml`](../../Resources/Prototypes/Entities/Structures/Power/chargers.yml): say what the slot takes
 - [`Resources/Prototypes/Entities/Structures/Specific/Atmospherics/vox.yml`](../../Resources/Prototypes/Entities/Structures/Specific/Atmospherics/vox.yml): a gas missing from this list crashed the air alarm UI
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml`](../../Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml)
+  - describe the alarm's function
+  - use the resprited monitor indicator layer
   - this sprite's alarm1 is amber and alarm2 red, the other way round from upstream's
+  - apply the power state to the indicator
+  - align the alarm with the monitor sprite
+  - draw the monitor casing behind the indicator
+  - bind the indicator to the visualizer
+  - clarify the assembly's state
+  - align the assembly with the monitor sprite
+  - the xeno art was not redrawn, so it keeps its old position
   - the xeno sprite keeps upstream's colours, alarm1 red and alarm2 amber
+- [`Resources/Prototypes/Entities/Structures/Wallmounts/fire_alarm.yml`](../../Resources/Prototypes/Entities/Structures/Wallmounts/fire_alarm.yml)
+  - clarify the alarm's use
+  - keep the alarm state visible in low light
+  - the alert level light goes over fire_off, which would hide it
+  - clarify the assembly's state
+  - the resprited fire_b2 sits 8 px off this frame
+  - the xeno art was not redrawn, so it keeps its old position
+  - the xeno frames line up, so it keeps showing its electronics
 - [`Resources/Prototypes/Entities/Structures/Windows/plasma.yml`](../../Resources/Prototypes/Entities/Structures/Windows/plasma.yml): the grille under a window without this tag is live
 - [`Resources/Prototypes/Entities/Structures/Windows/plastitanium.yml`](../../Resources/Prototypes/Entities/Structures/Windows/plastitanium.yml): the grille under a window without this tag is live
 - [`Resources/Prototypes/Entities/Structures/Windows/reinforced.yml`](../../Resources/Prototypes/Entities/Structures/Windows/reinforced.yml): the grille under a window without this tag is live
@@ -923,6 +944,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_binary.yml`](../../Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_binary.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_trinary.yml`](../../Resources/Prototypes/Recipes/Construction/Graphs/utilities/atmos_trinary.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/Recipes/Construction/structures.yml`](../../Resources/Prototypes/Recipes/Construction/structures.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/Recipes/Construction/utilities.yml`](../../Resources/Prototypes/Recipes/Construction/utilities.yml): alarm0 is only the indicator lights now
 - [`Resources/Prototypes/Recipes/Reactions/pyrotechnic.yml`](../../Resources/Prototypes/Recipes/Reactions/pyrotechnic.yml)
   - only a batch overheated past 400 K explodes, so a controlled one can be made
   - the explosion popup shows only when it explodes

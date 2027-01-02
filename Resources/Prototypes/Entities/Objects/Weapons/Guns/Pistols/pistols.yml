@@ -109,7 +109,7 @@
   description: A small, easily concealable, but somewhat underpowered gun. Retrofitted with a fully automatic receiver. Uses 9x19mm ammo. The blueprint is nowhere to be found, but for unknown reasons this model of pistol has become so common that making new ones is no longer required. Outfitted with a threaded barrel & tactical device mount. # Mono: remove syndicate references
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Pistols/viper.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/viper.rsi # WOLFGATE(Resprites): first batch
     layers: # Mono
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -117,7 +117,9 @@
       map: ["enum.GunVisualLayers.Mag"]
     - map: ["gripAttachment"]
     - map: ["barrelAttachment"]
-      offset: 0.5620, 0
+      offset: 0.31, 0 # WOLFGATE(Resprites): fit the new sprite
+  - type: Clothing
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/viper.rsi # WOLFGATE(Resprites): the base pistol's worn sprite is the old art
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -218,7 +220,7 @@
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/pistol.ogg
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Pistols/viper.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/viper.rsi # WOLFGATE(Resprites): first batch
     layers:
       - state: base
         map: ["enum.GunVisualLayers.Base"]
@@ -331,7 +333,7 @@
   description: The Mark 58 Offensive Handgun, the most abundant sidearm in the entire galaxy. Commonly called a Corporate War fragment, it was used until the bitter end. Uses .45 ACP ammo. Outfitted with a threaded barrel & tactical device mount.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Pistols/mk58.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk58.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -339,9 +341,9 @@
       map: ["enum.GunVisualLayers.Mag"]
     - map: ["gripAttachment"] # Mono
     - map: ["barrelAttachment"] # Mono
-      offset: 0.5620, 0 # Lowered by 0.0005 to prevent the gap
+      offset: 0.375, 0 # WOLFGATE(Resprites): fit the new sprite
   - type: Clothing
-    sprite: Objects/Weapons/Guns/Pistols/mk58.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Pistols/mk58.rsi # WOLFGATE(Resprites): first batch
   - type: Gun
     fireRate: 5
     availableModes:

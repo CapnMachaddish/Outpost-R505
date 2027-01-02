@@ -145,7 +145,7 @@
   name: MMC F/87 "Myoko" LAW
   parent: [ BaseItem ]
   id: WeaponLauncherMyoko
-  description: A diposable light anti-tank launcher produced by MMC. Due to the (obvious) security concerns of having these available to employees, acquisition is limited to company kiosks for special use cases, and blueprints are not distributed.
+  description: A disposable light anti-tank launcher produced by MMC. Due to the (obvious) security concerns of having these available to employees, acquisition is limited to company kiosks for special use cases, and blueprints are not distributed.
   components:
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Launchers/myoko.rsi

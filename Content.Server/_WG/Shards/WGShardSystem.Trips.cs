@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._WG.Shards.Gates;
 using Content.Shared.Mind.Components;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -50,7 +51,7 @@ public sealed partial class WGShardSystem
     {
         var cost = Count(shard, WGShardPhase.Make);
         SetState(shard, WGShardState.Building);
-        foreach (var made in Source(shard).Make(EntityManager, shard.Seed, _proto.Index(shard.Kind).HalfSize ?? _halfSize))
+        foreach (var made in Source(shard).Make(EntityManager, shard.Seed, HalfSize(shard)))
         {
             shard.Map = made;
             if (Spent)
@@ -65,6 +66,59 @@ public sealed partial class WGShardSystem
 
         Resume(shard, map);
         Log.Info($"Made {shard}: {cost}");
+    }
+
+    /// <summary>
+    /// Has the ground of a zone made anew, with other gates and a new note. It is saved before and after, so a server that dies
+    /// meanwhile has it as it was or as it is then. False if somebody is in it or something is being done to it.
+    /// </summary>
+    /// <param name="note">Makes the new note out of the one there is. Asked again at the end, as somebody may have noted something meanwhile.</param>
+    public bool Renew(WGShard shard, int number, Func<string, string> note)
+    {
+        if (!IsOpen(shard) || shard.Busy || shard.Goal != WGShardGoal.Awake || Keeps(shard) != WGShardKeep.Everything || IsInhabited(shard.Map!.Value))
+            return false;
+
+        Start(shard, MakeAnew(shard, number, note));
+        return true;
+    }
+
+    [Dependency] private WGGateSystem _gates = default!;
+
+    private IEnumerable<NextTick> MakeAnew(WGShard shard, int number, Func<string, string> note)
+    {
+        var map = shard.Map!.Value;
+        _maps.SetPaused(map, true);
+        SetState(shard, WGShardState.Blinking);
+        foreach (var wait in Save(shard, map))
+        {
+            yield return wait;
+        }
+
+        // From here on the map is in pieces. If anything goes wrong, the file that was just written is what there is.
+        var cost = Count(shard, WGShardPhase.Make);
+        SetState(shard, WGShardState.Building);
+        foreach (var _ in Source(shard).Renew(EntityManager, map, shard.Seed, HalfOf(map, shard), number, note(shard.Note)))
+        {
+            if (Spent)
+                yield return default;
+        }
+
+        _gates.Renumber(map, number);
+        Resume(shard, map);
+        Log.Info($"Made the ground of {shard} anew for the {number}. time: {cost}");
+
+        // The note goes with the new file, and not with the one before it.
+        shard.Note = note(shard.Note);
+        foreach (var wait in BlinkOnce(shard))
+        {
+            yield return wait;
+        }
+    }
+
+    /// <summary>Tiles from the middle to the edge of a zone that is there. The setting may have changed since it was made.</summary>
+    private int HalfOf(EntityUid map, WGShard shard)
+    {
+        return CompOrNull<WGGatesComponent>(map) is { Half: > 0 } gates ? gates.Half : HalfSize(shard);
     }
 
     private IEnumerable<NextTick> BlinkOnce(WGShard shard)
@@ -104,11 +158,36 @@ public sealed partial class WGShardSystem
             yield return wait;
         }
 
+        Untie(shard);
         SetState(shard, WGShardState.Stored);
     }
 
+    /// <summary>How long a zone to be deleted waits after it could not be saved with those it is tied to.</summary>
+    private static readonly TimeSpan PartEvery = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// Whether somebody may have gone elsewhere since a zone's last save, whom only its own file has. It can't be deleted
+    /// before it is saved with where they went.
+    /// </summary>
+    private static bool HasToPart(WGShard shard) => shard is { Tied.Count: > 0, File: not null, Parted: false, Emptying: false, Map: not null };
+
     private IEnumerable<NextTick> Remove(WGShard shard)
     {
+        // Should this fail, it stays for another try. Whoever leaves while the rows are changed makes a new tie, and that needs
+        // another save.
+        while (HasToPart(shard))
+        {
+            var map = shard.Map!.Value;
+            shard.PartAgain = _timing.CurTime + PartEvery;
+            _maps.SetPaused(map, true);
+            SetState(shard, WGShardState.Leaving);
+            foreach (var wait in Save(shard, map))
+            {
+                yield return wait;
+            }
+        }
+
+        shard.Parted = true;
         SetState(shard, WGShardState.Leaving);
         foreach (var wait in Empty(shard, shard.Map!.Value))
         {
@@ -116,27 +195,30 @@ public sealed partial class WGShardSystem
         }
     }
 
-    /// <summary>
-    /// Writes a zone to a new file. The zone stands still already. When this is over, that file is the one that counts.
-    /// Whoever calls decides whether the zone goes on.
-    /// </summary>
-    private IEnumerable<NextTick> Save(WGShard shard, EntityUid map)
+    /// <summary>Writes one of the zones of a joint save to a file that doesn't count yet. The zone stands still already.</summary>
+    /// <param name="leader">The zone whose job does it.</param>
+    private IEnumerable<NextTick> Write(WGShard leader, WGShard shard, EntityUid map, WGJointSave joint)
     {
         yield return default;
-        var cost = Count(shard, WGShardPhase.Save);
+        leader.Current = Count(shard, WGShardPhase.Save);
+
+        // Of a place that is made anew the next time, only the people.
+        var whole = Keeps(shard) == WGShardKeep.Everything;
+        var ground = whole ? Grids(map) : new List<EntityUid>();
 
         // Notes of a save that failed would put the same gas in twice.
-        foreach (var grid in Grids(map))
+        foreach (var grid in ground)
         {
             _reinit.ForgetPipeGas(grid);
             _reinit.StorePipeGas(grid);
         }
 
-        var roots = new HashSet<EntityUid> { map };
-        RaiseLocalEvent(new BeforeSerializationEvent(roots, new HashSet<MapId> { Transform(map).MapID }, FileCategory.Map));
+        var roots = whole ? new HashSet<EntityUid> { map } : PeopleIn(map);
+        if (whole)
+            RaiseLocalEvent(new BeforeSerializationEvent(roots, new HashSet<MapId> { Transform(map).MapID }, FileCategory.Map));
         yield return default;
 
-        var serializer = new EntitySerializer(_dependencies, SaveOptions);
+        var serializer = new EntitySerializer(_dependencies, whole ? SaveOptions : SaveOptions with { Category = FileCategory.Unknown });
         var things = new HashSet<EntityUid>();
         var lifted = new HashSet<EntityPrototype>();
         foreach (var root in roots)
@@ -151,7 +233,9 @@ public sealed partial class WGShardSystem
         Lift(lifted, false);
         yield return default;
 
-        using var file = _store.Write(shard.Id, out var name);
+        var file = _store.Write(shard.Id, out var name);
+        var made = new WGNewFile(shard, name, file, sleepers, things.Count - (whole ? 1 : 0));
+        joint.Files.Add(made);
         var slice = new Dictionary<string, SequenceDataNode>();
         foreach (var uid in things)
         {
@@ -180,7 +264,7 @@ public sealed partial class WGShardSystem
                 throw new InvalidOperationException($"{ToPrettyString(uid)} could not be written.");
         }
 
-        foreach (var grid in Grids(map))
+        foreach (var grid in ground)
         {
             _reinit.ForgetPipeGas(grid);
         }
@@ -200,21 +284,6 @@ public sealed partial class WGShardSystem
             { "kind", new ValueDataNode(shard.Kind) },
             { "seed", new ValueDataNode($"{shard.Seed}") },
         });
-        while (!file.Written.IsCompleted)
-        {
-            yield return default;
-        }
-
-        var size = file.Written.GetAwaiter().GetResult();
-        _store.Commit(shard.Id, name);
-        shard.Things = serializer.EntityData.Count - 1;
-        shard.People[name] = sleepers;
-        foreach (var wait in MakeCount(shard, name))
-        {
-            yield return wait;
-        }
-
-        Log.Debug($"Saved {shard}, {shard.Things} things, {size / 1024} KB: {cost}");
         yield return default;
     }
 
@@ -406,15 +475,25 @@ public sealed partial class WGShardSystem
         if (load.State != StagedLoadState.Done || load.Result is not { } result)
             throw new InvalidOperationException("The engine refused its file.");
 
-        if (result.Maps.Count != 1)
+        var whole = Keeps(shard) == WGShardKeep.Everything;
+        if (result.Maps.Count != (whole ? 1 : 0))
         {
             _loader.Delete(result);
             throw new InvalidOperationException($"Its file holds {result.Maps.Count} maps.");
         }
 
-        var map = result.Maps.Single().Owner;
+        var map = whole ? result.Maps.Single().Owner : _maps.CreateMap();
         shard.Map = map;
-        shard.Things = load.Entities - 1;
+        shard.Things = load.Entities - (whole ? 1 : 0);
+        if (!whole)
+        {
+            _maps.SetPaused(map, true);
+            foreach (var person in result.Orphans.Concat(result.NullspaceEntities).ToList())
+            {
+                _transform.SetCoordinates(person, new EntityCoordinates(map, default));
+            }
+        }
+
         EnsureComp<WGShardComponent>(map).Id = shard.Id;
         yield return default;
 
@@ -426,7 +505,7 @@ public sealed partial class WGShardSystem
             yield return wait;
         }
 
-        var grids = Grids(map);
+        var grids = whole ? Grids(map) : new List<EntityUid>();
         foreach (var grid in grids)
         {
             _reinit.ReinitLoadedShip(grid);

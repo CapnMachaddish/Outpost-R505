@@ -75,7 +75,7 @@
   ships:
   - key: target
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGAperta, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
     retrofit: WGPirateRetrofitLight
     side: target
     playerTargetsOnly: true
@@ -109,7 +109,7 @@
   ships:
   - key: target
     navigation: WGCrewNavigationFugitive
-    vessels: [ Noble, Caracara, Sakuratsu, WGCarabela, WGBrute, WGCommuter, WGAurelius, Valkyrie, Bluefin ]
+    vessels: [ Noble, Caracara, Sakuratsu, WGAperta, WGBrute, WGCommuter, WGAurelius, Valkyrie, Bluefin ]
     retrofit: WGPirateRetrofitLight
     side: target
     playerTargetsOnly: true
@@ -143,7 +143,7 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGAperta, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
     retrofit: WGPirateRetrofitLight
     side: raiders
     playerTargetsOnly: true
@@ -399,7 +399,7 @@
     disengage: Deter
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita, Noble ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGAperta, Peregrine, WGCommuter, Sakuratsu, WGBonita, Noble ]
     retrofit: WGPirateRetrofitLight
     offset: 2200, 900
     side: raiders
@@ -1688,7 +1688,7 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGAperta, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
     retrofit: WGPirateRetrofitLight
     side: target
     playerTargetsOnly: true
@@ -1710,7 +1710,7 @@
     - kind: Hold
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGAperta, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
     retrofit: WGPirateRetrofitLight
     offset: 110, 60
     side: target
@@ -2370,7 +2370,7 @@
     disengage: Deter
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita, Noble ]
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGAperta, Peregrine, WGCommuter, Sakuratsu, WGBonita, Noble ]
     retrofit: WGPirateRetrofitLight
     offset: 2200, 900
     side: raiders

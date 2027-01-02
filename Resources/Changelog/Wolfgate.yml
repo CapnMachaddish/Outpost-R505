@@ -19620,3 +19620,137 @@ Entries:
   id: 110235
   time: '2027-01-01T13:43:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1026
+- author: Balls2zawall
+  changes:
+    - type: Tweak
+      message: >-
+        Removed christmas decorations from Halcyon, Hokkaido, Helios, Central,
+        and Camelot.
+    - type: Add
+      message: >-
+        Added adult toy vendors to Central's dorm area and nearby Zvezda's dorm
+        area in maintenance.
+    - type: Add
+      message: Added expedition shipyards to Zvezda.
+    - type: Tweak
+      message: >-
+        Tweaked Zvezda to be safer when wandering around, and lowered the amount
+        of free loot that spawns in the cargo area.
+    - type: Tweak
+      message: Labeled Zvezda's cargo dock on mass scanners.
+  id: 110236
+  time: '2027-01-01T16:02:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1614
+- author: NEWSUI
+  changes:
+    - type: Tweak
+      message: >-
+        Increased the Longbow's range to 1.5 km and lowered its maximum spread
+        to 5 degrees.
+  id: 110237
+  time: '2027-01-01T18:00:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1585
+- author: Moro91GIT
+  changes:
+    - type: Tweak
+      message: Revamped sprites and description for the Air Alarm.
+    - type: Tweak
+      message: Revamped sprites and description for the Fire Alarm.
+    - type: Tweak
+      message: Revamped sprites and description for the Wall Recharger.
+    - type: Tweak
+      message: >-
+        Revamped sprites for the ATM and its wallmounted variant. PDV and
+        Security Deposit variants are unaffected.
+  id: 110238
+  time: '2027-01-01T18:03:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1577
+- author: Stalkeros2
+  changes:
+    - type: Tweak
+      message: >-
+        TSF and PDV MREs have been swapped out from storage box C-rations to
+        modern conventional MREs.
+  id: 110239
+  time: '2027-01-01T18:12:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1611
+- author: Toriate
+  changes:
+    - type: Add
+      message: Resprited a large batch of items
+  id: 110240
+  time: '2027-01-01T18:23:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1612
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Added ad beacons, which spend thalers to advertise to nearby ships. Buy
+        one from a FlatpackVend.
+  id: 110241
+  time: '2027-01-01T18:54:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1325
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Added the warming field emitter, a neck pendant that keeps its wearer
+        warm in cold air. Find it at the ClothesMate or in your loadout.
+  id: 110242
+  time: '2027-01-01T18:55:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1593
+- author: Balls2zawall
+  changes:
+    - type: Fix
+      message: Cleaned up ADS ship radar signatures, they're less blocky now.
+    - type: Fix
+      message: >-
+        Fixed the issue of an ADS maintenance unit spawning on the outside of
+        the ADS Wyrm.
+  id: 110243
+  time: '2027-01-01T20:51:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1616
+- author: jdeuce22
+  changes:
+    - type: Tweak
+      message: >-
+        Fixed the aldebaran's airlock, gave it a shield to match the new TSF
+        default.
+  id: 110244
+  time: '2027-01-01T21:31:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1221
+- author: MacaroniCritter
+  changes:
+    - type: Add
+      message: Added the Aperta.
+    - type: Remove
+      message: Removed the Carabela.
+  id: 110245
+  time: '2027-01-01T21:47:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1448
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The feet of custom bodies no longer flicker back and forth, or switch
+        between walking and running, on a slow connection.
+  id: 110246
+  time: '2027-01-01T23:41:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1618
+- author: GalacticCoalitionOps
+  changes:
+    - type: Tweak
+      message: >-
+        Reworded 44 lines of in-game text (_Mono/Actions, _WG/Moyo,
+        _WG/RaceReptilian, (top level), _WG/Ghost and 7 others). Written by
+        bendonji, moonridden, oomfieneko and muratendmo.
+  id: 110247
+  time: '2027-01-01T23:42:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1627
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Fixed a missing word in the Alpha Atelier pilot jacket description.
+  id: 110248
+  time: '2027-01-02T00:17:51.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1628

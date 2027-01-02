@@ -65,12 +65,15 @@ public sealed class WGShardStore(IWritableDirProvider disk)
     }
 
     /// <summary>How long ago a file was written, by its name. One whose name doesn't say counts as new.</summary>
-    public static TimeSpan Age(string name, DateTime now)
+    public static TimeSpan Age(string name, DateTime now) => WrittenAt(name) is { } written ? now - written : TimeSpan.Zero;
+
+    /// <summary>When a file was written, by its name, or null if that doesn't say.</summary>
+    public static DateTime? WrittenAt(string name)
     {
         return name.Length >= Stamp.Length && DateTime.TryParseExact(name[..Stamp.Length], Stamp, CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var written)
-            ? now - written
-            : TimeSpan.Zero;
+            ? written
+            : null;
     }
 
     /// <summary>What the server's clock said when it was last written down, or null.</summary>

@@ -34,7 +34,7 @@ SLOTS = {
     "Gloves": ["WGLoadoutMoyoAbyssGloves"],
     "Suit": ["WGLoadoutMoyoAbyssFormal", "WGLoadoutMoyoAbyssScoutArmour"],
     "Shoes": ["WGLoadoutMoyoAbyssThighhighs"],
-    "Neck": ["WGLoadoutMoyoCoolingField"],
+    "Neck": ["WGLoadoutMoyoCoolingField", "WGLoadoutMoyoWarmingField"],
 }
 OUTFITS_START = "# WOLFGATE(Moyo) START: the Moyo outfits, for every species"
 # The same, for the art project's outfits.

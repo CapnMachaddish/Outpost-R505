@@ -1,12 +1,16 @@
 #nullable enable
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Shards;
 using Content.Server._WG.PlanetCities;
 using Content.Server._WG.Shards;
+using Content.Server._WG.Traders;
 using Content.Server._WG.Wolfden;
 using Content.Shared._WG.Shards;
+using Content.Shared._WG.Traders;
 using Content.Shared._WG.Wolfden;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -14,15 +18,19 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Humanoid;
 using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Mind;
 using Content.Shared.RCD.Components;
 using Content.Shared.RCD.Systems;
 using Robust.Shared;
+using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Log;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.Wolfden;
 
@@ -32,7 +40,7 @@ public sealed class DenHubTest
 {
     private const string Camp = "WGHubTentCamp";
 
-    private static async Task<TestPair> Pair()
+    private static async Task<TestPair> Pair(string form = Camp, WGHubFolk folk = WGHubFolk.PlayersOnly, bool enabled = true)
     {
         var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, Connected = true, DummyTicker = true });
         await pair.Server.WaitPost(() =>
@@ -41,12 +49,13 @@ public sealed class DenHubTest
             cfg.SetCVar(CVars.GameAutoPauseEmpty, false);
             cfg.SetCVar(WGShardCVars.PracticeTrips, 0);
             cfg.SetCVar(WGShardCVars.SliceMs, 50f);
+            ShardLoadTest.NoLimits(cfg);
             cfg.SetCVar(WGShardCVars.Enabled, true);
             cfg.SetCVar(WGDenCVars.Season, 7);
             cfg.SetCVar(WGDenCVars.HubNumber, 4711);
-            cfg.SetCVar(WGDenCVars.HubForm, Camp);
-            cfg.SetCVar(WGDenCVars.HubFolk, nameof(WGHubFolk.PlayersOnly));
-            cfg.SetCVar(WGDenCVars.Enabled, true);
+            cfg.SetCVar(WGDenCVars.HubForm, form);
+            cfg.SetCVar(WGDenCVars.HubFolk, $"{folk}");
+            cfg.SetCVar(WGDenCVars.Enabled, enabled);
         });
         return pair;
     }
@@ -147,7 +156,6 @@ public sealed class DenHubTest
             Assert.That(far.Refused, Is.Null, "farther off anybody may");
 
             Assert.That(shards.Store(shard), Is.False, "a hub never goes to disk");
-            Assert.That(shards.Blink(shard), Is.False, "a hub is never saved");
 
             damage.TryChangeDamage(stones[0], blow, ignoreResistances: true);
         });
@@ -177,6 +185,7 @@ public sealed class DenHubTest
         });
 
         await Until(pair, () => den.Hub?.Number == 1234 && shards.Shards.Count == 1, "the second hub stands and the first is gone");
+        await Until(pair, () => entMan.HasComponent<WGDenVisitorComponent>(visitor), "they know what one makes here");
         await server.WaitAssertion(() =>
         {
             var second = den.HubMap!.Value;
@@ -194,6 +203,167 @@ public sealed class DenHubTest
             Assert.That(Around(entMan, second, 12, 200).Intersect(camp).Count(), Is.LessThan(camp.Count / 2), "the rest is another place");
         });
 
+        await Return(pair);
+    }
+
+    /// <summary>
+    /// The file of the last hub can't be read. Whoever sleeps in it is told after another try instead of waiting for ever, and
+    /// gets their body once the file is whole again.
+    /// </summary>
+    [Test]
+    public async Task AnOldHubThatCantBeReadHoldsNobodyUp()
+    {
+        var pair = await Pair(enabled: false);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var shards = server.System<WGShardSystem>();
+        var den = server.System<WGDenSystem>();
+        var minds = server.System<SharedMindSystem>();
+        var player = server.PlayerMan.Sessions.Single();
+        WGShard old = default!;
+        await server.WaitPost(() => old = shards.Create("WGShardDenHub", 99));
+        await Until(pair, () => old is { State: WGShardState.Awake, Busy: false }, "the last hub stands");
+        await server.WaitPost(() =>
+        {
+            var body = entMan.SpawnAtPosition("MobHuman", new EntityCoordinates(old.Map!.Value, new Vector2(20.5f, 20.5f)));
+            minds.TransferTo(minds.GetOrCreateMind(player.UserId), body, ghostCheckOverride: true, createGhost: false);
+        });
+        await pair.RunTicksSync(5);
+        await server.WaitPost(() =>
+        {
+            shards.SaveAllNow();
+            if (minds.TryGetMind(player.UserId, out var mind))
+                minds.WipeMind(mind.Value);
+            shards.Killed();
+
+            // From here on the last hub is only woken once there is another.
+            server.CfgMan.SetCVar(WGDenCVars.Enabled, true);
+        });
+        await Until(pair, () => shards.Listed, "the list is read");
+        Assert.That(shards.TryGetSleeper(player.UserId, out var last), Is.True);
+        old = last!;
+
+        var disk = server.ResolveDependency<IResourceManager>().UserData;
+        var path = new ResPath("/shards") / old.Id.ToString("N") / old.File!;
+        byte[] whole;
+        await using (var file = disk.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            using var copy = new MemoryStream();
+            await file.CopyToAsync(copy);
+            whole = copy.ToArray();
+        }
+
+        async Task Write(ReadOnlyMemory<byte> bytes)
+        {
+            await using var file = disk.Open(path, FileMode.Create, FileAccess.Write, FileShare.None);
+            await file.WriteAsync(bytes);
+        }
+
+        var failure = pair.ServerLogHandler.FailureLevel;
+        pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
+        await Write(whole.AsMemory(0, whole.Length / 2));
+        Assert.That(old.State, Is.EqualTo(WGShardState.Stored), "it waits for the next hub");
+        await Until(pair, () => den.HubMap != null && old is { Busy: false, Fault: not null }, "the next hub stands and the last can't be read");
+        await server.WaitAssertion(() => Assert.That(shards.Return(player), Is.True));
+        await Until(pair, () => !shards.IsReturning(player.UserId), "they no longer wait");
+        Assert.That(old is { State: WGShardState.Stored, Fault: not null }, Is.True);
+
+        await Write(whole);
+        pair.ServerLogHandler.FailureLevel = failure;
+        await server.WaitAssertion(() => Assert.That(shards.Return(player), Is.True, "their body isn't given up"));
+        await Until(pair, () => player.AttachedEntity is { } at && entMan.GetComponent<TransformComponent>(at).MapUid == den.HubMap, "they are in the next hub");
+        await Until(pair, () => !shards.Shards.Contains(old), "the last one is gone");
+        await Return(pair);
+    }
+
+    /// <summary>Shops in the open have a counter with nothing else on it, and room for who stands before it.</summary>
+    [Test]
+    public async Task ShopsInTheOpenHaveRoom()
+    {
+        var pair = await Pair(Camp, WGHubFolk.Residents);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var den = server.System<WGDenSystem>();
+        await Until(pair, () => den.HubMap != null, "the camp stands");
+        await server.WaitAssertion(() =>
+        {
+            var map = den.HubMap!.Value;
+            var grid = entMan.GetComponent<MapGridComponent>(map);
+            var maps = server.System<SharedMapSystem>();
+            List<string?> On(Vector2i tile) => maps.GetAnchoredEntities(map, grid, tile).Select(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID).ToList();
+            var keepers = Around(entMan, map, 0, 200).Where(thing => thing.Item1.StartsWith("WGDenKeeper")).ToList();
+            Assert.That(keepers, Has.Count.GreaterThan(3));
+            foreach (var (_, at) in keepers)
+            {
+                Assert.That(On(at - new Vector2i(0, 1)), Is.EqualTo(new[] { "TableWood" }), $"the counter south of {at}");
+                Assert.That(On(at - new Vector2i(0, 2)), Is.Empty, $"before the counter south of {at}");
+            }
+        });
+        await Return(pair);
+    }
+
+    /// <summary>A city stands with its houses, lamps and people, or without the people.</summary>
+    [TestCase("WGHubDenseCity", WGHubFolk.Residents)]
+    [TestCase("WGHubEmptyCity", WGHubFolk.PlayersOnly)]
+    public async Task ACityCanBeTheHub(string form, WGHubFolk folk)
+    {
+        var pair = await Pair(form, folk);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var den = server.System<WGDenSystem>();
+        Assert.That(den.Buildable().Select(one => one.ID), Does.Contain(form));
+        await server.WaitAssertion(() =>
+        {
+            // Whatever the number would give: nobody lives where it is deserted, and elsewhere those who are wanted.
+            Assert.That(den.Describe(99, "WGHubEmptyCity", WGHubFolk.Residents).Folk, Is.EqualTo(WGHubFolk.PlayersOnly));
+            Assert.That(den.Describe(99, "WGHubDenseCity"), Is.EqualTo(den.Describe(99, "WGHubDenseCity", folk)));
+            Assert.That(den.Describe(99, "WGHubDenseCity", WGHubFolk.Few).Folk, Is.EqualTo(WGHubFolk.Few), "and not those of the settings");
+        });
+        await Until(pair, () => den.HubMap != null, "the city stands");
+        var shard = server.System<WGShardSystem>().Shards.Single();
+        await TestContext.Out.WriteLineAsync($"Hub: {den.Hub}. {shard.Things} things. {string.Join("; ", shard.Work.Select(work => $"{work.Key}: {work.Value}"))}");
+
+        await server.WaitAssertion(() =>
+        {
+            var map = den.HubMap!.Value;
+            Assert.That(den.Hub!.Value.Form.Id, Is.EqualTo(form));
+            Assert.That(Stones(entMan, map), Has.Count.EqualTo(1));
+            var things = Around(entMan, map, 12, 200);
+            Assert.That(things.Count(thing => thing.Item1.Contains("Wall")), Is.GreaterThan(500), "it has houses");
+            Assert.That(things.Count(thing => thing.Item1.Contains("Door")), Is.GreaterThan(30), "with doors");
+            Assert.That(things.Any(thing => thing.Item1 is "WGCityFrontDoor" or "WGCityBackDoor"), Is.False, "no marks are left");
+            var lamps = things.Count(thing => thing.Item1 == "WGDenStreetLamp");
+            var dead = things.Count(thing => thing.Item1 == "WGDenStreetLampOut");
+            Assert.That(folk == WGHubFolk.Residents ? lamps > dead : dead > lamps, Is.True, $"{lamps} lamps burn and {dead} don't");
+
+            var people = 0;
+            var roof = entMan.GetComponent<RoofComponent>(map);
+            var grid = entMan.GetComponent<MapGridComponent>(map);
+            var query = entMan.AllEntityQueryEnumerator<HumanoidAppearanceComponent, TransformComponent>();
+            while (query.MoveNext(out _, out _, out var xform))
+            {
+                if (xform.MapUid != map)
+                    continue;
+
+                people++;
+                Assert.That(server.System<SharedRoofSystem>().IsRooved((map, grid, roof), xform.LocalPosition.Floored()), Is.True, "they are at home");
+            }
+
+            Assert.That(people, folk == WGHubFolk.Residents ? Is.GreaterThan(15) : Is.Zero);
+
+            // The first six shops are six different ones.
+            var keepers = things.Select(thing => thing.Item1).Where(id => id.StartsWith("WGDenKeeper")).ToList();
+            Assert.That(keepers.Distinct().Count(), folk == WGHubFolk.Residents ? Is.EqualTo(Math.Min(6, keepers.Count)).And.GreaterThan(3) : Is.Zero);
+            var traders = entMan.AllEntityQueryEnumerator<TraderComponent, TransformComponent>();
+            while (traders.MoveNext(out var trader, out var comp, out var place))
+            {
+                if (place.MapUid != map)
+                    continue;
+
+                server.System<TraderSystem>().RefreshTable((trader, comp));
+                Assert.That(comp.Table, Is.Not.Null, "a keeper stands at a counter");
+            }
+        });
         await Return(pair);
     }
 

@@ -2,11 +2,13 @@
 
 - type: wgShardKind
   id: WGShardDenHub
-  kept: false
+  keeps: People
+  blinkMinutes: 10
   halfSize: 104
   source: !type:WGDenHubSource
     planet: WGAsclepiuSurface
     anchor: WGDenAnchorScion
+    keepers: [ WGDenKeeperGeneral, WGDenKeeperTools, WGDenKeeperSeeds, WGDenKeeperFood, WGDenKeeperMedicine, WGDenKeeperClothes ]
     components:
     - type: ProtectedGrid
       preventFloorRemoval: true

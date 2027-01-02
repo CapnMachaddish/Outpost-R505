@@ -14,6 +14,12 @@ public sealed partial class ShuttleConsoleWindow
     /// <summary>The pilot hailed a ship.</summary>
     public event Action<NetEntity>? HailRequested;
 
+    /// <summary>The pilot dismissed a broadcast, by its id.</summary>
+    public event Action<int>? BroadcastDismissed;
+
+    /// <summary>The pilot switched the ship's Block Ads.</summary>
+    public event Action<bool>? BlockAdsRequested;
+
     /// <summary>The pilot answered or declined an incoming hail.</summary>
     public event Action<bool>? HailAnswerRequested;
 
@@ -35,8 +41,8 @@ public sealed partial class ShuttleConsoleWindow
 
     private void WgHailInitialize()
     {
-        HailButton.OnPressed += _ => WgHailShow();
-        HailButton.ChannelOpened += WgHailShow;
+        HailButton.OnPressed += _ => WgHailShow(HailButton.ShowsBroadcast);
+        HailButton.ChannelOpened += () => WgHailShow(false);
         _hailStrip = WgHailCreateStrip();
     }
 
@@ -48,6 +54,8 @@ public sealed partial class ShuttleConsoleWindow
         _hailWindow = window;
         window.TargetsRequested += () => HailTargetsRequested?.Invoke();
         window.HailRequested += ship => HailRequested?.Invoke(ship);
+        window.BroadcastDismissed += id => BroadcastDismissed?.Invoke(id);
+        window.BlockAdsRequested += blocked => BlockAdsRequested?.Invoke(blocked);
         window.AnswerRequested += accept => HailAnswerRequested?.Invoke(accept);
         window.EndRequested += () => HailEndRequested?.Invoke();
         window.SayRequested += text => HailSayRequested?.Invoke(text);
@@ -94,15 +102,18 @@ public sealed partial class ShuttleConsoleWindow
         var strip = new HailStrip();
         strip.AnswerRequested += accept => HailAnswerRequested?.Invoke(accept);
         strip.EndRequested += () => HailEndRequested?.Invoke();
-        strip.ViewRequested += WgHailShow;
+        strip.ViewRequested += () => WgHailShow(strip.ShowsBroadcast);
         strip.SetConsole(_hailConsole);
         return strip;
     }
 
-    private void WgHailShow()
+    private void WgHailShow(bool forBroadcast)
     {
         if (_hailWindow == null || _hailWindow.Disposed)
             return;
+
+        if (forBroadcast)
+            _hailWindow.ShowContacts();
 
         if (_hailWindow.IsOpen)
             _hailWindow.MoveToFront();

@@ -1,0 +1,15 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              Orientation="Vertical"
+              HorizontalExpand="True"
+              SeparationOverride="2"
+              Margin="4 2">
+    <PanelContainer Name="Divider" Access="Public" StyleClasses="LowDivider" Margin="0 0 0 4"/>
+    <RichTextLabel Name="SenderLabel" HorizontalExpand="True"/>
+    <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+        <Label Name="PositionLabel" StyleClasses="LabelSubText"/>
+        <Label Name="AgeLabel" StyleClasses="LabelSubText" HorizontalExpand="True"/>
+        <Button Name="HailButton" Access="Public" Text="{Loc 'hail-contact-hail'}" StyleClasses="ButtonSquare" MinWidth="60"/>
+        <Button Name="DismissButton" Access="Public" ToolTip="{Loc 'wg-ad-broadcast-dismiss'}" StyleClasses="ButtonSquare" MinWidth="28"/>
+    </BoxContainer>
+    <RichTextLabel Name="AdvertLabel" HorizontalExpand="True"/>
+</BoxContainer>

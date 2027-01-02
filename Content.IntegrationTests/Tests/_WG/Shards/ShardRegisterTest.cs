@@ -34,6 +34,7 @@ public sealed class ShardRegisterTest
             cfg.SetCVar(WGShardCVars.HalfSize, 24);
             cfg.SetCVar(WGShardCVars.EmptySeconds, 100000f);
             cfg.SetCVar(WGShardCVars.BlinkMinutes, 0f);
+            ShardLoadTest.NoLimits(cfg);
             cfg.SetCVar(WGShardCVars.Enabled, true);
         });
         return pair;
@@ -222,10 +223,10 @@ public sealed class ShardRegisterTest
         await Blink(pair, shard);
         var (id, map, file) = (shard.Id, shard.Map, shard.File);
         var before = colony.Things(map!.Value);
-        var write = shards.WriteRow;
+        var write = shards.WriteRows;
         var failure = pair.ServerLogHandler.FailureLevel;
         pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
-        shards.WriteRow = _ => Task.FromException(new TimeoutException("No database."));
+        shards.WriteRows = _ => Task.FromException(new TimeoutException("No database."));
         await server.WaitPost(() =>
         {
             colony.Put(map.Value, "Wrench", 1, 1);
@@ -241,7 +242,7 @@ public sealed class ShardRegisterTest
         });
 
         // Dying now leaves the zone as it was before.
-        shards.WriteRow = write;
+        shards.WriteRows = write;
         pair.ServerLogHandler.FailureLevel = failure;
         shard = (await Kill(pair, id))!;
         await Wake(pair, shard);
@@ -259,10 +260,10 @@ public sealed class ShardRegisterTest
         var shards = server.System<WGShardSystem>();
         var (shard, colony) = await Colony(pair, 62);
         await Blink(pair, shard);
-        var write = shards.WriteRow;
+        var write = shards.WriteRows;
         var failure = pair.ServerLogHandler.FailureLevel;
         pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
-        shards.WriteRow = _ => Task.FromException(new TimeoutException("No database."));
+        shards.WriteRows = _ => Task.FromException(new TimeoutException("No database."));
         await server.WaitPost(() =>
         {
             colony.Put(shard.Map!.Value, "Wrench", 1, 1);
@@ -271,7 +272,7 @@ public sealed class ShardRegisterTest
         await Until(pair, () => !shard.Busy, "the save is over");
         Assert.That(shard.Fault, Is.Not.Null);
 
-        shards.WriteRow = write;
+        shards.WriteRows = write;
         pair.ServerLogHandler.FailureLevel = failure;
         await Blink(pair, shard);
         var things = colony.Things(shard.Map!.Value);
@@ -299,14 +300,14 @@ public sealed class ShardRegisterTest
         }
         else
         {
-            var write = shards.WriteRow;
+            var write = shards.WriteRows;
             var failure = pair.ServerLogHandler.FailureLevel;
             pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
-            shards.WriteRow = _ => Task.FromException(new TimeoutException("No database."));
+            shards.WriteRows = _ => Task.FromException(new TimeoutException("No database."));
             await server.WaitPost(() => shards.Delete(shard));
             await Until(pair, () => shards.Shards.Count == 0, "the zone is deleted");
             await pair.RunTicksSync(30);
-            shards.WriteRow = write;
+            shards.WriteRows = write;
             await Until(pair, () => shard.Listing.IsCompletedSuccessfully, "its row says so");
             pair.ServerLogHandler.FailureLevel = failure;
         }
@@ -417,7 +418,7 @@ public sealed class ShardRegisterTest
         var row = (await db.GetShardsAsync(await Server(pair))).Single(known => known.Id == id);
         Assert.That(row.DeletedAt, Is.Not.Null);
         row.DeletedAt = DateTime.UtcNow - TimeSpan.FromDays(8);
-        await db.SetShardAsync(row);
+        await db.SetShardsAsync(new[] { row });
         Assert.That(await Kill(pair, id), Is.Null);
         Assert.That(OnDisk(pair, id), Is.Empty);
         Assert.That((await db.GetShardsAsync(await Server(pair))).Select(known => known.Id), Has.None.EqualTo(id));

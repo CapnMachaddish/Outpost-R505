@@ -1,3 +1,5 @@
+using Content.Server._WG.Shards.Gates;
+using Content.Server._WG.Shards.Load;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
@@ -14,12 +16,29 @@ public sealed partial class WGShardKindPrototype : IPrototype
     [DataField(required: true)]
     public WGShardSource Source = default!;
 
-    /// <summary>
-    /// Whether zones of this kind are saved. One that isn't stays awake with nobody in it, and is gone when the round or
-    /// the server ends.
-    /// </summary>
+    /// <summary>The gates on its edges, if it has any.</summary>
     [DataField]
-    public bool Kept = true;
+    public WGGateLayout? Gates;
+
+    /// <summary>Whether somebody who thinks of people can be led here while others are in it.</summary>
+    [DataField]
+    public bool Meet;
+
+    /// <summary>Hours after which one that nobody has been in is deleted. Left empty, it stays.</summary>
+    [DataField]
+    public float? LastsHours;
+
+    /// <summary>From which step of load control on no more of it are made. Left empty, it always can be.</summary>
+    [DataField]
+    public WGShardLoadStep? HeldBackFrom;
+
+    /// <summary>What of it is saved.</summary>
+    [DataField]
+    public WGShardKeep Keeps = WGShardKeep.Everything;
+
+    /// <summary>Minutes between two saves while it is awake, where that differs from <c>wg.shards.blink_minutes</c>.</summary>
+    [DataField]
+    public float? BlinkMinutes;
 
     /// <summary>Tiles from the middle to the edge, where that differs from <c>wg.shards.half_size</c>.</summary>
     [DataField]
@@ -38,8 +57,31 @@ public abstract partial class WGShardSource
     /// <param name="half">Tiles from the middle to the edge.</param>
     public abstract IEnumerable<EntityUid> Make(IEntityManager entMan, int seed, int half);
 
+    /// <summary>
+    /// Makes the ground of a zone anew and leaves what has to stay, a small piece at a time. Nobody is in the zone but those who
+    /// sleep there. If it fails halfway, the zone is as it was when it was last saved.
+    /// </summary>
+    /// <param name="number">How often that was done before, counting this time.</param>
+    /// <param name="note">What will be noted of the zone once it is done.</param>
+    public virtual IEnumerable<EntityUid> Renew(IEntityManager entMan, EntityUid map, int seed, int half, int number, string note)
+    {
+        throw new NotSupportedException($"The ground of {GetType().Name} can't be made anew.");
+    }
+
     /// <summary>Puts back what a map of this kind has and no file carries. Called on every loaded map before it wakes.</summary>
     public virtual void Dress(IEntityManager entMan, EntityUid map)
     {
     }
+}
+
+/// <summary>What of a zone goes to disk.</summary>
+public enum WGShardKeep : byte
+{
+    Everything,
+
+    /// <summary>
+    /// The people in it, with what they wear and carry. It stays awake with nobody in it, and comes back from disk as a
+    /// bare map with them on it, for somebody to take them from.
+    /// </summary>
+    People,
 }

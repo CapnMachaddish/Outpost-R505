@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.IntegrationTests.Tests._WG.Shards;
 using Content.Server._NF.SectorServices;
 using Content.Server._WG.Shards;
 using Content.Server.GameTicking;
@@ -46,6 +47,7 @@ public sealed partial class WGRoundSetupLobbyTest
             server.CfgMan.SetCVar(WGShardCVars.HalfSize, 24);
             server.CfgMan.SetCVar(WGShardCVars.EmptySeconds, 100000f);
             server.CfgMan.SetCVar(WGShardCVars.BlinkMinutes, 0f);
+            ShardLoadTest.NoLimits(server.CfgMan);
             server.CfgMan.SetCVar(WGShardCVars.Enabled, true);
             foreach (var vote in server.ResolveDependency<IVoteManager>().ActiveVotes.ToArray())
                 vote.Cancel();

@@ -43,7 +43,7 @@
     - MechMediumPlasmaProjectile
     - WGIonDisruptorBolt
   - type: Sprite
-    sprite: _Mono/Structures/ShuttleComponents/shield.rsi
+    sprite: _WG/Resprites/_WG/Structures/ShuttleComponents/md10.rsi # WOLFGATE(Resprites): first batch
     snapCardinals: true
     layers:
     - state: control
@@ -51,7 +51,6 @@
       shader: unshaded
       map: ["enum.PowerDeviceVisualLayers.Powered"]
       visible: false
-      color: "#FFFFFF"
   - type: ApcPowerReceiver
     powerLoad: 4000
   - type: PointLight

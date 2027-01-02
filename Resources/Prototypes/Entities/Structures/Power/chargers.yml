@@ -197,9 +197,11 @@
   parent: BaseItemRecharger
   id: WallWeaponCapacitorRecharger
   name: wall recharger
+  description: A wall-mounted recharger for energy weapons and stun batons. Charges whatever is put in its central slot. Do not stick an arm inside if you value it. # WOLFGATE: say what the slot takes
   components:
   - type: Sprite
     sprite: Structures/Power/wall_recharger.rsi
+    snapCardinals: false
     layers:
     - map: ["enum.PowerChargerVisualLayers.Base"]
       state: "empty"

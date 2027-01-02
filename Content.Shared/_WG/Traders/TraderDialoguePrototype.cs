@@ -96,6 +96,9 @@ public enum TraderAction : byte
 
     /// <summary>Argue about the price (<c>Content.Server._WG.RaceGoblin.Haggle</c>). Started from a verb, never from a menu.</summary>
     Haggle,
+
+    /// <summary>Makes an offer for the goods on the counter (<c>TraderBuyerComponent</c>).</summary>
+    SellGoods,
 }
 
 /// <summary>

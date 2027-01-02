@@ -10,6 +10,7 @@
   components:
   - type: Sprite
     sprite: _NF/Structures/Storage/suit_storage_wall.rsi
+    offset: 0, -0.15625
     layers:
     - state: suitstoragebody
       map: ["enum.StorageVisualLayers.Base"]

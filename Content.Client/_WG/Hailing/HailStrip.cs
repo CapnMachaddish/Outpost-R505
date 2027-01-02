@@ -1,5 +1,7 @@
 using System.Numerics;
+using Content.Client._WG.AdBeacon;
 using Content.Client._WG.CombatConsole;
+using Content.Shared._WG.AdBeacon;
 using Content.Shared._WG.Hailing;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Timing;
@@ -25,6 +27,8 @@ public sealed partial class HailStrip : BoxContainer
 
     private const float PulseRate = 1.5f;
 
+    private static readonly Thickness StatusMargin = new(12f, 0f, 8f, 0f);
+
     private static readonly Color RingColor = Color.FromHex("#ffb030");
     private static readonly Color CallColor = Color.FromHex("#8fd0ff");
 
@@ -37,6 +41,9 @@ public sealed partial class HailStrip : BoxContainer
     /// <summary>The hail window should come up: to pick a ship to hail, or to see the open channel.</summary>
     public event Action? ViewRequested;
 
+    /// <summary>Whether the strip is showing an advert, with no hail or word about the last one over it.</summary>
+    public bool ShowsBroadcast => _state == null && _noticeTime <= 0f && _broadcast != null;
+
     private readonly Label _status;
     private readonly Button _primary;
     private readonly Button _secondary;
@@ -45,6 +52,7 @@ public sealed partial class HailStrip : BoxContainer
     private bool _shown;
     private HailState? _state;
     private bool _choosing;
+    private WGHelmBroadcast? _broadcast;
     private string _ship = string.Empty;
     private string? _notice;
     private float _noticeTime;
@@ -66,6 +74,7 @@ public sealed partial class HailStrip : BoxContainer
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
             Align = Label.AlignMode.Right,
+            Margin = StatusMargin,
             ClipText = true,
             MouseFilter = MouseFilterMode.Pass,
         });
@@ -159,7 +168,9 @@ public sealed partial class HailStrip : BoxContainer
         var ship = hail?.PeerShip ?? string.Empty;
         var choosing = hail is { State: HailState.Connected, Options.Count: > 0 };
 
-        if (_shown && state == _state && ship == _ship && choosing == _choosing)
+        var broadcast = _entManager.TrySystem(out WGHelmBroadcastSystem? broadcasts) ? broadcasts.GetOnShow(_console) : null;
+
+        if (_shown && state == _state && ship == _ship && choosing == _choosing && broadcast == _broadcast)
             return;
 
         // A new hail outranks the word about the last one.
@@ -169,9 +180,11 @@ public sealed partial class HailStrip : BoxContainer
         _shown = true;
         _state = state;
         _choosing = choosing;
+        _broadcast = broadcast;
         _ship = ship;
         _pulse = 0f;
         _status.Modulate = Color.White;
+        _status.Align = ShowsBroadcast ? Label.AlignMode.Left : Label.AlignMode.Right;
 
         switch (state)
         {
@@ -195,8 +208,14 @@ public sealed partial class HailStrip : BoxContainer
                 break;
 
             default:
-                var notice = _noticeTime > 0f && _notice != null;
-                Status(notice ? _notice! : string.Empty, WGInstrumentTheme.Muted);
+                if (ShowsBroadcast && _broadcast is { } advert)
+                {
+                    Status(Loc.GetString("hail-strip-broadcast", ("sender", advert.Sender), ("text", advert.Text)), WGInstrumentTheme.Cream);
+                    Keys("hail-strip-read", null);
+                    break;
+                }
+
+                Status(_noticeTime > 0f && _notice != null ? _notice : string.Empty, WGInstrumentTheme.Muted);
                 Keys("hail-strip-hail", null);
                 break;
         }

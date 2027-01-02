@@ -33,8 +33,8 @@ public sealed partial class WGShardSystem
     private static readonly TimeSpan UnlistWait = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan ClockEvery = TimeSpan.FromMinutes(1);
 
-    /// <summary>Changes a zone's row. Tests put a database that fails in its place.</summary>
-    internal Func<WolfgateShard, Task> WriteRow = default!;
+    /// <summary>Changes the rows of some zones, all or none. Tests put a database that fails in its place.</summary>
+    internal Func<IReadOnlyCollection<WolfgateShard>, Task> WriteRows = default!;
 
     /// <summary>Deleted zones whose rows don't say so yet, with what they are to say.</summary>
     private readonly Dictionary<Guid, (WGShard Shard, WolfgateShard Row)> _unlisting = new();
@@ -42,6 +42,7 @@ public sealed partial class WGShardSystem
     private Task? _reading;
     private TimeSpan _nextClock;
     private TimeSpan _nextUnlist;
+    private TimeSpan _nextNotes;
     private int _server;
 
     /// <summary>Set while everything is saved in one go, with nobody left to notice.</summary>
@@ -105,6 +106,13 @@ public sealed partial class WGShardSystem
                 shard.People[file] = people;
             }
 
+            foreach (var (file, note) in JsonSerializer.Deserialize<Dictionary<string, string>>(row.Notes) ?? new())
+            {
+                shard.Notes[file] = note;
+            }
+
+            // After a rollback this is what was noted at that time.
+            shard.Note = shard.Notes.GetValueOrDefault(row.File, "");
             _shards[row.Id] = shard;
 
             if (!there.Contains(row.File))
@@ -151,6 +159,7 @@ public sealed partial class WGShardSystem
             Files = JsonSerializer.Serialize(files),
             Rounds = JsonSerializer.Serialize(shard.Rounds),
             People = JsonSerializer.Serialize(people),
+            Notes = JsonSerializer.Serialize(shard.Notes.Where(pair => files.Contains(pair.Key) || shard.Rounds.Contains(pair.Key)).ToDictionary()),
             Things = shard.Things,
             ChangedAt = DateTime.UtcNow,
             DeletedAt = deleted,
@@ -158,8 +167,8 @@ public sealed partial class WGShardSystem
     }
 
     /// <summary>
-    /// Changes the rows of some zones, one after the other, as there can be hundreds. It gets done whether or not this
-    /// thread has time for it, since the end of a round waits for it right here.
+    /// Changes the rows of some zones, all of them or none. It gets done whether or not this thread has time for it, since
+    /// the end of a round waits for it right here.
     /// </summary>
     private Task List(IReadOnlyCollection<WGShard> shards, DateTime? deleted = null)
     {
@@ -193,48 +202,127 @@ public sealed partial class WGShardSystem
     private async Task WriteAfter(Task last, IReadOnlyList<WolfgateShard> rows)
     {
         await last.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-        foreach (var row in rows)
+        if (rows.Count > 0)
+            await WriteRows(rows).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Notes something of a zone. It goes with the file that counts now and with those after it, so a zone that is put back to an
+    /// older file has its older note too.
+    /// </summary>
+    public void SetNote(WGShard shard, string note)
+    {
+        shard.Note = note;
+        WriteNotes(new[] { shard });
+    }
+
+    /// <summary>
+    /// Puts new notes on the list. Not while a zone is being saved: its row would go back to the old file. It gets the note
+    /// with the new one, or the next time this is looked at. What the database didn't take is tried again after a while.
+    /// </summary>
+    private void WriteNotes(IEnumerable<WGShard> shards)
+    {
+        if (!Listed)
+            return;
+
+        var again = _timing.CurTime >= _nextNotes;
+        var changed = shards.Where(shard => shard is { Joint: null, Busy: false, File: { } file } && _shards.ContainsKey(shard.Id)
+                                            && (shard.Notes.GetValueOrDefault(file, "") != shard.Note || again && shard.Listing.IsFaulted)).ToList();
+        if (changed.Count == 0)
+            return;
+
+        if (again)
+            _nextNotes = _timing.CurTime + AskAgain;
+
+        foreach (var shard in changed)
         {
-            await WriteRow(row).ConfigureAwait(false);
+            shard.Notes[shard.File!] = shard.Note;
+        }
+
+        List(changed).ContinueWith(task => Log.Error($"Could not write down what was noted of {string.Join(", ", changed)}: {task.Exception}"),
+            CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+    }
+
+    /// <summary>Makes the files of a joint save the ones that count, and loosens the ties between its zones.</summary>
+    private IEnumerable<NextTick> MakeCount(WGJointSave joint)
+    {
+        foreach (var made in joint.Files)
+        {
+            var size = made.Writer.Written.GetAwaiter().GetResult();
+            _store.Commit(made.Shard.Id, made.Name);
+            made.Shard.Things = made.Things;
+            made.Shard.People[made.Name] = made.People;
+            made.Shard.Notes[made.Name] = made.Shard.Note;
+            Log.Debug($"Saved {made.Shard}, {made.Things} things, {size / 1024} KB: {made.Shard.Work[WGShardPhase.Save]}");
+        }
+
+        foreach (var wait in MakeCount(joint.Files.ConvertAll(made => (made.Shard, made.Name))))
+        {
+            yield return wait;
+        }
+
+        foreach (var member in joint.Members)
+        {
+            member.Tied.Clear();
+        }
+
+        // Whoever got past the gates while the rows were changed is in the file of the zone they left.
+        foreach (var (one, other) in joint.Late)
+        {
+            one.Tied.Add(other);
+            other.Tied.Add(one);
         }
     }
 
-    /// <summary>Makes a file the one that counts, on the list and then here, and lets go of files that are no longer needed.</summary>
-    private IEnumerable<NextTick> MakeCount(WGShard shard, string file)
+    /// <summary>Makes files the ones that count, on the list and then here, and lets go of files that are no longer needed.</summary>
+    private IEnumerable<NextTick> MakeCount(IReadOnlyCollection<(WGShard Shard, string File)> made)
     {
-        // The list never names a file that isn't there, so the spare ones leave it first and the disk after.
-        var files = shard.Files.Where(name => name != file).Append(file).ToList();
-        var spare = files.SkipLast(_keepFiles).Where(name => !shard.Rounds.Contains(name)).ToList();
-        files.RemoveAll(spare.Contains);
+        var changes = new List<(WGShard Shard, List<string> Files, List<string> Spare, bool IsNew)>();
+        foreach (var (shard, file) in made)
+        {
+            // The list never names a file that isn't there, so the spare ones leave it first and the disk after.
+            var files = shard.Files.Where(name => name != file).Append(file).ToList();
+            var spare = files.SkipLast(_keepFiles).Where(name => !shard.Rounds.Contains(name)).ToList();
+            files.RemoveAll(spare.Contains);
+            changes.Add((shard, files, spare, !shard.Files.Contains(file)));
+        }
 
         // The zone the server practises with is on no list.
-        if (_shards.ContainsKey(shard.Id))
+        var listed = changes.FindAll(change => _shards.ContainsKey(change.Shard.Id));
+        if (listed.Count > 0)
         {
-            // Should this fail, the file stays where it is all the same: the row may have been changed and the answer lost.
-            var listing = List(new[] { shard }, new[] { Row(shard, files) });
+            // Should this fail, the files stay where they are all the same: the rows may have been changed and the answer lost.
+            var listing = List(listed.ConvertAll(change => change.Shard), listed.ConvertAll(change => Row(change.Shard, change.Files)));
             while (!listing.IsCompleted)
             {
                 yield return default;
             }
 
             if (listing.IsFaulted)
-                throw new InvalidOperationException("The list of zones could not be changed, so its last file still counts.", listing.Exception);
+                throw new InvalidOperationException("The list of zones could not be changed, so the last files still count.", listing.Exception);
         }
 
-        var isNew = !shard.Files.Contains(file);
-        var before = PeopleOnDisk(shard).Keys.ToList();
-        shard.Files.Clear();
-        shard.Files.AddRange(files);
-        foreach (var name in shard.People.Keys.Where(name => !files.Contains(name) && !shard.Rounds.Contains(name)).ToList())
+        foreach (var (shard, files, spare, isNew) in changes)
         {
-            shard.People.Remove(name);
-        }
+            var before = PeopleOnDisk(shard).Keys.ToList();
+            shard.Files.Clear();
+            shard.Files.AddRange(files);
+            foreach (var name in shard.People.Keys.Where(name => !files.Contains(name) && !shard.Rounds.Contains(name)).ToList())
+            {
+                shard.People.Remove(name);
+            }
 
-        if (_shards.ContainsKey(shard.Id))
-            ListSleepers(shard, isNew, before);
-        foreach (var name in spare)
-        {
-            _store.Remove(shard.Id, name);
+            foreach (var name in shard.Notes.Keys.Where(name => !files.Contains(name) && !shard.Rounds.Contains(name)).ToList())
+            {
+                shard.Notes.Remove(name);
+            }
+
+            if (_shards.ContainsKey(shard.Id))
+                ListSleepers(shard, isNew, before);
+            foreach (var name in spare)
+            {
+                _store.Remove(shard.Id, name);
+            }
         }
     }
 
@@ -284,8 +372,20 @@ public sealed partial class WGShardSystem
         if (shard.State != WGShardState.Stored || shard.Busy || !_store.Files(shard.Id).Contains(file))
             return false;
 
-        Start(shard, MakeCount(shard, file));
+        Start(shard, GoBack(shard, file));
         return true;
+    }
+
+    private IEnumerable<NextTick> GoBack(WGShard shard, string file)
+    {
+        foreach (var wait in MakeCount(new[] { (shard, file) }))
+        {
+            yield return wait;
+        }
+
+        // What was noted since belongs to the newer files.
+        if (shard.Notes.TryGetValue(file, out var note))
+            shard.Note = note;
     }
 
     /// <summary>The files a zone could go back to, oldest first.</summary>
@@ -319,11 +419,17 @@ public sealed partial class WGShardSystem
     private void SaveAll()
     {
         DropJobs();
+        WriteNotes(_shards.Values);
 
-        // One that was being deleted is deleted, though its map is still there in part.
+        // One that was being deleted is deleted, though its map is still there in part. If somebody left it since it was saved,
+        // they have to be in another file first.
+        var parting = new List<WGShard>();
         foreach (var shard in _shards.Values.Where(shard => shard.Goal == WGShardGoal.Gone).ToList())
         {
-            Forget(shard);
+            if (HasToPart(shard))
+                parting.Add(shard);
+            else
+                Forget(shard);
         }
 
         var watch = Stopwatch.StartNew();
@@ -332,13 +438,14 @@ public sealed partial class WGShardSystem
         {
             // One that was being taken apart has its file already. One that was still being built has nobody in it.
             if (shard.State is WGShardState.Awake or WGShardState.Blinking or WGShardState.Leaving
-                && shard is { Goal: not WGShardGoal.Gone, Emptying: false, Map: { } map }
-                && !TerminatingOrDeleted(map)
-                && IsKept(shard))
+                && shard is { Emptying: false, Map: { } map }
+                && (shard.Goal != WGShardGoal.Gone || parting.Contains(shard))
+                && !TerminatingOrDeleted(map))
                 waiting.Enqueue(shard);
         }
 
         var count = waiting.Count;
+        var had = waiting.ToDictionary(shard => shard, shard => shard.File);
         var saves = new List<Job>();
         _hurry = true;
         while (waiting.Count > 0 || saves.Count > 0)
@@ -346,6 +453,10 @@ public sealed partial class WGShardSystem
             // While one zone is written on another thread, the next is read here.
             while (saves.Count < AtOnce && waiting.TryDequeue(out var next))
             {
+                // One it is tied to has taken it along.
+                if (next.File != had[next])
+                    continue;
+
                 _maps.SetPaused(next.Map!.Value, true);
                 next.Fault = null;
                 saves.Add(new Job(next, Save(next, next.Map.Value).GetEnumerator()));
@@ -376,6 +487,18 @@ public sealed partial class WGShardSystem
         _hurry = false;
         if (count > 0)
             Log.Info($"Saved {count} zones at the end in {watch.Elapsed.TotalSeconds:0.0} s.");
+
+        foreach (var shard in parting)
+        {
+            if (had.TryGetValue(shard, out var file) && shard.File != file)
+            {
+                Forget(shard);
+                continue;
+            }
+
+            Log.Error($"{shard} was to be deleted, but whoever left it is in no other file. It stays as it was last saved.");
+            shard.Goal = WGShardGoal.Stored;
+        }
 
         Task.WhenAll(_unlisting.Values.Select(gone => gone.Shard.Listing)).ContinueWith(_ => { }).Wait(UnlistWait);
         foreach (var (shard, _) in _unlisting.Values.Where(gone => !gone.Shard.Listing.IsCompletedSuccessfully))

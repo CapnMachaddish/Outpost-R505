@@ -122,7 +122,7 @@
   description: An older model of civilian-grade laser pistol.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Weapons/Guns/Battery/laser_pistol.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/laser_pistol.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -159,7 +159,7 @@
   description: A modification of a civilian-grade laser pistol that can project holoflares onto surfaces.
   components:
   - type: Sprite
-    sprite: _NF/Objects/Weapons/Guns/Battery/holoflare_pistol.rsi
+    sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/holoflare_pistol.rsi # WOLFGATE(Resprites): first batch
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -174,12 +174,8 @@
     inhandVisuals:
       left:
       - state: inhand-left
-      - state: inhand-left-unshaded
-        shader: unshaded
       right:
       - state: inhand-right
-      - state: inhand-right-unshaded
-        shader: unshaded
   - type: Gun
     selectedMode: SemiAuto
     fireRate: 2

@@ -21,6 +21,15 @@ comes in. In the cockpit a `HailStrip` rides the caption row of the COMMUNICATIO
 its title: one clipped line of status and the keys to hail, answer, decline, view or end. It reports no height, so
 the chat below keeps all of its room.
 
+Adverts from ad beacons (module `AdBeacon`) arrive as broadcasts, which are not hails: they never add a
+`HailConsoleComponent`, so the console stays free to ring. For 30 seconds the key reads BROADCAST, flashing at first, and
+the strip shows the sender and text with a READ key. Both then open the window on its list, not the last call's log. Any
+hail state, and the word about why one ended, takes both over. A broadcast that
+arrives during a hail or call makes no sound and goes only to the list. The hail window lists the last five under the
+ships in range, with Hail and Dismiss, below the ship's Block Ads switch. A ship, or a station's beacon, has one entry:
+its next advert replaces the last. Hail works only while the ship is on the list of ships in range and free, and an
+unnamed advert has no Hail button.
+
 Admins get a **Hail as God** verb on every shuttle console (`AdminHailSystem`, Fun flag). It rings that ship as
 "God" with a choir instead of the chime, PA included, from no ship at all: a stand-in entity carries the admin's
 end, so range, power and the helm rules don't apply to it. Whoever answers gets a glowing screen with no face, and
@@ -125,6 +134,7 @@ A station with a shuttle console should get `PreventPilot` so it can't be flown.
 ### Audio
 
 - [`Resources/Audio/_WG/Hailing/attributions.yml`](../../../Resources/Audio/_WG/Hailing/attributions.yml)
+- [`Resources/Audio/_WG/Hailing/hail_broadcast.ogg`](../../../Resources/Audio/_WG/Hailing/hail_broadcast.ogg)
 - [`Resources/Audio/_WG/Hailing/hail_calling.ogg`](../../../Resources/Audio/_WG/Hailing/hail_calling.ogg)
 - [`Resources/Audio/_WG/Hailing/hail_close.ogg`](../../../Resources/Audio/_WG/Hailing/hail_close.ogg)
 - [`Resources/Audio/_WG/Hailing/hail_god.ogg`](../../../Resources/Audio/_WG/Hailing/hail_god.ogg)
