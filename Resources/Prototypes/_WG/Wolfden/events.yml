@@ -16,7 +16,7 @@
   id: WGDenEventHerd
   name: wg-den-event-herd
   says: wg-den-event-herd-says
-  kinds: &outdoors [ WGShardHome, WGShardWild, WGShardWildSilva ]
+  kinds: &outdoors [ WGShardHome, WGShardWild, WGShardWildSilva, WGShardWildMerak, WGShardWildAmoena, WGShardWildVestigia ]
   weight: 2
   parts:
   - !type:WGDenEventSpawn

@@ -19,12 +19,49 @@
   source: !type:WGShardPlanetSource
     planet: WGSilvaSurface
 
+# One can live on these without gear. A planet with other air, or with great heat or cold, doesn't belong in the table below.
+- type: wgShardKind
+  id: WGShardWildMerak
+  meet: true
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGMerakSurface
+
+- type: wgShardKind
+  id: WGShardWildAmoena
+  meet: true
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGAmoenaSurface
+
+- type: wgShardKind
+  id: WGShardWildVestigia
+  meet: true
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGVestigiaSurface
+
 - type: wgGateTable
   id: WGGatesWild
   choices:
   - kind: WGShardWild
-    weight: 60
+    weight: 30
     thoughts: [ WGThoughtGame ]
   - kind: WGShardWildSilva
-    weight: 40
+    weight: 20
     thoughts: [ WGThoughtWood ]
+  - kind: WGShardWildMerak
+    weight: 20
+    thoughts: [ WGThoughtOre ]
+  - kind: WGShardWildAmoena
+    weight: 15
+    thoughts: [ WGThoughtWood ]
+  - kind: WGShardWildVestigia
+    weight: 15
+    thoughts: [ WGThoughtOre ]
