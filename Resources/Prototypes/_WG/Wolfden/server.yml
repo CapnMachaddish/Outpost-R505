@@ -1,0 +1,41 @@
+# A server of its own for Wolfden. ConfigPresets/_WG/Wolfden/wolfden.toml makes this the preset.
+- type: gamePreset
+  id: WGWolfden
+  alias:
+  - wolfden
+  name: wg-den-preset-title
+  description: wg-den-preset-description
+  showInVote: false
+  supportedMaps: WGWolfdenMapPool
+  rules:
+  - WGDenRule
+
+- type: gameMapPool
+  id: WGWolfdenMapPool
+  maps:
+  - WGWolfden
+
+# Nobody stays here. A round needs a station for players to join, and they wake up in the hub from there.
+- type: gameMap
+  id: WGWolfden
+  mapName: Wolfden
+  mapPath: /Maps/Test/empty.yml
+  minPlayers: 0
+  randomRotation: false
+  maxRandomOffset: 0
+  stations:
+    Empty:
+      stationProto: StandardNanotrasenStation
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: Wolfden
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ -1, -1 ]
+
+- type: entity
+  id: WGDenRule
+  parent: BaseGameRule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGDenRule

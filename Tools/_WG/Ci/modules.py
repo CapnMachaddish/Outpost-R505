@@ -54,6 +54,7 @@ ROOTS = (
     "Resources/SharedMaps/_WG",
     "Resources/ServerInfo/_WG",
     "Resources/GameData/_WG",
+    "Resources/ConfigPresets/_WG",
     "Tools/_WG",
     "Docs/_WG",
 )
@@ -76,6 +77,7 @@ AREAS = (
     ("Resources/SharedMaps/", "Shared maps"),
     ("Resources/ServerInfo/", "Guidebook"),
     ("Resources/GameData/", "Game data"),
+    ("Resources/ConfigPresets/", "Config presets"),
     ("Tools/", "Tools"),
     ("Docs/", "Docs"),
 )
