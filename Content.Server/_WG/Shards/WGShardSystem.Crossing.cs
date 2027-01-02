@@ -91,12 +91,15 @@ public sealed partial class WGShardSystem
     /// <summary>Everybody a zone is home to for the moment. In a vehicle or on somebody's shoulders it is the one that carries them.</summary>
     public HashSet<EntityUid> PeopleIn(EntityUid map)
     {
-        var people = Bodies().Where(uid => Transform(uid).MapUid == map).Select(uid => Carrier(uid, map)).ToHashSet();
+        var people = BodiesIn(map).Select(uid => Carrier(uid, map)).ToHashSet();
 
         // Somebody on the shoulders of one who is there already.
         people.RemoveWhere(uid => Up(uid, map).Any(people.Contains));
         return people;
     }
+
+    /// <summary>The same people by their own bodies, also those who are carried or in a vehicle.</summary>
+    public IEnumerable<EntityUid> BodiesIn(EntityUid map) => Bodies().Where(uid => Transform(uid).MapUid == map);
 
     /// <summary>Bodies with somebody in them or at their controls, and those whose players have left.</summary>
     private HashSet<EntityUid> Bodies()

@@ -1,6 +1,9 @@
 using System.Linq;
 using Content.Server._WG.Shards;
+using Content.Server._WG.WolfWeather;
+using Content.Shared._WG.WolfWeather;
 using Content.Shared.Popups;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Wolfden.Events;
 
@@ -13,6 +16,8 @@ public sealed record WGDenPlannedEvent(Guid Id, WGDenEventPrototype Event, WGSha
 /// <summary>What gamemasters plan ahead, and what they say into a zone.</summary>
 public sealed partial class WGDenEventSystem
 {
+    [Dependency] private WolfWeatherSystem _sky = default!;
+
     private readonly List<WGDenPlannedEvent> _planned = new();
 
     /// <summary>What is set down for later, until the server stops.</summary>
@@ -43,6 +48,41 @@ public sealed partial class WGDenEventSystem
 
     /// <summary>When something happens in a zone by itself the next time, or null if nobody is there.</summary>
     public TimeSpan? NextIn(WGShard shard) => _next.TryGetValue(shard, out var due) ? due : null;
+
+    /// <summary>Every zone somebody is in now, or only the one that is named.</summary>
+    public List<WGShard> Zones(WGShard? only = null)
+    {
+        return only != null ? new List<WGShard> { only } : _shards.Shards.Where(shard => _shards.IsOpen(shard) && CountPlayers(shard) > 0).ToList();
+    }
+
+    /// <summary>Changes the weather in a zone, or everywhere somebody is. Gives the number of zones.</summary>
+    /// <param name="weather">Null clears it.</param>
+    public int SetWeather(WGShard? shard, ProtoId<WolfWeatherPrototype>? weather, TimeSpan lasts)
+    {
+        var maps = Zones(shard).Select(there => there.Map).OfType<EntityUid>().ToList();
+        maps.ForEach(map => _sky.SetWeather(map, weather, lasts));
+        return maps.Count;
+    }
+
+    /// <summary>
+    /// Ends the events in a zone. What came with them goes once nobody is near, as it does by itself. Gives how many things
+    /// those are. Weather isn't one of them.
+    /// </summary>
+    public int EndIn(WGShard shard)
+    {
+        var count = 0;
+        var query = EntityQueryEnumerator<WGDenEventThingComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var thing, out var xform))
+        {
+            if (shard.Map == null || xform.MapUid != shard.Map || thing.Until <= _timing.CurTime)
+                continue;
+
+            thing.Until = TimeSpan.Zero;
+            count++;
+        }
+
+        return count;
+    }
 
     /// <summary>Everybody in a zone hears words from nowhere. Gives how many they are.</summary>
     public int Say(WGShard shard, string words)

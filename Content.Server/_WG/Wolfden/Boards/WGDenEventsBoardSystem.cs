@@ -4,7 +4,7 @@ using Content.Server._WG.Boards;
 using Content.Server._WG.Shards;
 using Content.Server._WG.Wolfden.Events;
 using Content.Server._WG.Wolfden.Homes;
-using Content.Server._WG.WolfWeather;
+
 using Content.Shared._WG.WolfWeather;
 using Content.Shared._WG.Wolfden;
 using Robust.Shared.Configuration;
@@ -23,7 +23,7 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
     [Dependency] private WGDenEventSystem _events = default!;
     [Dependency] private WGDenHomeSystem _homes = default!;
     [Dependency] private WGShardSystem _shards = default!;
-    [Dependency] private WolfWeatherSystem _weather = default!;
+
 
     private const string Begin = "begin";
     private const string Say = "say";
@@ -34,7 +34,6 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
     private const string Everywhere = "everywhere";
     private const string Clear = "clear";
 
-    private const int MostMinutes = 24 * 60;
 
     public override void Initialize()
     {
@@ -49,7 +48,7 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
 
         var board = new WGBoard("den-4-events", Loc.GetString("wg-den-board-events"), Loc.GetString("wg-den-board-events-help"));
         var events = _proto.EnumeratePrototypes<WGDenEventPrototype>().OrderBy(one => one.Tone).ThenBy(one => one.ID, StringComparer.Ordinal).ToList();
-        var open = _shards.Shards.Where(shard => _shards.IsOpen(shard) && _events.CountPlayers(shard) > 0).ToList();
+        var open = _events.Zones();
 
         var zones = new WGBoardTable("zones", Loc.GetString("wg-den-board-zones"),
             new List<string> { Loc.GetString("wg-den-board-where"), Loc.GetString("wg-den-board-players"), Loc.GetString("wg-den-board-next"), Loc.GetString("wg-den-board-could") });
@@ -64,8 +63,7 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
             new List<string> { Loc.GetString("wg-den-board-event"), Loc.GetString("wg-den-board-where"), Loc.GetString("wg-den-board-in") });
         foreach (var one in _events.Planned)
         {
-            var where = one.InHub ? Loc.GetString("wg-den-board-hub") : one.Shard is { } shard ? _homes.NameOf(shard) : Loc.GetString("wg-den-board-everywhere");
-            planned.Rows.Add(new WGBoardRow($"{one.Id}", new List<string> { Loc.GetString(one.Event.Name), where, one.Missed ? Loc.GetString("wg-den-board-missed") : Minutes(one.At) }, new List<string> { Forget }));
+            planned.Rows.Add(new WGBoardRow($"{one.Id}", new List<string> { Loc.GetString(one.Event.Name), _homes.PlaceOf(one), one.Missed ? Loc.GetString("wg-den-board-missed") : Minutes(one.At) }, new List<string> { Forget }));
         }
 
         var list = new WGBoardTable("events", Loc.GetString("wg-den-board-all-events"),
@@ -90,7 +88,7 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
             {
                 new("event", Loc.GetString("wg-den-board-event"), WGBoardKind.Choice) { Choices = events.ConvertAll(one => new WGBoardChoice(one.ID, $"{Loc.GetString(one.Name)} ({Tone(one.Tone)})")) },
                 zone,
-                new("minutes", Loc.GetString("wg-den-board-after"), WGBoardKind.Number) { Min = 0, Max = MostMinutes, Optional = true },
+                new("minutes", Loc.GetString("wg-den-board-after"), WGBoardKind.Number) { Min = 0, Max = WGDenLimits.LongestEvent, Optional = true },
             },
         });
         board.Actions.Add(new WGBoardAction(Say, Loc.GetString("wg-den-board-say"), Loc.GetString("wg-den-board-say-help"))
@@ -103,7 +101,7 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
             {
                 new("weather", Loc.GetString("wg-den-board-weather"), WGBoardKind.Choice) { Choices = weathers },
                 zone,
-                new("minutes", Loc.GetString("wg-den-board-lasts"), WGBoardKind.Number) { Min = 1, Max = MostMinutes, Default = "15" },
+                new("minutes", Loc.GetString("wg-den-board-lasts"), WGBoardKind.Number) { Min = 1, Max = WGDenLimits.LongestEvent, Default = "15" },
             },
         });
         board.Actions.Add(new WGBoardAction(Forget, Loc.GetString("wg-den-board-forget"), Loc.GetString("wg-den-board-forget-help")) { OnRow = true });
@@ -119,7 +117,7 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
         if (wish.Text("zone") != Everywhere && !(Guid.TryParse(wish.Text("zone"), out var zone) && _shards.TryGetShard(zone, out shard)))
             return Answer(false, "");
 
-        var zones = shard != null ? new List<WGShard> { shard } : _shards.Shards.Where(there => _shards.IsOpen(there) && _events.CountPlayers(there) > 0).ToList();
+
         switch (wish.Action)
         {
             case Begin:
@@ -132,16 +130,12 @@ public sealed partial class WGDenEventsBoardSystem : EntitySystem
                 var begun = _events.BeginIn(one, shard);
                 return Answer(begun > 0, one.Tone == WGDenTone.Dangerous ? "wg-den-board-asked" : "wg-den-board-begun", begun);
             case Say:
-                var heard = zones.Sum(there => _events.Say(there, wish.Text("words")));
+                var heard = _events.Zones(shard).Sum(there => _events.Say(there, wish.Text("words")));
                 return Answer(heard > 0, "wg-den-board-said", heard);
             case Weather:
                 ProtoId<WolfWeatherPrototype>? weather = wish.Text("weather") is var id2 && id2 != Clear ? id2 : null;
-                foreach (var map in zones.Select(there => there.Map).OfType<EntityUid>())
-                {
-                    _weather.SetWeather(map, weather, TimeSpan.FromMinutes(wish.Number("minutes")));
-                }
-
-                return Answer(zones.Count > 0, "wg-den-board-weathered", zones.Count);
+                var changed = _events.SetWeather(shard, weather, TimeSpan.FromMinutes(wish.Number("minutes")));
+                return Answer(changed > 0, "wg-den-board-weathered", changed);
             default:
                 return Answer(false, "");
         }

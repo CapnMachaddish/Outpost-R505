@@ -30,7 +30,7 @@ The colony server's game mode: a hub everybody wakes up in, and homes behind its
 - **The server** (`Server`, `server.yml`): set `config.presets = "_WG/Wolfden/wolfden"` in its config and nothing else has to be changed. The preset `WGWolfden` lets players in once
   there is a hub. New ones wake up by the stone, those who have a home in a bed or on a bench in town. Rounds don't end by themselves: plan a restart a day.
 - **Pages for staff** (`Boards`): the hub with a preview of the next one, the shops, people and homes, and events to begin or plan. They are boards
-  (module `Boards`), so the panel draws them without knowing any of it.
+  (module `Boards`), so the web panel draws them without knowing any of it. In the game staff have [the panel](#the-panel).
 
 Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, `wg.den.hub_folk` and `wg.den.hub_number` fix what the next hub is; left alone, all three are random. The number counts only for the hub the server builds by itself.
 
@@ -41,6 +41,49 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - A `wgDenSite` is one way to furnish such a thing: what stands where, and who lives there.
 - What stands in the middle is a `wgDenAnchor`. The Scion is a stand-in for whatever holds the place together.
 - A new reason for the stone to stir is one call to `WGDenSystem.Stir`.
+
+## The Panel
+
+Staff's window in the game (`Panel`), laid out as Shipmaster is. It opens from the Wolfden button on the Wolfgate admin tab, with
+`wolfden [here | hub | people | server | start of a zone's id]`, and from the Wolfden verb (Admin category) on anything in a zone: a person, the stone, or
+whatever stands on the ground. The verb opens it on that zone; opened with no zone named, it starts on the one the admin is in. Where there is no
+Wolfden the window only says so.
+
+Big page buttons along the bottom switch between its three pages.
+
+**Zones** lists every zone with its state and who is there, with a search, a filter and a sort. The arrow in a row jumps the admin there: a ghost
+to the middle, a body to free ground near it. The right side shows the open zone in tabs:
+
+- **Overview**: kind, owner, last visit and save, size, the last fault, who is there, and what making, saving and loading it last cost. Wake, Put to
+  Sleep and Save Now.
+- **Home**: what the owner could change themselves (name, door, code, keepers, members, requests and invitations), and giving the home away.
+- **Land**: new land for a home. For the hub, what it is made of, a picture of another one, and building it.
+- **The Stone** (hub only): mood, harm and causes, to stir and to calm.
+- **Events**: what comes next by itself and what could, an event to begin or plan, a voice, the weather, and End Events.
+- **Danger**: take everybody out to the hub, go back to an older file, delete. A zone is only deleted with nobody in it, asleep or not, and the hub not
+  at all.
+
+**People** lists everybody who is on, with their zone, homes, where the edge leads them and what they hold a thought of. Staff take them to the hub, home or
+to another player, and make a home for somebody who has none.
+
+**Server** shows load control and its limits, how many zones are awake, the settings that make things happen by themselves, events for every zone
+somebody is in, what is planned, and the hub's shops.
+
+The Player Panel has a **Wolfden** tab with the player's zone and homes, also while they are away (`WGDenPlayerPanelSection`). It isn't listed on a
+server without Wolfden.
+
+`WGDenPanelPermissions` is the one table of flags: the server checks it on every message and the window greys what the viewer may not do. They are the
+flags of the commands that do the same. Server opens the panel and is enough for what `wgden` and the boards do. Whatever `wgshard` does to a zone
+(jumping there, waking, sleeping, saving, going back, deleting) needs Mapping as well, and so does emptying one. Weather needs Fun as well, as
+`wolfweather` does. What can't be undone asks for a second press, and the server refuses it without one. Every change is written to the admin log with the
+admin and what was changed, and with the zone or the player where it is about one.
+
+The panel holds no rules of its own. It calls the functions the boards and commands call, in the system that has the data: `WGDenHomeSystem.Staff.cs`,
+`WGDenEventSystem.Planned.cs`, `WGDenSystem.Preview.cs`, `WGDenShopSystem` and `WGShardSystem`. An open panel is looked at every two seconds. Only the page that is
+shown is built, lists send the rows that changed, and everything else is sent when it is different.
+
+Entry points: `WGDenPanelSystem` (`Open`, `Run`), `WGDenPanelEui`, `WGDenPanelWindow`. A new action is a `WGDenPanelAction`, its flags, a case in
+`WGDenPanelSystem.Actions.cs` and a button made with `WGDenPanelDesk.Button`.
 
 ## Limits
 
@@ -71,6 +114,12 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.Reset.cs`](Homes/WGDenHomeSystem.Reset.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.Staff.cs`](Homes/WGDenHomeSystem.Staff.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenLandEui.cs`](Homes/WGDenLandEui.cs)
+- [`Content.Server/_WG/Wolfden/Panel/WGDenPanelCommand.cs`](Panel/WGDenPanelCommand.cs)
+- [`Content.Server/_WG/Wolfden/Panel/WGDenPanelEui.cs`](Panel/WGDenPanelEui.cs)
+- [`Content.Server/_WG/Wolfden/Panel/WGDenPanelSystem.Actions.cs`](Panel/WGDenPanelSystem.Actions.cs)
+- [`Content.Server/_WG/Wolfden/Panel/WGDenPanelSystem.cs`](Panel/WGDenPanelSystem.cs)
+- [`Content.Server/_WG/Wolfden/Panel/WGDenPanelSystem.Data.cs`](Panel/WGDenPanelSystem.Data.cs)
+- [`Content.Server/_WG/Wolfden/Panel/WGDenPlayerPanelSection.cs`](Panel/WGDenPlayerPanelSection.cs)
 - [`Content.Server/_WG/Wolfden/Server/WGDenRuleComponent.cs`](Server/WGDenRuleComponent.cs)
 - [`Content.Server/_WG/Wolfden/Server/WGDenRuleSystem.cs`](Server/WGDenRuleSystem.cs)
 - [`Content.Server/_WG/Wolfden/WGDenCommand.cs`](WGDenCommand.cs)
@@ -78,9 +127,11 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Content.Server/_WG/Wolfden/WGDenHubSource.City.cs`](WGDenHubSource.City.cs)
 - [`Content.Server/_WG/Wolfden/WGDenHubSource.cs`](WGDenHubSource.cs)
 - [`Content.Server/_WG/Wolfden/WGDenPrototypes.cs`](WGDenPrototypes.cs)
+- [`Content.Server/_WG/Wolfden/WGDenShopSystem.cs`](WGDenShopSystem.cs)
 - [`Content.Server/_WG/Wolfden/WGDenStoneComponent.cs`](WGDenStoneComponent.cs)
 - [`Content.Server/_WG/Wolfden/WGDenSystem.cs`](WGDenSystem.cs)
 - [`Content.Server/_WG/Wolfden/WGDenSystem.Gates.cs`](WGDenSystem.Gates.cs)
+- [`Content.Server/_WG/Wolfden/WGDenSystem.Preview.cs`](WGDenSystem.Preview.cs)
 - [`Content.Server/_WG/Wolfden/WGDenSystem.Stone.cs`](WGDenSystem.Stone.cs)
 
 ### Shared
@@ -88,7 +139,12 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Content.Shared/_WG/Wolfden/Homes/WGDenDoor.cs`](../../../Content.Shared/_WG/Wolfden/Homes/WGDenDoor.cs)
 - [`Content.Shared/_WG/Wolfden/Homes/WGDenHomesMessages.cs`](../../../Content.Shared/_WG/Wolfden/Homes/WGDenHomesMessages.cs)
 - [`Content.Shared/_WG/Wolfden/Homes/WGDenLandMessages.cs`](../../../Content.Shared/_WG/Wolfden/Homes/WGDenLandMessages.cs)
+- [`Content.Shared/_WG/Wolfden/Panel/WGDenPanelMessages.cs`](../../../Content.Shared/_WG/Wolfden/Panel/WGDenPanelMessages.cs)
+- [`Content.Shared/_WG/Wolfden/Panel/WGDenPanelPermissions.cs`](../../../Content.Shared/_WG/Wolfden/Panel/WGDenPanelPermissions.cs)
+- [`Content.Shared/_WG/Wolfden/Panel/WGDenPanelTypes.cs`](../../../Content.Shared/_WG/Wolfden/Panel/WGDenPanelTypes.cs)
+- [`Content.Shared/_WG/Wolfden/Panel/WGDenPlayerPanelData.cs`](../../../Content.Shared/_WG/Wolfden/Panel/WGDenPlayerPanelData.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenCVars.cs`](../../../Content.Shared/_WG/Wolfden/WGDenCVars.cs)
+- [`Content.Shared/_WG/Wolfden/WGDenLimits.cs`](../../../Content.Shared/_WG/Wolfden/WGDenLimits.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenRespectComponent.cs`](../../../Content.Shared/_WG/Wolfden/WGDenRespectComponent.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenRespectSystem.cs`](../../../Content.Shared/_WG/Wolfden/WGDenRespectSystem.cs)
 - [`Content.Shared/_WG/Wolfden/WGDenStone.cs`](../../../Content.Shared/_WG/Wolfden/WGDenStone.cs)
@@ -99,6 +155,25 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Content.Client/_WG/Wolfden/Homes/WGDenHomesEui.cs`](../../../Content.Client/_WG/Wolfden/Homes/WGDenHomesEui.cs)
 - [`Content.Client/_WG/Wolfden/Homes/WGDenHomesWindow.cs`](../../../Content.Client/_WG/Wolfden/Homes/WGDenHomesWindow.cs)
 - [`Content.Client/_WG/Wolfden/Homes/WGDenLandEui.cs`](../../../Content.Client/_WG/Wolfden/Homes/WGDenLandEui.cs)
+- [`Content.Client/_WG/Wolfden/Panel/Tabs/WGDenDangerTab.cs`](../../../Content.Client/_WG/Wolfden/Panel/Tabs/WGDenDangerTab.cs)
+- [`Content.Client/_WG/Wolfden/Panel/Tabs/WGDenEventsTab.cs`](../../../Content.Client/_WG/Wolfden/Panel/Tabs/WGDenEventsTab.cs)
+- [`Content.Client/_WG/Wolfden/Panel/Tabs/WGDenHomeTab.cs`](../../../Content.Client/_WG/Wolfden/Panel/Tabs/WGDenHomeTab.cs)
+- [`Content.Client/_WG/Wolfden/Panel/Tabs/WGDenLandTab.cs`](../../../Content.Client/_WG/Wolfden/Panel/Tabs/WGDenLandTab.cs)
+- [`Content.Client/_WG/Wolfden/Panel/Tabs/WGDenOverviewTab.cs`](../../../Content.Client/_WG/Wolfden/Panel/Tabs/WGDenOverviewTab.cs)
+- [`Content.Client/_WG/Wolfden/Panel/Tabs/WGDenStoneTab.cs`](../../../Content.Client/_WG/Wolfden/Panel/Tabs/WGDenStoneTab.cs)
+- [`Content.Client/_WG/Wolfden/Panel/Tabs/WGDenZoneTab.cs`](../../../Content.Client/_WG/Wolfden/Panel/Tabs/WGDenZoneTab.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenEventsPart.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenEventsPart.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPanelDesk.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPanelDesk.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPanelEui.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPanelEui.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPanelList.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPanelList.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPanelText.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPanelText.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPanelWindow.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPanelWindow.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPeoplePage.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPeoplePage.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPlanView.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPlanView.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPlayerPanelControl.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPlayerPanelControl.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenPlayerPicker.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenPlayerPicker.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenServerPage.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenServerPage.cs)
+- [`Content.Client/_WG/Wolfden/Panel/WGDenZonesPage.cs`](../../../Content.Client/_WG/Wolfden/Panel/WGDenZonesPage.cs)
 
 ### Integration tests
 
@@ -107,6 +182,7 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfden/DenPanelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenPanelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenServerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenServerTest.cs)
 
 ### Prototypes
@@ -127,6 +203,7 @@ Both `wg.shards.enabled` and `wg.den.enabled` have to be on. `wg.den.hub_form`, 
 - [`Resources/Locale/en-US/_WG/Wolfden/events.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/events.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/homes.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/homes.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/hub.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/hub.ftl)
+- [`Resources/Locale/en-US/_WG/Wolfden/panel.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/panel.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/server.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/server.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/shops.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/shops.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/twin.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/twin.ftl)

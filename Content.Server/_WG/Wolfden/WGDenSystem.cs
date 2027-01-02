@@ -59,6 +59,10 @@ public sealed partial class WGDenSystem : EntitySystem
     /// <summary>The map of the hub while there is one to walk around in.</summary>
     public EntityUid? HubMap => _hub is { State: WGShardState.Awake, Map: { } map } && Exists(map) ? map : null;
 
+    /// <summary>The zone of the hub there is, and the one that is being built to take its place.</summary>
+    public WGShard? HubZone => _hub;
+    public WGShard? NextHubZone => _next;
+
     /// <summary>What the hub there is now was made of.</summary>
     public WGDenHub? Hub => CompOrNull<WGDenHubComponent>(HubMap)?.Hub;
 

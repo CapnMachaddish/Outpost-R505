@@ -66,19 +66,19 @@ public sealed partial class WGDenHomeSystem
     public WGShard? SharedHomeOf(NetUserId user) => All().FirstOrDefault(one => one.Home.Shared && WGDenHomeRules.LivesIn(one.Home, user)).Shard;
 
     /// <summary>Where the edge of the hub leads somebody: to the home they have in mind, or else to their own.</summary>
-    public WGShard? HeadOf(NetUserId user)
-    {
-        if (_heads.TryGetValue(user, out var id) && _shards.TryGetShard(id, out var wanted) && wanted.Goal != WGShardGoal.Gone && MayEnter(wanted, user))
-            return wanted;
+    public WGShard? HeadOf(NetUserId user) => PickedBy(user) ?? HomeOf(user);
 
-        return HomeOf(user);
+    /// <summary>The home somebody has picked for the edge to lead to, or null if they have picked none that they may enter.</summary>
+    public WGShard? PickedBy(NetUserId user)
+    {
+        return _heads.TryGetValue(user, out var id) && _shards.TryGetShard(id, out var wanted) && wanted.Goal != WGShardGoal.Gone && MayEnter(wanted, user) ? wanted : null;
     }
 
     /// <summary>Whether a zone is a home that somebody may come into.</summary>
     public bool MayEnter(WGShard shard, NetUserId user) => TryGetHome(shard, out var home) && WGDenHomeRules.MayEnter(home, user);
 
     /// <summary>The name of an owner. Homes from before names were noted have it once their owner has been there again.</summary>
-    private string OwnerOf(WGDenHome home)
+    public string OwnerOf(WGDenHome home)
     {
         if (home.OwnerName.Length > 0)
             return home.OwnerName;
@@ -184,24 +184,34 @@ public sealed partial class WGDenHomeSystem
 
         var changed = wish.Action switch
         {
-            WGDenHomeAction.Rename => WGDenHomeRules.Rename(old, user, wish.Text),
-            WGDenHomeAction.Door => WGDenHomeRules.SetDoor(old, user, (WGDenDoor) wish.Number, NewCode()),
-            WGDenHomeAction.NewCode => old.Door == WGDenDoor.Code ? WGDenHomeRules.SetDoor(old, user, WGDenDoor.Code, NewCode()) : null,
             WGDenHomeAction.Ask when SharedHomeOf(user) == null => WGDenHomeRules.Join(old, user, player.Name, null) ?? WGDenHomeRules.Ask(old, user, player.Name),
-            WGDenHomeAction.Accept when SharedHomeOf(new NetUserId(wish.User)) == null => WGDenHomeRules.Accept(old, user, wish.User),
-            WGDenHomeAction.Refuse => WGDenHomeRules.Refuse(old, user, wish.User),
-            WGDenHomeAction.Invite => _players.TryGetSessionByUsername(wish.Text.Trim(), out var guest) ? WGDenHomeRules.Invite(old, user, guest.UserId, guest.Name) : null,
-            WGDenHomeAction.Remove => WGDenHomeRules.Remove(old, user, wish.User),
-            WGDenHomeAction.Rank => WGDenHomeRules.SetRank(old, user, wish.User, (WGDenRank) wish.Number),
-            WGDenHomeAction.HandOver => WGDenHomeRules.HandOver(old, user, wish.User),
+            WGDenHomeAction.Ask => null,
             WGDenHomeAction.Leave => WGDenHomeRules.Leave(old, user),
-            _ => null,
+            _ => Change(old, user, wish),
         };
         if (changed == null)
             return false;
 
         _shards.SetNote(shard, changed.Write());
         return true;
+    }
+
+    /// <summary>What its owner, or a keeper of it, changes about a home. Null if it isn't theirs to change.</summary>
+    private WGDenHome? Change(WGDenHome old, NetUserId user, WGDenHomesMessage wish)
+    {
+        return wish.Action switch
+        {
+            WGDenHomeAction.Rename => WGDenHomeRules.Rename(old, user, wish.Text),
+            WGDenHomeAction.Door => WGDenHomeRules.SetDoor(old, user, (WGDenDoor) wish.Number, NewCode()),
+            WGDenHomeAction.NewCode => old.Door == WGDenDoor.Code ? WGDenHomeRules.SetDoor(old, user, WGDenDoor.Code, NewCode()) : null,
+            WGDenHomeAction.Accept when SharedHomeOf(new NetUserId(wish.User)) == null => WGDenHomeRules.Accept(old, user, wish.User),
+            WGDenHomeAction.Refuse => WGDenHomeRules.Refuse(old, user, wish.User),
+            WGDenHomeAction.Invite => _players.TryGetSessionByUsername(wish.Text.Trim(), out var guest) ? WGDenHomeRules.Invite(old, user, guest.UserId, guest.Name) : null,
+            WGDenHomeAction.Remove => WGDenHomeRules.Remove(old, user, wish.User),
+            WGDenHomeAction.Rank => WGDenHomeRules.SetRank(old, user, wish.User, (WGDenRank) wish.Number),
+            WGDenHomeAction.HandOver => WGDenHomeRules.HandOver(old, user, wish.User),
+            _ => null,
+        };
     }
 
     private string NewCode() => string.Concat(Enumerable.Range(0, CodeLength).Select(_ => CodeLetters[_random.Next(CodeLetters.Length)]));

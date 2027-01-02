@@ -1,13 +1,10 @@
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Content.Server._WG.Boards;
 using Content.Server._WG.PlanetCities;
-using Content.Server._WG.Shards;
 using Content.Shared._WG.Wolfden;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Wolfden.Boards;
@@ -17,27 +14,13 @@ public sealed partial class WGDenHubBoardSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private WGBoardSystem _boards = default!;
     [Dependency] private WGDenSystem _den = default!;
-    [Dependency] private WGShardSystem _shards = default!;
 
     private const string Renew = "renew";
     private const string Preview = "preview";
     private const string Stir = "stir";
     private const string Calm = "calm";
-
-    /// <summary>A month.</summary>
-    private const float MostMinutes = 60 * 24 * 31;
-
-    /// <summary>What a square of the plan is, and its colour. A letter of the plan is the place in this list.</summary>
-    private static readonly (string Name, string Colour)[] Squares =
-    {
-        ("open", "#8fae6b"), ("street", "#4b4f57"), ("wild", "#4f7d4a"), ("rim", "#35573b"), ("water", "#4a8fb5"), ("taken", "#9a8a72"), ("plot", "#e0b23c"),
-        ("landmark", "#b3475a"), ("shop", "#d9863b"), ("home", "#c9b79c"), ("shut", "#77706a"), ("ruin", "#5d5047"), ("park", "#6fb267"), ("garden", "#a3c26a"),
-        ("empty", "#a79f8f"), ("stone", "#8a5bd1"),
-    };
 
     public override void Initialize()
     {
@@ -51,9 +34,9 @@ public sealed partial class WGDenHubBoardSystem : EntitySystem
             return null;
 
         var board = new WGBoard("den-1-hub", Loc.GetString("wg-den-board-hub"), Loc.GetString("wg-den-board-hub-help"));
-        board.Facts.Add(new WGBoardFact(Loc.GetString("wg-den-board-hub-now"), _den.Hub is { } hub ? Name(hub) : Loc.GetString("wg-den-board-hub-none")));
+        board.Facts.Add(new WGBoardFact(Loc.GetString("wg-den-board-hub-now"), _den.Hub is { } hub ? _den.HubName(hub) : Loc.GetString("wg-den-board-hub-none")));
         if (_den.Building is { } next)
-            board.Facts.Add(new WGBoardFact(Loc.GetString("wg-den-board-hub-next"), Name(next)));
+            board.Facts.Add(new WGBoardFact(Loc.GetString("wg-den-board-hub-next"), _den.HubName(next)));
         board.Facts.Add(new WGBoardFact(Loc.GetString("wg-den-board-mood"), Loc.GetString($"wg-den-board-mood-{_den.Mood.ToString().ToLowerInvariant()}")));
         board.Facts.Add(new WGBoardFact(Loc.GetString("wg-den-board-wear"), $"{_den.StoneWear:0}"));
 
@@ -68,7 +51,7 @@ public sealed partial class WGDenHubBoardSystem : EntitySystem
         board.Tables.Add(causes);
 
         var forms = _den.Buildable().Select(form => new WGBoardChoice(form.ID, Loc.GetString(form.Name))).ToList();
-        var folks = Enum.GetValues<WGHubFolk>().Select(folk => new WGBoardChoice($"{folk}", FolkName(folk))).ToList();
+        var folks = Enum.GetValues<WGHubFolk>().Select(folk => new WGBoardChoice($"{folk}", _den.FolkName(folk))).ToList();
         var fields = new List<WGBoardField>
         {
             new("form", Loc.GetString("wg-den-board-form"), WGBoardKind.Choice) { Choices = forms, Optional = true },
@@ -82,8 +65,8 @@ public sealed partial class WGDenHubBoardSystem : EntitySystem
             Fields = new List<WGBoardField>
             {
                 new("cause", Loc.GetString("wg-den-board-cause"), WGBoardKind.Text),
-                new("strength", Loc.GetString("wg-den-board-strength"), WGBoardKind.Number) { Min = 0.1, Max = 10, Default = "1" },
-                new("minutes", Loc.GetString("wg-den-board-stir-minutes"), WGBoardKind.Number) { Min = 1, Max = MostMinutes, Optional = true },
+                new("strength", Loc.GetString("wg-den-board-strength"), WGBoardKind.Number) { Min = WGDenLimits.LeastStir, Max = WGDenLimits.MostStir, Default = "1" },
+                new("minutes", Loc.GetString("wg-den-board-stir-minutes"), WGBoardKind.Number) { Min = 1, Max = WGDenLimits.LongestStir, Optional = true },
             },
         });
         board.Actions.Add(new WGBoardAction(Calm, Loc.GetString("wg-den-board-calm"), Loc.GetString("wg-den-board-calm-help")) { OnRow = true });
@@ -92,15 +75,15 @@ public sealed partial class WGDenHubBoardSystem : EntitySystem
 
     private async Task<WGBoardAnswer> Act(WGBoardWish wish)
     {
+        ProtoId<WGHubFormPrototype>? form = wish.Text("form") is { Length: > 0 } id ? id : null;
+        WGHubFolk? folk = WGDenSystem.TryParseFolk(wish.Text("folk"), out var who) ? who : null;
         switch (wish.Action)
         {
             case Preview:
-                return await Plan(Wanted(wish));
+                return Plan(await _den.Preview(form, folk, wish.Whole("number")));
             case Renew:
-                ProtoId<WGHubFormPrototype>? form = wish.Text("form") is { Length: > 0 } id ? id : null;
-                WGHubFolk? folk = WGDenSystem.TryParseFolk(wish.Text("folk"), out var who) ? who : null;
                 return _den.Renew(form, folk, wish.Whole("number"))
-                    ? new WGBoardAnswer(true, Loc.GetString("wg-den-board-renewing", ("hub", Name(_den.Building!.Value))))
+                    ? new WGBoardAnswer(true, Loc.GetString("wg-den-board-renewing", ("hub", _den.HubName(_den.Building!.Value))))
                     : new WGBoardAnswer(false, Loc.GetString("cmd-wgden-refused"));
             case Stir:
                 _den.Stir(wish.Text("cause"), wish.Number("strength"), wish.Text("minutes").Length > 0 ? TimeSpan.FromMinutes(wish.Number("minutes")) : null);
@@ -112,79 +95,20 @@ public sealed partial class WGDenHubBoardSystem : EntitySystem
         }
     }
 
-    private WGDenHub Wanted(WGBoardWish wish)
+    private WGBoardAnswer Plan(WGDenHubPicture? picture)
     {
-        var number = wish.Whole("number");
-        ProtoId<WGHubFormPrototype>? form = wish.Text("form") is { Length: > 0 } id ? id : null;
-        WGHubFolk? folk = WGDenSystem.TryParseFolk(wish.Text("folk"), out var who) ? who : null;
-        return _den.Describe(number > 0 ? number : _random.Next(1, int.MaxValue), form, folk);
-    }
-
-    /// <summary>Draws the plan of a hub without building it.</summary>
-    private async Task<WGBoardAnswer> Plan(WGDenHub hub)
-    {
-        var kind = _proto.Index(WGDenSystem.HubKind);
-        if (kind.Source is not WGDenHubSource source)
+        if (picture == null)
             return new WGBoardAnswer(false, Loc.GetString("wg-board-unknown"));
 
-        var form = _proto.Index(hub.Form);
-        var respect = _proto.Index(source.Anchor).Respect;
-        var half = _shards.HalfSize(WGDenSystem.HubKind);
-        var cells = await Task.Run(() => Paint(WGHubPlanner.Plan(WGHubPlanner.PlanCentre(hub.Season, half, new WGHubCentreSettings { Respect = respect }), form, hub.Folk, hub.Number), respect));
-        var legend = Squares.Select((square, at) => new WGBoardColour($"{(char) ('a' + at)}", Loc.GetString($"wg-den-board-square-{square.Name}"), square.Colour))
+        // A letter of the plan is the place in the list of colours.
+        var cells = string.Concat(picture.Squares.Select(square => (char) ('a' + square)));
+        var legend = WGDenSystem.Squares.Select((square, at) => new WGBoardColour($"{(char) ('a' + at)}", Loc.GetString($"wg-den-board-square-{square.Name}"), square.Colour))
             .Where(one => cells.Contains(one.Letter, StringComparison.Ordinal)).ToList();
-        return new WGBoardAnswer(true, Loc.GetString("wg-den-board-previewed", ("hub", Name(hub))))
+        var hub = picture.Hub;
+        return new WGBoardAnswer(true, Loc.GetString("wg-den-board-previewed", ("hub", _den.HubName(hub))))
         {
-            Map = new WGBoardMap(half * 2, cells, legend),
+            Map = new WGBoardMap(picture.Width, cells, legend),
             Values = new Dictionary<string, string> { ["form"] = hub.Form.Id, ["folk"] = $"{hub.Folk}", ["number"] = $"{hub.Number}" },
         };
     }
-
-    /// <summary>A letter for each tile of a plan, from the top left.</summary>
-    public static string Paint(WGHubPlan plan, int respect)
-    {
-        var side = plan.Half * 2;
-        var squares = new int[side * side];
-        for (var y = -plan.Half; y < plan.Half; y++)
-        for (var x = -plan.Half; x < plan.Half; x++)
-        {
-            squares[At(x, y)] = x * x + y * y < respect * respect / 4 ? Square("stone") : Square(plan[x, y].ToString());
-        }
-
-        foreach (var lot in plan.Lots)
-        {
-            Fill(lot.Area, Square(lot.Use.ToString()));
-        }
-
-        foreach (var plot in plan.Centre.Plots)
-        {
-            Fill(plot, Square("plot"));
-        }
-
-        var text = new StringBuilder(squares.Length);
-        foreach (var square in squares)
-        {
-            text.Append((char) ('a' + square));
-        }
-
-        return text.ToString();
-
-        int At(int x, int y) => (plan.Half - 1 - y) * side + x + plan.Half;
-
-        void Fill(Box2i area, int square)
-        {
-            for (var y = area.Bottom; y < area.Top; y++)
-            for (var x = area.Left; x < area.Right; x++)
-            {
-                if (plan.Contains(x, y))
-                    squares[At(x, y)] = square;
-            }
-        }
-    }
-
-    private static int Square(string name) => Array.FindIndex(Squares, square => string.Equals(square.Name, name, StringComparison.OrdinalIgnoreCase));
-
-    private string Name(WGDenHub hub) => Loc.GetString("wg-den-board-hub-name", ("form", Loc.GetString(_proto.Index(hub.Form).Name)), ("folk", FolkName(hub.Folk)), ("number", $"{hub.Number}"), ("season", $"{hub.Season}"));
-
-    private string FolkName(WGHubFolk folk) => Loc.GetString($"wg-den-board-folk-{folk.ToString().ToLowerInvariant()}");
 }
