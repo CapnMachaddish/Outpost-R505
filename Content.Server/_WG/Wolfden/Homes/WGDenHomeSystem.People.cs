@@ -52,7 +52,8 @@ public sealed partial class WGDenHomeSystem
 
     internal void Forget(WGDenHomesEui eui) => _open.Remove(eui);
 
-    private IEnumerable<(WGShard Shard, WGDenHome Home)> All()
+    /// <summary>Every home there is, awake or on disk.</summary>
+    public IEnumerable<(WGShard Shard, WGDenHome Home)> All()
     {
         foreach (var shard in _shards.Shards)
         {

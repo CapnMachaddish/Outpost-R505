@@ -26,6 +26,9 @@ The hooks for the SSymphony panel. It is the one module outside `_WG`: its files
 - Zones (contract version 31, `SymphonyZonesSystem`): `/symphony/zones` lists the zones a server keeps on disk and what load
   control holds back, `/symphony/zones/load` asks for more to be held back, and `/symphony/zones/act` wakes, stores or saves a
   zone. Laid out in the [Shards module](../_WG/Shards/README.md).
+- Boards (contract version 32, `SymphonyBoardsSystem`): `/symphony/boards` lists pages for staff that the game describes, with
+  facts, lists and actions, and `/symphony/boards/act` does one of the actions. Laid out in the
+  [Boards module](../_WG/Boards/README.md).
 - Server log: `/symphony/logs?after=<seq>` answers the server's latest log lines (the last 5000, what its console
   prints), each with a sequence number so the panel asks only for what is new. A line repeated straight after itself is
   counted on one entry. Kept in memory by `SymphonyLogBuffer`; the panel's own polls are left out of it.
@@ -134,6 +137,7 @@ ticket table, the feedback table, the census tables, the guidebook tables, the m
 - [`Content.Server/Connection/ConnectionManager.Symphony.cs`](../Connection/ConnectionManager.Symphony.cs)
 - [`Content.Server/GameTicking/GameTicker.Symphony.cs`](../GameTicking/GameTicker.Symphony.cs)
 - [`Content.Server/Symphony/SymphonyApi.cs`](SymphonyApi.cs)
+- [`Content.Server/Symphony/SymphonyBoardsSystem.cs`](SymphonyBoardsSystem.cs)
 - [`Content.Server/Symphony/SymphonyCensusSystem.cs`](SymphonyCensusSystem.cs)
 - [`Content.Server/Symphony/SymphonyCommandsSystem.cs`](SymphonyCommandsSystem.cs)
 - [`Content.Server/Symphony/SymphonyCompaniesSystem.cs`](SymphonyCompaniesSystem.cs)

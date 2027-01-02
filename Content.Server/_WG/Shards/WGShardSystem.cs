@@ -177,7 +177,9 @@ public sealed partial class WGShardSystem : EntitySystem
     }
 
     /// <summary>Tiles from the middle to the edge of a zone that is made now.</summary>
-    public int HalfSize(WGShard shard) => _proto.Index(shard.Kind).HalfSize ?? _halfSize;
+    public int HalfSize(WGShard shard) => HalfSize(shard.Kind);
+
+    public int HalfSize(ProtoId<WGShardKindPrototype> kind) => _proto.Index(kind).HalfSize ?? _halfSize;
 
     /// <summary>What of a zone is saved. One of which that isn't everything stays awake with nobody in it.</summary>
     public WGShardKeep Keeps(WGShard shard) => _proto.Index(shard.Kind).Keeps;

@@ -31,24 +31,30 @@ public sealed partial class WGShardSystem
         if (known && !IsOpen(from!))
             return false;
 
-        var root = Carrier(who, map);
-        var pulled = CompOrNull<PullerComponent>(root)?.Pulling;
-        if (pulled is { } thing && TryComp<PullableComponent>(thing, out var pullable))
-            _pulling.TryStopPull(thing, pullable);
-
-        _transform.SetCoordinates(root, where);
-        if (pulled is { } load && !TerminatingOrDeleted(load))
-        {
-            _transform.SetCoordinates(load, where);
-            _holds.Add((root, load, _timing.CurTime + HoldAgain));
-        }
-
+        Move(who, map, where);
         if (known)
             Tie(from!, to);
 
         var ev = new WGShardCrossedEvent(who, known ? from : null, to);
         RaiseLocalEvent(who, ref ev, true);
         return true;
+    }
+
+    /// <summary>Puts somebody elsewhere, with what they sit in and what they pull. For another zone there is <see cref="Cross"/>.</summary>
+    /// <param name="map">The map they are on.</param>
+    public void Move(EntityUid who, EntityUid map, EntityCoordinates where)
+    {
+        var root = Carrier(who, map);
+        var pulled = CompOrNull<PullerComponent>(root)?.Pulling;
+        if (pulled is { } thing && TryComp<PullableComponent>(thing, out var pullable))
+            _pulling.TryStopPull(thing, pullable);
+
+        _transform.SetCoordinates(root, where);
+        if (pulled is not { } load || TerminatingOrDeleted(load))
+            return;
+
+        _transform.SetCoordinates(load, where);
+        _holds.Add((root, load, _timing.CurTime + HoldAgain));
     }
 
     private void TakeHold()

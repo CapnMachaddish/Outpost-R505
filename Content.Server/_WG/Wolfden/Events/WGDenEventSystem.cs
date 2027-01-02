@@ -199,6 +199,7 @@ public sealed partial class WGDenEventSystem : EntitySystem
             return;
 
         _nextLook = _timing.CurTime + LookEvery;
+        BeginPlanned();
         Settle();
         TakeBack();
         Tell();
