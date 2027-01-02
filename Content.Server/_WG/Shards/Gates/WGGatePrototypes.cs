@@ -66,6 +66,10 @@ public sealed partial class WGGateLayout
     [DataField]
     public EntProtoId? Marked = "WGGateMarked";
 
+    /// <summary>Whether somebody here who thinks of people can be led to a zone that some are in.</summary>
+    [DataField]
+    public bool ToPeople = true;
+
     /// <summary>Stands where somebody came in, and leads nowhere.</summary>
     [DataField]
     public EntProtoId Arrival = "WGGateArrival";

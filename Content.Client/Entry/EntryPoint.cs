@@ -136,6 +136,7 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("wgDenEvent");
             _prototypeManager.RegisterIgnore("wgDenOutside");
             _prototypeManager.RegisterIgnore("wgDenLook");
+            _prototypeManager.RegisterIgnore("wgDenLanding");
             _prototypeManager.RegisterIgnore("lobbyBackground");
             _prototypeManager.RegisterIgnore("gamePreset");
             _prototypeManager.RegisterIgnore("noiseChannel");

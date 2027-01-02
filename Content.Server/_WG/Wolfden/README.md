@@ -27,6 +27,11 @@ The colony server's game mode: a hub everybody wakes up in, and homes behind its
 - **Events** (`Events`, `events.yml`): about every `wg.den.event_minutes` something calm or strange happens in a zone with people in it. A `wgDenEvent` lists what
   it does: things or animals that come, weather, a sound. What came with it goes again once nobody is near. Staff begin one with `wgden event`. A dangerous
   one never comes by itself: everybody there is asked first, and whoever doesn't say yes is led to the hub.
+- **Landing zones** (`Landings`, `landings.yml`): one wild zone for each planet, where those will come out who walk to Wolfden from that planet on Wolfgate. Everybody
+  who comes that way is in the same one (`WGDenLandingSystem.Send`). After a restart there is another, and the last one goes like any wild zone. Staff go to one with `wgden land`. Nothing
+  else leads there yet.
+- **The deep wilderness** (`deep.yml`) lies around the landing zones. It has no iron gate, and one in seven arches leads out of it into the ordinary wild, so it takes about
+  seven zones to come to one with a way to the hub. Thinking of people leads nowhere from here; a twin charm does.
 - **The server** (`Server`, `server.yml`): set `config.presets = "_WG/Wolfden/wolfden"` in its config and nothing else has to be changed. The preset `WGWolfden` lets players in once
   there is a hub. New ones wake up by the stone, those who have a home in a bed or on a bench in town. Rounds don't end by themselves: plan a restart a day.
 - **Pages for staff** (`Boards`): the hub with a preview of the next one, the shops, people and homes, and events to begin or plan. They are boards
@@ -114,6 +119,8 @@ Entry points: `WGDenPanelSystem` (`Open`, `Run`), `WGDenPanelEui`, `WGDenPanelWi
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.Reset.cs`](Homes/WGDenHomeSystem.Reset.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenHomeSystem.Staff.cs`](Homes/WGDenHomeSystem.Staff.cs)
 - [`Content.Server/_WG/Wolfden/Homes/WGDenLandEui.cs`](Homes/WGDenLandEui.cs)
+- [`Content.Server/_WG/Wolfden/Landings/WGDenLandingPrototype.cs`](Landings/WGDenLandingPrototype.cs)
+- [`Content.Server/_WG/Wolfden/Landings/WGDenLandingSystem.cs`](Landings/WGDenLandingSystem.cs)
 - [`Content.Server/_WG/Wolfden/Panel/WGDenPanelCommand.cs`](Panel/WGDenPanelCommand.cs)
 - [`Content.Server/_WG/Wolfden/Panel/WGDenPanelEui.cs`](Panel/WGDenPanelEui.cs)
 - [`Content.Server/_WG/Wolfden/Panel/WGDenPanelSystem.Actions.cs`](Panel/WGDenPanelSystem.Actions.cs)
@@ -182,6 +189,7 @@ Entry points: `WGDenPanelSystem` (`Open`, `Run`), `WGDenPanelEui`, `WGDenPanelWi
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHomeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenHubTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfden/DenLandingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenLandingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenPanelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenPanelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfden/DenServerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfden/DenServerTest.cs)
 
@@ -189,9 +197,11 @@ Entry points: `WGDenPanelSystem` (`Open`, `Run`), `WGDenPanelEui`, `WGDenPanelWi
 
 - [`Resources/Prototypes/_WG/Wolfden/camp.yml`](../../../Resources/Prototypes/_WG/Wolfden/camp.yml)
 - [`Resources/Prototypes/_WG/Wolfden/city.yml`](../../../Resources/Prototypes/_WG/Wolfden/city.yml)
+- [`Resources/Prototypes/_WG/Wolfden/deep.yml`](../../../Resources/Prototypes/_WG/Wolfden/deep.yml)
 - [`Resources/Prototypes/_WG/Wolfden/events.yml`](../../../Resources/Prototypes/_WG/Wolfden/events.yml)
 - [`Resources/Prototypes/_WG/Wolfden/homes.yml`](../../../Resources/Prototypes/_WG/Wolfden/homes.yml)
 - [`Resources/Prototypes/_WG/Wolfden/hub.yml`](../../../Resources/Prototypes/_WG/Wolfden/hub.yml)
+- [`Resources/Prototypes/_WG/Wolfden/landings.yml`](../../../Resources/Prototypes/_WG/Wolfden/landings.yml)
 - [`Resources/Prototypes/_WG/Wolfden/server.yml`](../../../Resources/Prototypes/_WG/Wolfden/server.yml)
 - [`Resources/Prototypes/_WG/Wolfden/shops.yml`](../../../Resources/Prototypes/_WG/Wolfden/shops.yml)
 - [`Resources/Prototypes/_WG/Wolfden/twin.yml`](../../../Resources/Prototypes/_WG/Wolfden/twin.yml)
@@ -203,6 +213,7 @@ Entry points: `WGDenPanelSystem` (`Open`, `Run`), `WGDenPanelEui`, `WGDenPanelWi
 - [`Resources/Locale/en-US/_WG/Wolfden/events.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/events.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/homes.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/homes.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/hub.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/hub.ftl)
+- [`Resources/Locale/en-US/_WG/Wolfden/landings.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/landings.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/panel.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/panel.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/server.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/server.ftl)
 - [`Resources/Locale/en-US/_WG/Wolfden/shops.ftl`](../../../Resources/Locale/en-US/_WG/Wolfden/shops.ftl)
