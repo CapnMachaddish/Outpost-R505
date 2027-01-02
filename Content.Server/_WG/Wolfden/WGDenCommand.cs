@@ -1,5 +1,7 @@
 using System.Linq;
 using Content.Server._WG.PlanetCities;
+using Content.Server._WG.Shards;
+using Content.Server._WG.Wolfden.Events;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Shared._WG.Administration;
@@ -14,7 +16,10 @@ namespace Content.Server._WG.Wolfden;
 [AdminCommand(AdminFlags.Server)]
 public sealed partial class WGDenCommand : LocalizedEntityCommands
 {
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private WGDenEventSystem _events = default!;
     [Dependency] private WGDenSystem _den = default!;
+    [Dependency] private WGShardSystem _shards = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
 
     private const string SubShow = "show";
@@ -22,6 +27,7 @@ public sealed partial class WGDenCommand : LocalizedEntityCommands
     private const string SubTp = "tp";
     private const string SubStir = "stir";
     private const string SubCalm = "calm";
+    private const string SubEvent = "event";
 
     /// <summary>A month.</summary>
     private const float MostMinutes = 60 * 24 * 31;
@@ -29,7 +35,7 @@ public sealed partial class WGDenCommand : LocalizedEntityCommands
     /// <summary>Stands for whatever the number gives.</summary>
     private const string Any = "any";
 
-    private static readonly string[] Subcommands = { SubShow, SubRenew, SubTp, SubStir, SubCalm };
+    private static readonly string[] Subcommands = { SubShow, SubRenew, SubTp, SubStir, SubCalm, SubEvent };
 
     /// <inheritdoc/>
     public override string Command => WolfgateAdminCommands.Den;
@@ -74,6 +80,12 @@ public sealed partial class WGDenCommand : LocalizedEntityCommands
 
                 shell.WriteLine(Loc.GetString("cmd-wgden-calmed", ("cause", cause)));
                 Note(shell, $"took away why the hub's stone stirs: {cause}");
+                return;
+            case [SubEvent, var id]:
+                BeginEvent(shell, id, "");
+                return;
+            case [SubEvent, var id, var zone]:
+                BeginEvent(shell, id, zone);
                 return;
             default:
                 shell.WriteError(Loc.GetString("cmd-wgden-invalid-args"));
@@ -127,6 +139,40 @@ public sealed partial class WGDenCommand : LocalizedEntityCommands
         Note(shell, $"gave the hub's stone a reason to stir: {cause}, strength {strength:0.##}, for {minutes?.ToString("0.#") ?? "any number of"} minutes");
     }
 
+    /// <summary>In the zone whose ID begins like that, or else in the one the admin is in.</summary>
+    private void BeginEvent(IConsoleShell shell, string id, string zone)
+    {
+        if (!_proto.TryIndex<WGDenEventPrototype>(id, out var one))
+        {
+            shell.WriteError(Loc.GetString("cmd-wgden-no-event", ("event", id)));
+            return;
+        }
+
+        WGShard? shard = null;
+        if (zone.Length > 0)
+        {
+            var found = _shards.Shards.Where(there => there.Id.ToString().StartsWith(zone, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+            if (found.Count != 1)
+            {
+                shell.WriteError(Loc.GetString("cmd-wgden-event-which", ("zone", zone), ("count", found.Count)));
+                return;
+            }
+
+            shard = found[0];
+        }
+        else if (shell.Player?.AttachedEntity is { } body && EntityManager.GetComponent<TransformComponent>(body).MapUid is { } map)
+            _shards.TryGetShard(map, out shard);
+
+        if (shard == null || !_events.Begin(shard, one))
+        {
+            shell.WriteError(Loc.GetString("cmd-wgden-event-refused"));
+            return;
+        }
+
+        shell.WriteLine(Loc.GetString(one.Tone == WGDenTone.Dangerous ? "cmd-wgden-event-asked" : "cmd-wgden-event-begins", ("event", Loc.GetString(one.Name)), ("zone", shard.ToString())));
+        Note(shell, $"had {one.ID} happen in {shard}");
+    }
+
     private void Note(IConsoleShell shell, string what)
     {
         _adminLog.Add(LogType.AdminCommands, LogImpact.High, $"{shell.Player?.Name ?? "The console"} {what}");
@@ -144,6 +190,8 @@ public sealed partial class WGDenCommand : LocalizedEntityCommands
             [SubStir or SubCalm, _] => CompletionResult.FromHintOptions(_den.Causes.Select(cause => cause.Name), Loc.GetString("cmd-wgden-hint-cause")),
             [SubStir, _, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgden-hint-strength")),
             [SubStir, _, _, _] => CompletionResult.FromHint(Loc.GetString("cmd-wgden-hint-minutes")),
+            [SubEvent, _] => CompletionResult.FromHintOptions(_proto.EnumeratePrototypes<WGDenEventPrototype>().Select(one => one.ID).Order(), Loc.GetString("cmd-wgden-hint-event")),
+            [SubEvent, _, _] => CompletionResult.FromHintOptions(_shards.Shards.Where(shard => shard.Map != null).Select(shard => shard.Id.ToString()[..8]), Loc.GetString("cmd-wgden-hint-zone")),
             _ => CompletionResult.Empty,
         };
     }

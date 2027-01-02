@@ -225,6 +225,12 @@ public sealed partial class WGDenSystem : EntitySystem
             .OrderBy(form => form.ID, StringComparer.Ordinal);
     }
 
+    /// <summary>Takes somebody from another zone to the hub, with what they pull. False if that can't be done now.</summary>
+    public bool LeadToHub(EntityUid who)
+    {
+        return _hub is { } hub && HubMap is { } map && ArrivalIn(map) is { } place && _shards.Cross(who, hub, place);
+    }
+
     /// <summary>Puts somebody on the road around the stone. False while there is no hub.</summary>
     public bool Arrive(EntityUid who)
     {

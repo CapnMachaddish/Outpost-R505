@@ -1,0 +1,104 @@
+# What can happen where people are. Calm and strange things come by themselves.
+
+- type: wgDenEvent
+  id: WGDenEventFlock
+  name: wg-den-event-flock
+  says: wg-den-event-flock-says
+  weight: 3
+  parts:
+  # The leader brings the rest of its flock.
+  - !type:WGDenEventSpawn
+    table:
+      id: WGMobBirdVerdaSongbird
+    reach: 7,13
+
+- type: wgDenEvent
+  id: WGDenEventHerd
+  name: wg-den-event-herd
+  says: wg-den-event-herd-says
+  kinds: &outdoors [ WGShardHome, WGShardWild, WGShardWildSilva ]
+  weight: 2
+  parts:
+  - !type:WGDenEventSpawn
+    table: !type:NestedSelector
+      tableId: WGHuntSaigaHerd
+    reach: 16,24
+
+- type: wgDenEvent
+  id: WGDenEventMushrooms
+  name: wg-den-event-mushrooms
+  says: wg-den-event-mushrooms-says
+  tone: Strange
+  kinds: *outdoors
+  night: true
+  weight: 2
+  minutes: 30
+  parts:
+  - !type:WGDenEventSpawn
+    table:
+      id: WGWildMushroom
+    count: 10,16
+    reach: 4,16
+
+# Nobody who robs people: these get angry only when somebody insults or threatens them.
+- type: entityTable
+  id: WGDenVisitors
+  table: !type:GroupSelector
+    children:
+    - id: WGStrangerPreacher
+      weight: 2
+    - id: WGStrangerBeggar
+      weight: 3
+
+- type: wgDenEvent
+  id: WGDenEventVisitor
+  name: wg-den-event-visitor
+  says: wg-den-event-visitor-says
+  kinds: *outdoors
+  minutes: 20
+  parts:
+  - !type:WGDenEventSpawn
+    table: !type:NestedSelector
+      tableId: WGDenVisitors
+    reach: 7,12
+
+- type: wgDenEvent
+  id: WGDenEventRain
+  name: wg-den-event-rain
+  weight: 2
+  minutes: 12
+  parts:
+  - !type:WGDenEventWeather
+    weather: WGRainLight
+
+- type: wgDenEvent
+  id: WGDenEventFog
+  name: wg-den-event-fog
+  says: wg-den-event-fog-says
+  tone: Strange
+  minutes: 10
+  parts:
+  - !type:WGDenEventWeather
+    weather: WGFogBank
+
+- type: wgDenEvent
+  id: WGDenEventSnow
+  name: wg-den-event-snow
+  says: wg-den-event-snow-says
+  tone: Strange
+  minutes: 8
+  parts:
+  - !type:WGDenEventWeather
+    weather: WGSnow
+
+- type: wgDenEvent
+  id: WGDenEventHymn
+  name: wg-den-event-hymn
+  says: wg-den-event-hymn-says
+  tone: Strange
+  parts:
+  - !type:WGDenEventSound
+    sound:
+      path: /Audio/_WG/Hope/Sultan/vigil.ogg
+      params:
+        volume: -14

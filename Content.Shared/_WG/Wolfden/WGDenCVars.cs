@@ -8,6 +8,7 @@ namespace Content.Shared._WG.Wolfden;
 public sealed class WGDenCVars
 {
     private const string HomeDials = "den-homes";
+    private const string EventDials = "den-events";
 
     /// <summary>Whether this server has a hub. It needs <c>wg.shards.enabled</c>.</summary>
     public static readonly CVarDef<bool> Enabled =
@@ -33,6 +34,11 @@ public sealed class WGDenCVars
     [WGDial(HomeDials, Min = 0, Max = 1000)]
     public static readonly CVarDef<float> ResetHours =
         CVarDef.Create("wg.den.reset_hours", 12f, CVar.SERVERONLY);
+
+    /// <summary>About how many minutes pass in a zone with people in it until something happens. 0 leaves it to gamemasters.</summary>
+    [WGDial(EventDials, Min = 0, Max = 1440)]
+    public static readonly CVarDef<float> EventMinutes =
+        CVarDef.Create("wg.den.event_minutes", 40f, CVar.SERVERONLY);
 
     /// <summary>How much of what harms the stone heals in an hour.</summary>
     public static readonly CVarDef<float> StoneHeals =

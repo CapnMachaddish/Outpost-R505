@@ -133,6 +133,7 @@ namespace Content.Client.Entry
             // WOLFGATE(Wolfden): only the server builds hubs
             _prototypeManager.RegisterIgnore("wgDenAnchor");
             _prototypeManager.RegisterIgnore("wgDenSite");
+            _prototypeManager.RegisterIgnore("wgDenEvent");
             _prototypeManager.RegisterIgnore("wgDenOutside");
             _prototypeManager.RegisterIgnore("wgDenLook");
             _prototypeManager.RegisterIgnore("lobbyBackground");
