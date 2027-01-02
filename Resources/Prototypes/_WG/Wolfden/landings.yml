@@ -1,0 +1,30 @@
+# One piece of each planet that people from Wolfgate come out on. No arch in Wolfden leads there, so none has `meet`.
+
+- type: wgDenLanding
+  id: WGDenLandingAsclepiu
+  name: wg-den-landing-asclepiu
+  kind: WGShardLandingAsclepiu
+
+- type: wgShardKind
+  id: WGShardLandingAsclepiu
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: &gates
+    table: WGGatesDeep
+    marked: null
+    toPeople: false
+  source: !type:WGShardPlanetSource
+    planet: WGAsclepiuSurface
+
+- type: wgDenLanding
+  id: WGDenLandingMerak
+  name: wg-den-landing-merak
+  kind: WGShardLandingMerak
+
+- type: wgShardKind
+  id: WGShardLandingMerak
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGMerakSurface

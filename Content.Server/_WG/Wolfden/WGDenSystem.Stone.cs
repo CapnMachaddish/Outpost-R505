@@ -57,6 +57,25 @@ public sealed partial class WGDenSystem
     /// <summary>Why the stone isn't asleep, if it isn't.</summary>
     public IReadOnlyCollection<WGDenCause> Causes => _causes.Values;
 
+    /// <summary>What was done to the stone this season and hasn't healed yet.</summary>
+    public float StoneWear => _memory.Wear;
+
+    /// <summary>How awake the stone of the hub is.</summary>
+    public WGDenStoneMood Mood
+    {
+        get
+        {
+            var query = EntityQueryEnumerator<WGDenStoneComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var stone, out var xform))
+            {
+                if (xform.MapUid == HubMap)
+                    return stone.Mood;
+            }
+
+            return WGDenStoneMood.Asleep;
+        }
+    }
+
     private void InitializeStone()
     {
         SubscribeLocalEvent<WGDenStoneComponent, MapInitEvent>(OnStoneInit);

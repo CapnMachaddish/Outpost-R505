@@ -31,24 +31,30 @@ public sealed partial class WGShardSystem
         if (known && !IsOpen(from!))
             return false;
 
-        var root = Carrier(who, map);
-        var pulled = CompOrNull<PullerComponent>(root)?.Pulling;
-        if (pulled is { } thing && TryComp<PullableComponent>(thing, out var pullable))
-            _pulling.TryStopPull(thing, pullable);
-
-        _transform.SetCoordinates(root, where);
-        if (pulled is { } load && !TerminatingOrDeleted(load))
-        {
-            _transform.SetCoordinates(load, where);
-            _holds.Add((root, load, _timing.CurTime + HoldAgain));
-        }
-
+        Move(who, map, where);
         if (known)
             Tie(from!, to);
 
         var ev = new WGShardCrossedEvent(who, known ? from : null, to);
         RaiseLocalEvent(who, ref ev, true);
         return true;
+    }
+
+    /// <summary>Puts somebody elsewhere, with what they sit in and what they pull. For another zone there is <see cref="Cross"/>.</summary>
+    /// <param name="map">The map they are on.</param>
+    public void Move(EntityUid who, EntityUid map, EntityCoordinates where)
+    {
+        var root = Carrier(who, map);
+        var pulled = CompOrNull<PullerComponent>(root)?.Pulling;
+        if (pulled is { } thing && TryComp<PullableComponent>(thing, out var pullable))
+            _pulling.TryStopPull(thing, pullable);
+
+        _transform.SetCoordinates(root, where);
+        if (pulled is not { } load || TerminatingOrDeleted(load))
+            return;
+
+        _transform.SetCoordinates(load, where);
+        _holds.Add((root, load, _timing.CurTime + HoldAgain));
     }
 
     private void TakeHold()
@@ -85,12 +91,15 @@ public sealed partial class WGShardSystem
     /// <summary>Everybody a zone is home to for the moment. In a vehicle or on somebody's shoulders it is the one that carries them.</summary>
     public HashSet<EntityUid> PeopleIn(EntityUid map)
     {
-        var people = Bodies().Where(uid => Transform(uid).MapUid == map).Select(uid => Carrier(uid, map)).ToHashSet();
+        var people = BodiesIn(map).Select(uid => Carrier(uid, map)).ToHashSet();
 
         // Somebody on the shoulders of one who is there already.
         people.RemoveWhere(uid => Up(uid, map).Any(people.Contains));
         return people;
     }
+
+    /// <summary>The same people by their own bodies, also those who are carried or in a vehicle.</summary>
+    public IEnumerable<EntityUid> BodiesIn(EntityUid map) => Bodies().Where(uid => Transform(uid).MapUid == map);
 
     /// <summary>Bodies with somebody in them or at their controls, and those whose players have left.</summary>
     private HashSet<EntityUid> Bodies()

@@ -163,7 +163,7 @@ public sealed partial class WGGateSystem : EntitySystem
             return null;
 
         var thought = ThoughtOf(who);
-        var to = thought is { OfPeople: true } ? WithPeople(from) : null;
+        var to = thought is { OfPeople: true } && layout.ToPeople ? WithPeople(from) : null;
         if (to == null)
         {
             var pull = MathF.Max(0, _cfg.GetCVar(WGShardCVars.ThoughtPull));

@@ -1,0 +1,68 @@
+# The deep wilderness, where those come out who reach Wolfden from Wolfgate. No iron gate stands here. Behind most arches there is
+# more of it, and now and then the ordinary wild, from which the iron gate leads to the hub.
+
+- type: wgGateTable
+  id: WGGatesDeep
+  choices:
+  - kind: WGShardDeep
+    weight: 26
+  - kind: WGShardDeepSilva
+    weight: 17
+  - kind: WGShardDeepMerak
+    weight: 17
+  - kind: WGShardDeepAmoena
+    weight: 13
+  - kind: WGShardDeepVestigia
+    weight: 12
+  - kind: WGShardWild
+    weight: 5
+  - kind: WGShardWildSilva
+    weight: 4
+  - kind: WGShardWildMerak
+    weight: 2
+  - kind: WGShardWildAmoena
+    weight: 2
+  - kind: WGShardWildVestigia
+    weight: 2
+- type: wgShardKind
+  id: WGShardDeep
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: &gates
+    table: WGGatesDeep
+    marked: null
+    toPeople: false
+  source: !type:WGShardPlanetSource
+    planet: WGAsclepiuSurface
+
+- type: wgShardKind
+  id: WGShardDeepSilva
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGSilvaSurface
+
+- type: wgShardKind
+  id: WGShardDeepMerak
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGMerakSurface
+
+- type: wgShardKind
+  id: WGShardDeepAmoena
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGAmoenaSurface
+
+- type: wgShardKind
+  id: WGShardDeepVestigia
+  lastsHours: 12
+  heldBackFrom: NoWild
+  gates: *gates
+  source: !type:WGShardPlanetSource
+    planet: WGVestigiaSurface

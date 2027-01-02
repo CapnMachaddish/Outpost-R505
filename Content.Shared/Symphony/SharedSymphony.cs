@@ -46,8 +46,9 @@ public static class SharedSymphony
     /// the size, colour, shadow and visibility of the title screen's text fields. Version 30 added /symphony/dials,
     /// /symphony/dials/history and /symphony/dials/undo: the settings the game marks for staff, changing them, and what was changed. Version 31 added /symphony/zones,
     /// /symphony/zones/load and /symphony/zones/act: the zones kept on disk, what load control holds back, and asking for more of that.
+    /// Version 32 added /symphony/boards and /symphony/boards/act: pages for staff that the game describes and the panel draws.
     /// </summary>
-    public const int ModuleVersion = 31; // WOLFGATE(Shards): 31 adds /symphony/zones
+    public const int ModuleVersion = 32; // WOLFGATE(Boards): 32 adds /symphony/boards
 
     /// <summary>
     /// Key of the one-time Discord link URL in a whitelist refusal's structured properties.

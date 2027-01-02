@@ -225,6 +225,47 @@ public sealed class ShardGateTest
         await Return(pair);
     }
 
+    /// <summary>Whoever holds a flower is led to where somebody is, but not out of the deep wilderness.</summary>
+    [TestCase(Wild, true)]
+    [TestCase("WGShardDeep", false)]
+    public async Task AFlowerLeadsToPeople(string kind, bool leads)
+    {
+        await using var pair = await Pair();
+        var server = pair.Server;
+        var ents = server.EntMan;
+        var shards = server.System<WGShardSystem>();
+        var minds = server.System<SharedMindSystem>();
+        var somebody = await server.AddDummySession();
+        WGShard from = default!;
+        WGShard there = default!;
+        await server.WaitPost(() =>
+        {
+            from = shards.Create(kind, 61);
+            there = shards.Create(Wild, 62);
+        });
+        await Until(pair, () => shards.IsOpen(from) && shards.IsOpen(there), "both zones are there");
+        var index = -1;
+        await server.WaitAssertion(() =>
+        {
+            var other = ents.SpawnAttachedTo("MobHuman", new EntityCoordinates(there.Map!.Value, default(Vector2)));
+            minds.TransferTo(minds.GetOrCreateMind(somebody.UserId), other, ghostCheckOverride: true, createGhost: false);
+
+            var gate = Gates(pair, from).First(one => !one.Comp.Marked);
+            index = gate.Comp.Index;
+            var spot = gate.Comp.Spot;
+            var at = new EntityCoordinates(from.Map!.Value, spot.Tile(32, 5) + new Vector2(0.5f, 0.5f));
+            var body = ents.SpawnAttachedTo("MobHuman", at);
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(body, ents.SpawnAtPosition("FoodPoppy", at)), Is.True);
+            Assert.That(server.System<WGGateSystem>().ThoughtOf(body)?.OfPeople, Is.True);
+            minds.TransferTo(minds.GetOrCreateMind(server.ResolveDependency<IPlayerManager>().Sessions.First(one => one != somebody).UserId), body, ghostCheckOverride: true, createGhost: false);
+        });
+        var behind = ents.GetComponent<WGGatesComponent>(from.Map!.Value).Behind;
+        await Until(pair, () => behind.ContainsKey(index), "it is settled where the gate leads");
+        Assert.That(behind[index] == there.Id, Is.EqualTo(leads));
+        await server.RemoveAllDummySessions();
+        await Return(pair);
+    }
+
     /// <summary>On a busy server a gate nobody has been through stays dark, and what somebody waits for isn't sent away.</summary>
     [Test]
     public async Task ABusyServerLeavesNewGatesDark()

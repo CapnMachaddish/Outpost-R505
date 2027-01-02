@@ -156,7 +156,8 @@ public sealed partial class WGShardLoadSystem : EntitySystem
         return Own - 1;
     }
 
-    private IReadOnlyList<WGShardLoadLimit> Limits()
+    /// <summary>From what on each step counts, by the settings as they are now.</summary>
+    public IReadOnlyList<WGShardLoadLimit> Limits()
     {
         _limits[0] = new WGShardLoadLimit(_cfg.GetCVar(WGShardCVars.NoHomesMs), _cfg.GetCVar(WGShardCVars.NoHomesGb));
         _limits[1] = new WGShardLoadLimit(_cfg.GetCVar(WGShardCVars.NoWildMs), _cfg.GetCVar(WGShardCVars.NoWildGb));

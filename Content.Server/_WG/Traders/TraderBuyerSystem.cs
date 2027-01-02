@@ -150,6 +150,22 @@ public sealed partial class TraderBuyerSystem : EntitySystem
         return offers;
     }
 
+    /// <summary>What a trader buys, and how many more of each he would take now.</summary>
+    public List<(TraderWant Want, int More)> Needs(Entity<TraderBuyerComponent> ent)
+    {
+        UseUp(ent);
+        return ent.Comp.Wants.ConvertAll(want => (want, Math.Max(0, (int) (want.Most - want.Has))));
+    }
+
+    /// <summary>Has a trader use up all he has bought at once.</summary>
+    public void UseAll(Entity<TraderBuyerComponent> ent)
+    {
+        foreach (var want in ent.Comp.Wants)
+        {
+            want.Has = 0;
+        }
+    }
+
     /// <summary>What share of its value somebody pays for one more, with so many there already.</summary>
     public static float Rate(TraderWant want, float has, float eager)
     {

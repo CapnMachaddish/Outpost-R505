@@ -30,7 +30,7 @@ public sealed partial class TraderShopSystem
             shelf.FilledAt = now;
         }
 
-        var share = shelf.FillHours <= 0 ? 0f : (float) ((now - shelf.FilledAt).TotalHours / shelf.FillHours);
+        var share = _fillAll ? 1f : shelf.FillHours <= 0 ? 0f : (float) ((now - shelf.FilledAt).TotalHours / shelf.FillHours);
         shelf.FilledAt = now;
         var shown = new List<TraderStockEntry>();
         foreach (var entry in entries)
@@ -47,6 +47,26 @@ public sealed partial class TraderShopSystem
 
         return shown;
     }
+
+    /// <summary>Fills a shop's shelves up at once.</summary>
+    public void FillShelves(Entity<TraderShopComponent> ent)
+    {
+        if (!HasComp<TraderShelfComponent>(ent))
+            return;
+
+        // Also where they never fill up by themselves.
+        _fillAll = true;
+        try
+        {
+            GetStock(ent);
+        }
+        finally
+        {
+            _fillAll = false;
+        }
+    }
+
+    private bool _fillAll;
 
     /// <summary>A machine that never runs out of something still has a shelf only so long.</summary>
     private static int Full(TraderStockEntry entry) => entry.Amount < FiniteAmount ? (int) entry.Amount : TraderShopComponent.MaxPerLine;

@@ -93,21 +93,46 @@ public sealed partial class WGShardSystem
     /// </summary>
     public bool HoldSpawn(ICommonSession player, Action spawn)
     {
-        if (!_enabled || Listed)
+        if (!_enabled || Listed && !SpawnsWait)
             return false;
 
         _early[player.UserId] = spawn;
         return true;
     }
 
+    /// <summary>
+    /// Whether new bodies wait for more than the list, such as for a place to wake up in. Switched off, those who wait are let in.
+    /// </summary>
+    public bool SpawnsWait
+    {
+        get => _spawnsWait;
+        set
+        {
+            if (_spawnsWait == value)
+                return;
+
+            _spawnsWait = value;
+            LetIn();
+        }
+    }
+
+    private bool _spawnsWait;
+
     /// <summary>Once the list is read: back into their bodies with those who have one, and a new one for the others.</summary>
     private void LetIn()
     {
+        if (!Listed)
+            return;
+
         foreach (var player in _players.Sessions)
         {
             if (player.Status == SessionStatus.InGame)
                 Return(player);
         }
+
+        // Who has a body needs no place to wake up in. The others may.
+        if (SpawnsWait)
+            return;
 
         var early = _early.ToList();
         _early.Clear();

@@ -40,7 +40,7 @@ public sealed partial class WGDenHomeSystem : EntitySystem
     private const int Over = 3;
 
     /// <summary>Where one comes to stand at home: in the core, which is always land, by the fire.</summary>
-    private static readonly Vector2 Arrival = new(0.5f, -2.5f);
+    public static readonly Vector2 Arrival = new(0.5f, -2.5f);
 
     private static readonly TimeSpan LookEvery = TimeSpan.FromSeconds(0.5);
 

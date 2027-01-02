@@ -266,6 +266,7 @@ public sealed class ShardCrossingTest
             minds.TransferTo(minds.CreateMind(null), rider, createGhost: false);
             server.System<SharedTransformSystem>().SetCoordinates(rider, new EntityCoordinates(body, Vector2.Zero));
             Assert.That((shards.CountPeople(home), shards.PeopleIn(home.Map!.Value).Count), Is.EqualTo((2, 1)), "two people, of whom one carries the other");
+            Assert.That(shards.BodiesIn(home.Map!.Value), Is.EquivalentTo(new[] { body, rider }));
 
             server.CfgMan.SetCVar(WGShardCVars.BlinkMinutes, 600f);
             shards.SoonestSave = TimeSpan.FromSeconds(2);
