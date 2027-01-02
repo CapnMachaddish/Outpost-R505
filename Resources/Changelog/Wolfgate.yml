@@ -19754,3 +19754,19 @@ Entries:
   id: 110248
   time: '2027-01-02T00:17:51.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1628
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Admins have a Wolfden panel on servers that run Wolfden. It opens with
+        "wolfden", from the Wolfgate admin tab and from the right-click menu.
+  id: 110249
+  time: '2027-01-02T05:12:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1632
+- author: MacaroniCritter
+  changes:
+    - type: Fix
+      message: Fixed the Aperta
+  id: 110250
+  time: '2027-01-02T05:13:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1639
